@@ -77,7 +77,7 @@ const selectedCases = source.submissionReviewCaseIds.map((id) => {
 });
 
 await mkdir(outputDirectory, { recursive: true });
-for (const relativePath of [".codex-plugin", "assets", "skills"]) {
+for (const relativePath of [".codex-plugin", "assets"]) {
   await cp(
     join(pluginDirectory, relativePath),
     join(outputDirectory, relativePath),
@@ -668,7 +668,6 @@ function decodePluginManifest(value) {
     "repository",
     "license",
     "keywords",
-    "skills",
     "interface",
   ]);
   const author = exactStringRecord(manifest.author, "manifest.author", [
@@ -715,15 +714,7 @@ function decodePluginManifest(value) {
         ),
       ),
       "manifest string fields",
-      [
-        "name",
-        "version",
-        "description",
-        "homepage",
-        "repository",
-        "license",
-        "skills",
-      ],
+      ["name", "version", "description", "homepage", "repository", "license"],
     ),
     author,
     keywords: stringArray(manifest.keywords, "manifest.keywords"),

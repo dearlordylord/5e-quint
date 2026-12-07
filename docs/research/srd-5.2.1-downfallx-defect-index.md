@@ -1,26 +1,45 @@
-# Confirmed issues in pinned Downfallx SRD 5.2.1 Markdown
+# Pinned Downfallx SRD defect evidence
 
-This index records **known, individually checked findings**, not an exhaustive
-audit of [Downfallx `1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4`](https://github.com/downfallx/dnd-5e-srd-markdown/tree/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4).
-The oracle is the checked-in [official SRD 5.2.1 PDF](../../.references/SRD_CC_v5.2.1.pdf);
-page numbers below are **physical PDF pages**. “Corrected locally” means the
-present [working RAW corpus](../../.references/srd-5.2.1/) has a repair; it does
-not mean upstream changed. For overall corpus-quality measurements, see the
-[four-way comparison](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/research/srd-5.2.1-downfallx-comparison.md).
+The [original defect index](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/research/srd-5.2.1-downfallx-defect-index.md)
+retains exact upstream links, local correction claims and physical PDF pages for
+DX-001–007. Findings concern Downfallx commit
+`1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4`, not an exhaustive upstream audit or
+current upstream state. Local corrections do not imply upstream changes. Pony,
+Giant Octopus and the retired PDF-generated candidate are separate comparisons,
+not Downfallx findings.
 
-| ID     | Kind and impact                                                                                                                                                                                                                                  | Pinned upstream evidence                                                                                                                                                                                                                                                       | PDF oracle                                                                                                                                                                                                                                                                          | Local correction                                                                                                                    | Status                                         |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| DX-002 | **Corrupted stat-block ability table.** Ancient Red Dragon cells conflate scores/modifiers and repeat ability labels; the table cannot be reliably parsed into six abilities and saves.                                                          | [`monsters-A-Z.md:14085–14110`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/monsters-A-Z.md#L14085-L14110): for example, the STR modifier cell contains `+10 +10`, and DEX and CON material is shifted into adjacent cells. | [PDF p. 319](../../.references/SRD_CC_v5.2.1.pdf#page=319) shows `Str 30 +10 +10`, `Dex 10 +0 +7`, `Con 29 +9 +9`; `pdftotext -f 319 -l 319 -layout` preserves the row.                                                                                                             | [`monsters-A-Z.md:14085`](../../.references/srd-5.2.1/monsters-A-Z.md#L14085) uses separate label, score, modifier, and save cells. | Corrected locally; present in pinned upstream. |
-| DX-003 | **Corrupted stat-block ability table.** Remorhaz has the same shifted/combined-cell pattern, obscuring scores and saves for downstream parsers.                                                                                                  | [`monsters-A-Z.md:14182–14207`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/monsters-A-Z.md#L14182-L14207): the STR modifier cell contains `+7 +7`; `DEX`, `13 +1`, and `CON 21` appear in misaligned cells.                | [PDF p. 319](../../.references/SRD_CC_v5.2.1.pdf#page=319) shows `Str 24 +7 +7`, `Dex 13 +1 +1`, `Con 21 +5 +5`; the row appears in `pdftotext -f 319 -l 319 -layout`.                                                                                                              | [`monsters-A-Z.md:14182`](../../.references/srd-5.2.1/monsters-A-Z.md#L14182) separates the values into the intended cells.         | Corrected locally; present in pinned upstream. |
-| DX-004 | **Missing score and corrupted stat-block ability table.** Will-o’-Wisp's STR score `1` is absent upstream; its first STR value is instead `-5`, and a duplicate DEX label shifts the row. A consumer could interpret an incorrect ability score. | [`monsters-A-Z.md:18947–18958`](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/monsters-A-Z.md#L18947-L18958)                                                                                                                  | The stat block begins on [PDF p. 341](../../.references/SRD_CC_v5.2.1.pdf#page=341); its ability row continues on [p. 342](../../.references/SRD_CC_v5.2.1.pdf#page=342), showing `Str 1 −5 −5`, `Dex 28 +9 +9`, `Con 10 +0 +0`. `pdftotext -f 342 -l 342 -layout` exposes the row. | [`monsters-A-Z.md:18947`](../../.references/srd-5.2.1/monsters-A-Z.md#L18947) restores STR `1` and the separated row.               | Corrected locally; present in pinned upstream. |
+[The verifier](../../scripts/srd521/verify.mjs) and
+[table-layout evaluator](../../scripts/srd521/table-layout.mjs) own current
+Telekinesis text admission, selected PDF/text assertions and recognized HTML
+layout checks. The pinned PDF identity belongs to
+[pdf-source.json](../../scripts/srd521/pdf-source.json); these checks are reached
+through the existing conditional Quality workflow. Their historical positive and
+negative controls are recorded in the
+[audit receipt](../../scripts/instruction-audit/srd-defect-index-open.json).
+They do not prove every numeric value, full page transcription, upstream tree
+absence, arbitrary HTML fidelity or runtime support.
 
-## Separate completeness gap
+## Unresolved exact-correction acceptance
 
-| ID     | Kind and impact                                                                                                                                                                                                                                                                                                        | Pinned upstream evidence                                                                                                                                                                                                                                                                                                                                   | PDF oracle                                                                                                                                              | Local counterpart                                                        | Status                                                       |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| DX-005 | **Packaging/completeness, not a gameplay-rule transcription error.** Upstream has no Markdown transcription of the PDF's legal page among its rules files. Its README has attribution and license discussion, so this is specifically a missing _page transcription_, not a claim that upstream lacks any attribution. | The [pinned Git tree](https://api.github.com/repos/downfallx/dnd-5e-srd-markdown/git/trees/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4) lists 13 rules `.md` files and no `legal.md`; [README license/attribution](https://github.com/downfallx/dnd-5e-srd-markdown/blob/1b4b99dcb786cdd1a2fb26f8acec1551191f1ca4/README.md#L139-L158) is different material. | [PDF p. 1](../../.references/SRD_CC_v5.2.1.pdf#page=1) contains “Legal Information” and the complete notice; `pdftotext -f 1 -l 1 -layout` extracts it. | [`legal.md`](../../.references/srd-5.2.1/legal.md) transcribes the page. | Included locally; absent from pinned upstream's rules files. |
+The original DX-002–005 correction claims retain these independent acceptance
+requirements; this prose cleanup does not qualify them:
 
-These IDs concern only the pinned upstream snapshot. Defects in this project's
-older local Markdown (for example, Pony or Giant Octopus) and in the separate
-[retired PDF-generated candidate](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/research/srd-5.2.1-downfallx-comparison.md) are not
-Downfallx findings and are deliberately excluded here.
+- **DX-002, Ancient Red Dragon:** separate ability labels, scores, modifiers and
+  saving throws. PDF physical page 319 gives STR `30 / +10 / +10`, DEX
+  `10 / +0 / +7`, CON `29 / +9 / +9`.
+- **DX-003, Remorhaz:** separate the shifted/combined ability cells. PDF physical
+  page 319 gives STR `24 / +7 / +7`, DEX `13 / +1 / +1`, CON `21 / +5 / +5`.
+- **DX-004, Will-o’-Wisp:** preserve STR score `1`, not the upstream shifted `-5`.
+  The ability row on physical page 342 gives STR `1 / -5 / -5`, DEX
+  `28 / +9 / +9`, CON `10 / +0 / +0`; the stat block starts on page 341.
+- **DX-005:** the complete legal-page transcription from physical PDF page 1
+  belongs in the local corpus. A legal-grant phrase assertion does not prove
+  full-page fidelity. The historical claim that the pinned upstream rules tree
+  lacks this page is distinct from its README attribution/license discussion.
+
+The acceptance sources are the [official PDF](../../.references/SRD_CC_v5.2.1.pdf),
+[local monster corpus](../../.references/srd-5.2.1/monsters-A-Z.md) and
+[local legal page](../../.references/srd-5.2.1/legal.md). General corpus overlap,
+layout validity and Surface projection parity do not establish these exact
+PDF-to-source corrections. No new game-rule interpretation or enforcement is
+introduced here.

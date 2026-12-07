@@ -177,8 +177,9 @@
           "sourceSha256": "dd31383296ba3deb5573cc07b808c568e1fc6e2555ebdfe9544d759e56c65e62",
           "classification": "irreducible-judgment",
           "concept": "display_name: 5.5e SRD Oracle",
-          "disposition": "Retain required live product discovery/default invocation metadata. Publication copies skills including agents metadata, and submission-candidate-static includes these exact bytes. Product UI data is not orphan development activation; no causal context-benefit claim.",
-          "sourceText": "  display_name: \"5.5e SRD Oracle\""
+          "disposition": "Deleted orphan Skill UI metadata with canonical Skill retirement; named activation explicitly retired. Historical package copies remain immutable.",
+          "sourceText": "  display_name: \"5.5e SRD Oracle\"",
+          "priorDisposition": "Retain required live product discovery/default invocation metadata. Publication copies skills including agents metadata, and submission-candidate-static includes these exact bytes. Product UI data is not orphan development activation; no causal context-benefit claim."
         },
         {
           "sourceLines": [3, 3],
@@ -186,8 +187,9 @@
           "sourceSha256": "43117cc94045d8971e9daaa76323adb91781ee452545bdb747d3806d66654acc",
           "classification": "irreducible-judgment",
           "concept": "short_description: Create 5.5e SRD characters and simulate rule-faithful battles.",
-          "disposition": "Retain required live product discovery/default invocation metadata. Publication copies skills including agents metadata, and submission-candidate-static includes these exact bytes. Product UI data is not orphan development activation; no causal context-benefit claim.",
-          "sourceText": "  short_description: \"Create 5.5e SRD characters and simulate rule-faithful battles.\""
+          "disposition": "Deleted orphan Skill UI metadata with canonical Skill retirement; named activation explicitly retired. Historical package copies remain immutable.",
+          "sourceText": "  short_description: \"Create 5.5e SRD characters and simulate rule-faithful battles.\"",
+          "priorDisposition": "Retain required live product discovery/default invocation metadata. Publication copies skills including agents metadata, and submission-candidate-static includes these exact bytes. Product UI data is not orphan development activation; no causal context-benefit claim."
         },
         {
           "sourceLines": [4, 4],
@@ -195,8 +197,9 @@
           "sourceSha256": "b138e33b7538f1a027efa2ae58ba4d41975e2c92da8d8e363e20764e6e9a0714",
           "classification": "irreducible-judgment",
           "concept": "default_prompt: Help me create an SRD character and start a battle.",
-          "disposition": "Retain required live product discovery/default invocation metadata. Publication copies skills including agents metadata, and submission-candidate-static includes these exact bytes. Product UI data is not orphan development activation; no causal context-benefit claim.",
-          "sourceText": "  default_prompt: \"Help me create an SRD character and start a battle.\""
+          "disposition": "Deleted orphan Skill UI metadata with canonical Skill retirement; named activation explicitly retired. Historical package copies remain immutable.",
+          "sourceText": "  default_prompt: \"Help me create an SRD character and start a battle.\"",
+          "priorDisposition": "Retain required live product discovery/default invocation metadata. Publication copies skills including agents metadata, and submission-candidate-static includes these exact bytes. Product UI data is not orphan development activation; no causal context-benefit claim."
         }
       ]
     },
@@ -397,5 +400,32 @@
     "owner": "scripts/raw-swarm/review-comparison.test.ts",
     "result": "Existing test passes;Vitest10.71s,testbody33ms.",
     "limits": "Shared marker policy applies to review verdicts and comparison evidence; semantic relevance remains open."
+  },
+  "canonicalSkillRetirement": {
+    "decision": "Delete the unqualified canonical product Skill and orphan UI metadata; retire the skill-only local marketplace advertisement. Both frozen bundle promotion rules select C; no individual activation-benefit claim is inferred.",
+    "retiredCapability": "Named dnd-srd-oracle Skill discovery/invocation and its starter UI. Metadata-only local package activation is not advertised as a replacement.",
+    "retainedOwners": [
+      "packages/mcp/src/protocol-server.ts",
+      "packages/mcp/src/content-tools.ts",
+      "packages/mcp/src/workflow-guide.ts",
+      "plugins/dnd-srd-oracle/publication/prepare-package.mjs"
+    ],
+    "candidateContract": "dnd.srd-oracle.submission-candidate.v3; six actual MCP/policy/behavior/case evidence components; no synthetic Skill passed marker. Old attestation identities are not reusable.",
+    "qualification": {
+      "command": "pnpm --filter @dnd/mcp exec vitest run src/plugin-local-connection.test.ts src/plugin-publication-package.test.ts src/submission-candidate-evidence.test.ts src/submission-live-gate.test.ts --pool=threads --maxWorkers=1",
+      "result": "PASS24tests/4modules",
+      "durationMs": 101560,
+      "testBodyMs": 79150,
+      "logSha256": "84b065c674693279f042844acc9adec60e51dcbe4e4158d9908ba2ecccf585b2",
+      "scope": "Real source stdio + real package builder + candidate behavior/fingerprint + live gate tests. Not installed named activation or whole-candidate CI.",
+      "missingRequiredPrivacyControl": {
+        "result": "PASS1;10skipped",
+        "durationMs": 450,
+        "testBodyMs": 5,
+        "logSha256": "ec9b9b14079583298114399c73869bb914cb2f3727d4ef1341f68d563437bfa2",
+        "meaning": "Strict candidate decoder rejects absent required privacy component as well as retired version/status/Skill component."
+      }
+    },
+    "history": "Frozen studies and digest-pinned exported packages remain immutable."
   }
 }

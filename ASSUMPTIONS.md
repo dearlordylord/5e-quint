@@ -10,19 +10,12 @@ and its SRD 5.2.1 basis or gap.
 Concentration only when the caster has Hit Points above 0 and can take the
 required action.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
-"Incapacitated [Condition]" says that an Incapacitated creature cannot take an
-Action, Bonus Action, or Reaction, and "Concentration" says that Incapacitated
-or Dead ends Concentration. `.references/srd-5.2.1/spells.md`,
-"Casting Time" specifies whether the applicable spell requires a Magic Action,
-Bonus Action, Reaction, or longer casting time.
-`.references/srd-5.2.1/playing-the-game.md`, "Dropping to 0 Hit Points" and
-"Falling Unconscious" establish
-that reaching 0 Hit Points makes a creature Unconscious and subject to the
-Death Saving Throw lifecycle.
-The SRD does not state separately that a spell slot cannot be spent when the
-caster cannot take the required action. The model applies that consequence to
-slot expenditure and starting Concentration.
+**Rules basis / gap:** SRD 5.2.1 `rules-glossary.md`, Incapacitated and
+Concentration; `spells.md`, Casting Time; and `playing-the-game.md`, Dropping to
+0 Hit Points/Falling Unconscious, supply action, Concentration and zero-HP rules.
+The SRD does not separately prohibit spending a slot when the required action
+cannot be taken. This model extends those restrictions to slot expenditure and
+starting Concentration.
 
 ## A2: Turn completion is a timing boundary
 
@@ -137,20 +130,13 @@ between completed attacks, and turn completion remain available; unrelated
 actions, Bonus Actions, spells, features, and unrelated reaction or Legendary
 Action subjects are not part of that continuation.
 
-**Rules basis / gap:** `.references/srd-5.2.1/monsters.md`,
-"Multiattack" says that the listed attacks and additional abilities are part of
-the Attack action. `.references/srd-5.2.1/rules-glossary.md`, "Attack [Action]"
-allows movement between multiple attacks. Its "Prone" entry identifies
-righting yourself by spending half your Speed as a movement option, so Standing
-from Prone retains that permission when enough movement remains.
-`.references/srd-5.2.1/playing-the-game.md`, "Dropping Prone," permits voluntarily
-becoming Prone on the creature's turn without an action or any Speed expenditure;
-the continuation preserves that permission between fully resolved attacks.
-Meanwhile,
-`.references/srd-5.2.1/playing-the-game.md`, "Bonus Actions" leaves the timing
-of an available Bonus Action to the creature unless specified. The SRD does
-not define a replay or interleaving protocol for a partially resolved named
-Multiattack, so the continuation boundary is explicit model policy.
+**Rules basis / gap:** SRD 5.2.1 `monsters.md`, Multiattack, makes its listed
+attacks and abilities part of the Attack action. `rules-glossary.md`, Attack and
+Prone, and `playing-the-game.md`, Dropping Prone, supply between-attack movement,
+standing and voluntary prone rules; Bonus Actions normally leaves their timing
+to the creature. The SRD supplies no replay/interleaving protocol for a partially
+resolved named Multiattack. The narrower continuation above is explicit model
+policy, not a general RAW prohibition on Bonus Actions.
 
 ## A46: An owner's Long Rest does not restore a surviving retained companion
 
@@ -309,20 +295,15 @@ reach to the table: it offers the pickup of a fallen weapon wherever the weapon
 lies, and the caller takes it only when the table rules the creature can reach
 it.
 
-**Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Your
-Turn," lets a creature "interact with one object or feature of the environment
-for free, during either your move or action," and requires the Utilize action
-for a second object. `.references/srd-5.2.1/rules-glossary.md`, "Ready
-[Action]," lets a creature choose "the action you will take in response to
-that trigger, or ... to move up to your Speed," with the example "I'll pull
-the lever that opens it." `.references/srd-5.2.1/rules-glossary.md`,
-"Incapacitated," says "You can't take any action, Bonus Action, or Reaction,"
-and `.references/srd-5.2.1/spells.md`, "Command," says that under Halt the
-target "doesn't move and takes no action." The SRD doesn't say whether a
-creature that can't act may still interact during its move, or whether a
-Reaction, including readied movement, comes with a free interaction. The model
-ties the free interaction to a turn the creature can act on, and lets a
-readied interaction take only the action Ready held.
+**Rules basis / gap:** SRD 5.2.1 `playing-the-game.md`, Your Turn, permits one
+free object interaction during a move or action and charges Utilize for another.
+`rules-glossary.md`, Ready, permits holding an action (including its lever
+example) or movement; Incapacitated and `spells.md`, Command/Halt, restrict acting.
+The SRD does not say whether an unable-to-act creature may interact while moving,
+or whether a Reaction/readied move grants a free interaction. The model ties
+free interaction to an own turn on which the creature can act and makes a
+readied interaction consume only its held action. Reach and exceptional off-turn
+interaction remain Table Decisions.
 
 ## A63: A weapon change after an attack comes before the next attack
 
@@ -338,8 +319,7 @@ a Grapple grabs with, or leave one after it, and it ends the window of the
 attack before it. Other attacks, such as an off-hand attack with a Bonus
 Action, or a Grapple or Shove with a Flurry of Blows Unarmed Strike, carry no
 change and leave a change still left as it was. Preparing Ready grants no
-change before its trigger, so the Grapple or Shove that Ready holds carries
-none. Any change still left at the end of the turn is also gone.
+weapon change; its held Grapple or Shove subject has no preparation-time change. Any change still left at the end of the turn is also gone.
 
 A readied Attack is the Attack action taken with a Reaction when its trigger
 occurs, so its one attack gets the one change too, on another creature's turn.
@@ -359,23 +339,15 @@ implements equipment changes; [attack change windows](packages/battle-runtime/sr
 and [readied release](packages/battle-runtime/src/battle-reducer/readied-attack-weapon-change.ts)
 own their sequencing. A60 retains the table's reachability decision.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Attack
-[Action]," Equipping and Unequipping Weapons, says "You can either equip or
-unequip one weapon when you make an attack as part of this action. You do so
-either before or after the attack." It also says "Equipping a weapon includes
-drawing it from a sheath or picking it up. Unequipping a weapon includes
-sheathing, stowing, or dropping it." "Unarmed Strike" calls an Unarmed Strike
-"a melee attack" whose options include Grapple and Shove, and a Grapple is
-"possible only if ... you have a hand free to grab it." "Ready [Action]" lets
-the creature choose "the action you will take in response to that trigger" and
-"take your Reaction right after the trigger finishes"; an Opportunity Attack is
-"one melee attack" with the Reaction, not the Attack action. The SRD doesn't say
-how long after the attack the change may wait, when a readied attack's change
-after it is chosen, or where a dropped weapon lands. The change belongs to the
-Attack action, so the model ends the window at the action's next attack, which
-keeps each change to one attack, and asks the table where the weapon lands. A
-readied attack's Reaction ends with the attack, so its change after the attack
-is chosen with the release.
+**Rules basis / gap:** SRD 5.2.1 `rules-glossary.md`, Attack/Equipping and
+Unequipping Weapons, grants a weapon change before or after each attack of that
+action; Unarmed Strike includes Grapple/Shove and requires a free grappling hand.
+Ready holds an action, while Opportunity Attack is one Reaction attack rather
+than the Attack action. The SRD does not bound how long an after-attack change
+may wait, choose a readied after-change's commitment point, or locate dropped
+weapons. The model closes the window at the next attack of that action, commits
+a readied after-change with release because its Reaction ends with the attack,
+and asks the table where a dropped weapon lands.
 
 **Temporary implementation restriction (not a rules assumption):** Battle
 brings into the battle only owned weapons it can execute; one it can't stays
@@ -597,15 +569,13 @@ actor dead, the engine passes the rest of that turn and advances to the next
 living participant. When no participant is alive, the order stays where it is,
 no turn action is offered, and the table decides when the battle ends.
 
-**Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Take
-Turns": "Each participant in the battle takes a turn in Initiative order. When
-everyone involved in the combat has had a turn, the round ends. Repeat this
-step until the fighting stops." "Initiative Order": "The Initiative order
-remains the same from round to round." `.references/srd-5.2.1/rules-glossary.md`,
-"Object": "An object is a nonliving, distinct thing", and "Dead" describes a
-dead creature returning to life. The SRD doesn't say whether a dead creature
-is still a participant that takes turns, or who stops the fighting when
-nobody is left alive.
+**Rules basis / gap:** SRD 5.2.1 `playing-the-game.md`, Take Turns and
+Initiative Order, retains participant order across rounds; `rules-glossary.md`,
+Dead, allows returning to life, while Object describes nonliving things. These
+sources do not settle whether a dead creature remains a turn-taking participant
+or who ends combat when nobody is alive. The policy above preserves its place
+and expiry boundaries without offering decisions, and leaves ending combat to
+the table.
 
 ## A75: Careful Spell's automatic success overrides a condition's automatic failure
 
@@ -632,17 +602,13 @@ Form is Huge, and a reduced one is Medium. When the feature ends, the spell's
 change applies to the creature's own size again. The question whether the
 creature's space is big enough asks about the size it would end up with.
 
-**Rules basis / gap:** `.references/srd-5.2.1/character-origins.md`, Goliath,
-"Large Form": "you can change your size to Large as a Bonus Action if you're in
-a big enough space." `.references/srd-5.2.1/spells.md`, "Enlarge/Reduce":
-"The target's size increases by one category—from Medium to Large, for
-example", and "The target's size decreases by one category—from Medium to
-Small, for example." Large Form names a size; Enlarge/Reduce changes the size
-the target has. The SRD doesn't say which applies first when both are active.
-Reading the spell as a change to whatever size the creature has keeps both
-effects: applying Large Form last would cancel the spell. [Runtime size composition](packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts)
+**Rules basis / gap:** SRD 5.2.1 `character-origins.md`, Goliath/Large Form,
+sets Size to Large in sufficient space; `spells.md`, Enlarge/Reduce, changes
+Size by a category. The SRD does not order them. Applying the relative change
+after the set size preserves both effects; applying the setter last would
+cancel the spell. [Runtime size composition](packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts)
 and [formal size composition](packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt)
-own this projection.
+own the projection.
 
 ## A77: A Wild Shape form ends a species trait's ongoing feature
 
@@ -652,15 +618,11 @@ with all of its effects: its size, Speed bonus and Advantage. The trait can't
 be started while the creature is in a form. An ongoing feature that a class
 feature started, such as Rage, is unaffected.
 
-**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, Wild Shape, "Game
-Statistics": "Your game statistics are replaced by the Beast's stat block, but
-you retain your creature type; Hit Points; Hit Point Dice; Intelligence,
-Wisdom, and Charisma scores; class features; languages; and feats." Species
-traits aren't on that list, so the form doesn't have them. The SRD doesn't say
-what happens to a trait's effect that is already running when the form is
-taken. Reading it as ended, rather than paused, means the effect doesn't come
-back when the form ends, since the creature no longer had the trait while the
-effect would have run. [Ongoing-feature retention](packages/battle-runtime/src/battle-reducer/creature-state-queries.ts)
+**Rules basis / gap:** SRD 5.2.1 `classes.md`, Wild Shape/Game Statistics,
+lists retained statistics, class features, languages and feats, but not species
+traits. It does not settle an already-running species trait effect. The model
+ends rather than pauses it, so reversion does not restore that effect; class
+features remain retained. [Ongoing-feature retention](packages/battle-runtime/src/battle-reducer/creature-state-queries.ts)
 owns the runtime projection.
 
 ## A78: A feature die on any ability check or saving throw is asked with the other added dice
@@ -714,14 +676,12 @@ no battle procedure gives or removes a level. A Character Sheet at level 6 is
 refused at the battle handoff, since its death of Exhaustion has no lifecycle
 state for the battle to start from.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
-"Exhaustion [Condition]": "When you make a D20 Test, the roll is reduced by 2
-times your Exhaustion level." "You die if your Exhaustion level is 6."
-"Passive Perception": "A creature's Passive Perception equals 10 plus the
-creature's Wisdom (Perception) check bonus. If the creature has Advantage on
-such checks, increase the score by 5." The SRD says what Advantage does to
-the score but not whether a penalty to the roll changes it, and doesn't say
-how a creature dead of Exhaustion enters a battle.
+**Rules basis / gap:** SRD 5.2.1 `rules-glossary.md`, Exhaustion, penalizes
+the D20 Test roll and makes level 6 fatal. Passive Perception is a score derived
+from the check bonus with an explicit Advantage adjustment. The SRD does not
+say whether a roll penalty changes that score or how death from Exhaustion
+enters battle. The model therefore leaves the score unchanged and refuses the
+unsupported lethal handoff; it introduces no battle exhaustion-change procedure.
 
 ## A81: A numeric spell effect is as potent as the size of its change
 
@@ -763,12 +723,11 @@ affects it again when the Immunity ends if nothing has ended the condition in
 the meantime. A condition the creature is immune to when it would be applied
 is never applied.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Immunity":
-"If you have Immunity to a damage type or a condition, it doesn't affect you in
-any way." The SRD doesn't say whether gaining Immunity ends a condition the
-creature already has. "Condition" says that "various rules define how to end a
-condition", and Immunity isn't one of them, so the model keeps the condition
-and only stops it affecting the creature.
+**Rules basis / gap:** SRD 5.2.1 `rules-glossary.md`, Immunity, says an immune
+condition has no effect, but does not say gaining Immunity ends an existing
+condition. Condition delegates ending to specific rules. The model suppresses
+its effects without ending it; application-time immunity still prevents
+application.
 
 ## A84: Cutting Words can target the Bard's own successful ability check
 
@@ -790,12 +749,10 @@ ended on every creature, for example when each target of Sleep, Hypnotic
 Pattern or Hideous Laughter has been woken, shaken or has saved, the caster's
 Concentration on that spell ends too.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
-"Concentration", lists what breaks Concentration (another Concentration effect,
-damage, Incapacitated or Dead) and says the creator "can end Concentration at
-any time", but doesn't say what happens to Concentration on a spell that no
-longer affects anything. The model ends it, since nothing is left for the
-caster to concentrate on.
+**Rules basis / gap:** SRD 5.2.1 `rules-glossary.md`, Concentration, gives
+break conditions and voluntary ending, but does not settle a spell with no
+remaining effects. The model ends Concentration because nothing remains to
+concentrate on.
 
 ## A86: Mixed damage after a failed Deflect Attacks redirect save is a Table Decision
 

@@ -195,6 +195,15 @@ describe("public plugin publication package", () => {
       `[Website](${manifest.interface.websiteURL})`,
     );
     expect(manifest.author.name).toBe("Verified Publisher");
+    expect(manifest).not.toHaveProperty("skills");
+    for (const retiredSkillFile of [
+      "skills/dnd-srd-oracle/SKILL.md",
+      "skills/dnd-srd-oracle/agents/openai.yaml",
+    ]) {
+      await expect(
+        readFile(join(output, retiredSkillFile), "utf8"),
+      ).rejects.toThrow("ENOENT");
+    }
     expect(manifest.mcpServers).toBeUndefined();
     expect(manifest.apps).toBeUndefined();
     await expect(readFile(join(output, ".app.json"), "utf8")).rejects.toThrow(

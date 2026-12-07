@@ -23,3 +23,6 @@ using `applyResolvedDamageToPositiveHitPoints(...)`.
   authored Surface records, and catalog breadth are outside these lanes.
 
 - Fixture bounds must be explicit.
+
+When an effect that lowers Hit Point Maximum is modeled, reaching 0 must make
+the creature dead. Current positive-HP damage does not implement maximum drains.

@@ -141,7 +141,6 @@ function candidateIntegrityIssues(
     release: candidate.release,
     publisherName: candidate.publisherName,
     components: candidate.components,
-    localSkillEvaluationStatus: candidate.localSkillEvaluationStatus,
   });
   return expectedFingerprint === candidate.fingerprint
     ? []

@@ -1,7 +1,7 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "candidateBefore": "96efe8d0c3108371594dc11b0b64d4a54a99c759",
-  "status": "Canonical optional operating/conversation body pruned; required618-byte product descriptor remains. Exact-source independent static compatibility reviewed, not empirical instruction benefit. Historical exported bodies remain unchanged digest-bound publication evidence; source-role disposition is complete in historical-plugin-package-identity.json, without current delivery or efficacy credit.",
+  "status": "Canonical Skill removed under final C retention decision; original source inventory and historical exported bodies preserved. Scoped package/MCP/candidate-v3 tests pass; final combined CI remains open.",
   "files": [
     {
       "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
@@ -827,7 +827,41 @@
     "qualification": "Temporary working disposition. Existing static predictions do not prove empirical player-workflow benefit; final retention still unresolved. Avoid paying for static requalification of each small intermediate text edit.",
     "terminalDisposition": "Final618-byte descriptor has a new actual independent static five-case compatibility review and exact source digest. Prior artifact remains retrievable at pinned commit; no static or installed observation is relabeled."
   },
-  "finalCanonicalDisposition": "public-product-skill-minimization.json",
+  "finalCanonicalDisposition": {
+    "status": "deleted",
+    "decisionRef": "#/canonicalSkillRetirement",
+    "capabilityChange": "Named Skill and starter activation retired; existing MCP connection routes remain. Historical exported packages unchanged.",
+    "qualificationRef": "#/canonicalSkillRetirement/qualification"
+  },
   "sourceSpanEncoding": "UTF-8 exact inclusive source lines, including their original terminal LF. All61 prior hashes preserved unchanged.",
-  "historicalPackageIdentityReceipt": "historical-plugin-package-identity.json"
+  "historicalPackageIdentityReceipt": "historical-plugin-package-identity.json",
+  "canonicalSkillRetirement": {
+    "decision": "Delete the unqualified canonical product Skill and orphan UI metadata; retire the skill-only local marketplace advertisement. Both frozen bundle promotion rules select C; no individual activation-benefit claim is inferred.",
+    "retiredCapability": "Named dnd-srd-oracle Skill discovery/invocation and its starter UI. Metadata-only local package activation is not advertised as a replacement.",
+    "retainedOwners": [
+      "packages/mcp/src/protocol-server.ts",
+      "packages/mcp/src/content-tools.ts",
+      "packages/mcp/src/workflow-guide.ts",
+      "plugins/dnd-srd-oracle/publication/prepare-package.mjs"
+    ],
+    "candidateContract": "dnd.srd-oracle.submission-candidate.v3; six actual MCP/policy/behavior/case evidence components; no synthetic Skill passed marker. Old attestation identities are not reusable.",
+    "qualification": {
+      "command": "pnpm --filter @dnd/mcp exec vitest run src/plugin-local-connection.test.ts src/plugin-publication-package.test.ts src/submission-candidate-evidence.test.ts src/submission-live-gate.test.ts --pool=threads --maxWorkers=1",
+      "result": "PASS24tests/4modules",
+      "durationMs": 101560,
+      "testBodyMs": 79150,
+      "logSha256": "84b065c674693279f042844acc9adec60e51dcbe4e4158d9908ba2ecccf585b2",
+      "scope": "Real source stdio + real package builder + candidate behavior/fingerprint + live gate tests. Not installed named activation or whole-candidate CI.",
+      "missingRequiredPrivacyControl": {
+        "result": "PASS1;10skipped",
+        "durationMs": 450,
+        "testBodyMs": 5,
+        "logSha256": "ec9b9b14079583298114399c73869bb914cb2f3727d4ef1341f68d563437bfa2",
+        "meaning": "Strict candidate decoder rejects absent required privacy component as well as retired version/status/Skill component."
+      }
+    },
+    "history": "Frozen studies and digest-pinned exported packages remain immutable."
+  },
+  "priorCanonicalDescriptorDisposition": "public-product-skill-minimization.json",
+  "priorStatus": "Canonical optional operating/conversation body pruned; required618-byte product descriptor remains. Exact-source independent static compatibility reviewed, not empirical instruction benefit. Historical exported bodies remain unchanged digest-bound publication evidence; source-role disposition is complete in historical-plugin-package-identity.json, without current delivery or efficacy credit."
 }

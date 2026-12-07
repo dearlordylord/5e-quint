@@ -14,10 +14,7 @@ This section is the sole mutable handoff for a new session.
 - Ledger state observed: 2026-09-09
 - Current frontier: `SR-05` is `Available`, but work is paused and no SR-05 work has begun.
 - Last completed checkpoint: `SR-04`, including `SR-04G` / #474.
-- Accepted master landing SHA: `f24d69983cf89b076f9a9bf78fddcf602752c8e9`.
-- Reviewed and gated integration SHA: `1ad255fa7295845bb1e0166dd77561ed4f869a22`.
-- Acceptance: exact integration SHA passed `pnpm quality:milestone`; final review converged at Standards 0 / Spec 0.
-- Ticket state: #474 is closed; #498 tracks the non-blocking correlated-optional-input audit.
+- Exact landing, gate, review and ticket observations belong to the [historical receipts](#milestone-receipts); they do not certify the current checkout.
 - Active owner or write lease: none. The completed integration branch and worktree are retired.
 - Resume action: create a fresh short-lived `SR-05` landing branch from current `master` only when the operator authorizes continuation.
 
@@ -169,24 +166,6 @@ starts from the accepted `SR-03` SHA. Publication regeneration and `SR-09`–
 
 ## Integration and review loop
 
-Every master-merge landing unit follows the same loop:
-
-```text
-accepted master SHA
-  -> landing-unit integration worktree
-       -> implementation worktrees with disjoint leases
-       -> focused tests and lane review
-       -> merge completed lanes into integration
-       -> synchronize latest master
-       -> regenerate shared projections once
-       -> composite RAW/domain/architecture/standards reviews
-       -> focused join gates and named milestone gate
-  -> merge landing unit into master
-  -> ticket evidence
-  -> ledger-only receipt commit on master
-  -> delete landing-unit branches/worktrees
-```
-
 The integration branch is coordination state, not an alternate product line.
 No subsequent checkpoint branches from it before it lands on `master`. If a
 coordination checkpoint contains more than one same-day master merge, allocate
@@ -248,8 +227,11 @@ aggregate blindly.
 
 ### `SR-09`–`SR-11`: publication integrity
 
-#98 is already closed. Land #99, then #409, then #410 separately with black-box
-receipts. After #410, close parent #45 only if its full remaining outcome is
+Land the typed two-slot Surface publication store (#99), then live cross-process
+lease/recovery (#409), then every public CLI path through that sole store
+operation with bypasses removed (#410), separately with black-box receipts.
+The generated aggregate/schema prerequisite (#98) does not establish these
+outcomes. After #410, close parent #45 only if its full remaining outcome is
 true. This train may advance beside admission/QNT work subject to the shared
 Surface lease.
 
@@ -298,33 +280,6 @@ Surface lease.
   and two-round reviewer loop. Every fix lands normally and restarts the full
   gate on the new SHA. Close #38 only against the final coherent state.
 - Stop before #39.
-
-## Parallel shape
-
-```text
-SR-00 -> SR-01 -> SR-02
-                    |
-           +--------+--------+
-           |                 |
-           v                 v
-        SR-03              SR-12 -> SR-13 implementation
-           |                             |
-       +---+---+                         |
-       |       |                         |
-       v       v                         |
-    SR-04    SR-09                       |
-       |       |                         |
-    SR-05    SR-10                       |
-       |       |                         |
-    SR-06    SR-11                       |
-       |                                 |
-    SR-07                               |
-       |                                 |
-    SR-08 -------------------------------+
-       |
-    SR-13 complete -> SR-14 -> SR-15 -> SR-16 -> SR-17 -> SR-18 --+
-    SR-11 -------------------------------------------------------+-> SR-19
-```
 
 ## Receipt format
 

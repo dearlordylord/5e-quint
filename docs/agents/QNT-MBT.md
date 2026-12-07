@@ -15,4 +15,3 @@ prove universal semantic purity.
 The following backend constraints still lack qualified automated controls:
 
 - Apalache membership before record-field access.
-- Rust match-arm leaf tracking: wrap single-action arms in `any { action, }`.

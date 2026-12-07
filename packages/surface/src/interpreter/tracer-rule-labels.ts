@@ -623,25 +623,24 @@ type ExpertiseSkillSource = Extract<
 export function describeClassLevelChoiceCount(
   choiceCount: SurfaceChoiceCount,
 ): string {
-  switch (choiceCount.kind) {
-    case "class_level_additional_choices":
-      return (
-        `choose ${choiceCount.initial} at acquisition; ` +
-        choiceCount.increases
+  return Match.value(choiceCount).pipe(
+    Match.when(
+      { kind: "class_level_additional_choices" },
+      (count) =>
+        `choose ${count.initial} at acquisition; ` +
+        count.increases
           .map((increase) => `L${increase.atLevel}: +${increase.choose}`)
-          .join(", ")
-      );
-    case "class_level_total_choices":
-      return `choose by class level: ${choiceCount.levels
-        .map((level) => `L${level.atLevel}: ${level.total}`)
-        .join(", ")}`;
-    /* v8 ignore start -- @preserve -- SurfaceChoiceCount is decoder-narrowed to the two class-level variants above */
-    default: {
-      const _exhaustive: never = choiceCount;
-      return _exhaustive;
-    }
-    /* v8 ignore stop -- @preserve */
-  }
+          .join(", "),
+    ),
+    Match.when(
+      { kind: "class_level_total_choices" },
+      (count) =>
+        `choose by class level: ${count.levels
+          .map((level) => `L${level.atLevel}: ${level.total}`)
+          .join(", ")}`,
+    ),
+    Match.exhaustive,
+  );
 }
 
 export function describeExpertiseSkillSource(

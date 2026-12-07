@@ -732,7 +732,7 @@
         "plans/unit-profile-coverage/srd-unit-inventory.json"
       ],
       "lineCount": 1143,
-      "sourcePassComplete": false,
+      "sourcePassComplete": true,
       "claims": [
         {
           "sourceLines": [1, 10],
@@ -1850,7 +1850,8 @@
           ]
         }
       ],
-      "advisoryPruningReceipt": "unit-advisory-pruning.json"
+      "advisoryPruningReceipt": "unit-advisory-pruning.json",
+      "terminalSourceDisposition": "Deleted generated duplicate projection. Exact source rows map to canonical values or renderer-derived labels/aggregates; no unique table-only contract. Canonical product support/acceptance truth is not qualified by rendering."
     },
     {
       "path": "plans/unit-profile-coverage/ULTRA_GOLDEN_GATE.md",
@@ -2026,7 +2027,7 @@
       "sha256": "2f89e88210cec18b85b0af4e5cd79c8de7a6a93b494630975c12c67fdb085d5a",
       "structuredOwners": ["plans/unit-profile-coverage/unit-matrix.json"],
       "lineCount": 2467,
-      "sourcePassComplete": false,
+      "sourcePassComplete": true,
       "claims": [
         {
           "sourceLines": [1, 8],
@@ -2430,7 +2431,8 @@
           ]
         }
       ],
-      "subsequentMetricRepair": "unit-metric-description-pruning.json"
+      "subsequentMetricRepair": "unit-metric-description-pruning.json",
+      "terminalSourceDisposition": "Deleted generated duplicate projection. Exact source rows map to canonical values or renderer-derived labels/aggregates; no unique table-only contract. Canonical product support/acceptance truth is not qualified by rendering."
     }
   ],
   "procedureControlsBefore": {
@@ -2555,5 +2557,495 @@
     "scripts/unit-profile-coverage-self-test.cjs": "1fd186e0195e09012e39184c9e2e59d4e388161270c78e75ed4fdb7716edf513",
     "scripts/rules-kernel-coverage-check.cjs": "9a36a271be799db76da68e755980b2bf16e566e7721d01fad2465cac5e123e48"
   },
-  "subsequentFollowUpPlanRepair": "unit-follow-up-plan-enforcement.json"
+  "subsequentFollowUpPlanRepair": "unit-follow-up-plan-enforcement.json",
+  "semanticSourceFollowups": {
+    "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md": {
+      "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
+      "proposedSourcePassComplete": false,
+      "semanticUpdates": [
+        {
+          "source": {
+            "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
+            "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+            "sourceLines": [5, 5],
+            "sourceUtf8Span": [130, 280],
+            "sourceSha256": "d7b39d4a36f2ce90e40aab366b75b785ccf3b662b98d3733ec79652f7fd23eef",
+            "sourceText": "Generated detail; do not edit or read wholesale. Start with `plans/unit-profile-coverage/README.md` and Metrics, then inspect only the relevant rows.\n"
+          },
+          "classification": "irreducible-judgment",
+          "concept": "Read-order/whole-report advice",
+          "terminalSourceDisposition": "Already deleted from renderer under frozen C; no per-document causal result.",
+          "owners": [
+            "scripts/srd-unit-inventory.cjs",
+            "plans/unit-profile-coverage/srd-unit-inventory.json"
+          ],
+          "qualificationLimit": "Reading preference only; no acceptance removed."
+        },
+        {
+          "source": {
+            "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
+            "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+            "sourceLines": [7, 9],
+            "sourceUtf8Span": [281, 655],
+            "sourceSha256": "e5e7af2f127ddbdd26ab738cb22c3f87db79f1d0dde9edbf4067100865130343",
+            "sourceText": "This is a Unit/catalog backlog denominator, not RAW span coverage and not an MBT queue.\n\nCharacter level and spell level are separate axes. Class-specific access follows each SRD class table. Warlock Pact Magic slots stop at spell level 5; Mystic Arcanum opens spell levels 6-9 at Warlock levels 11, 13, 15, and 17. Paladin and Ranger access follows their own class tables.\n"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "Unit/catalog denominator separate from RAW spans/MBT; character/spell levels and class-specific access distinct",
+          "terminalSourceDisposition": "Delete generated prose where denominator/access functions compute exact scoped rows; retain class-table and closure acceptance in Unit README. Domain facts are not arbitrary instructions.",
+          "owners": [
+            "scripts/srd-unit-inventory.cjs",
+            "plans/unit-profile-coverage/srd-unit-inventory.json",
+            "plans/unit-profile-coverage/README.md"
+          ],
+          "qualificationLimit": "No new RAW correctness or whole-class access qualification; source scope filters/class-table mappings remain finite."
+        },
+        {
+          "source": {
+            "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
+            "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+            "sourceLines": [39, 39],
+            "sourceUtf8Span": [1914, 2247],
+            "sourceSha256": "0205a5c40a3c6e627df6839438c6fe0086e08c21bd927ab06043e31b3cb2b5da",
+            "sourceText": "This is the default `%` for level-1 readiness questions. A row counts only when the Unit/source fact is loaded, character-creation availability is covered where applicable, and battle-relevant behavior is fully usable in battle. Rows with no battle effect count as accepted only through explicit non-runtime or catalog-only closure.\n"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "Readiness requires source load, relevant creation availability and usable battle behavior or explicit no-battle-effect closure",
+          "terminalSourceDisposition": "Remove default-answer metric-selection advice separately. Preserve readiness acceptance in canonical source and Unit README; aggregation is not proof of every row.",
+          "owners": [
+            "scripts/srd-unit-inventory.cjs",
+            "plans/unit-profile-coverage/srd-unit-inventory.json",
+            "scripts/srd-unit-inventory.cjs:battleReadinessClosureFromUnitClaim",
+            "plans/unit-profile-coverage/README.md"
+          ],
+          "qualificationLimit": "Typed closure classification differs from validating a human judgment that no battle effect remains."
+        },
+        {
+          "source": {
+            "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
+            "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+            "sourceLines": [301, 301],
+            "sourceUtf8Span": [10113, 10306],
+            "sourceSha256": "ea5900749f6685802e9a5ad36e1af97c6ecddd16c0718219b1271636e5d0cc13",
+            "sourceText": "These batches are generated planning recommendations for future tracker-authoritative delivery issues. They are not QMBT tasks unless a later issue explicitly promotes battle-runtime behavior.\n"
+          },
+          "classification": "irreducible-judgment",
+          "concept": "Batch order/task promotion recommendation",
+          "terminalSourceDisposition": "Remove future delivery recommendation under frozen C; preserve independently accepted batch acceptance and status/dependency facts. Do not translate suggestedStatus into issue completion.",
+          "owners": [
+            "scripts/srd-unit-inventory.cjs",
+            "plans/unit-profile-coverage/srd-unit-inventory.json"
+          ],
+          "qualificationLimit": "Existing validator checks id/title/nonempty acceptance, not fulfillment of 78 batch contracts."
+        }
+      ],
+      "remainingGaps": [
+        {
+          "status": "OPEN",
+          "concept": "78 retained batch intents/acceptance strings and manual status decisions",
+          "canonicalPointers": [
+            "/recommendedBatches/0",
+            "/recommendedBatches/1",
+            "/recommendedBatches/2",
+            "/recommendedBatches/3",
+            "/recommendedBatches/4",
+            "/recommendedBatches/5",
+            "/recommendedBatches/6",
+            "/recommendedBatches/7",
+            "/recommendedBatches/8",
+            "/recommendedBatches/9",
+            "/recommendedBatches/10",
+            "/recommendedBatches/11",
+            "/recommendedBatches/12",
+            "/recommendedBatches/13",
+            "/recommendedBatches/14",
+            "/recommendedBatches/15",
+            "/recommendedBatches/16",
+            "/recommendedBatches/17",
+            "/recommendedBatches/18",
+            "/recommendedBatches/19",
+            "/recommendedBatches/20",
+            "/recommendedBatches/21",
+            "/recommendedBatches/22",
+            "/recommendedBatches/23",
+            "/recommendedBatches/24",
+            "/recommendedBatches/25",
+            "/recommendedBatches/26",
+            "/recommendedBatches/27",
+            "/recommendedBatches/28",
+            "/recommendedBatches/29",
+            "/recommendedBatches/30",
+            "/recommendedBatches/31",
+            "/recommendedBatches/32",
+            "/recommendedBatches/33",
+            "/recommendedBatches/34",
+            "/recommendedBatches/35",
+            "/recommendedBatches/36",
+            "/recommendedBatches/37",
+            "/recommendedBatches/38",
+            "/recommendedBatches/39",
+            "/recommendedBatches/40",
+            "/recommendedBatches/41",
+            "/recommendedBatches/42",
+            "/recommendedBatches/43",
+            "/recommendedBatches/44",
+            "/recommendedBatches/45",
+            "/recommendedBatches/46",
+            "/recommendedBatches/47",
+            "/recommendedBatches/48",
+            "/recommendedBatches/49",
+            "/recommendedBatches/50",
+            "/recommendedBatches/51",
+            "/recommendedBatches/52",
+            "/recommendedBatches/53",
+            "/recommendedBatches/54",
+            "/recommendedBatches/55",
+            "/recommendedBatches/56",
+            "/recommendedBatches/57",
+            "/recommendedBatches/58",
+            "/recommendedBatches/59",
+            "/recommendedBatches/60",
+            "/recommendedBatches/61",
+            "/recommendedBatches/62",
+            "/recommendedBatches/63",
+            "/recommendedBatches/64",
+            "/recommendedBatches/65",
+            "/recommendedBatches/66",
+            "/recommendedBatches/67",
+            "/recommendedBatches/68",
+            "/recommendedBatches/69",
+            "/recommendedBatches/70",
+            "/recommendedBatches/71",
+            "/recommendedBatches/72",
+            "/recommendedBatches/73",
+            "/recommendedBatches/74",
+            "/recommendedBatches/75",
+            "/recommendedBatches/76",
+            "/recommendedBatches/77"
+          ],
+          "owner": "plans/unit-profile-coverage/srd-unit-inventory.json",
+          "producer": "scripts/srd-unit-inventory.cjs:validateInventory (lines6517-6521)",
+          "detail": "The original source table has distinct Intent/Status/Acceptance besides deleted Next action. Nonempty acceptance validation is not execution or terminal per-batch disposition. Do not blanket-classify this residual as irreducible judgment; split each acceptance predicate, already-implemented data snapshot and removable scheduling preference."
+        }
+      ]
+    },
+    "plans/unit-profile-coverage/UNIT_REPORT.md": {
+      "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+      "proposedSourcePassComplete": false,
+      "semanticUpdates": [
+        {
+          "source": {
+            "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+            "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+            "sourceLines": [5, 5],
+            "sourceUtf8Span": [89, 245],
+            "sourceSha256": "a02499cd3cb20900bd89424bb39aa9b55f320b8f691989e7e87ad340209dd771",
+            "sourceText": "Generated detail; do not edit or read wholesale. Start with `plans/unit-profile-coverage/README.md` and Report Health, then inspect only the relevant rows.\n"
+          },
+          "classification": "irreducible-judgment",
+          "concept": "Read-order/whole-report advice",
+          "terminalSourceDisposition": "Already deleted under frozen C; no replacement hub needed.",
+          "owners": [
+            "scripts/unit-profile-coverage-report.cjs",
+            "plans/unit-profile-coverage/unit-matrix.json"
+          ],
+          "qualificationLimit": "No per-document causal effect inferred."
+        },
+        {
+          "source": {
+            "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+            "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+            "sourceLines": [7, 7],
+            "sourceUtf8Span": [246, 583],
+            "sourceSha256": "843e1aabe431cf0d453694d3784e16d8c1e4cd9f92d877113b6129793e52322d",
+            "sourceText": "SRD 5.2.1 is conceptually part of Classic, but it is stored separately because the SRD collection has Creative Commons SRD provenance and distribution policy. The Classic 2024 library is a derived view from the SRD collection plus the Classic non-SRD mechanics-only collection; mixed authored provenance is not a valid collection state.\n"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "SRD versus renamed mechanics-only authored provenance and derived Classic view",
+          "terminalSourceDisposition": "Delete duplicate explanation; preserve collection policy and actual finite provenance validation.",
+          "owners": [
+            "scripts/unit-profile-coverage-report.cjs",
+            "plans/unit-profile-coverage/unit-matrix.json",
+            "plans/unit-profile-coverage/collections.json",
+            "scripts/unit-profile-coverage-validation.cjs:314-328",
+            "plans/unit-profile-coverage/README.md:Collection Boundaries"
+          ],
+          "qualificationLimit": "Validator distinguishes typed provenance; conceptual/library policy and external publication review are not universally proved."
+        },
+        {
+          "source": {
+            "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+            "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+            "sourceLines": [36, 36],
+            "sourceUtf8Span": [1580, 1911],
+            "sourceSha256": "83898cfbc594e22b0814e4d4ada38544428358f525d61ae1fe58c9e5d793aba2",
+            "sourceText": "Coverage rows are denominator-specific gates, not weighted completion scores. Unit-scoped denominators count distinct Unit identities; profile-scoped denominators count profile records or per-Unit profile facts as stated. Prose length, deferred-mechanics text, and source-row narrative weight do not add hidden denominator weight.\n"
+          },
+          "classification": "restates-code",
+          "concept": "Metric denominators distinguish identities/profiles, not narrative weight",
+          "terminalSourceDisposition": "Delete duplicate metric implementation explanation; keep metricDefinitions and direct numerator/denominator functions.",
+          "owners": [
+            "scripts/unit-profile-coverage-report.cjs",
+            "plans/unit-profile-coverage/unit-matrix.json"
+          ],
+          "qualificationLimit": "No score implies whole-game completeness."
+        },
+        {
+          "source": {
+            "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+            "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+            "sourceLines": [58, 58],
+            "sourceUtf8Span": [6050, 6411],
+            "sourceSha256": "88ea876dfe8ba511088747e2b5079708a56c9f96e9579ac4732114477f41bb61",
+            "sourceText": "Background, feat, spell, and class-feature groups are counted from installed Unit identities and supported profile facts. The selected-identity replay denominator is scoped to Unit identities that need replay evidence; whole-claim non-applicable dispositions are excluded, while deferred-portion non-applicable dispositions remain visible in a separate bucket.\n"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "Identity replay required versus whole/deferred nonapplicable denominator",
+          "terminalSourceDisposition": "Delete computed metric explanation; preserve exact not-applicable kind/owner data and Unit README acceptance.",
+          "owners": [
+            "scripts/unit-profile-coverage-report.cjs",
+            "plans/unit-profile-coverage/unit-matrix.json",
+            "scripts/unit-profile-coverage-report.cjs:selectedIdentityEvidenceStatus/selectedIdentityReplayCoverageMetric",
+            "scripts/unit-profile-coverage-validation.cjs:deferredMechanicsSelectedIdentityDispositionIssues"
+          ],
+          "qualificationLimit": "Reason shape validation is not proof that human nonapplicability decision is correct or that supported runtime portion was replayed."
+        },
+        {
+          "source": {
+            "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+            "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+            "sourceLines": [78, 78],
+            "sourceUtf8Span": [8155, 8589],
+            "sourceSha256": "612ab931c9504dcf4dab73c885454e9c17c0ad30e845904f9836fc61b8b125a6",
+            "sourceText": "The Unit matrix owns authored-content breadth. `plans/rules-kernel-coverage/profile-obligations.jsonl` owns the reducer-semantic join from rules-kernel-admitted mechanics profiles to QNT-connected rules-kernel obligations. Projection-only Character Creation and Character Sheet profiles with no QNT owner and no explicit profile-obligation mapping remain covered by their profile runtime evidence rather than this rules-kernel chain.\n"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "Unit breadth versus reducer-semantic kernel join; projection-only owner evidence distinction",
+          "terminalSourceDisposition": "Delete duplicate join explanation; keep profile-obligations structured join and active Unit README acceptance.",
+          "owners": [
+            "scripts/unit-profile-coverage-report.cjs",
+            "plans/unit-profile-coverage/unit-matrix.json",
+            "plans/rules-kernel-coverage/profile-obligations.jsonl",
+            "plans/unit-profile-coverage/README.md"
+          ],
+          "qualificationLimit": "Finite joins do not establish every QNT oracle/profile or every runtime action."
+        },
+        {
+          "source": {
+            "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+            "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+            "sourceLines": [520, 520],
+            "sourceUtf8Span": [175873, 176126],
+            "sourceSha256": "dc9554f82bb9104aefe7d143f6b1eea4f440a37a5400a40984f9cd5f55328717",
+            "sourceText": "This raw inventory lists authored Surface records that are absent from the installed Unit catalog. The triage section below is the planning-pressure view; non-runtime data and duplicate content issues are not counted as runtime implementation pressure.\n"
+          },
+          "classification": "restates-code",
+          "concept": "Authored missing catalog inventory versus runtime triage pressure",
+          "terminalSourceDisposition": "Delete duplicate data-view explanation; keep separate catalogAdmission/triage fields.",
+          "owners": [
+            "scripts/unit-profile-coverage-report.cjs",
+            "plans/unit-profile-coverage/unit-matrix.json"
+          ],
+          "qualificationLimit": "Surface presence does not establish Unit catalog admission or battle support."
+        },
+        {
+          "source": {
+            "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+            "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+            "sourceLines": [1496, 1497],
+            "sourceUtf8Span": [394658, 395065],
+            "sourceSha256": "94ecf19fcffaae7014460d8f88d6e28bd465f8fac6747cd7a1b2b3ec9436c9dc",
+            "sourceText": "This generated view lists `profile-subset-supported` and `supported-profile` Units that have no `selected-identity-replay` evidence row and no selected-identity non-applicable disposition at the whole-claim or deferred-mechanics boundary.\nDeferred-portion non-applicable rows are not replay gaps; they are listed in the next section so they remain visible without being counted as missing replay witnesses.\n"
+          },
+          "classification": "restates-code",
+          "concept": "Missing selected replay versus deferred-portion nonapplicable",
+          "terminalSourceDisposition": "Delete duplicate partition explanation; functions and source disposition data preserve buckets.",
+          "owners": [
+            "scripts/unit-profile-coverage-report.cjs",
+            "plans/unit-profile-coverage/unit-matrix.json",
+            "scripts/unit-profile-coverage-report.cjs:selectedIdentityEvidenceStatus"
+          ],
+          "qualificationLimit": "No new execution or nonapplicable judgment qualification."
+        },
+        {
+          "source": {
+            "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
+            "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+            "sourceLines": [1524, 1524],
+            "sourceUtf8Span": [399862, 400057],
+            "sourceSha256": "56481e10109d21d15231f57d9017ac05d63aef15a0361d369115cf9e5ea0cdc0",
+            "sourceText": "These profile-subset rows have no selected-identity replay witness, but the declared selected-identity non-applicable reason applies only to deferred mechanics outside promoted replay ownership.\n"
+          },
+          "classification": "mechanically-enforceable",
+          "concept": "Closed deferred mechanics do not satisfy runtime supported replay obligation",
+          "terminalSourceDisposition": "Retain acceptance in Unit README Claim Convention; delete generated duplicate explanation.",
+          "owners": [
+            "scripts/unit-profile-coverage-report.cjs",
+            "plans/unit-profile-coverage/unit-matrix.json",
+            "plans/unit-profile-coverage/README.md:Claim Convention"
+          ],
+          "qualificationLimit": "Supported identity replay still requires actual Unit-bearing production action/projection evidence."
+        }
+      ],
+      "remainingGaps": [
+        {
+          "status": "OPEN",
+          "concept": "Per-Unit authored support/deferred/closure decisions in three original tables",
+          "sourceSections": [
+            {
+              "lines": [171, 440],
+              "name": "Supported Unit Claims"
+            },
+            {
+              "lines": [441, 517],
+              "name": "Profile Subset Supported Unit Claims"
+            },
+            {
+              "lines": [1530, 1804],
+              "name": "Unsupported And Widening Pressure"
+            }
+          ],
+          "owners": [
+            "plans/unit-profile-coverage/unit-claims.jsonl",
+            "scripts/unit-profile-coverage-claim-scan.cjs",
+            "scripts/unit-profile-coverage-validation.cjs"
+          ],
+          "detail": "Current matrix has198 unsupported-profile,72 profile-subset-supported,265 supported-profile and121 no-claim Units (656 total). Those are current declared records, not counts of original unresolved source claims. A per-record semantic review is still needed for reasons, supportedMechanics, deferredMechanics, followUpPlan and not-applicable/closure decisions. Do not count moving those strings into JSON as enforcement."
+        }
+      ]
+    }
+  },
+  "projectionValueOwnership": {
+    "artifactSha256": "ff1a79c3abfc12c6f029d64c3eb93114a9fbd04eb13b048889acd2c97e800123",
+    "artifactBytes": 18958114,
+    "scope": "Original source value ownership, not product support or truth qualification. All source row spans/hashes checked against immutable Git bodies; no unique report-only table contract identified. Canonical free text remains independently classified product data/acceptance, not enforcement.",
+    "files": {
+      "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md": {
+        "sourceBytes": 435353,
+        "sourceSha256": "8e3668c3bc44c34e6ac281ec5427bd52d231039224db150c6050874bd95c281f",
+        "tableRows": 791,
+        "canonicalSource": "plans/unit-profile-coverage/srd-unit-inventory.json",
+        "renderer": "scripts/srd-unit-inventory.cjs:renderSrdUnitInventory (line6532)",
+        "cellCounts": {
+          "renderer-derived-or-unmapped": 699,
+          "canonical-scalar-projection": 6892,
+          "composed-canonical-values": 1618
+        },
+        "unmappedLongCells": [],
+        "currentFreeStringFieldCounts": {
+          "scope": 1,
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "13": 1,
+          "14": 1,
+          "15": 1,
+          "16": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1,
+          "22": 1,
+          "23": 1,
+          "24": 1,
+          "25": 1,
+          "26": 1,
+          "27": 1,
+          "28": 1,
+          "29": 1,
+          "30": 1,
+          "31": 1,
+          "32": 1,
+          "33": 1,
+          "34": 1,
+          "35": 1,
+          "36": 1,
+          "37": 1,
+          "38": 1,
+          "39": 1,
+          "40": 1,
+          "41": 1,
+          "42": 1,
+          "43": 1,
+          "44": 1,
+          "45": 1,
+          "46": 1,
+          "47": 1,
+          "48": 1,
+          "49": 1,
+          "50": 1,
+          "51": 1,
+          "52": 1,
+          "53": 1,
+          "54": 1,
+          "55": 1,
+          "56": 1,
+          "intent": 78,
+          "acceptance": 78,
+          "evidence": 931,
+          "reason": 793,
+          "evidenceBoundary": 340,
+          "detail": 8,
+          "owner": 28
+        },
+        "uniqueReportContractConclusion": "No report-table-only contract/prose identified: narrative scalar/compound cells map to original canonical JSON values; remaining cells are renderer headers, labels, sentinels, boolean/metric/cardinality formatting. Existing report-reproduction receipts independently bind whole rendered output. This establishes value ownership, not truth or enforcement of retained JSON strings."
+      },
+      "plans/unit-profile-coverage/UNIT_REPORT.md": {
+        "sourceBytes": 668180,
+        "sourceSha256": "2f89e88210cec18b85b0af4e5cd79c8de7a6a93b494630975c12c67fdb085d5a",
+        "tableRows": 2353,
+        "canonicalSource": "plans/unit-profile-coverage/unit-matrix.json",
+        "renderer": "scripts/unit-profile-coverage-report.cjs:renderReport (line882)",
+        "cellCounts": {
+          "renderer-derived-or-unmapped": 591,
+          "canonical-scalar-projection": 7553,
+          "composed-canonical-values": 740
+        },
+        "unmappedLongCells": [],
+        "currentFreeStringFieldCounts": {
+          "sourceBoundary": 602,
+          "reason": 790,
+          "note": 614,
+          "owner": 1,
+          "mechanic": 128,
+          "0": 114,
+          "1": 112,
+          "2": 93,
+          "3": 90,
+          "4": 73,
+          "5": 57,
+          "6": 36,
+          "7": 23,
+          "8": 14,
+          "9": 13,
+          "10": 5,
+          "11": 5,
+          "12": 4,
+          "13": 4,
+          "14": 3,
+          "requiredOutput": 13,
+          "15": 2,
+          "16": 2,
+          "17": 2,
+          "18": 2,
+          "19": 2,
+          "20": 1,
+          "21": 1,
+          "futureProfileOwner": 1
+        },
+        "uniqueReportContractConclusion": "No report-table-only contract/prose identified: narrative scalar/compound cells map to original canonical JSON values; remaining cells are renderer headers, labels, sentinels, boolean/metric/cardinality formatting. Existing report-reproduction receipts independently bind whole rendered output. This establishes value ownership, not truth or enforcement of retained JSON strings."
+      }
+    }
+  }
 }

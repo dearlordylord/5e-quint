@@ -10,11 +10,10 @@
   "repository": "https://github.com/dearlordylord/5e-quint",
   "license": "Apache-2.0",
   "keywords": ["5.5e", "SRD", "character creation", "battle"],
-  "skills": "./skills/",
   "interface": {
     "displayName": "5.5e SRD Oracle",
     "shortDescription": "Create 5.5e SRD characters and simulate rule-faithful battles.",
-    "longDescription": "Provides one focused conversation Skill for the existing SRD MCP runtime, covering redistributable catalog exploration, character creation, and rule-faithful battle play.",
+    "longDescription": "Provides redistributable catalog exploration, character creation, and battle play through the existing SRD MCP runtime.",
     "developerName": "5e Quint developers",
     "category": "Lifestyle",
     "capabilities": ["Interactive"],

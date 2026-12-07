@@ -133,7 +133,7 @@ def validate_receipt_source(document, original):
         else:
             assert [start, end] == [offsets[first - 1], offsets[last]]
         assert hashlib.sha256(original[start:end]).hexdigest() == claim['sourceSha256']
-        assert claim.get('disposition') or claim.get('dispositionRef')
+        assert claim.get('disposition') or claim.get('dispositionRef') or claim.get('proseDisposition')
         if document.get('dispositionAuthorityRequired'):
             ledger.validate_claim_authority(claim, document['dispositions'])
         covered[start:end] = b'1' * (end - start)
@@ -151,6 +151,10 @@ for name in [
     'character-sheet-readme-reconciliation.json',
     'character-battle-readme-reconciliation.json',
     'public-mcp-operations-partial-reconciliation.json',
+    'forest-qnt-adr-reconciliation.json',
+    'surface-readme-reconciliation.json',
+    'rule-core-readme-reconciliation.json',
+    'mushroom-collection-contract-reconciliation.json',
     'iroh-research-reconciliation.json',
     'root-readme-reconciliation.json',
     'oauth-provider-research-reconciliation.json',
@@ -204,7 +208,14 @@ for name in [
     'shared-algebras-readme-reconciliation.json',
 ]:
     receipt = json.loads((root / name).read_text())
-    documents = [file | {'sourceCommit': receipt['sourceCommit']} for file in receipt['files']] if name == 'scenario-input-claim-inventory.json' else [receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']} if name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json', 'incursion-research-reconciliation.json', 'shared-algebras-readme-reconciliation.json', 'character-battle-readme-reconciliation.json', 'assumptions-full-source-inventory.json'} else receipt]
+    if name == 'scenario-input-claim-inventory.json':
+        documents = [file | {'sourceCommit': receipt['sourceCommit']} for file in receipt['files']]
+    elif name in {'rule-core-readme-reconciliation.json', 'mushroom-collection-contract-reconciliation.json'}:
+        documents = [receipt['source'] | {'claims': receipt['claims'], 'sourceCommit': receipt['source'].get('sourceCommit', receipt.get('sourceCommit'))}]
+    elif name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json', 'incursion-research-reconciliation.json', 'shared-algebras-readme-reconciliation.json', 'character-battle-readme-reconciliation.json', 'assumptions-full-source-inventory.json', 'forest-qnt-adr-reconciliation.json', 'surface-readme-reconciliation.json'}:
+        documents = [receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']}]
+    else:
+        documents = [receipt]
     for document in documents:
         original_bytes = subprocess.check_output(['git', 'show', document['sourceCommit'] + ':' + document['path']])
         validate_receipt_source(document, original_bytes)

@@ -346,6 +346,15 @@ describe("Surface trace rule labels", () => {
       }),
     ).toBe("choose 2 at acquisition; L5: +1");
     expect(
+      describeClassLevelChoiceCount({
+        kind: "class_level_total_choices",
+        levels: [
+          { atLevel: 1, total: 2 },
+          { atLevel: 5, total: 3 },
+        ],
+      }),
+    ).toBe("choose by class level: L1: 2, L5: 3");
+    expect(
       describeProficiencyGrant({
         kind: "mixed",
         fixed: [{ kind: "skill", skill: "arcana" }],

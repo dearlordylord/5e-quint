@@ -4,25 +4,19 @@
 
 Private mining inputs, Mechanical Correspondence, and non-public review evidence
 live in the independent Private Authoring Repository. They are pre-publication
-evidence, not package inputs. This package must compile, test, and run without a
-private checkout or revision.
+evidence, not package inputs or rules authority. This package must compile,
+test, and run without a private checkout or revision.
 
 Only approved authored source records cross into this repository. Public JSON,
 traces, catalogs, and manifests are derived from those public sources.
 
 ## RAW locator and publication prose boundary
 
-`rulesExcerpt` is intentionally absent from canonical Dhall and content JSON.
-It is readable publication output, not authored mechanics or runtime input;
+`rulesExcerpt` is readable publication output, not authored mechanics or runtime input;
 reducers must continue to consume typed Surface facts. Nested prose remains
 part of canonical records where the expression is itself authored input or
 where an existing typed migration has not yet replaced prose-sensitive support
 code.
-
-Standalone Stat Block records preserve every Save modifier printed by their
-source in `savingThrowModifiers`, including values equal to the corresponding
-ability modifier. A source that prints a six-ability Save table must retain all six
-entries rather than treating the table as a derived shorthand.
 
 [Restriction types](src/surface/stat-block-types.ts) and
 [schemas](src/surface/schema-spell.ts) own the closed invocation-delta contract.
@@ -38,8 +32,7 @@ holes, and parity tests. They must not recover missing rule facts from a concret
 Unit id, Spell id, feature name, or authored slug.
 
 If a runtime needs a fact to execute a rule, that fact belongs either in the
-authored Surface record or in table/runtime input. It must not be hidden in a
-runtime branch such as "if this is Fireball, do Fireball things."
+authored Surface record or in table/runtime input. Do not recover it from an authored identity.
 
 ## Character-Creation Records
 
@@ -96,11 +89,10 @@ inherited damage type before reducers consume it.
 
 ## Relationship to private authoring evidence
 
-Private survey proposals and verdicts may inform pre-publication review, but
-they are not Surface inputs or rules authority. A widening enters this package
-only as a typed public schema change backed by public-source tests and the
-applicable RAW trace. Public authoring and verification must remain complete
-when the Private Authoring Repository is unavailable.
+A widening enters this package only as a typed public schema change backed by
+public-source tests and the applicable RAW trace. Public authoring and
+verification must remain complete when the Private Authoring Repository is
+unavailable.
 
 As authored records land in this package, their outcomes should be reflected
 back into the survey corpus as ground-truth verdicts before the corpus is used

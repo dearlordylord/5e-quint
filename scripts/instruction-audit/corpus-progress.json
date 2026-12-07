@@ -2,13 +2,13 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
-    "source-pass-complete": 217,
+    "source-pass-complete": 240,
     "common-authoritative-or-historical-reference-data": 69,
     "root-body-alias": 1,
-    "pending-source-claim-reconciliation": 23,
+    "pending-source-claim-reconciliation": 0,
     "root-partial": 1,
-    "projection-removed-source-pass-complete": 32,
-    "projection-removed-semantic-subclaims-open": 3
+    "projection-removed-source-pass-complete": 35,
+    "projection-removed-semantic-subclaims-open": 0
   },
   "limits": [
     "Source-pass completion counts reviewed files, not a universal engineering guarantee. Each linked report declares actual scope and open residuals.",
@@ -551,7 +551,7 @@
     {
       "path": "ASSUMPTIONS.md",
       "bytes": 59613,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "assumptions-full-source-inventory.json",
       "followupReceipts": ["assumptions-runtime-reconciliation.json"]
     },
@@ -582,7 +582,7 @@
     {
       "path": "battle/DOMAIN.md",
       "bytes": 7287,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "battle-domain-glossary-reconciliation.json"
     },
     {
@@ -594,7 +594,7 @@
     {
       "path": "battle/REQUIREMENTS.md",
       "bytes": 34483,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "battle-requirements-reconciliation.json"
     },
     {
@@ -618,7 +618,7 @@
     {
       "path": "docs/adr/0001-forest-of-qnt-slices.md",
       "bytes": 7961,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "forest-qnt-adr-reconciliation.json",
       "followupReceipts": ["architecture-domain-followup-reconciliation.json"]
     },
@@ -715,13 +715,13 @@
     {
       "path": "docs/cleanroom/CONTEXT.md",
       "bytes": 17170,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "cleanroom-context-reconciliation.json"
     },
     {
       "path": "docs/mushroom-playbook/ARCHITECTURE.md",
       "bytes": 7375,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "mushroom-collection-contract-reconciliation.json",
       "followupReceipts": ["architecture-domain-followup-reconciliation.json"]
     },
@@ -747,14 +747,14 @@
     {
       "path": "docs/research/chatgpt-plugin-submission-rejection-audit.md",
       "bytes": 35002,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "plugin-rejection-audit-open.json",
       "followupReceipts": ["research-followup-reconciliation.json"]
     },
     {
       "path": "docs/research/cleanroom-source-readiness-subgraph-refresh.md",
       "bytes": 38560,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "cleanroom-subgraph-refresh-reconciliation.json",
       "followupReceipts": ["research-followup-reconciliation.json"]
     },
@@ -797,7 +797,7 @@
     {
       "path": "docs/research/mcp-starting-equipment-and-weapon-support.md",
       "bytes": 27758,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "equipment-research-reconciliation.json",
       "followupReceipts": ["research-followup-reconciliation.json"]
     },
@@ -828,7 +828,7 @@
     {
       "path": "docs/research/srd-5.2.1-downfallx-defect-index.md",
       "bytes": 17466,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "srd-defect-index-open.json",
       "followupReceipts": ["research-followup-reconciliation.json"]
     },
@@ -848,7 +848,7 @@
     {
       "path": "docs/research/stat-block-restricted-invocation-decomposition.md",
       "bytes": 33167,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "restricted-invocation-research-reconciliation.json",
       "followupReceipts": ["research-followup-reconciliation.json"]
     },
@@ -906,7 +906,7 @@
     {
       "path": "packages/battle-runtime/README.md",
       "bytes": 17108,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "battle-readme-reconciliation.json",
       "followupReceipts": ["package-runtime-followup-reconciliation.json"]
     },
@@ -1005,7 +1005,7 @@
     {
       "path": "packages/shared-algebras/proofs/rule-core/README.md",
       "bytes": 34908,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "rule-core-readme-reconciliation.json",
       "followupReceipts": ["package-runtime-followup-reconciliation.json"]
     },
@@ -1024,7 +1024,7 @@
     {
       "path": "packages/surface/README.md",
       "bytes": 27391,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "surface-readme-reconciliation.json",
       "followupReceipts": ["architecture-domain-followup-reconciliation.json"]
     },
@@ -1085,20 +1085,20 @@
     {
       "path": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
       "bytes": 40882,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "cleanroom-readiness-ledger-reconciliation.json"
     },
     {
       "path": "plans/COMMAND_DELEGATED_END_TURN_ATOMIC_REPLAY_SPEC.md",
       "bytes": 14225,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "command-atomic-replay-open.json",
       "followupReceipts": ["planning-followup-reconciliation.json"]
     },
     {
       "path": "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md",
       "bytes": 19476,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "creation-battle-admission-plan-reconciliation.json"
     },
     {
@@ -1183,7 +1183,7 @@
     {
       "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",
       "bytes": 19221,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "unit-profile-matrix-plan-reconciliation.json",
       "followupReceipts": ["planning-followup-reconciliation.json"]
     },
@@ -1226,13 +1226,13 @@
     {
       "path": "plans/rules-kernel-coverage/PRD_B_C_COVERAGE_AND_GENERATOR_READINESS.md",
       "bytes": 9799,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "kernel-bc-prd-open.json"
     },
     {
       "path": "plans/rules-kernel-coverage/README.md",
       "bytes": 19921,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "kernel-readme-reconciliation.json",
       "followupReceipts": ["planning-followup-reconciliation.json"]
     },
@@ -1245,8 +1245,9 @@
     {
       "path": "plans/sdk-raw-integration/LEVEL1_5_SDK_RAW_INVENTORY.md",
       "bytes": 289338,
-      "status": "projection-removed-semantic-subclaims-open",
-      "receipt": "additional-projection-reconciliation.json"
+      "status": "projection-removed-source-pass-complete",
+      "receipt": "additional-projection-reconciliation.json",
+      "reconciliationState": "Restatement deletion established by source value/renderer ownership; canonical product truth and enforcement remain separate."
     },
     {
       "path": "plans/srd-corpus-audit/authored-prose-policy-research.md",
@@ -1433,7 +1434,7 @@
     {
       "path": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
       "bytes": 21783,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "level5-progression-audit-reconciliation.json"
     },
     {
@@ -1625,7 +1626,7 @@
     {
       "path": "plans/unit-profile-coverage/README.md",
       "bytes": 25337,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "unit-profile-readme-reconciliation.json",
       "followupReceipts": ["planning-followup-reconciliation.json"]
     },
@@ -1710,8 +1711,9 @@
     {
       "path": "plans/unit-profile-coverage/SRD_UNIT_INVENTORY.md",
       "bytes": 435353,
-      "status": "projection-removed-semantic-subclaims-open",
-      "receipt": "remaining-projection-reconciliation.json"
+      "status": "projection-removed-source-pass-complete",
+      "receipt": "remaining-projection-reconciliation.json",
+      "reconciliationState": "Restatement deletion established by source value/renderer ownership; canonical product truth and enforcement remain separate."
     },
     {
       "path": "plans/unit-profile-coverage/ULTRA_GOLDEN_GATE.md",
@@ -1722,8 +1724,9 @@
     {
       "path": "plans/unit-profile-coverage/UNIT_REPORT.md",
       "bytes": 668180,
-      "status": "projection-removed-semantic-subclaims-open",
-      "receipt": "remaining-projection-reconciliation.json"
+      "status": "projection-removed-source-pass-complete",
+      "receipt": "remaining-projection-reconciliation.json",
+      "reconciliationState": "Restatement deletion established by source value/renderer ownership; canonical product truth and enforcement remain separate."
     },
     {
       "path": "plans/unit-profile-coverage/frontier-decisions/README.md",
@@ -1868,12 +1871,12 @@
       "bytes": 7518,
       "status": "source-pass-complete",
       "receipt": "public-product-skill-reconciliation.json",
-      "reconciliationState": "Optional operating body removed; required618-byte product descriptor has exact-bound independent static compatibility evidence. Individual efficacy unestablished, historical exports and other inline producers remain separate."
+      "reconciliationState": "Canonical optional Skill deleted with orphan UI metadata and local marketplace advertisement; named activation retired. MCP/package/candidate-v3 qualification pending; historical exports immutable, no individual efficacy claim."
     },
     {
       "path": "prd/01_UNIT_PROFILE_PARITY_MBT.md",
       "bytes": 16219,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "unit-profile-parity-prd-reconciliation.json",
       "followupReceipts": ["planning-followup-reconciliation.json"]
     },

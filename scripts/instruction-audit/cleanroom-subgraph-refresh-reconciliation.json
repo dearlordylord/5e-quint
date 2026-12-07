@@ -3,8 +3,8 @@
   "path": "docs/research/cleanroom-source-readiness-subgraph-refresh.md",
   "bytes": 38560,
   "sha256": "e8a0c7ab118b4b0f696ccd5bc5817d76f780dd89cd41ca4533be7b7f54cb4165",
-  "sourcePassComplete": false,
-  "status": "Full original-byte inventory. Retire dated branch/tracker/count snapshot and scheduling narrative; remaining semantic/source-readiness/publication acceptance retained, explicitly unqualified.",
+  "sourcePassComplete": true,
+  "status": "Source-disposition complete: original claims reconciled to retained canonical domain/execution acceptance or retired historical/duplicate prose. Independent product acceptance and text-efficacy qualification remain open.",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -13,7 +13,8 @@
       "classification": "irreducible-judgment",
       "concept": "# Cleanroom Source-Readiness Subgraph Refresh",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [3, 3],
@@ -22,7 +23,8 @@
       "classification": "restates-code",
       "concept": "Research date: **2026-08-30**",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [5, 5],
@@ -31,7 +33,8 @@
       "classification": "restates-code",
       "concept": "Audited `master`: **`f6606edda6559bb154c9d0f4f6886faf1ab7885d`**",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [7, 7],
@@ -40,7 +43,8 @@
       "classification": "restates-code",
       "concept": "Repository: [dearlordylord/5e-quint](https://github.com/dearlordylord/5e-quint)",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [9, 9],
@@ -49,7 +53,8 @@
       "classification": "irreducible-judgment",
       "concept": "## Question and scope",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [11, 13],
@@ -58,7 +63,8 @@
       "classification": "restates-code",
       "concept": "This report refreshes the informal **“our subgraph”**: the source-owned work that must converge before a genuine Cleanroom Acceptance Run can begin. The run itself, [#39](https://github.com/dearlordylord/5e-qui",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [15, 19],
@@ -67,7 +73,8 @@
       "classification": "restates-code",
       "concept": "The requested tickets are #52, #464–#478, #117, #118, #29, #31, #34, #40, #35, and #36. The audit also follows live native relationships far enough to make that graph truthful: the open catalog reconstruction, ",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [21, 21],
@@ -76,7 +83,8 @@
       "classification": "restates-code",
       "concept": "The ordering of evidence is deliberate:",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [23, 26],
@@ -85,7 +93,8 @@
       "classification": "restates-code",
       "concept": "1. the checked-out `master` code and generated artifacts; 2. open integration branches and commits that have not reached `master`; 3. live GitHub issue/sub-issue/dependency state; 4. ticket prose and historical",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [28, 33],
@@ -94,7 +103,8 @@
       "classification": "restates-code",
       "concept": "This report did not mutate source or branch state. During the research window, the integration owner reconciled four stale Opaque Oracle aggregates in the tracker: #63, #61, #32, and #33 were closed against int",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [35, 35],
@@ -103,7 +113,8 @@
       "classification": "irreducible-judgment",
       "concept": "## Executive judgment",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [37, 38],
@@ -112,7 +123,8 @@
       "classification": "restates-code",
       "concept": "The purpose and overall decomposition remain sound, but **the currently shown critical path is not executable from `master` as written**.",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [40, 40],
@@ -121,7 +133,8 @@
       "classification": "restates-code",
       "concept": "Three corrections dominate every scheduling decision:",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [42, 66],
@@ -130,7 +143,8 @@
       "classification": "restates-code",
       "concept": "1. **Converge the real implementation baselines first.** Current `master` publishes 399 Units and 21 Stat Blocks. The #52 family claims a 434-Unit, 330-Stat-Block, 226-spell baseline that exists in the still-op",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [68, 71],
@@ -139,7 +153,8 @@
       "classification": "restates-code",
       "concept": "No requested ticket is already achieved on current `master` except the large implementation portion of #40. Several results exist on pending branches, but they are **merge/reconciliation work**, not grounds for",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [73, 73],
@@ -148,7 +163,8 @@
       "classification": "irreducible-judgment",
       "concept": "## Corrected “our subgraph”",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [75, 75],
@@ -157,7 +173,8 @@
       "classification": "restates-code",
       "concept": "The honest graph is currently:",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [77, 114],
@@ -166,7 +183,8 @@
       "classification": "irreducible-judgment",
       "concept": "```text integration convergence #479 / PR #480 catalog + admission reconstruction ─┐ #386 Effect 4 certification ├─ exact common base ┘ #52 Unit Static Mechanics Admission #464 character-definition roots #465 e",
       "owners": [],
-      "disposition": "Delete dated optional scheduling/decomposition recommendation under frozen C selection; no claim of current issue/branch readiness."
+      "disposition": "Delete dated optional scheduling/decomposition recommendation under frozen C selection; no claim of current issue/branch readiness.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [116, 120],
@@ -175,7 +193,8 @@
       "classification": "irreducible-judgment",
       "concept": "This is a dependency graph, not a prescription to serialize all implementation. After the common integration base exists, owner-local #52 leaves can run in parallel. The #31 verticals can prepare infrastructure",
       "owners": [],
-      "disposition": "Delete dated optional scheduling/decomposition recommendation under frozen C selection; no claim of current issue/branch readiness."
+      "disposition": "Delete dated optional scheduling/decomposition recommendation under frozen C selection; no claim of current issue/branch readiness.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [122, 122],
@@ -184,7 +203,8 @@
       "classification": "irreducible-judgment",
       "concept": "## Current system evidence",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [124, 124],
@@ -193,7 +213,8 @@
       "classification": "irreducible-judgment",
       "concept": "### The checked-out source denominator is not the ticket denominator",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [126, 130],
@@ -202,7 +223,8 @@
       "classification": "restates-code",
       "concept": "The canonical publication is assembled from the Unit and Stat Block collections in [`surface-catalog.ts`](../../packages/surface/src/surface/surface-catalog.ts#L6-L11). On the audited SHA, direct `jq` inspectio",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [132, 132],
@@ -211,7 +233,8 @@
       "classification": "irreducible-judgment",
       "concept": "| Revision | Units | Stat Blocks | Spells | Weapons |",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [133, 133],
@@ -220,7 +243,8 @@
       "classification": "irreducible-judgment",
       "concept": "| ----------------------------- | ----: | ----------: | -----: | ------: |",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [134, 134],
@@ -229,7 +253,8 @@
       "classification": "restates-code",
       "concept": "| audited `master` `f6606edda` | 399 | 21 | 191 | 9 |",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [135, 135],
@@ -238,7 +263,8 @@
       "classification": "restates-code",
       "concept": "| #52 archived base `a0721b7c5` | 434 | 330 | 226 | 9 |",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [136, 136],
@@ -247,7 +273,8 @@
       "classification": "restates-code",
       "concept": "| PR #480 head `110282172` | 434 | 330 | 226 | 9 |",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [138, 143],
@@ -256,7 +283,8 @@
       "classification": "restates-code",
       "concept": "The current checked-in support report independently names 399/399 as its final Unit denominator ([`LEVEL1_9_FULL_SUPPORT.md`](../../plans/unit-profile-coverage/LEVEL1_9_FULL_SUPPORT.md#L14-L28)). That is useful",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [145, 145],
@@ -265,7 +293,8 @@
       "classification": "restates-code",
       "concept": "At current `master`, these expected sources are absent:",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [147, 151],
@@ -274,7 +303,8 @@
       "classification": "irreducible-judgment",
       "concept": "```text packages/surface/src/surface/catalog-install.ts packages/battle-runtime/src/unit-mechanics-admission.ts packages/battle-runtime/src/stat-block-mechanics-admission.ts ```",
       "owners": [],
-      "disposition": "Delete dated optional scheduling/decomposition recommendation under frozen C selection; no claim of current issue/branch readiness."
+      "disposition": "Delete dated optional scheduling/decomposition recommendation under frozen C selection; no claim of current issue/branch readiness.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [153, 155],
@@ -283,7 +313,8 @@
       "classification": "restates-code",
       "concept": "They are present on the #479/PR #480 reconstruction line. Therefore “#51 and #53 are closed” is tracker history, not proof that their implementation is present in the audited source state.",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [157, 157],
@@ -292,7 +323,8 @@
       "classification": "irreducible-judgment",
       "concept": "### Current runtime still re-recognizes authored records",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [159, 160],
@@ -301,7 +333,8 @@
       "classification": "restates-code",
       "concept": "The core design problem behind #464–#478 and #117/#118 is observable in current code:",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [162, 176],
@@ -310,7 +343,8 @@
       "classification": "restates-code",
       "concept": "- `parseSupportedUnitFeatureProfile` accepts an authored Unit and returns either one broad union member or `null`, selecting among a long sequence of parsers ([`unit-feature-support.ts`](../../packages/battle-r",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [178, 180],
@@ -319,7 +353,8 @@
       "classification": "restates-code",
       "concept": "These are decisive evidence that parse-once owner projections, proof-bearing bindings, and dynamic availability remain fresh work. They also explain why a nonempty Battle support profile cannot serve as the com",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [182, 182],
@@ -328,7 +363,8 @@
       "classification": "irreducible-judgment",
       "concept": "### QNT breadth exists, but Cleanroom Conformance Closure does not",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [184, 191],
@@ -337,7 +373,8 @@
       "classification": "restates-code",
       "concept": "The current repository has extensive QNT/proof/MBT infrastructure. Public scripts check QNT inventory, proof closure, proof harness behavior, lane separation, and the full proof command ([`package.json`](../../",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [193, 198],
@@ -349,7 +386,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-12–SR-14: executable QNT conformance",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [200, 202],
@@ -358,7 +397,8 @@
       "classification": "restates-code",
       "concept": "The pending Effect 4 certification branch changes the two area-hazard rows to covered and contains focused QNT/MBT implementations. Thus #407/#408 should be integrated and audited from that branch, not independ",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [204, 204],
@@ -367,7 +407,8 @@
       "classification": "irreducible-judgment",
       "concept": "### The Opaque Oracle implementation is substantially complete",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [206, 219],
@@ -376,7 +417,8 @@
       "classification": "restates-code",
       "concept": "The package already defines its conformance purpose, source-free role, and authority boundary ([`README.md`](../../packages/opaque-oracle/README.md#L3-L30)). It builds a level-one/two workflow projection while ",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [221, 224],
@@ -388,7 +430,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-15–SR-17: delivery artifacts",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [226, 226],
@@ -397,7 +441,8 @@
       "classification": "irreducible-judgment",
       "concept": "### Core, Adapter, Harness, and Source Readiness are not present",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [228, 234],
@@ -406,7 +451,8 @@
       "classification": "restates-code",
       "concept": "The glossary gives distinct roles to Source Readiness, Core, Adapter, Harness, and Oracle ([`CONTEXT.md`](../cleanroom/CONTEXT.md#L19-L53)). Current root scripts contain no Core builder, Rust Adapter smoke test",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [236, 240],
@@ -418,7 +464,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Checkpoint execution notes",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [242, 242],
@@ -427,7 +475,8 @@
       "classification": "irreducible-judgment",
       "concept": "## Ticket-by-ticket dispositions",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [244, 244],
@@ -436,7 +485,8 @@
       "classification": "restates-code",
       "concept": "Disposition meanings:",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [246, 253],
@@ -445,7 +495,8 @@
       "classification": "restates-code",
       "concept": "- **fresh** — outcome and boundary still match current architecture; - **merge/reconcile** — substantive work exists off-master and should be integrated/audited rather than restarted; - **body/dependency correc",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [255, 255],
@@ -454,7 +505,8 @@
       "classification": "irreducible-judgment",
       "concept": "### Static Mechanics Admission and binding",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [257, 257],
@@ -463,7 +515,8 @@
       "classification": "irreducible-judgment",
       "concept": "| Ticket | Disposition | Evidence and required correction |",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [258, 258],
@@ -472,7 +525,8 @@
       "classification": "irreducible-judgment",
       "concept": "| ------------------------------------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------------------------------------",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [259, 259],
@@ -484,7 +538,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [260, 260],
@@ -496,7 +552,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [261, 261],
@@ -508,7 +566,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [262, 262],
@@ -520,7 +580,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [263, 263],
@@ -532,7 +594,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [264, 264],
@@ -544,7 +608,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [265, 265],
@@ -556,7 +622,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [266, 266],
@@ -568,7 +636,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [267, 267],
@@ -580,7 +650,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [268, 268],
@@ -592,7 +664,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [269, 269],
@@ -604,7 +678,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [270, 270],
@@ -616,7 +692,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [271, 271],
@@ -628,7 +706,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [272, 272],
@@ -640,7 +720,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [273, 273],
@@ -652,7 +734,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [274, 274],
@@ -664,7 +748,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-03–SR-05: Static Mechanics Admission",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [275, 275],
@@ -676,7 +762,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-06–SR-08: binding and Slice",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [276, 276],
@@ -688,7 +776,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-06–SR-08: binding and Slice",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [277, 277],
@@ -700,7 +790,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-06–SR-08: binding and Slice",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [279, 281],
@@ -709,7 +801,8 @@
       "classification": "irreducible-judgment",
       "concept": "No additional admission leaf is justified before the converged denominator is rerun. The missing work is already partitioned by actual owner; adding another registry/manifest leaf now would encode uncertainty a",
       "owners": [],
-      "disposition": "Delete dated optional scheduling/decomposition recommendation under frozen C selection; no claim of current issue/branch readiness."
+      "disposition": "Delete dated optional scheduling/decomposition recommendation under frozen C selection; no claim of current issue/branch readiness.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [283, 283],
@@ -718,7 +811,8 @@
       "classification": "irreducible-judgment",
       "concept": "### Executable QNT Conformance Closure",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [285, 289],
@@ -727,7 +821,8 @@
       "classification": "restates-code",
       "concept": "[#31](https://github.com/dearlordylord/5e-quint/issues/31) is **fresh and not achieved**. Its body correctly distinguishes semantic core, proof, driver, bridge, route, fixture, and selected-identity evidence. I",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [291, 291],
@@ -736,7 +831,8 @@
       "classification": "irreducible-judgment",
       "concept": "| Ticket(s) | Disposition | Current evidence / correction |",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [292, 292],
@@ -745,7 +841,8 @@
       "classification": "irreducible-judgment",
       "concept": "| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [293, 293],
@@ -757,7 +854,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-12–SR-14: executable QNT conformance",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [294, 294],
@@ -769,7 +868,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-12–SR-14: executable QNT conformance",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [295, 295],
@@ -781,7 +882,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-12–SR-14: executable QNT conformance",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [296, 296],
@@ -793,7 +896,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-12–SR-14: executable QNT conformance",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [297, 297],
@@ -805,7 +910,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-12–SR-14: executable QNT conformance",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [298, 298],
@@ -817,7 +924,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-12–SR-14: executable QNT conformance",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [299, 299],
@@ -829,7 +938,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-12–SR-14: executable QNT conformance",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [301, 301],
@@ -838,7 +949,8 @@
       "classification": "restates-code",
       "concept": "Direct open prerequisites that must be visible in our subgraph are:",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [303, 317],
@@ -847,7 +959,8 @@
       "classification": "restates-code",
       "concept": "- [#381](https://github.com/dearlordylord/5e-quint/issues/381), persistent spells/active effects, currently part of Effect 4 integration; - [#102](https://github.com/dearlordylord/5e-quint/issues/102), the synt",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [319, 325],
@@ -856,7 +969,8 @@
       "classification": "restates-code",
       "concept": "The Effect 4 certification line already contains generic interruption, Shield, attack-burst, save-damage, and Magic Missile QNT/runtime owners. That is substantial overlap, but it is not yet proof that the exac",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [327, 329],
@@ -865,7 +979,8 @@
       "classification": "restates-code",
       "concept": "The #389–#408 bodies say their expected sets derive from #29, yet most do not have a native #29 blocker. That can be intentional if they build reusable lane infrastructure early. Clarify all bodies consistently",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [331, 332],
@@ -877,7 +992,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-06–SR-08: binding and Slice",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [334, 335],
@@ -886,7 +1003,8 @@
       "classification": "restates-code",
       "concept": "Adding #29 as a blocker to every vertical would prevent useful parallel work; adding this explicit completion condition is the smaller correction.",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [337, 337],
@@ -895,7 +1013,8 @@
       "classification": "irreducible-judgment",
       "concept": "### Delivery artifacts",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [339, 339],
@@ -904,7 +1023,8 @@
       "classification": "irreducible-judgment",
       "concept": "| Ticket | Disposition | Evidence and required correction |",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [340, 340],
@@ -913,7 +1033,8 @@
       "classification": "irreducible-judgment",
       "concept": "| ---------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [341, 341],
@@ -925,7 +1046,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-15–SR-17: delivery artifacts",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [342, 342],
@@ -937,7 +1060,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-15–SR-17: delivery artifacts",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [343, 343],
@@ -949,7 +1074,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-15–SR-17: delivery artifacts",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [344, 344],
@@ -961,7 +1088,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-15–SR-17: delivery artifacts",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [346, 348],
@@ -970,7 +1099,8 @@
       "classification": "irreducible-judgment",
       "concept": "Do not merge #34, #35, and #36. Their distinct language-neutral corpus, language integration, and deployment-instruction roles are domain distinctions, not project-management ceremony.",
       "owners": [],
-      "disposition": "Delete dated optional scheduling/decomposition recommendation under frozen C selection; no claim of current issue/branch readiness."
+      "disposition": "Delete dated optional scheduling/decomposition recommendation under frozen C selection; no claim of current issue/branch readiness.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [350, 350],
@@ -979,7 +1109,8 @@
       "classification": "irreducible-judgment",
       "concept": "### Terminal Source Readiness and publication integrity",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [352, 352],
@@ -988,7 +1119,8 @@
       "classification": "irreducible-judgment",
       "concept": "| Ticket | Disposition | Recommendation |",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [353, 353],
@@ -997,7 +1129,8 @@
       "classification": "irreducible-judgment",
       "concept": "| ------------------------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [354, 354],
@@ -1009,7 +1142,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-09–SR-11: publication integrity",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [355, 355],
@@ -1021,7 +1156,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-09–SR-11: publication integrity",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [356, 356],
@@ -1033,7 +1170,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-09–SR-11: publication integrity",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [357, 357],
@@ -1045,7 +1184,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-09–SR-11: publication integrity",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [358, 358],
@@ -1057,7 +1198,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-09–SR-11: publication integrity",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [359, 359],
@@ -1069,7 +1212,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-18–SR-19: diagnostic repair and exact readiness",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [360, 360],
@@ -1081,7 +1226,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-09–SR-11: publication integrity",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [362, 368],
@@ -1093,7 +1240,9 @@
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "docs/cleanroom/CONTEXT.md"
       ],
-      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed."
+      "disposition": "Retire dated status and recommendation narrative to immutable original. Preserve source-readiness, Slice calibration, role/owner split, source-free distribution and publication acceptance in concise residual plus existing authoritative owners. No contract fulfilled or ticket closed.",
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: SR-18–SR-19: diagnostic repair and exact readiness",
+      "terminalDisposition": "Historical absence/status/scheduling assertion retired, not re-certified. Distinct required outcome remains OPEN in the named execution owner and its linked requirement; five cross-cutting acceptance limits remain explicit in the current research residual. No feature-completion inference."
     },
     {
       "sourceLines": [370, 370],
@@ -1102,7 +1251,8 @@
       "classification": "irreducible-judgment",
       "concept": "## Tracker reconciliation actions and remaining corrections",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [372, 372],
@@ -1111,7 +1261,8 @@
       "classification": "restates-code",
       "concept": "Completed during this research window:",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [374, 388],
@@ -1120,7 +1271,8 @@
       "classification": "restates-code",
       "concept": "- Closed stale Opaque Oracle aggregates [#63](https://github.com/dearlordylord/5e-quint/issues/63), [#61](https://github.com/dearlordylord/5e-quint/issues/61), [#32](https://github.com/dearlordylord/5e-quint/is",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [390, 390],
@@ -1129,7 +1281,8 @@
       "classification": "restates-code",
       "concept": "Remaining corrections after integration ownership confirms them:",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [392, 409],
@@ -1138,7 +1291,8 @@
       "classification": "restates-code",
       "concept": "1. Add #479/PR #480 and #386 convergence to the effective frontier. Until both land together, remove `ready-for-agent` from or add an explicit blocker to #464 and #469–#478. The current assignments on #464/#469",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [411, 411],
@@ -1147,7 +1301,8 @@
       "classification": "irreducible-judgment",
       "concept": "## Efficient execution order",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [413, 431],
@@ -1156,7 +1311,8 @@
       "classification": "irreducible-judgment",
       "concept": "1. **Integration convergence:** finish PR #480 quality/review; finish #386; merge/reconcile both into one clean base; rerun publication counts, admission diagnostics, rules-kernel registry, and the public miles",
       "owners": [],
-      "disposition": "Delete dated optional scheduling/decomposition recommendation under frozen C selection; no claim of current issue/branch readiness."
+      "disposition": "Delete dated optional scheduling/decomposition recommendation under frozen C selection; no claim of current issue/branch readiness.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [433, 433],
@@ -1165,7 +1321,8 @@
       "classification": "irreducible-judgment",
       "concept": "## Reproducible evidence commands",
       "owners": [],
-      "disposition": "Replace historical report navigation with concise owner/history links."
+      "disposition": "Replace historical report navigation with concise owner/history links.",
+      "terminalDisposition": "Historical report structure or optional planning recommendation retired; unique role/acceptance distinctions retained in the current residual and canonical domain/execution owners."
     },
     {
       "sourceLines": [435, 435],
@@ -1174,7 +1331,8 @@
       "classification": "restates-code",
       "concept": "The principal read-only commands used were:",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [437, 447],
@@ -1183,7 +1341,8 @@
       "classification": "restates-code",
       "concept": "```sh git rev-parse HEAD jq -r '.units | group_by(.kind)[] | [.[0].kind,length] | @tsv' \\ packages/surface/publication/srd-surface.json git show <revision>:packages/surface/publication/srd-surface.json | jq ...",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     },
     {
       "sourceLines": [449, 451],
@@ -1192,11 +1351,29 @@
       "classification": "restates-code",
       "concept": "All GitHub claims in this report were re-read from the first-party API on the research date. Branch evidence is intentionally labeled pending until it is part of `master`; tickets are not treated as the final t",
       "owners": [],
-      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status."
+      "disposition": "Retire historical source/branch/tracker observation to immutable original; do not repeat as a current fact or infer implementation from issue status.",
+      "terminalDisposition": "Historical source/branch/count/tracker/command observation retired to the immutable original linked by the current document; not a present implementation or scheduling requirement."
     }
   ],
   "qualification": {
     "method": "Read original research and existing domain/execution owners. Immutable source preserves historical evidence; concise residual preserves audit acceptance distinctions without asserting current ticket state.",
-    "limits": "No GitHub issue mutation, Cleanroom continuation, new runtime implementation, replay, source-free distribution run or milestone performed. Historical counts and closed-ticket comments are not current acceptance. Frozen coding-task evaluations unchanged; no individual-report efficacy established."
+    "limits": "No GitHub issue mutation, Cleanroom continuation, new runtime implementation, replay, source-free distribution run or milestone performed. Historical counts and closed-ticket comments are not current acceptance. Frozen coding-task evaluations unchanged; no individual-report efficacy established.",
+    "finalSourceDispositionReview": "Read all three current bodies and original claim spans; retained horizon/admission/workflow, role, continuation/rejection, identity and ownership distinctions. Inspected OracleCase/OracleEvaluationBatch schema, batch-operation test and distribution identity implementation only as bounded existing owners; no checks or new feature qualification. Ledger duplicate diagrams removed and publication requirements retained explicitly."
+  },
+  "currentBytes": 2044,
+  "currentSha256": "f073a4eda6e098b76ce3ad76e19ba75e85456c92407d1368df0ea9fa22dd44e0",
+  "independentProductObligations": {
+    "status": "OPEN",
+    "owners": [
+      "docs/cleanroom/CONTEXT.md",
+      "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
+      "docs/research/cleanroom-source-readiness-subgraph-refresh.md"
+    ],
+    "requirements": [
+      "Generated complete Mechanics Slice and revision-derived role-specific conformance closure through production reducers.",
+      "Distinct Core, minimal native Adapter, discoverable Harness and calibrated source-free Oracle; publication store, cross-process recovery and all CLI routing.",
+      "Diagnostic rehearsal repair followed by coherent exact-revision Source Readiness; fresh independent Target Acceptance Run remains downstream."
+    ],
+    "limits": "Source dispositions do not implement SDK features, certify tracker state, execute paused Cleanroom work, prove universal runtime behavior or establish individual-document benefit in the blinded coding-task ablation."
   }
 }

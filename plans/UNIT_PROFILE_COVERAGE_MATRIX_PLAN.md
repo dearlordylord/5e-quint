@@ -52,53 +52,22 @@ collection, claim, profile and generated-report files.
 [Canonical vocabulary](../scripts/unit-profile-coverage-config.cjs) ·
 [Claim/evidence validation](../scripts/unit-profile-coverage-validation.cjs)
 
-Invalid states to reject:
-
-- Classic non-SRD collection containing SRD provenance.
-- SRD collection containing Classic non-SRD provenance.
-- Same Unit id in both collections.
-- Classic non-SRD record with canonical names or copied text fields.
-- Classic non-SRD record with no synthetic label.
-- A Unit profile claim referencing a missing profile id.
-- A supported profile with no QNT owner when it claims runtime execution
-  semantics.
-- A completed QMBT profile claim without focused MBT or runtime-test evidence.
-- A Unit with executable mechanics that is neither profile-mapped nor explicitly
-  closed by unsupported/widening/assumption disposition.
+The existing validator owns finite collection, duplicate-id, synthetic-label,
+protected-field, profile-reference and owner-evidence predicates. The phase
+acceptance contracts below remain authoritative for intended behavior; these
+links do not establish complete provenance honesty, semantic equivalence or
+future feature implementation.
 
 ## Report Health And Coverage Metrics
 
-The report must separate:
-
-- **Installed collection inventory count**: installed Units discovered from
-  configured collections. This is report health, not coverage, because the
-  checker does not have an independent expected-inventory boundary.
-- **Authored Surface Unit catalog admission**: authored Surface Unit-shaped
-  records admitted to installed collections / authored Surface Unit-shaped
-  records discovered.
-- **Authored Surface executable catalog admission**: authored Surface
-  Unit-shaped records with executable mechanics admitted to installed
-  collections / authored Surface Unit-shaped records with executable mechanics.
-- **Installed Unit profile classification coverage**: installed Units with
-  profile/disposition claims / installed Units discovered.
-- **Supported executable Unit coverage**: installed Units mapped to supported
-  profiles / installed Units with executable mechanics.
-- **QNT profile modeling coverage**: executable profiles with QNT owners /
-  profiles whose kind requires executable evidence. Passive profiles count here
-  when they have production runtime semantics.
-- **QNT proof coverage**: executable profiles with proof evidence / executable
-  profiles whose kind requires executable evidence.
-- **Runtime mapping coverage**: executable profiles with runtime owners /
-  profiles whose kind requires executable evidence.
-- **Runtime parity coverage**: executable profiles with focused MBT or runtime
-  tests / profiles whose kind requires executable evidence.
-- **Deterministic admission/projection coverage**: supported Unit ids with
-  deterministic admission/projection evidence / installed Units with
-  supported-profile claims.
-- **Selected identity replay coverage**: supported Unit ids with selected
-  identity replay evidence / installed Units with supported-profile claims.
-- **Classic non-SRD expression gate**: Classic non-SRD records passing the
-  no-protected-expression checker / Classic non-SRD records.
+[Metric definitions and denominators](../scripts/unit-profile-coverage-report.cjs)
+and `unit-matrix.json.metricSemantics` own the metric inventory. Keep collection
+inventory health separate from coverage, authored catalog admission separate
+from installed classification, proof/runtime/parity evidence separate from one
+another, and deterministic admission separate from selected identity replay.
+Passive profiles with production semantics belong in executable evidence
+coverage. The Classic expression gate remains a separate metric; a passing
+finite check does not replace publication review.
 
 ---
 

@@ -866,5 +866,16 @@
   "postSurfaceReadmeOwnerCorrection": {
     "receipt": "surface-readme-reconciliation.json",
     "qualification": "Descriptive exports/checks now point to code/manifest after their README duplication was removed. Remaining semantic-boundary README references remain valid; no mechanical parent newly closed."
+  },
+  "finalOptionalGuidancePruning": {
+    "decision": "Apply unchanged two frozen +2 median promotion rules: both selected C. Remove optional contributor workflow/workaround advice, preserving independent product and executable acceptance requirements.",
+    "empiricalScope": "No individual-file causal effect, product-activation benefit or universal instruction result established. These removals apply bundle selection to optional coding guidance; no new cohort or altered score.",
+    "delta": {
+      "beforeBytes": 2996,
+      "afterBytes": 2894,
+      "currentSha256": "efece9e1772e70a3a83d630033dae737492f0d1defe902e629b8cbb72c47482d"
+    },
+    "verification": "No checks run; parent integrates prose-only batch.",
+    "changes": "Delete model-before-implementation chronology recipe. Express Surface/runtime/no duplicate language-state-registry-adapter boundaries declaratively; retain independent RAW/QNT expectations and proof owners."
   }
 }

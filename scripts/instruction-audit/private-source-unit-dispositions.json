@@ -3681,5 +3681,28 @@
       }
     ],
     "qualification": "Five captured bodies reuse hash-identical public dispositions; two distinct captured instruction bodies now have exact whole-body reconstruction and terminal metadata-only claim dispositions. Historical conversation remains history-data role, not an active instruction pass. No private filesystem or discovery closure claimed; original private files unchanged."
+  },
+  "effectiveWorktreeDiscovery": {
+    "inputs": {
+      "dnd-private-effective-scope.json": {
+        "bytes": 19428,
+        "sha256": "c8bfefef5c175ae837b939dea2d558f010aa77e37c20820244f78309d7bce51d"
+      },
+      "dnd-effective-worktree-discovery.json": {
+        "bytes": 35727,
+        "sha256": "461b108ffabc4515faa18edbf70501599ea39e2a0835205a6e9f9030134f5b81"
+      }
+    },
+    "worktree": "/tmp/dnd-instruction-audit-pr",
+    "trackedMaster": "9a7ddef51bec9d502a076c1db23f93e74f33eaa9",
+    "result": "Bounded effective agent/source roots found100candidatepaths, alltracked; no ignored/untracked active instruction body discovered. Nine outside original346+supp52 are seven audit evidence reports and two machine-readable configuration/lock files under retired skills.",
+    "capturedOriginalBodies": {
+      "instructionOrDocumentationBodies": 7,
+      "fullyDisposed": 7,
+      "historicalTranscripts": 1,
+      "missingCapturedInstructionBodyDispositions": 0
+    },
+    "otherCheckoutLimit": "Different dirty /workspace/typescript/dnd branch bodies do not establish missing target PR instructions. Six absent target entrypoints are intentionally retired with existing source receipts.",
+    "limits": "This does not establish a complete historical private-filesystem census; metadata-only build artifacts and task worklogs are not automatically active instructions. Raw private text remains withheld."
   }
 }

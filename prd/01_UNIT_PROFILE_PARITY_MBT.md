@@ -1,16 +1,11 @@
 # PRD: Unit Profile Coverage and Selected identity replay
 
-Date: 2026-05-06
-
-Status: Draft
-
 Owner: Rule-core / battle-runtime architecture
 
 ## Problem Statement
 
-The project now has promoted QCORE proofs and focused QMBT runtime parity for
-core procedure families, but that does not answer a separate product question:
-which authored Surface Units are covered by those procedure shapes?
+The coverage question is which authored Surface Units instantiate the supported
+procedure shapes, independently of procedure-family proof/parity evidence.
 
 QNT intentionally models reusable rule procedures, not a catalog of authored
 Unit ids. That keeps the state space tractable, but it leaves a gap unless the

@@ -10,10 +10,10 @@ owned by the [Surface schemas](../../packages/surface/src/surface/mushroom-colle
 ## Foundation and authored corpora
 
 The SRD and Mushroom corpora share the rules foundation and remain separately
-owned collections under the [publication policy](AUTHORING.md). Their public
-shapes and homogeneous provenance are defined by the
-[SRD schemas](../../packages/surface/src/surface/schema.ts) and
-[Mushroom schemas](../../packages/surface/src/surface/mushroom-collections.ts).
+owned under the [publication policy](AUTHORING.md). The
+[SRD](../../packages/surface/src/surface/schema.ts) and
+[Mushroom](../../packages/surface/src/surface/mushroom-collections.ts) schemas
+own collection shapes and provenance admission.
 
 Product composition assumes the SRD rules foundation and the unchanged SRD
 authored corpus. This co-installation does not make every Mushroom record depend

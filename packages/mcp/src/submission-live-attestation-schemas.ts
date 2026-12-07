@@ -43,7 +43,7 @@ export type SubmissionCaseEvidenceKind =
   (typeof SUBMISSION_CASE_EVIDENCE_KINDS)[number];
 
 export const SubmissionCandidateEvidenceSchema = Schema.Struct({
-  schema: Schema.Literal("dnd.srd-oracle.submission-candidate.v2"),
+  schema: Schema.Literal("dnd.srd-oracle.submission-candidate.v3"),
   release: GitReleaseSchema,
   publisherName: NonEmptyTextSchema,
   fingerprint: Sha256Schema,
@@ -53,11 +53,8 @@ export const SubmissionCandidateEvidenceSchema = Schema.Struct({
     terms: Sha256Schema,
     reviewPolicy: Sha256Schema,
     behaviorResults: Sha256Schema,
-    skillSource: Sha256Schema,
-    localSkillEvaluation: Sha256Schema,
     submissionCaseInventory: Sha256Schema,
   }),
-  localSkillEvaluationStatus: Schema.Literal("passed"),
   generatedAt: IsoTimestampSchema,
 });
 

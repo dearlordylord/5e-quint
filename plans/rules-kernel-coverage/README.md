@@ -86,19 +86,10 @@ enumeration and display payload width. Focused random MBT, deterministic QNT
 replay, or a profile-scoped runtime test connects the modeled obligation to
 current TS behavior according to the witness-mode rules below.
 
-`battle-hole-frontier.jsonl` is the single source of truth for the current
-BattleHole/BattleFill/BattleSubject protocol inventory. The checker parses
-`packages/battle-runtime/src/battle-state-execution.ts` and requires one
-`battle-hole-family` row for every `BattleHole` union member, one
-`battle-fill-kind` row for every `BattleFill` discriminant, and one
-`battle-subject-kind` row for every procedure-family fold over the
-schema-derived `BattleSubject` protocol kinds. Boundary/table-owned rows must
-point at a non-semantic rules-kernel
-obligation; semantic rows must point at a covered obligation or at the
-rules-kernel follow-up task that will add the missing QNT/parity ownership. A
-semantic row may also point at a non-semantic boundary obligation when the same
-hole, fill, or subject carries caller/table facts, but that boundary coverage
-never substitutes for reducer-semantic ownership.
+[Battle frontier inventory](battle-hole-frontier.jsonl) and its
+[validator](../../scripts/rules-kernel-coverage-check.cjs) own protocol membership
+and obligation/follow-up joins. Boundary coverage of caller/table facts never
+substitutes for reducer-semantic ownership of the same hole, fill or subject.
 
 `generator-readiness.jsonl` records the separate C-axis question defined in
 [Generator Readiness Source Of Truth](#generator-readiness-source-of-truth).
@@ -224,8 +215,8 @@ interleavings, and any behavior where branch interaction is the risk.
 Deterministic QNT replay is a replay witness, not MBT coverage. It is
 acceptable for fixed projection/scalar checks or tiny finite state-transition
 fixtures where the goal is to compare a known QNT-owned projection against
-production TS. It must still call `quint-connect` `run()` and `stateCheck()`,
-but it must not be described as narrow, selected, or broad MBT coverage.
+production TS. The checker owns `run()`/`stateCheck()` admission. Do not describe
+deterministic replay as narrow, selected, or broad MBT coverage.
 
 An index-gated replay such as `qReplayIndex` is not the general MBT
 architecture. It may be used only when all of these are true:
@@ -234,9 +225,10 @@ architecture. It may be used only when all of these are true:
 - the fixture is closed over those named cases and random exploration would add
   no sequencing or interleaving value;
 - the replay does not stand in for sequencing or interleaving coverage;
-- the obligation row records the witness as `deterministic-qnt-replay`;
-- the witness records a non-empty `deterministicReplayRationale`;
 - a future reviewer can tell why focused random MBT would be the wrong tool.
+
+The checker requires the replay witness kind and a non-empty rationale. It cannot
+establish that the rationale is correct or the named cases are sufficient.
 
 Branch rarity is not enough reason to use index-gating. If the case list grows,
 if action ordering matters beyond the fixture, or if the runtime has meaningful

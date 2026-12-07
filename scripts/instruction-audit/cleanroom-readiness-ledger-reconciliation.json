@@ -3,8 +3,8 @@
   "path": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
   "bytes": 40882,
   "sha256": "59c5f858f403535b5d3d81fd7e41bae4b6ddaeb93f01dfb432ed54998d03c00a",
-  "sourcePassComplete": false,
-  "status": "Full original-byte inventory. Completed historical receipts retired to immutable source; paused resume state, ordering, leases, execution and terminal requirements retained pending enforcement/retention reconciliation.",
+  "sourcePassComplete": true,
+  "status": "Source-disposition complete: original claims reconciled to retained canonical domain/execution acceptance or retired historical/duplicate prose. Independent product acceptance and text-efficacy qualification remain open.",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -13,7 +13,9 @@
       "classification": "irreducible-judgment",
       "concept": "# Cleanroom Source Readiness execution ledger",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Continuity contract",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [3, 8],
@@ -22,7 +24,9 @@
       "classification": "mechanically-enforceable",
       "concept": "> **Continuity contract:** [GitHub issue #38](https://github.com/dearlordylord/5e-quint/issues/38) > owns the terminal Source Readiness outcome, and the recursively linked issues > own their requirements. This file is a temporary current-st",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Continuity contract",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [10, 10],
@@ -31,7 +35,9 @@
       "classification": "irreducible-judgment",
       "concept": "## Resume here",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Resume here",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [12, 12],
@@ -40,7 +46,9 @@
       "classification": "irreducible-judgment",
       "concept": "This section is the sole mutable handoff for a new session.",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Resume here",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [14, 22],
@@ -49,7 +57,9 @@
       "classification": "irreducible-judgment",
       "concept": "- Ledger state observed: 2026-09-09 - Current frontier: `SR-05` is `Available`, but work is paused and no SR-05 work has begun. - Last completed checkpoint: `SR-04`, including `SR-04G` / #474. - Accepted master landing SHA: `f24d69983cf89b0",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Resume here",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [24, 24],
@@ -58,7 +68,9 @@
       "classification": "irreducible-judgment",
       "concept": "## How to update this ledger",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: How to update this ledger",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [26, 26],
@@ -67,7 +79,9 @@
       "classification": "mechanically-enforceable",
       "concept": "For every implementation or gate milestone:",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: How to update this ledger",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [28, 46],
@@ -76,7 +90,9 @@
       "classification": "mechanically-enforceable",
       "concept": "1. Create or resume the active landing unit's short-lived integration branch and worktree from the latest ledger-accepted `master`. 2. Merge each reviewed implementation-lane result into that integration branch as soon as it is coherent; do",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: How to update this ledger",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [48, 50],
@@ -85,7 +101,9 @@
       "classification": "mechanically-enforceable",
       "concept": "The follow-up commit is necessary because a Git commit cannot contain its own future SHA. The receipt records the preceding implementation or gate SHA, not the ledger-only commit that describes it.",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: How to update this ledger",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [52, 55],
@@ -94,7 +112,9 @@
       "classification": "mechanically-enforceable",
       "concept": "Do not copy ticket acceptance criteria into this file. Link the ticket and record only execution state that the issue graph cannot express: checkpoint ordering, exact base/landing SHAs, current leases, verification receipts, and what became",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: How to update this ledger",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [57, 57],
@@ -103,7 +123,9 @@
       "classification": "irreducible-judgment",
       "concept": "## Checkpoint states",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Checkpoint states",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [59, 64],
@@ -112,7 +134,9 @@
       "classification": "mechanically-enforceable",
       "concept": "- `Waiting`: its start prerequisites are not yet satisfied. - `Available`: it may be claimed from the named stable base. - `Active`: one named owner and worktree hold its write lease. - `Receipt pending`: implementation/gates landed, but th",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Checkpoint states",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [66, 68],
@@ -121,7 +145,9 @@
       "classification": "mechanically-enforceable",
       "concept": "Only one state may apply to a checkpoint. A ticket may remain open after a checkpoint completes when later Slice-derived recalibration is part of that ticket's acceptance.",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Checkpoint states",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [70, 70],
@@ -130,7 +156,9 @@
       "classification": "irreducible-judgment",
       "concept": "## Stable checkpoint map",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [72, 77],
@@ -139,7 +167,9 @@
       "classification": "irreducible-judgment",
       "concept": "There are **20 coordination checkpoints**, `SR-00` through `SR-19`. Checkpoints containing several tickets use master-merge landing units named `SR-<checkpoint><letter>`, such as `SR-04A`. Each landing unit owns one short-lived integration ",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [79, 79],
@@ -148,7 +178,9 @@
       "classification": "irreducible-judgment",
       "concept": "| ID | State | Outcome / tickets | Start after | Complete after |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [80, 80],
@@ -157,16 +189,20 @@
       "classification": "irreducible-judgment",
       "concept": "| ------- | --------- | ---------------------------------------------------------- | ---------------------------- | ---------------------------------- |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [81, 81],
       "sourceUtf8Span": [4302, 4457],
       "sourceSha256": "c534fa8fd75b29e773ea88ff771db306ee3f873aee3c74a150065e6f14134d7c",
       "classification": "irreducible-judgment",
-      "concept": "| `SR-00` | Complete | Land and certify the user-owned #368\u2013#386 line | current user session | #386 receipt |",
+      "concept": "| `SR-00` | Complete | Land and certify the user-owned #368–#386 line | current user session | #386 receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [82, 82],
@@ -175,7 +211,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-01` | Complete | Reconcile and land #479 / PR #480 | `SR-00` | #479 receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [83, 83],
@@ -184,7 +222,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-02` | Complete | Establish the exact common-base convergence receipt | `SR-01` | stable common-base gate |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [84, 84],
@@ -193,7 +233,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-03` | Complete | Land typed weapon-mastery references, #476 | `SR-02` | #476 receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [85, 85],
@@ -202,16 +244,20 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-04` | Complete | Land owner projections, #464/#469/#477/#470/#473/#471/#474 | `SR-03` | every named ticket receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [86, 86],
       "sourceUtf8Span": [5069, 5224],
       "sourceSha256": "313b25008e9e5fe6abbb976a513f46d6255fd0b84d8592b9e24d7bf87cb6a8ee",
       "classification": "irreducible-judgment",
-      "concept": "| `SR-05` | Available | Land joins/composition and close #465\u2013#468/#52 | `SR-04` | #52 receipt |",
+      "concept": "| `SR-05` | Available | Land joins/composition and close #465–#468/#52 | `SR-04` | #52 receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [87, 87],
@@ -220,7 +266,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-06` | Waiting | Bind admitted mechanics, #117 | `SR-05` | #117 receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [88, 88],
@@ -229,7 +277,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-07` | Waiting | Derive dynamic availability, #118 | `SR-06` | #118 receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [89, 89],
@@ -238,7 +288,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-08` | Waiting | Generate the Cleanroom Mechanics Slice, #29 | `SR-07` | #29 receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [90, 90],
@@ -247,7 +299,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-09` | Available | Implement the typed two-slot publication store, #99 | `SR-03` shared-Surface lease | #99 receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [91, 91],
@@ -256,7 +310,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-10` | Waiting | Add live cross-process leasing/recovery, #409 | `SR-09` | #409 receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [92, 92],
@@ -265,25 +321,31 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-11` | Waiting | Route the public CLI and close #410/#45 | `SR-10` | #410 and #45 receipts |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [93, 93],
       "sourceUtf8Span": [6142, 6297],
       "sourceSha256": "715318eaf5645505e79bc8c0c396a86b9ce152bba41105c21219d41f970ce5a0",
       "classification": "irreducible-judgment",
-      "concept": "| `SR-12` | Available | Land QNT protocol/context spine, #389\u2013#393 | `SR-02` | every named ticket receipt |",
+      "concept": "| `SR-12` | Available | Land QNT protocol/context spine, #389–#393 | `SR-02` | every named ticket receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [94, 94],
       "sourceUtf8Span": [6297, 6452],
       "sourceSha256": "d05f0c67dbd7c583f500f2db102a46b7114abf4c8ed164ae01bdfefa8ba0ba0a",
       "classification": "irreducible-judgment",
-      "concept": "| `SR-13` | Waiting | Land QNT prerequisites/verticals, #394\u2013#408 | `SR-12`; see execution order | `SR-08` plus all vertical receipts |",
+      "concept": "| `SR-13` | Waiting | Land QNT prerequisites/verticals, #394–#408 | `SR-12`; see execution order | `SR-08` plus all vertical receipts |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [95, 95],
@@ -292,7 +354,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-14` | Waiting | Recalibrate, run #211, and close #31 | `SR-08`, `SR-13` | #211 and #31 receipts |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [96, 96],
@@ -301,7 +365,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-15` | Waiting | Publish Core and calibrate Oracle, #34/#40 | `SR-08`, `SR-14` | #34 and #40 receipts |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [97, 97],
@@ -310,7 +376,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-16` | Waiting | Publish the minimal Rust Adapter, #35 | `SR-15` | #35 receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [98, 98],
@@ -319,7 +387,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-17` | Waiting | Assemble the Cleanroom Harness, #36 | `SR-15`, `SR-16` | #36 receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [99, 99],
@@ -328,7 +398,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-18` | Waiting | Run and repair Dirty-Cleanroom Rehearsal, #37 | `SR-17` | #37 receipt |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [100, 100],
@@ -337,7 +409,9 @@
       "classification": "irreducible-judgment",
       "concept": "| `SR-19` | Waiting | Establish atomic Source Readiness, #38 | `SR-11`, `SR-18` | #38 closed |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [102, 102],
@@ -346,7 +420,9 @@
       "classification": "irreducible-judgment",
       "concept": "## Milestone receipt ledger",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [104, 107],
@@ -355,7 +431,9 @@
       "classification": "restates-code",
       "concept": "Append one row per completed landing unit and one consolidating row per completed coordination checkpoint. Ticket/slice landings inside a checkpoint first append rows such as `SR-04A`; the final checkpoint row consolidates them after every ",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [109, 109],
@@ -364,7 +442,9 @@
       "classification": "irreducible-judgment",
       "concept": "| Checkpoint/unit | Base SHA | Accepted SHA | Result | Verification | Ticket evidence | Unlocked |",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [110, 110],
@@ -373,7 +453,9 @@
       "classification": "irreducible-judgment",
       "concept": "| --------------- | ----------- | ------------ | -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [111, 111],
@@ -382,7 +464,9 @@
       "classification": "restates-code",
       "concept": "| `SR-00` | `f566a5dca` | `b1afacf0a` | Effect 4 migration and reconciliation are on `master`; terminal certification, controlled-red closure, and live #386 closure are complete | Exact SHA `b1afacf0a3c38b09dc9d79154096dfb1571ff6ea` passed ",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [112, 112],
@@ -391,7 +475,9 @@
       "classification": "restates-code",
       "concept": "| `SR-01` | `b2457bb42` | `aceda1aa5` | Local master now contains the reviewed SR-00 line and merged #479 / PR #480 cohort without importing the four excluded deltas | Standards and Spec/RAW reviews converged with no findings; Battle Runtim",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [113, 113],
@@ -400,7 +486,9 @@
       "classification": "restates-code",
       "concept": "| `SR-02` | `94e28943d` | `22aa1a6f8` | Exact common-base Surface, RAW-coverage, rules-kernel, QNT, and Static Mechanics Admission evidence converged on local master | Standards and Spec/RAW reviews converged with no findings; Surface/Battl",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [114, 114],
@@ -409,7 +497,9 @@
       "classification": "restates-code",
       "concept": "| `SR-03` | `18673a70c` | `1520c58f3` | Typed weapon-to-mastery authored references landed across Surface content, publication, catalog diagnostics, and narrowed runtime admission | Standards and Spec/RAW/architecture reviews converged loca",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [115, 115],
@@ -418,7 +508,9 @@
       "classification": "restates-code",
       "concept": "| `SR-04A` | `c2218a8cd` | `65bbb45b8` | Context-independent Character Definition projection and graph admission landed for class, subclass, background, and species roots | Two local RAW/domain/architecture/standards reviews converged; Surf",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [116, 116],
@@ -427,7 +519,9 @@
       "classification": "restates-code",
       "concept": "| `SR-04B` | `2b5989812` | `4314430dd` | Source-free Character Creation feature/trait projection landed across discovery, finalization, advancement, and specialized partial-root consumers, with exact mechanics-path dispositions for the seve",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [117, 117],
@@ -436,7 +530,9 @@
       "classification": "restates-code",
       "concept": "| `SR-04C` | `0a12f771e` | `1f356613e` | Character Sheet now owns one source-free static projection for the three armor roots and one Shield root, and Armor Class loadout consumption uses the narrowed correlated facts | Two local RAW/domain",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [118, 118],
@@ -445,7 +541,9 @@
       "classification": "restates-code",
       "concept": "| `SR-04D` | `37119f6f4` | `e210067de` | Character Sheet now owns one source-free static projection for class-feature, feat, and species-trait roots; current production consumers use its narrowed facts, with exact mechanics-path disposition",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [119, 119],
@@ -454,7 +552,9 @@
       "classification": "restates-code",
       "concept": "| `SR-04E` | `e210067de` | `11d7dfc22` | Character Sheet now owns one root-record-identity-free spell admission projection; current production consumers use projected facts, with exact mechanics-path dispositions for all 31 partial roots | ",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [120, 120],
@@ -463,7 +563,9 @@
       "classification": "restates-code",
       "concept": "| `SR-04F` | `11d7dfc22` | `d383f8a7a` | Battle now owns focused source-free procedure admission for the canonical feature, species-trait, mastery, Indomitable, Wild Shape, and Monk Focus roots; migrated Battle consumers carry admitted fact",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [121, 121],
@@ -472,7 +574,9 @@
       "classification": "restates-code",
       "concept": "| `SR-04G` | `dd1350f81` | `f24d69983` | Battle owns one parse-once spell-mechanics procedure-admission seam with a sole canonical registry, exact complete/partial mechanics-path evidence, accumulated typed rejection, and identity-free exec",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [122, 122],
@@ -481,7 +585,9 @@
       "classification": "restates-code",
       "concept": "| `SR-04` | `1520c58f3` | `f24d69983` | All seven SR-04 owner-projection landing units are on one coherent `master` line and every named ticket is closed | SR-04G supplied the terminal exact-revision public milestone receipt and zero-findin",
       "disposition": "Retire completed historical result/review/verification rows to exact immutable source and their existing issue-comment evidence. No current readiness, ticket state or fresh gate success inferred.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Milestone receipt ledger",
+      "terminalDisposition": "Completed historical receipt retired to the immutable milestone-receipts link; exact SHA/gate/review/ticket observations are not current certification."
     },
     {
       "sourceLines": [124, 124],
@@ -490,7 +596,9 @@
       "classification": "irreducible-judgment",
       "concept": "## Active landing table",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Active landing table",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [126, 128],
@@ -499,7 +607,9 @@
       "classification": "mechanically-enforceable",
       "concept": "This table prevents worktrees from silently drifting or sharing write ownership. Clear a row only after its landing is recorded on the ticket or the work is explicitly abandoned.",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Active landing table",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [130, 130],
@@ -508,7 +618,9 @@
       "classification": "irreducible-judgment",
       "concept": "| Checkpoint/unit | Ticket/slice | Owner | Worktree/branch | Base SHA | Write lease | State |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Active landing table",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [131, 131],
@@ -517,7 +629,9 @@
       "classification": "irreducible-judgment",
       "concept": "| --------------- | ------------ | ----- | --------------- | -------- | ----------- | ----- |",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Active landing table",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [133, 133],
@@ -526,7 +640,9 @@
       "classification": "irreducible-judgment",
       "concept": "## Landing discipline",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Landing discipline",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [135, 162],
@@ -535,7 +651,9 @@
       "classification": "mechanically-enforceable",
       "concept": "- Create one short-lived integration branch/worktree for the active landing unit from the latest ledger-accepted green `master`. Use a name such as `integration/cleanroom-sr-04a`. - Branch implementation worktrees from that exact landing-un",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Landing discipline",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [164, 164],
@@ -544,7 +662,9 @@
       "classification": "irreducible-judgment",
       "concept": "## Serialized write hotspots",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Serialized write hotspots",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [166, 168],
@@ -553,7 +673,9 @@
       "classification": "mechanically-enforceable",
       "concept": "Only the landing/review worktree may regenerate shared artifacts after the canonical owner lands. Never grant these files to concurrent lanes without a current-base write-set audit proving disjoint ownership:",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Serialized write hotspots",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [170, 175],
@@ -562,16 +684,20 @@
       "classification": "mechanically-enforceable",
       "concept": "- Surface schema and publication files; - package entrypoints and barrel exports; - root/package manifests and `pnpm-lock.yaml`; - rules-kernel/QNT inventories and generated reports; - Character-to-Battle handoff composition; - global quali",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Serialized write hotspots",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [177, 180],
       "sourceUtf8Span": [32804, 33099],
       "sourceSha256": "8ffc5dc65ebc35e52a780455582ac9326b86fcb6f72e60bb4e24c7d4ef4cac75",
       "classification": "mechanically-enforceable",
-      "concept": "`SR-03` receives the first post-convergence shared-Surface lease. `SR-09` may develop in parallel only if its write set is proven disjoint; otherwise it starts from the accepted `SR-03` SHA. Publication regeneration and `SR-09`\u2013 `SR-11` fin",
+      "concept": "`SR-03` receives the first post-convergence shared-Surface lease. `SR-09` may develop in parallel only if its write set is proven disjoint; otherwise it starts from the accepted `SR-03` SHA. Publication regeneration and `SR-09`– `SR-11` fin",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Serialized write hotspots",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [182, 182],
@@ -580,7 +706,9 @@
       "classification": "irreducible-judgment",
       "concept": "## Integration and review loop",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Integration and review loop",
+      "terminalDisposition": "Duplicate loop diagram removed; How to update this ledger and Landing discipline retain its operations. Unique no-downstream-branch and same-day landing-unit constraints remain here."
     },
     {
       "sourceLines": [184, 184],
@@ -589,7 +717,9 @@
       "classification": "mechanically-enforceable",
       "concept": "Every master-merge landing unit follows the same loop:",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Integration and review loop",
+      "terminalDisposition": "Duplicate loop diagram removed; How to update this ledger and Landing discipline retain its operations. Unique no-downstream-branch and same-day landing-unit constraints remain here."
     },
     {
       "sourceLines": [186, 200],
@@ -598,7 +728,9 @@
       "classification": "mechanically-enforceable",
       "concept": "```text accepted master SHA -> landing-unit integration worktree -> implementation worktrees with disjoint leases -> focused tests and lane review -> merge completed lanes into integration -> synchronize latest master -> regenerate shared p",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Integration and review loop",
+      "terminalDisposition": "Duplicate loop diagram removed; How to update this ledger and Landing discipline retain its operations. Unique no-downstream-branch and same-day landing-unit constraints remain here."
     },
     {
       "sourceLines": [202, 205],
@@ -607,7 +739,9 @@
       "classification": "mechanically-enforceable",
       "concept": "The integration branch is coordination state, not an alternate product line. No subsequent checkpoint branches from it before it lands on `master`. If a coordination checkpoint contains more than one same-day master merge, allocate lettered",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Integration and review loop",
+      "terminalDisposition": "Duplicate loop diagram removed; How to update this ledger and Landing discipline retain its operations. Unique no-downstream-branch and same-day landing-unit constraints remain here."
     },
     {
       "sourceLines": [207, 207],
@@ -616,34 +750,42 @@
       "classification": "irreducible-judgment",
       "concept": "## Checkpoint execution notes",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Checkpoint execution notes",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [209, 209],
       "sourceUtf8Span": [34077, 34112],
       "sourceSha256": "603a33f088c454acfc95b265858a03ecbfdeb5adbfa8c552f09e02d65cca165b",
       "classification": "irreducible-judgment",
-      "concept": "### `SR-00`\u2013`SR-02`: convergence",
+      "concept": "### `SR-00`–`SR-02`: convergence",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-00`–`SR-02`: convergence",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [211, 223],
       "sourceUtf8Span": [34113, 34916],
       "sourceSha256": "8e949f7107b96b0d0b6a0c2dac73a6f21a6a8652b052973b9821004efcdb4434",
       "classification": "mechanically-enforceable",
-      "concept": "- `SR-00` is exclusively owned by the user's #368\u2013#386 session. Do not copy or duplicate its work. - `SR-01` starts from the exact #386 landing. Treat #479/PR #480 as evidence and selectively reusable commits. Resolve its quality failure ra",
+      "concept": "- `SR-00` is exclusively owned by the user's #368–#386 session. Do not copy or duplicate its work. - `SR-01` starts from the exact #386 landing. Treat #479/PR #480 as evidence and selectively reusable commits. Resolve its quality failure ra",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-00`–`SR-02`: convergence",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [225, 225],
       "sourceUtf8Span": [34917, 34967],
       "sourceSha256": "4867dda70affee444bb04fac60dd5297d394233d87841dd0ea8e90691c318485",
       "classification": "irreducible-judgment",
-      "concept": "### `SR-03`\u2013`SR-05`: Static Mechanics Admission",
+      "concept": "### `SR-03`–`SR-05`: Static Mechanics Admission",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-03`–`SR-05`: Static Mechanics Admission",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [227, 240],
@@ -652,16 +794,20 @@
       "classification": "mechanically-enforceable",
       "concept": "- `SR-03` owns the canonical Surface schema/reference change in #476. If needed, slice it into: typed schema plus one production consumer; authored corpus and regenerated publication; remaining consumers and old-path deletion. - After `SR-0",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-03`–`SR-05`: Static Mechanics Admission",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [242, 242],
       "sourceUtf8Span": [35786, 35827],
       "sourceSha256": "e54a2c80b25286cf214d3a6bb71c1deeeffc3bb9dde4fd8ab2a4fb0bbf6b7cda",
       "classification": "irreducible-judgment",
-      "concept": "### `SR-06`\u2013`SR-08`: binding and Slice",
+      "concept": "### `SR-06`–`SR-08`: binding and Slice",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-06`–`SR-08`: binding and Slice",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [244, 245],
@@ -670,7 +816,9 @@
       "classification": "mechanically-enforceable",
       "concept": "These are serial because each changes the next contract. Each ticket lands separately.",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-06`–`SR-08`: binding and Slice",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [247, 249],
@@ -679,7 +827,9 @@
       "classification": "mechanically-enforceable",
       "concept": "Before #117, confirm that closed #53's required implementation is present on the accepted common base; a closed tracker state alone is not implementation evidence.",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-06`–`SR-08`: binding and Slice",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [251, 256],
@@ -688,7 +838,9 @@
       "classification": "mechanically-enforceable",
       "concept": "- #117: binding result plus one consumer; remaining selection consumers; identity-based rebinding deletion. - #118: unsupported-versus-currently-unavailable result and discovery; production route consumers; superseded discovery deletion. - ",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-06`–`SR-08`: binding and Slice",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [258, 259],
@@ -697,16 +849,20 @@
       "classification": "mechanically-enforceable",
       "concept": "Historical #117 work is selective-reuse evidence only. Do not cherry-pick its aggregate blindly.",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-06`–`SR-08`: binding and Slice",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [261, 261],
       "sourceUtf8Span": [36560, 36605],
       "sourceSha256": "bb9afc19578b36f3b0360a89414b24ffb3e3c1eeb560dc01f492a68bff7c21f8",
       "classification": "irreducible-judgment",
-      "concept": "### `SR-09`\u2013`SR-11`: publication integrity",
+      "concept": "### `SR-09`–`SR-11`: publication integrity",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-09`–`SR-11`: publication integrity",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [263, 266],
@@ -715,16 +871,20 @@
       "classification": "irreducible-judgment",
       "concept": "#98 is already closed. Land #99, then #409, then #410 separately with black-box receipts. After #410, close parent #45 only if its full remaining outcome is true. This train may advance beside admission/QNT work subject to the shared Surfac",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-09`–`SR-11`: publication integrity",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [268, 268],
       "sourceUtf8Span": [36856, 36906],
       "sourceSha256": "156c6d6e2056f024154365accbbff0df31d0e01d4c70b1d9cc2fab812ba1db5f",
       "classification": "irreducible-judgment",
-      "concept": "### `SR-12`\u2013`SR-14`: executable QNT conformance",
+      "concept": "### `SR-12`–`SR-14`: executable QNT conformance",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-12`–`SR-14`: executable QNT conformance",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [270, 288],
@@ -733,16 +893,20 @@
       "classification": "mechanically-enforceable",
       "concept": "- `SR-12`: land #389 first; then #390/#391/#392 in parallel; then #393. Resolve #382's closed-while-blocked-by-#381 metadata using `SR-00` evidence. - `SR-13` suggested waves: - #394/#395/#396; - #397/#398/#399; - #401/#402/#405; - #400 aft",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-12`–`SR-14`: executable QNT conformance",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [290, 290],
       "sourceUtf8Span": [37995, 38037],
       "sourceSha256": "811d30eb8e770e4c7975c0de4cac9e882ff32005cf63d1c0186363b60e06dd30",
       "classification": "irreducible-judgment",
-      "concept": "### `SR-15`\u2013`SR-17`: delivery artifacts",
+      "concept": "### `SR-15`–`SR-17`: delivery artifacts",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-15`–`SR-17`: delivery artifacts",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [292, 301],
@@ -751,16 +915,20 @@
       "classification": "mechanically-enforceable",
       "concept": "- In `SR-15`, #34 and residual #40 run in parallel and land separately. #40 preserves the existing Oracle and changes only Slice input, QNT calibration, and source-free distribution evidence. - #34 may split into: schema/index with one cons",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-15`–`SR-17`: delivery artifacts",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [303, 303],
       "sourceUtf8Span": [38659, 38720],
       "sourceSha256": "c74af7946f7e020bdd28c505f319db36ccad52b60edb229e3ffbe63f0c207cf9",
       "classification": "irreducible-judgment",
-      "concept": "### `SR-18`\u2013`SR-19`: diagnostic repair and exact readiness",
+      "concept": "### `SR-18`–`SR-19`: diagnostic repair and exact readiness",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-18`–`SR-19`: diagnostic repair and exact readiness",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [305, 312],
@@ -769,7 +937,9 @@
       "classification": "mechanically-enforceable",
       "concept": "- `SR-18` runs Dirty-Cleanroom Rehearsal against the exact Harness Candidate SHA. Each defect becomes one bounded owner repair that lands directly into `master`; never accumulate repairs on a rehearsal branch. Rehearsal evidence remains dia",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: `SR-18`–`SR-19`: diagnostic repair and exact readiness",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [314, 314],
@@ -778,7 +948,9 @@
       "classification": "irreducible-judgment",
       "concept": "## Parallel shape",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map / Checkpoint execution notes",
+      "terminalDisposition": "Duplicate dependency diagram removed; every checkpoint dependency remains in Stable checkpoint map and detailed execution notes."
     },
     {
       "sourceLines": [316, 339],
@@ -787,7 +959,9 @@
       "classification": "irreducible-judgment",
       "concept": "```text SR-00 -> SR-01 -> SR-02 | +--------+--------+ | | v v SR-03 SR-12 -> SR-13 implementation | | +---+---+ | | | | v v | SR-04 SR-09 | | | | SR-05 SR-10 | | | | SR-06 SR-11 | | | SR-07 | | | SR-08 -------------------------------+ | SR-",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Stable checkpoint map / Checkpoint execution notes",
+      "terminalDisposition": "Duplicate dependency diagram removed; every checkpoint dependency remains in Stable checkpoint map and detailed execution notes."
     },
     {
       "sourceLines": [341, 341],
@@ -796,7 +970,9 @@
       "classification": "irreducible-judgment",
       "concept": "## Receipt format",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Receipt format",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [343, 343],
@@ -805,7 +981,9 @@
       "classification": "mechanically-enforceable",
       "concept": "Use this exact compact shape in the ledger row and link fuller ticket evidence:",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Receipt format",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [345, 354],
@@ -814,7 +992,9 @@
       "classification": "mechanically-enforceable",
       "concept": "```text Checkpoint/unit: SR-__ Base: <master SHA> Accepted: <landed implementation/gate SHA> Result: <one concrete executable outcome> Verification: <exact focused commands>; <milestone gate when applicable> Reviews: RAW <result>; domain <r",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Receipt format",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [356, 356],
@@ -823,7 +1003,9 @@
       "classification": "irreducible-judgment",
       "concept": "## Deletion rule",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Deletion rule",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     },
     {
       "sourceLines": [358, 360],
@@ -832,11 +1014,30 @@
       "classification": "mechanically-enforceable",
       "concept": "Delete this file in the same change that closes #38 or promotes any still-useful operational rule to its true owner. Git and issue history retain completed receipts; do not archive this ledger as Cleanroom documentation.",
       "disposition": "Retain original checkpoint ordering, paused resume boundary, leases, receipt or acceptance contract. Operational/mechanical candidates not newly enforced; no Cleanroom continuation or ticket mutation authorized by this audit.",
-      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"]
+      "owners": ["https://github.com/dearlordylord/5e-quint/issues/38"],
+      "terminalOwner": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md :: Deletion rule",
+      "terminalDisposition": "Retained temporary execution or acceptance owner. Dated resume SHAs/gate/ticket assertions moved to immutable receipts; pause, operator authorization, checkpoint ordering, leases, gate scopes and distinct unmet outcomes remain explicit. Execution/product qualification remains OPEN."
     }
   ],
   "qualification": {
     "method": "Read complete ledger, including whitespace-normalized wide tables. Remove only historical milestone receipt section; preserve resume/checkpoint and every subsequent active execution contract.",
-    "limits": "No issue/comment fetched or changed; no current ticket state inferred, new Source Readiness claim, Cleanroom continuation, lease, master merge or verification run. Historical gate/review statements are not freshly certified."
+    "limits": "No issue/comment fetched or changed; no current ticket state inferred, new Source Readiness claim, Cleanroom continuation, lease, master merge or verification run. Historical gate/review statements are not freshly certified.",
+    "finalSourceDispositionReview": "Read all three current bodies and original claim spans; retained horizon/admission/workflow, role, continuation/rejection, identity and ownership distinctions. Inspected OracleCase/OracleEvaluationBatch schema, batch-operation test and distribution identity implementation only as bounded existing owners; no checks or new feature qualification. Ledger duplicate diagrams removed and publication requirements retained explicitly."
+  },
+  "currentBytes": 17223,
+  "currentSha256": "4efb44666cc404715da7bb32d86922ac23e83fa7779eacbed565d76a42b01e6c",
+  "independentProductObligations": {
+    "status": "OPEN",
+    "owners": [
+      "docs/cleanroom/CONTEXT.md",
+      "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
+      "docs/research/cleanroom-source-readiness-subgraph-refresh.md"
+    ],
+    "requirements": [
+      "Generated complete Mechanics Slice and revision-derived role-specific conformance closure through production reducers.",
+      "Distinct Core, minimal native Adapter, discoverable Harness and calibrated source-free Oracle; publication store, cross-process recovery and all CLI routing.",
+      "Diagnostic rehearsal repair followed by coherent exact-revision Source Readiness; fresh independent Target Acceptance Run remains downstream."
+    ],
+    "limits": "Source dispositions do not implement SDK features, certify tracker state, execute paused Cleanroom work, prove universal runtime behavior or establish individual-document benefit in the blinded coding-task ablation."
   }
 }

@@ -234,7 +234,8 @@
       "sourceSha256": "327628efd4daacf4f6fd7c16a70e058a109586ea91a60fdfd3a4367f432e0296",
       "classification": "mechanically-enforceable",
       "concept": "Rust match-arm leaf tracking workaround",
-      "disposition": "open"
+      "disposition": "drop",
+      "qualification": "Optional unqualified syntax-workaround advice removed under frozen C bundle selection. No accepted runtime requirement or proved backend control; backend remains syntax authority."
     },
     {
       "sourceLines": [119, 120],
@@ -261,8 +262,19 @@
     "nested-lock-probe.json"
   ],
   "limitations": [
-    "Apalache membership and Rust composite-action workaround remain unqualified; no new test is claimed.",
+    "Apalache membership remains unqualified. Optional Rust composite-action workaround advice was subsequently removed under frozen C selection, without claiming a backend control or new test.",
     "Caller command choice and semantic runtime/model alignment are not enforced universally by wrapper/closure checks.",
     "MBT_MAX_SAMPLES appeared only in two tracked prose locations; this does not prove anything about external tools."
-  ]
+  ],
+  "finalOptionalGuidancePruning": {
+    "decision": "Apply unchanged two frozen +2 median promotion rules: both selected C. Remove optional contributor workflow/workaround advice, preserving independent product and executable acceptance requirements.",
+    "empiricalScope": "No individual-file causal effect, product-activation benefit or universal instruction result established. These removals apply bundle selection to optional coding guidance; no new cohort or altered score.",
+    "delta": {
+      "beforeBytes": 849,
+      "afterBytes": 771,
+      "currentSha256": "af4b6e80fed2f383b99a6fa601fff34f16026dc4c7a42119e7c32f518d5f637e"
+    },
+    "verification": "No checks run; parent integrates prose-only batch.",
+    "changes": "Delete unqualified Rust match-arm syntax workaround advice. Backend/compiler owns valid syntax; no accepted product outcome removed and no production control claimed. Other unresolved parity/purity/Apalache requirements remain open."
+  }
 }

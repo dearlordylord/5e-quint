@@ -3,8 +3,8 @@
   "path": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
   "bytes": 21783,
   "sha256": "3999d3aea1bc0b4cf6aae8e8fc2c31d6b1909826bffe61cafb10fe7fbb89ae14",
-  "sourcePassComplete": false,
-  "status": "Full original-byte inventory. Historical class table/owner/queue audit replaced by immutable source and current structured owners; generic capacity/resource ownership contract retained and unqualified.",
+  "sourcePassComplete": true,
+  "status": "Source-disposition complete: code-owned representation/snapshot duplication removed or delegated; distinct active acceptance, architectural judgment and scope limits retain their explicit current owners. Independent product/enforcement qualification and retained-context benefit remain OPEN.",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -12,8 +12,15 @@
       "sourceSha256": "f0faf9c21c8949ef86407b41dbd9f2a7b4a98101904b34188977f308493c01e9",
       "classification": "irreducible-judgment",
       "concept": "# L5 Progression Delta Audit",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [3, 3],
@@ -21,8 +28,15 @@
       "sourceSha256": "2484751f466fde88f9b7cefffb4281a3cac42a38a94448dfb83c964f75db76f0",
       "classification": "restates-code",
       "concept": "Task: `L5FULL-ACCOUNTING-AUDIT`",
-      "owners": [],
-      "disposition": "Replace dated accounting/queue/verification narrative with immutable original and canonical structured evidence; no current task status or completed gameplay claim."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [5, 5],
@@ -30,8 +44,15 @@
       "sourceSha256": "2feec8cb393165e95181197ebefeca44a4256bef6f4cfc10de68843135d1ecb6",
       "classification": "irreducible-judgment",
       "concept": "## Scope",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [7, 10],
@@ -39,8 +60,15 @@
       "sourceSha256": "3a7729adcc69f972fa063540ab8b68b63709b1a439d9d0fe831120aa1ab1b755",
       "classification": "restates-code",
       "concept": "This audit compares local SRD 5.2.1 class-table facts at class level 4 and class level 5 for all 12 SRD classes. It names the source facts and existing generic owners that already own progression, resources, Sp",
-      "owners": [],
-      "disposition": "Replace dated accounting/queue/verification narrative with immutable original and canonical structured evidence; no current task status or completed gameplay claim."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [12, 14],
@@ -48,8 +76,15 @@
       "sourceSha256": "c52668f1e1d061535bc2181eb5de3e0453c65468e16693423773a89348ac4ea0",
       "classification": "restates-code",
       "concept": "This audit is accounting only. It does not treat authored class, feature, or spell identity as runtime dispatch, and it does not introduce implementation tasks where the level-5 fact is already derivable from a",
-      "owners": [],
-      "disposition": "Replace dated accounting/queue/verification narrative with immutable original and canonical structured evidence; no current task status or completed gameplay claim."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [16, 20],
@@ -57,8 +92,15 @@
       "sourceSha256": "51c4850f08f8b1bcf2db3f557b022f3f10554fa4b239c4cb682a85eaae3c9e79",
       "classification": "restates-code",
       "concept": "Source facts are local SRD provenance from `.references/srd-5.2.1/Classes/`. Generated coverage reports and owner-evidence files are structured input for ownership mapping only. Runtime projections remain owned",
-      "owners": [],
-      "disposition": "Replace dated accounting/queue/verification narrative with immutable original and canonical structured evidence; no current task status or completed gameplay claim."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [22, 22],
@@ -66,8 +108,15 @@
       "sourceSha256": "77ea90b25990e1e1f834e1bb782b514201e5b65f1e92ac82ddbfc577d1c2bfcc",
       "classification": "irreducible-judgment",
       "concept": "## Owner Map",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [24, 24],
@@ -75,8 +124,15 @@
       "sourceSha256": "6f0102573ab795c90a82739692b40b6396c83852ae10e899451b195c1944e734",
       "classification": "irreducible-judgment",
       "concept": "| Progression fact | Existing owner decision |",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [25, 25],
@@ -84,8 +140,15 @@
       "sourceSha256": "19add15fb333f3a4d88a0e3bfcc312be8f151e4059be213f79f073eedd738ab9",
       "classification": "irreducible-judgment",
       "concept": "| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [26, 26],
@@ -94,13 +157,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Proficiency Bonus `+2 -> +3` for all classes | `SHEET.ABILITY_CHECK.PROFICIENCY_BONUS`, `CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION`, `CHARACTER.BATTLE.HANDOFF.SETTLEMENT`, and `CHARACTER.BATTLE.HANDOFF.IDENTIT",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [27, 27],
@@ -109,13 +173,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Full-caster cantrip totals, prepared-spell totals, and ordinary Spell Slot totals | Character Creation class spellcasting support profiles in `plans/unit-profile-coverage/character-creation-owner-evidence.jso",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [28, 28],
@@ -124,13 +189,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Paladin and Ranger prepared-spell totals and level-1/level-2 Spell Slot totals | Same Character Creation spellcasting and Character Sheet Spell Slot owners. Level 5 does not create spell-level-3 pressure for ",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [29, 29],
@@ -139,13 +205,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Warlock Eldritch Invocation count, prepared-spell total, Pact Slot count, and Pact Slot level | Invocation count is owned by `CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE` in `plans/rules-kernel-coverage/REP",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [30, 30],
@@ -154,13 +221,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Weapon Mastery count changes and reselection | `CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION`, `CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT`, `SHEET.WEAPON_MASTERY.RESELECTION`, and `SHEET.WEAPON_MASTERY.C",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [31, 31],
@@ -169,13 +237,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Feature resource caps and use-state transitions | `CREATION.CLASS_FEATURE_RESOURCE.PROJECTION` and `SHEET.FEATURE_RESOURCES.TRANSITIONS` in `plans/rules-kernel-coverage/REPORT.md:124-127`. Existing Unit claim",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [32, 32],
@@ -184,13 +253,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Wizard spellbook learning on level gain | `CREATION.WIZARD_SPELLBOOK_LEARNING.CHOICE_FINALIZATION` in `plans/rules-kernel-coverage/REPORT.md:126`; SRD source at `.references/srd-5.2.1/classes.md:10217`. |",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [33, 33],
@@ -199,13 +269,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Character-to-battle projection and settlement of finalized level-5 facts | `CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION`, `CHARACTER.BATTLE.HANDOFF.SETTLEMENT`, and `CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS` ",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [35, 35],
@@ -213,8 +284,15 @@
       "sourceSha256": "0541568975487743b90bc5fb09b407011e5e7b8a2e3633e24fb3d486d254b9e9",
       "classification": "irreducible-judgment",
       "concept": "## Class Table Deltas",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [37, 37],
@@ -222,8 +300,15 @@
       "sourceSha256": "91160d4ec9bcac06fcf86edb559d8d0a74581d5f5d50d541a040b6e644242284",
       "classification": "irreducible-judgment",
       "concept": "| Class | Source rows | Level-4 -> level-5 table deltas | Owner decision |",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [38, 38],
@@ -231,8 +316,15 @@
       "sourceSha256": "0a8b2c7ef4c0fd13bc89da4baeec0a56d2018d5cf9feb01b6d517045bef1a454",
       "classification": "irreducible-judgment",
       "concept": "| --------- | -------------------------------------------- | -----------------------------------------------------------------------------------------------------------------------------------------------------",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [39, 39],
@@ -241,13 +333,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Barbarian | `.references/srd-5.2.1/classes.md:96-104` | Proficiency Bonus `+2 -> +3`. New level-5 feature grants: Extra Attack and Fast Movement. Rages stay `3`; Rage Damage stays `+2`; Weapon Mastery stays `",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [40, 40],
@@ -256,13 +349,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Bard | `.references/srd-5.2.1/classes.md:527-546` | Proficiency Bonus `+2 -> +3`. New level-5 feature grant: Font of Inspiration. Bardic Die `D6 -> D8`; Prepared Spells `7 -> 9`; level-3 Spell Slots `0 -> 2`.",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [41, 41],
@@ -271,13 +365,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Cleric | `.references/srd-5.2.1/classes.md:1890-1907` | Proficiency Bonus `+2 -> +3`. New level-5 feature grant: Sear Undead. Prepared Spells `7 -> 9`; level-3 Spell Slots `0 -> 2`. Channel Divinity stays `2`",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [42, 42],
@@ -286,13 +381,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Druid | `.references/srd-5.2.1/classes.md:3166-3185` | Proficiency Bonus `+2 -> +3`. New level-5 feature grant: Wild Resurgence. Prepared Spells `7 -> 9`; level-3 Spell Slots `0 -> 2`. Wild Shape uses stay `2",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [43, 43],
@@ -301,13 +397,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Fighter | `.references/srd-5.2.1/classes.md:4667-4674` | Proficiency Bonus `+2 -> +3`. New level-5 feature grants: Extra Attack and Tactical Shift. Second Wind uses stay `3`; Weapon Mastery stays `4`. | Extra",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [44, 44],
@@ -316,13 +413,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Monk | `.references/srd-5.2.1/classes.md:4992-5000` | Proficiency Bonus `+2 -> +3`. New level-5 feature grants: Extra Attack and Stunning Strike. Martial Arts `1d6 -> 1d8`; Focus Points `4 -> 5`; Unarmored Mo",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [45, 45],
@@ -331,13 +429,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Paladin | `.references/srd-5.2.1/classes.md:5352-5425` | Proficiency Bonus `+2 -> +3`. New level-5 feature grants: Extra Attack and Faithful Steed. Prepared Spells `5 -> 6`; level-1 slots `3 -> 4`; level-2 sl",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [46, 46],
@@ -346,13 +445,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Ranger | `.references/srd-5.2.1/classes.md:6129-6202` | Proficiency Bonus `+2 -> +3`. New level-5 feature grant: Extra Attack. Favored Enemy free casts `2 -> 3`; Prepared Spells `5 -> 6`; level-1 slots `3 -> ",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [47, 47],
@@ -361,13 +461,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Rogue | `.references/srd-5.2.1/classes.md:6929-6935` | Proficiency Bonus `+2 -> +3`. New level-5 feature grants: Cunning Strike and Uncanny Dodge. Sneak Attack `2d6 -> 3d6`. | Cunning Strike and Uncanny Dodge",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [48, 48],
@@ -376,13 +477,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Sorcerer | `.references/srd-5.2.1/classes.md:7314-7331` | Proficiency Bonus `+2 -> +3`. New level-5 feature grant: Sorcerous Restoration. Sorcery Points `4 -> 5`; Prepared Spells `7 -> 9`; level-3 Spell Slots",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [49, 49],
@@ -391,13 +493,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Warlock | `.references/srd-5.2.1/classes.md:8790-8800` | Proficiency Bonus `+2 -> +3`. No new class-feature grant in the table. Eldritch Invocations `3 -> 5`; Prepared Spells `5 -> 6`; Pact Slot Level `2 -> 3",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [50, 50],
@@ -406,13 +509,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Wizard | `.references/srd-5.2.1/classes.md:9935-9951` | Proficiency Bonus `+2 -> +3`. New level-5 feature grant: Memorize Spell. Prepared Spells `7 -> 9`; level-3 Spell Slots `0 -> 2`. Cantrips stay `4`; leve",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [52, 52],
@@ -420,8 +524,15 @@
       "sourceSha256": "57211da9b416860c99007686cfd231f490089a12005e67d40138f8ad2e4007f7",
       "classification": "irreducible-judgment",
       "concept": "## Adjacent Level-Gated Source Facts",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [54, 55],
@@ -429,8 +540,15 @@
       "sourceSha256": "92d0d6834dd65cf53ce3b7f40de321eb680e048317741a14adbd4408124fa8df",
       "classification": "restates-code",
       "concept": "These facts are not all new class-table feature rows, but they change at level 5 and must remain visible to future reviewers.",
-      "owners": [],
-      "disposition": "Replace dated accounting/queue/verification narrative with immutable original and canonical structured evidence; no current task status or completed gameplay claim."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [57, 57],
@@ -438,8 +556,15 @@
       "sourceSha256": "477b0664d4ce504e8f98d01e43aa2599d3224998cff37b7798a1e12617a193da",
       "classification": "irreducible-judgment",
       "concept": "| Source fact | Local SRD anchor | Owner decision |",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [58, 58],
@@ -447,8 +572,15 @@
       "sourceSha256": "abe431faff5d1fafdb1171a39b87dd8ba52760ff7f758fcd0494bcf3effd5eaa",
       "classification": "irreducible-judgment",
       "concept": "| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [59, 59],
@@ -457,13 +589,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Bardic Inspiration die becomes `d8` at Bard level 5. | `.references/srd-5.2.1/classes.md:852` | Already included in `bard_bardic_inspiration` supported mechanics and selected-identity evidence; Font of Inspir",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [60, 60],
@@ -472,13 +605,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Fighter Second Wind healing uses `1d10 + Fighter level`, so level 5 changes the formula result from `1d10 + 4` to `1d10 + 5`. | `.references/srd-5.2.1/classes.md:4794` | Existing `fighter_second_wind` owner d",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [61, 61],
@@ -487,13 +621,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Druid Wild Shape Temporary Hit Points equal Druid level, so level 5 changes `4 -> 5`. | `.references/srd-5.2.1/classes.md:3529` | Existing `druid_wild_shape` projection owner derives this fact. Wild Resurgenc",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [62, 62],
@@ -502,13 +637,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Monk Slow Fall reduces fall damage by five times Monk level, so level 5 changes `20 -> 25`. | `.references/srd-5.2.1/classes.md:5190` | Existing `monk_slow_fall` supported owner derives the amount from Monk l",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [63, 63],
@@ -517,13 +653,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Paladin Lay On Hands pool equals five times Paladin level, so level 5 changes `20 -> 25`. | `.references/srd-5.2.1/classes.md:5619` | Existing `paladin_lay_on_hands` Character Sheet healing-resource owner der",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [64, 64],
@@ -532,13 +669,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Sorcerer Font of Magic can create level-3 Spell Slots starting at Sorcerer level 5, with cost `5`. | `.references/srd-5.2.1/classes.md:7635` and `.references/srd-5.2.1/classes.md:7649` | Existing `sorcerer_fo",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [65, 65],
@@ -547,13 +685,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Wizard Arcane Recovery capacity is half Wizard level rounded up, so level 5 changes the recovery budget from `2` to `3` spell-slot levels. | `.references/srd-5.2.1/classes.md:10241` | Character Sheet Spell Sl",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [66, 66],
@@ -562,13 +701,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Wizard level gain adds two Wizard spells to the spellbook, each of a level for which the Wizard has Spell Slots; level 5 opens level-3 spellbook choices. | `.references/srd-5.2.1/classes.md:10217` | `CREATION",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [67, 67],
@@ -577,13 +717,14 @@
       "classification": "mechanically-enforceable",
       "concept": "| Druid Beast Shapes has no level-5 threshold; the most recent threshold was level 4. | `.references/srd-5.2.1/classes.md:3543` | No new level-5 Beast Shapes task. Existing Wild Shape known-form owners remain t",
       "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
         "plans/unit-profile-coverage/unit-claims.jsonl",
         "plans/unit-profile-coverage/unit-evidence.jsonl",
         "plans/unit-profile-coverage/character-creation-owner-evidence.json",
         "plans/rules-kernel-coverage/obligations.jsonl",
         "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
       ],
-      "disposition": "Archive original RAW/accounting-to-owner mapping and dated supported/future-owner statements. Retain generic canonical-owner/derived-fact contract and links to current structured evidence. No RAW row, resource formula, SDK path or complete progression support freshly qualified."
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [69, 69],
@@ -591,8 +732,15 @@
       "sourceSha256": "4acc9990ad9fa37c5e4ad3054e33739d66dd9173ad91d8514ffc3108660025e7",
       "classification": "irreducible-judgment",
       "concept": "## Final Follow-Up Result",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [71, 71],
@@ -600,8 +748,15 @@
       "sourceSha256": "e88009d15d2bf68f3b11ce8da4abfdcbb125b79ed671ab3b06999773a63f7be0",
       "classification": "restates-code",
       "concept": "No new implementation task is required solely by this progression audit.",
-      "owners": [],
-      "disposition": "Replace dated accounting/queue/verification narrative with immutable original and canonical structured evidence; no current task status or completed gameplay claim."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [73, 74],
@@ -609,8 +764,15 @@
       "sourceSha256": "34f4b37e2c4b579715cbce5a09d41131d30be86cf580fb1571f339697ffe64ca",
       "classification": "restates-code",
       "concept": "The required accounting/linkage follow-up is represented in the completed L5 Ralph queue:",
-      "owners": [],
-      "disposition": "Replace dated accounting/queue/verification narrative with immutable original and canonical structured evidence; no current task status or completed gameplay claim."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [76, 81],
@@ -618,8 +780,15 @@
       "sourceSha256": "18927c8c877db79923c7beb68696b74bab7e669c037631a25822346e196a5b3a",
       "classification": "restates-code",
       "concept": "- `L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES` closed the twelve table summary rows as SDK-scope table-only rows after citing this audit. - Supported feature rows now resolve through existing level-5 SDK tracer bullet",
-      "owners": [],
-      "disposition": "Replace dated accounting/queue/verification narrative with immutable original and canonical structured evidence; no current task status or completed gameplay claim."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [83, 83],
@@ -627,8 +796,15 @@
       "sourceSha256": "63949a97ee68a8d2112f2661873bd9b37397d0f328856e12e40773bda5b009ba",
       "classification": "irreducible-judgment",
       "concept": "## Verification Notes",
-      "owners": [],
-      "disposition": "Retain concise navigation to evidence owners and immutable history."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     },
     {
       "sourceLines": [85, 93],
@@ -636,12 +812,55 @@
       "sourceSha256": "0ea0998fdd26d9c735302b548a7616482c94b12bb4ccc3a86d99ca4f93c6e2e3",
       "classification": "restates-code",
       "concept": "- RAW check: read the 12 local SRD class-table row pairs under `.references/srd-5.2.1/Classes/` and the adjacent feature anchors cited above. - Ubiquitous-language check: read `UBIQUITOUS_LANGUAGE.md`; this aud",
-      "owners": [],
-      "disposition": "Replace dated accounting/queue/verification narrative with immutable original and canonical structured evidence; no current task status or completed gameplay claim."
+      "owners": [
+        "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "plans/unit-profile-coverage/unit-claims.jsonl",
+        "plans/unit-profile-coverage/unit-evidence.jsonl",
+        "plans/unit-profile-coverage/character-creation-owner-evidence.json",
+        "plans/rules-kernel-coverage/obligations.jsonl",
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json"
+      ],
+      "disposition": "Original class table, per-row owner/status and verification observations are historical evidence retained by the immutable original link, not standing instructions or current support claims. The current body retains canonical derived-capacity/resource/activation ownership and no identity-dispatch requirement. Missing implementation/SDK evidence is explicitly not closed."
     }
   ],
   "qualification": {
     "method": "Read original accounting, every table/adjacent row and follow-up/verification note. Preserve historical evidence without repeating its support status as current; retain canonical derived-state/resource ownership requirement.",
     "limits": "No RAW formula, current resource admission, class progression, SDK tracer or completed queue revalidated. No runtime code, test, dependency or CI stage added; frozen evaluations unchanged."
+  },
+  "independentProductObligations": [
+    {
+      "status": "OPEN independent implementation/architecture qualification",
+      "acceptanceOwner": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+      "requirement": "Use canonical generic progression, resource, access, slot and handoff owners; do not duplicate derived capacities/resources or dispatch on authored identity. Whole level5 support and RAW/SDK fidelity require their executable evidence."
+    }
+  ],
+  "sourceDispositionFollowup": {
+    "method": "Read complete current bodies and original claim inventories; inspect existing metric definitions, collection/expression predicates, selected-identity marker/data/consumer joins, configured dispositions and actual rider profile owner rows. No tests/checks/models/staging/commit. Existing qualification evidence unchanged.",
+    "currentBytes": 1307,
+    "currentSha256": "254fc8cf85f89bb93e1488ddd1fed7fb35c4fc6d6a018a97b0e24dec61dc21e1",
+    "change": {
+      "path": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+      "removedBytes": 0,
+      "reason": "Already concise acceptance owner; only existing receipt source disposition completed."
+    },
+    "sourceEvidence": [
+      {
+        "path": "scripts/unit-profile-coverage-config.cjs",
+        "sha256": "0c473451ee0da22a6af09a74e26f2e49a7edd304a2c6e23442db88a12f3035dd"
+      },
+      {
+        "path": "scripts/unit-profile-coverage-validation.cjs",
+        "sha256": "edb372000ac7e1260f25495335dab63d89cd34dbe68fcdca2d45b71b3ea67e65"
+      },
+      {
+        "path": "scripts/unit-profile-coverage-report.cjs",
+        "sha256": "5f5bba68211482d226c863e25e876bcc01f5afd46d64e7bbbe734e81d969f310"
+      },
+      {
+        "path": "scripts/unit-profile-coverage-claim-scan.cjs",
+        "sha256": "055934c355ed78a7cfe84b38524a7ef4d5b606a63a96da74b30e0e1302cbcc3a"
+      }
+    ],
+    "sourceCompletionLimit": "All original claim groups have a terminal prose disposition or preserved acceptance/history owner. This does not declare feature delivery or establish retention benefit from ABC. Broad independent parents stay OPEN."
   }
 }

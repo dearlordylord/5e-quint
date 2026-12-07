@@ -1,8 +1,8 @@
 # MCP starting equipment and weapon support
 
 [Historical investigation](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/research/mcp-starting-equipment-and-weapon-support.md)
-records the 2026-09-13 source and trial observations. It is not a current support
-report or a new rules or architecture contract.
+records 2026-09-13 source/trial observations, not current support or a new
+rules/architecture contract.
 
 [Creation equipment](../../packages/character-creation-runtime/src/character-build-equipment.ts),
 [loadout operations](../../packages/mcp/src/character-session-operation-tool-input.ts),
@@ -22,7 +22,7 @@ journey acceptance dependent on usable equipment/loadout and handoff paths
 coordinated with [#465](https://github.com/dearlordylord/5e-quint/issues/465),
 [#466](https://github.com/dearlordylord/5e-quint/issues/466), and
 [#472](https://github.com/dearlordylord/5e-quint/issues/472).
-Local runtime support does not discharge that vertical requirement.
+Runtime support alone does not qualify the public journey.
 [Starting-gold follow-up #501](https://github.com/dearlordylord/5e-quint/issues/501)
 owns that observed boundary's requirements.
 

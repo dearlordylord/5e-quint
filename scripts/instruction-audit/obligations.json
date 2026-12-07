@@ -887,7 +887,7 @@
           "clause": "Do not use a `default` branch., original root-a499ea74d211ed73"
         }
       ],
-      "scope": "Ordinary root ESLint TypeScript inputs. Prospective admission is enforced; all 78 existing branches remain an explicit migration backlog.",
+      "scope": "Ordinary root ESLint TypeScript inputs. Prospective admission is enforced. Current continuation records 76 remaining legacy branches in 28 owner files after two admitted-union formatter syntax conversions; the original census was 78 branches in 29 files.",
       "mechanism": [
         "scripts/eslint-rules/switch-defaults.mjs",
         "scripts/eslint-rules/switch-defaults-existing.json",
@@ -900,9 +900,34 @@
       "ordinaryGate": "Existing pnpm lint:eslint and check:eslint-rules:self-test paths; no new CI stage.",
       "disposition": "Replace prospective no-default prose with syntax enforcement. Exact token/owner/discriminant fingerprints and counts avoid a blanket file exemption.",
       "limits": [
-        "No migration of 78 existing branches, no mandatory Match implementation, no package-local standalone config claim.",
-        "Root residual retention and final check-cost qualification remain open."
-      ]
+        "76 remaining legacy branches are not migrated; universal Match adoption and mandatory Match implementation remain open. No package-local standalone config claim.",
+        "Root now matches the exact registered C instruction body. Final combined qualification and check-cost reporting remain independent; no historical control or timing was renewed by the two syntax conversions.",
+        "The original root semantic follow-up still has nine engineering/host gaps. Reducing the allowance population by two does not close those semantic gaps."
+      ],
+      "currentContinuation": {
+        "owner": "root-residual-dispositions.json:legacyDefaultFollowup",
+        "historicalEvidence": "switch-defaults-enforcement.json retains its original candidate census, registry hash, site positions, controls and timings; these are historical, not rerun current evidence.",
+        "currentPopulation": {
+          "remainingBranches": 76,
+          "ownerFiles": 28
+        },
+        "historicalPopulation": {
+          "branches": 78,
+          "ownerFiles": 29
+        },
+        "limits": "Two typed formatter syntax conversions are not missing-case bug fixes. Existing never guards already enforced exhaustiveness there. Malformed inputs bypassing the typed contract are outside the preserved behavior claim."
+      },
+      "allowanceDriftRepair": {
+        "detectedFailure": "Focused ESLint rejected describeProficiencyGrant because an unrelated allowance was removed. Restored its795de9b fingerprint; actual removed choice-count default is2d6f0460. Earlier source-only review did not prove fingerprint ownership.",
+        "mechanism": "Existing switch-default rule rejects both excess/new defaults and unused allowance entries at Program:exit. Error names the stale fingerprint and observed/allowed counts.",
+        "negativeControl": "Existing switch-defaults.test.mjs restores exact removed2d6f0460 allowance against current tracer source and requires unusedException; no production mutation.",
+        "qualification": {
+          "focusedRuleTests": "PASS7/7;1.230s",
+          "configuredTracerAndRuleLint": "PASS",
+          "allRegisteredOwnersActualRuleProbe": "PASS28files/76allowances;0.849s; no missing or excess defaults"
+        },
+        "cost": "One map comparison per existing allowance during ordinary lint; no new CI stage, registry or standalone broad run."
+      }
     },
     {
       "id": "workspace-import-direction",
@@ -935,7 +960,7 @@
         "surface-readme-reconciliation.json: ordinary root production-file quoted/template/allowed controls; old15 cases10pass5fail, fixed15pass"
       ],
       "ordinaryGate": "Existing root ESLint and rule self-test gates; no additional CI stage or TypeScript program.",
-      "disposition": "Enforced before prose consolidation; main-architecture-reconciliation.json records source completion and unresolved semantic ownership parents. The direct Surface boundary duplicate is removed after repairing the static-template bypass; the full README and broader semantic boundary remain open.",
+      "disposition": "Enforced before prose consolidation; main-architecture-reconciliation.json records architecture source dispositions. The direct Surface boundary duplicate was removed after repairing the static-template bypass. Surface README source disposition is now complete in surface-readme-reconciliation.json; broader semantic ownership/product acceptance remains OPEN.",
       "limits": [
         "No semantic ownership, purity, Surface/Units/runtime separation, or whole architecture delivery claim.",
         "No nonliteral dynamic import, custom alias, symlink, transitive wrapper or test-role correctness claim. Existing specialized transitive battle ownership checks remain.",
@@ -1195,8 +1220,8 @@
         "public-product-skill-minimization.json:savingThrowSchemaRepair.negativeControl"
       ],
       "ordinaryGate": "Existing MCP production tests/coverage; extend one existing schema test, no new stage/dependency/exception.",
-      "disposition": "Delete optional operating body after narrow schema repair and existing tests; required product descriptor remains618bytes.",
-      "parentResidual": "All-family semantic client correctness and individual descriptor effectiveness are unestablished; static review only closes local compatibility."
+      "disposition": "Narrow schema repair and historical tests support removing duplicated operating prose at their recorded scope. Product skill retirement is being prepared for the next candidate; actual retirement/packaging qualification remains PENDING, not passed.",
+      "parentResidual": "All-family semantic client correctness and individual descriptor effectiveness remain unestablished. Product-activation benefit was not tested by the supplied-session coding ablation. Pending actual skill retirement changes the delivered candidate and requires qualification; historical schema controls are not that qualification."
     },
     {
       "id": "complete-tool-context-result-bytes",
@@ -1395,7 +1420,7 @@
         "scripts/instruction-audit/level5-spell-access-completeness.json"
       ],
       "ordinaryGate": "pnpm sdk-raw-integration-inventory:check; existing pnpm check:instruction-audit:self-test wildcard",
-      "disposition": "Exact source accounting enforced before retiring the L5 accounting snapshot; scoped source pass recorded in level5-accounting-reconciliation.json. Whole progression document remains pending.",
+      "disposition": "Exact source accounting enforced before retiring the L5 accounting snapshot; scoped source pass recorded in level5-accounting-reconciliation.json. The progression document now has complete source dispositions in level5-progression-audit-reconciliation.json; this does not deliver its five SDK scenarios, future owners or runtime support.",
       "parentResidual": "Five SDK scenario paths,58 future-owner rows and whole-game execution support are distinct existing obligations; no completion or cancellation inferred."
     },
     {
@@ -1529,7 +1554,7 @@
       ],
       "ordinaryGate": "pnpm check:qnt-proof-closure (existing quality/proof stage)",
       "disposition": "Gate implemented and actual controlled state leakage rejected before deleting the source bullet.",
-      "parentResidual": "Identity-free fixtures, proof state ownership, all reducer parity and full README source reconciliation remain open."
+      "parentResidual": "rule-core-readme-reconciliation.json now records complete source dispositions. Identity-free fixtures, proof state ownership, all reducer parity and its independentProductObligations remain OPEN; declaration/import syntax qualification does not implement those product contracts."
     },
     {
       "id": "authored-scenario-turn-attack-frontier",
@@ -1908,7 +1933,7 @@
         "command-atomic-replay-open.json:corrected public old-code regression fails both variants with Acts replacing the expected Holes frontier"
       ],
       "ordinaryGate": "Existing battle-runtime package test module; no extra stage, dependency, execution frequency or timeout.",
-      "disposition": "Use the existing owned retry-envelope projection for the generic invalid fallback. Full source retained pending broader acceptance reconciliation.",
+      "disposition": "Use the existing owned retry-envelope projection for the generic invalid fallback. command-atomic-replay-open.json now classifies all 69 original source groups and consolidates acceptance with sourcePassComplete. Whole atomicity/replay/interrupt/metadata qualification and listed legitimate combinations remain OPEN.",
       "parentResidual": "All-option replay equivalence, every legitimate metadata combination, and accepted/declined Opportunity Attack followed by End Turn remain open."
     },
     {
@@ -2102,5 +2127,19 @@
       "scope": "All293 original lines;182 source groups, including exact28+110 denominator, matched description citations, future-owner SDK admission and unchanged canonical follow-up data.",
       "disposition": "Delete stale duplicate snapshot under frozenC decisions; current5missingSDKpaths and58future-owner rows remain open."
     }
-  ]
+  ],
+  "currentSourceDispositionFollowup": {
+    "scope": "Status corrections only for existing obligation records; original 76 obligation identities and historical controls/revisions/timings preserved. No mechanism, feature implementation or new qualification claimed.",
+    "sourceDispositionCompleteOwners": [
+      "surface-readme-reconciliation.json",
+      "level5-progression-audit-reconciliation.json",
+      "rule-core-readme-reconciliation.json",
+      "command-atomic-replay-open.json"
+    ],
+    "productAcceptance": "Their independently owned unmet product contracts remain OPEN; source classification completion does not deliver the SDK.",
+    "switchPopulation": "76 legacy allowance branches in 28 files currently; 78 branches in 29 files in the historical census. This branch count is distinct from the 76 obligation records.",
+    "rootSemanticEngineeringHostGaps": 9,
+    "productSkillRetirement": "PENDING actual retirement and qualification on the changed delivery candidate; no pass inferred from prior schema controls or bundle selection.",
+    "verification": "No checks, new controls, new timings, staging or commit performed."
+  }
 }

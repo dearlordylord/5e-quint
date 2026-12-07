@@ -346,5 +346,187 @@
       "durationSeconds": 2.002,
       "limits": "Source accounting/rendering validation, not behavior or context-efficacy proof."
     }
+  },
+  "finalSourceBatch": {
+    "baseCommit": "b7116c68e0a006d8293393d6d713d9e5bbcf51e3",
+    "markdownBodies": [
+      {
+        "path": "ARCHITECTURE.md",
+        "beforeBytes": 2996,
+        "afterBytes": 2894,
+        "removedBytes": 102,
+        "afterSha256": "efece9e1772e70a3a83d630033dae737492f0d1defe902e629b8cbb72c47482d"
+      },
+      {
+        "path": "ASSUMPTIONS.md",
+        "beforeBytes": 53834,
+        "afterBytes": 50849,
+        "removedBytes": 2985,
+        "afterSha256": "63f23c683b61f38431003a0622365531584be9fc2f059e18dc749440963ee6b1"
+      },
+      {
+        "path": "battle/DOMAIN.md",
+        "beforeBytes": 698,
+        "afterBytes": 2213,
+        "removedBytes": -1515,
+        "afterSha256": "ffb69cc79ccf787bee500f70c092802b4b63421d7b77174501c2e07e472c8dfa"
+      },
+      {
+        "path": "battle/REQUIREMENTS.md",
+        "beforeBytes": 33989,
+        "afterBytes": 34973,
+        "removedBytes": -984,
+        "afterSha256": "a4ea31d17793e32ef1ec656aa7f4b6922f31d28a59cbbf5c2746483c28a443dd"
+      },
+      {
+        "path": "docs/adr/0001-forest-of-qnt-slices.md",
+        "beforeBytes": 1523,
+        "afterBytes": 1461,
+        "removedBytes": 62,
+        "afterSha256": "d2d811d123e34206843f9536fb53d7e7415ec0b44eda2bfacd461eb7ccf57260"
+      },
+      {
+        "path": "docs/agents/QNT-MBT.md",
+        "beforeBytes": 849,
+        "afterBytes": 771,
+        "removedBytes": 78,
+        "afterSha256": "af4b6e80fed2f383b99a6fa601fff34f16026dc4c7a42119e7c32f518d5f637e"
+      },
+      {
+        "path": "docs/mushroom-playbook/ARCHITECTURE.md",
+        "beforeBytes": 3849,
+        "afterBytes": 3814,
+        "removedBytes": 35,
+        "afterSha256": "cbb0d5aa5852e82075357b31caa7c68a5582c00b98f52b7e01829b449aa36ce3"
+      },
+      {
+        "path": "docs/research/chatgpt-plugin-submission-rejection-audit.md",
+        "beforeBytes": 11953,
+        "afterBytes": 11378,
+        "removedBytes": 575,
+        "afterSha256": "320df44996931d0187b588a74ca496db7a4ba8c47941696ef7e497cbf836fbb4"
+      },
+      {
+        "path": "docs/research/mcp-starting-equipment-and-weapon-support.md",
+        "beforeBytes": 1814,
+        "afterBytes": 1779,
+        "removedBytes": 35,
+        "afterSha256": "2a887b29cc5ee78f5e5b1e0709b1438535b278783ba4fce97d53c486f92b5574"
+      },
+      {
+        "path": "docs/research/srd-5.2.1-downfallx-defect-index.md",
+        "beforeBytes": 9064,
+        "afterBytes": 2739,
+        "removedBytes": 6325,
+        "afterSha256": "fd85d4416cefc202c104d6ea8bd7d50c7faff9e3ae9881d78556ae1f672c04a2"
+      },
+      {
+        "path": "docs/research/stat-block-restricted-invocation-decomposition.md",
+        "beforeBytes": 3438,
+        "afterBytes": 3160,
+        "removedBytes": 278,
+        "afterSha256": "c43f292cf836f6fb780011da3a61ae255bee7f5ff82108c33179d2b134c0bce9"
+      },
+      {
+        "path": "packages/battle-runtime/README.md",
+        "beforeBytes": 691,
+        "afterBytes": 1371,
+        "removedBytes": -680,
+        "afterSha256": "3a56411ecc53f5e07e583189cefebdf81dc1cd46f40a1412c3336637780528f9"
+      },
+      {
+        "path": "packages/shared-algebras/proofs/rule-core/README.md",
+        "beforeBytes": 1019,
+        "afterBytes": 1179,
+        "removedBytes": -160,
+        "afterSha256": "55d1233553100a95d6aec0d4fa56ea1c99eb82b076329a29faf4e936729cb82b"
+      },
+      {
+        "path": "packages/surface/README.md",
+        "beforeBytes": 6266,
+        "afterBytes": 5744,
+        "removedBytes": 522,
+        "afterSha256": "d32f531beb83e17e80aa26f1be25278c64dfbef0a102e06c44d2ce7239e5964a"
+      },
+      {
+        "path": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
+        "beforeBytes": 18762,
+        "afterBytes": 17223,
+        "removedBytes": 1539,
+        "afterSha256": "4efb44666cc404715da7bb32d86922ac23e83fa7779eacbed565d76a42b01e6c"
+      },
+      {
+        "path": "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md",
+        "beforeBytes": 2589,
+        "afterBytes": 2376,
+        "removedBytes": 213,
+        "afterSha256": "013f9f6a2c189ac4b8e3580c50be9d1ab8b9eb748b6bc530501e75afc61526b4"
+      },
+      {
+        "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",
+        "beforeBytes": 13663,
+        "afterBytes": 11979,
+        "removedBytes": 1684,
+        "afterSha256": "cb955465881fba2b22ef6fa8d2942abffb27ec32525c579956be36139d6c4493"
+      },
+      {
+        "path": "plans/rules-kernel-coverage/PRD_B_C_COVERAGE_AND_GENERATOR_READINESS.md",
+        "beforeBytes": 8603,
+        "afterBytes": 4019,
+        "removedBytes": 4584,
+        "afterSha256": "d31fc5c2ebc37ec028d3d1cfae9b21fa1fd99a2b05811d2be4a01a892c63c14a"
+      },
+      {
+        "path": "plans/rules-kernel-coverage/README.md",
+        "beforeBytes": 13994,
+        "afterBytes": 13417,
+        "removedBytes": 577,
+        "afterSha256": "86770ea1bca0eeaf9ef276f9a132b9513ea4f3657e19e43132f6662759a7cafc"
+      },
+      {
+        "path": "plans/unit-profile-coverage/README.md",
+        "beforeBytes": 21690,
+        "afterBytes": 18003,
+        "removedBytes": 3687,
+        "afterSha256": "d9d8c221d1f907de1bcd9f3b5cdb193091e3f54bf837952f90fed638ac032738"
+      },
+      {
+        "path": "plugins/dnd-srd-oracle/README.md",
+        "beforeBytes": 2318,
+        "afterBytes": 2127,
+        "removedBytes": 191,
+        "afterSha256": "d5639e81c3a92731d8173b3c8a436616b3bfccb6f8673bb9665b6bc65eeffc28"
+      },
+      {
+        "path": "plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
+        "beforeBytes": 618,
+        "afterBytes": 0,
+        "removedBytes": 618,
+        "afterSha256": null
+      },
+      {
+        "path": "prd/01_UNIT_PROFILE_PARITY_MBT.md",
+        "beforeBytes": 5929,
+        "afterBytes": 5826,
+        "removedBytes": 103,
+        "afterSha256": "3095a6bf1ce52cca1d5c58d845d391f7c14a4a7a24cd32e8845b1115dfb63109"
+      },
+      {
+        "path": "scripts/distribution/README.md",
+        "beforeBytes": 1723,
+        "afterBytes": 1702,
+        "removedBytes": 21,
+        "afterSha256": "567313f5476f2799606c26464ce8660b05904052160ed73d7a7e940b8bd3375c"
+      },
+      {
+        "path": "scripts/instruction-audit/RESULTS.md",
+        "beforeBytes": 4220,
+        "afterBytes": 4877,
+        "removedBytes": -657,
+        "afterSha256": "9ec7a19b0ca68ec578cf689d5068ad7c88a4b164b4344398100b407f7c6f12a3"
+      }
+    ],
+    "markdownBytesRemoved": 20218,
+    "qualification": "Source byte accounting only; restored unique acceptance clauses can increase an individual body. Structured audit evidence grew separately. No whole-repository size, runtime capability or context-benefit claim."
   }
 }

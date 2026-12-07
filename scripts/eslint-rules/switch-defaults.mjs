@@ -26,7 +26,7 @@ function switchDefaultFingerprint(sourceCode, node) {
     .digest("hex");
 }
 
-function createSwitchDefaultsRule(allowances) {
+export function createSwitchDefaultsRule(allowances) {
   return {
     meta: {
       type: "problem",
@@ -34,12 +34,27 @@ function createSwitchDefaultsRule(allowances) {
       messages: {
         newDefault:
           "Replace this switch default with explicit cases or an exhaustive match. Existing switch exceptions do not admit new branches ({{fingerprint}}).",
+        unusedException:
+          "Remove or reduce the stale switch exception {{fingerprint}}: {{observed}} default branches remain, but {{allowed}} are allowed.",
       },
     },
     create(context) {
       const path = relative(context.cwd, context.filename).split(sep).join("/");
       const counts = new Map();
       return {
+        "Program:exit"(node) {
+          for (const [fingerprint, allowed] of Object.entries(
+            allowances[path] ?? {},
+          )) {
+            const observed = counts.get(fingerprint) ?? 0;
+            if (observed < allowed)
+              context.report({
+                node,
+                messageId: "unusedException",
+                data: { fingerprint, observed, allowed },
+              });
+          }
+        },
         "SwitchCase[test=null]"(node) {
           const fingerprint = switchDefaultFingerprint(
             context.sourceCode,

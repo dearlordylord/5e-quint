@@ -34,18 +34,16 @@ calls. For a managed runtime, use upstream
 [onboarding](https://github.com/openai/tunnel-client/blob/master/docs/onboarding.md)
 and confirm its health before testing.
 
-## Install and observe
+## Connect and observe
 
-Follow the [current connection guide](https://developers.openai.com/plugins/deploy/connect-chatgpt)
-and the installed `codex plugin --help`. The repository
-[marketplace manifest](../../.agents/plugins/marketplace.json) owns package names.
-Use a stable checkout; refresh the installed package after edits and unregister
-its marketplace before deleting the checkout. Validate the package and Skill
-with the platform's current authoring validators before installation.
+Connect the MCP service through your client's connector flow using the
+[current connection guide](https://developers.openai.com/plugins/deploy/connect-chatgpt).
+The publication package supplies listing and remote connection metadata. It
+contains no optional Skill or local plugin activation entry point.
 
 Use the [canonical evaluation inventory](evals/evaluation-inventory.json) for
 prompts. The [artifact checks](../../packages/mcp/src/plugin-evaluation-artifacts.test.ts)
 own case shapes, evidence identities and expectation matching. Record actual
 case observations and retain reviewable, redacted tool calls/results and times;
 a conversation identifier alone is not evidence of those contents. Local tests
-and local plugin-cache state do not establish installed ChatGPT behavior.
+do not establish installed ChatGPT behavior.

@@ -418,8 +418,17 @@ adding another caster field or link registry from a historical state sketch.
 
 The original single-creature sketch and illustrative spell-link table remain
 in the [historical requirements](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/battle/REQUIREMENTS.md#r33-concentration-links-cross-creature-effect-tracking).
-Their retirement does not establish complete cross-creature cleanup, source
-isolation or RAW fidelity; the linked-effect requirement above remains active.
+Retiring the state sketch does not establish complete cross-creature cleanup,
+source isolation or RAW fidelity; the linked-effect requirement remains active.
+The original spell-specific candidates also remain unqualified, pending their
+own RAW and runtime review. Their historical field names are not an API design:
+
+| Original candidate | Target behavior and teardown awaiting review                                                                    |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Hold Person        | Paralyzed; remove that source's paralysis when Concentration ends.                                              |
+| Bless              | +1d4 attacks/saves for up to three targets; remove all linked bonuses.                                          |
+| Haste              | Extra action, +2 AC, Dexterity-save Advantage; original teardown claim: Incapacitated and Speed 0 for one turn. |
+| Spirit Guardians   | Per-turn enemy aura damage; end the aura on Concentration loss.                                                 |
 
 ## R34: Help Action as Transaction
 

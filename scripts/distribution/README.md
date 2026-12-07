@@ -3,7 +3,7 @@
 [SDK manifest](../../distribution/sdk/package.json) · [MCP manifest](../../distribution/mcp/package.json) · [Release notes](../../distribution/CHANGELOG.md)
 
 Use `pnpm check:distribution` for package changes and `pnpm build:distribution`
-for build-only output. Keep the existing acceptance gates and four-axis review;
+for build-only output. Keep the existing acceptance gates;
 run `pnpm quality:milestone` on the stable integration candidate. Public commands
 own their verification locks.
 

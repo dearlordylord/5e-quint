@@ -132,10 +132,10 @@
           "sourceSha256": "4f30593331d5c0e6620a5869b184ba4d97e55351f5c1f01cece5db5d6262aeda",
           "classification": "irreducible-judgment",
           "concept": "Four-axis review and no implicit game-rule scope expansion",
-          "owners": [".claude/review-rules.md"],
-          "proseDisposition": "retain existing acceptance requirement by reference; no new authority or rule semantics",
+          "owners": ["scripts/distribution/README.md"],
+          "proseDisposition": "Delete optional four-axis review ritual under frozen C selection; retain independent acceptance gates and content-scope authority.",
           "closed": false,
-          "qualification": "Existing code/control ownership only. No publication, new runtime enforcement, full content/licensing guarantee, empirical individual-file retention win or current-head whole-task qualification is claimed."
+          "qualification": "Not newly enforced; no claim that four-axis review is an executable or empirically earned release acceptance requirement. Existing gates and authoring scope remain unchanged."
         },
         {
           "sourceLines": [52, 54],
@@ -318,5 +318,16 @@
     "Arbitrary external workflow/host-process admission and complete documentation accuracy",
     "Individual residual retention qualification and final task-wide review/costs"
   ],
-  "verification": "Published78d workspace quality and packed-consumer job passed; release/build source and existing tests inspected unchanged. No release, registry write, dependency installation or new mandatory check launched."
+  "verification": "Published78d workspace quality and packed-consumer job passed; release/build source and existing tests inspected unchanged. No release, registry write, dependency installation or new mandatory check launched.",
+  "finalOptionalGuidancePruning": {
+    "decision": "Apply unchanged two frozen +2 median promotion rules: both selected C. Remove optional contributor workflow/workaround advice, preserving independent product and executable acceptance requirements.",
+    "empiricalScope": "No individual-file causal effect, product-activation benefit or universal instruction result established. These removals apply bundle selection to optional coding guidance; no new cohort or altered score.",
+    "delta": {
+      "beforeBytes": 1723,
+      "afterBytes": 1702,
+      "currentSha256": "567313f5476f2799606c26464ce8660b05904052160ed73d7a7e940b8bd3375c"
+    },
+    "verification": "No checks run; parent integrates prose-only batch.",
+    "changes": "Delete unearned four-axis review ritual; retain existing acceptance gates, stable milestone command, lock ownership, operator-only release, release integrity and shared-platform restrictions."
+  }
 }

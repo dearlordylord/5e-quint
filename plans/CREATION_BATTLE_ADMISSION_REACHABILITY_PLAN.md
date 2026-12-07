@@ -6,16 +6,12 @@ failures, source line numbers and verification results are historical.
 
 ## Executable owners
 
-- [Admission census](../packages/battle-runtime/src/unit-support-admission-census.test.ts)
-  enumerates catalog Units through `battleUnitRefWithSupportProfiles` and compares
-  failures with its structured allowlist. Read that allowlist for current expected
-  failures; do not copy it into a second ledger of blocking status.
-- [Creation/battle join](../packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts)
-  enumerates the creation manifest species, finalizes a Fighter 1 with explicit
-  species choices, checks build admission and every emitted Unit ref, and passes
-  the admission's source facts into the per-ref check.
-- [Shared creation fill support](../packages/character-creation-runtime/src/supported-progression-fill.test-support.ts)
-  owns the fill loop, options and budget.
+- [Admission census](../packages/battle-runtime/src/unit-support-admission-census.test.ts).
+- [Creation/battle join](../packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts).
+- [Shared creation fill support](../packages/character-creation-runtime/src/supported-progression-fill.test-support.ts).
+
+Read the census allowlist for current expected failures. Do not maintain a second
+ledger of blocking status.
 
 These are existing tests in package Vitest lanes, not new gates. This document
 cleanup inspects their assertions; it does not record a fresh successful run.
@@ -25,7 +21,9 @@ cleanup inspects their assertions; it does not record a fresh successful run.
 The census uses maximally supplied context. It does not establish behavior with
 missing source facts or selections, and fail-fast admission exposes only the
 first unsupported hook per Unit. The species join is a Fighter 1 witness, not
-all classes, levels, lineages or full battle initialization.
+all classes, levels, lineages or full battle initialization. The per-ref census
+does not separately enumerate the resource-admission leg; the original suggestion
+to extend it remains a consideration, not a completed guarantee.
 
 The following original requirements remain open here; removing the implementation
 narrative does not establish or cancel them:

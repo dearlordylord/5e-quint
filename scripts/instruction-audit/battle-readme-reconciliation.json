@@ -5,8 +5,8 @@
   "sha256": "77007cf729c88cf7c69e1c80c20ab182b5483bab785cf14e06af839562792559",
   "candidateBeforePruningSha256": "8bc9ea6daa6aedb84f19c7194c30ed6e4842067cb246491e282128ca596ce5c0",
   "candidateDiffersFromOriginal": "Only two generated-report links had been repaired to their canonical JSON owners.",
-  "sourcePassComplete": false,
-  "status": "partial source disposition; production-entrypoint invocation requirement retained pending executable ownership",
+  "sourcePassComplete": true,
+  "status": "Complete original source dispositions; code/type summaries removed, distinct acceptance preserved in owning README. Product obligations remain OPEN.",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -14,7 +14,11 @@
       "sourceSha256": "9e2f07d62c7c19ed73cfa67607b0b1060472f2ad3fc3ea32691d42f30b76e7df",
       "classification": "irreducible-judgment",
       "concept": "# @dnd/battle-runtime",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "# @dnd/battle-runtime\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [3, 5],
@@ -22,7 +26,15 @@
       "sourceSha256": "801282796347b9da7d471ceafc1833d90dda5fa26f31e860c47f24eebf8dd539",
       "classification": "restates-code",
       "concept": "Executes battles over composed creature inputs: initialization, turns, Act discovery, holes/fills, interrupts, and snapshots. Surface owns authored content; character runtimes own builds and sheets; composition supplies ",
-      "dispositionRef": "api"
+      "dispositionRef": "api",
+      "sourceText": "Executes battles over composed creature inputs: initialization, turns, Act\ndiscovery, holes/fills, interrupts, and snapshots. Surface owns authored content;\ncharacter runtimes own builds and sheets; composition supplies battle inputs.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/index.ts",
+        "packages/battle-runtime/src/consumer-protocol.ts",
+        "packages/battle-runtime/src/protocol-codecs.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [7, 7],
@@ -30,7 +42,11 @@
       "sourceSha256": "a79bfc0651130cc7fb407c10f26d7fdc30a09a026ca8e760cefc6f3ca1d3edd3",
       "classification": "irreducible-judgment",
       "concept": "## Boundary",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "## Boundary\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [9, 12],
@@ -38,7 +54,15 @@
       "sourceSha256": "b3b80b7693e4ab45261e7876c9f2fc6ba1db0c1507134ef060aaf0a1fc439f0d",
       "classification": "restates-code",
       "concept": "| Origin                             | Initialization input          | Durable state         | | ---------------------------------- | ----------------------------- | --------------------- | | Character Build and selected",
-      "dispositionRef": "initialization"
+      "dispositionRef": "initialization",
+      "sourceText": "| Origin                             | Initialization input          | Durable state         |\n| ---------------------------------- | ----------------------------- | --------------------- |\n| Character Build and selected Units | `CharacterBattleCreatureInit` | `BattleCreatureState` |\n| Monster/NPC `StatBlockRecord`      | `StatBlockBattleCreatureInit` | `BattleCreatureState` |\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-init.ts",
+        "packages/battle-runtime/src/battle-init-boundaries.test.ts",
+        "packages/battle-runtime/src/battle-runtime-initial-grapple.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [14, 26],
@@ -46,7 +70,15 @@
       "sourceSha256": "55805c97615ab84804ade1cba693a6f284d031f182f9c1346ec4de7cfa9deb7c",
       "classification": "restates-code",
       "concept": "Call `startBattle(BattleCreatureInit[])` with caller-supplied Initiative scores. Battle orders combatants and preserves caller order for ties; it does not roll or derive Initiative. Stat Block inputs carry explicit suppo",
-      "dispositionRef": "initialization"
+      "dispositionRef": "initialization",
+      "sourceText": "Call `startBattle(BattleCreatureInit[])` with caller-supplied Initiative scores.\nBattle orders combatants and preserves caller order for ties; it does not roll\nor derive Initiative. Stat Block inputs carry explicit supported initial\nconditions; initialization rejects forbidden conditions and applies the canonical\ncondition algebra. No input starts Grappled through its conditions: a grapple\nalready in place can enter through `BattleStartInput.initialHandGrapples`.\nThis input supports only a hand-held grapple within 5 feet. The table declares\nthat supported hold and supplies the participants and its actual escape DC;\ninitialization uses the grappler's first free hand or rejects the hold with the\nreason. Tentacles, maws and longer-range holds are not represented. This is a\nbounded implementation contract, not a claim that all SRD grapples use a hand\nor a 5-foot range. Entry does not repeat initiation's save or size requirement;\nthe canonical Grappled condition, Escape, release and ending owners then apply.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-init.ts",
+        "packages/battle-runtime/src/battle-init-boundaries.test.ts",
+        "packages/battle-runtime/src/battle-runtime-initial-grapple.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [28, 31],
@@ -54,7 +86,15 @@
       "sourceSha256": "3ffe9a56df15c14aecfd8d75244e7810577f4d632b789e2e1868439357d82837",
       "classification": "mechanically-enforceable",
       "concept": "Do not import character-creation runtimes or monster catalogs to reconstruct composition-owned facts. Spell components, equipment access, focus/pouch substitution, hand legality, and consumed-component inventory remain o",
-      "dispositionRef": "direction"
+      "dispositionRef": "direction",
+      "sourceText": "Do not import character-creation runtimes or monster catalogs to reconstruct\ncomposition-owned facts. Spell components, equipment access, focus/pouch\nsubstitution, hand legality, and consumed-component inventory remain outside\nBattle; Battle owns admitted effects and slot expenditure.\n",
+      "terminalProseDisposition": "Retain composition ownership of spell components/equipment/focus/hands/inventory versus admitted effects/slots. Existing import-direction lint covers only spelled dependency edges, not semantic ownership.",
+      "terminalOwners": [
+        "scripts/eslint-rules/workspace-import-direction.mjs",
+        "scripts/eslint-rules/workspace-import-direction-policy.json",
+        "scripts/eslint-rules/workspace-import-direction.test.mjs"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [33, 35],
@@ -62,7 +102,15 @@
       "sourceSha256": "4a9a9d107293bf18c80ad6313f1f98b9586e93f8a099cf4371fbd76d9dfd3327",
       "classification": "restates-code",
       "concept": "The package root exports the full API; `consumer-protocol` owns its narrower consumer contract. Schema-only consumers can use `protocol-codecs` without loading the full runtime.",
-      "dispositionRef": "api"
+      "dispositionRef": "api",
+      "sourceText": "The package root exports the full API; `consumer-protocol` owns its narrower\nconsumer contract. Schema-only consumers can use `protocol-codecs` without\nloading the full runtime.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/index.ts",
+        "packages/battle-runtime/src/consumer-protocol.ts",
+        "packages/battle-runtime/src/protocol-codecs.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [37, 37],
@@ -70,7 +118,11 @@
       "sourceSha256": "d846d4efeedaa5caf4d327df0876258340f4bc0a10ccc29e43b9b097939b052c",
       "classification": "irreducible-judgment",
       "concept": "### Admission, execution, and presentation",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "### Admission, execution, and presentation\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [39, 43],
@@ -78,7 +130,14 @@
       "sourceSha256": "342f03b569f36d8523c7fa7c79d270d898c25ae68b318a5610d09ac99e51fc5e",
       "classification": "mechanically-enforceable",
       "concept": "| Zone           | Owns                                              | Dependency rule                              | | -------------- | ------------------------------------------------- | -------------------------------",
-      "dispositionRef": "zones"
+      "dispositionRef": "zones",
+      "sourceText": "| Zone           | Owns                                              | Dependency rule                              |\n| -------------- | ------------------------------------------------- | -------------------------------------------- |\n| `admission`    | Surface/retained facts → narrowed procedure facts | May depend on execution, never presentation  |\n| `execution`    | State, discovery, holes/fills, replay, resolution | Must not depend on admission or presentation |\n| `presentation` | Joins execution refs with identity/display facts  | Must not feed identity into execution        |\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "scripts/check-battle-runtime-import-ownership.cjs",
+        "packages/battle-runtime/src/battle-execution-composition.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [45, 49],
@@ -86,7 +145,14 @@
       "sourceSha256": "a8206a887f2b85a1daf10af9cedf495cbf87bfd4bed1a9624c3032778abce296",
       "classification": "mechanically-enforceable",
       "concept": "Procedure owners live in `src/procedure-admission/`, `src/procedure-execution/`, and `src/act-presentation/`. The registry supplied by [battle-execution-composition.ts](src/battle-execution-composition.ts) is an operatio",
-      "dispositionRef": "zones"
+      "dispositionRef": "zones",
+      "sourceText": "Procedure owners live in `src/procedure-admission/`, `src/procedure-execution/`,\nand `src/act-presentation/`. The registry supplied by\n[battle-execution-composition.ts](src/battle-execution-composition.ts) is an\noperation dependency, never stored state. Reuse canonical Surface/shared\nmechanical vocabulary instead of duplicating it to avoid imports.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "scripts/check-battle-runtime-import-ownership.cjs",
+        "packages/battle-runtime/src/battle-execution-composition.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [51, 51],
@@ -94,7 +160,11 @@
       "sourceSha256": "fa2445da991a1731cd4d092f4de6a5d4a06dd9a47fdff6f3f8a306b694232296",
       "classification": "irreducible-judgment",
       "concept": "Specialized boundaries:",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "Specialized boundaries:\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [53, 59],
@@ -102,7 +172,15 @@
       "sourceSha256": "43a24bbe9bee9d392a47fe18484ff80705d6732c7c83b93052aa1cc1926d3cb2",
       "classification": "restates-code",
       "concept": "- [Restricted Stat Block invocation](src/procedure-admission/stat-block-spell-invocation-deltas.ts)   classifies typed deltas and missing owners; classification alone does not admit   execution or establish parity. - [Fa",
-      "dispositionRef": "admission"
+      "dispositionRef": "admission",
+      "sourceText": "- [Restricted Stat Block invocation](src/procedure-admission/stat-block-spell-invocation-deltas.ts)\n  classifies typed deltas and missing owners; classification alone does not admit\n  execution or establish parity.\n- [Familiar catalog lookup](src/find-familiar-stat-block-catalog.ts) stays in\n  admission/presentation.\n- Wild Shape separates [presentation](src/druid-wild-shape-known-form-execution.ts)\n  from [known-form runtime facts](src/druid-wild-shape-known-form-runtime.ts).\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/procedure-admission/stat-block-spell-invocation-deltas.ts",
+        "packages/battle-runtime/src/find-familiar-stat-block-catalog.ts",
+        "packages/battle-runtime/src/druid-wild-shape-known-form-runtime.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [61, 61],
@@ -110,7 +188,11 @@
       "sourceSha256": "3a63d6cbb0bc03fa72792307703ab1ab09c7f98d279b811dc74832c8e75f7dd1",
       "classification": "irreducible-judgment",
       "concept": "## Weapon slot implementation restrictions",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "## Weapon slot implementation restrictions\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [63, 70],
@@ -118,7 +200,14 @@
       "sourceSha256": "66031b0bac51af3be201725fd9c2036dac8c7ef52fdd2807c8a37b5d5684e8ce",
       "classification": "restates-code",
       "concept": "These are Battle implementation restrictions, not SRD rules. Another owned weapon can enter the off-hand slot only while the selected main weapon is held. A Two-Handed weapon is unsupported in the off-hand slot, even tho",
-      "dispositionRef": "weapons"
+      "dispositionRef": "weapons",
+      "sourceText": "These are Battle implementation restrictions, not SRD rules. Another owned\nweapon can enter the off-hand slot only while the selected main weapon is held.\nA Two-Handed weapon is unsupported in the off-hand slot, even though it can be\nheld with one hand in the main slot. Restoring a slot's own weapon uses the\nhands allocated by the selected loadout grip: an off-hand weapon has no hand\nunder a selected two-handed main grip, including while that main weapon is\nstowed. Changing these slot restrictions requires extending the supported\nattack and hand-occupancy contracts together.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/held-weapon-pickup-hand-custody.test.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-offhand.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [72, 72],
@@ -126,7 +215,11 @@
       "sourceSha256": "341a86fc7e079a3ffd1aa49956d73f7901d98786b228ea88dac3a5f0f1b486a3",
       "classification": "irreducible-judgment",
       "concept": "### Armor Class base selection restriction",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "### Armor Class base selection restriction\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [74, 81],
@@ -134,7 +227,14 @@
       "sourceSha256": "468da317483a21692420729fa287ece53f8459f4dc163fd4140823b3f2a1eede",
       "classification": "restates-code",
       "concept": "The SRD lets a creature choose among eligible base AC calculations. Battle Runtime currently selects the highest base among the creature's already selected own calculation and its active eligible spell calculations; a ti",
-      "dispositionRef": "armor"
+      "dispositionRef": "armor",
+      "sourceText": "The SRD lets a creature choose among eligible base AC calculations. Battle\nRuntime currently selects the highest base among the creature's already selected\nown calculation and its active eligible spell calculations; a tie keeps its own\ncalculation. It does not reselect between the character's class calculations or\noffer a lower eligible calculation. This is an accepted implementation\nrestriction, not an ambiguity in RAW. The AC collector and its focused rule core\nmodel this supported automatic selection. Bonuses, penalties, floors and\nattack-specific Cover are then applied by their existing owners.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-reducer/armor-class-collector.ts",
+        "packages/battle-runtime/src/battle-runtime-armor-class-collector.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [83, 83],
@@ -142,7 +242,11 @@
       "sourceSha256": "663a7b5f22d546ff4d9fdb6fdc095e869e43c5f17a9f300b6a8459c821dd0b90",
       "classification": "irreducible-judgment",
       "concept": "## Runtime protocol",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "## Runtime protocol\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [85, 91],
@@ -150,7 +254,16 @@
       "sourceSha256": "b740ca9014c6a9a7f67521b6e669a7cb9568a5082d7fb63428b118c126f51ed9",
       "classification": "restates-code",
       "concept": "1. Initialize Battle, then call `discoverBattleActCandidates(state)` for    presentation-free candidates. 2. Select a `BattleSubject` and call    `resolveBattleRuntimeSubject({ session, subject, fills })`. 3. Continue fr",
-      "dispositionRef": "protocol"
+      "dispositionRef": "protocol",
+      "sourceText": "1. Initialize Battle, then call `discoverBattleActCandidates(state)` for\n   presentation-free candidates.\n2. Select a `BattleSubject` and call\n   `resolveBattleRuntimeSubject({ session, subject, fills })`.\n3. Continue from the returned `BattleCheckpointFrontierEnvelope`: exactly one\n   durable checkpoint paired with `acts`, ordered non-empty `holes`, or\n   `interruptDecision`.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/battle-runtime/src/battle-mechanical-frontier.ts",
+        "packages/battle-runtime/src/battle-mechanical-frontier.test.ts",
+        "packages/battle-runtime/src/battle-fill-protocol.property.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [93, 99],
@@ -158,7 +271,16 @@
       "sourceSha256": "159ebd75dbcccd42893147aede541be9112abdbf99fc6446d1884053055e8327",
       "classification": "restates-code",
       "concept": "| Outcome                                        | Continuation contract                                                                              | | ---------------------------------------------- | -----------------",
-      "dispositionRef": "protocol"
+      "dispositionRef": "protocol",
+      "sourceText": "| Outcome                                        | Continuation contract                                                                              |\n| ---------------------------------------------- | -------------------------------------------------------------------------------------------------- |\n| Ordinary procedure needs holes                 | Preserve the incoming checkpoint; replay the subject from its root with accumulated accepted fills |\n| Interrupt opens or continues                   | Commit the runtime-owned durable checkpoint before resolving or declining a Reaction               |\n| Fill rejected                                  | Preserve the session and preceding envelope for retry                                              |\n| Ordinary resolution or closed interrupt window | Commit once and return an Acts frontier                                                            |\n| Interrupt decision leaves responders           | Return the durable checkpoint with an interrupt-decision frontier                                  |\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/battle-runtime/src/battle-mechanical-frontier.ts",
+        "packages/battle-runtime/src/battle-mechanical-frontier.test.ts",
+        "packages/battle-runtime/src/battle-fill-protocol.property.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [101, 104],
@@ -166,7 +288,16 @@
       "sourceSha256": "00d99d5dd271f2366d816e36a472e1d839694f0945dd689b62663626843e46df",
       "classification": "restates-code",
       "concept": "Hole frontiers distinguish `ordinaryReplay` from `runtimeOwnedInterrupt`. Interrupt frames retain the exact continuation; the runtime spends the admitted Reaction, resolves nested holes, and resumes interrupted work. Cal",
-      "dispositionRef": "protocol"
+      "dispositionRef": "protocol",
+      "sourceText": "Hole frontiers distinguish `ordinaryReplay` from `runtimeOwnedInterrupt`.\nInterrupt frames retain the exact continuation; the runtime spends the admitted\nReaction, resolves nested holes, and resumes interrupted work. Callers must not\nreproduce that sequencing.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/battle-runtime/src/battle-mechanical-frontier.ts",
+        "packages/battle-runtime/src/battle-mechanical-frontier.test.ts",
+        "packages/battle-runtime/src/battle-fill-protocol.property.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [106, 115],
@@ -174,7 +305,16 @@
       "sourceSha256": "eb8af9554ba8ffdd1c564878de76a7e6d4859d952dd739406a946c756a01d6e9",
       "classification": "restates-code",
       "concept": "For an ordinary `holes` frontier, `replaySubject` identifies the resolver input that will be replayed with the accepted fill prefix. `pendingProcedure` identifies the execution procedure that currently owns the Hole requ",
-      "dispositionRef": "protocol"
+      "dispositionRef": "protocol",
+      "sourceText": "For an ordinary `holes` frontier, `replaySubject` identifies the resolver input\nthat will be replayed with the accepted fill prefix. `pendingProcedure` identifies\nthe execution procedure that currently owns the Hole request. End Turn requests\n(`turnBoundary`) carry their ending actor, canonical source turn, and (for an\nindividual start-turn occurrence) its canonical kind and occurrence id. The\nbattle's opening turn start (`turnStart`) carries the same source turn and\nstart-turn requests, with no ending actor. These are one\nprojection of the execution request; sequence, cohort, prefix, and continuation\nfacts remain in their existing runtime checkpoint structures. See\n[ADR-0010](../../docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md).\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/battle-runtime/src/battle-mechanical-frontier.ts",
+        "packages/battle-runtime/src/battle-mechanical-frontier.test.ts",
+        "packages/battle-runtime/src/battle-fill-protocol.property.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [117, 131],
@@ -182,7 +322,15 @@
       "sourceSha256": "ed24dec19f03750814e73ffcf8454aeef3ae005e06217f3b24ebfff6a0a2b29b",
       "classification": "restates-code",
       "concept": "Every turn starts through one procedure. End Turn finishes the outgoing turn, advances Initiative, then starts the next participant's turn, and ticks round durations only when the round wraps. `startBattle` (and `finishI",
-      "dispositionRef": "turns"
+      "dispositionRef": "turns",
+      "sourceText": "Every turn starts through one procedure. End Turn finishes the outgoing turn,\nadvances Initiative, then starts the next participant's turn, and ticks round\ndurations only when the round wraps. `startBattle` (and\n`finishInitialInitiativeSetup`, once Initiative swaps are done) starts the first\nparticipant's turn the same way, with no outgoing turn and no round advance.\nWhen that start needs a roll or choice, such as a Death Saving Throw at 0 Hit\nPoints or a Heroic Warrior's offer, the battle opens with Start Turn\n(`{ tag: \"runtimeCommand\", command: \"startTurn\" }`) as its only Act, and every\nother subject is refused until it resolves.\nInitial retained-companion composition is owned by\n`@dnd/character-battle-runtime` `startBattleWithCompanionRoster`: it admits the\ncomplete roster before starting the opening turn, so a companion may go first.\nIndividual companion admission into a published battle preserves its current\nactor and round, including while its opening start asks for a roll, through the ordinary Initiative insertion; it does not rebuild\ninitial Initiative.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-start-protocol.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [133, 140],
@@ -190,7 +338,16 @@
       "sourceSha256": "b3bb828b7d0e230900a394735521d57095e1ffce98ad47e7b263268669b0ff2f",
       "classification": "restates-code",
       "concept": "The public session trace discovers `initialHoles[]` before publishing the first envelope. Submitting an End Turn command with no fills first returns its outgoing replay frontier; after the accepted prefix is supplied, th",
-      "dispositionRef": "protocol"
+      "dispositionRef": "protocol",
+      "sourceText": "The public session trace discovers `initialHoles[]` before publishing the first\nenvelope. Submitting an End Turn command with no fills first returns its outgoing\nreplay frontier; after the accepted prefix is supplied, the same replay reaches\nthe incoming start-turn Death Saving Throw frontier and preserves its durable\ncheckpoint and replay subject. A rejected or stale fill returns that correlated\nfrontier for retry. An active Reaction remains a singular `interruptDecision`\nfrontier; after it closes, the resumed boundary procedure is projected from the\ncanonical sequence occurrence.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/battle-runtime/src/battle-mechanical-frontier.ts",
+        "packages/battle-runtime/src/battle-mechanical-frontier.test.ts",
+        "packages/battle-runtime/src/battle-fill-protocol.property.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [142, 145],
@@ -198,7 +355,15 @@
       "sourceSha256": "2c31e02b6cd868715ca18e30bb8003fc83b7bc5f5856f40c6a4b56a3733befc0",
       "classification": "restates-code",
       "concept": "Battle end is a Table Decision. There is no terminal/victory result variant; an Acts frontier may be empty. Snapshot/presentation projections do not add terminal state. Surface holes describe authored shapes; this API ex",
-      "dispositionRef": "state"
+      "dispositionRef": "state",
+      "sourceText": "Battle end is a Table Decision. There is no terminal/victory result variant;\nan Acts frontier may be empty. Snapshot/presentation projections do not add\nterminal state. Surface holes describe authored shapes; this API exposes only\nBattle-owned holes and fills.\n",
+      "terminalProseDisposition": "Delete current result-shape duplication, but retain Table-owned termination including empty Act frontiers; projection types do not establish all future callers respect this boundary.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-state-execution.ts",
+        "packages/battle-runtime/src/battle-subjects.ts",
+        "packages/battle-runtime/src/battle-session-execution.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [147, 147],
@@ -206,7 +371,11 @@
       "sourceSha256": "82340747a023d113ce3ae46391b0d01b39546413793609b9457f18ff27870270",
       "classification": "irreducible-judgment",
       "concept": "### Selected attack defenses and marked creature knowledge",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "### Selected attack defenses and marked creature knowledge\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [149, 153],
@@ -214,7 +383,14 @@
       "sourceSha256": "e5d4949d889bfae14cdc3e1bce1f579b30c82222d11fc64d7be5bda6eba74dba",
       "classification": "restates-code",
       "concept": "A selected attack-roll defense is admitted from its retained feature option. Opportunity Attack disadvantage uses the existing Reaction roll request. A repeat-attacker defense records the finalized hit with its source pr",
-      "dispositionRef": "profiles"
+      "dispositionRef": "profiles",
+      "sourceText": "A selected attack-roll defense is admitted from its retained feature option.\nOpportunity Attack disadvantage uses the existing Reaction roll request. A\nrepeat-attacker defense records the finalized hit with its source procedure,\ndefender, and attacker for that turn; turn reset clears the effect. Short and\nLong Rest option replacement belongs to Character Sheet completion.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/stat-block-combatant-admission.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [155, 161],
@@ -222,7 +398,14 @@
       "sourceSha256": "4f40abda9468bf1f86cecbaa03b5a87983c22d72bbb789a6129610812532dedd",
       "classification": "restates-code",
       "concept": "`discloseMarkedCreatureDefenses({ session, actorId, targetId })` resolves the feature's source-authored spell reference at the SDK knowledge boundary, then checks the actor's current own mark. It returns canonical Stat B",
-      "dispositionRef": "knowledge"
+      "dispositionRef": "knowledge",
+      "sourceText": "`discloseMarkedCreatureDefenses({ session, actorId, targetId })` resolves the\nfeature's source-authored spell reference at the SDK knowledge boundary, then\nchecks the actor's current own mark. It returns canonical Stat Block defenses\ncombined with current unconditional Resistance and condition Immunity effects,\nan explicit unavailable result for character defenses, or an ineligible result.\nEmpty defense collections mean a known absence of defenses. It stores no prey\ndefenses in feature or mark state.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/marked-creature-defenses.ts",
+        "packages/battle-runtime/src/marked-creature-defenses.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [163, 163],
@@ -230,7 +413,11 @@
       "sourceSha256": "f79ba360ab4f15c644ae5a3dc3164ab7a24e951223075618b76d63112ac0fcdc",
       "classification": "irreducible-judgment",
       "concept": "### Core terms",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "### Core terms\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [165, 172],
@@ -238,7 +425,15 @@
       "sourceSha256": "8c154a0ddd048a9b9d1984eb83af9a20900900351337be9c45d19c464cf98928",
       "classification": "restates-code",
       "concept": "- `BattleState`: durable battle id, Initiative order, combatants, and turn facts. - `BattleCreatureState`: state for one `CombatantId`. - `BattleSubject`: typed replay key for a discovered Act. - `BattleHole` / `BattleFi",
-      "dispositionRef": "state"
+      "dispositionRef": "state",
+      "sourceText": "- `BattleState`: durable battle id, Initiative order, combatants, and turn facts.\n- `BattleCreatureState`: state for one `CombatantId`.\n- `BattleSubject`: typed replay key for a discovered Act.\n- `BattleHole` / `BattleFill`: required input and its answer.\n- `BattleSnapshot`: purified checkpoint excluding frontiers, execution cursors,\n  and presentation joins.\n- `interruptStack`: durable Reaction frames and continuations.\n- `origin`: retained Character or Stat Block facts, distinct from provenance.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-state-execution.ts",
+        "packages/battle-runtime/src/battle-subjects.ts",
+        "packages/battle-runtime/src/battle-session-execution.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [174, 174],
@@ -246,7 +441,11 @@
       "sourceSha256": "24642119f92d83ee69e9ca62c270b3ddb42fdef00fd00b9361af8c6d7d0bd586",
       "classification": "irreducible-judgment",
       "concept": "## State ownership",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "## State ownership\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [176, 177],
@@ -254,7 +453,15 @@
       "sourceSha256": "37f0e76619ac1a58d11718608079527d2938ebda9216422ab95264e45ce13f9f",
       "classification": "restates-code",
       "concept": "Store durable combat facts and the origin references needed for discovery. Do not store partial ordinary procedures or duplicate derivable state.",
-      "dispositionRef": "state"
+      "dispositionRef": "state",
+      "sourceText": "Store durable combat facts and the origin references needed for discovery.\nDo not store partial ordinary procedures or duplicate derivable state.\n",
+      "terminalProseDisposition": "Retain prohibition on partial ordinary procedure/derivable-state storage as a durable-state acceptance constraint; current state types do not globally prohibit every future duplication.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-state-execution.ts",
+        "packages/battle-runtime/src/battle-subjects.ts",
+        "packages/battle-runtime/src/battle-session-execution.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [179, 183],
@@ -262,7 +469,14 @@
       "sourceSha256": "caa8318a6b8c9a242996d1e42220f1a79872e8da2b61071b8f1352a74cf21973",
       "classification": "restates-code",
       "concept": "Character origins retain selected refs, attack facts, resources, and spellcasting state. Initialization routes each selected feature Unit through exactly one path: `resources` for battle Pools, or `unitFeatures` for prof",
-      "dispositionRef": "profiles"
+      "dispositionRef": "profiles",
+      "sourceText": "Character origins retain selected refs, attack facts, resources, and spellcasting\nstate. Initialization routes each selected feature Unit through exactly one path:\n`resources` for battle Pools, or `unitFeatures` for profiles without a Pool.\nAdmission rejects a Unit in both collections. Resource-feature procedures derive\nfrom the canonical Unit retained by the resource input.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/stat-block-combatant-admission.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [185, 188],
@@ -270,7 +484,14 @@
       "sourceSha256": "0a5f7afaead253ac96a532e1cdb80c3053db831d354f0a038cc4310698e74c7c",
       "classification": "restates-code",
       "concept": "Stat Block admission consumes the authored record once. Discovery and resolution use its source-free execution projection; identity stays in the presentation companion. Armor Class uses `ArmorClassState`, turn resources ",
-      "dispositionRef": "profiles"
+      "dispositionRef": "profiles",
+      "sourceText": "Stat Block admission consumes the authored record once. Discovery and resolution\nuse its source-free execution projection; identity stays in the presentation\ncompanion. Armor Class uses `ArmorClassState`, turn resources use\n`RuntimeActionResource[]`, and zero-HP lifecycle is a typed union.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/stat-block-combatant-admission.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [190, 194],
@@ -278,7 +499,15 @@
       "sourceSha256": "77975ff147b276db51797387a3dd6f64f57809a7c400195a36a67278fd468463",
       "classification": "restates-code",
       "concept": "Selected passive Initiative Advantage is retained in generic `passiveInitiativeRollMode` procedure facts, including the Initiative component of Remarkable Athlete. `characterBattleInitiativeRollMode` in character-battle-",
-      "dispositionRef": "initiative"
+      "dispositionRef": "initiative",
+      "sourceText": "Selected passive Initiative Advantage is retained in generic `passiveInitiativeRollMode`\nprocedure facts, including the Initiative component of Remarkable Athlete.\n`characterBattleInitiativeRollMode` in character-battle-runtime queries selected\nbuild facts before the caller rolls Initiative; Battle accepts the resulting\ncaller-supplied scores and keeps its turn order fixed.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/character-battle-runtime/src/index.ts",
+        "packages/battle-runtime/src/battle-initiative-position.ts",
+        "packages/battle-runtime/src/battle-initiative-position.test.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [196, 202],
@@ -286,7 +515,13 @@
       "sourceSha256": "94b13948fd792fc798ece2e0b01f54ac36e018284adef87374d352aa8cb1f45d",
       "classification": "restates-code",
       "concept": "An acquired `ongoingFeatureActivationMovementRider` links to the existing ongoing-feature resource pool. It offers optional half-current-Speed movement only when entering that feature with a Bonus Action. The existing mo",
-      "dispositionRef": "movement"
+      "dispositionRef": "movement",
+      "sourceText": "An acquired `ongoingFeatureActivationMovementRider` links to the existing\nongoing-feature resource pool. It offers optional half-current-Speed movement\nonly when entering that feature with a Bonus Action. The existing movement\nowner validates cost, terrain, occupied spaces, and Opportunity Attacks; Rage\nentry and its spend are retained across the ordinary reaction continuation.\nThe movement does not spend ordinary turn Movement, and extending an already\nactive occurrence does not trigger the rider.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/battle-reducer/ongoing-feature-activation-movement.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [204, 204],
@@ -294,7 +529,11 @@
       "sourceSha256": "c82dbc3107b956ba459a37f212cd7c8c5541431cfdbdb226921a8200b2f67b6d",
       "classification": "irreducible-judgment",
       "concept": "## Reducer extensibility",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "## Reducer extensibility\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [206, 207],
@@ -302,7 +541,11 @@
       "sourceSha256": "d4698139fec885854849be7a7fa5d4641f9c7d6414093fea259b4ac8ccd9f02f",
       "classification": "mechanically-enforceable",
       "concept": "Implement reusable SRD procedures. Authored identity must be inert during execution; subjects carry typed execution refs and procedure facts.",
-      "dispositionRef": "identity"
+      "dispositionRef": "identity",
+      "sourceText": "Implement reusable SRD procedures. Authored identity must be inert during\nexecution; subjects carry typed execution refs and procedure facts.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": ["scripts/check-authored-id-dispatch-boundary.cjs"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [209, 214],
@@ -310,7 +553,11 @@
       "sourceSha256": "457b15a366e08725a319764d0da027c7322cbadaf5513deeb0ed85cfabdf6746",
       "classification": "irreducible-judgment",
       "concept": "| Need                                                                           | Change                           | | ------------------------------------------------------------------------------ | -------------------",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "| Need                                                                           | Change                           |\n| ------------------------------------------------------------------------------ | -------------------------------- |\n| Record fits an implemented profile/procedure                                   | Surface data and contract tests  |\n| Expressible shape is not admitted                                              | Owning structural support parser |\n| New timing, targeting, resource, interrupt, movement, save, or effect behavior | Reusable procedure               |\n| Execution needs a non-derivable durable fact                                   | Battle State                     |\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [216, 219],
@@ -318,7 +565,14 @@
       "sourceSha256": "3e6c29a013ab6c224668e3d906d27f109b0f62f901ac9bf49182432848ff8a8c",
       "classification": "restates-code",
       "concept": "Parse support once and carry the narrowed profile through discovery/resolution. Unsupported content must return a precise admission failure, never partial execution. Allowlist additions require a narrow boundary and reas",
-      "dispositionRef": "profiles"
+      "dispositionRef": "profiles",
+      "sourceText": "Parse support once and carry the narrowed profile through discovery/resolution.\nUnsupported content must return a precise admission failure, never partial\nexecution. Allowlist additions require a narrow boundary and reason; no package\nwildcards.\n",
+      "terminalProseDisposition": "Delete current support-parser explanation; retain precise rejection before execution for unsupported content. Universal parser/partial-execution correctness remains OPEN.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/stat-block-combatant-admission.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [221, 221],
@@ -326,7 +580,11 @@
       "sourceSha256": "17eda076a986346b4633413af022ac3ebd0fadb1f0f7f35811ea4c3594e4863c",
       "classification": "irreducible-judgment",
       "concept": "## Support profiles and coverage",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "## Support profiles and coverage\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [223, 225],
@@ -334,7 +592,14 @@
       "sourceSha256": "4b079397196c2bfdc051bfc4fd510f53410beee2fb0a057c215166414fbc5614",
       "classification": "restates-code",
       "concept": "A `SupportProfile` proves an authored shape matches an implemented procedure. It is an admission value, not another authored DSL, status label, or stored state. Its type/parser own the executable inventory.",
-      "dispositionRef": "profiles"
+      "dispositionRef": "profiles",
+      "sourceText": "A `SupportProfile` proves an authored shape matches an implemented procedure.\nIt is an admission value, not another authored DSL, status label, or stored state.\nIts type/parser own the executable inventory.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/stat-block-combatant-admission.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [227, 229],
@@ -342,7 +607,14 @@
       "sourceSha256": "e1384587cd3eae98deb9f5c4f713628f2c8a090e8df60b77066732e01ad2f512",
       "classification": "restates-code",
       "concept": "- [Unit report](../../plans/unit-profile-coverage/UNIT_REPORT.md): authored breadth. - [Rules-kernel report](../../plans/rules-kernel-coverage/REPORT.md): obligations and parity. - Focused tests beside each owner: admiss",
-      "dispositionRef": "coverage"
+      "dispositionRef": "coverage",
+      "sourceText": "- [Unit report](../../plans/unit-profile-coverage/UNIT_REPORT.md): authored breadth.\n- [Rules-kernel report](../../plans/rules-kernel-coverage/REPORT.md): obligations and parity.\n- Focused tests beside each owner: admission and replay evidence.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "plans/rules-kernel-coverage/matrix.json",
+        "plans/unit-profile-coverage/unit-matrix.json"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [231, 232],
@@ -350,7 +622,11 @@
       "sourceSha256": "4824c596909337ec33e96ac4adcedde0889a97d0c2a01e811b994268100b8a84",
       "classification": "irreducible-judgment",
       "concept": "When widening behavior, update the owner, registry, and QNT/runtime evidence together; regenerate reports through their public checks.",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "When widening behavior, update the owner, registry, and QNT/runtime evidence\ntogether; regenerate reports through their public checks.\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [234, 234],
@@ -358,7 +634,11 @@
       "sourceSha256": "d0cae2f7d0cafc3c994ffc2eacc2518611b8fd8a998dd778dc6cd62ffb35fe7e",
       "classification": "irreducible-judgment",
       "concept": "## Quint, MBT, and RAW parity",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "## Quint, MBT, and RAW parity\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [236, 238],
@@ -366,7 +646,14 @@
       "sourceSha256": "bd4583ab6b36928eae66cd62b06469832c07367d44b4dd0c30c41d721c0047e6",
       "classification": "mechanically-enforceable",
       "concept": "Mapped semantic-core slices own rules semantics; focused Battle models and witnesses check integration. There is no package-local aggregation spec. Find each obligation's owners in the [registry](../../plans/rules-kernel",
-      "dispositionRef": "witness"
+      "dispositionRef": "witness",
+      "sourceText": "Mapped semantic-core slices own rules semantics; focused Battle models and\nwitnesses check integration. There is no package-local aggregation spec.\nFind each obligation's owners in the [registry](../../plans/rules-kernel-coverage/README.md).\n",
+      "terminalProseDisposition": "Remove duplicated descriptions of existing structural checks, but retain the production-entrypoint invocation requirement until an executable owner checks actual calls.",
+      "terminalOwners": [
+        "scripts/check-mbt-driver-closure.cjs",
+        "scripts/check-qnt-inventory.cjs"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [240, 242],
@@ -374,7 +661,11 @@
       "sourceSha256": "10256f683e1764588f1c2e443a787dd208f1a23e2f1fac911d29a87fd76a204f",
       "classification": "irreducible-judgment",
       "concept": "Use deterministic tests for catalog width; bounded MBT for risky composed behavior. Quint authors expected semantics: never generate expected QNT state from TypeScript results. Each MBT witness must:",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "Use deterministic tests for catalog width; bounded MBT for risky composed\nbehavior. Quint authors expected semantics: never generate expected QNT state\nfrom TypeScript results. Each MBT witness must:\n",
+      "terminalProseDisposition": "Drop deterministic-versus-MBT task-selection advice. Retain independent Quint expected semantics; TypeScript output must not author its own oracle.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [244, 247],
@@ -383,7 +674,14 @@
       "classification": "mechanically-enforceable",
       "concept": "- pair a small `*.mbt.qnt` root with a `src/*.mbt.test.ts` driver; - import small pure leaves and state fixture bounds; - project narrow mechanical facts, not full state or authored records; - call production entrypoints",
       "dispositionRef": "witness",
-      "qualificationLimit": "Scoped production-damage-driver-qualification.json: one deterministic driver fails when applyScenario bypasses production applyBattleHitPointDamage and passes after byte-identical restoration. No all-driver invocation, duplicate-logic exclusion, full state-space or shared-algebra-wide coverage claim; parent remains OPEN."
+      "qualificationLimit": "Scoped production-damage-driver-qualification.json: one deterministic driver fails when applyScenario bypasses production applyBattleHitPointDamage and passes after byte-identical restoration. No all-driver invocation, duplicate-logic exclusion, full state-space or shared-algebra-wide coverage claim; parent remains OPEN.",
+      "sourceText": "- pair a small `*.mbt.qnt` root with a `src/*.mbt.test.ts` driver;\n- import small pure leaves and state fixture bounds;\n- project narrow mechanical facts, not full state or authored records;\n- call production entrypoints and use `WitnessProtocol[h]`.\n",
+      "terminalProseDisposition": "Remove existing structural closure/protocol inventory. Retain explicit fixture bounds, narrow mechanical projections and actual production calls without duplicated reducer logic; broad enforcement remains OPEN.",
+      "terminalOwners": [
+        "scripts/check-mbt-driver-closure.cjs",
+        "scripts/check-qnt-inventory.cjs"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [249, 252],
@@ -391,7 +689,11 @@
       "sourceSha256": "5c13c68873c616a6d06e6a674811960f749c440f195a595b8957a20fd6a673dc",
       "classification": "irreducible-judgment",
       "concept": "See [the death-save model](battle-runtime-death-saving-throw.mbt.qnt) and [driver](src/death-saving-throw.mbt.test.ts) for a small example. Cite local SRD passages in rules behavior/tests; put ambiguous modeling choices ",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "See [the death-save model](battle-runtime-death-saving-throw.mbt.qnt) and\n[driver](src/death-saving-throw.mbt.test.ts) for a small example.\nCite local SRD passages in rules behavior/tests; put ambiguous modeling choices\nin [ASSUMPTIONS.md](../../ASSUMPTIONS.md).\n",
+      "terminalProseDisposition": "Drop example selection. Retain local SRD citation and explicit ambiguous-modeling-choice ownership in ASSUMPTIONS.md; source references are not correctness proofs.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [254, 254],
@@ -399,7 +701,11 @@
       "sourceSha256": "b454f7abd58301c5a7ffb669e6eb2531e749a3af152a40a2268c31470e01999c",
       "classification": "irreducible-judgment",
       "concept": "## Entry points and verification",
-      "dispositionRef": "judgment"
+      "dispositionRef": "judgment",
+      "sourceText": "## Entry points and verification\n",
+      "terminalProseDisposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "terminalOwners": ["packages/battle-runtime/README.md"],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [256, 262],
@@ -407,7 +713,15 @@
       "sourceSha256": "5d6cbaa984f6989a3c026e0ee1ab765c08d682a4678990ed56b9defbfc68db1f",
       "classification": "restates-code",
       "concept": "| Work                           | Owner                                                                                                                               | | ------------------------------ | ----------------",
-      "dispositionRef": "api"
+      "dispositionRef": "api",
+      "sourceText": "| Work                           | Owner                                                                                                                               |\n| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |\n| Initialization                 | [battle-init.ts](src/battle-init.ts)                                                                                                |\n| Session orchestration          | [battle-session-execution.ts](src/battle-session-execution.ts)                                                                      |\n| State-only dispatch            | [battle-state-execution.ts](src/battle-state-execution.ts)                                                                          |\n| Subjects and replay vocabulary | [battle-subjects.ts](src/battle-subjects.ts)                                                                                        |\n| Feature/spell support          | [unit-feature-support.ts](src/unit-feature-support.ts), [spells-profiles-support.ts](src/battle-reducer/spells-profiles-support.ts) |\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/index.ts",
+        "packages/battle-runtime/src/consumer-protocol.ts",
+        "packages/battle-runtime/src/protocol-codecs.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [264, 270],
@@ -415,7 +729,15 @@
       "sourceSha256": "67d57df3c3669c55a2dded32e3318ec585d9bef47133c798366d02594da17324",
       "classification": "restates-code",
       "concept": "```sh pnpm --filter @dnd/battle-runtime typecheck pnpm --filter @dnd/battle-runtime test pnpm check:battle-runtime-import-ownership pnpm check:authored-id-dispatch pnpm check:battle-runtime-test-support-boundary ```",
-      "dispositionRef": "api"
+      "dispositionRef": "api",
+      "sourceText": "```sh\npnpm --filter @dnd/battle-runtime typecheck\npnpm --filter @dnd/battle-runtime test\npnpm check:battle-runtime-import-ownership\npnpm check:authored-id-dispatch\npnpm check:battle-runtime-test-support-boundary\n```\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "packages/battle-runtime/src/index.ts",
+        "packages/battle-runtime/src/consumer-protocol.ts",
+        "packages/battle-runtime/src/protocol-codecs.ts"
+      ],
+      "sourceDispositionComplete": true
     },
     {
       "sourceLines": [272, 277],
@@ -423,7 +745,14 @@
       "sourceSha256": "ed573467a0baf83eca4c867de291d4688c5f09214ba0a86493de1f5b590eb1c5",
       "classification": "mechanically-enforceable",
       "concept": "The import-ownership gate checks the reachable execution closure and rejects admission/presentation paths, unresolved imports, and non-literal dynamic loading. For proof/MBT work, follow [QNT/MBT limits](../../docs/agent",
-      "dispositionRef": "zones"
+      "dispositionRef": "zones",
+      "sourceText": "The import-ownership gate checks the reachable execution closure and rejects\nadmission/presentation paths, unresolved imports, and non-literal dynamic loading.\nFor proof/MBT work, follow [QNT/MBT limits](../../docs/agents/QNT-MBT.md); run\n`pnpm check:qnt-inventory` with package-local proofs. The root proof/milestone\nlanes already run that gate, which rejects QNT files unreachable from executable\nroots.\n",
+      "terminalProseDisposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
+      "terminalOwners": [
+        "scripts/check-battle-runtime-import-ownership.cjs",
+        "packages/battle-runtime/src/battle-execution-composition.ts"
+      ],
+      "sourceDispositionComplete": true
     }
   ],
   "dispositions": {
@@ -452,7 +781,7 @@
         "scripts/eslint-rules/workspace-import-direction.test.mjs"
       ],
       "disposition": "Delete duplicated API/type/reducer/support/test inventory or executable-boundary explanation; existing owner and acceptance gate remain.",
-      "qualification": "Source owners inspected; this disposition is not a new runtime test pass, all-input proof, support expansion or guarantee against arbitrary future schema additions."
+      "qualification": "Source owners inspected; this disposition is not a new runtime test pass, all-input proof, support expansion or guarantee against arbitrary future schema additions. Semantic composition ownership is retained in README; direct-import checks alone do not establish it."
     },
     "zones": {
       "owners": [
@@ -569,7 +898,7 @@
       "qualification": "Source owners inspected; this disposition is not a new runtime test pass, all-input proof, support expansion or guarantee against arbitrary future schema additions."
     },
     "judgment": {
-      "disposition": "Drop headings, example choice, extension routing and advice on selecting/reviewing adequate parity evidence under both frozen C decisions. Keep package/API navigation and three incoming-link anchors only.",
+      "disposition": "Drop navigation/example/extension-routing and test-selection advice. Preserve independent-oracle, SRD citation and explicit assumption acceptance from mixed claims45/47 in the owning README; title and incoming anchors remain navigation.",
       "qualification": "No individual-text efficacy result. Independent required QNT/MBT gates, accepted semantic obligations and operator requirements are not waived. The existing guard does not prove oracle independence or every RAW citation."
     }
   },
@@ -601,5 +930,94 @@
     "receipt": "production-damage-driver-qualification.json",
     "scope": "Existing positive-HP damage witness only; broader source and production-call parents remain OPEN.",
     "advice": "Fresh Astra95 advice-only at approximately16:46UTC; next fresh advice due17:16UTC."
+  },
+  "independentProductObligations": [
+    {
+      "status": "OPEN",
+      "sourceClaim": 5,
+      "sourceLines": [28, 31],
+      "concept": "Do not import character-creation runtimes or monster catalogs to reconstruct composition-owned facts. Spell components, equipment access, focus/pouch substitution, hand legality, and consumed-component inventory remain o",
+      "owners": [
+        "scripts/eslint-rules/workspace-import-direction.mjs",
+        "scripts/eslint-rules/workspace-import-direction-policy.json",
+        "scripts/eslint-rules/workspace-import-direction.test.mjs"
+      ],
+      "remaining": "Retain composition ownership of spell components/equipment/focus/hands/inventory versus admitted effects/slots. Existing import-direction lint covers only spelled dependency edges, not semantic ownership."
+    },
+    {
+      "status": "OPEN",
+      "sourceClaim": 23,
+      "sourceLines": [142, 145],
+      "concept": "Battle end is a Table Decision. There is no terminal/victory result variant; an Acts frontier may be empty. Snapshot/presentation projections do not add terminal state. Surface holes describe authored shapes; this API ex",
+      "owners": [
+        "packages/battle-runtime/src/battle-state-execution.ts",
+        "packages/battle-runtime/src/battle-subjects.ts",
+        "packages/battle-runtime/src/battle-session-execution.ts"
+      ],
+      "remaining": "Delete current result-shape duplication, but retain Table-owned termination including empty Act frontiers; projection types do not establish all future callers respect this boundary."
+    },
+    {
+      "status": "OPEN",
+      "sourceClaim": 30,
+      "sourceLines": [176, 177],
+      "concept": "Store durable combat facts and the origin references needed for discovery. Do not store partial ordinary procedures or duplicate derivable state.",
+      "owners": [
+        "packages/battle-runtime/src/battle-state-execution.ts",
+        "packages/battle-runtime/src/battle-subjects.ts",
+        "packages/battle-runtime/src/battle-session-execution.ts"
+      ],
+      "remaining": "Retain prohibition on partial ordinary procedure/derivable-state storage as a durable-state acceptance constraint; current state types do not globally prohibit every future duplication."
+    },
+    {
+      "status": "OPEN",
+      "sourceClaim": 38,
+      "sourceLines": [216, 219],
+      "concept": "Parse support once and carry the narrowed profile through discovery/resolution. Unsupported content must return a precise admission failure, never partial execution. Allowlist additions require a narrow boundary and reas",
+      "owners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/stat-block-combatant-admission.ts"
+      ],
+      "remaining": "Delete current support-parser explanation; retain precise rejection before execution for unsupported content. Universal parser/partial-execution correctness remains OPEN."
+    },
+    {
+      "status": "OPEN",
+      "sourceClaim": 45,
+      "sourceLines": [240, 242],
+      "concept": "Use deterministic tests for catalog width; bounded MBT for risky composed behavior. Quint authors expected semantics: never generate expected QNT state from TypeScript results. Each MBT witness must:",
+      "owners": ["packages/battle-runtime/README.md"],
+      "remaining": "Drop deterministic-versus-MBT task-selection advice. Retain independent Quint expected semantics; TypeScript output must not author its own oracle."
+    },
+    {
+      "status": "OPEN",
+      "sourceClaim": 46,
+      "sourceLines": [244, 247],
+      "concept": "- pair a small `*.mbt.qnt` root with a `src/*.mbt.test.ts` driver; - import small pure leaves and state fixture bounds; - project narrow mechanical facts, not full state or authored records; - call production entrypoints",
+      "owners": [
+        "scripts/check-mbt-driver-closure.cjs",
+        "scripts/check-qnt-inventory.cjs"
+      ],
+      "remaining": "Remove existing structural closure/protocol inventory. Retain explicit fixture bounds, narrow mechanical projections and actual production calls without duplicated reducer logic; broad enforcement remains OPEN."
+    },
+    {
+      "status": "OPEN",
+      "sourceClaim": 47,
+      "sourceLines": [249, 252],
+      "concept": "See [the death-save model](battle-runtime-death-saving-throw.mbt.qnt) and [driver](src/death-saving-throw.mbt.test.ts) for a small example. Cite local SRD passages in rules behavior/tests; put ambiguous modeling choices ",
+      "owners": ["packages/battle-runtime/README.md"],
+      "remaining": "Drop example selection. Retain local SRD citation and explicit ambiguous-modeling-choice ownership in ASSUMPTIONS.md; source references are not correctness proofs."
+    },
+    {
+      "status": "OPEN",
+      "concept": "Actual production invocation across all MBT witnesses",
+      "owners": [
+        "scripts/check-mbt-driver-closure.cjs",
+        "packages/battle-runtime/src/rule-core-hit-point-damage.mbt.test.ts"
+      ],
+      "remaining": "Existing production-damage-driver-qualification.json qualifies one positive-HP driver only; no global invocation or independent-oracle proof."
+    }
+  ],
+  "sourceDispositionFollowup": {
+    "scope": "Exact source identity and original rows/history preserved; per-claim terminal source decisions do not change historical qualification. Retained universal acceptance is not product completion.",
+    "checks": "No tests, builds or model runs for this source disposition pass."
   }
 }

@@ -88,6 +88,13 @@ should be omitted unless a specific user goal needs them.
 A checklist-only assertion is insufficient. The gate should consume the exact
 deployed endpoint and fail mechanically when possible.
 
+Existing [surface scanner](../../packages/mcp/src/submission-surface-scanner.ts),
+[schema-risk walker](../../packages/mcp/src/submission-schema-risk.ts), and
+[review policy](../../packages/mcp/src/submission-gate-policy.ts) own selected
+schema risks, metadata checks, scoped approvals and disclosure evidence. They do
+not establish the broader all-leaf, actual-output, semantic or live obligations
+below. These residuals remain open rather than being credited to a test name.
+
 ### 1. Deployed-schema data inventory
 
 Fetch production `tools/list` after deployment and recursively enumerate every
@@ -158,40 +165,24 @@ metadata, (c) authentication/security, and (d) live-deployment evidence. Each
 review report must state its scope and exclusions; “no findings” without them is
 not acceptable.
 
-The checked-in listing currently uses category `Lifestyle`
-([source](../../plugins/dnd-srd-oracle/publication/submission-source.json#L1-L8)).
-The current public submission documentation does not enumerate that category.
-Confirm the live portal's allowed category set and select an available accurate
-category before resubmission. This is a current preflight item, not an established
-cause of the September rejection.
+[Listing source](../../plugins/dnd-srd-oracle/publication/submission-source.json)
+owns the selected category. Confirm the live portal accepts it and that it
+accurately describes the product before resubmission. The historical category
+mismatch was a preflight question, not an established cause of rejection.
 
 ## Prioritized remediation and resubmission order
 
-1. **Stop model-visible guest secrets.** Redesign guest state authorization or
-   remove anonymous stateful persistence from the public surface.
-2. **Minimize response and input data.** Remove the `requestId` echo and internal
-   random-source metadata; remove/generate caller-chosen IDs; classify every
-   remaining identifier and timestamp.
-3. **Redesign the public tools from user goals.** Remove the meta-workflow tool,
-   replace internal phase vocabulary, and split incoherent dispatchers where
-   permissions or side effects differ.
-4. **Resolve actual retention and recipients.** Determine OAuth table lifetimes,
-   Caddy/application-log fields and retention, infrastructure processors, and a
-   complete deletion path. Change implementation where a defensible policy cannot
-   be written.
-5. **Publish the complete privacy notice** from the approved data inventory, with
-   the five required disclosure classes and usable controls/contact.
-6. **Implement the live gates above**, including actual responses rather than
-   TypeScript schemas alone.
-7. **Deploy the exact reviewed commit**, attest live hashes, run Scan Tools again,
-   inspect the imported metadata, and run all reviewer cases against production.
-8. **Reply to the rejection email** requesting the exact tool, input/output JSON
-   paths, and sample call for the sensitive-data and unnecessary-identifier
-   findings. Include the fictional Hit Point explanation only if OpenAI confirms
-   that was the trigger. Do not wait for that answer before fixing the confirmed
-   defects.
-9. **Resubmit only after independent convergence** on privacy, tool UX, auth,
-   runtime output, and deployment evidence.
+Resolve the data-boundary requirements above before publishing the policy or
+collecting final deployment evidence. Build the policy from approved data facts,
+then deploy the exact reviewed commit, rerun Scan Tools, inspect imported
+metadata and run reviewer cases against production. Independent privacy, tool UX,
+authentication, runtime-output and deployment reviews must converge before
+resubmission. This ordering does not authorize deployment or correspondence.
+
+Ask OpenAI for the exact tool, input/output JSON paths and sample calls behind the
+sensitive-data and identifier findings. Explain fictional Hit Points only if
+OpenAI confirms that was the trigger; the ambiguity does not waive established
+data-boundary requirements.
 
 ## Unresolved questions for OpenAI or the operator
 
@@ -204,8 +195,8 @@ cause of the September rejection.
   logs?
 - What are the deletion and retention rules for anonymous user, OAuth client,
   client resource, and consent records?
-- Is OIDC `email` required for this Plugin's intended availability, given the
-  current synthetic, unverified email cannot support workspace domain restriction?
+- Is OIDC `email` required for this Plugin's intended availability, and does the
+  actual identity contract meet any intended workspace-domain restriction?
 - What exact production snapshot did the portal retain at submission time? Compare
   it with the live release and the portal's Scan Tools timestamp.
 

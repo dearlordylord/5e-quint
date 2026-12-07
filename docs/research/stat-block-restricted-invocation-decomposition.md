@@ -12,14 +12,12 @@ historical, not current support evidence.
 
 Use the existing typed restriction vocabulary and identity-independent Stat Block
 invocation seam. A pressure group based on prose presence is not an execution
-family or a support registry. One reference can carry multiple typed deltas.
-Battle lifecycle, initial-state projection and table/world continuation remain
-distinct owners; composing them must preserve every component rather than
-invent parallel battle state or clone base spell reducers.
+family or a support registry. The shared acceptance below owns component
+composition and reuse requirements.
 
 ## Leaf acceptance
 
-[#424](https://github.com/dearlordylord/5e-quint/issues/424) owns the decomposition
+[#424](https://github.com/dearlordylord/5e-quint/issues/424) owns the non-runnable decomposition
 parent and future ticket state. Leaf prerequisites remain bounded children and
 honest dependencies, the [#351 reconciliation](https://github.com/dearlordylord/5e-quint/issues/351),
 typed Surface restriction projection, and the identity-independent invocation
@@ -51,6 +49,5 @@ Shared acceptance:
    move together merely because the pressure artifact grouped their common
    prose presence.
 
-These acceptance requirements remain unqualified by this documentation audit.
-A valid schema or inventory row does not establish RAW fidelity, identity
-independence, complete owner routing or a production execution witness.
+This audit does not qualify these acceptance requirements; schema or inventory
+validity does not discharge them.

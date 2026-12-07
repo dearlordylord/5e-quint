@@ -3,32 +3,50 @@
   "path": "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md",
   "bytes": 19476,
   "sha256": "73cc9fbecb504cddbee85866f5c3d6f4f8ab60eb12b6255e288ab68a98099fc6",
-  "sourcePassComplete": false,
-  "status": "Full original-byte inventory; historical implementation/failure census retired. Existing executable owners linked; typed disposition, machine-readable claim join and initialization matrix remain open.",
+  "sourcePassComplete": true,
+  "status": "All original groups have terminal source-text actions: implementation duplicates removed/linked, history retired, independent acceptance retained concisely. Implementation, generator/capability fulfillment and instruction benefit are not completed by this source pass.",
   "claims": [
     {
       "sourceLines": [1, 1],
       "sourceUtf8Span": [0, 50],
       "sourceSha256": "40f74596b53b55acd898d88490e947238757401000cbf371753bc4b3a6093472",
       "classification": "irreducible-judgment",
-      "concept": "# Creation \u2192 Battle Admission Reachability Plan",
+      "concept": "# Creation → Battle Admission Reachability Plan",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove obsolete plan/progress headings while preserving current owner navigation, explicit limits and open requirements. Original historical document remains linked.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-historical-structure",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [3, 7],
       "sourceUtf8Span": [51, 348],
       "sourceSha256": "5dc23f510799933277afcd530c9d2289d75158df339de3e3cb095d8e65880a81",
       "classification": "restates-code",
-      "concept": "Ticket: #528. Status: Steps 1\u20132 implemented and verified \u2014 see the 2026-09-14 Step 2 and 2026-09-15 verification entries below. Persisted from the 2026-09-14 investigation into how automated unit admission is. Reviewed against the",
+      "concept": "Ticket: #528. Status: Steps 1–2 implemented and verified — see the 2026-09-14 Step 2 and 2026-09-15 verification entries below. Persisted from the 2026-09-14 investigation into how automated unit admission is. Reviewed against the",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove dated implementation narration, prior failure counts, line locators and repeated verification process. Immutable historical source remains linked; current code/tests own current behavior. No fresh execution success claimed.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-history-and-link-executable-owner",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [9, 9],
@@ -40,43 +58,96 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove obsolete plan/progress headings while preserving current owner navigation, explicit limits and open requirements. Original historical document remains linked.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-historical-structure",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [11, 24],
       "sourceUtf8Span": [366, 1338],
       "sourceSha256": "ab2d1e885b41d372b5f9a0f4fe3a8a14d3902bb0da46edb9d5dc6fac60ea68cb",
       "classification": "restates-code",
-      "concept": "- **2026-09-15 \u2014 Independent review round 2 fixes.** A second reviewer pass on the converged Step 2 state closed test-support nits in `packages/character-creation-runtime/src/supported-progression-fill.test-support.ts`: `choiceFil",
+      "concept": "- **2026-09-15 — Independent review round 2 fixes.** A second reviewer pass on the converged Step 2 state closed test-support nits in `packages/character-creation-runtime/src/supported-progression-fill.test-support.ts`: `choiceFil",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove dated implementation narration, prior failure counts, line locators and repeated verification process. Immutable historical source remains linked; current code/tests own current behavior. No fresh execution success claimed.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-history-and-link-executable-owner",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [26, 33],
       "sourceUtf8Span": [1339, 1912],
       "sourceSha256": "cf0728a9e357896cee6caf2280cea5e796d5ea56c41038be01bd81f0d27b6ea8",
       "classification": "restates-code",
-      "concept": "- **2026-09-15 \u2014 Step 2 reviewer loop and integration verification complete.** Luna Reserve reviewers read `.claude/review-rules.md` and found no unresolved RAW, domain, architecture, or behavioral issues after the final fixes. Th",
+      "concept": "- **2026-09-15 — Step 2 reviewer loop and integration verification complete.** Luna Reserve reviewers read `.claude/review-rules.md` and found no unresolved RAW, domain, architecture, or behavioral issues after the final fixes. Th",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove dated implementation narration, prior failure counts, line locators and repeated verification process. Immutable historical source remains linked; current code/tests own current behavior. No fresh execution success claimed.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-history-and-link-executable-owner",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [35, 99],
       "sourceUtf8Span": [1913, 6481],
       "sourceSha256": "4d2e872dc09faa0554070d1b5b4244533612a2f3bd280912e88b0398ba8bdef8",
       "classification": "irreducible-judgment",
-      "concept": "- **2026-09-14 \u2014 Step 2 join landed** (partial work committed as `407fc6045`; remainder in the working tree at this writing). What landed: `SRD_CHARACTER_ADMISSION_SPECIES_UNIT_IDS` re-exported through the creation-runtime index (",
+      "concept": "- **2026-09-14 — Step 2 join landed** (partial work committed as `407fc6045`; remainder in the working tree at this writing). What landed: `SRD_CHARACTER_ADMISSION_SPECIES_UNIT_IDS` re-exported through the creation-runtime index (",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Retain concise open disposition/artifact/smoke-matrix requirements and scope limitations; not newly enforced or completed."
+      "disposition": "Retire dated implementation/results; existing tests own catalog seam enumeration, failure allowlist, manifest species and explicit options. Retain maximal-context/fail-fast scope, independent RAW triage and prohibition on a second hand-maintained blocking ledger. The optional resource-admission census suggestion remains a consideration, not proven coverage.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "split-history-code-and-acceptance",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "subclaims": [
+          {
+            "claim": "Implementation details, counts and prior verification.",
+            "action": "retire-history-and-link-executable-owner",
+            "owners": [
+              "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+              "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+            ],
+            "limit": "No rerun; original immutable log is linked."
+          },
+          {
+            "claim": "Census is maximal-context and fail-fast; derive blocking status rather than duplicating it.",
+            "action": "retain-independent-scope",
+            "owner": "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md#limits-and-open-requirements",
+            "limit": "Does not prove missing-context behavior, all hooks or all creation combinations."
+          }
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [101, 101],
@@ -88,7 +159,16 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove obsolete plan/progress headings while preserving current owner navigation, explicit limits and open requirements. Original historical document remains linked.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-historical-structure",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [103, 113],
@@ -100,7 +180,16 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove dated implementation narration, prior failure counts, line locators and repeated verification process. Immutable historical source remains linked; current code/tests own current behavior. No fresh execution success claimed.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-history-and-link-executable-owner",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [115, 115],
@@ -112,19 +201,37 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove obsolete plan/progress headings while preserving current owner navigation, explicit limits and open requirements. Original historical document remains linked.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-historical-structure",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [117, 129],
       "sourceUtf8Span": [7285, 8248],
       "sourceSha256": "ce456c6b7d3ff023e10401c721595b7d819f6231963c96cd13522a2ae333c229",
       "classification": "mechanically-enforceable",
-      "concept": "1. The coverage ledger (`plans/unit-profile-coverage/`) is hand-written claims; its checker (`scripts/unit-profile-coverage-validation.cjs`) validates claim format, catalog completeness, and marker\u2194evidence joins, but never execut",
+      "concept": "1. The coverage ledger (`plans/unit-profile-coverage/`) is hand-written claims; its checker (`scripts/unit-profile-coverage-validation.cjs`) validates claim format, catalog completeness, and marker↔evidence joins, but never execut",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove dated implementation narration, prior failure counts, line locators and repeated verification process. Immutable historical source remains linked; current code/tests own current behavior. No fresh execution success claimed.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-history-and-link-executable-owner",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [131, 134],
@@ -136,7 +243,16 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Retain absence-of-detector limitation and existing Vitest-lane/no-new-gate scope. Historical line numbers and seam implementation restatement are removed; current typed disposition remains open.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retain-consolidated-scope",
+        "owners": [
+          "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md#executable-owners",
+          "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md#limits-and-open-requirements"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [136, 136],
@@ -148,7 +264,16 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove obsolete plan/progress headings while preserving current owner navigation, explicit limits and open requirements. Original historical document remains linked.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-historical-structure",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [138, 140],
@@ -160,19 +285,37 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Retain absence-of-detector limitation and existing Vitest-lane/no-new-gate scope. Historical line numbers and seam implementation restatement are removed; current typed disposition remains open.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retain-consolidated-scope",
+        "owners": [
+          "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md#executable-owners",
+          "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md#limits-and-open-requirements"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [142, 142],
       "sourceUtf8Span": [8730, 8771],
       "sourceSha256": "be9ded7df8ddbc7cd21e5d82f61a1902ee347889b8f272fbceb81953c78127c1",
       "classification": "irreducible-judgment",
-      "concept": "### Step 1 \u2014 Admission census (Tier 1)",
+      "concept": "### Step 1 — Admission census (Tier 1)",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove obsolete plan/progress headings while preserving current owner navigation, explicit limits and open requirements. Original historical document remains linked.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-historical-structure",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [144, 147],
@@ -184,43 +327,96 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Replace implementation pseudocode and done-state assertion descriptions with direct executable census/species-join owners. Existing tests enumerate actual catalog/manifest, compare failures and require explicit species options; no fresh green run or whole battle initialization guarantee.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "delete-implementation-duplicate",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [149, 186],
       "sourceUtf8Span": [9042, 11784],
       "sourceSha256": "377dd15984238b6be0a9bf6d612a0a318c1d30c17c9770d4605a3cab4076ebd5",
       "classification": "irreducible-judgment",
-      "concept": "- New sibling test file in `packages/battle-runtime/src/` (same vitest lane, same gate \u2014 e.g. `unit-support-admission-census.test.ts`), iterating `catalog.listUnits()` through the seam that production admission actually invokes: `",
+      "concept": "- New sibling test file in `packages/battle-runtime/src/` (same vitest lane, same gate — e.g. `unit-support-admission-census.test.ts`), iterating `catalog.listUnits()` through the seam that production admission actually invokes: `",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Retain concise open disposition/artifact/smoke-matrix requirements and scope limitations; not newly enforced or completed."
+      "disposition": "Retire dated implementation/results; existing tests own catalog seam enumeration, failure allowlist, manifest species and explicit options. Retain maximal-context/fail-fast scope, independent RAW triage and prohibition on a second hand-maintained blocking ledger. The optional resource-admission census suggestion remains a consideration, not proven coverage.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "split-history-code-and-acceptance",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "subclaims": [
+          {
+            "claim": "Implementation details, counts and prior verification.",
+            "action": "retire-history-and-link-executable-owner",
+            "owners": [
+              "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+              "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+            ],
+            "limit": "No rerun; original immutable log is linked."
+          },
+          {
+            "claim": "Census is maximal-context and fail-fast; derive blocking status rather than duplicating it.",
+            "action": "retain-independent-scope",
+            "owner": "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md#limits-and-open-requirements",
+            "limit": "Does not prove missing-context behavior, all hooks or all creation combinations."
+          }
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [188, 188],
       "sourceUtf8Span": [11785, 11827],
       "sourceSha256": "96b27fe371f9e72f2039fad727ec9ea71dc3136fb43c364075f24804a52b640c",
       "classification": "irreducible-judgment",
-      "concept": "### Step 2 \u2014 Reachability join (Tier 2)",
+      "concept": "### Step 2 — Reachability join (Tier 2)",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove obsolete plan/progress headings while preserving current owner navigation, explicit limits and open requirements. Original historical document remains linked.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-historical-structure",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [190, 196],
       "sourceUtf8Span": [11828, 12334],
       "sourceSha256": "9ff26b379b88f5ff0c5a48e71973533e308c29d56d58fdecead925894f58a7f9",
       "classification": "mechanically-enforceable",
-      "concept": "A new test file in `packages/character-battle-runtime/src/` \u2014 the package that already owns the production join (`battle-support-profiles.ts:114`, `battle-creature-init.ts:267`) and already depends on both creation-runtime and bat",
+      "concept": "A new test file in `packages/character-battle-runtime/src/` — the package that already owns the production join (`battle-support-profiles.ts:114`, `battle-creature-init.ts:267`) and already depends on both creation-runtime and bat",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Replace implementation pseudocode and done-state assertion descriptions with direct executable census/species-join owners. Existing tests enumerate actual catalog/manifest, compare failures and require explicit species options; no fresh green run or whole battle initialization guarantee.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "delete-implementation-duplicate",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [198, 247],
@@ -232,19 +428,36 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Replace implementation pseudocode and done-state assertion descriptions with direct executable census/species-join owners. Existing tests enumerate actual catalog/manifest, compare failures and require explicit species options; no fresh green run or whole battle initialization guarantee.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "delete-implementation-duplicate",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [249, 249],
       "sourceUtf8Span": [15726, 15799],
       "sourceSha256": "42a8cede76119ee4805ebccffb858c72d39702fef4f226c83563fe9ac6658e78",
       "classification": "irreducible-judgment",
-      "concept": "## Sidecart A \u2014 typed admission disposition (parked, agreed direction)",
+      "concept": "## Sidecart A — typed admission disposition (parked, agreed direction)",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Keep agreed typed supported/noop/unsupportedBattleRelevant distinction, local RAW evidence and rejection of unmatched-detector-as-safe-irrelevance inference. Parked direction remains open; no new typed API delivered.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retain-consolidated-open-requirement",
+        "owners": [
+          "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md#limits-and-open-requirements"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [251, 253],
@@ -256,19 +469,35 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Keep agreed typed supported/noop/unsupportedBattleRelevant distinction, local RAW evidence and rejection of unmatched-detector-as-safe-irrelevance inference. Parked direction remains open; no new typed API delivered.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retain-consolidated-open-requirement",
+        "owners": [
+          "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md#limits-and-open-requirements"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [255, 263],
       "sourceUtf8Span": [15995, 16542],
       "sourceSha256": "0985749291c94d2a0f4664eec76fa10080ed13cbdc620f2000254210ccb97d54",
       "classification": "irreducible-judgment",
-      "concept": "- `supported` \u2014 modeled, contributes profiles. - `noop` \u2014 admitted without effect; battle does not model this mechanic and the character must not be refused for it (social/knowledge/exploration mechanics). Naming: `noop`, not `noo",
+      "concept": "- `supported` — modeled, contributes profiles. - `noop` — admitted without effect; battle does not model this mechanic and the character must not be refused for it (social/knowledge/exploration mechanics). Naming: `noop`, not `noo",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Retain concise open disposition/artifact/smoke-matrix requirements and scope limitations; not newly enforced or completed."
+      "disposition": "Keep agreed typed supported/noop/unsupportedBattleRelevant distinction, local RAW evidence and rejection of unmatched-detector-as-safe-irrelevance inference. Parked direction remains open; no new typed API delivered.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retain-consolidated-open-requirement",
+        "owners": [
+          "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md#limits-and-open-requirements"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [265, 269],
@@ -280,7 +509,15 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Keep agreed typed supported/noop/unsupportedBattleRelevant distinction, local RAW evidence and rejection of unmatched-detector-as-safe-irrelevance inference. Parked direction remains open; no new typed API delivered.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retain-consolidated-open-requirement",
+        "owners": [
+          "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md#limits-and-open-requirements"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [271, 271],
@@ -292,7 +529,16 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove obsolete plan/progress headings while preserving current owner navigation, explicit limits and open requirements. Original historical document remains linked.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-historical-structure",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [273, 280],
@@ -304,7 +550,15 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Retain concise open disposition/artifact/smoke-matrix requirements and scope limitations; not newly enforced or completed."
+      "disposition": "Keep machine-readable coverage/admission join and targeted battleCreatureInitFromCharacterBuild species/lineage matrix. Modeling follow-ups and MBT/Quint retain independent scope; past gnome failure is historical, not current proof.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retain-consolidated-open-requirement",
+        "owners": [
+          "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md#limits-and-open-requirements"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [282, 282],
@@ -316,19 +570,37 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove obsolete plan/progress headings while preserving current owner navigation, explicit limits and open requirements. Original historical document remains linked.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-historical-structure",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [284, 305],
       "sourceUtf8Span": [17525, 18947],
       "sourceSha256": "104e47861c067d8c93556c2c3d06c42233da943260707c0bbbc6851b49a20c60",
       "classification": "mechanically-enforceable",
-      "concept": "- Focused runs during implementation: `pnpm --filter @dnd/battle-runtime test` and the character-battle-runtime equivalent (vitest lane; no MBT lock needed \u2014 no `*.mbt.test.ts` touched, including leaving the MBT fill-loop copy alo",
+      "concept": "- Focused runs during implementation: `pnpm --filter @dnd/battle-runtime test` and the character-battle-runtime equivalent (vitest lane; no MBT lock needed — no `*.mbt.test.ts` touched, including leaving the MBT fill-loop copy alo",
       "owners": [
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove dated implementation narration, prior failure counts, line locators and repeated verification process. Immutable historical source remains linked; current code/tests own current behavior. No fresh execution success claimed.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-history-and-link-executable-owner",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [307, 307],
@@ -340,7 +612,16 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Remove obsolete plan/progress headings while preserving current owner navigation, explicit limits and open requirements. Original historical document remains linked.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "retire-historical-structure",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     },
     {
       "sourceLines": [309, 317],
@@ -352,11 +633,30 @@
         "packages/battle-runtime/src/unit-support-admission-census.test.ts",
         "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
       ],
-      "disposition": "Replace historical implementation, failure counts, line locators and repeated process with immutable history and executable owner links. Existing assertions inspected, not rerun; no new enforcement credit."
+      "disposition": "Replace implementation pseudocode and done-state assertion descriptions with direct executable census/species-join owners. Existing tests enumerate actual catalog/manifest, compare failures and require explicit species options; no fresh green run or whole battle initialization guarantee.",
+      "terminalSourceDisposition": {
+        "status": "terminal",
+        "action": "delete-implementation-duplicate",
+        "owners": [
+          "packages/battle-runtime/src/unit-support-admission-census.test.ts",
+          "packages/character-battle-runtime/src/creation-battle-admission-reachability.test.ts"
+        ],
+        "qualificationRef": "followupQualification"
+      }
     }
   ],
   "qualification": {
     "method": "Read entire plan and inspect current census allowlist and species join assertions. Historical four-failure/gnome narrative contradicts current expected assertions; replace snapshot with owner links.",
     "limits": "No gameplay test, RAW fidelity, provenance citation join, missing-context behavior or initialization path newly qualified. No new stage or runtime change."
+  },
+  "currentSha256": "013f9f6a2c189ac4b8e3580c50be9d1ab8b9eb748b6bc530501e75afc61526b4",
+  "currentBytes": 2376,
+  "followupQualification": {
+    "scope": "Only these source documents and their existing receipts; no new gate, model cohort or feature implementation.",
+    "originalGroups": 29,
+    "originalSourcePreservedInReceipt": "Original exact spans and hashes unchanged; immutable sourceCommit/path remains the byte authority.",
+    "newChecksRun": false,
+    "validationOwner": "Parent combined batch",
+    "limits": "Finite checker validation and executable admission examples do not prove exhaustive semantics, RAW correctness, witness adequacy, arbitrary missing-context behavior, full battle initialization, present manual dry-run validity, exact cleanroom action replay or generator correctness. No causal context-benefit claim."
   }
 }

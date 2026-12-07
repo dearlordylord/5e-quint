@@ -5,16 +5,20 @@ import { test } from "node:test";
 import { ESLint, Linter } from "eslint";
 import parser from "@typescript-eslint/parser";
 import existing from "./switch-defaults-existing.json" with { type: "json" };
-import rule from "./switch-defaults.mjs";
+import rule, { createSwitchDefaultsRule } from "./switch-defaults.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-function lint(code, path = "packages/example/src/index.ts") {
+function lint(
+  code,
+  path = "packages/example/src/index.ts",
+  selectedRule = rule,
+) {
   return new Linter({ cwd: root }).verify(
     code,
     {
       files: ["**/*.ts"],
       languageOptions: { parser },
-      plugins: { dnd: { rules: { "switch-defaults": rule } } },
+      plugins: { dnd: { rules: { "switch-defaults": selectedRule } } },
       rules: { "dnd/switch-defaults": "error" },
     },
     { filename: root + path },
@@ -50,6 +54,25 @@ test("an existing file exception does not allow another switch default", () => {
   );
   assert.equal(messages.length, 1);
   assert.equal(messages[0].messageId, "newDefault");
+});
+
+test("rejects restoring the removed choice-count default exception", () => {
+  const path = "packages/surface/src/interpreter/tracer-rule-labels.ts";
+  const fingerprint =
+    "2d6f04607f963547d51669eff0c7b61d27c9cf0a4c683a4155459dbc0f777e2e";
+  const code = readFileSync(root + path, "utf8");
+  assert.deepEqual(lint(code, path), []);
+  const messages = lint(
+    code,
+    path,
+    createSwitchDefaultsRule({
+      ...existing,
+      [path]: { ...existing[path], [fingerprint]: 1 },
+    }),
+  );
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].messageId, "unusedException");
+  assert.ok(messages[0].message.includes(fingerprint));
 });
 
 for (const path of [

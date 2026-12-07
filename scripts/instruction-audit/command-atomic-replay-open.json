@@ -4,8 +4,8 @@
   "bytes": 14225,
   "sha256": "308347753bdfdb8cb6815951009e44ae32c831eb29929837611782ab66205703",
   "currentSha256": "a66b476688b5d9955891d1f1ff524a313bc0172db2ac3623012acfc1b0d13027",
-  "sourcePassComplete": false,
-  "status": "Full original claim inventory preserved; repeated current prose consolidated into single owning acceptance clauses and qualified/native facts linked to executable owners. Engineering reconciliation remains OPEN; no complete-parent claim.",
+  "sourcePassComplete": true,
+  "status": "All69 original source groups classified and reconciled to shared native owners or consolidated independent acceptance contracts. Whole public atomicity/replay/interrupt/metadata implementation and qualification remain OPEN.",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -13,7 +13,10 @@
       "sourceSha256": "8422ef8308c8b84fd953ab2a7a17bb0a5f4446ab60c7e8d3349b63b8b05af531",
       "classification": "irreducible-judgment",
       "concept": "# Command Delegated End Turn Atomic Replay Projection",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [3, 3],
@@ -21,7 +24,10 @@
       "sourceSha256": "00ba1987c8a1849f57acb9da51119228d46291f210898c7d61ff345a0dd3fc5f",
       "classification": "irreducible-judgment",
       "concept": "## Problem Statement",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [5, 9],
@@ -30,7 +36,10 @@
       "classification": "restates-code",
       "concept": "Command option execution delegates to End Turn from five related paths: Approach,",
       "dispositionRef": "historical",
-      "proseDisposition": "deleted-stale-implementation-description"
+      "proseDisposition": "deleted-stale-implementation-description",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Delete repeated diagnosis and prototype narrative; immutable original retains history. Current shared owners linked under Status and owners. No current defect or completion inferred from historical description.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [11, 16],
@@ -38,7 +47,10 @@
       "sourceSha256": "7e20c6a8f4ac2b0331af26df7a35293bf0948cab2fc7ac2e2d939336cf71c74d",
       "classification": "mechanically-enforceable",
       "concept": "That behavior is internally contradictory. A `needsHoles` result can report the",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [18, 22],
@@ -46,7 +58,10 @@
       "sourceSha256": "0afb76156efffa157eeaf167f9d568cc030911215f904bfb7c0d8734f0afa742",
       "classification": "mechanically-enforceable",
       "concept": "The duplication also makes the invariant caller-sequenced. Every Command option",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [24, 28],
@@ -54,7 +69,10 @@
       "sourceSha256": "648492b1539e56cfa2d50db79c6fd90d621fec4d070a9b7d164f08258f93f925",
       "classification": "mechanically-enforceable",
       "concept": "The throwaway prototype demonstrated that a small Command-owned projection can",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [30, 30],
@@ -62,7 +80,10 @@
       "sourceSha256": "62be97bbe6c8ba9515b40eb2d9174d3380c4f86675daab4a30ad1602caf3f464",
       "classification": "irreducible-judgment",
       "concept": "## Solution",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [32, 35],
@@ -70,7 +91,10 @@
       "sourceSha256": "defe8977448a1d1bfdfc8e4087aba98695cbfed48ed7ec8c5db34ce00c8ac2e9",
       "classification": "mechanically-enforceable",
       "concept": "Introduce one private, Command-owned operation for projecting the result of a",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [37, 43],
@@ -78,7 +102,10 @@
       "sourceSha256": "49588d86991ada9573af792f0a883caf6ab604b827f9fbcaaaaa28d06d3eb3d7",
       "classification": "mechanically-enforceable",
       "concept": "For an unresolved result, it preserves the requested holes and legitimate route",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [45, 49],
@@ -86,7 +113,10 @@
       "sourceSha256": "4f38d9f1799d4fd7167713d243451fcb66df92f9d04e93ff9fa3febc1ed35da5",
       "classification": "mechanically-enforceable",
       "concept": "The enclosing replay root is not always the state from before the first Command",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [51, 55],
@@ -94,7 +124,10 @@
       "sourceSha256": "01e87d9ec298b018587ccda098b26589365bba2d7f82e17ea5f3e5454016d110",
       "classification": "irreducible-judgment",
       "concept": "This is a narrow deepening of the existing data-driven continuation boundary. It",
-      "dispositionRef": "design"
+      "dispositionRef": "design",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Replace repeated helper sketch and exhaustive real-result/snapshot construction prose with actual shared-owner links. Preserve canonical-facts/no-duplicate-state boundary and option-specific resolved-processing ownership under Scope and authority. Public atomic behavior remains OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [57, 57],
@@ -102,7 +135,10 @@
       "sourceSha256": "7b9933ebcc8d70842800a3f6372190282c9fe41eab59f98a81964a2e2086159f",
       "classification": "irreducible-judgment",
       "concept": "## User Stories",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [59, 60],
@@ -110,7 +146,10 @@
       "sourceSha256": "11722e54889d904c30cb436bed93cf297c1f26f5407db7c990221ab708d9c54a",
       "classification": "mechanically-enforceable",
       "concept": "1. As a battle runtime caller, when Command execution needs another fill, I see",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [61, 62],
@@ -118,7 +157,10 @@
       "sourceSha256": "16c8cbbfa18c13a4131fed1dc15b27b042ff7b916e3241e338ec62194702d45d",
       "classification": "mechanically-enforceable",
       "concept": "2. As a battle runtime caller, when a nested End Turn fill is invalid, I see the",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [63, 64],
@@ -126,7 +168,10 @@
       "sourceSha256": "1bf139f037e032552c7c6c0d939b99bc1dfd7b5a4ee1cb361db82fd3a3df2fca",
       "classification": "mechanically-enforceable",
       "concept": "3. As a caller replaying a Command subject, I can retain the accepted fill prefix",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [65, 66],
@@ -134,7 +179,10 @@
       "sourceSha256": "9a89cff624b6b20f9754bbeb9f15d3bef3d5427e1ca842db0d21079fab97f6b8",
       "classification": "mechanically-enforceable",
       "concept": "4. As a caller resolving an interrupt, I retain committed Opportunity Attack",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [67, 68],
@@ -142,7 +190,10 @@
       "sourceSha256": "e5a150365aff2e0807fb04766647312e2815b97bb11f5e9af9bf9dbd62accdb1",
       "classification": "mechanically-enforceable",
       "concept": "5. As a caller declining an interrupt, I retain the committed decline decision",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [69, 70],
@@ -150,7 +201,10 @@
       "sourceSha256": "f6e93e020daa4002e0956e7d1ca052ac3310eb7b6b27f5a0dd5e0c8da4a02346",
       "classification": "mechanically-enforceable",
       "concept": "6. As a caller, I receive the same ordered holes and routing events before and",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [71, 72],
@@ -158,7 +212,10 @@
       "sourceSha256": "aa08eecc3e86ceb850fa006e74fa7a56e9da22bdce7dc688ef6a9a919285650c",
       "classification": "mechanically-enforceable",
       "concept": "7. As a caller, I receive the same precise invalid reason and message when a",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [73, 74],
@@ -166,7 +223,10 @@
       "sourceSha256": "60d7607f56eb45bff27207735403250c45796ccb4df17446caa3d2db9d259bf5",
       "classification": "mechanically-enforceable",
       "concept": "8. As a consumer of resolved Drop results, I receive dropped-object outcomes only",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [75, 76],
@@ -174,7 +234,10 @@
       "sourceSha256": "0988e6971748c473c60efbd3373d75ffcb24db73eb89744737f73a3adf31cdf2",
       "classification": "mechanically-enforceable",
       "concept": "9. As a consumer of any resolved Command result, I retain all real outcome",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [77, 78],
@@ -182,7 +245,10 @@
       "sourceSha256": "b776a33d8e8061c02df5f7c23aa137d2909ba1dd94a12bbc97daa7cc35cca7c9",
       "classification": "mechanically-enforceable",
       "concept": "10. As a player commanded to Approach, my turn is delegated to End Turn only",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [79, 80],
@@ -190,7 +256,10 @@
       "sourceSha256": "185c9ece32d133473fbb5d2789d77df35f9b1018c981bad6bcd8dce774040d39",
       "classification": "mechanically-enforceable",
       "concept": "11. As a player commanded to Approach who does not come within 5 feet, I do not",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [81, 82],
@@ -198,7 +267,10 @@
       "sourceSha256": "87e00d43f24a57085f0d1e2a692e59ad1da3461bf7257e6cd5b47dece870c20a",
       "classification": "mechanically-enforceable",
       "concept": "12. As a player commanded to Drop, Flee, Grovel, or Halt, the existing SRD option",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [83, 84],
@@ -206,7 +278,10 @@
       "sourceSha256": "6b7d12d0b2430557317159af46b9a6e735e01b7418cd4354ee8bd610a564e1c0",
       "classification": "mechanically-enforceable",
       "concept": "13. As an MCP or session client, I do not need to send a new token, fill shape,",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [85, 86],
@@ -214,7 +289,10 @@
       "sourceSha256": "4cd1696d60d4c0f908ac0c132eb52812e9d11a1a959a0900d4580b16ebc72e59",
       "classification": "irreducible-judgment",
       "concept": "14. As a maintainer adding or changing a Command option, I invoke one named",
-      "dispositionRef": "design"
+      "dispositionRef": "design",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Replace repeated helper sketch and exhaustive real-result/snapshot construction prose with actual shared-owner links. Preserve canonical-facts/no-duplicate-state boundary and option-specific resolved-processing ownership under Scope and authority. Public atomic behavior remains OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [87, 88],
@@ -222,7 +300,10 @@
       "sourceSha256": "8b492b5da0951a75ebe7e17d92f48fb0060a457923c33cc3fe3e9debffccc521",
       "classification": "mechanically-enforceable",
       "concept": "15. As a maintainer, I cannot independently choose a state, subject, and snapshot",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [89, 90],
@@ -230,7 +311,10 @@
       "sourceSha256": "a47ea1cea34e1da4bd57d97957ea663d21c63218c633df629f391cd3f27665c9",
       "classification": "irreducible-judgment",
       "concept": "16. As a maintainer, I can reason about Command atomicity locally without also",
-      "dispositionRef": "design"
+      "dispositionRef": "design",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Replace repeated helper sketch and exhaustive real-result/snapshot construction prose with actual shared-owner links. Preserve canonical-facts/no-duplicate-state boundary and option-specific resolved-processing ownership under Scope and authority. Public atomic behavior remains OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [91, 92],
@@ -238,7 +322,10 @@
       "sourceSha256": "51785bd8a1061602db54bad773bab31e165caf8153c48543e7f07e91f7fb6e03",
       "classification": "irreducible-judgment",
       "concept": "17. As a reviewer, I can trace Command mechanics to the local SRD corpus and the",
-      "dispositionRef": "design"
+      "dispositionRef": "design",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Replace repeated helper sketch and exhaustive real-result/snapshot construction prose with actual shared-owner links. Preserve canonical-facts/no-duplicate-state boundary and option-specific resolved-processing ownership under Scope and authority. Public atomic behavior remains OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [93, 94],
@@ -246,7 +333,10 @@
       "sourceSha256": "c566f2cd4ecbf0861d1ef0436cf4442f643cfed4fa7ce496dd16701699250f66",
       "classification": "mechanically-enforceable",
       "concept": "18. As a reviewer, I can verify the change through real battle resolution results",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [95, 96],
@@ -254,7 +344,10 @@
       "sourceSha256": "b624f6f32223af23ae3302a35ea7d4a2d7cca7d58cfd1c2ae6e3aeed48378dcf",
       "classification": "mechanically-enforceable",
       "concept": "19. As a model-based testing maintainer, I retain the existing Command option and",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [97, 99],
@@ -262,7 +355,10 @@
       "sourceSha256": "db5462f97319593e92c4a09c1893970783721cb95e306765369966fc72175eff",
       "classification": "mechanically-enforceable",
       "concept": "20. As a UI consumer, I no longer risk rendering provisional Command progress",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [101, 101],
@@ -270,7 +366,10 @@
       "sourceSha256": "7ebfbb551df2b055d4c7d276b90a3a3d57c86dfa21c10cb9e165784d8b36acdf",
       "classification": "irreducible-judgment",
       "concept": "## Implementation Decisions",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [103, 105],
@@ -278,7 +377,10 @@
       "sourceSha256": "e46b56ef73fe84bcd04d54cc5d6656fe1002a3b03285d7bb263db8fe7aa7612f",
       "classification": "irreducible-judgment",
       "concept": "1. The projection operation is private to the Command execution module. It is not",
-      "dispositionRef": "design"
+      "dispositionRef": "design",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Replace repeated helper sketch and exhaustive real-result/snapshot construction prose with actual shared-owner links. Preserve canonical-facts/no-duplicate-state boundary and option-specific resolved-processing ownership under Scope and authority. Public atomic behavior remains OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [106, 107],
@@ -286,7 +388,10 @@
       "sourceSha256": "f6a08daa5dda228a222ed0e12e0c43453533eb0397b7e48deb6a6184714c87a6",
       "classification": "mechanically-enforceable",
       "concept": "2. The operation consumes the real battle resolution result. No prototype-only",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [108, 111],
@@ -294,7 +399,10 @@
       "sourceSha256": "8568bbe91c4582ed72d8fded1ed08cb942d9eb9a7945362003744b891b95b424",
       "classification": "mechanically-enforceable",
       "concept": "3. The enclosing replay root is represented by already-existing canonical facts.",
-      "dispositionRef": "native"
+      "dispositionRef": "native",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Actual helper uses exhaustive real result matching and canonical snapshot/result builders; continuation state, pending transactions and accumulated object outcomes have native owners. This does not prove the source demand that unresolved raw state equal the pre-Command state: the current Grovel test explicitly expects Prone and consumed Command in a subjectContinuation state. Public/session boundary and committed interrupt behavior require separate qualification.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [112, 113],
@@ -302,7 +410,10 @@
       "sourceSha256": "dff769ea7122fc969cc0209cc3b016ac06bf2b087d3b535b487aac448e968d3d",
       "classification": "mechanically-enforceable",
       "concept": "4. The committed snapshot is derived through the canonical battle snapshot",
-      "dispositionRef": "native"
+      "dispositionRef": "native",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Actual helper uses exhaustive real result matching and canonical snapshot/result builders; continuation state, pending transactions and accumulated object outcomes have native owners. This does not prove the source demand that unresolved raw state equal the pre-Command state: the current Grovel test explicitly expects Prone and consumed Command in a subjectContinuation state. Public/session boundary and committed interrupt behavior require separate qualification.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [114, 115],
@@ -310,7 +421,10 @@
       "sourceSha256": "321fb5714e3070df8945753adc190928dea3de794be4f3d8974a23878b6fbc4e",
       "classification": "mechanically-enforceable",
       "concept": "5. The result union is matched exhaustively. Each branch returns the narrowest",
-      "dispositionRef": "native"
+      "dispositionRef": "native",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Actual helper uses exhaustive real result matching and canonical snapshot/result builders; continuation state, pending transactions and accumulated object outcomes have native owners. This does not prove the source demand that unresolved raw state equal the pre-Command state: the current Grovel test explicitly expects Prone and consumed Command in a subjectContinuation state. Public/session boundary and committed interrupt behavior require separate qualification.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [116, 119],
@@ -318,7 +432,10 @@
       "sourceSha256": "4ac654bd31e22bea30e8842d60203bd34567c4148e35ee27060e7e6230ea4ffe",
       "classification": "mechanically-enforceable",
       "concept": "6. A `needsHoles` projection preserves the delegated holes, accepted-fill",
-      "dispositionRef": "native"
+      "dispositionRef": "native",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Actual helper uses exhaustive real result matching and canonical snapshot/result builders; continuation state, pending transactions and accumulated object outcomes have native owners. This does not prove the source demand that unresolved raw state equal the pre-Command state: the current Grovel test explicitly expects Prone and consumed Command in a subjectContinuation state. Public/session boundary and committed interrupt behavior require separate qualification.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [120, 122],
@@ -326,7 +443,10 @@
       "sourceSha256": "aef47cdd28c1fe35ec6a7d16ca1769208d5c2ddbdeda84c775d591677209b0ad",
       "classification": "mechanically-enforceable",
       "concept": "7. An `invalid` projection preserves the delegated reason, message, route events,",
-      "dispositionRef": "native"
+      "dispositionRef": "native",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Actual helper uses exhaustive real result matching and canonical snapshot/result builders; continuation state, pending transactions and accumulated object outcomes have native owners. This does not prove the source demand that unresolved raw state equal the pre-Command state: the current Grovel test explicitly expects Prone and consumed Command in a subjectContinuation state. Public/session boundary and committed interrupt behavior require separate qualification.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [123, 124],
@@ -334,7 +454,10 @@
       "sourceSha256": "d2d85d85e22c5f743284adbee3dbfb3b9fc10437c0e9cb4f08a0a5adeb58447b",
       "classification": "mechanically-enforceable",
       "concept": "8. A `resolved` projection passes through unchanged. Command-option-specific",
-      "dispositionRef": "native"
+      "dispositionRef": "native",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Actual helper uses exhaustive real result matching and canonical snapshot/result builders; continuation state, pending transactions and accumulated object outcomes have native owners. This does not prove the source demand that unresolved raw state equal the pre-Command state: the current Grovel test explicitly expects Prone and consumed Command in a subjectContinuation state. Public/session boundary and committed interrupt behavior require separate qualification.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [125, 127],
@@ -342,7 +465,10 @@
       "sourceSha256": "41d8234a8184cbbad01dcc4d2d35260eb603d8b7fae3e8e734775ea53935e680",
       "classification": "mechanically-enforceable",
       "concept": "9. Drop computes and attaches dropped-object outcomes only after the shared",
-      "dispositionRef": "native"
+      "dispositionRef": "native",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Actual helper uses exhaustive real result matching and canonical snapshot/result builders; continuation state, pending transactions and accumulated object outcomes have native owners. This does not prove the source demand that unresolved raw state equal the pre-Command state: the current Grovel test explicitly expects Prone and consumed Command in a subjectContinuation state. Public/session boundary and committed interrupt behavior require separate qualification.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [128, 129],
@@ -350,7 +476,10 @@
       "sourceSha256": "ab924f62d91f3d35b0fdaabdcf0d3a92ee5eeec0adcc360f9674e46330003b78",
       "classification": "mechanically-enforceable",
       "concept": "10. All five Command delegation paths use the operation. The duplicated inline",
-      "dispositionRef": "native"
+      "dispositionRef": "native",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Actual helper uses exhaustive real result matching and canonical snapshot/result builders; continuation state, pending transactions and accumulated object outcomes have native owners. This does not prove the source demand that unresolved raw state equal the pre-Command state: the current Grovel test explicitly expects Prone and consumed Command in a subjectContinuation state. Public/session boundary and committed interrupt behavior require separate qualification.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [130, 132],
@@ -358,7 +487,10 @@
       "sourceSha256": "d682e4c95bcd07a2bd0f93a13cc6f48e157c85a9b6a54e8c4cf3fe18e7acb32a",
       "classification": "mechanically-enforceable",
       "concept": "11. Approach's End Turn delegation remains guarded by the existing RAW condition",
-      "dispositionRef": "mechanics"
+      "dispositionRef": "mechanics",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Existing Approach proximity and option sequencing have native owners. No rules implementation or interpretation changed by this inventory; no fresh MBT campaign is credited.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [133, 135],
@@ -366,7 +498,10 @@
       "sourceSha256": "594b93f63138d44f80596fdbfc9abac5c77f250498325f91747dd384d30bb946",
       "classification": "mechanically-enforceable",
       "concept": "12. When an Opportunity Attack interrupt completes before an End Turn frontier,",
-      "dispositionRef": "native"
+      "dispositionRef": "native",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Actual helper uses exhaustive real result matching and canonical snapshot/result builders; continuation state, pending transactions and accumulated object outcomes have native owners. This does not prove the source demand that unresolved raw state equal the pre-Command state: the current Grovel test explicitly expects Prone and consumed Command in a subjectContinuation state. Public/session boundary and committed interrupt behavior require separate qualification.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [136, 138],
@@ -374,7 +509,10 @@
       "sourceSha256": "32fbb392f5b7c7847dd68705ee576442b7c47ff5d60baab05face38b2f0aa54c",
       "classification": "mechanically-enforceable",
       "concept": "13. The operation changes result projection only. It does not change Command",
-      "dispositionRef": "atomic"
+      "dispositionRef": "atomic",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite qualified Drop checkpoint/rejected-fill retry/single resolved outcome clauses replaced by existing test and receipt links. Other public/inner-continuation, all-option replay, accepted/declined nested-interrupt and metadata obligations consolidated under Remaining observable acceptance contracts; OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [139, 140],
@@ -382,7 +520,10 @@
       "sourceSha256": "5b67ff6f46ef1eeb4fc9c1464f0337309e48d95210654910b2a5623dfeecd1de",
       "classification": "irreducible-judgment",
       "concept": "14. The implementation adds no registry, adapter layer, continuation token,",
-      "dispositionRef": "design"
+      "dispositionRef": "design",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Replace repeated helper sketch and exhaustive real-result/snapshot construction prose with actual shared-owner links. Preserve canonical-facts/no-duplicate-state boundary and option-specific resolved-processing ownership under Scope and authority. Public atomic behavior remains OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [141, 144],
@@ -390,7 +531,10 @@
       "sourceSha256": "0596707defb6b3c7f9191fd738a3a1687e63db5ca7039e82e8db55fb7a448408",
       "classification": "irreducible-judgment",
       "concept": "15. The implementation changes no public hole, fill, subject, route, session, or",
-      "dispositionRef": "design"
+      "dispositionRef": "design",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Replace repeated helper sketch and exhaustive real-result/snapshot construction prose with actual shared-owner links. Preserve canonical-facts/no-duplicate-state boundary and option-specific resolved-processing ownership under Scope and authority. Public atomic behavior remains OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [145, 148],
@@ -398,7 +542,10 @@
       "sourceSha256": "aa18f1877683f151f3b8320ad1494deff907995d818da13eb9965a06a28a62e1",
       "classification": "irreducible-judgment",
       "concept": "16. Existing Quint owners remain the semantic authority for Command option and",
-      "dispositionRef": "design"
+      "dispositionRef": "design",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Replace repeated helper sketch and exhaustive real-result/snapshot construction prose with actual shared-owner links. Preserve canonical-facts/no-duplicate-state boundary and option-specific resolved-processing ownership under Scope and authority. Public atomic behavior remains OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [149, 150],
@@ -406,7 +553,10 @@
       "sourceSha256": "ec0774aecf0c450469d861857473dbf4e4acf191ce49b5b457d234dc4a4339e9",
       "classification": "irreducible-judgment",
       "concept": "17. The observable snapshot correction is treated as a bug fix, not described as",
-      "dispositionRef": "design"
+      "dispositionRef": "design",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Replace repeated helper sketch and exhaustive real-result/snapshot construction prose with actual shared-owner links. Preserve canonical-facts/no-duplicate-state boundary and option-specific resolved-processing ownership under Scope and authority. Public atomic behavior remains OPEN.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [152, 152],
@@ -414,7 +564,10 @@
       "sourceSha256": "692a4c8b0a45838d3fbceb8df5a9737ffd236d816cc23777ac1265ba99e2fb0b",
       "classification": "irreducible-judgment",
       "concept": "## Testing Decisions",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [154, 157],
@@ -422,7 +575,10 @@
       "sourceSha256": "0c0107952ffcc7e7912d45960a610363a651265f80f1e8f1cf0b17920fd10835",
       "classification": "irreducible-judgment",
       "concept": "1. The primary tests exercise the existing public battle resolution boundary,",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [158, 160],
@@ -430,7 +586,10 @@
       "sourceSha256": "fc76afc62249e12de0a92a32f585693c963f72b22e6db5a30369a3b1827f3dd3",
       "classification": "mechanically-enforceable",
       "concept": "2. Tests use the real battle resolution result and canonical battle snapshot.",
-      "dispositionRef": "tests"
+      "dispositionRef": "tests",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [161, 163],
@@ -438,7 +597,10 @@
       "sourceSha256": "883a4656596c7f756ba790175370de99ff73ad4086b1bfd4ec9f480de8a58489",
       "classification": "mechanically-enforceable",
       "concept": "3. A Grovel scenario suspends in delegated End Turn and proves that returned",
-      "dispositionRef": "tests"
+      "dispositionRef": "tests",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [164, 167],
@@ -447,7 +609,10 @@
       "classification": "mechanically-enforceable",
       "concept": "4. A Drop scenario suspends in delegated End Turn and proves that state and",
       "dispositionRef": "tests",
-      "proseDisposition": "replaced-with-direct-public-test-link"
+      "proseDisposition": "replaced-with-direct-public-test-link",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [168, 171],
@@ -455,7 +620,10 @@
       "sourceSha256": "76ae864a8bca851b08069865fe0990e5e579f7d618e6ccff7ec40aa875a7d515",
       "classification": "mechanically-enforceable",
       "concept": "5. An Approach scenario whose movement reaches within 5 feet suspends in delegated",
-      "dispositionRef": "tests"
+      "dispositionRef": "tests",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [172, 173],
@@ -463,7 +631,10 @@
       "sourceSha256": "ee88d4914259b55e745f3e2d7f63716c3edd64be44052b16bc9f22f2450566e2",
       "classification": "mechanically-enforceable",
       "concept": "6. Flee and Halt reach their respective End Turn paths and prove that the shared",
-      "dispositionRef": "tests"
+      "dispositionRef": "tests",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [174, 176],
@@ -471,7 +642,10 @@
       "sourceSha256": "166baf40051221bb0681f35fd9be909b53315218a218eecbd6cea8f14739d4bb",
       "classification": "mechanically-enforceable",
       "concept": "7. Opportunity Attack coverage includes both accepted and declined interrupts",
-      "dispositionRef": "tests"
+      "dispositionRef": "tests",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [177, 178],
@@ -479,7 +653,10 @@
       "sourceSha256": "00c9723be6b23a85942a1237585af2f7a93cadb4ce0d9657f31be09f9775a8bd",
       "classification": "mechanically-enforceable",
       "concept": "8. Replaying each unresolved scenario with the requested fill reaches the same",
-      "dispositionRef": "tests"
+      "dispositionRef": "tests",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [179, 180],
@@ -487,7 +664,10 @@
       "sourceSha256": "9d0b4acfb30c7cf50519ece61ef3dd517cdcac980a1ebac0d42fb54e8a6d88db",
       "classification": "mechanically-enforceable",
       "concept": "9. An invalid nested fill preserves the preceding committed snapshot, accepted",
-      "dispositionRef": "tests"
+      "dispositionRef": "tests",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [181, 183],
@@ -495,7 +675,10 @@
       "sourceSha256": "b316c8494d4955f94b6735cb4b3f6239ad310831af48efd157a72d77e443d067",
       "classification": "mechanically-enforceable",
       "concept": "10. Result-shape coverage proves that legitimate route events, resolved outcome",
-      "dispositionRef": "tests"
+      "dispositionRef": "tests",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [184, 184],
@@ -503,7 +686,10 @@
       "sourceSha256": "39447495e19329fe254b561c483b381cf29e37e25dfbe1f1f7d0146643acf5ce",
       "classification": "mechanically-enforceable",
       "concept": "11. Existing deterministic Command admission and movement suites remain passing.",
-      "dispositionRef": "tests"
+      "dispositionRef": "tests",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [185, 186],
@@ -511,7 +697,10 @@
       "sourceSha256": "a084d1193062a4ca5b21ec9a9de19b9b4133a88957ed44791921c00d599fb972",
       "classification": "mechanically-enforceable",
       "concept": "12. Existing Command option/next-turn, Command ordering, and ability/skill Command",
-      "dispositionRef": "tests"
+      "dispositionRef": "tests",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [187, 189],
@@ -519,7 +708,10 @@
       "sourceSha256": "e879b9dc8a5db41070ad555aec68bf457dac72e682133291bee2e1611373224c",
       "classification": "irreducible-judgment",
       "concept": "13. Focused tests run first. The implementation then runs the repository's public",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [190, 193],
@@ -527,7 +719,10 @@
       "sourceSha256": "0d4a909b7ef14dc12ee8f967e4deec510215c4e49aabe6a528341bccdc1e8e79",
       "classification": "irreducible-judgment",
       "concept": "14. After significant changes, review repeats until convergence across RAW",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [195, 195],
@@ -535,7 +730,10 @@
       "sourceSha256": "22a0114d4fef576f1b2b520aca10fcbb049fa923eddcf7c3bc59a13bc296f4d4",
       "classification": "irreducible-judgment",
       "concept": "## Out of Scope",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [197, 210],
@@ -543,7 +741,10 @@
       "sourceSha256": "448478d2a57e170e1d55a57b56a73e31be9fc991e4e25dcb2737ca8abaf30848",
       "classification": "irreducible-judgment",
       "concept": "- Rewriting the battle runtime into higher-order continuation-passing style.",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [212, 212],
@@ -551,7 +752,10 @@
       "sourceSha256": "c8725ae50297130e97c6aa18708ef1e031e3e952617a064eddbeb23a8e34f888",
       "classification": "irreducible-judgment",
       "concept": "## Further Notes",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     },
     {
       "sourceLines": [214, 233],
@@ -559,7 +763,10 @@
       "sourceSha256": "d4d3be3d37b462d92c09ab942b1d8fe7bdc759e4f5d92bb3c00b80b3a913e0a2",
       "classification": "irreducible-judgment",
       "concept": "- RAW authority: [SRD 5.2.1 Command](../.references/srd-5.2.1/spells.md)",
-      "dispositionRef": "scope"
+      "dispositionRef": "scope",
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation.",
+      "sourceDispositionLimit": "Original source classification and owning destination only; unresolved public atomicity/replay/interrupt/metadata acceptance remains OPEN."
     }
   ],
   "dispositions": {
@@ -608,7 +815,7 @@
         "packages/battle-runtime/src/command-option-next-turn.mbt.test.ts",
         "packages/battle-runtime/src/battle-runtime-transaction-unwind.test.ts"
       ],
-      "disposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Whole source remains pending."
+      "disposition": "Finite existing Grovel, Halt and Drop tests plus Command witness routes identified. They do not alone establish every required accepted/declined Opportunity Attack followed by nested End Turn hole, all metadata retention, or uninterrupted-vs-replay equivalence for every option. Independent all-option execution qualification remains pending; source classification does not satisfy it."
     },
     "scope": {
       "disposition": "Repeated stories, implementation/testing restatements and prototype verdict consolidated. Distinct constraints and mandatory qualification gates remain under Scope and authority / Required qualification; historical diagnosis linked to immutable original. No acceptance cancellation."
@@ -692,5 +899,9 @@
       }
     }
   },
-  "currentBytes": 6936
+  "currentBytes": 6936,
+  "sourceDispositionFollowup": {
+    "review": "Read complete6936-byte current specification, all69original claim mappings and existing qualified Drop controls. No additional mechanical duplication can be deleted without cancelling unresolved acceptance. Original private-helper sketch already superseded by shared owner links.",
+    "independentProductObligations": "OPEN; five option paths, pre-resolution public boundary, committed interrupts, metadata and replay obligations remain exactly as retained. No new execution qualification."
+  }
 }

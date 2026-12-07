@@ -276,7 +276,9 @@ The [private legacy-unit supplement](private-source-unit-dispositions.json) reco
 {len(captured_bodies)} separately captured private variants now have {captured_claims} byte/hash-bound
 claim dispositions in the same receipt.
 Their identity was reconstructed and checked locally; raw text is withheld. This
-still does not close the private-filesystem inventory.
+still does not close the historical private-filesystem inventory. The same receipt
+records the bounded effective-worktree discovery and seven disposed captured
+instruction/documentation bodies; different dirty checkout variants are separate.
 
 Both frozen blinded evaluations are complete. Each task has three fresh isolated
 attempts per condition, separate blinded judging, automated probes and exposure
@@ -300,15 +302,21 @@ The root contains the selected minimal C body. Remaining product/navigation text
 is provisional unless its receipt establishes a terminal disposition. Surface
 owns authored facts; Unit identity, runtime execution support and narration retain
 their separate owners. No byte reduction establishes a game capability delivered.
+The [canonical product Skill and UI carrier](public-product-skill-reconciliation.json)
+are retired with their local marketplace advertisement. Named Skill activation is
+removed; existing MCP connection routes remain. Candidate evidence v3 drops the
+retired Skill-pass marker and preserves actual MCP, policy and release gates.
+Scoped package/stdio/candidate/live-gate tests are separate from the frozen studies.
 
 [Check costs and raw samples](CHECK-COST-CURRENT.md) distinguish expanded workloads,
 queue time and hosted CI from paired local measurements. Final whole-candidate
 cost and stable integration qualification remain open. Published CI results prove
 only their recorded revisions and scopes; later local checks do not inherit them.
 
-The remaining work includes {pending} authored sources, mechanical parents recorded
-in their receipts, non-Markdown/private supplements, final retention reconciliation,
-reviewer convergence and task-wide acceptance. No full-goal completion is claimed.
+The remaining work includes mechanical parent gaps recorded in the receipts,
+composite inline semantic qualifications, final retention reconciliation,
+whole-candidate cost measurement and task-wide acceptance. The source-pass counter
+is not a count of enforced rules. No full-goal completion is claimed.
 
 The [earlier chronological report](https://github.com/dearlordylord/5e-quint/blob/f98b8f1a600013534c479cc639a599b5edc61777/scripts/instruction-audit/RESULTS.md)
 is historical evidence, including the incremental receipts, qualifications and

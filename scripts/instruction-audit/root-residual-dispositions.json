@@ -3,7 +3,7 @@
   "scope": "Twenty source units left after the first root prune. Editorial deletion and engineering qualification are independent fields; a bundle result is not proof of enforcement.",
   "frozenCExactRoot": "Use pnpm. Implement the requested task and run focused checks.\n",
   "frozenCRootSha256": "4b7155bd6535a9dc47c62baa65d07af5b2a5d60ed81557a810ca667ed2597d15",
-  "decision": "Both task bundle rules select C, and the terminal root is the exact measured 63-byte C text. Intermediate proseDisposition values are historical checkpoints; terminalProseDisposition is the current decision. Partial engineering obligations and host authority remain separate from prose retirement. No-default lint retains 78 explicit unresolved legacy sites.",
+  "decision": "Both task bundle rules select C, and the terminal root is the exact measured 63-byte C text. Intermediate proseDisposition values are historical checkpoints; terminalProseDisposition is the current decision. Partial engineering obligations and host authority remain separate from prose retirement. No-default lint retains 76 explicit unresolved legacy sites after two typed formatter syntax conversions.",
   "entries": [
     {
       "sourceId": "root-c7ce37e1da57bbd7",
@@ -15,7 +15,30 @@
       "obligationDisposition": "installation-only-demonstrated",
       "obligationIds": ["workspace-install-manager"],
       "limits": "Root preinstall rejects absent/non-pnpm identity. Arbitrary commands, forged identity and ignored lifecycle scripts are not blocked. Use-pnpm direction is also in frozen C.",
-      "terminalProseDisposition": "Use-pnpm intent remains in exact C; remove this duplicate wording."
+      "terminalProseDisposition": "Use-pnpm intent remains in exact C; remove this duplicate wording.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Normal root dependency installation requires declared pnpm identity",
+          "engineeringDisposition": "existing-scoped-enforcement",
+          "owners": [
+            "scripts/package-manager-policy.mjs",
+            "scripts/package-manager-policy.test.mjs",
+            "package.json:preinstall"
+          ],
+          "limit": "Lifecycle scripts and user-agent inputs are the trust boundary; not arbitrary shell command authorization."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Choose pnpm for other workspace commands",
+          "engineeringDisposition": "caller/tool-choice; exact-C-direction-retained",
+          "owners": ["CLAUDE.md"],
+          "limit": "No repository check prevents a caller invoking an external executable."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-a508d9c8a43b9779",
@@ -27,7 +50,29 @@
       "obligationDisposition": "caller-authorization-open",
       "obligationIds": [],
       "limits": "Release implements --dry-run and validates checkout, but it cannot prove a human operator authorized a caller. Agents must use dry-run; bundle scores do not grant publishing permission.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Explicit dry-run behavior and clean/pinned master release admission",
+          "engineeringDisposition": "existing-scoped-enforcement",
+          "owners": ["scripts/distribution/release.mjs"],
+          "limit": "The CLI accepts only --dry-run or no flag and validates checkout; no flag still means publish."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Only the authenticated human operator authorizes publishing; agent release tests use dry-run",
+          "engineeringDisposition": "external-caller-authority",
+          "owners": [
+            "operator authorization",
+            "scripts/distribution/README.md"
+          ],
+          "limit": "Agent identity/consent are not facts this CLI authenticates. Prose retirement never grants publish permission."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-d30076fa9e54e798",
@@ -39,7 +84,31 @@
       "obligationDisposition": "privacy-demonstrated-gates-retained",
       "obligationIds": ["internal-package-privacy"],
       "limits": "Internal manifest privacy subclaim is closed at workspace membership scope. Existing mandatory acceptance stages are retained. This does not prove every possible future acceptance obligation.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Internal workspace manifests require literal private:true",
+          "engineeringDisposition": "existing-scoped-enforcement",
+          "owners": [
+            "scripts/workspace-projects.mjs",
+            "scripts/workspace-private-manifests.mjs",
+            "scripts/workspace-private-manifests.test.mjs",
+            "scripts/workspace-quality-harness.mjs"
+          ],
+          "limit": "Root plus actual pnpm workspace membership; publication inputs outside that scope are distinct."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Retain acceptance obligations when changing CI/gates",
+          "engineeringDisposition": "prospective-review-contract",
+          "owners": ["package.json", "existing CI workflow owners"],
+          "limit": "Existing stages run their current contracts; neither their existence nor a passing run decides which future acceptance gates may be removed."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-795411663c16e561",
@@ -54,7 +123,29 @@
         "srd-stat-block-homogeneity"
       ],
       "limits": "Selecting which combinations are invalid requires domain judgment. Specific schema/catalog invalid combinations have their own mechanisms and controls; no universal domain-correctness claim.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Select invalid provenance/ownership/support/derived-state combinations",
+          "engineeringDisposition": "domain-modeling-judgment",
+          "owners": ["UBIQUITOUS_LANGUAGE.md", "ARCHITECTURE.md"],
+          "limit": "Which states are invalid is a domain decision, not inferable from compiler success."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Concrete schema/catalog invalid combinations",
+          "engineeringDisposition": "existing-scoped-encodings",
+          "owners": [
+            "scripts/instruction-audit/obligations.json:structured-input-provenance",
+            "scripts/instruction-audit/obligations.json:srd-stat-block-homogeneity"
+          ],
+          "limit": "Only the named concrete obligations; no all-domain completeness claim."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-c3903737160939b3",
@@ -66,19 +157,67 @@
       "obligationDisposition": "bounded-selector-demonstrated",
       "obligationIds": ["authored-identity-dispatch-selector"],
       "limits": "Known source identities, allowed boundaries, AST roles and collision certificate have actual controls. Arbitrary protected expression and all disguised identity flow are not generically decided.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Reject known authored identities in prohibited AST roles/boundaries",
+          "engineeringDisposition": "existing-scoped-enforcement",
+          "owners": [
+            "scripts/check-authored-id-dispatch-boundary.cjs",
+            "scripts/instruction-audit/authored-identity-probe.json"
+          ],
+          "limit": "Known lexicon, role/path selector, exclusions and exact collision certificate; positive/negative evidence belongs to its recorded revision."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Admit a source-required reference/selection/support boundary",
+          "engineeringDisposition": "semantic-boundary-review",
+          "owners": [
+            "packages/surface/README.md#no-authored-names-in-surface-taxonomy"
+          ],
+          "limit": "A syntactic exemption does not establish that RAW actually requires the reference or that it remains identity-retaining data."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-ecdc1eda73168be6",
       "sourceUtf8Bytes": [3285, 3434],
       "sourceSha256": "11f9f9e8b6b7a7ce2ecde404d0345fa60d38c77246f91cf323e1b5fe2f89b046",
-      "sourceText": "Production execution must dispatch on\nparsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids,\nslugs, or provenance sections.",
+      "sourceText": "Production execution must dispatch on\nparsed Surface shape, typed procedure facts, and runtime state—not names, ids,\nslugs, or provenance sections.",
       "classification": "mechanically-enforceable",
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "bounded-selector-demonstrated",
       "obligationIds": ["authored-identity-dispatch-selector"],
       "limits": "The normal gate rejects a real controlled production dispatch on an SRD name. Its lexicon/role/path selector is not proof every dispatch depends only on lawful Surface facts.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Known name/id dispatch selectors rejected",
+          "engineeringDisposition": "existing-scoped-enforcement",
+          "owners": [
+            "scripts/check-authored-id-dispatch-boundary.cjs",
+            "scripts/instruction-audit/authored-identity-probe.json"
+          ],
+          "limit": "Actual prior SRD-name production mutant rejected; no new probe here."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Universal production dispatch uses only lawful parsed facts and runtime state",
+          "engineeringDisposition": "enforceable-population/flow-gap",
+          "owners": [
+            "packages/surface/README.md#why-surface-is-not-runtime-code"
+          ],
+          "limit": "All disguised identity dependence and arbitrary provenance flow are not covered by the finite lexicon/AST selector. No universal whole-program information-flow check exists."
+        }
+      ],
+      "terminalClassification": "mechanically-enforceable",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-f3496f4b89b5eb89",
@@ -90,7 +229,19 @@
       "obligationDisposition": "bounded-selector-demonstrated",
       "obligationIds": ["authored-identity-dispatch-selector"],
       "limits": "The controlled defect uses an SRD identity, so SRD inclusion is demonstrated for the existing selector. Parent semantic boundary remains open.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "SRD identities participate in the same known-identity selector",
+          "engineeringDisposition": "existing-scoped-enforcement",
+          "owners": ["scripts/instruction-audit/authored-identity-probe.json"],
+          "limit": "Prior controlled mutant used an SRD identity. Does not enlarge the selector to unknown identities or every source language."
+        }
+      ],
+      "terminalClassification": "mechanically-enforceable",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-cb0acba1ac70e90c",
@@ -102,7 +253,36 @@
       "obligationDisposition": "open",
       "obligationIds": [],
       "limits": "The existing compiler narrows parsed facts but does not globally reject repeated parsing or define every system boundary. No parse-once guarantee is claimed.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Pass an already narrowed value through APIs that declare its canonical type",
+          "engineeringDisposition": "existing-local-type-contracts",
+          "owners": [
+            "packages/mcp/src/schema-codec.ts",
+            "packages/character-creation-runtime/src/types.ts"
+          ],
+          "limit": "Typechecking checks declared API assignability; it does not count parses or prove that every API declares the intended domain type."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Choose semantic trust boundaries and whether a new boundary needs revalidation",
+          "engineeringDisposition": "API-design-judgment",
+          "owners": ["architecture and owning parser/API review"],
+          "limit": "Boundary identity and intentional revalidation are not derived from parser function names."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Globally forbid repeated parsing of the same accepted value inside a boundary",
+          "engineeringDisposition": "enforceable-population/flow-gap",
+          "owners": [],
+          "limit": "No selected boundary population or identity-preserving parse/dataflow admission exists. A global parser-name ban would not implement this requirement."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-89338204ed65bd42",
@@ -114,7 +294,29 @@
       "obligationDisposition": "open",
       "obligationIds": [],
       "limits": "Explicit/implicit any controls do not ban unknown in every typed internal API. Boundary classification and enforcement of that particular population remain open.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Internal APIs in an identified typed-core population never accept unknown",
+          "engineeringDisposition": "enforceable-population-gap",
+          "owners": [],
+          "limit": "No canonical boundary-versus-internal API population or unknown-parameter admission is enforced. Existing tests explicitly permit ordinary unknown and reject explicit/implicit any; those are different rules."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Choose which adapters are trust boundaries and which values genuinely remain untrusted",
+          "engineeringDisposition": "API-design-judgment",
+          "owners": [
+            "scripts/eslint-rules/type-safety.test.mjs",
+            "eslint.config.mjs"
+          ],
+          "limit": "Unknown is valid at actual trust boundaries; no blanket UnknownKeyword ban is justified by the current selectors."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-7d55a40ee8380c3d",
@@ -126,7 +328,26 @@
       "obligationDisposition": "open",
       "obligationIds": [],
       "limits": "No global check currently proves every function returns its narrowest available type. Passing typecheck alone is not that proof.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Choose the narrowest useful public return contract",
+          "engineeringDisposition": "API-abstraction-judgment",
+          "owners": ["owning API/type review"],
+          "limit": "Literal inference, consumer abstraction, brands and exported variants can call for different intentional return contracts. Compiler assignability cannot decide the intended API abstraction."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Reject a returned value incompatible with its declared return type",
+          "engineeringDisposition": "existing-compiler-contract",
+          "owners": ["package TypeScript configurations and typecheck scripts"],
+          "limit": "This is declared-type soundness, not proof that the declaration is the narrowest available type."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-376d253c0834e171",
@@ -138,7 +359,29 @@
       "obligationDisposition": "generic-domain-selection-judgment",
       "obligationIds": [],
       "limits": "When a primitive acquires domain meaning is a semantic modeling decision. Concrete branded API assignment constraints remain compiler-owned; they are not all inventoried or declared complete by this disposition.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Decide when a primitive has distinct protocol/domain meaning",
+          "engineeringDisposition": "domain-modeling-judgment",
+          "owners": ["UBIQUITOUS_LANGUAGE.md"],
+          "limit": "No name-based blanket branding rule replaces this decision."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Enforce assignability of concrete declared branded types",
+          "engineeringDisposition": "existing-local-type-contracts",
+          "owners": [
+            "packages/shared/src/types.ts",
+            "packages/shared/src/game-facts.ts"
+          ],
+          "limit": "Concrete branded declarations are existing encodings, not a census proving every meaningful primitive is branded."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-e6a444eb7f59b83b",
@@ -150,7 +393,30 @@
       "obligationDisposition": "same-file-selector-demonstrated",
       "obligationIds": ["shared-fixed-values"],
       "limits": "Actual duplicate literal tuple/union definitions failed the normal lint; two repairs and positive/negative controls pass. Cross-file ownership, unrelated names and type-only vocabularies remain outside that selector.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Same-file related-name tuple/literal-union duplication",
+          "engineeringDisposition": "existing-scoped-enforcement",
+          "owners": [
+            "scripts/eslint-rules/shared-fixed-values.mjs",
+            "scripts/eslint-rules/shared-fixed-values.test.mjs",
+            "scripts/instruction-audit/shared-fixed-values-probe.json"
+          ],
+          "limit": "Related vocabulary selector, finite literals and same-file scope only; no cross-file canonical-owner proof."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Choose the actual vocabulary owner and recognize semantically shared values",
+          "engineeringDisposition": "domain-ownership-judgment",
+          "owners": ["owning domain types"],
+          "limit": "Equal literal sets in unrelated contexts need not be the same domain vocabulary."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-b1d5e5d5264ab818",
@@ -162,7 +428,36 @@
       "obligationDisposition": "open",
       "obligationIds": [],
       "limits": "Existing exhaustive matches do not enforce the choice of effect/Match at every literal/discriminated union. Existing switch sites remain; no blanket conversion or global exhaustiveness guarantee.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Prefer Effect Match as the union matching API",
+          "engineeringDisposition": "library/style-selection-judgment",
+          "owners": ["existing Effect Match consumers"],
+          "limit": "Preference for this API is separate from correctness or exhaustiveness."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Require all selected union decisions to use Match.exhaustive",
+          "engineeringDisposition": "enforceable-adoption-gap",
+          "owners": [],
+          "limit": "No ordinary gate selects every union decision and rejects other constructs. Existing switch sites and typed Match examples do not demonstrate repository-wide adoption."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Type-check each existing Match.exhaustive instantiation",
+          "engineeringDisposition": "existing-local-type-contracts",
+          "owners": [
+            "effect Match types",
+            "package TypeScript typecheck scripts"
+          ],
+          "limit": "Only actual typed call sites, not every literal/discriminated union or runtime fallback."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-a499ea74d211ed73",
@@ -171,10 +466,35 @@
       "sourceText": "Do not use a `default` branch.",
       "classification": "mechanically-enforceable",
       "proseDisposition": "prospective-clause-replaced-by-lint-legacy-sites-open",
-      "obligationDisposition": "new-branches-enforced-78-existing-sites-open",
+      "obligationDisposition": "new-branches-enforced-76-existing-sites-open",
       "obligationIds": ["switch-default-admission"],
-      "limits": "Ordinary root ESLint rejects new non-allowlisted switch default branches and excess copies of an existing fingerprint. 78 existing defaults in 29 files remain grandfathered, not migrated. Existing compiler never checks/runtime fallbacks are preserved. effect/Match adoption is separate and open. See switch-defaults-enforcement.json for exact census, tests, controls and cost limits.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "limits": "Ordinary root ESLint rejects new non-allowlisted switch default branches and excess copies of an existing fingerprint. 76 existing defaults in 28 files remain grandfathered after two typed formatter syntax conversions, not migrated. Existing compiler never checks/runtime fallbacks are preserved. effect/Match adoption is separate and open. See switch-defaults-enforcement.json for exact census, tests, controls and cost limits.",
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Reject new/non-allowlisted switch defaults and excess fingerprint copies",
+          "engineeringDisposition": "existing-scoped-enforcement",
+          "owners": [
+            "scripts/eslint-rules/switch-defaults.mjs",
+            "scripts/eslint-rules/switch-defaults.test.mjs",
+            "eslint.config.mjs",
+            "scripts/instruction-audit/switch-defaults-enforcement.json"
+          ],
+          "limit": "Prospective admission only; the original census recorded78 legacy sites; two typed formatter syntax conversions leave76, without treating existing never guards as bugs."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Remove admitted legacy default branches",
+          "engineeringDisposition": "legacy-migration-gap",
+          "owners": ["scripts/eslint-rules/switch-defaults-existing.json"],
+          "limit": "Preserve existing never checks/runtime fallbacks until each owning case is safely migrated; no blanket mechanical deletion."
+        }
+      ],
+      "terminalClassification": "mechanically-enforceable",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged.",
+      "previousObligationDisposition": "new-branches-enforced-78-existing-sites-open"
     },
     {
       "sourceId": "root-60726132f4c45574",
@@ -186,7 +506,37 @@
       "obligationDisposition": "open",
       "obligationIds": ["creation-unit-choice-replacement"],
       "limits": "Typed parser results in the repaired task preserve precise failures; that bounded repair does not prove all domain lookups/readability/session/unsupported-content failures avoid exceptions.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Distinguish expected domain failure from programmer/infrastructure failure",
+          "engineeringDisposition": "domain/API-failure-judgment",
+          "owners": ["owning runtime and parser APIs"],
+          "limit": "A throw syntax selector cannot infer semantic failure ownership."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Use precise typed failure variants in specific repaired parser paths",
+          "engineeringDisposition": "existing-local-type-contracts",
+          "owners": [
+            "packages/character-creation-runtime/src/fill-reducer.ts",
+            "packages/character-creation-runtime/src/draft.ts",
+            "scripts/instruction-audit/obligations.json:creation-unit-choice-replacement"
+          ],
+          "limit": "Bounded repair/witness only, not every absent lookup, unreadable content path, unsupported fact or session conflict."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Every expected domain-failure path avoids exceptions",
+          "engineeringDisposition": "enforceable-population-gap",
+          "owners": [],
+          "limit": "No complete selected expected-failure population or exception-channel gate is present. Typechecking existing Result/Option APIs does not impose that convention on unmodeled paths."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-0a54b654c8ba3b70",
@@ -198,7 +548,36 @@
       "obligationDisposition": "open",
       "obligationIds": [],
       "limits": "A resolvable citation is distinct from faithful RAW formalization. No whole-QNT traceability or semantic-fidelity guarantee is established by this audit.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Every modeled rule has an owning local RAW locator",
+          "engineeringDisposition": "enforceable-coverage-gap",
+          "owners": ["scripts/rules-kernel-coverage-check.cjs"],
+          "limit": "Kernel owner/parity classification is not a whole-rule local-RAW locator completeness gate. No complete modeled-rule-to-locator population is established here."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Literal local Markdown line citations remain within existing target bounds",
+          "engineeringDisposition": "existing-scoped-enforcement",
+          "owners": [
+            "scripts/check-markdown-links.cjs",
+            "scripts/instruction-audit/local-citation-bounds-enforcement.json"
+          ],
+          "limit": "Finite Markdown #L bounds, not Quint traceability, heading semantics, source interpretation or whole RAW correctness."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Faithfully interpret and formalize the cited RAW",
+          "engineeringDisposition": "semantic-review-judgment",
+          "owners": [".references/srd-5.2.1/", "ASSUMPTIONS.md"],
+          "limit": "A resolvable or in-bounds source is not evidence of faithful rules translation."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-964e9f4340d50dde",
@@ -210,7 +589,40 @@
       "obligationDisposition": "nested-guard-demonstrated-caller-routing-open",
       "obligationIds": ["nested-verification-locks"],
       "limits": "Public wrappers acquire/cap existing locks; a nested protocol-kind guard rejects all four combinations. Arbitrary direct body/Turbo commands and choosing the public route remain outside that guard.",
-      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged."
+      "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Ordinary broad entrypoints wrap work and cap declared concurrency",
+          "engineeringDisposition": "existing-scoped-enforcement",
+          "owners": [
+            "package.json:typecheck,test,quality:milestone,typecheck:turbo,test:turbo",
+            "scripts/with-resource-lock.sh",
+            "scripts/assert-resource-lock.sh"
+          ],
+          "limit": "Body guards check inherited protocol kind, not unforgeable process ownership or arbitrary external scheduling."
+        },
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Reject wrapper nesting through the shared lock protocol",
+          "engineeringDisposition": "existing-scoped-enforcement",
+          "owners": [
+            "scripts/with-resource-lock.sh",
+            "scripts/instruction-audit/nested-lock-probe.json"
+          ],
+          "limit": "Existing broad/broad, broad/mbt, mbt/broad and mbt/mbt controls qualify the shared wrapper protocol."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Route arbitrary external/direct tooling through approved resource admission",
+          "engineeringDisposition": "caller/scheduler-authority",
+          "owners": ["shared verification operator/resource policy"],
+          "limit": "Package scripts do not intercept raw Turbo binaries, shell commands or every external lock."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-f68736bf1aa447c0",
@@ -223,7 +635,30 @@
       "obligationIds": ["nested-verification-locks"],
       "limits": "The nested-kind controls qualify only never-nest behavior. Direct Quint/filtered MBT routing and arbitrary external lock nesting remain outside them; source text is removed under the terminal bundle decision.",
       "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
-      "initialRetentionRationale": "Only never-nest prose is removed after controls; direct Quint/filtered MBT routing remains open. Protocol-field rejection is not proof arbitrary external lock nesting is impossible."
+      "initialRetentionRationale": "Only never-nest prose is removed after controls; direct Quint/filtered MBT routing remains open. Protocol-field rejection is not proof arbitrary external lock nesting is impossible.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Direct use of with-mbt-lock dispatches the mbt wrapper and rejects nested protocol use",
+          "engineeringDisposition": "existing-scoped-enforcement",
+          "owners": [
+            "scripts/with-mbt-lock.sh",
+            "scripts/with-resource-lock.sh",
+            "scripts/instruction-audit/nested-lock-probe.json"
+          ],
+          "limit": "Only calls using the wrapper/protocol are admitted by these controls."
+        },
+        {
+          "classification": "irreducible-judgment",
+          "concept": "Choose the proper admission wrapper for direct Quint or filtered MBT",
+          "engineeringDisposition": "caller/scheduler-authority",
+          "owners": ["shared verification operator/resource policy"],
+          "limit": "Repo source cannot intercept arbitrary host command choices; an unlocked direct binary invocation is not prevented by checking package bodies."
+        }
+      ],
+      "terminalClassification": "mixed",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-5b7db93c990e2e88",
@@ -236,7 +671,19 @@
       "obligationIds": [],
       "limits": "Repo code does not control host memory-tool authorization. Evaluation scores cannot authorize persistence; live operator/host permissions remain separate from removal of duplicate root wording.",
       "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
-      "initialRetentionRationale": "Repo code does not control host memory-tool authorization. Retain the shortest explicit restriction; evaluation score differences cannot authorize persistence."
+      "initialRetentionRationale": "Repo code does not control host memory-tool authorization. Retain the shortest explicit restriction; evaluation score differences cannot authorize persistence.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Memory writes require explicit user authorization",
+          "engineeringDisposition": "external-host-enforcement-unavailable",
+          "owners": ["active operator/host tool authorization"],
+          "limit": "This repository does not own the memory tool or its permission boundary; no repo check or cohort score authorizes persistence."
+        }
+      ],
+      "terminalClassification": "mechanically-enforceable",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     },
     {
       "sourceId": "root-548f3dfd0d3493e1",
@@ -249,7 +696,19 @@
       "obligationIds": [],
       "limits": "Repo code cannot constrain agent tool selection after a bounded wait. Source lint does not enforce transcript behavior; live host/operator wait requirements remain separate from root text pruning.",
       "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
-      "initialRetentionRationale": "Repo code cannot constrain agent tool selection after a bounded wait. Retain the operative wait restriction required for this shared host; do not pretend a source lint enforces transcript behavior."
+      "initialRetentionRationale": "Repo code cannot constrain agent tool selection after a bounded wait. Retain the operative wait restriction required for this shared host; do not pretend a source lint enforces transcript behavior.",
+      "sourceDispositionComplete": true,
+      "semanticParts": [
+        {
+          "classification": "mechanically-enforceable",
+          "concept": "Resume a running bounded wait without interleaved probes/loops",
+          "engineeringDisposition": "external-host-transcript-enforcement-unavailable",
+          "owners": ["active operator/host wait-tool protocol"],
+          "limit": "This is agent-tool sequencing, not repository source syntax. No host transcript interceptor is supplied or claimed by this repo."
+        }
+      ],
+      "terminalClassification": "mechanically-enforceable",
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     }
   ],
   "remainingRoot": "Exact63-byte C text plus unchanged9-byte AGENTS.md alias. Other retained docs/prompts and open mechanical obligations remain unqualified.",
@@ -304,5 +763,128 @@
       "limits": "Native effect fields remain optional and structurally typed. This does not establish result provenance, prevent deliberately fabricated native-shaped values, or enforce general connascence. The broad root parent remains open.",
       "receipt": "scenario-native-result-reconciliation.json"
     }
-  ]
+  ],
+  "sourceDispositionComplete": true,
+  "engineeringComplete": false,
+  "status": "All20 residual source units semantically classified in explicit subclaims; exact63-byte C root unchanged. Existing bounded mechanisms remain bounded; named engineering/host gaps and semantic judgments are not blanket-closed.",
+  "semanticFollowup": {
+    "scope": "Twenty residual units only, not a replacement inventory for the whole original CLAUDE.md. Original source ids, UTF8 ranges, text, hashes, prose history and historical obligation dispositions preserved.",
+    "sourceUnits": 20,
+    "semanticParts": 42,
+    "openEngineeringOrHostParts": [
+      {
+        "sourceId": "root-ecdc1eda73168be6",
+        "concept": "Universal production dispatch uses only lawful parsed facts and runtime state",
+        "engineeringDisposition": "enforceable-population/flow-gap",
+        "limit": "All disguised identity dependence and arbitrary provenance flow are not covered by the finite lexicon/AST selector. No universal whole-program information-flow check exists."
+      },
+      {
+        "sourceId": "root-cb0acba1ac70e90c",
+        "concept": "Globally forbid repeated parsing of the same accepted value inside a boundary",
+        "engineeringDisposition": "enforceable-population/flow-gap",
+        "limit": "No selected boundary population or identity-preserving parse/dataflow admission exists. A global parser-name ban would not implement this requirement."
+      },
+      {
+        "sourceId": "root-89338204ed65bd42",
+        "concept": "Internal APIs in an identified typed-core population never accept unknown",
+        "engineeringDisposition": "enforceable-population-gap",
+        "limit": "No canonical boundary-versus-internal API population or unknown-parameter admission is enforced. Existing tests explicitly permit ordinary unknown and reject explicit/implicit any; those are different rules."
+      },
+      {
+        "sourceId": "root-b1d5e5d5264ab818",
+        "concept": "Require all selected union decisions to use Match.exhaustive",
+        "engineeringDisposition": "enforceable-adoption-gap",
+        "limit": "No ordinary gate selects every union decision and rejects other constructs. Existing switch sites and typed Match examples do not demonstrate repository-wide adoption."
+      },
+      {
+        "sourceId": "root-a499ea74d211ed73",
+        "concept": "Remove admitted legacy default branches",
+        "engineeringDisposition": "legacy-migration-gap",
+        "limit": "Preserve existing never checks/runtime fallbacks until each owning case is safely migrated; no blanket mechanical deletion."
+      },
+      {
+        "sourceId": "root-60726132f4c45574",
+        "concept": "Every expected domain-failure path avoids exceptions",
+        "engineeringDisposition": "enforceable-population-gap",
+        "limit": "No complete selected expected-failure population or exception-channel gate is present. Typechecking existing Result/Option APIs does not impose that convention on unmodeled paths."
+      },
+      {
+        "sourceId": "root-0a54b654c8ba3b70",
+        "concept": "Every modeled rule has an owning local RAW locator",
+        "engineeringDisposition": "enforceable-coverage-gap",
+        "limit": "Kernel owner/parity classification is not a whole-rule local-RAW locator completeness gate. No complete modeled-rule-to-locator population is established here."
+      },
+      {
+        "sourceId": "root-5b7db93c990e2e88",
+        "concept": "Memory writes require explicit user authorization",
+        "engineeringDisposition": "external-host-enforcement-unavailable",
+        "limit": "This repository does not own the memory tool or its permission boundary; no repo check or cohort score authorizes persistence."
+      },
+      {
+        "sourceId": "root-548f3dfd0d3493e1",
+        "concept": "Resume a running bounded wait without interleaved probes/loops",
+        "engineeringDisposition": "external-host-transcript-enforcement-unavailable",
+        "limit": "This is agent-tool sequencing, not repository source syntax. No host transcript interceptor is supplied or claimed by this repo."
+      }
+    ],
+    "codeChanges": [],
+    "checksRun": [],
+    "decision": "No new mandatory check or root instruction. Existing selected mechanisms are mapped rather than inferred from compiler success. Current broad gaps cannot be honestly closed by another prose rule or syntax-only selector.",
+    "parentProposal": {
+      "status": "proposal only; no code edited",
+      "finding": "scripts/distribution/release.mjs currently publishes with no flag and accepts --dry-run explicitly. Human/agent identity and authorization are outside its validation.",
+      "possibleMechanicalChange": "If a separate release-API change is authorized, make a no-flag invocation dry-run and require an explicit publish mode. This would prevent accidental default publication, but would still not authenticate human consent.",
+      "compatibilityLimit": "This changes the existing operator command contract and is outside the receipt-only task; not introduced or required as a new gate."
+    },
+    "limits": [
+      "Source semantic disposition completion is distinct from engineering completion; all actual remaining gaps are enumerated rather than relabeled as enforced.",
+      "Effect Match preference, narrowest useful API, domain boundary/branding/ownership and RAW interpretation remain judgments; narrower syntactic or compiler mechanisms do not establish those decisions.",
+      "No tests, lint, compiler, model, generator, release, memory write, stage or commit performed. Historical controls retain their recorded revision/scope.",
+      "Frozen root treatment, prune rules, cohort scores, root bytes and live operator/host authority remain unchanged."
+    ]
+  },
+  "legacyDefaultFollowup": {
+    "scope": "Exactly two admitted-union formatters; no blanket conversion or release API change.",
+    "originalRecordedAllowances": 78,
+    "remainingAllowances": 76,
+    "remainingOwnerFiles": 28,
+    "removedAllowances": {
+      "packages/surface/src/interpreter/tracer-feature-mechanics.ts": {
+        "38c604d22a59b871978be0548e2d5fad9b6a9dba5024028c91a053e6cc4dca54": 1
+      },
+      "packages/surface/src/interpreter/tracer-rule-labels.ts": {
+        "2d6f04607f963547d51669eff0c7b61d27c9cf0a4c683a4155459dbc0f777e2e": 1
+      }
+    },
+    "owners": [
+      "packages/surface/src/interpreter/tracer-feature-mechanics.ts:describeFeatureChoiceChange",
+      "packages/surface/src/interpreter/tracer-rule-labels.ts:describeClassLevelChoiceCount",
+      "packages/surface/src/interpreter/tracer-rule-labels.test.ts:describes armor, choice-count, and proficiency shapes",
+      "packages/surface/src/interpreter/tracer-helper-branches.test.ts:describes both feature-choice replacement cadences"
+    ],
+    "mechanism": "Existing Effect Match imports; two explicit admitted variants followed by Match.exhaustive. Existing feature-choice test checks both variants; one assertion added to existing choice-count test for its second branch.",
+    "behaviorLimit": "Preserves exact labels for admitted typed variants. If a caller bypasses the decoded/typed contract with an unknown tag, old unreachable default returned the impossible input whereas Match.exhaustive throws. Parent explicitly approved typed-contract conversion; no redundant guard or broader malformed-input acceptance claim.",
+    "interpretation": "Two syntax/legacy-allowance removals, not two newly discovered missing-case bugs. The earlier population had70 already-exhaustive never guards; no claim70 bugs were fixed.",
+    "checksRun": [],
+    "qualification": "Parent batches focused existing two test files, formatting/lint and appropriate affected compiler with the combined wave. No child test/lint/typecheck/model/commit."
+  },
+  "typedMatchConversionQualification": {
+    "command": "pnpm --filter @dnd/surface exec vitest run src/interpreter/tracer-helper-branches.test.ts src/interpreter/tracer-rule-labels.test.ts -t 'describes both feature-choice replacement cadences|describes armor, choice-count, and proficiency shapes' --pool=threads --maxWorkers=1",
+    "result": "PASS2tests/2modules;24skipped",
+    "durationMs": 2630,
+    "testBodyMs": 5,
+    "logSha256": "ffd642676fa0856c0fb2e2ea74a5fac356795bf5a63a53c274439defd6ec845d",
+    "scope": "Admitted variants keep exact output; two syntax conversions preserve existing compiler exhaustiveness. Full changed-candidate compiler remains pending."
+  },
+  "allowanceDriftRepair": {
+    "detectedFailure": "Focused ESLint rejected describeProficiencyGrant because an unrelated allowance was removed. Restored its795de9b fingerprint; actual removed choice-count default is2d6f0460. Earlier source-only review did not prove fingerprint ownership.",
+    "mechanism": "Existing switch-default rule rejects both excess/new defaults and unused allowance entries at Program:exit. Error names the stale fingerprint and observed/allowed counts.",
+    "negativeControl": "Existing switch-defaults.test.mjs restores exact removed2d6f0460 allowance against current tracer source and requires unusedException; no production mutation.",
+    "qualification": {
+      "focusedRuleTests": "PASS7/7;1.230s",
+      "configuredTracerAndRuleLint": "PASS",
+      "allRegisteredOwnersActualRuleProbe": "PASS28files/76allowances;0.849s; no missing or excess defaults"
+    },
+    "cost": "One map comparison per existing allowance during ordinary lint; no new CI stage, registry or standalone broad run."
+  }
 }

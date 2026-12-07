@@ -3,8 +3,8 @@
   "path": "plans/unit-profile-coverage/README.md",
   "bytes": 25337,
   "sha256": "80fe874da19c90990baafdb4a74858901b0f6c8755238d07d292332ce8d7139a",
-  "sourcePassComplete": false,
-  "status": "Full original-byte claim inventory. Executable grammar/vocabulary duplication and preferred workflow sequencing pruned; retained semantic, source-policy, frontier and gate requirements remain open.",
+  "sourcePassComplete": true,
+  "status": "Source-disposition complete: code-owned representation/snapshot duplication removed or delegated; distinct active acceptance, architectural judgment and scope limits retain their explicit current owners. Independent product/enforcement qualification and retained-context benefit remain OPEN.",
   "claims": [
     {
       "sourceLines": [1, 1],
@@ -12,8 +12,8 @@
       "sourceSha256": "970f181c4ab3ffb7e69f6d2b9a9765132f8f0570a67bb0807465e572fb5063fc",
       "classification": "irreducible-judgment",
       "concept": "# Unit Profile Coverage",
-      "owners": [],
-      "disposition": "Retain navigation."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [3, 5],
@@ -21,8 +21,8 @@
       "sourceSha256": "5935cec837397b8417d869319b0cb44bcf85b7f88d2805aa5f6fc2f4b1f9cd51",
       "classification": "mechanically-enforceable",
       "concept": "This directory is the content/profile coverage layer for authored Surface Units. It is intentionally separate from `plans/raw-coverage/`, which tracks coverage of SRD rules text spans.",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [7, 8],
@@ -30,8 +30,8 @@
       "sourceSha256": "d2e5e5676c5c465777b9cbe04603befc5af2aa517d8155787a9fa102bd7776fa",
       "classification": "mechanically-enforceable",
       "concept": "The proposed level-20 orchestration loop is in the [factory preparation guideline](../../docs/agents/level-20-workflow-preparation.md).",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [10, 13],
@@ -39,8 +39,8 @@
       "sourceSha256": "d9ad44f6d77305663b594a352fac18f4b096804d016091f7fd6d560bfffb9a95",
       "classification": "mechanically-enforceable",
       "concept": "The Unit profile matrix answers which authored Units instantiate supported mechanics profiles, which installed Units are explicitly unsupported or need widening, which authored Surface Units are not yet admitte",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [15, 26],
@@ -48,8 +48,14 @@
       "sourceSha256": "8f7fd68f08e8e52f51af6083da93903a1bea2a95e2e5cb73d1f51044c9dd001d",
       "classification": "mechanically-enforceable",
       "concept": "Character level and spell level are separate axes: character levels 1-2 include cantrips and spell-level-1 spells; character level 3 is the first frontier that includes spell-level-2 spells; spell-level-3 spell",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/README.md"
+      ],
+      "disposition": "Consolidate generated path/status/metric/module descriptions into executable owners; preserve separate denominators, diagnostics versus blockers, expected-inventory limit, frontier scope and task regeneration duties in the current body."
     },
     {
       "sourceLines": [28, 32],
@@ -57,8 +63,8 @@
       "sourceSha256": "6b614884a34c71d51610b789461d97bc34fe85b49b709f910311d2c3c83f48d4",
       "classification": "mechanically-enforceable",
       "concept": "This lane is the authored-content breadth layer. It does not by itself prove that reducer-owned semantics are fully connected to the rules kernel. For any supported profile whose `profileKind` carries reducer-o",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [34, 34],
@@ -66,8 +72,8 @@
       "sourceSha256": "4cf67b601ff361d8b752de372b68bc8c46747ec920fe1b6459bc9d82e0f1f884",
       "classification": "irreducible-judgment",
       "concept": "## Collection Boundaries",
-      "owners": [],
-      "disposition": "Retain navigation."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [36, 37],
@@ -75,8 +81,8 @@
       "sourceSha256": "16d2fe367e8262e375964cd9226799574ff4bd7b15a45624c5dd33ed070a1a52",
       "classification": "mechanically-enforceable",
       "concept": "`srd-5.2.1` is the shipped SRD Surface Unit collection. Its records must carry only SRD 5.2.1 provenance and Creative Commons SRD distribution policy.",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [39, 43],
@@ -84,8 +90,8 @@
       "sourceSha256": "78c15bd12ce8c22dd70820b4b565fda4412693f1bb30df4767e309c2691a5dad",
       "classification": "mechanically-enforceable",
       "concept": "`classic-2024-non-srd-mechanics` is the public renamed mechanics-only lane for Classic 2024 mechanics that are not already covered by the SRD collection. SRD 5.2.1 is conceptually part of Classic, but it is sto",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [45, 49],
@@ -93,8 +99,8 @@
       "sourceSha256": "c4be0b5a23471ce4c826e32a0a811435d5cc6b4acf2a4933dd22ba8ef047957b",
       "classification": "mechanically-enforceable",
       "concept": "```text classic2024UnitLibrary = srd521UnitCollection + classic2024NonSrdMechanicsUnitCollection ```",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [51, 51],
@@ -102,8 +108,8 @@
       "sourceSha256": "0ee6e4a4ea2b190b2c1343746dc31a0c5beee4bf8c737d9d00f90fdc358b9dfb",
       "classification": "mechanically-enforceable",
       "concept": "The derived view is never authored directly.",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [53, 53],
@@ -111,8 +117,8 @@
       "sourceSha256": "c6df3b4ddd2beb60ca47129465b9ea95e6a23129073465f4b83fda57eb98cd11",
       "classification": "irreducible-judgment",
       "concept": "## Claim Convention",
-      "owners": [],
-      "disposition": "Retain navigation."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [55, 55],
@@ -122,11 +128,11 @@
       "concept": "Owner artifacts use a separate claim prefix from RAW coverage:",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [57, 59],
@@ -136,11 +142,11 @@
       "concept": "```text <claim-prefix> <claim-kind> <profile-id> [<profile-id> ...] ```",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [61, 61],
@@ -150,11 +156,11 @@
       "concept": "where `<claim-prefix>` is `UNIT-PROFILE-COVERAGE:`.",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [63, 65],
@@ -164,11 +170,11 @@
       "concept": "Supported claim kinds are `qnt-owner`, `runtime-owner`, `verification-owner:qnt-proof`, `verification-owner:focused-mbt`, and `verification-owner:runtime-test`.",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [67, 70],
@@ -178,11 +184,11 @@
       "concept": "`task-claims.jsonl` is the canonical task-owner ledger. Cross-lane rules-kernel follow-up references use the `RKBC-*` ids declared there; selected-identity evidence may name a task id for replay provenance with",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [72, 77],
@@ -192,11 +198,11 @@
       "concept": "`unit-evidence.jsonl` records concrete Unit identity evidence. The evidence row does not restate profile ids; the checker derives those from `unit-claims.jsonl` so profile classification stays single-source. Ro",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [79, 82],
@@ -206,11 +212,11 @@
       "concept": "```text UNIT-IDENTITY-EVIDENCE marker fields: <evidence-tag> <task-id> <unit-id> [<unit-id> ...] ```",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [84, 88],
@@ -220,11 +226,11 @@
       "concept": "`selected-identity-replay` is the evidence tag for selected Unit identity replay. The deterministic replay rows required by this tag are identity/wiring witnesses, not MBT coverage by themselves. When the same ",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [90, 90],
@@ -234,11 +240,11 @@
       "concept": "Rows with this tag also require owner-local replay markers:",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [92, 95],
@@ -248,11 +254,11 @@
       "concept": "```text UNIT-IDENTITY-REPLAY marker fields: <task-id> <unit-id> <driver-action> [<driver-action> ...] ```",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [97, 104],
@@ -262,11 +268,11 @@
       "concept": "The checker treats these replay markers as the wiring witness for `selected-identity-replay`: every selected evidence row must name at least one driver action for that Unit id, every replay action must be decla",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [106, 114],
@@ -274,8 +280,14 @@
       "sourceSha256": "ed9ca03b3dd6082ba81c4764c46964b4bed414f9c75f7e57543070e82594f1b9",
       "classification": "mechanically-enforceable",
       "concept": "Rows with this tag must also have owner-local deterministic replay data and an owner-local deterministic replay test consumer. That replay test is the executable witness that the named actions actually run, com",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [116, 119],
@@ -283,17 +295,28 @@
       "sourceSha256": "757f1277cd9b12586ecf8d8600f20608eb3e4f1e4cadc50b11beb3c85567f75c",
       "classification": "mechanically-enforceable",
       "concept": "The deterministic replay consumer is an identity/wiring witness, not MBT coverage for reusable reducer semantics. Use rules-kernel focused MBT when the risk is sequencing, holes, reactions, resources, active-ef",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [121, 121],
       "sourceUtf8Span": [5819, 5846],
       "sourceSha256": "38a4c69a92681111d399ce50d5aef280136836b9345efbb63f9f6bae762e5050",
-      "classification": "mechanically-enforceable",
+      "classification": "restates-code",
       "concept": "Current evidence tags are:",
-      "owners": [],
-      "disposition": "Retain semantic admission/production identity and promoted battle-path acceptance requirements. Marker validity alone does not prove these; parent remains open."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [123, 131],
@@ -301,8 +324,14 @@
       "sourceSha256": "71229a13d91897db83352bf4c05ef47358736e52bcc03a5536c6e1e0860858d5",
       "classification": "mechanically-enforceable",
       "concept": "- `deterministic-admission-projection`: a focused catalog/runtime test loads the authored Unit through the production Unit catalog, or loads a public mechanics-only Classic fixture through its policy fixture bo",
-      "owners": [],
-      "disposition": "Retain semantic admission/production identity and promoted battle-path acceptance requirements. Marker validity alone does not prove these; parent remains open."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [133, 133],
@@ -312,11 +341,11 @@
       "concept": "Ultra-golden witness kinds are checked vocabulary, not prose labels:",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [135, 141],
@@ -326,11 +355,11 @@
       "concept": "- `focused-mbt`: random-trace QNT/MBT reducer parity evidence. - `deterministic-qnt-replay`: closed-case QNT replay evidence; not MBT coverage by itself. - `runtime-test`: profile-scoped runtime test evidence f",
       "owners": [
         "scripts/unit-profile-coverage-config.cjs",
-        "scripts/unit-profile-coverage-claim-scan.cjs",
         "scripts/unit-profile-coverage-validation.cjs",
-        "scripts/evidence-witness-kind-config.cjs"
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Delete duplicated executable vocabulary/marker grammar; canonical checker modules remain. No claim that metadata proves execution."
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [143, 151],
@@ -338,8 +367,14 @@
       "sourceSha256": "7cbfb8754966361f54f32b04e3da040113fff09e058dcf79823927b0c38f21ca",
       "classification": "mechanically-enforceable",
       "concept": "Profile-subset claims may also classify selected-identity expectations for their deferred mechanics. Use `deferredMechanicsSelectedIdentityDisposition: { tag: \"not-applicable\", owner, reason }` only when the de",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [153, 153],
@@ -347,8 +382,8 @@
       "sourceSha256": "92a954a708ba0c7a6f321d1b36542ba313fec2507de46d439a3f14e821c07253",
       "classification": "irreducible-judgment",
       "concept": "## Classic Non-SRD Authoring Lane",
-      "owners": [],
-      "disposition": "Retain navigation."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [155, 159],
@@ -356,8 +391,12 @@
       "sourceSha256": "a2dcc9447fd7559b693f982148bfb532ca87f4eff0dbe25a630ce2fd47e8397e",
       "classification": "mechanically-enforceable",
       "concept": "The standing identity and expression policy is [`docs/mushroom-playbook/AUTHORING.md`](../../docs/mushroom-playbook/AUTHORING.md). This lane owns only the executable mechanics-fixture classifications, matrix ga",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "docs/mushroom-playbook/AUTHORING.md",
+        "plans/unit-profile-coverage/README.md#classic-non-srd-authoring-lane",
+        "scripts/unit-profile-coverage-validation.cjs"
+      ],
+      "disposition": "Standing non-SRD identity/expression/publication policy has one authoring-policy owner; finite collection checks remain validator-owned. Preserve distinct fixture and evidence boundaries here; no publication approval or universal provenance claim."
     },
     {
       "sourceLines": [161, 164],
@@ -365,8 +404,12 @@
       "sourceSha256": "d079c434752d226fabde59037ee92d9bf07df068c321f094ec49927b74615e8b",
       "classification": "mechanically-enforceable",
       "concept": "Public documentation for this lane should describe it as synthetic mechanics fixture coverage. Do not describe a fixture as a renamed official Unit, do not cite non-SRD books for it, and do not publish mapping ",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "docs/mushroom-playbook/AUTHORING.md",
+        "plans/unit-profile-coverage/README.md#classic-non-srd-authoring-lane",
+        "scripts/unit-profile-coverage-validation.cjs"
+      ],
+      "disposition": "Standing non-SRD identity/expression/publication policy has one authoring-policy owner; finite collection checks remain validator-owned. Preserve distinct fixture and evidence boundaries here; no publication approval or universal provenance claim."
     },
     {
       "sourceLines": [166, 168],
@@ -374,8 +417,12 @@
       "sourceSha256": "dd4cb674bf27a5de3679f4a2a811f02a6820ba92a4819b43c944131fca8e65da",
       "classification": "mechanically-enforceable",
       "concept": "Classic non-SRD mechanics-only records may preserve exact mechanics facts: level gates, prerequisites, action economy, resource cadence, dice, numbers, conditions, durations, target shapes, and execution relati",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "docs/mushroom-playbook/AUTHORING.md",
+        "plans/unit-profile-coverage/README.md#classic-non-srd-authoring-lane",
+        "scripts/unit-profile-coverage-validation.cjs"
+      ],
+      "disposition": "Standing non-SRD identity/expression/publication policy has one authoring-policy owner; finite collection checks remain validator-owned. Preserve distinct fixture and evidence boundaries here; no publication approval or universal provenance claim."
     },
     {
       "sourceLines": [170, 173],
@@ -383,8 +430,12 @@
       "sourceSha256": "ca47c3047f7585dd45de6f606ccefa124e8ee0f4d9a8ded04cd9c6b888dc4a9f",
       "classification": "mechanically-enforceable",
       "concept": "This is the public surrogate lane for non-SRD mechanics pressure. Non-SRD source identity must not appear in shipped ids, labels, names, descriptions, or prose; only structured mechanics may be preserved, under",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "docs/mushroom-playbook/AUTHORING.md",
+        "plans/unit-profile-coverage/README.md#classic-non-srd-authoring-lane",
+        "scripts/unit-profile-coverage-validation.cjs"
+      ],
+      "disposition": "Standing non-SRD identity/expression/publication policy has one authoring-policy owner; finite collection checks remain validator-owned. Preserve distinct fixture and evidence boundaries here; no publication approval or universal provenance claim."
     },
     {
       "sourceLines": [175, 179],
@@ -392,8 +443,12 @@
       "sourceSha256": "40a3ce21a7803d6712680f5a1931e7649738fa12899af7f068d2ed71872ecfe0",
       "classification": "mechanically-enforceable",
       "concept": "They must not include protected expression: canonical names, descriptions, flavor text, examples, rules prose, unique phrasing, table presentation, artwork/lore labels, or avoidable copyrighted naming taxonomy.",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "docs/mushroom-playbook/AUTHORING.md",
+        "plans/unit-profile-coverage/README.md#classic-non-srd-authoring-lane",
+        "scripts/unit-profile-coverage-validation.cjs"
+      ],
+      "disposition": "Standing non-SRD identity/expression/publication policy has one authoring-policy owner; finite collection checks remain validator-owned. Preserve distinct fixture and evidence boundaries here; no publication approval or universal provenance claim."
     },
     {
       "sourceLines": [181, 185],
@@ -401,8 +456,12 @@
       "sourceSha256": "9bbdfe8ec75e19145366a15e2f8b08197513475f42446abfcc5582f2bcff640d",
       "classification": "mechanically-enforceable",
       "concept": "The checker rejects SRD provenance in the Classic non-SRD collection, duplicate Unit ids across collections, missing fungi-themed synthetic labels, protected expression fields, near-canonical ids/labels from it",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "docs/mushroom-playbook/AUTHORING.md",
+        "plans/unit-profile-coverage/README.md#classic-non-srd-authoring-lane",
+        "scripts/unit-profile-coverage-validation.cjs"
+      ],
+      "disposition": "Standing non-SRD identity/expression/publication policy has one authoring-policy owner; finite collection checks remain validator-owned. Preserve distinct fixture and evidence boundaries here; no publication approval or universal provenance claim."
     },
     {
       "sourceLines": [187, 189],
@@ -410,8 +469,12 @@
       "sourceSha256": "22c5684380244a49fad1c06a762bb1468a3d36b606c1909c31a5db829a5edf36",
       "classification": "mechanically-enforceable",
       "concept": "> **Plain-language note for non-agent readers. Coding agents should ignore this > paragraph and follow the policy file and checker behavior instead.** This lane > publishes fake-name mechanics fixtures, not non",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "docs/mushroom-playbook/AUTHORING.md",
+        "plans/unit-profile-coverage/README.md#classic-non-srd-authoring-lane",
+        "scripts/unit-profile-coverage-validation.cjs"
+      ],
+      "disposition": "Standing non-SRD identity/expression/publication policy has one authoring-policy owner; finite collection checks remain validator-owned. Preserve distinct fixture and evidence boundaries here; no publication approval or universal provenance claim."
     },
     {
       "sourceLines": [191, 191],
@@ -419,8 +482,8 @@
       "sourceSha256": "3d9f3ee04147e08fd9ad721013fc17d838a366f64db90f610c956c2afd80e70a",
       "classification": "irreducible-judgment",
       "concept": "## Coverage Flows",
-      "owners": [],
-      "disposition": "Retain navigation."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [193, 194],
@@ -428,8 +491,8 @@
       "sourceSha256": "a724c4fb9e54cc868f940eb3de9c7c5f5e56322f1bcb6d0167cf859b3a5e55c7",
       "classification": "irreducible-judgment",
       "concept": "The coverage lane intentionally spans several ownership layers, but the work does not always move through them in one direction.",
-      "owners": [],
-      "disposition": "Delete preferred work-sequencing advice under both frozen experiments selecting C; no general task-quality benefit established."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [196, 204],
@@ -437,8 +500,14 @@
       "sourceSha256": "500edbdc83d84dd9fb950c9961a9abb5a4e1925916f8dcf2269fffba80a7d0eb",
       "classification": "mechanically-enforceable",
       "concept": "A **promoted Unit tracer bullet** is the smallest end-to-end slice that proves one authored Unit, or one supported part of a `profile-subset-supported` Unit, is truly executable at its promoted runtime boundary",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [206, 206],
@@ -446,8 +515,8 @@
       "sourceSha256": "b96acaf8ffa27874701324ebdac94fa1fac677c92533156710323c3e062c7b50",
       "classification": "irreducible-judgment",
       "concept": "For already-authored TypeScript content, the usual evidence flow is:",
-      "owners": [],
-      "disposition": "Delete preferred work-sequencing advice under both frozen experiments selecting C; no general task-quality benefit established."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [208, 215],
@@ -455,8 +524,8 @@
       "sourceSha256": "20e8a61ef66acce86f642b7c444d898dd25312f55b9cc226ea77350291fbdbf4",
       "classification": "irreducible-judgment",
       "concept": "```text authored Unit sources -> TypeScript catalog/support admission -> QNT Procedure Parity profiles -> focused QMBT Procedure Parity -> matrix profile/evidence accounting -> selected Unit identity replay/wir",
-      "owners": [],
-      "disposition": "Delete preferred work-sequencing advice under both frozen experiments selecting C; no general task-quality benefit established."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [217, 218],
@@ -464,8 +533,8 @@
       "sourceSha256": "63ac4e644b0159a9bf4f5f4c540e37a1dfa8eb424096fdf0299880d468dc3ae7",
       "classification": "irreducible-judgment",
       "concept": "For mechanics that are not implemented in TypeScript yet, the preferred red/green flow can start from the matrix and QNT/MBT side:",
-      "owners": [],
-      "disposition": "Delete preferred work-sequencing advice under both frozen experiments selecting C; no general task-quality benefit established."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [220, 227],
@@ -473,8 +542,8 @@
       "sourceSha256": "f6bec04e485b86c47c952495425dfd1a4c59791ef9e7e1553966609041bd3205",
       "classification": "irreducible-judgment",
       "concept": "```text matrix gap or authored-source pressure -> QNT Procedure Parity profile -> focused Procedure Parity MBT expectation -> TypeScript catalog/support/runtime implementation -> deterministic admission/project",
-      "owners": [],
-      "disposition": "Delete preferred work-sequencing advice under both frozen experiments selecting C; no general task-quality benefit established."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [229, 230],
@@ -482,8 +551,14 @@
       "sourceSha256": "038161eb486abac7b7319a076a264d89295bac5b0beaa35f700c2c1245ae4530",
       "classification": "mechanically-enforceable",
       "concept": "For promoted battle behavior, the promoted Unit tracer bullet is stricter than the generic Unit evidence flow:",
-      "owners": [],
-      "disposition": "Retain semantic admission/production identity and promoted battle-path acceptance requirements. Marker validity alone does not prove these; parent remains open."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [232, 240],
@@ -491,8 +566,14 @@
       "sourceSha256": "909c83b38fd66f9d1873c26b73a8692ba553133df778ddfd6f4b8112a9c442d7",
       "classification": "mechanically-enforceable",
       "concept": "```text RAW scope -> battle-supported profile decision -> QNT obligation / focused MBT expectation -> TypeScript battle reducer implementation -> deterministic admission/projection evidence -> selected Unit ide",
-      "owners": [],
-      "disposition": "Retain semantic admission/production identity and promoted battle-path acceptance requirements. Marker validity alone does not prove these; parent remains open."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [242, 248],
@@ -500,8 +581,14 @@
       "sourceSha256": "5eb19f881e72e054dadec106f1026b4dcaa0770e2fd5f7f20ab037bda4960ee6",
       "classification": "mechanically-enforceable",
       "concept": "If behavior is implemented in the battle reducer, it must be represented by a QNT obligation and a parity witness. In short: **in reducer means in QNT**. Do not add battle-runtime reducer semantics and classify",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [250, 255],
@@ -509,8 +596,12 @@
       "sourceSha256": "8a8ad55c98c5ae0a22d71cff176bef8c1877e8676c341f5c41ddc3ba381f5eae",
       "classification": "mechanically-enforceable",
       "concept": "Authored Unit sources currently include SRD-backed records in this repo and public mechanics-only Classic fixtures. Non-SRD mechanics pressure must enter this repo only through the public renamed Classic non-SR",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "docs/mushroom-playbook/AUTHORING.md",
+        "plans/unit-profile-coverage/README.md#classic-non-srd-authoring-lane",
+        "scripts/unit-profile-coverage-validation.cjs"
+      ],
+      "disposition": "Standing non-SRD identity/expression/publication policy has one authoring-policy owner; finite collection checks remain validator-owned. Preserve distinct fixture and evidence boundaries here; no publication approval or universal provenance claim."
     },
     {
       "sourceLines": [257, 262],
@@ -518,8 +609,14 @@
       "sourceSha256": "2f539b780a3d82de9e8339150b5cc8820a56c5e4cc5ff973876089668eda4ca6",
       "classification": "mechanically-enforceable",
       "concept": "TypeScript catalog/support admission is one executable boundary, not the only way work starts. An authored Unit may exist in `packages/surface/content/` but still be absent from the installed Unit catalog, unsu",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [264, 271],
@@ -527,8 +624,14 @@
       "sourceSha256": "5267af0e1642f6caccbc98ba13963fed9ef63aefbb89218c3f2fe5d523c16721",
       "classification": "mechanically-enforceable",
       "concept": "Spell deterministic admission differs from feature deterministic admission. Feature Units are admitted directly through battle-runtime feature support profiles. Spell Units are first loaded as Spell Definitions",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [273, 273],
@@ -536,8 +639,8 @@
       "sourceSha256": "7f7f6b99828fafdca17e1c9b23bb7fe1c757f302b6a840d41b8fa1667089d328",
       "classification": "irreducible-judgment",
       "concept": "## Workflow",
-      "owners": [],
-      "disposition": "Retain navigation."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [275, 275],
@@ -545,8 +648,8 @@
       "sourceSha256": "5a40dff74a989ae2973be77218743a2cb34cb317f40bef0c4484a576741fe9e8",
       "classification": "mechanically-enforceable",
       "concept": "This matrix has two verification layers:",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [277, 284],
@@ -554,8 +657,14 @@
       "sourceSha256": "d9a27fa6b6b763142566727fba1b6e840046d7906d6786ad21aae136a4a22dd7",
       "classification": "mechanically-enforceable",
       "concept": "- **Procedure parity**: focused QMBT lanes prove structural QCORE profiles through production reducers. These are representative semantics tests for the profile, not a catalog loop over every authored Unit id. ",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [286, 291],
@@ -563,8 +672,14 @@
       "sourceSha256": "409e07b18f8b1ac42d0c9aeb2865d07311fbe89825e98235c5737a9085f6026d",
       "classification": "mechanically-enforceable",
       "concept": "Deterministic admission/projection coverage counts supported Unit ids with `unit-evidence.jsonl` evidence tagged `deterministic-admission-projection`. Selected identity replay coverage counts supported Unit ids",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/README.md"
+      ],
+      "disposition": "Consolidate generated path/status/metric/module descriptions into executable owners; preserve separate denominators, diagnostics versus blockers, expected-inventory limit, frontier scope and task regeneration duties in the current body."
     },
     {
       "sourceLines": [293, 293],
@@ -572,8 +687,8 @@
       "sourceSha256": "91a9b083804c4e25f3dc5818ce229550d2a7d4c6ae6224b27df4afcfa2064279",
       "classification": "irreducible-judgment",
       "concept": "## Rules-Kernel Join",
-      "owners": [],
-      "disposition": "Retain navigation."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [295, 295],
@@ -581,8 +696,8 @@
       "sourceSha256": "57047c8467283399a53764d4d8bb0ed3a116bf986cbcf34d05e16edd173b9db3",
       "classification": "mechanically-enforceable",
       "concept": "The coverage stack is intentionally layered:",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [297, 304],
@@ -590,8 +705,8 @@
       "sourceSha256": "eceb79819bd585220f84a6fbce15cbcc58dfc05f252e9aa7c7b3075de2d300cf",
       "classification": "mechanically-enforceable",
       "concept": "```text authored Surface Unit -> Unit catalog/support admission -> supported mechanics profile -> rules-kernel semantic obligation -> QNT owner -> executable TS parity witness ```",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [306, 309],
@@ -599,8 +714,8 @@
       "sourceSha256": "2fcc468775d1d17317d9e0c92e4b2c1c38b057c55d17ed032862c82f90896894",
       "classification": "mechanically-enforceable",
       "concept": "`profiles.jsonl` remains the Unit-profile source for profile definitions and profile-local QNT/runtime evidence. `profile-obligations.jsonl` in the rules-kernel lane is the only source for the profile-to-obliga",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [311, 317],
@@ -608,8 +723,14 @@
       "sourceSha256": "cc83e5ca8e84112f16f8768c42573464910dfdb2d7dc05aad4fae6936f649efb",
       "classification": "mechanically-enforceable",
       "concept": "The generated Unit reports include rules-kernel join metrics so authored-content support and reducer-kernel coverage can be read together without merging their denominators. A `supported-profile` Unit claim mea",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/README.md"
+      ],
+      "disposition": "Consolidate generated path/status/metric/module descriptions into executable owners; preserve separate denominators, diagnostics versus blockers, expected-inventory limit, frontier scope and task regeneration duties in the current body."
     },
     {
       "sourceLines": [319, 323],
@@ -617,8 +738,14 @@
       "sourceSha256": "8d617574aa28b63b1073b67287a73efcf856c66217fab284320a8624bbd0a329",
       "classification": "mechanically-enforceable",
       "concept": "The generated ultra-golden gate is stricter than the full-support reports. It is a conjunctive aggregate over support completeness, QNT/generator readiness, MBT/parity evidence, and MCP scenario evidence. The c",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/README.md"
+      ],
+      "disposition": "Consolidate generated path/status/metric/module descriptions into executable owners; preserve separate denominators, diagnostics versus blockers, expected-inventory limit, frontier scope and task regeneration duties in the current body."
     },
     {
       "sourceLines": [325, 331],
@@ -626,8 +753,14 @@
       "sourceSha256": "aef0c76351e5a22854f5d820190ce926d1e3e9f3f87f7df6ec8bc45afb35e01a",
       "classification": "mechanically-enforceable",
       "concept": "Full-support reports deliberately separate gate facts from diagnostic product-readiness accounting. A support-completeness claim blocks on open strict rows, selected-identity blockers, and SRD-authored product-",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/README.md"
+      ],
+      "disposition": "Consolidate generated path/status/metric/module descriptions into executable owners; preserve separate denominators, diagnostics versus blockers, expected-inventory limit, frontier scope and task regeneration duties in the current body."
     },
     {
       "sourceLines": [333, 333],
@@ -635,8 +768,8 @@
       "sourceSha256": "4e318cfaee907765b6696f451dfd8df2dda29dc388fc255b50a821dfe93bf18c",
       "classification": "irreducible-judgment",
       "concept": "## Done-State Gate",
-      "owners": [],
-      "disposition": "Retain navigation."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [335, 345],
@@ -644,8 +777,14 @@
       "sourceSha256": "ed9270b91db0a754fa2ecca9734039d3832c1c1bc82f98d9b40015cea0c2f0d7",
       "classification": "mechanically-enforceable",
       "concept": "Any task that adds or changes `UNIT-IDENTITY-EVIDENCE`, `unit-claims.jsonl`, `unit-evidence.jsonl`, `profiles.jsonl`, Surface catalog admission, or profile owner markers must run `pnpm unit-profile-coverage:che",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [347, 351],
@@ -653,8 +792,14 @@
       "sourceSha256": "ade8c554a65b4a77623d74a3a417a7b48c5cb8976c9a8310ecb31bea9b70510d",
       "classification": "mechanically-enforceable",
       "concept": "The checker-visible disposition is the source of truth for support status. When a Unit supports only an executable subset of the SRD text, use `profile-subset-supported` and list both `supportedMechanics` and `",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [353, 357],
@@ -662,8 +807,14 @@
       "sourceSha256": "e7045c9a1d4a8102a99f1c6c3a1787799384716040017fac495999850a12fb37",
       "classification": "mechanically-enforceable",
       "concept": "The rules-kernel join includes profiles that have a rules-kernel profile kind and either QNT owners or an explicit `profile-obligations.jsonl` mapping. Projection-only Character Creation and Character Sheet pro",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/README.md"
+      ],
+      "disposition": "Consolidate generated path/status/metric/module descriptions into executable owners; preserve separate denominators, diagnostics versus blockers, expected-inventory limit, frontier scope and task regeneration duties in the current body."
     },
     {
       "sourceLines": [359, 366],
@@ -671,8 +822,14 @@
       "sourceSha256": "7e067245feb418a78c219760e4b1cb7c8a22bef7db2b5142da387a5207478aaa",
       "classification": "mechanically-enforceable",
       "concept": "The generated report includes a `Metric Semantics` section, and `unit-matrix.json` includes the same definitions under `metricSemantics`. Those definitions are the local authority for each metric's planning que",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/README.md"
+      ],
+      "disposition": "Consolidate generated path/status/metric/module descriptions into executable owners; preserve separate denominators, diagnostics versus blockers, expected-inventory limit, frontier scope and task regeneration duties in the current body."
     },
     {
       "sourceLines": [368, 374],
@@ -680,8 +837,14 @@
       "sourceSha256": "c1fcb70a97d151454f02d0b451c18bda0dddc44a2b4e7c72b1feac4b77637d96",
       "classification": "mechanically-enforceable",
       "concept": "For level-1 planning, the default progress metric is not the broad Unit profile coverage percentage in `UNIT_REPORT.md`. Use `SRD_UNIT_INVENTORY.md`'s `Default Progress Metric: Level-1 Battle Readiness`: a row ",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [376, 376],
@@ -689,35 +852,53 @@
       "sourceSha256": "65d87dd34667450f369c8eeb9c54d8cfd0a398ffaf8d7d926e9a8a656e5fce6a",
       "classification": "irreducible-judgment",
       "concept": "## SRDINV31 Attack-Rider Profile Policy",
-      "owners": [],
-      "disposition": "Retain navigation."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [378, 381],
       "sourceUtf8Span": [19044, 19325],
       "sourceSha256": "6fae50ed495c920d87ecc0440d877a003b63fd3d868687d46b7fbf58307fe8d9",
-      "classification": "mechanically-enforceable",
+      "classification": "restates-code",
       "concept": "`spell.invocation-weapon-damage-rider` is the Divine Favor procedure shape: a Bonus Action self spell creates a timed active effect on the caster, and later weapon-hit resolution adds the spell's damage dice. I",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/profiles.jsonl"
+      ],
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [383, 392],
       "sourceUtf8Span": [19326, 20042],
       "sourceSha256": "158c5ff2058f48cdadffc442c7c99858f95d67362a0f1882bd510157672d02e3",
-      "classification": "mechanically-enforceable",
+      "classification": "restates-code",
       "concept": "`spell.invocation-marked-damage-rider` is the Hunter's Mark combat procedure shape: a Bonus Action Concentration spell marks one combatant target, later Attack Roll hits against that mark add spell damage, call",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/profiles.jsonl"
+      ],
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [394, 398],
       "sourceUtf8Span": [20043, 20370],
       "sourceSha256": "1106d8273661b743d06c80eec0e5fea0be8614b13c2a47f8b77d269f983b2312",
-      "classification": "mechanically-enforceable",
+      "classification": "restates-code",
       "concept": "`spell.invocation-after-hit-damage` is the Divine Smite procedure shape: the spell is not an ordinary turn spell act; it is offered only from an eligible already-hit melee weapon or Unarmed Strike window, spend",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/profiles.jsonl"
+      ],
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [400, 404],
@@ -725,8 +906,14 @@
       "sourceSha256": "e59d83938b13059730202039f1958730aa62589c4a46b9a77828def0d9d5a51f",
       "classification": "mechanically-enforceable",
       "concept": "Future SRDINV31 tasks must introduce distinct profiles when the executable procedure shape changes. Ensnaring Strike and Searing Smite are after-hit ongoing lifecycles with start-turn and save/end procedures, a",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [406, 412],
@@ -734,8 +921,14 @@
       "sourceSha256": "b1f3cc8ecdec5e2a53cd5a861000fac5521e4cea7bee2d0d6c0c2a3501877e9f",
       "classification": "mechanically-enforceable",
       "concept": "Package-local QNT should be updated whenever the runtime adds or changes a promoted state fact, active-effect lifecycle, resource/turn sequencing rule, or cross-event damage calculation for these profiles. Focu",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [414, 414],
@@ -743,8 +936,8 @@
       "sourceSha256": "f84cf12b0fc6a4ef7b6ba891ca35d86282ca3da80f1a754df9e019d310ba6f19",
       "classification": "irreducible-judgment",
       "concept": "## SRD Unit Inventory",
-      "owners": [],
-      "disposition": "Retain navigation."
+      "owners": ["plans/unit-profile-coverage/README.md"],
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
     },
     {
       "sourceLines": [416, 422],
@@ -752,8 +945,14 @@
       "sourceSha256": "7b58eb6a3b4299b65bb5479206d5e114916bec91a1938c1a83546a7083acadc0",
       "classification": "mechanically-enforceable",
       "concept": "`srd-unit-inventory.json` and `SRD_UNIT_INVENTORY.md` are generated backlog artifacts for SRD text-derived Unit/catalog rows. They are intentionally a separate denominator from RAW span coverage and from model-",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/README.md"
+      ],
+      "disposition": "Consolidate generated path/status/metric/module descriptions into executable owners; preserve separate denominators, diagnostics versus blockers, expected-inventory limit, frontier scope and task regeneration duties in the current body."
     },
     {
       "sourceLines": [424, 427],
@@ -761,8 +960,14 @@
       "sourceSha256": "385728de664455a8f4858fe8befcedcf39b5d5fee72baf96d30801d32ac36cbb",
       "classification": "mechanically-enforceable",
       "concept": "The generated report also emits `Recommended Delivery Batches`. These become tracker-authoritative `SRDINV*` issues only when the SRD inventory frontier is active. This inventory is not QMBT unless a later issu",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [429, 437],
@@ -770,8 +975,14 @@
       "sourceSha256": "b727a1d0c1bf438f55e572bf440611ca07f68befbabd662bc44020208c7f75ee",
       "classification": "mechanically-enforceable",
       "concept": "Installed SRD inventory rows distinguish catalog admission from operational owner evidence. Battle-runtime owner evidence is derived from the durable Unit profile matrix: `unit-claims.jsonl` must classify the U",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [439, 444],
@@ -779,35 +990,56 @@
       "sourceSha256": "545667f22dcecc3dd0155e7a902864bddb968e62908b79159a337c0fd644e514",
       "classification": "mechanically-enforceable",
       "concept": "The generated scope inventories SRD class material under `.references/srd-5.2.1/classes.md` through class level 20 and class-specific spell access through spell level 9. Character-level and spell-level bands re",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [446, 448],
       "sourceUtf8Span": [23087, 23150],
       "sourceSha256": "3bde46eeeb98c609796f494a0b6b0e8450ed79dee87ab7485293f0d53606865f",
-      "classification": "mechanically-enforceable",
+      "classification": "restates-code",
       "concept": "```sh node scripts/unit-profile-coverage-check.cjs --write ```",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [450, 450],
       "sourceUtf8Span": [23151, 23156],
       "sourceSha256": "1f5c2baaa169400c3f13955196b689dd32d2b3b6324930aef3128aef03cc2ec3",
-      "classification": "mechanically-enforceable",
+      "classification": "restates-code",
       "concept": "Run:",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [452, 454],
       "sourceUtf8Span": [23157, 23200],
       "sourceSha256": "049472df364b97da83d68ee17e23cc1b5192478e9f606fcd502ee38da5570236",
-      "classification": "mechanically-enforceable",
+      "classification": "restates-code",
       "concept": "```sh pnpm unit-profile-coverage:check ```",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [456, 463],
@@ -815,8 +1047,14 @@
       "sourceSha256": "fae748ae3bfb0b71c61dedebab87a2f34080eaeeaf66735621dc7604f1ed6f48",
       "classification": "mechanically-enforceable",
       "concept": "The check command keeps `scripts/unit-profile-coverage-check.cjs` as the CLI orchestrator and splits the matrix pipeline into owned modules: `unit-profile-coverage-discovery.cjs` for installed/authored Unit dis",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/README.md"
+      ],
+      "disposition": "Consolidate generated path/status/metric/module descriptions into executable owners; preserve separate denominators, diagnostics versus blockers, expected-inventory limit, frontier scope and task regeneration duties in the current body."
     },
     {
       "sourceLines": [465, 466],
@@ -824,17 +1062,28 @@
       "sourceSha256": "0bcee88b4a0a5fe876c3393bcfe1ba25dee32718143d28c9c94cc8eabaa9d2ab",
       "classification": "mechanically-enforceable",
       "concept": "When intentionally changing claims or installed collection inventory, regenerate the matrix and report with:",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs",
+        "plans/unit-profile-coverage/README.md"
+      ],
+      "disposition": "Consolidate generated path/status/metric/module descriptions into executable owners; preserve separate denominators, diagnostics versus blockers, expected-inventory limit, frontier scope and task regeneration duties in the current body."
     },
     {
       "sourceLines": [468, 470],
       "sourceUtf8Span": [23897, 23960],
       "sourceSha256": "3bde46eeeb98c609796f494a0b6b0e8450ed79dee87ab7485293f0d53606865f",
-      "classification": "mechanically-enforceable",
+      "classification": "restates-code",
       "concept": "```sh node scripts/unit-profile-coverage-check.cjs --write ```",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [472, 474],
@@ -842,31 +1091,84 @@
       "sourceSha256": "b5dfb6dfb7a6f2481041fc231cf59055ec08b0b4e6dd5fe12f44ba665071e009",
       "classification": "mechanically-enforceable",
       "concept": "New Unit authoring tasks must add or update `unit-claims.jsonl`. New QCORE work that proves Unit-facing mechanics must cite profile ids. New QMBT work that adds runtime parity must cite the same profile ids.",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "plans/unit-profile-coverage/README.md",
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
     },
     {
       "sourceLines": [476, 482],
       "sourceUtf8Span": [24170, 24658],
       "sourceSha256": "81fc9dbb35c92ac17d80b04def6be80127baa182c928abcdaa579703c88f3db9",
-      "classification": "mechanically-enforceable",
+      "classification": "restates-code",
       "concept": "The generated matrix also audits every authored Unit-shaped JSON record under `packages/surface/content/`. Records that are not installed through `packages/surface/src/surface/unit-catalog.ts` are retained in t",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     },
     {
       "sourceLines": [484, 494],
       "sourceUtf8Span": [24659, 25337],
       "sourceSha256": "70e12928baa07d9c541d3b9670509119a60abcc481a6a04d8400eb65a37b06e0",
-      "classification": "mechanically-enforceable",
+      "classification": "restates-code",
       "concept": "- `srd-candidate` for SRD spell records with executable mechanics that belong in the spell admission evidence lane. - `unsupported-widening-pressure` for executable SRD feature-style records that need an explic",
-      "owners": [],
-      "disposition": "Retain original requirement pending specific semantic/gate qualification. This inventory locates the source; it does not qualify or close the requirement."
+      "owners": [
+        "scripts/unit-profile-coverage-config.cjs",
+        "scripts/unit-profile-coverage-validation.cjs",
+        "scripts/unit-profile-coverage-report.cjs",
+        "scripts/unit-profile-coverage-claim-scan.cjs"
+      ],
+      "disposition": "Remove duplicate marker/tag/field/metric/profile-mechanics/CLI or generated-disposition representation. Inspected canonical scanner/config/validator/report and existing profile records own it. Required production-boundary behavior remains in current Claim Convention/Coverage Flows; future rider shape policy remains explicit."
     }
   ],
   "qualification": {
     "method": "Inspect existing checker vocabulary, claim scanner, evidence validation and witness-kind configuration. Remove representation duplicates, not unmet executable requirements. Frozen A/B/C cohorts unchanged; both selected C.",
     "limits": "No coverage generator, production replay, full-content admission or RAW behavior was newly qualified. Existing production-call and identity-binding obligations retain their scopes. No new test, CI stage or runtime dependency.",
     "retained": "Executable replay consumer requirements, supported/deferred admission semantics, evidence denominators, RAW and source identity policy, frontier acceptance, formal/parity obligations and regeneration gates."
+  },
+  "independentProductObligations": [
+    {
+      "status": "OPEN independent acceptance/semantic qualification",
+      "acceptanceOwner": "plans/unit-profile-coverage/README.md",
+      "requirement": "Preserved current production identity/admission/projection, narrow profiles, proof/parity, collection/source ownership, frontier/gate and scope contracts. Finite parser/evidence checks do not prove all runtime paths, honest source interpretation or future compliance."
+    }
+  ],
+  "sourceDispositionFollowup": {
+    "method": "Read complete current bodies and original claim inventories; inspect existing metric definitions, collection/expression predicates, selected-identity marker/data/consumer joins, configured dispositions and actual rider profile owner rows. No tests/checks/models/staging/commit. Existing qualification evidence unchanged.",
+    "currentBytes": 18003,
+    "currentSha256": "d9d8c221d1f907de1bcd9f3b5cdb193091e3f54bf837952f90fed638ac032738",
+    "change": {
+      "path": "plans/unit-profile-coverage/README.md",
+      "beforeBytes": 21690,
+      "afterBytes": 18003,
+      "removedBytes": 3687
+    },
+    "sourceEvidence": [
+      {
+        "path": "scripts/unit-profile-coverage-config.cjs",
+        "sha256": "0c473451ee0da22a6af09a74e26f2e49a7edd304a2c6e23442db88a12f3035dd"
+      },
+      {
+        "path": "scripts/unit-profile-coverage-validation.cjs",
+        "sha256": "edb372000ac7e1260f25495335dab63d89cd34dbe68fcdca2d45b71b3ea67e65"
+      },
+      {
+        "path": "scripts/unit-profile-coverage-report.cjs",
+        "sha256": "5f5bba68211482d226c863e25e876bcc01f5afd46d64e7bbbe734e81d969f310"
+      },
+      {
+        "path": "scripts/unit-profile-coverage-claim-scan.cjs",
+        "sha256": "055934c355ed78a7cfe84b38524a7ef4d5b606a63a96da74b30e0e1302cbcc3a"
+      }
+    ],
+    "sourceCompletionLimit": "All original claim groups have a terminal prose disposition or preserved acceptance/history owner. This does not declare feature delivery or establish retention benefit from ABC. Broad independent parents stay OPEN."
   }
 }

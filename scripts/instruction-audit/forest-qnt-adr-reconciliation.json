@@ -1,7 +1,7 @@
 {
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "candidateBefore": "94fb5b2ed6cd189f894e7021efb360c33bb90dca",
-  "status": "Original source-group inventory and scoped pruning; retained judgment/admission-contract benefit and broader engineering requirements OPEN. Not a completed source pass.",
+  "status": "Original28 source groups and 6 original heading groups have terminal source dispositions: scoped code/protocol narration removed; concise architecture choices and calibration/target/witness acceptance retained. Product/formal calibration and individual text benefit remain OPEN.",
   "files": [
     {
       "path": "docs/adr/0001-forest-of-qnt-slices.md",
@@ -15,7 +15,10 @@
           "classification": "irreducible-judgment",
           "concept": "Reusable QNT rule cores and bounded slice strategy",
           "dispositionRef": "decision",
-          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [80, 1036],
+          "sourceText": "The engine is QNT-verified via MBT parity and the long-term goal is generating implementations in multiple language targets from one Quint source. A whole-battle Quint model is infeasible because the `creature x turn x effect x hole x fill` cross-product explodes the MBT state space. Therefore the QNT corpus is structured as a forest of small composite slices that `import` shared atomic rule files, each slice with its own bounded MBT trace generator (state minimal, variability pushed into per-action `nondet`/fills). Composition across slices lives at the production reducer (command dispatch) and at one bounded-fixture-world integration MBT that witnesses cross-slice sequencing (never a generation input). Each language-target implementation owns an independent MBT harness against the same Quint source via that language's `quint-connect` equivalent; the Target Language Adapter does not supply that harness, and harnesses do not call each other.\n"
         },
         {
           "sourceLines": [3, 3],
@@ -23,7 +26,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Composition at production reducer and bounded integration witness",
           "dispositionRef": "calibration",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "condensed-open",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [80, 1036],
+          "sourceText": "The engine is QNT-verified via MBT parity and the long-term goal is generating implementations in multiple language targets from one Quint source. A whole-battle Quint model is infeasible because the `creature x turn x effect x hole x fill` cross-product explodes the MBT state space. Therefore the QNT corpus is structured as a forest of small composite slices that `import` shared atomic rule files, each slice with its own bounded MBT trace generator (state minimal, variability pushed into per-action `nondet`/fills). Composition across slices lives at the production reducer (command dispatch) and at one bounded-fixture-world integration MBT that witnesses cross-slice sequencing (never a generation input). Each language-target implementation owns an independent MBT harness against the same Quint source via that language's `quint-connect` equivalent; the Target Language Adapter does not supply that harness, and harnesses do not call each other.\n"
         },
         {
           "sourceLines": [3, 3],
@@ -31,7 +37,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Target-owned independent harnesses; no harness coupling",
           "dispositionRef": "target",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "condensed-open",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [80, 1036],
+          "sourceText": "The engine is QNT-verified via MBT parity and the long-term goal is generating implementations in multiple language targets from one Quint source. A whole-battle Quint model is infeasible because the `creature x turn x effect x hole x fill` cross-product explodes the MBT state space. Therefore the QNT corpus is structured as a forest of small composite slices that `import` shared atomic rule files, each slice with its own bounded MBT trace generator (state minimal, variability pushed into per-action `nondet`/fills). Composition across slices lives at the production reducer (command dispatch) and at one bounded-fixture-world integration MBT that witnesses cross-slice sequencing (never a generation input). Each language-target implementation owns an independent MBT harness against the same Quint source via that language's `quint-connect` equivalent; the Target Language Adapter does not supply that harness, and harnesses do not call each other.\n"
         },
         {
           "sourceLines": [7, 11],
@@ -39,7 +48,10 @@
           "classification": "mechanically-enforceable",
           "concept": "TypeScript calibration precedes portable input admission",
           "dispositionRef": "calibration",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "condensed-open",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [1095, 1472],
+          "sourceText": "TypeScript is the first active language target and calibrates the QNT corpus\nbefore that corpus is used to evaluate another implementation. A rule-bearing\nQNT slice is not eligible as cleanroom or generator input merely because it\nparses, proves an invariant, or can emit a trace. Its active semantic\nobligations must first be integrated into the production TypeScript system:\n"
         },
         {
           "sourceLines": [13, 14],
@@ -47,7 +59,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Semantic obligation joins QNT, production TS and parity witness",
           "dispositionRef": "calibration",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "condensed-open",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [1473, 1628],
+          "sourceText": "- every active semantic obligation has a registered QNT owner, a production\n  TypeScript runtime owner, and an executable QNT-connected TS parity witness;\n"
         },
         {
           "sourceLines": [15, 16],
@@ -55,7 +70,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Cleanroom-facing MBT branches replay through production TS",
           "dispositionRef": "calibration",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "condensed-open",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [1628, 1772],
+          "sourceText": "- every cleanroom-facing MBT branch is intentionally replayable through the TS\n  `quint-connect` lane and compared with production TS behavior;\n"
         },
         {
           "sourceLines": [17, 18],
@@ -63,7 +81,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Surface profile and authored Unit join without runtime identity conflation",
           "dispositionRef": "calibration",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "condensed-open",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [1772, 1925],
+          "sourceText": "- every supported Surface profile and selected Unit identity joins to those\n  calibrated obligations without making authored identity the runtime model;\n"
         },
         {
           "sourceLines": [19, 20],
@@ -71,7 +92,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Production command dispatch is exhaustive",
           "dispositionRef": "calibration",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "condensed-open",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [1925, 2016],
+          "sourceText": "- every production command variant has a TypeScript handler through exhaustive\n  dispatch.\n"
         },
         {
           "sourceLines": [22, 29],
@@ -79,7 +103,10 @@
           "classification": "irreducible-judgment",
           "concept": "Calibration distinguishes source, adapter and target defects",
           "dispositionRef": "decision",
-          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [2017, 2602],
+          "sourceText": "This ordering is required to calibrate both sides of the oracle boundary. It\nproves that the QNT projection is implementable, that its adapter mapping is\ncorrect, and that it agrees with the repository's production behavior before a\nfresh language target is blamed for divergence. Without the TS calibration, a\ncleanroom failure cannot distinguish a QNT defect, a harness/bridge defect, and\na target implementation defect. The cleanroom is intended to test portability\nof a known integrated specification, not to become the first place an orphaned\nQNT rule acquires an implementation.\n"
         },
         {
           "sourceLines": [31, 37],
@@ -87,7 +114,10 @@
           "classification": "irreducible-judgment",
           "concept": "Semantic tiers versus proof/vocabulary roles and bounded integration coverage",
           "dispositionRef": "decision",
-          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [2603, 3080],
+          "sourceText": "“Exhaustive” applies to active semantic obligations, cleanroom-facing branch\nactions, supported-profile joins, and language-level dispatch. It does not mean\nthat every `.qnt` file needs a production handler: proof-only examples,\ninductive companions, type-vocabulary leaves, and witness protocol leaves are\nclassified separately. It also does not claim\nexhaustive whole-battle state-space coverage; cross-slice integration remains\nthe bounded-fixture tier described below.\n"
         },
         {
           "sourceLines": [41, 43],
@@ -95,7 +125,10 @@
           "classification": "irreducible-judgment",
           "concept": "Reject whole-battle state-space model",
           "dispositionRef": "decision",
-          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [3104, 3310],
+          "sourceText": "- **Monolithic whole-battle QNT** — rejected because Apalache record-set\n  enumeration becomes infeasible for large records and MBT trace generation\n  slows sharply with broad behavioral import closures.\n"
         },
         {
           "sourceLines": [44, 44],
@@ -103,7 +136,10 @@
           "classification": "irreducible-judgment",
           "concept": "Reject cross-language harness coupling",
           "dispositionRef": "target",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "condensed-open",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [3310, 3530],
+          "sourceText": "- **Cross-language harness coupling (one harness driving multiple language implementations via FFI)** — rejected; entangles language targets, breaks linear scaling for adding new languages, adds plumbing nobody needs.\n"
         },
         {
           "sourceLines": [48, 48],
@@ -111,7 +147,10 @@
           "classification": "irreducible-judgment",
           "concept": "Coverage interpretation is tiered and bounded",
           "dispositionRef": "decision",
-          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [3548, 3750],
+          "sourceText": "- \"100% QNT coverage\" is exhaustive for atomic + composite + per-Unit-identity tiers and _bounded-fixture_ for cross-slice sequencing; the combinatorial whole-battle space is deliberately out of scope.\n"
         },
         {
           "sourceLines": [49, 51],
@@ -119,7 +158,10 @@
           "classification": "mechanically-enforceable",
           "concept": "QNT-only portable semantic owner blocks source readiness",
           "dispositionRef": "calibration",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "condensed-open",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [3750, 3981],
+          "sourceText": "- QNT promoted into the active portable corpus is already calibrated against\n  production TypeScript at the applicable obligation and MBT-branch tiers; a\n  QNT-only semantic owner is a source-readiness blocker, not cleanroom work.\n"
         },
         {
           "sourceLines": [52, 52],
@@ -127,7 +169,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Claim of three complete orthogonal CI gates",
           "dispositionRef": "calibration",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "condensed-open",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [3981, 4266],
+          "sourceText": "- Implementation completeness per language target is enforced by three orthogonal CI gates: the obligation registry (no slice forgotten), per-slice MBT parity (each handler matches its QNT), and language-level exhaustive dispatch (every command variant has a handler at compile time).\n"
         },
         {
           "sourceLines": [53, 53],
@@ -135,7 +180,10 @@
           "classification": "mechanically-enforceable",
           "concept": "New target owns harness without changing other targets",
           "dispositionRef": "target",
-          "proseDisposition": "condensed-open"
+          "proseDisposition": "condensed-open",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [4266, 4402],
+          "sourceText": "- Adding a new language target = that Target owns its harness + per-slice drivers; no QNT changes, no changes to other languages' code.\n"
         },
         {
           "sourceLines": [57, 57],
@@ -143,7 +191,10 @@
           "classification": "irreducible-judgment",
           "concept": "Historical performance rationale and proposed dominant cause",
           "dispositionRef": "historical",
-          "proseDisposition": "deleted-historical-unqualified"
+          "proseDisposition": "deleted-historical-unqualified",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [4489, 5169],
+          "sourceText": "Empirical follow-up sharpened the \"infeasible whole-battle model\" rationale above. The MBT slowdown is **not** primarily state-space size, branch count, or step depth — a self-contained slice with 26 vars and 42 `nondet` branches simulates 50 steps × 200 samples in ~3.3s. The dominant cost is that the Quint evaluator **re-instantiates a simulated spec's entire transitive `import` closure on every generated trace**. Importing a barrel/aggregation or a behavioural rule module therefore taxes every trace, regardless of how little the driver uses from it. (The \"MBT trace generation slows under branch count\" note under Considered Options is secondary to this closure cost.)\n"
         },
         {
           "sourceLines": [59, 59],
@@ -151,7 +202,10 @@
           "classification": "irreducible-judgment",
           "concept": "Historical import-closure timing samples",
           "dispositionRef": "historical",
-          "proseDisposition": "deleted-historical-unqualified"
+          "proseDisposition": "deleted-historical-unqualified",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [5170, 5553],
+          "sourceText": "Evidence: an _unused_ `import battle-runtime-model` took a 0.6s spec to 85s; a driver importing the full battle-runtime closure ran ~100× slower than an equivalent (larger) one importing only leaf modules; a 0-var type barrel that imported two behavioural bridges for four enums made all ~84 of its importers pay the bridges' 30-file closure until those enums were moved to leaves.\n"
         },
         {
           "sourceLines": [61, 61],
@@ -159,7 +213,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Claim that all three following policies are enforced",
           "dispositionRef": "closure",
-          "proseDisposition": "deleted-overstatement-or-code-restatement"
+          "proseDisposition": "deleted-overstatement-or-code-restatement",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [5554, 5658],
+          "sourceText": "This yields three enforceable rules, consistent with \"state minimal, composition at the reducer\" above:\n"
         },
         {
           "sourceLines": [63, 63],
@@ -167,7 +224,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Driver leaf/import closure policy and budget description",
           "dispositionRef": "closure",
-          "proseDisposition": "deleted-overstatement-or-code-restatement"
+          "proseDisposition": "deleted-overstatement-or-code-restatement",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [5659, 5940],
+          "sourceText": "- **Simulated `*.mbt.qnt` drivers import leaves only** — small pure modules of types/tags and `pure def` facts, never a barrel or a behavioural rule module. Enforced by `scripts/check-mbt-driver-closure.cjs` (transitive import file-count ≤ 8), run in `pnpm quality:milestone`.\n"
         },
         {
           "sourceLines": [64, 64],
@@ -175,7 +235,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Type-vocabulary dependency purity",
           "dispositionRef": "closure",
-          "proseDisposition": "deleted-overstatement-or-code-restatement"
+          "proseDisposition": "deleted-overstatement-or-code-restatement",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [5940, 6174],
+          "sourceText": "- **Type-vocabulary modules stay free of behavioural imports.** A widely-imported type module (e.g. `battle-runtime-model`) must source any type it needs from a leaf shared with the behaviour, never by importing the behaviour itself.\n"
         },
         {
           "sourceLines": [65, 65],
@@ -183,7 +246,10 @@
           "classification": "irreducible-judgment",
           "concept": "Literal witnesses versus computed-oracle boundary",
           "dispositionRef": "witness",
-          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [6174, 6580],
+          "sourceText": "- **Prefer literal projection witnesses over computed-oracle drivers.** A deterministic scenario should assert its SRD outcome as literal facts (self-contained, fast). Import the rule reducer to _derive_ the projection only when it genuinely depends on mutable state the reducer computes; never reimplement the rule inside the witness to avoid the import — that duplicates rule logic and weakens parity.\n"
         },
         {
           "sourceLines": [69, 69],
@@ -191,7 +257,10 @@
           "classification": "restates-code",
           "concept": "Typed witness vocabulary and constructors",
           "dispositionRef": "protocol",
-          "proseDisposition": "partly-deleted"
+          "proseDisposition": "partly-deleted",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [6641, 7123],
+          "sourceText": "Battle-runtime MBT witnesses use `packages/battle-runtime/battle-runtime-witness-protocol.qnt` for replay protocol state. The leaf defines `WitnessResult`, `WitnessInvalidReason`, and `WitnessProtocol[h]` plus pure helper constructors such as `witnessInit`, `witnessNeedsHoles`, `witnessResolved`, and `witnessInvalid`. Witnesses keep procedure-specific facts in their local state record, while protocol outcome, invalid reason, and open-hole state live in a typed protocol record.\n"
         },
         {
           "sourceLines": [69, 69],
@@ -199,7 +268,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Procedure facts versus protocol-state ownership",
           "dispositionRef": "protocol",
-          "proseDisposition": "partly-deleted"
+          "proseDisposition": "partly-deleted",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [6641, 7123],
+          "sourceText": "Battle-runtime MBT witnesses use `packages/battle-runtime/battle-runtime-witness-protocol.qnt` for replay protocol state. The leaf defines `WitnessResult`, `WitnessInvalidReason`, and `WitnessProtocol[h]` plus pure helper constructors such as `witnessInit`, `witnessNeedsHoles`, `witnessResolved`, and `witnessInvalid`. Witnesses keep procedure-specific facts in their local state record, while protocol outcome, invalid reason, and open-hole state live in a typed protocol record.\n"
         },
         {
           "sourceLines": [71, 74],
@@ -207,7 +279,10 @@
           "classification": "irreducible-judgment",
           "concept": "Input sampling picks versus procedure-path actions",
           "dispositionRef": "witness",
-          "proseDisposition": "deleted-judgment-guidance-under-frozen-C"
+          "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [7124, 7428],
+          "sourceText": "The decision rule for Quint picks is:\n\n- use picks for input sampling, such as die results, slot levels, or other table facts whose sampled value is forwarded to the production driver;\n- keep separate actions for different procedure paths, such as discovery, fill, rejection, interrupt, or resume steps.\n"
         },
         {
           "sourceLines": [76, 76],
@@ -216,7 +291,10 @@
           "concept": "Conditional literals and avoiding duplicated rule algorithms",
           "dispositionRef": "witness",
           "proseDisposition": "Retain duplicate-algorithm prohibition; remove conditional literal preference.",
-          "qualificationLimit": "Mixed original line includes an independent mechanical algorithm-duplication clause. Existing structural import/closure gates do not qualify semantic duplication."
+          "qualificationLimit": "Mixed original line includes an independent mechanical algorithm-duplication clause. Existing structural import/closure gates do not qualify semantic duplication.",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [7429, 7709],
+          "sourceText": "Literal witnesses still state their expected outcomes in Quint. A conditional literal keyed by a picked value is acceptable because the value travels in the trace; importing a reducer or reimplementing one inside the witness is still reserved for genuine computed-oracle drivers.\n"
         },
         {
           "sourceLines": [78, 78],
@@ -224,7 +302,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Import closure and forbidden replay-storage gate description",
           "dispositionRef": "closure",
-          "proseDisposition": "deleted-overstatement-or-code-restatement"
+          "proseDisposition": "deleted-overstatement-or-code-restatement",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [7710, 7961],
+          "sourceText": "`scripts/check-mbt-driver-closure.cjs`, run by `pnpm quality:milestone`, enforces the import-closure budget and rejects untyped witness replay storage. Scenario branches should be typed local outcome variants or encoded directly in `WitnessProtocol`.\n"
         },
         {
           "sourceLines": [78, 78],
@@ -232,31 +313,111 @@
           "classification": "mechanically-enforceable",
           "concept": "Typed scenario outcome ownership",
           "dispositionRef": "protocol",
-          "proseDisposition": "partly-deleted"
+          "proseDisposition": "partly-deleted",
+          "sourceDispositionComplete": true,
+          "sourceUtf8Span": [7710, 7961],
+          "sourceText": "`scripts/check-mbt-driver-closure.cjs`, run by `pnpm quality:milestone`, enforces the import-closure budget and rejects untyped witness replay storage. Scenario branches should be typed local outcome variants or encoded directly in `WitnessProtocol`.\n"
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceUtf8Span": [0, 78],
+          "sourceText": "# Forest of QNT slices, no single top, sibling Target-owned language harnesses",
+          "sourceSha256": "abfc60f56afdd331592bc752bce316c2813adf0ff1f482c9a3fb46c998ba87e3",
+          "classification": "irreducible-judgment",
+          "concept": "# Forest of QNT slices, no single top, sibling Target-owned language harnesses",
+          "dispositionRef": "decision",
+          "proseDisposition": "Historical section navigation; original heading retired or condensed with owning section. No independent behavior or product acceptance.",
+          "sourceDispositionComplete": true
+        },
+        {
+          "sourceLines": [5, 5],
+          "sourceUtf8Span": [1037, 1093],
+          "sourceText": "## TypeScript calibration before another language target",
+          "sourceSha256": "6a7d2d8856b48145d9eaedde7055efd86779f10e982c82e85be15e7463bb131c",
+          "classification": "irreducible-judgment",
+          "concept": "## TypeScript calibration before another language target",
+          "dispositionRef": "decision",
+          "proseDisposition": "Historical section navigation; original heading retired or condensed with owning section. No independent behavior or product acceptance.",
+          "sourceDispositionComplete": true
+        },
+        {
+          "sourceLines": [39, 39],
+          "sourceUtf8Span": [3081, 3102],
+          "sourceText": "## Considered options",
+          "sourceSha256": "2e8c95cd26f886f45c6d93c4505de47ae4f04ba7215c99d6e4028607f1f3c1d8",
+          "classification": "irreducible-judgment",
+          "concept": "## Considered options",
+          "dispositionRef": "decision",
+          "proseDisposition": "Historical section navigation; original heading retired or condensed with owning section. No independent behavior or product acceptance.",
+          "sourceDispositionComplete": true
+        },
+        {
+          "sourceLines": [46, 46],
+          "sourceUtf8Span": [3531, 3546],
+          "sourceText": "## Consequences",
+          "sourceSha256": "89452c3c3f042e75cb1c74f2df2a941f9dbbbad6127f3d11c1fb606337059416",
+          "classification": "irreducible-judgment",
+          "concept": "## Consequences",
+          "dispositionRef": "decision",
+          "proseDisposition": "Historical section navigation; original heading retired or condensed with owning section. No independent behavior or product acceptance.",
+          "sourceDispositionComplete": true
+        },
+        {
+          "sourceLines": [55, 55],
+          "sourceUtf8Span": [4403, 4487],
+          "sourceText": "## Refinement (2026-05): the dominant per-trace cost is import-closure instantiation",
+          "sourceSha256": "87a6e6fdf1c4b4d4afb733f769e387b39d66495dd3841e81d2777b26a1b9bf35",
+          "classification": "irreducible-judgment",
+          "concept": "## Refinement (2026-05): the dominant per-trace cost is import-closure instantiation",
+          "dispositionRef": "decision",
+          "proseDisposition": "Historical section navigation; original heading retired or condensed with owning section. No independent behavior or product acceptance.",
+          "sourceDispositionComplete": true
+        },
+        {
+          "sourceLines": [67, 67],
+          "sourceUtf8Span": [6581, 6639],
+          "sourceText": "## Addendum (2026-06-11): typed witness protocol and picks",
+          "sourceSha256": "12e92a3f375fd1001e1a14a584bfe639591c303185ad02cbcb67598e0181430b",
+          "classification": "irreducible-judgment",
+          "concept": "## Addendum (2026-06-11): typed witness protocol and picks",
+          "dispositionRef": "decision",
+          "proseDisposition": "Historical section navigation; original heading retired or condensed with owning section. No independent behavior or product acceptance.",
+          "sourceDispositionComplete": true
         }
       ]
     }
   ],
   "dispositions": {
     "decision": {
-      "closed": false,
-      "qualification": "Judgment-only strategy and interpretive guidance retired under frozen C selection. Original composition/calibration/target constraints remain independently OPEN; no architecture implementation or individual-document efficacy is inferred."
+      "closed": true,
+      "qualification": "Judgment-only strategy and interpretive guidance retired under frozen C selection. Original composition/calibration/target constraints remain independently OPEN; no architecture implementation or individual-document efficacy is inferred.",
+      "closureScope": "source disposition only; no new execution or universal engineering enforcement",
+      "acceptanceStatus": "OPEN where retained contract requires qualification"
     },
     "calibration": {
-      "closed": false,
+      "closed": true,
       "candidateOwners": [
         "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
         "scripts/instruction-audit/obligations.json"
       ],
-      "qualification": "Admission contract retained concisely; candidate owners are not a proof that every semantic/branch/profile/dispatch join is enforced. Original complete-three-gates claim withdrawn."
+      "qualification": "Admission contract retained concisely; candidate owners are not a proof that every semantic/branch/profile/dispatch join is enforced. Original complete-three-gates claim withdrawn.",
+      "closureScope": "source disposition only; no new execution or universal engineering enforcement",
+      "acceptanceStatus": "OPEN where retained contract requires qualification",
+      "retainedContractOwner": "docs/adr/0001-forest-of-qnt-slices.md"
     },
     "target": {
-      "closed": false,
-      "qualification": "Future-target ownership decision; no hypothetical target infrastructure or new mandatory check introduced."
+      "closed": true,
+      "qualification": "Future-target ownership decision; no hypothetical target infrastructure or new mandatory check introduced.",
+      "closureScope": "source disposition only; no new execution or universal engineering enforcement",
+      "acceptanceStatus": "OPEN where retained contract requires qualification",
+      "retainedContractOwner": "docs/adr/0001-forest-of-qnt-slices.md"
     },
     "historical": {
-      "closed": false,
-      "qualification": "Historical timing narrative retired without treating its numbers or causal explanation as current paired cost evidence. Original git object retains the source."
+      "closed": true,
+      "qualification": "Historical timing narrative retired without treating its numbers or causal explanation as current paired cost evidence. Original git object retains the source.",
+      "closureScope": "source disposition only; no new execution or universal engineering enforcement",
+      "acceptanceStatus": "OPEN where retained contract requires qualification",
+      "sourceOwner": "825f142319b5972375807c3b5f3657555c2f3432:docs/adr/0001-forest-of-qnt-slices.md"
     },
     "closure": {
       "owners": [
@@ -264,20 +425,27 @@
         "scripts/qnt-import-closure.cjs",
         "scripts/quality-milestone-plan.cjs"
       ],
-      "closed": false,
-      "qualification": "Existing code enforces counted budget8, separately validates discounted pure vocabulary leaves, configured runtime-leaf purity, known forbidden import paths and selected storage patterns, with7 grandfathered computed-oracle drivers. Does not prove leaf-only imports for every possible module, arbitrary renamed storage, rule truth or portable readiness."
+      "closed": true,
+      "qualification": "Existing code enforces counted budget8, separately validates discounted pure vocabulary leaves, configured runtime-leaf purity, known forbidden import paths and selected storage patterns, with7 grandfathered computed-oracle drivers. Does not prove leaf-only imports for every possible module, arbitrary renamed storage, rule truth or portable readiness.",
+      "closureScope": "source disposition only; no new execution or universal engineering enforcement",
+      "acceptanceStatus": "OPEN where retained contract requires qualification"
     },
     "protocol": {
       "owners": [
         "packages/battle-runtime/battle-runtime-witness-protocol.qnt",
         "scripts/check-mbt-driver-closure.cjs"
       ],
-      "closed": false,
-      "qualification": "Vocabulary facts live in QNT. Known storage patterns are rejected, not a complete proof that every witness uses typed protocol state."
+      "closed": true,
+      "qualification": "Vocabulary facts live in QNT. Known storage patterns are rejected, not a complete proof that every witness uses typed protocol state.",
+      "closureScope": "source disposition only; no new execution or universal engineering enforcement",
+      "acceptanceStatus": "OPEN where retained contract requires qualification"
     },
     "witness": {
-      "closed": false,
-      "qualification": "Literal/computed-oracle choice and pick/action policy retired under frozen C. Independent duplicate-rule-algorithm prohibition remains concise and OPEN; no semantic clone detector or all-driver production-call enforcement is inferred."
+      "closed": true,
+      "qualification": "Literal/computed-oracle choice and pick/action policy retired under frozen C. Independent duplicate-rule-algorithm prohibition remains concise and OPEN; no semantic clone detector or all-driver production-call enforcement is inferred.",
+      "closureScope": "source disposition only; no new execution or universal engineering enforcement",
+      "acceptanceStatus": "OPEN where retained contract requires qualification",
+      "retainedContractOwner": "docs/adr/0001-forest-of-qnt-slices.md"
     }
   },
   "existingChecks": [
@@ -291,12 +459,29 @@
       "result": "exit0; closure/protocol/scenario gates pass;7grandfathered drivers remain"
     }
   ],
-  "afterBytes": 1523,
-  "afterSha256": "6f94ac1b7c0843024e6fee7cda7615ece68e9bdb2b0d4614bf985f47c49fd395",
+  "afterBytes": 1461,
+  "afterSha256": "d2d811d123e34206843f9536fb53d7e7415ec0b44eda2bfacd461eb7ccf57260",
   "ablationLimit": "Frozen cohort scores unchanged. This condensed active ADR is not the exact C treatment and has no independently qualified benefit. Historical source absence from reads is not individual causal evidence.",
   "citationRepair": "Research retrospective line-fragment citations pin the original825f git object rather than silently citing changed lines or rewriting the frozen historical measurement.",
   "pruningFollowup": {
     "scope": "Retire unearned witness-selection and slice-strategy judgment; retain mechanical parents. No proof, runtime or gate input changed.",
     "qualification": "No new accepted game behavior or completed-source credit."
+  },
+  "sourcePassComplete": true,
+  "terminalFollowup": {
+    "beforeBytes": 1523,
+    "currentBytes": 1461,
+    "removedBytes": 62,
+    "method": "Read complete retained ADR and original28 claim groups; inspect closure budget/protocol/storage controls. Remove duplicate gate-feature enumeration, retain scoped-proof limit and every independent admission/architecture contract.",
+    "limits": "No checks or game interpretation. Existing reported check runs are historical evidence from earlier batches, not rerun qualification at this candidate. Calibration ledger and existing code are owners, not proof of complete semantic/branch/profile/dispatch joins."
+  },
+  "sourceBindingFollowup": {
+    "method": "Immutable original UTF8 bytes matched to every existing sourceSha256 without changing any historical source hash. Added exact spans/sourceText and minimal containing sourceLines; classified previously unbound heading navigation.",
+    "originalClaimGroups": 28,
+    "addedHeadingGroups": 6,
+    "addedHeadingLines": [1, 5, 39, 46, 55, 67],
+    "sourceIdentityUnchanged": true,
+    "checksRun": [],
+    "limit": "Source binding/classification only; historical check results remain historical and independent product/formal/empirical acceptance remains OPEN."
   }
 }

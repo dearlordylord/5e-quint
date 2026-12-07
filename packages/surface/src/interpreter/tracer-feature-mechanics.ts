@@ -1183,18 +1183,14 @@ export function describeFeatureChoiceChange(
     { readonly family: "feature_choice" }
   >["changeOn"],
 ): string {
-  switch (changeOn.kind) {
-    case "never":
-      return "no replacement";
-    case "class_level":
-      return `change ${changeOn.count} on class_level`;
-    /* v8 ignore start -- @preserve -- the decoded prepared-spell change trigger union is exhausted above */
-    default: {
-      const _exhaustive: never = changeOn;
-      return _exhaustive;
-    }
-    /* v8 ignore stop -- @preserve */
-  }
+  return Match.value(changeOn).pipe(
+    Match.when({ kind: "never" }, () => "no replacement"),
+    Match.when(
+      { kind: "class_level" },
+      (change) => `change ${change.count} on class_level`,
+    ),
+    Match.exhaustive,
+  );
 }
 
 function describeWeaponMasteryChoiceCount(

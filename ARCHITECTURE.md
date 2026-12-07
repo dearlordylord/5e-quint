@@ -27,10 +27,9 @@ rejects recognized identity selectors and owns its explicit exceptions;
 
 ## Runtime Boundaries
 
-Keep canonical authored facts in Surface and reducer state in its owning
-runtime. Strengthen that owner's API instead of adding another executable
-content language, parallel MCP state, duplicate registry or compensation
-adapter. Character and battle state ownership remains governed by
+Surface owns canonical authored facts; each runtime owns its reducer state.
+These boundaries exclude another executable content language, parallel MCP
+state, duplicate registry or compensation adapter. Character and battle state ownership remains governed by
 [the ownership contract](docs/adr/0002-character-creature-monster-ownership.md)
 and [battle runtime](packages/battle-runtime/README.md).
 
@@ -51,7 +50,6 @@ holes, state, support profiles or outcomes.
 
 ## Rules And Proof Authority
 
-Establish rule semantics in the owning formal model before implementation.
 Expected Quint results must not come from TypeScript under test; independent
 RAW-backed expectations and focused witness responsibilities belong to
 [the battle proof owner](packages/battle-runtime/README.md#quint-mbt-and-raw-parity)

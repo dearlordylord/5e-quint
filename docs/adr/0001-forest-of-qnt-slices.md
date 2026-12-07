@@ -26,6 +26,6 @@ Do not duplicate rule reducer algorithms to avoid an import.
 
 Keep procedure facts local and protocol state in the
 [typed witness protocol](../../packages/battle-runtime/battle-runtime-witness-protocol.qnt).
-The [closure and storage gate](../../scripts/check-mbt-driver-closure.cjs) owns its
-budgets, exceptions, validated leaves and forbidden-storage patterns. Its scoped
-checks do not prove arbitrary witness semantics or complete calibration.
+The [closure/storage gate](../../scripts/check-mbt-driver-closure.cjs) owns its
+scoped checks; passing them does not prove arbitrary witness semantics or
+complete calibration.
