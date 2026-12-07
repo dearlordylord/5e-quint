@@ -39,6 +39,52 @@ legacy_row = next(ledger.recorded_rows(legacy, {'path': 'example.md', 'source_st
 assert json.loads(legacy_row['destination_or_disposition']) == {'proseDisposition': 'keep concise'}
 qa = json.loads((root / 'qa-classification-enforcement.json').read_text())
 assert len([r for r in claims if r['source_path'] == qa['source']['path']]) == len(qa['claims'])
+# Completed README source passes must account for the actual original bytes.
+# This qualifies source coverage only, never the prose's enforcement claims.
+import copy, hashlib, subprocess
+
+def validate_readme_source(document, original):
+    assert len(original) == document['bytes']
+    assert hashlib.sha256(original).hexdigest() == document['sha256']
+    lines = original.splitlines(keepends=True)
+    offsets = [0]
+    for line in lines:
+        offsets.append(offsets[-1] + len(line))
+    covered = bytearray(len(original))
+    for claim in document['claims']:
+        first, last = claim['sourceLines']
+        assert 1 <= first <= last <= len(lines)
+        start, end = claim['sourceUtf8Span']
+        assert [start, end] == [offsets[first - 1], offsets[last]]
+        assert hashlib.sha256(original[start:end]).hexdigest() == claim['sourceSha256']
+        assert claim.get('disposition') or claim.get('dispositionRef')
+        covered[start:end] = b'1' * (end - start)
+    assert all(covered[index] for index, value in enumerate(original) if value not in b' \\t\\r\\n')
+
+for name in [
+    'sdk-package-readme-reconciliation.json',
+    'mcp-package-readme-reconciliation.json',
+    'plugin-package-readme-reconciliation.json',
+    'plugin-publication-runbook-reconciliation.json',
+    'plugin-developer-runbook-reconciliation.json',
+]:
+    document = json.loads((root / name).read_text())
+    original_bytes = subprocess.check_output(['git', 'show', document['sourceCommit'] + ':' + document['path']])
+    validate_readme_source(document, original_bytes)
+    for mutation in ['missing-claims', 'wrong-span', 'wrong-hash']:
+        broken = copy.deepcopy(document)
+        if mutation == 'missing-claims':
+            broken['claims'] = []
+        elif mutation == 'wrong-span':
+            broken['claims'][0]['sourceUtf8Span'][1] -= 1
+        else:
+            broken['claims'][0]['sourceSha256'] = '0' * 64
+        try:
+            validate_readme_source(broken, original_bytes)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError((name, mutation, 'accepted incomplete source mapping'))
 `,
     ],
     {

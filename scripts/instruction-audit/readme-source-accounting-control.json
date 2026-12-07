@@ -1,0 +1,37 @@
+{
+  "status": "Source-accounting control only; no additional completed source, enforcement obligation or text-retention promotion.",
+  "problem": "The migration-ledger check validated record membership and categories but could accept missing README claims or corrupted source locators. Manual byte-coverage inspections were not a durable control.",
+  "mechanism": "Existing migration-ledger.test.mjs validates five completed package/plugin README receipts against their recorded original Git objects: full file size/hash, exact line-to-byte ranges, per-claim hash, nonempty disposition and coverage of every non-whitespace source byte.",
+  "negativeControls": [
+    "Drop all claims",
+    "Shift one claimed byte boundary",
+    "Replace one claim hash"
+  ],
+  "scope": "Five named README receipts only. Overlapping groups remain allowed; semantic atomicity, correct classification, destination implementation and efficacy are not established by byte coverage.",
+  "checks": [
+    {
+      "command": "node --test scripts/instruction-audit/migration-ledger.test.mjs",
+      "exitCode": 0,
+      "tests": 1,
+      "durationMilliseconds": 186.845225
+    },
+    {
+      "command": "pnpm check:instruction-audit:self-test",
+      "exitCode": 0,
+      "tests": 83,
+      "durationMilliseconds": 690.50809,
+      "logSha256": "f494f32f10e69fe27bfb795535ce1f5c5717b2acca8a403471715bce5deca3a0"
+    },
+    {
+      "command": "pnpm exec eslint scripts/instruction-audit/migration-ledger.test.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm exec prettier --check scripts/instruction-audit/migration-ledger.test.mjs",
+      "exitCode": 0
+    }
+  ],
+  "cost": "Extends the existing audit self-test; five local git-show reads and small in-memory source/mutation checks. No network, dependency, new stage or added verification frequency. One observed run is not a paired timing comparison.",
+  "inputs": "Original source Git objects must be available. Existing Quality checkout fetch-depth:0 supplies them; shallow standalone clones need those objects.",
+  "remaining": "General receipt coverage, semantic source reconciliation and final audit completion remain open."
+}

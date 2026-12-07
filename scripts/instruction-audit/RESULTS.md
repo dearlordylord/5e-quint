@@ -948,3 +948,11 @@ validation, and a retired hypothetical receipt-only lane receive no current
 implementation credit. The finite comparator tests are not universal equality
 or a measured suite speedup. All six A replicates record no direct file opening;
 no per-document effect is inferred.
+
+The [README source-accounting control](readme-source-accounting-control.json)
+extends the existing ledger test to verify the five completed README receipts
+against their original Git bytes. It checks exact ranges, hashes and coverage
+of every non-whitespace byte, with missing-claim, shifted-range and wrong-hash
+negative controls. All 83 audit self-tests pass. This proves source accounting
+only; it does not validate classification, implementation or text efficacy.
+No source-completion count, enforcement obligation or CI stage is added.
