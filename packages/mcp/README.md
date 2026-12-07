@@ -104,20 +104,18 @@ and retry. Mirror publication follows commit. Archive appends preserve existing
 serialized entries and metadata; serving never executes archived commands or
 selects a historical admission profile.
 
-Storage format 6 retains Character Sheet state and development decisions.
-Opening a session reconstructs each build from those decisions before
-installing it in the session. Opening the
-[SQLite repository](src/sqlite-play-session-repository.ts) requires the same
-application services supplied to its host. It validates the schema and every
-stored continuation in bounded pages before returning a repository. Unsupported
-schemas and invalid saves fail without renaming, deleting, or converting them.
+[Storage format](src/play-session-storage-format.ts),
+[retained continuation](src/play-session-continuation.ts), and the
+[SQLite repository](src/sqlite-play-session-repository.ts) own the stored contract
+and admission validation.
 Deployment conversion belongs to the [operations runbook](../../operations/public-mcp/README.md),
 with writers stopped and an explicitly pinned source materializer. It does not
 run in requests or invent missing historical choices and facts.
 
-Default limits: 20 saved sessions per principal, 10,000 commands per session,
-and 120 stateful requests/minute per principal. Legacy guest rows from an older
-release remain bounded by their original expiry and are not publicly reachable.
+[Access limits](src/play-session-access.ts) and
+[HTTP request admission](src/public-http-routes.ts) own configured bounds. Legacy
+guest rows from an older release remain bounded by their original expiry and are
+not publicly reachable.
 Typed rate/limit failures include retry guidance. Bodies over 1 MiB fail before
 MCP parsing.
 
@@ -198,15 +196,10 @@ Each registration owns a description, input schema, and all four annotations.
 Tools remain advertised when an operation is unavailable in the current state;
 canonical discovery and engine admission determine whether it can run now.
 
-Advertised ChatGPT schemas share repeated constraints, factor common object-union
-fields, and [inline definitions](src/json-schema-definition-inlining.ts) when
-references cost more bytes than the constraints themselves. Inlining preserves
-closed objects, required fields, literal data, and tuple constraints. Definitions
-with reference siblings, suffix references, recursion, or unproved URI/resource
-scopes remain intact. These transformations run only at schema advertisement.
-They also [simplify singleton literals](src/json-schema-literals.ts) to `const`
-and remove primitive types already implied by that literal. Contradictory type
-constraints, instance data, descriptions, and reference scopes remain intact.
+[Schema sharing](src/json-schema-sharing.ts),
+[definition inlining](src/json-schema-definition-inlining.ts), and
+[literal simplification](src/json-schema-literals.ts) own advertisement
+transformations and their adjacent preservation tests.
 
 Battle results and `read_play_session` include the typed
 `chatGptBattleOperations` field in structured content and its matching JSON text. Its available Acts carry a label and executable `readyCalls`. Copy the chosen
@@ -338,15 +331,9 @@ Specialized contracts:
 - [Resource operations](src/character-session-resource-operation.ts) delegate
   expenditure/conversion to sheet reducers without a second resource store.
 
-`list_stat_blocks` searches installed names or ids with an optional `query`
-substring. It returns at most 20 encounter-selection entries by default; `limit`
-can request up to 50. Entries include Challenge Rating, Size, creature type, AC,
-HP, and Initiative. Reuse the same query with `offset: nextOffset` until
-`nextOffset` is `null`; `total` counts all matches. An empty `statBlocks` array
-with `total: 0` is a completed search with no match. Use `inspect_stat_block` to
-read one returned record's attacks, procedures, and defenses without a Play
-Session. Unit details use `inspect_catalog_unit` with an id from
-`list_catalog_units`.
+[Content tools](src/content-tools.ts) own catalog search, pagination and
+selection-entry contracts; [detail tools](src/catalog-unit-tool.ts) own canonical
+Unit and Stat Block inspection.
 
 ### Battle
 

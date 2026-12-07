@@ -552,7 +552,8 @@
       "path": "ASSUMPTIONS.md",
       "bytes": 59613,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "assumptions-runtime-reconciliation.json"
+      "receipt": "assumptions-full-source-inventory.json",
+      "followupReceipts": ["assumptions-runtime-reconciliation.json"]
     },
     {
       "path": "CLAUDE.md",
@@ -618,7 +619,8 @@
       "path": "docs/adr/0001-forest-of-qnt-slices.md",
       "bytes": 7961,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "forest-qnt-adr-reconciliation.json"
+      "receipt": "forest-qnt-adr-reconciliation.json",
+      "followupReceipts": ["architecture-domain-followup-reconciliation.json"]
     },
     {
       "path": "docs/adr/0002-character-creature-monster-ownership.md",
@@ -720,7 +722,8 @@
       "path": "docs/mushroom-playbook/ARCHITECTURE.md",
       "bytes": 7375,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "mushroom-collection-contract-reconciliation.json"
+      "receipt": "mushroom-collection-contract-reconciliation.json",
+      "followupReceipts": ["architecture-domain-followup-reconciliation.json"]
     },
     {
       "path": "docs/mushroom-playbook/AUTHORING.md",
@@ -745,13 +748,15 @@
       "path": "docs/research/chatgpt-plugin-submission-rejection-audit.md",
       "bytes": 35002,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "plugin-rejection-audit-open.json"
+      "receipt": "plugin-rejection-audit-open.json",
+      "followupReceipts": ["research-followup-reconciliation.json"]
     },
     {
       "path": "docs/research/cleanroom-source-readiness-subgraph-refresh.md",
       "bytes": 38560,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "cleanroom-subgraph-refresh-reconciliation.json"
+      "receipt": "cleanroom-subgraph-refresh-reconciliation.json",
+      "followupReceipts": ["research-followup-reconciliation.json"]
     },
     {
       "path": "docs/research/coding-agent-wait-resume-surfaces.md",
@@ -793,7 +798,8 @@
       "path": "docs/research/mcp-starting-equipment-and-weapon-support.md",
       "bytes": 27758,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "equipment-research-reconciliation.json"
+      "receipt": "equipment-research-reconciliation.json",
+      "followupReceipts": ["research-followup-reconciliation.json"]
     },
     {
       "path": "docs/research/oracle-cleanroom-boundary-audit.md",
@@ -823,7 +829,8 @@
       "path": "docs/research/srd-5.2.1-downfallx-defect-index.md",
       "bytes": 17466,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "srd-defect-index-open.json"
+      "receipt": "srd-defect-index-open.json",
+      "followupReceipts": ["research-followup-reconciliation.json"]
     },
     {
       "path": "docs/research/srd-5.2.1-monster-stat-block-parity.md",
@@ -842,7 +849,8 @@
       "path": "docs/research/stat-block-restricted-invocation-decomposition.md",
       "bytes": 33167,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "restricted-invocation-research-reconciliation.json"
+      "receipt": "restricted-invocation-research-reconciliation.json",
+      "followupReceipts": ["research-followup-reconciliation.json"]
     },
     {
       "path": "docs/research/typescript-type-level-seeded-dice.md",
@@ -873,7 +881,8 @@
       "path": "operations/public-mcp/README.md",
       "bytes": 20588,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "public-mcp-operations-partial-reconciliation.json"
+      "receipt": "public-mcp-operations-partial-reconciliation.json",
+      "followupReceipts": ["mcp-docs-followup-reconciliation.json"]
     },
     {
       "path": "operations/public-mcp/migrations/README.md",
@@ -897,7 +906,8 @@
       "path": "packages/battle-runtime/README.md",
       "bytes": 17108,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "battle-readme-reconciliation.json"
+      "receipt": "battle-readme-reconciliation.json",
+      "followupReceipts": ["package-runtime-followup-reconciliation.json"]
     },
     {
       "path": "packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md",
@@ -915,7 +925,8 @@
       "path": "packages/character-battle-runtime/README.md",
       "bytes": 6106,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "character-battle-readme-reconciliation.json"
+      "receipt": "character-battle-readme-reconciliation.json",
+      "followupReceipts": ["package-runtime-followup-reconciliation.json"]
     },
     {
       "path": "packages/character-creation-runtime/ARCHITECTURE_GRAPH.md",
@@ -945,13 +956,15 @@
       "path": "packages/character-sheet-runtime/README.md",
       "bytes": 8582,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "character-sheet-readme-reconciliation.json"
+      "receipt": "character-sheet-readme-reconciliation.json",
+      "followupReceipts": ["package-runtime-followup-reconciliation.json"]
     },
     {
       "path": "packages/mcp/README.md",
       "bytes": 39933,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "mcp-readme-reconciliation.json"
+      "receipt": "mcp-readme-reconciliation.json",
+      "followupReceipts": ["mcp-docs-followup-reconciliation.json"]
     },
     {
       "path": "packages/mcp/src/saved-session-authorization/README.md",
@@ -975,7 +988,8 @@
       "path": "packages/shared-algebras/README.md",
       "bytes": 10656,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "shared-algebras-readme-reconciliation.json"
+      "receipt": "shared-algebras-readme-reconciliation.json",
+      "followupReceipts": ["package-runtime-followup-reconciliation.json"]
     },
     {
       "path": "packages/shared-algebras/proofs/INDUCTIVE_PROOF_SPIKE.md",
@@ -987,7 +1001,8 @@
       "path": "packages/shared-algebras/proofs/rule-core/README.md",
       "bytes": 34908,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "rule-core-readme-reconciliation.json"
+      "receipt": "rule-core-readme-reconciliation.json",
+      "followupReceipts": ["package-runtime-followup-reconciliation.json"]
     },
     {
       "path": "packages/shared/README.md",
@@ -1005,7 +1020,8 @@
       "path": "packages/surface/README.md",
       "bytes": 27391,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "surface-readme-reconciliation.json"
+      "receipt": "surface-readme-reconciliation.json",
+      "followupReceipts": ["architecture-domain-followup-reconciliation.json"]
     },
     {
       "path": "packages/surface/SURFACE_TO_BATTLE_MANUAL_DIAGRAM.md",
@@ -1071,7 +1087,8 @@
       "path": "plans/COMMAND_DELEGATED_END_TURN_ATOMIC_REPLAY_SPEC.md",
       "bytes": 14225,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "command-atomic-replay-open.json"
+      "receipt": "command-atomic-replay-open.json",
+      "followupReceipts": ["planning-followup-reconciliation.json"]
     },
     {
       "path": "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md",
@@ -1161,7 +1178,8 @@
       "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",
       "bytes": 19221,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "unit-profile-matrix-plan-reconciliation.json"
+      "receipt": "unit-profile-matrix-plan-reconciliation.json",
+      "followupReceipts": ["planning-followup-reconciliation.json"]
     },
     {
       "path": "plans/WILD_SHAPE_SENSE_LANGUAGE_PROJECTION_PLAN.md",
@@ -1209,7 +1227,8 @@
       "path": "plans/rules-kernel-coverage/README.md",
       "bytes": 19921,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "kernel-readme-reconciliation.json"
+      "receipt": "kernel-readme-reconciliation.json",
+      "followupReceipts": ["planning-followup-reconciliation.json"]
     },
     {
       "path": "plans/rules-kernel-coverage/REPORT.md",
@@ -1599,7 +1618,8 @@
       "path": "plans/unit-profile-coverage/README.md",
       "bytes": 25337,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "unit-profile-readme-reconciliation.json"
+      "receipt": "unit-profile-readme-reconciliation.json",
+      "followupReceipts": ["planning-followup-reconciliation.json"]
     },
     {
       "path": "plans/unit-profile-coverage/SELECTED_IDENTITY_REDUCER_REPLAY_GATE.md",
@@ -1846,7 +1866,8 @@
       "path": "prd/01_UNIT_PROFILE_PARITY_MBT.md",
       "bytes": 16219,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "unit-profile-parity-prd-reconciliation.json"
+      "receipt": "unit-profile-parity-prd-reconciliation.json",
+      "followupReceipts": ["planning-followup-reconciliation.json"]
     },
     {
       "path": "scripts/distribution/README.md",

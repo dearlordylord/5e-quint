@@ -6,6 +6,8 @@ if (( $# != 1 )); then
   exit 64
 fi
 
+# shellcheck source=operations/public-mcp/image-reference.sh
+source "$(dirname "${BASH_SOURCE[0]}")/image-reference.sh"
 environment_file="$1"
 set -a
 # shellcheck disable=SC1090
@@ -58,7 +60,7 @@ done
   echo "COMPOSE_PROJECT_NAME must end in -$DND_MCP_ENVIRONMENT" >&2
   exit 65
 }
-[[ "$DND_MCP_IMAGE" =~ ^[^[:space:]@]+@sha256:[0-9a-f]{64}$ ]] || {
+is_immutable_mcp_image "$DND_MCP_IMAGE" || {
   echo "DND_MCP_IMAGE must use an immutable sha256 digest" >&2
   exit 65
 }

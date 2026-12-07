@@ -21,7 +21,10 @@ import { Match } from "effect";
 import { afterAll, describe, expect, test } from "vitest";
 import { buildSync } from "esbuild";
 
-import { capabilityContextForRole } from "../capability-projection.ts";
+import {
+  CAPABILITY_PROJECTION_SCHEMA_VERSION,
+  capabilityContextForRole,
+} from "../capability-projection.ts";
 import { benchmarkContextForRole } from "../benchmark-context.ts";
 import { isJsonRecord, repoRoot } from "../transcript.ts";
 import { attemptSource } from "./attempt-source.ts";
@@ -714,7 +717,9 @@ export const composeScenarioCharacters: ScenarioCharacters = () => ({
         join(destination, "CAPABILITY_CONTEXT.md"),
         "utf8",
       );
-      expect(capabilityContext).toContain("Raw Swarm capability projection v1");
+      expect(capabilityContext).toContain(
+        `Raw Swarm capability projection v${String(CAPABILITY_PROJECTION_SCHEMA_VERSION)}`,
+      );
       expect(capabilityContext).toContain("Role: player");
       expect(capabilityContext).not.toContain("README.md");
       expect(existsSync(join(destination, "FILL_TYPES.json"))).toBe(false);

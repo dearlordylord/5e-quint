@@ -1,0 +1,394 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "Follow-up pruning and complete grouped Mushroom architecture source inventory. No new executable obligation, gate, runtime change, game-rule interpretation or whole-source completion claim.",
+  "files": [
+    {
+      "path": "docs/adr/0001-forest-of-qnt-slices.md",
+      "bytes": 7961,
+      "sha256": "73cbf7c6625866d77fe3397b8724b8154cf827b2a0d4880213907bf185690640",
+      "beforeCurrentBytes": 1523,
+      "currentBytes": 1523,
+      "removedCurrentBytes": 0,
+      "currentSha256": "6f94ac1b7c0843024e6fee7cda7615ece68e9bdb2b0d4614bf985f47c49fd395",
+      "claims": [],
+      "baseInventory": "forest-qnt-adr-reconciliation.json#/files/0/claims",
+      "status": "No new pruning: concise unresolved cross-target calibration, production composition and duplicate-algorithm contracts remain OPEN; existing closure checks are narrower than these requirements."
+    },
+    {
+      "path": "docs/mushroom-playbook/ARCHITECTURE.md",
+      "bytes": 7375,
+      "sha256": "cb78f1571a1b67c3780d4980c3e1e4345e27e23fced45974df00e03b1d278c64",
+      "beforeCurrentBytes": 4375,
+      "currentBytes": 3849,
+      "removedCurrentBytes": 526,
+      "currentSha256": "8de46d5d580a3523e8bc3c1b8d861467953113bf9a6801b56096d9322dedac82",
+      "claims": [
+        {
+          "sourceLines": [1, 1],
+          "sourceUtf8Span": [0, 33],
+          "sourceSha256": "4a9caf2bd4e5c85d2910bddb728615b3a303e8e334bf77c336607b05a6142088",
+          "classification": "restates-code",
+          "concept": "Navigation/section heading",
+          "disposition": "Retain headings for surviving contracts; removed illustration headings retired with their section.",
+          "owners": ["CONTEXT-MAP.md"]
+        },
+        {
+          "sourceLines": [3, 7],
+          "sourceUtf8Span": [34, 395],
+          "sourceSha256": "135a2f768232201e497323e1822a1c71dca4100cc2938ec4306f052c9d3ccea4",
+          "classification": "irreducible-judgment",
+          "concept": "Document authority routing",
+          "disposition": "Retain concise canonical owner links, no additional mechanical guarantee.",
+          "owners": ["CONTEXT-MAP.md", "docs/mushroom-playbook/AUTHORING.md"]
+        },
+        {
+          "sourceLines": [9, 9],
+          "sourceUtf8Span": [396, 431],
+          "sourceSha256": "331d55d4db8b2d9b564e89cc5fe4cb85747ee762ada27fae7ead325983f0d85b",
+          "classification": "restates-code",
+          "concept": "Navigation/section heading",
+          "disposition": "Retain headings for surviving contracts; removed illustration headings retired with their section.",
+          "owners": ["CONTEXT-MAP.md"]
+        },
+        {
+          "sourceLines": [11, 11],
+          "sourceUtf8Span": [432, 489],
+          "sourceSha256": "2867ec26bcd767cc669b70c8683a05a3789f650292fda608b308c31e7db5c325",
+          "classification": "restates-code",
+          "concept": "Rules foundation and independently owned corpus collection inventory",
+          "disposition": "Replace repeated role table with canonical collection-schema/publication-policy links. No whole-installation enforcement inferred.",
+          "owners": [
+            "packages/surface/src/surface/mushroom-collections.ts",
+            "docs/mushroom-playbook/AUTHORING.md"
+          ]
+        },
+        {
+          "sourceLines": [13, 17],
+          "sourceUtf8Span": [490, 1310],
+          "sourceSha256": "df30522e961419728b1ddc3170959bd750a56b118bd72411e7e62daae37c5063",
+          "classification": "restates-code",
+          "concept": "Rules foundation and independently owned corpus collection inventory",
+          "disposition": "Replace repeated role table with canonical collection-schema/publication-policy links. No whole-installation enforcement inferred.",
+          "owners": [
+            "packages/surface/src/surface/mushroom-collections.ts",
+            "docs/mushroom-playbook/AUTHORING.md"
+          ]
+        },
+        {
+          "sourceLines": [19, 24],
+          "sourceUtf8Span": [1311, 1759],
+          "sourceSha256": "955b0840ef33f07fe9616dee959073f104745a551079a29b59936029e82a6fa4",
+          "classification": "mechanically-enforceable",
+          "concept": "Composed corpus independence, explicit dependency edges and separate record-family catalogs",
+          "disposition": "Retain OPEN contract: current SRD catalog installation and per-corpus Mushroom projection do not establish complete composed-installation implementation.",
+          "owners": [
+            "packages/surface/src/surface/catalog-install.ts",
+            "packages/surface/src/surface/mushroom-collections.ts"
+          ]
+        },
+        {
+          "sourceLines": [26, 28],
+          "sourceUtf8Span": [1760, 1959],
+          "sourceSha256": "c8fe30b875c89f04c4e8245ae5bbca49441573d2d016f6e2101e906f6c5c83a0",
+          "classification": "mechanically-enforceable",
+          "concept": "Composed corpus independence, explicit dependency edges and separate record-family catalogs",
+          "disposition": "Retain OPEN contract: current SRD catalog installation and per-corpus Mushroom projection do not establish complete composed-installation implementation.",
+          "owners": [
+            "packages/surface/src/surface/catalog-install.ts",
+            "packages/surface/src/surface/mushroom-collections.ts"
+          ]
+        },
+        {
+          "sourceLines": [30, 35],
+          "sourceUtf8Span": [1960, 2411],
+          "sourceSha256": "d06f9b59e18afbd6a4299c388bdfdaf17345b19e76f18f0f5ae808f88d8090a7",
+          "classification": "mechanically-enforceable",
+          "concept": "Global installation identity uniqueness and no shadowing across all corpus/family owners",
+          "disposition": "Retain OPEN parent. Existing Mushroom and SRD per-corpus guards are bounded children, not the complete installation.",
+          "owners": [
+            "packages/surface/src/surface/mushroom-collections.ts",
+            "scripts/instruction-audit/mushroom-collection-contract-reconciliation.json"
+          ]
+        },
+        {
+          "sourceLines": [37, 47],
+          "sourceUtf8Span": [2412, 3196],
+          "sourceSha256": "d288daccb0b6c0e518e54e920193fe762b7062fdc5cb6fdc95e355825339dd54",
+          "classification": "mechanically-enforceable",
+          "concept": "Unique minimal client labels derived from canonical identity facts",
+          "disposition": "Retain OPEN: no composed label-derivation implementation or negative control established; do not equate record ids with client labels.",
+          "owners": ["docs/mushroom-playbook/ARCHITECTURE.md"]
+        },
+        {
+          "sourceLines": [49, 49],
+          "sourceUtf8Span": [3197, 3227],
+          "sourceSha256": "5e763ccfe47aca98447e203b4629a082f996a4f985aa320d0c8fb56b98f2d195",
+          "classification": "restates-code",
+          "concept": "Navigation/section heading",
+          "disposition": "Retain headings for surviving contracts; removed illustration headings retired with their section.",
+          "owners": ["CONTEXT-MAP.md"]
+        },
+        {
+          "sourceLines": [51, 55],
+          "sourceUtf8Span": [3228, 3580],
+          "sourceSha256": "4409ff1e3a8ed450a72d81e4b95b7ccf2aab17dee31f9b451ac64e93cf9566cc",
+          "classification": "mechanically-enforceable",
+          "concept": "Conditional example constraints: owner approval, independent authored identity and owning runtime support",
+          "disposition": "Already retired duplicate/example procedure; substantive open parent limits preserved in prior receipt and surviving owner contracts.",
+          "owners": [
+            "scripts/instruction-audit/mushroom-collection-contract-reconciliation.json",
+            "docs/mushroom-playbook/AUTHORING.md",
+            "ARCHITECTURE.md"
+          ]
+        },
+        {
+          "sourceLines": [57, 63],
+          "sourceUtf8Span": [3581, 3838],
+          "sourceSha256": "07bd93fba4e961961c6ddd26bba8ec6b38b34637c337b13981774c5d7173c603",
+          "classification": "restates-code",
+          "concept": "Existing structural admission and authored attack/save example",
+          "disposition": "Already removed code/data walkthrough; do not infer a shipped Mushroom execution path.",
+          "owners": [
+            "scripts/instruction-audit/mushroom-collection-contract-reconciliation.json"
+          ]
+        },
+        {
+          "sourceLines": [65, 70],
+          "sourceUtf8Span": [3839, 4289],
+          "sourceSha256": "3e46ce73fea6852ef1661fdf314ba2acf21d53430b9da71b0cec19e4e48f6864",
+          "classification": "mechanically-enforceable",
+          "concept": "Conditional example constraints: owner approval, independent authored identity and owning runtime support",
+          "disposition": "Already retired duplicate/example procedure; substantive open parent limits preserved in prior receipt and surviving owner contracts.",
+          "owners": [
+            "scripts/instruction-audit/mushroom-collection-contract-reconciliation.json",
+            "docs/mushroom-playbook/AUTHORING.md",
+            "ARCHITECTURE.md"
+          ]
+        },
+        {
+          "sourceLines": [72, 72],
+          "sourceUtf8Span": [4290, 4340],
+          "sourceSha256": "770eed95ee1b202d9d720e98c287d5183436e19896327ff1d882411e9f1f1296",
+          "classification": "restates-code",
+          "concept": "Navigation/section heading",
+          "disposition": "Retain headings for surviving contracts; removed illustration headings retired with their section.",
+          "owners": ["CONTEXT-MAP.md"]
+        },
+        {
+          "sourceLines": [74, 78],
+          "sourceUtf8Span": [4341, 4677],
+          "sourceSha256": "3ba3bd9cd767106579154b9672ff6081bc4315f8e0c62b93f3552124a44d74a0",
+          "classification": "restates-code",
+          "concept": "Existing structural admission and authored attack/save example",
+          "disposition": "Already removed code/data walkthrough; do not infer a shipped Mushroom execution path.",
+          "owners": [
+            "scripts/instruction-audit/mushroom-collection-contract-reconciliation.json"
+          ]
+        },
+        {
+          "sourceLines": [80, 81],
+          "sourceUtf8Span": [4678, 4775],
+          "sourceSha256": "5302e9102282a7b950f4b73c65bfdcba725f4b64a8dc773f8c88e1aef38b5ed6",
+          "classification": "irreducible-judgment",
+          "concept": "Hypothetical SRD/Mushroom comparison example",
+          "disposition": "Already retired illustrative table under frozen C; no hypothetical record introduced.",
+          "owners": [
+            "scripts/instruction-audit/mushroom-collection-contract-reconciliation.json"
+          ]
+        },
+        {
+          "sourceLines": [83, 89],
+          "sourceUtf8Span": [4776, 5812],
+          "sourceSha256": "deb34a41603c35b5ccbe29215ba1b6e3746640d67a2827bbab67e461397ec97d",
+          "classification": "irreducible-judgment",
+          "concept": "Hypothetical SRD/Mushroom comparison example",
+          "disposition": "Already retired illustrative table under frozen C; no hypothetical record introduced.",
+          "owners": [
+            "scripts/instruction-audit/mushroom-collection-contract-reconciliation.json"
+          ]
+        },
+        {
+          "sourceLines": [91, 95],
+          "sourceUtf8Span": [5813, 6181],
+          "sourceSha256": "dce92e5a226d0d2bb840de68f30aa03cbeecb37112247c1d0ff4b8f2f0a661b1",
+          "classification": "mechanically-enforceable",
+          "concept": "Conditional example constraints: owner approval, independent authored identity and owning runtime support",
+          "disposition": "Already retired duplicate/example procedure; substantive open parent limits preserved in prior receipt and surviving owner contracts.",
+          "owners": [
+            "scripts/instruction-audit/mushroom-collection-contract-reconciliation.json",
+            "docs/mushroom-playbook/AUTHORING.md",
+            "ARCHITECTURE.md"
+          ]
+        },
+        {
+          "sourceLines": [97, 97],
+          "sourceUtf8Span": [6182, 6211],
+          "sourceSha256": "98c75dbbd6a7ec77157e693613bab274553212b171b9537be6af2e3229e021d1",
+          "classification": "restates-code",
+          "concept": "Navigation/section heading",
+          "disposition": "Retain headings for surviving contracts; removed illustration headings retired with their section.",
+          "owners": ["CONTEXT-MAP.md"]
+        },
+        {
+          "sourceLines": [99, 99],
+          "sourceUtf8Span": [6212, 6258],
+          "sourceSha256": "241b62aaaacb8574008a37ee88610e84639c3b8e7e83e0e9e58cc933a9bfc8f4",
+          "classification": "mechanically-enforceable",
+          "concept": "Distinct listing/inspection/stateful discovery and provenance-neutral reducer interaction",
+          "disposition": "Retain OPEN: described caller/provenance contracts exceed inspected per-corpus projection and schemas; no semantic enforcement inferred from names or links.",
+          "owners": ["docs/mushroom-playbook/ARCHITECTURE.md"]
+        },
+        {
+          "sourceLines": [101, 110],
+          "sourceUtf8Span": [6259, 6959],
+          "sourceSha256": "4f9a493bfd82518a9b505a57e2f20b67e5d3b59a6ca3c9787f509b371781e0f1",
+          "classification": "mechanically-enforceable",
+          "concept": "Distinct listing/inspection/stateful discovery and provenance-neutral reducer interaction",
+          "disposition": "Retain OPEN: described caller/provenance contracts exceed inspected per-corpus projection and schemas; no semantic enforcement inferred from names or links.",
+          "owners": ["docs/mushroom-playbook/ARCHITECTURE.md"]
+        },
+        {
+          "sourceLines": [112, 117],
+          "sourceUtf8Span": [6960, 7375],
+          "sourceSha256": "67056e3baadc9dc7cc3506f60c17afd83da2e80a517d19e3412a05008036a0c9",
+          "classification": "mechanically-enforceable",
+          "concept": "Distinct listing/inspection/stateful discovery and provenance-neutral reducer interaction",
+          "disposition": "Retain OPEN: described caller/provenance contracts exceed inspected per-corpus projection and schemas; no semantic enforcement inferred from names or links.",
+          "owners": ["docs/mushroom-playbook/ARCHITECTURE.md"]
+        }
+      ],
+      "baseInventory": "mushroom-collection-contract-reconciliation.json#/claims",
+      "status": "Complete original nonempty paragraph/heading coverage at grouped-claim granularity; composed installation, label uniqueness, provenance-neutral option discovery and empirical retention remain OPEN."
+    },
+    {
+      "path": "packages/surface/README.md",
+      "bytes": 27391,
+      "sha256": "6d51b6ee388b03e75779d33d32c8ed21901d6b565168c74a9db4f1a450825bef",
+      "beforeCurrentBytes": 10213,
+      "currentBytes": 6336,
+      "removedCurrentBytes": 3877,
+      "currentSha256": "fc0977f11765b8060e49781d829026fdd141f9bd91ec3e0ab32842bc19792e6b",
+      "claims": [
+        {
+          "sourceLines": [58, 65],
+          "sourceUtf8Span": [3211, 3777],
+          "sourceSha256": "d5efe3a735ff136095a78af715d0a3e64441dbfe864bb89c7a3f9ea1d98f27c4",
+          "classification": "restates-code",
+          "concept": "Restriction representation: optional reference restriction, authoredExpression and nonempty unique closed deltas",
+          "disposition": "Delete schema/type restatement; retain authored-expression and identity-retaining narrowed-consumer requirements, which decoder validity does not enforce universally.",
+          "owners": [
+            "packages/surface/src/surface/stat-block-types.ts:StatBlockSpellInvocationRestriction",
+            "packages/surface/src/surface/schema-spell.ts:StatBlockSpellInvocationDeltasSchema",
+            "packages/surface/src/surface/stat-block-spell-invocation-delta-schema.test.ts"
+          ]
+        },
+        {
+          "sourceLines": [58, 65],
+          "sourceUtf8Span": [3211, 3777],
+          "sourceSha256": "d5efe3a735ff136095a78af715d0a3e64441dbfe864bb89c7a3f9ea1d98f27c4",
+          "classification": "mechanically-enforceable",
+          "concept": "Restriction expression stays presentation-only and consumers retain reference identity before narrowing deltas",
+          "disposition": "Retain concise OPEN consumer requirement. Existing schema assertions do not prove all consumers obey it.",
+          "owners": ["packages/surface/README.md"]
+        },
+        {
+          "sourceLines": [469, 474],
+          "sourceUtf8Span": [23171, 23585],
+          "sourceSha256": "6a8fa0d8b5ad1051d4d4fe95c3ffd6311fc0340eadf2c45e266d5b9c7f0c0399",
+          "classification": "irreducible-judgment",
+          "concept": "Historical resource-study setup",
+          "disposition": "Retire standing README narrative and future profiling instructions; preserve immutable original study link, including all raw numbers and limitations. No current performance claim or new benchmark.",
+          "owners": [
+            "git:825f142319b5972375807c3b5f3657555c2f3432:packages/surface/README.md#coverage-resource-study-591"
+          ]
+        },
+        {
+          "sourceLines": [476, 480],
+          "sourceUtf8Span": [23586, 24421],
+          "sourceSha256": "f3ab27099d05b15c62c0da35d7d0563bb2c414a0fa798623c79bed1f0b37c8cc",
+          "classification": "irreducible-judgment",
+          "concept": "Historical resource measurements",
+          "disposition": "Retire standing README narrative and future profiling instructions; preserve immutable original study link, including all raw numbers and limitations. No current performance claim or new benchmark.",
+          "owners": [
+            "git:825f142319b5972375807c3b5f3657555c2f3432:packages/surface/README.md#coverage-resource-study-591"
+          ]
+        },
+        {
+          "sourceLines": [482, 493],
+          "sourceUtf8Span": [24422, 25336],
+          "sourceSha256": "f945aa9bf57b05b84705fbc531057a2d7ee648f77757b1319343c30ecbd83b89",
+          "classification": "irreducible-judgment",
+          "concept": "Historical measurement limits",
+          "disposition": "Retire standing README narrative and future profiling instructions; preserve immutable original study link, including all raw numbers and limitations. No current performance claim or new benchmark.",
+          "owners": [
+            "git:825f142319b5972375807c3b5f3657555c2f3432:packages/surface/README.md#coverage-resource-study-591"
+          ]
+        },
+        {
+          "sourceLines": [495, 501],
+          "sourceUtf8Span": [25337, 25857],
+          "sourceSha256": "6d03d80737a5c992b6e950190f142408cd6aa0e75bf86f52df4e882bcae95d38",
+          "classification": "irreducible-judgment",
+          "concept": "Rejected optimization judgment",
+          "disposition": "Retire standing README narrative and future profiling instructions; preserve immutable original study link, including all raw numbers and limitations. No current performance claim or new benchmark.",
+          "owners": [
+            "git:825f142319b5972375807c3b5f3657555c2f3432:packages/surface/README.md#coverage-resource-study-591"
+          ]
+        },
+        {
+          "sourceLines": [503, 513],
+          "sourceUtf8Span": [25858, 26672],
+          "sourceSha256": "f1525869657e2ec35391ca43e9df5f18a71e637e16666403996ce533ec805fe4",
+          "classification": "irreducible-judgment",
+          "concept": "Historical phase attribution",
+          "disposition": "Retire standing README narrative and future profiling instructions; preserve immutable original study link, including all raw numbers and limitations. No current performance claim or new benchmark.",
+          "owners": [
+            "git:825f142319b5972375807c3b5f3657555c2f3432:packages/surface/README.md#coverage-resource-study-591"
+          ]
+        },
+        {
+          "sourceLines": [515, 520],
+          "sourceUtf8Span": [26673, 27143],
+          "sourceSha256": "dcdf85c46c67b700c68c789933538b9d274bce8ed0e68134a9fee8ff6b1a5458",
+          "classification": "irreducible-judgment",
+          "concept": "Suggested next profiling study",
+          "disposition": "Retire standing README narrative and future profiling instructions; preserve immutable original study link, including all raw numbers and limitations. No current performance claim or new benchmark.",
+          "owners": [
+            "git:825f142319b5972375807c3b5f3657555c2f3432:packages/surface/README.md#coverage-resource-study-591"
+          ]
+        }
+      ],
+      "baseInventory": "surface-readme-reconciliation.json#/files/0/claims",
+      "status": "Scoped follow-up only; existing whole original inventory retained. Printed Save fidelity, identity-retaining consumers, semantic taxonomy, private authority and empirical retention remain OPEN."
+    }
+  ],
+  "inspection": {
+    "actualOwnersRead": [
+      "CONTEXT-MAP.md",
+      "ARCHITECTURE.md",
+      "docs/mushroom-playbook/AUTHORING.md",
+      "packages/surface/src/surface/mushroom-collections.ts",
+      "packages/surface/src/surface/catalog-install.ts",
+      "packages/surface/src/surface/stat-block-types.ts:343-353",
+      "packages/surface/src/surface/schema-spell.ts:6450-6477",
+      "packages/surface/src/surface/stat-block-spell-invocation-delta-schema.test.ts",
+      "packages/surface/src/surface/stat-block-scoped-fidelity.test.ts:1010-1088"
+    ],
+    "limits": "Inspected decoder/test bodies are existing source evidence, not fresh execution. Printed-Save fidelity paragraph remains because comparison against a canonical projection is not by itself a proof that all six printed entries survive every authored/source path. Current install owner is explicitly SRD-only; do not relabel it complete multi-corpus installation."
+  },
+  "empirical": "Frozen A/B/C results and prune rule unchanged. Existing six-A non-open observations for Surface README remain in surface-readme-reconciliation.json. No new cohort or individual-document causal effect. Historical research survives in immutable git rather than standing package context.",
+  "verification": {
+    "executed": [],
+    "reason": "User requested postponing checks and parent batches all workers. These edits change only prose and audit receipts.",
+    "recommendedCombinedChecks": [
+      "existing migration-ledger.test.mjs after parent integration",
+      "existing markdown-link check for changed links"
+    ],
+    "notRequiredForThisDelta": [
+      "runtime suite",
+      "Quint/MBT",
+      "typecheck",
+      "new perf study"
+    ]
+  }
+}

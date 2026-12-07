@@ -22,21 +22,8 @@ Durable decisions that apply across all phases:
   The combined library is a view, not an authored collection. Mixed provenance
   or mixed distribution policy is invalid at collection boundaries.
 
-- **Classic non-SRD policy**: `classic2024NonSrdMechanicsUnitCollection`
-  contains public, renamed, mechanics-only authored `UnitRecord`s for Classic
-  mechanics not already covered by SRD. It intentionally preserves recognizable
-  execution semantics while excluding protected expression.
-- **Protected expression exclusion**: Classic non-SRD records must not copy
-  canonical names, descriptions, flavor text, examples, rules prose, unique
-  phrasing, table presentation, artwork/lore labels, or copyrighted naming
-  taxonomy where avoidable.
-- **Allowed mechanics facts**: Classic non-SRD records may preserve exact
-  level gates, prerequisites, activation timing, resource cadence, dice,
-  numerical values, damage types, conditions, durations, target shapes, action
-  economy, and structural relationships needed for execution.
-- **Synthetic naming**: Classic non-SRD human labels and ids use a stable
-  mushroom/fungi-themed synthetic namespace for review recognition. Names are
-  decorative and never semantic. Coverage/search uses structured fields.
+- **Public authoring policy**: [Mushroom publication policy](../docs/mushroom-playbook/AUTHORING.md)
+  owns permitted mechanics, synthetic identity, protected expression and publication review.
 - **Profile model**: QNT proves structural mechanics profiles, not individual
   authored Units. Unit coverage proves that every authored Unit maps to one or
   more supported profiles or to an explicit unsupported disposition.
@@ -59,19 +46,8 @@ Durable decisions that apply across all phases:
 
 ## Data Shape
 
-The planned artifacts should live under `plans/unit-profile-coverage/` until
-the tracer proves the shape belongs in a package or script boundary:
-
-- `collections.json`: generated or declared collection boundaries and
-  distribution policy.
-- `unit-claims.jsonl`: one row per authored Unit id, with collection id,
-  synthetic display label, profile ids, RAW requirement links, and closure
-  disposition.
-- `profiles.jsonl`: one row per stable mechanics profile id.
-- `task-claims.jsonl`: active-plan task claims against profile ids and Unit
-  coverage slices, without duplicating task status.
-- `UNIT_REPORT.md`: generated human report.
-- `unit-matrix.json`: generated machine report.
+[Artifact paths](../scripts/unit-profile-coverage-config.cjs) own the current
+collection, claim, profile and generated-report files.
 
 [Canonical vocabulary](../scripts/unit-profile-coverage-config.cjs) ·
 [Claim/evidence validation](../scripts/unit-profile-coverage-validation.cjs)

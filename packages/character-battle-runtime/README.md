@@ -1,10 +1,5 @@
 # @dnd/character-battle-runtime
 
-Composition package for Character Sheet and battle-runtime integration.
-
-This package owns Character Sheet to battle creature initialization and battle
-handoff settlement back onto an existing Character Sheet.
-
 Character Sheet inputs to this package are stored sheet state: mutable play
 state and selected identities. Battle initialization and settlement may observe
 capacity-rich snapshots, but Hit Point Maximum, Hit Dice capacity, ordinary

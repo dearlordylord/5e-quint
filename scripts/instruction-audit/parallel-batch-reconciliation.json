@@ -1,0 +1,164 @@
+{
+  "status": "Parallel edit batch: focused behavior, source ledger, focused ESLint, Bash syntax and repaired affected-typecheck integration fixture PASS. One clean combined affected typecheck and task-wide acceptance pending.",
+  "baseRevision": "3b255982eb76c5c53bbe0422ce48909933e2a71f",
+  "parallelOwners": 5,
+  "documents": [
+    {
+      "path": "docs/mushroom-playbook/ARCHITECTURE.md",
+      "beforeBytes": 4375,
+      "afterBytes": 3849,
+      "removedBytes": 526,
+      "currentSha256": "8de46d5d580a3523e8bc3c1b8d861467953113bf9a6801b56096d9322dedac82"
+    },
+    {
+      "path": "docs/research/chatgpt-plugin-submission-rejection-audit.md",
+      "beforeBytes": 35274,
+      "afterBytes": 11953,
+      "removedBytes": 23321,
+      "currentSha256": "4f4db0b63a1517ceb8efe77e99d996fd2a3559ced2bd8904da99d3b5429ecaad"
+    },
+    {
+      "path": "operations/public-mcp/README.md",
+      "beforeBytes": 20244,
+      "afterBytes": 19196,
+      "removedBytes": 1048,
+      "currentSha256": "34383b3b16d5a546eeb5fe9574201df42c961a70ddcb0b5d713bf25108c89cea"
+    },
+    {
+      "path": "packages/character-battle-runtime/README.md",
+      "beforeBytes": 1525,
+      "afterBytes": 1314,
+      "removedBytes": 211,
+      "currentSha256": "dfb793d0e71e43692efb342b492e5a70a733cdbe572e994a3c67cb612d25da76"
+    },
+    {
+      "path": "packages/mcp/README.md",
+      "beforeBytes": 33875,
+      "afterBytes": 32679,
+      "removedBytes": 1196,
+      "currentSha256": "e5c795bc31ae4112eed4cd8bc2931cf920ce1b44528e1632f312a08ddf03354d"
+    },
+    {
+      "path": "packages/shared-algebras/proofs/rule-core/README.md",
+      "beforeBytes": 1057,
+      "afterBytes": 1019,
+      "removedBytes": 38,
+      "currentSha256": "f623ae4c83cd4440bd6ca8261cb5b9579e4d84d4a191de4caff2b2665966920e"
+    },
+    {
+      "path": "packages/surface/README.md",
+      "beforeBytes": 10213,
+      "afterBytes": 6336,
+      "removedBytes": 3877,
+      "currentSha256": "fc0977f11765b8060e49781d829026fdd141f9bd91ec3e0ab32842bc19792e6b"
+    },
+    {
+      "path": "plans/COMMAND_DELEGATED_END_TURN_ATOMIC_REPLAY_SPEC.md",
+      "beforeBytes": 13811,
+      "afterBytes": 13884,
+      "removedBytes": -73,
+      "currentSha256": "b1f15317d1e778a767ed77a5beb6850cb37b3c1e9827657832afd1c7bf38d25f"
+    },
+    {
+      "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",
+      "beforeBytes": 15079,
+      "afterBytes": 13663,
+      "removedBytes": 1416,
+      "currentSha256": "34f987ae591bbc2053587129240cc8284d4e02e8e3d95a7c50db696426b64724"
+    },
+    {
+      "path": "plans/rules-kernel-coverage/README.md",
+      "beforeBytes": 16416,
+      "afterBytes": 13994,
+      "removedBytes": 2422,
+      "currentSha256": "6e2fcfd035166153de4c637772a89e336f2444e2364200519bb50b6af67d7fdd"
+    },
+    {
+      "path": "plans/unit-profile-coverage/README.md",
+      "beforeBytes": 23107,
+      "afterBytes": 21690,
+      "removedBytes": 1417,
+      "currentSha256": "fb7456ece4103fbf97224422fd76f3347199715ac2c298b8ba388dfeddb50eae"
+    },
+    {
+      "path": "prd/01_UNIT_PROFILE_PARITY_MBT.md",
+      "beforeBytes": 6225,
+      "afterBytes": 5929,
+      "removedBytes": 296,
+      "currentSha256": "e6321835f9e6339f60e377ac8b2952d26a4b7c17848f732c24c9fc62e6692092"
+    }
+  ],
+  "removedDocumentBytes": 35695,
+  "deliveryPruning": {
+    "capabilityOperationSummaries": 15,
+    "capabilityPerRoleBytes": "capability-projection-inline-reconciliation.json#/pruning/contextUtf8Bytes",
+    "benchmarkSuffixBytesPerRoleInvocation": 220,
+    "benchmarkRolePrompts": 3,
+    "generationFormatSentences": 2,
+    "cataloguePromptSourceBytes": 238
+  },
+  "behaviorQualification": {
+    "samples": [
+      {
+        "label": "history-digest-negative",
+        "exit": 1,
+        "seconds": 1.963,
+        "command": [
+          "pnpm",
+          "exec",
+          "vitest",
+          "run",
+          "packages/mcp/src/public-deployment-operations.test.ts",
+          "-t",
+          "records and restores the preceding",
+          "--pool=threads",
+          "--maxWorkers=1"
+        ]
+      },
+      {
+        "label": "inline-history-batch-positive",
+        "exit": 0,
+        "seconds": 15.985,
+        "command": [
+          "pnpm",
+          "exec",
+          "vitest",
+          "run",
+          "packages/mcp/src/public-deployment-operations.test.ts",
+          "scripts/raw-swarm/fixed-scenario-benchmark.test.ts",
+          "scripts/raw-swarm/scenario-campaign.test.ts",
+          "-t",
+          "public MCP deployment operations|preparation calls an exact|captured direct-read|generated output target|structured reads and external|generation prompt|compares every|rejects invalid bounds|rejects malformed|catalogue|comparison",
+          "--pool=threads",
+          "--maxWorkers=1"
+        ]
+      }
+    ],
+    "negativeFailure": "Existing malformed-history assertion343: weak actual shared validator failed to reject invalid release. Helper restored byte-for-byte.",
+    "positive": "13 selected tests across3 files PASS;75 unselected tests not claimed.",
+    "negativeLogSha256": "4132b67853a4ec94845375c4a4936c4d3c98e9be3774c9530919899ce6785fdf",
+    "positiveLogSha256": "439815f03051fbbfc116ba069f2546bd69ad689f1d60f6f805c76a4b4f02a2a8",
+    "helperSha256": "8f32bb7f806098e183ee59fbb0dafec608348f020fa974c54921a7336c2b9ef6",
+    "review": "Independent read-only review of helper,3 callers,packaging and malformed history fixtures: no findings.",
+    "limits": "Mocked external Docker/host commands; actual admission scripts execute. No registry authenticity, deployed host, semantic recognition or timing speedup claim."
+  },
+  "inventoryQualification": {
+    "command": "node --test scripts/instruction-audit/migration-ledger.test.mjs",
+    "exit": 0,
+    "nodeWallMilliseconds": 1707.709083,
+    "scope": "Existing full-source validator/negative controls now include50-section ASSUMPTIONS inventory. No semantic completion."
+  },
+  "pending": [
+    "one pnpm typecheck:affected on clean combined revision",
+    "stable whole-task integration and final retention/cost qualification"
+  ],
+  "resourcePolicy": "No worker verification runs or per-document full check. Use shared lock, one combined affected typecheck, reuse unaffected passed stages; no new CI stage.",
+  "focusedEslint": "PASS:9 changed JavaScript/TypeScript files; no findings",
+  "bashSyntax": "PASS:shared helper and3 callers",
+  "affectedTypecheckFixture": {
+    "command": "pnpm check:affected-typecheck",
+    "exit": 0,
+    "reportedRejectionMilliseconds": 1760,
+    "repair": "Copy imported workspace-projects.mjs into existing isolated integration fixture. Existing runtime-pass/type-fail, corrected-pass, input-mutation and moved-test checks retained."
+  }
+}

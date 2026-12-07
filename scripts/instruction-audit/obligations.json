@@ -2035,13 +2035,17 @@
           "clause": "verify-config.sh enforces the named environment suffixes and immutable image digest before Compose reads the deployment."
         }
       ],
-      "scope": "verify-config.sh configuration admission. No registry existence, digest authenticity, deployed bytes, history-record parser or external provider qualification.",
+      "scope": "Configuration and current/previous retained release-history image admission before Compose/deploy/rollback. No registry existence, digest authenticity or deployed-byte qualification.",
       "mechanism": [
+        "operations/public-mcp/image-reference.sh",
         "operations/public-mcp/verify-config.sh",
+        "operations/public-mcp/deploy.sh",
+        "operations/public-mcp/rollback.sh",
         "packages/mcp/src/public-deployment-operations.test.ts"
       ],
       "negativeControls": [
-        "public-mcp-operations-partial-reconciliation.json#digestRepair:old production guard accepts empty digest; new cases fail old implementation and pass corrected implementation."
+        "public-mcp-operations-partial-reconciliation.json#digestRepair:old production guard accepts empty digest; new cases fail old implementation and pass corrected implementation.",
+        "parallel-batch-reconciliation.json#behaviorQualification:actual weak shared helper admits malformed retained history; corrected shared helper rejects16 current/previous deploy/rollback combinations before Docker/history mutation."
       ],
       "ordinaryGate": "Existing @dnd/mcp production Vitest lane; no new CI stage.",
       "disposition": "Replace root operations repetition with canonical admission owner link after real failing/passing regression.",

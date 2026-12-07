@@ -584,3 +584,7 @@ the existing phase-order assertion, then production bytes are restored exactly.
 Focused ESLint and ledger validation (1.229 s) pass. No live model, new test file
 or CI stage is added. Required affected typecheck is deferred to the combined
 inline-source batch; these prompt edits are not yet declared integration-ready.
+
+## Parallel documentation and inline-source batch
+
+Five independent owners made the [combined edits](parallel-batch-reconciliation.json) without running checks. The single focused three-file Vitest command selected13 tests and skipped75: 15.985s process wall,14.85s Vitest,1.80s test bodies. Imports dominated this observation (12.78s reported, overlapping transform time is not additive). The actual weak digest-helper negative control failed its existing history assertion in1.963s process wall. These are unpaired diagnostics, not before/after benchmarks. No new gate was added; one affected typecheck is reserved for the combined candidate.

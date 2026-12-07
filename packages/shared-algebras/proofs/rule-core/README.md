@@ -7,9 +7,9 @@
 
 - QNT fixtures are projection-shaped rule facts, not Surface mirrors.
 
-QCORE proofs model reusable procedure shapes. They do not enumerate authored
-Surface Unit ids or act as a catalog coverage mechanism. Concrete Unit identity
-coverage belongs to `plans/unit-profile-coverage/` and runtime projection tests.
+QCORE proofs do not enumerate authored Surface Unit ids or act as a catalog
+coverage mechanism. Concrete Unit identity coverage belongs to
+`plans/unit-profile-coverage/` and runtime projection tests.
 
 Callers must establish `canApplyResolvedDamageToPositiveHitPoints(...)` before
 using `applyResolvedDamageToPositiveHitPoints(...)`.

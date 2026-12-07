@@ -144,43 +144,11 @@ readiness gate.
 [Historical damage dry run](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/plans/rules-kernel-coverage/HIT_POINT_DAMAGE_RUST_DRY_RUN.md) ·
 [Historical recovery dry run](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/plans/rules-kernel-coverage/HIT_POINT_RECOVERY_RUST_DRY_RUN.md).
 
-- `semanticCore`: QNT owner files intended to supply executable rule semantics
-  for the obligation. Every path must also be declared by the obligation's QNT
-  owner list.
-- `proofOnly`: QNT files that support proof, induction, fixtures, or tests but
-  are not intended as generator input for implementation semantics.
-- `bridgeOwners`: optional QNT runtime-application or projection bridges for the
-  obligation. Every listed path must be declared in the obligation's
-  `bridgeOwners`, classified as `bridge`, and is included in the checked QNT
-  registry denominator without becoming generator input.
-- `generatorSubset`: the observed QNT language constructs a future generator
-  would need for the row. The subset vocabulary is checked as row data today and
-  is intentionally refined by the C-lane generation-subset tasks.
-- `blockedBy`: concrete blockers that prevent treating the row as
-  generation-subset-clean. `fixture-bound` and `blocked` rows require at least
-  one blocker; other statuses use an empty array for no known blockers. Omitted
-  arrays are invalid.
-- `followUpTaskIds`: optional `RKBC-*` rules-kernel follow-up task ids that own
-  blocker resolution. `fixture-bound` and `blocked` rows require at least one
-  follow-up task id so blocker rows cannot leave future work untracked. Each id
-  must also be present in the canonical
-  [`task-claims.jsonl`](../unit-profile-coverage/task-claims.jsonl) ledger;
-  selected-identity evidence task ids are not follow-up owners. The checker
-  rejects syntactically valid ids that have no canonical task claim.
-
-Generator-readiness statuses are:
-
-- `not-assessed`: the obligation has no C-lane classification claim yet. This
-  status is invalid for covered obligations with a `semantic-core` QNT owner.
-- `semantic-core-candidate`: semantic-core files and their observed subset are
-  identified, but the row is not yet certified generation-subset-clean.
-- `generation-subset-clean`: semantic-core files are identified, the subset is
-  recorded, and there are no known blockers for generation-subset cleanliness.
-- `fixture-bound`: executable semantics are present, but fixture, run-test, proof,
-  or bounded-world coupling prevents direct generator consumption until the
-  listed blockers are resolved.
-- `blocked`: the row has a concrete generator-readiness blocker and is not a
-  semantic-core candidate in its current shape.
+[Row validation](../../scripts/rules-kernel-coverage-check.cjs) owns required fields,
+owner joins, blockers and follow-up task references.
+[Readiness vocabulary](../../scripts/rules-kernel-coverage-config.cjs) owns
+statuses and generator-subset terms. A clean row records assessed readiness; it
+does not establish that a generator exists or that all semantics are covered.
 
 QNT owner roles are:
 
@@ -222,16 +190,9 @@ QNT owner roles are:
 
 ## Statuses
 
-- `covered`: QNT owner, production runtime owner, and parity witness are all
-  present and marked in source.
-- `needs-qnt-owner`: reducer semantics exist, but no QNT owner is recorded.
-- `needs-parity-witness`: QNT ownership exists, but current TS is not connected
-  by an executable witness.
-- `needs-surface-evidence`: reducer semantics exist, but the Surface/profile
-  join is not yet proved by deterministic evidence.
-- `boundary-only`: intentionally outside QNT reducer semantics.
-- `unsupported-by-admission`: Surface/catalog pressure is known, but current TS
-  should reject it before reducer execution.
+[Status vocabulary](../../scripts/rules-kernel-coverage-config.cjs) and
+[covered-owner validation](../../scripts/rules-kernel-coverage-check.cjs) define
+the accepted statuses and required evidence markers.
 
 During bootstrap, transitional statuses are allowed so the baseline can be
 audited. After closure, new reducer semantics should enter only as `covered`,

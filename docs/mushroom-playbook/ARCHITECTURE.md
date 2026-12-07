@@ -9,13 +9,11 @@ owned by the [Surface schemas](../../packages/surface/src/surface/mushroom-colle
 
 ## Foundation and authored corpora
 
-The Mushroom-enabled product keeps three roles distinct:
-
-| Role                 | Supplies                                                                            | Relationship                                       |
-| -------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------- |
-| SRD rules foundation | Reusable rules semantics, typed capabilities, runtime procedures, and formal owners | Required by both SRD and Mushroom-authored records |
-| SRD authored corpus  | Provenance-homogeneous SRD Unit and Stat Block collections                          | Composed unchanged into the product                |
-| Mushroom Corpus      | Separately owned, provenance-homogeneous Mushroom Unit and Stat Block collections   | Composed alongside the SRD authored corpus         |
+The SRD and Mushroom corpora share the rules foundation and remain separately
+owned collections under the [publication policy](AUTHORING.md). Their public
+shapes and homogeneous provenance are defined by the
+[SRD schemas](../../packages/surface/src/surface/schema.ts) and
+[Mushroom schemas](../../packages/surface/src/surface/mushroom-collections.ts).
 
 Product composition assumes the SRD rules foundation and the unchanged SRD
 authored corpus. This co-installation does not make every Mushroom record depend

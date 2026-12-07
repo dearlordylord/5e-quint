@@ -311,6 +311,45 @@ describe("public MCP deployment operations", () => {
       ).toThrow("different operations identities");
       writeFileSync(historyPath, validHistory);
 
+      const malformedImageDigests = [
+        "",
+        "a".repeat(63),
+        "g".repeat(64),
+        `${"a".repeat(64)}:latest`,
+      ];
+      for (const recordIndex of [0, 1]) {
+        for (const invalidDigest of malformedImageDigests) {
+          const malformedHistory = validHistory
+            .split("\n")
+            .map((record, index) =>
+              index === recordIndex
+                ? record.replace(
+                    /@sha256:[0-9a-f]{64}/u,
+                    `@sha256:${invalidDigest}`,
+                  )
+                : record,
+            )
+            .join("\n");
+          writeFileSync(historyPath, malformedHistory);
+          for (const operation of ["deploy.sh", "rollback.sh"] as const) {
+            writeFileSync(commandLog, "");
+            expect(() =>
+              runOperation(
+                operation,
+                environmentFile,
+                binaryDirectory,
+                commandLog,
+              ),
+            ).toThrow(/failed \(65\):[\s\S]*release[^\n]*invalid/iu);
+            const commands = readFileSync(commandLog, "utf8");
+            expect(commands).not.toContain(" up --detach");
+            expect(commands).not.toContain(" pull");
+            expect(readFileSync(historyPath, "utf8")).toBe(malformedHistory);
+          }
+        }
+      }
+      writeFileSync(historyPath, validHistory);
+
       installFailForArgumentOnceCommand(
         binaryDirectory,
         "rm",
@@ -324,12 +363,7 @@ describe("public MCP deployment operations", () => {
       expectReleaseHistory(releaseDirectory, ["3", "1"]);
 
       const disabledConfiguration = readFileSync(environmentFile, "utf8");
-      for (const invalidDigest of [
-        "",
-        "a".repeat(63),
-        "g".repeat(64),
-        `${"a".repeat(64)}:latest`,
-      ]) {
+      for (const invalidDigest of malformedImageDigests) {
         writeFileSync(
           environmentFile,
           disabledConfiguration.replace(

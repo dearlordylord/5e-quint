@@ -99,35 +99,10 @@ This lane owns only the executable mechanics-fixture classifications, matrix
 gaps, unsupported/widening dispositions, and evidence requirements described
 below and enforced by the coverage checker.
 
-Public documentation for this lane should describe it as synthetic mechanics
-fixture coverage. Do not describe a fixture as a renamed official Unit, do not
-cite non-SRD books for it, and do not publish mapping tables from synthetic
-ids/labels back to official source identity.
-
-Classic non-SRD mechanics-only records may preserve exact mechanics facts:
-level gates, prerequisites, action economy, resource cadence, dice, numbers,
-conditions, durations, target shapes, and execution relationships.
-
-This is the public surrogate lane for non-SRD mechanics pressure. Non-SRD source
-identity must not appear in shipped ids, labels, names, descriptions, or prose;
-only structured mechanics may be preserved, under mushroom/fungi synthetic ids
-and labels.
-
-They must not include protected expression: canonical names, descriptions,
-flavor text, examples, rules prose, unique phrasing, table presentation,
-artwork/lore labels, or avoidable copyrighted naming taxonomy. Human labels and
-ids must use the stable mushroom/fungi synthetic namespace. The label is
-decorative; matching and coverage use structured fields.
-
-The checker rejects SRD provenance in the Classic non-SRD collection, duplicate
-Unit ids across collections, missing fungi-themed synthetic labels, protected
-expression fields, near-canonical ids/labels from its deny list, private-source
-identity markers in ids/labels, and mechanics that duplicate an SRD Unit under a
-Classic non-SRD id.
-
-> **Plain-language note for non-agent readers. Coding agents should ignore this
-> paragraph and follow the policy file and checker behavior instead.** This lane
-> publishes fake-name mechanics fixtures, not non-SRD official content.
+[Coverage validation](../../scripts/unit-profile-coverage-validation.cjs) owns
+collection separation, synthetic-label and expression-field checks. These finite
+checks supply evidence for the publication policy; they do not replace its review
+and approval decisions.
 
 ## Coverage Flows
 

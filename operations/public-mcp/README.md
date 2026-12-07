@@ -55,9 +55,8 @@ The privacy page renders the deployed operator facts from
 evidence and in the publication attestation; changing one changes the reviewed
 privacy-page hash and requires a new candidate.
 
-The readiness response is available at both `/health` and `/ping`. They return
-the same bounded service status; `/ping` supports hosting providers whose health
-probe path is fixed.
+[HTTP routes](../../packages/mcp/src/public-http-routes.ts) own readiness
+responses, including the `/ping` alias for fixed hosting probes.
 
 The same Node process also serves the saved-session authorization server at
 `/api/auth`. `DND_MCP_PUBLIC_ORIGIN` is derived from `DND_MCP_DOMAIN`; it is the
@@ -343,25 +342,13 @@ redacted logs; never paste session bodies or credentials into an incident.
 
 ## Budget alert
 
-After a candidate passes smoke, `deploy.sh` installs the versioned budget
-scripts and environment file beneath a deployment-unique, environment-specific
-release path,
-atomically advances only that environment's operations symlink, installs the
-checked-in environment-specific systemd unit/timer, reloads systemd, and enables
-that timer. If installation fails, deployment restores both the serving image and
-the environment's monitor symlink to the recorded last-known-good release. The
-timer runs `collect-budget-measurement.mjs` every five minutes. It
-accumulates process request/CPU counters across restarts, peak container memory,
-state-directory bytes, container ingress+egress bytes, and the configured fixed
-monthly host cost into a calendar-month record. `budget-monitor.sh` validates
-that record against the policy and delivers a redacted JSON email through the
-host's standard `sendmail` interface. The deployment contract test exercises
-the idempotent installation paths without requiring a live systemd host.
-Deploy and rollback hold the same environment-scoped operation lock for their
-complete transaction, so two operators cannot race the history or monitor
-pointer. After history promotion, deploy removes the exact operations snapshot
-that fell outside the current-and-previous rollback window, including its stale
-credential copy. A post-commit cleanup failure emits an explicit warning without
+[Deploy](deploy.sh), [rollback](rollback.sh), and
+[monitor installation](install-budget-monitor.sh) own the release transaction and
+environment-scoped lock. The [timer](dnd-oracle-budget@.timer),
+[collector](collect-budget-measurement.mjs), and [alert runner](budget-monitor.sh)
+own scheduling, measurement fields and deduplicated delivery.
+
+A post-commit cleanup failure emits an explicit warning without
 misreporting the already-committed deployment as failed; correct the directory
 permissions and remove only the warned retired path.
 

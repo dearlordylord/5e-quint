@@ -1,0 +1,45 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "status": "Bounded follow-up, no prose changes: no safe additional restatement deletion identified in inspected sections. Neither source is promoted to complete or empirically qualified.",
+  "files": [
+    {
+      "path": "ASSUMPTIONS.md",
+      "bytes": 59613,
+      "sha256": "1d2656320f7fb0fd4eae30bfd9b4afd2be9af1bc193f60e769228d6050796bbd",
+      "currentBytes": 59452,
+      "currentSha256": "d3db2ba48433464c82f7adcb94031cab3fd078aaf6eb1b6cdf565922f4f88bc7",
+      "baseInventory": "assumptions-runtime-reconciliation.json",
+      "changed": false,
+      "assessment": "Keep interpretation choices and source-gap rationale. Existing A88/A89 receipt is partial; this bounded follow-up does not complete original-body classification, check RAW accuracy, or prove behavior."
+    },
+    {
+      "path": "battle/DOMAIN.md",
+      "bytes": 7287,
+      "sha256": "c8a84f69f813d79320b707821fd5417ff2c8681daeab80c0b85cb016b577d979",
+      "currentBytes": 698,
+      "currentSha256": "5d35130807241092e309d8493d2b2f60ed20a72e1faa0a24ed0bce3e8158b0e7",
+      "baseInventory": "battle-domain-glossary-reconciliation.json",
+      "changed": false,
+      "assessment": "Current 15-line document is canonical navigation plus four explicitly open transaction/interrupt/spatial/effect parents. Shared vocabulary already moved to UBIQUITOUS_LANGUAGE.md; remaining requirements are not superseded by that glossary. Existing full-original byte inventory remains authoritative."
+    }
+  ],
+  "inspection": {
+    "owners": [
+      "CONTEXT-MAP.md",
+      "UBIQUITOUS_LANGUAGE.md#action-lifecycle",
+      "UBIQUITOUS_LANGUAGE.md#riders",
+      "scripts/instruction-audit/assumptions-runtime-reconciliation.json",
+      "scripts/instruction-audit/battle-domain-glossary-reconciliation.json"
+    ],
+    "readLimits": "battle/DOMAIN.md read fully. Assumptions headings/owner locators and selected current A63-A77 bodies inspected; initial combined full reads were truncated and are not treated as complete-body evidence. No assertion about all remaining assumptions follows from this subset."
+  },
+  "remaining": {
+    "ASSUMPTIONS.md": "Full original claim inventory outside existing A88/A89 receipt, semantic owner/probe reconciliation and concise retention remain open. Interpretation choices cannot be deleted merely because implementation matches them.",
+    "battle/DOMAIN.md": "Atomic cross-participant updates, interrupt applicability/nesting/completion/resource ownership, Table spatial relationships and effect/link propagation remain open mechanical parents."
+  },
+  "verification": {
+    "executed": [],
+    "reason": "No source edits and user requests batching/deferred checks. Parent can include this evidence record in existing ledger validation; no runtime/QNT/typecheck needed."
+  },
+  "empirical": "Frozen cohorts unchanged; no individual-assumption efficacy inferred from bundle selection. No PHB+ identity or source text copied into this receipt."
+}

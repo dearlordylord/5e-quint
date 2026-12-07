@@ -25,6 +25,7 @@ try {
   for (const file of [
     "affected-typecheck.mjs",
     "verification-receipts.mjs",
+    "workspace-projects.mjs",
     "assert-resource-lock.sh",
   ])
     copyFileSync(join(root, "scripts", file), join(fixture, "scripts", file));

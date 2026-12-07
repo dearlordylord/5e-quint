@@ -23,10 +23,9 @@ boundary and prove it through the real public resolution flow.
 
 ## Solution
 
-Introduce one private, Command-owned operation for projecting the result of a
-delegated End Turn back through the enclosing Command Battle Act. The operation
-uses the enclosing replay root as its canonical pre-resolution boundary and
-matches the real battle resolution result exhaustively.
+The shared replay owner projects delegated End Turn back through the enclosing
+Command Battle Act. It must use the enclosing replay root as its canonical
+pre-resolution boundary and match the real battle resolution result exhaustively.
 
 For an unresolved result, it preserves the requested holes and legitimate route
 or frontier metadata while restoring the enclosing state, Command subject, and
@@ -94,9 +93,10 @@ unchanged.
 
 ## Implementation Decisions
 
-1. The projection operation is private to the Command execution module. It is not
-   a public battle-runtime API and is not shared with spatial or unrelated
-   procedures whose atomicity rules differ.
+1. Shared replay ownership lives in
+   [turn-boundary lifecycle](../packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts)
+   and [replay continuation](../packages/battle-runtime/src/battle-reducer/replay-continuation.ts).
+   The observable atomicity and metadata requirements below remain acceptance contracts.
 2. The operation consumes the real battle resolution result. No prototype-only
    result union, reduced metadata shape, or parallel execution model is retained.
 3. The enclosing replay root is represented by already-existing canonical facts.

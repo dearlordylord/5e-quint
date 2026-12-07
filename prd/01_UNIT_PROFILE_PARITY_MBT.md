@@ -54,12 +54,8 @@ The source artifacts for implementation detail are:
 - [Generated Unit report](../plans/unit-profile-coverage/unit-matrix.json)
 - [Coverage matrix plan](../plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md)
 
-Authored Unit sources are not all the same boundary. SRD-backed Unit records
-live in this repo. Private PHB/XPHB pressure lives outside this repo and must
-only surface here through public mechanics-only Classic non-SRD records,
-synthetic labels, matrix gaps, or not-in-catalog admission gaps for records
-that exist in this repo but are not installed. Provenance, structured input,
-and runtime projection remain separate throughout the flow.
+[Mushroom publication policy](../docs/mushroom-playbook/AUTHORING.md) owns
+non-SRD identity, source separation and public authoring constraints.
 
 ## Implementation Decisions
 

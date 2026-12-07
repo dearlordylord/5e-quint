@@ -99,6 +99,12 @@
         "scopeCause": "Existing affectedPackages returns all packages for any path outside a workspace project, including operations and audit metadata."
       },
       "limits": "Final combined milestone and hosted CI remain separate. This passed input set is not automatically invalidated by later unrelated prose edits."
+    },
+    "historyExtension": {
+      "receipt": "parallel-batch-reconciliation.json#/behaviorQualification",
+      "canonicalHelper": "operations/public-mcp/image-reference.sh",
+      "callers": ["verify-config.sh", "deploy.sh", "rollback.sh"],
+      "qualification": "Actual weak shared helper negativeFAIL; corrected combined13selectedtestsPASS, including16malformed current/previous deploy/rollback history cases. FocusedESLint+Bash syntaxPASS; affectedtypecheck pending."
     }
   }
 }
