@@ -133,6 +133,40 @@ export function attackHitBonusActionSpellSpendAvailable(
   );
 }
 
+/** Why a spell at the hit is refused when its own Spell Slot or use is gone. */
+export const ATTACK_HIT_SPELL_SPEND_GONE_MESSAGE =
+  "The spell's Spell Slot or use is no longer available.";
+
+/**
+ * Why a spell at the hit is refused when a spell already expended a Spell
+ * Slot this turn, a creature expending only one Spell Slot to cast a spell on
+ * a turn.
+ */
+export const ATTACK_HIT_SPELL_SLOT_TURN_MESSAGE =
+  "The attacker already expended a Spell Slot to cast a spell this turn.";
+
+/**
+ * Why the attacker can no longer cast a spell at the hit, or `null` while
+ * {@link attackHitBonusActionSpellSpendAvailable} holds: the spell's own slot
+ * or use gone, the one Bonus Action spent, or a Spell Slot already expended
+ * this turn, checked in that order.
+ */
+export function attackHitBonusActionSpellSpendRefusal(
+  state: BattleState,
+  attacker: CharacterBattleCreatureState,
+  invocation: AttackHitBonusActionSpellInvocation,
+): string | null {
+  if (!spellHasAvailableSpend(attacker, invocation)) {
+    return ATTACK_HIT_SPELL_SPEND_GONE_MESSAGE;
+  }
+  if (!canSpendBonusAction(state.currentTurnResources)) {
+    return ONE_ATTACK_HIT_BONUS_ACTION_SPELL_MESSAGE;
+  }
+  return attackHitBonusActionSpellSpendAvailable(state, attacker, invocation)
+    ? null
+    : ATTACK_HIT_SPELL_SLOT_TURN_MESSAGE;
+}
+
 /** The spell of one kind (`isOfKind`) a use at the hit casts, if `useRef` is one. */
 export function attackHitBonusActionSpellInvocation<
   Invocation extends AttackHitBonusActionSpellInvocation,

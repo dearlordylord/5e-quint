@@ -23,7 +23,9 @@ import {
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV31E searing_smite
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-after-hit-restraint-turn-start-damage spell.invocation-after-hit-timed-damage-save
 import { movementFeet } from "@dnd/shared/types";
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
+import { markSpellSlotExpendedThisTurn } from "./battle-reducer/spell-turn-resources.ts";
 import { characterSpellInvocationRefForProcedureRefForTest } from "./battle-runtime.test-support.ts";
 import {
   ensnaringStrikeHelperId,
@@ -1633,6 +1635,56 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
       tag: "invalid",
       message:
         "A hit can take only one spell cast with the attacker's one Bonus Action.",
+    });
+  });
+
+  test("ordered after the damage, once a spell in a Reaction window expended this turn's Spell Slot, it is refused for that Spell Slot", () => {
+    const { subject, damaged, declined, decision } =
+      ensnaringAfterARebukeWindow(false);
+    // The attacker cast a spell with a Spell Slot in the window on the damage
+    // (Counterspell on Hellish Rebuke, say): its Bonus Action is still free.
+    const slotSpent = {
+      ...declined.state,
+      currentTurnResources: Result.getOrThrow(
+        markSpellSlotExpendedThisTurn(
+          declined.state.currentTurnResources,
+          spellCasterId,
+        ),
+      ),
+    };
+    expect(
+      resolveBattleSubject({
+        state: slotSpent,
+        subject,
+        fills: [...damaged, triggeredUseDecisionFill(decision, "use")],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "The attacker already expended a Spell Slot to cast a spell this turn.",
+    });
+  });
+
+  test("ordered after the damage, once its Spell Slot is gone, it is refused for that slot", () => {
+    const { subject, damaged, declined, decision } =
+      ensnaringAfterARebukeWindow(false);
+    const slotsGone = structuredClone(declined.state);
+    const attacker = requireCombatant(slotsGone, spellCasterId);
+    if (attacker.origin.kind !== "character") {
+      throw new Error("Expected the attacker to be a character.");
+    }
+    for (const slot of attacker.origin.spellcasting?.spellSlots ?? []) {
+      Reflect.set(slot, "expended", slot.count);
+    }
+    expect(
+      resolveBattleSubject({
+        state: slotsGone,
+        subject,
+        fills: [...damaged, triggeredUseDecisionFill(decision, "use")],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "The spell's Spell Slot or use is no longer available.",
     });
   });
 

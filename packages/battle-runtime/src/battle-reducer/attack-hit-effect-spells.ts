@@ -25,10 +25,10 @@ import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { afterHitSaveGatedConditionSavingThrowOutcomeHole } from "./after-hit-save-gated-condition-hole.ts";
 import {
   attackHitBonusActionSpellInvocation,
-  attackHitBonusActionSpellSpendAvailable,
+  attackHitBonusActionSpellSpendRefusal,
+  ATTACK_HIT_SPELL_SPEND_GONE_MESSAGE,
   attackHitBonusActionSpellUses,
   attackHitSpellCastReactionFactsAsked,
-  ONE_ATTACK_HIT_BONUS_ACTION_SPELL_MESSAGE,
   openAttackHitPostCastWindow,
   openAttackHitSpellCastWindow,
   type AttackHitSpellCasting,
@@ -188,19 +188,16 @@ function nothingMore(
  * The casting begins: first the table's facts for the Reaction window on it,
  * when someone could react to it, then that window, before the spell takes
  * effect. A use ordered after the damage is refused here, before any window,
- * when a smite cast with the damage already spent the attacker's one Bonus
- * Action (or the spell's slot or use is gone).
+ * when the attacker can no longer cast it: a smite cast with the damage spent
+ * the one Bonus Action, a spell in a Reaction window expended this turn's
+ * Spell Slot, or the spell's slot or use is gone.
  */
 function beginCasting(
   casting: HitEffectSpellCasting,
   state: BattleState,
 ): TriggeredUseBodyResult {
-  if (!hitEffectSpellSpendAvailable(casting, state)) {
-    return {
-      tag: "invalid",
-      message: ONE_ATTACK_HIT_BONUS_ACTION_SPELL_MESSAGE,
-    };
-  }
+  const refusal = hitEffectSpellSpendRefusal(casting, state);
+  if (refusal !== null) return { tag: "invalid", message: refusal };
   const factsHole = attackHitSpellCastReactionFactsAsked(state, casting);
   if (factsHole !== null) return { tag: "needsHoles", holes: [factsHole] };
   return {
@@ -220,15 +217,14 @@ function beginCasting(
   };
 }
 
-function hitEffectSpellSpendAvailable(
+function hitEffectSpellSpendRefusal(
   casting: HitEffectSpellCasting,
   state: BattleState,
-): boolean {
+): string | null {
   const caster = state.combatants.get(casting.casterId);
-  return (
-    isCharacterBattleCreatureState(caster) &&
-    attackHitBonusActionSpellSpendAvailable(state, caster, casting.invocation)
-  );
+  return isCharacterBattleCreatureState(caster)
+    ? attackHitBonusActionSpellSpendRefusal(state, caster, casting.invocation)
+    : ATTACK_HIT_SPELL_SPEND_GONE_MESSAGE;
 }
 
 /**
