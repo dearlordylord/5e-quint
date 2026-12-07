@@ -8,33 +8,8 @@ state, and discover what you can do next.
 You make the choices; your assistant presents options and asks for missing
 information; the engine checks supported actions and resolves their effects.
 
-## What play looks like
-
-An example from a tested encounter, shortened for readability. Mira is a level 1
-fighter who bought and equipped a Longsword, Chain Mail, and Shield during
-character creation. The player supplies the rolls; the engine resolves the
-attack and updates the battle.
-
-> **Player:** What can Mira do?
->
-> **Assistant:** You can attack with your longsword. Which target?
->
-> **Player:** The goblin. It's 5 feet away. I'll roll at the table.
->
-> **Assistant:** Tell me your attack roll.
->
-> **Player:** 17 total.
->
-> **Assistant:** That hits. Roll a d8 for damage.
->
-> **Player:** 5.
->
-> **Assistant:** With your +3 damage modifier, that's 8 slashing damage.
-> The goblin has 2 HP left. Mira still has 13 HP. What would you like to do next?
-
-The choices and questions depend on the character and battle state. Your
-assistant discovers available actions and supplies your answers through MCP
-tools.
+The executable [character-to-battle example](https://github.com/dearlordylord/5e-quint/blob/master/packages/mcp/test-support/mcp-acceptance-scenarios.ts)
+is `verifyBaselineVertical`, exercised through the MCP protocol tests.
 
 ## What you can do
 

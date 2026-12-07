@@ -1,0 +1,117 @@
+{
+  "checkedAgainstCommit": "caf3e398bcc10da498de78f3e4124b23caadef99",
+  "status": "partial-source-pass-open",
+  "source": {
+    "path": "distribution/mcp/README.md",
+    "beforeBytes": 4295,
+    "beforeSha256": "1cafffe72051ae043d8cd1f0103667dc91b2052e8df6bd0a7d314175bfac583e",
+    "afterBytes": 3605
+  },
+  "claims": [
+    {
+      "classification": "restates-code",
+      "concept": "Handwritten numeric character-to-battle dialogue described as a tested encounter",
+      "owner": "packages/mcp/test-support/mcp-acceptance-scenarios.ts#verifyBaselineVertical",
+      "tests": "packages/mcp/src/mcp-protocol.test.ts",
+      "disposition": "Delete dialogue; link executable scenario instead.",
+      "qualificationLimit": "Inspected baseline fixture asserts 12 HP while removed dialogue says 13. Documentation inconsistency only; no engine rule change. Actual packed distribution consumer passed; this does not qualify every narrative journey or complete README claims."
+    },
+    {
+      "source": {
+        "path": "distribution/sdk/README.md"
+      },
+      "classification": "restates-code",
+      "concept": "Node version, package installation name, exports, license identifiers and handwritten imports",
+      "owners": [
+        "distribution/sdk/package.json",
+        "scripts/distribution/consumer.ts.txt",
+        "scripts/distribution/build.mjs#renderSdkReadme"
+      ],
+      "disposition": "Remove source prose cache; derive packaged technical reference during existing distribution build. Keep short product-boundary introduction.",
+      "tests": [
+        "scripts/distribution/build.test.mjs: SDK consumer documentation follows changed package contracts and executable imports"
+      ],
+      "qualificationLimit": "Six focused unit tests, ESLint, and actual packed-consumer distribution gate passed. No publication or complete SDK support claim."
+    },
+    {
+      "source": {
+        "path": "plugins/dnd-srd-oracle/publication/README.md"
+      },
+      "classification": "restates-code",
+      "concept": "Duplicated pre-upload and final publication-attestation JSON templates",
+      "owners": [
+        "plugins/dnd-srd-oracle/publication/prepare-package.mjs#decodePublicationAttestation",
+        "packages/mcp/src/submission-live-attestation-schemas.ts#PublicationAttestationSchema"
+      ],
+      "disposition": "Remove handwritten shape copies; point to existing distinct stage decoders. Preserve operator sequence and external observations.",
+      "sourceTextSha256": "ebcf6c6a06b5babc68aaa980bf08ba77e8f9b41e6e5bc6ff2b71d881aedddf69",
+      "removedBytes": 2796,
+      "qualificationLimit": "Inspected both decoder shapes directly. This edit does not establish external identity, OAuth access, portal observations, or gate acceptance."
+    },
+    {
+      "source": {
+        "path": "plugins/dnd-srd-oracle/publication/README.md"
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Historical fast-gate and cold-command timing observations and unmet optimization target",
+      "disposition": "Retire historical timing commentary from operational handoff; preserve source in Git history. No new timing budget or performance claim introduced.",
+      "sourceTextSha256": "d472f5f4de73cb8a3c557af6acb12b9790e5549a2e56a67d97d71ffde0688527",
+      "removedBytes": 607,
+      "qualificationLimit": "Historical reports are measurements, not current guarantees or active acceptance gates. Existing mandatory correctness gates unchanged."
+    },
+    {
+      "source": {
+        "path": "plugins/dnd-srd-oracle/publication/README.md"
+      },
+      "classification": "restates-code",
+      "concept": "Repeated package builder file inventory, rejection predicates and final evidence-gate invariants",
+      "owners": [
+        "plugins/dnd-srd-oracle/publication/prepare-package.mjs",
+        "packages/mcp/src/submission-live-gate.ts"
+      ],
+      "tests": [
+        "packages/mcp/src/plugin-publication-package.test.ts",
+        "packages/mcp/src/submission-live-gate.test.ts"
+      ],
+      "disposition": "Remove contract summary and repeated deployment invocation; link executable owners and regression tests. Retain actual ordered operator commands above.",
+      "removedBytes": 1397,
+      "sourceTextSha256": "2faca80d744e7ae1094be625025c289331b8a187d4e74c58234ba533789648b5",
+      "qualificationLimit": "No fresh gate execution for this Markdown-only deletion. Names and relevant source sections inspected; existing checks retained without strengthening their scope to live external observations."
+    }
+  ],
+  "limits": [
+    "Remaining installation, delivery, capability and session claims are pending in the five-README batch.",
+    "Original inventory source-pass count remains 156/240.",
+    "Stable SDK/MCP package changes passed distribution qualification. Plugin source/publication README work remains open; no hosted-account or installed ChatGPT claims qualified.",
+    "Publication runbook partial pruning removes duplicate schemas and historical timings only. Remaining claims remain open; no source-pass count increment."
+  ],
+  "checks": [
+    {
+      "command": "node --test scripts/distribution/build.test.mjs",
+      "exitCode": 0,
+      "tests": 6,
+      "durationMilliseconds": 261.089905,
+      "scope": "Focused build-helper tests; not full distribution qualification."
+    },
+    {
+      "command": "pnpm check:distribution",
+      "exitCode": 0,
+      "logSha256": "a59bad69496bc3ed18acb7dbc9ff5e1f0945a40f7fd15500d916ca0ddff3cd03",
+      "scope": "Actual SDK/MCP build, packs, isolated SDK declaration/runtime consumer and MCP stdio smoke."
+    }
+  ],
+  "packedReadmes": [
+    {
+      "archive": "dist/npm/dearlordylord-dnd-mcp-0.2.0.tgz",
+      "archiveSha256": "9617f98f6072f59dc57069f1f8da1bd8f206f908546ccae64c45bf5152e9036c",
+      "readmeBytes": 3605,
+      "readmeSha256": "08c4ee8c2259eff1d067dff5a7db8590823875f25062560d0c7f6f0f59754ed8"
+    },
+    {
+      "archive": "dist/npm/dearlordylord-dnd-sdk-0.2.0.tgz",
+      "archiveSha256": "d9de0110d1e9a862d945652be991605c5b07880d66e0b966d2796b297f5ba491",
+      "readmeBytes": 1072,
+      "readmeSha256": "7ed1a6623c3b90dbeeb619be81d7c73a1300d2d42e30a8704ae358201509002e"
+    }
+  ]
+}

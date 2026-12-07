@@ -15,6 +15,47 @@ import { root, output, packages } from "./packages.mjs";
 import ts from "typescript";
 import { buildMcpDistribution } from "./build-mcp.mjs";
 
+export function renderSdkReadme(introduction, manifest, consumerSource) {
+  const consumer = ts.createSourceFile(
+    "consumer.ts",
+    consumerSource,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const imports = consumer.statements
+    .filter(
+      (statement) =>
+        ts.isImportDeclaration(statement) &&
+        ts.isStringLiteral(statement.moduleSpecifier) &&
+        statement.moduleSpecifier.text.startsWith(`${manifest.name}/`),
+    )
+    .map((statement) => statement.getText(consumer));
+  return `${introduction.trim()}
+
+## Install
+
+Node.js: \`${manifest.engines.node}\`.
+
+\`\`\`sh
+pnpm add ${manifest.name}
+\`\`\`
+
+## Imports
+
+These imports come from the compiled and executed packed-consumer example.
+
+\`\`\`ts
+${imports.join("\n")}
+\`\`\`
+
+Exports: ${Object.keys(manifest.exports)
+    .map((name) => `\`${name}\``)
+    .join(", ")}.
+
+License: ${manifest.license}. See LICENSE and NOTICE.
+`;
+}
+
 export const sdkCompilerOptions = {
   target: "ES2022",
   module: "ESNext",
@@ -272,7 +313,21 @@ export async function buildDistribution() {
     );
     for (const file of ["LICENSE", "NOTICE"])
       cpSync(resolve(root, file), resolve(directory, file));
-    cpSync(resolve(source, "README.md"), resolve(directory, "README.md"));
+    if (kind === "sdk") {
+      writeFileSync(
+        resolve(directory, "README.md"),
+        renderSdkReadme(
+          readFileSync(resolve(source, "README.md"), "utf8"),
+          manifest,
+          readFileSync(
+            resolve(root, "scripts/distribution/consumer.ts.txt"),
+            "utf8",
+          ),
+        ),
+      );
+    } else {
+      cpSync(resolve(source, "README.md"), resolve(directory, "README.md"));
+    }
   }
   await buildMcpDistribution();
   console.log(`Built SDK and MCP packages in ${output}`);

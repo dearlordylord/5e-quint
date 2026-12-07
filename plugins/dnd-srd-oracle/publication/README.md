@@ -25,15 +25,6 @@ DND_MCP_BUDGET_ALERT_RECIPIENT='notApplicable' \
   --output .artifacts/dnd-srd-oracle/submission-candidate.json
 ```
 
-The fast gate walks the complete canonical codec inventory as well as the
-advertised projection. Its measured scan and definition-build work was about
-0.57 seconds and 0.12 seconds respectively on the shared development host on
-2026-09-19. The end-to-end cold command did not meet the plan's sub-ten-second
-target: observed wall time ranged from 11.8 seconds to 51.5 seconds under host
-load, with one instrumented run spending about 16.6 seconds importing the
-existing MCP/server module graph. Treat ten seconds as an unmet optimization
-target, not an acceptance claim; correctness gates remain mandatory.
-
 The candidate command requires a clean checkout. Candidate schema v2 binds only
 facts that exist before deployment: the Git release, hosted tool contract,
 deterministic representative results, public pages, review policy, final Skill
@@ -56,7 +47,8 @@ later step:
    ```
 
 3. Create the external publication attestation with the identity, reviewer,
-   domain, requirements-review, and operator-data facts shown below. Do not add
+   domain, requirements-review, and operator-data facts required by the preparation
+   decoder. Do not add
    `portalScan` or `submissionTests` yet. Prepare the immutable upload package:
 
    ```sh
@@ -103,118 +95,21 @@ later step:
      --output .artifacts/dnd-srd-oracle/submission-evidence-packet.json
    ```
 
-The final command fails if the deployed release, normalized tool contract,
-public pages, candidate fingerprint, package bytes, exact case inventory,
-operator retention facts, requirement freshness, or post-deployment portal
-observations disagree. Its output contains hashes and attestations only.
-
-Generate the deployment attestation from the live production adapter. For the
-current Dokku host, run
-`pnpm verify:mcp:dokku-publication DEPLOYMENT_OUTPUT CANDIDATE_EVIDENCE` as documented
-in the [public MCP operations runbook](../../../operations/public-mcp/README.md).
-The verifier writes no credentials. The package command requires a successful
-live production attestation whose release exactly matches the source checkout,
-and rejects reserved/placeholder origins, publisher placeholders, endpoint paths
-that escape the verified origin, source-package targets, and non-empty output
-directories. It copies the manifest, Skill, brand assets, package README,
-LICENSE, and NOTICE; emits the public URLs; and writes
-`portal-submission.json` with listing copy, the exact empty MCP CSP, OAuth
-rationale, availability proposal, release notes, and the canonical five
-positive and three negative review cases. Directory submissions use **With
-MCP** and submit the production MCP server directly; the package intentionally
-contains no `.app.json` reference to an existing local or workspace integration.
+The [package builder](prepare-package.mjs) and
+[live gate](../../../packages/mcp/src/submission-live-gate.ts) own release,
+origin, digest, evidence-inventory and disclosure validation. Their regression
+coverage lives in [package tests](../../../packages/mcp/src/plugin-publication-package.test.ts)
+and [live-gate tests](../../../packages/mcp/src/submission-live-gate.test.ts).
 
 The attestation is an external, non-secret handoff artifact and must not be
 committed. Identity, domain, and reviewer-access statuses record facts already
-completed in the OpenAI portal; text in this file cannot make them true. Before
-package preparation its shape is:
+completed in the OpenAI portal; text in this file cannot make them true. The preparation decoder in
+[`prepare-package.mjs`](prepare-package.mjs) owns the pre-upload shape.
+The final [`PublicationAttestationSchema`](../../../packages/mcp/src/submission-live-attestation-schemas.ts)
+owns the post-install shape, including portal observations. These are different
+stages: prepare the package before adding `portalScan` and `submissionTests`.
 
-```json
-{
-  "publisherIdentity": {
-    "status": "verifiedInOpenAiPortal",
-    "name": "Exact verified publisher name",
-    "verifiedAt": "2026-08-25T20:00:00Z",
-    "attestedBy": "operator identity"
-  },
-  "reviewerAccess": {
-    "status": "provisionedInOpenAiPortal",
-    "mfaRequired": false,
-    "oauthScopes": "openid email play-sessions",
-    "attestedAt": "2026-08-25T20:01:00Z",
-    "attestedBy": "operator identity"
-  },
-  "domainVerification": {
-    "status": "verifiedInOpenAiPortal",
-    "origin": "https://dnd-oracle.apps.loskutoff.com",
-    "verifiedAt": "2026-08-25T20:02:00Z",
-    "attestedBy": "operator identity"
-  },
-  "submissionEvidence": {
-    "requirementsReview": {
-      "officialUrls": [
-        "https://developers.openai.com/plugins/deploy/app-review",
-        "https://developers.openai.com/plugins/deploy/submission",
-        "https://developers.openai.com/plugins/deploy/submission-errors"
-      ],
-      "reviewedAt": "2026-09-19T20:00:00Z",
-      "reviewedBy": "operator identity",
-      "changes": []
-    },
-    "operatorDataHandling": {
-      "hostingRecipients": ["Hetzner Online GmbH"],
-      "stderrRetention": "size-capped at 10 MiB per container; no fixed time window",
-      "ingressAccessLogRetention": "14 days",
-      "budgetMonitoring": "disabled",
-      "alertRecipient": "notApplicable",
-      "attestedAt": "2026-09-19T20:01:00Z",
-      "attestedBy": "operator identity"
-    },
-    "demoRecording": { "status": "notRecorded" }
-  }
-}
-```
-
-After installing and testing the generated package, replace `demoRecording`
-and add the other two members under `submissionEvidence`:
-
-```json
-{
-  "demoRecording": {
-    "status": "available",
-    "url": "https://dnd-oracle.apps.loskutoff.com/plugin-demo.mp4",
-    "reviewedAt": "2026-09-19T20:25:00Z",
-    "reviewedBy": "operator identity"
-  },
-  "portalScan": {
-    "candidateFingerprint": "candidate fingerprint",
-    "packageDigest": "digest printed by prepare-package.mjs",
-    "importedSurfaceMatches": true,
-    "scannedAt": "2026-09-19T20:10:00Z",
-    "scannedBy": "operator identity"
-  },
-  "submissionTests": {
-    "candidateFingerprint": "candidate fingerprint",
-    "packageDigest": "digest printed by prepare-package.mjs",
-    "origin": "https://dnd-oracle.apps.loskutoff.com",
-    "submissionCaseInventory": "candidate components.submissionCaseInventory",
-    "status": "passedWithReleaseBoundEvidence",
-    "completedAt": "2026-09-19T20:30:00Z",
-    "completedBy": "operator identity",
-    "caseResults": [
-      {
-        "caseId": "submission-browse-catalog",
-        "kind": "positive",
-        "outcome": "metExpectation",
-        "evidenceKind": "installedChatGpt",
-        "evidenceReference": "secure evidence reference"
-      }
-    ]
-  }
-}
-```
-
-The example shows one result for shape only. The live gate requires the exact
+The live gate requires the exact
 eight unique cases from `portal-submission.json`: all five positives with
 `installedChatGpt` evidence, the unrelated-history and unsupported-authored-
 content negatives with `candidateStaticEvaluation` evidence, and the stateful-

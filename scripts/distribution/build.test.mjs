@@ -5,7 +5,11 @@ import test from "node:test";
 import { resolve } from "node:path";
 import ts from "typescript";
 import { root } from "./packages.mjs";
-import { rewriteSdkOutput, sdkCompilerOptions } from "./build.mjs";
+import {
+  renderSdkReadme,
+  rewriteSdkOutput,
+  sdkCompilerOptions,
+} from "./build.mjs";
 
 const options = ts.convertCompilerOptionsFromJson(
   sdkCompilerOptions,
@@ -113,4 +117,25 @@ test("packed notices retain the local SRD attribution independent of line wrappi
       }),
     /Local SRD legal source must contain/,
   );
+});
+
+test("SDK consumer documentation follows changed package contracts and executable imports", () => {
+  const readme = renderSdkReadme(
+    "Synthetic introduction",
+    {
+      name: "@synthetic/rules",
+      engines: { node: ">=99" },
+      exports: { "./synthetic": {} },
+      license: "Synthetic-License",
+    },
+    'import { synthetic } from "@synthetic/rules/synthetic";\nimport assert from "node:assert";',
+  );
+  assert.match(readme, /pnpm add @synthetic\/rules/);
+  assert.match(readme, />=99/);
+  assert.match(
+    readme,
+    /import \{ synthetic \} from "@synthetic\/rules\/synthetic"/,
+  );
+  assert.match(readme, /Synthetic-License/);
+  assert.doesNotMatch(readme, /node:assert|dnd-sdk|22\.19/);
 });
