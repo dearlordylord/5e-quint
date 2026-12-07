@@ -174,7 +174,9 @@ function checkRuleCoreDeclarations(root) {
     seen.add(file);
     const relativePath = toRepoPath(root, file);
     if (!fs.existsSync(file)) {
-      failures.push(`${relativePath}: rule-core import does not exist.`);
+      failures.push(
+        `${relativePath}: rule-core imported source does not exist.`,
+      );
       continue;
     }
     const parsed = parsePhase1fromText(
@@ -201,7 +203,7 @@ function checkRuleCoreDeclarations(root) {
         }
         if (declaration.fromSource !== undefined) {
           pending.push(
-            path.resolve(path.dirname(file), `${declaration.fromSource}.qnt`),
+            path.join(path.dirname(file), `${declaration.fromSource}.qnt`),
           );
         }
       }
@@ -317,6 +319,12 @@ function runSelfTest() {
       expected: "move var state",
     },
     {
+      name: "compiler-leading-slash-path",
+      source: 'module core { import witness.* from "/witness-inductive" }',
+      imported: "module witness { var state: int }",
+      expected: "move var state",
+    },
+    {
       name: "malformed",
       source: "module core {",
       expected: "rule-core parser errors",
@@ -324,7 +332,7 @@ function runSelfTest() {
     {
       name: "missing-import",
       source: 'module core { import absent.* from "./absent.route_mbt" }',
-      expected: "rule-core import does not exist",
+      expected: "rule-core imported source does not exist",
     },
   ]) {
     withFixture((root) => {

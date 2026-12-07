@@ -17,7 +17,7 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-6,188 recorded source dispositions and their receipt links. These are overlapping
+6,389 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
@@ -797,7 +797,14 @@ The witness literal-capture research note is retired after its named comparison 
 The rule-core README remains pending. Its stateless reusable-module child now
 has a compiler-AST declaration/import guard in the existing QNT closure command.
 A controlled state leak passes the old gate and fails the new one. The
-[scoped receipt](rule-core-readme-reconciliation.json) records156 roots, six
+[scoped receipt](rule-core-readme-reconciliation.json) records156 roots, seven
 self-test fixtures and local sequential before/after timings: medians0.583s
-and3.172s(+2.588s). This is one gate observation, not paired whole-candidate
+and3.057s(+2.474s). This is one gate observation, not paired whole-candidate
 or hosted-CI cost, and does not prove identity-free fixtures or runtime parity.
+
+The same README is now1057B instead of34908B, with202 overlapping original
+source groups mapped. Unresolved caller guards, proof-state/fixture ownership
+and real reducer replay constraints remain interim candidates; no completed
+source-pass or whole-engine credit is awarded. Five incoming QNT comment
+references now point to actual procedure owners, with complete parsed module
+trees unchanged apart from ids/documentation.

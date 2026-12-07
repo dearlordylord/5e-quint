@@ -9,7 +9,7 @@ module ruleCoreSpellDefensiveEffectMbt {
   //
   // RAW:
   // - .references/srd-5.2.1/spells.md: Mage Armor.
-  // - packages/shared-algebras/proofs/rule-core/README.md#qcore10.
+  // Procedure owner: packages/shared-algebras/proofs/rule-core/spell-defensive-effect-core.qnt.
 
   var qActionAvailable: bool
   var qBonusActionAvailable: bool

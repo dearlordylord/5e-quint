@@ -205,3 +205,25 @@ reconciled from the completed report without recompilation. This single run is
 not a matched performance comparison or proof of a speedup. The focused crank
 and tracer setup pair took8.90s command/87ms tests with23ms queue; no whole-suite
 overhead percentage is inferred.
+
+## Rule-core file declaration boundary
+
+The existing public QNT closure command now parses156 reusable-core source
+closures with the pinned compiler AST and runs seven boundary fixtures. No new
+CI stage, dependency, closure budget or TypeScript compiler scope was added.
+
+| Command                      | Before median | After median | Observed difference |
+| ---------------------------- | ------------: | -----------: | ------------------: |
+| pnpm check:qnt-proof-closure |        0.583s |       3.057s |             +2.474s |
+
+Three fresh command processes per sequential batch ran under the shared broad
+lock on the same corpus. Queue time is excluded; pnpm and self-tests are included.
+The initial implementation's separate after batch had median3.172s; the table
+uses the corrected compiler-path implementation. This variation is not evidence
+that the path correction improved performance. CPU/memory were not measured.
+
+The command executes in all six matching QNT matrix jobs and in the quality
+milestone. That repetition matters for aggregate work, but these local timings
+do not measure hosted latency, total CI wall time or final whole-candidate cost.
+[Samples, actual negative control and limits](rule-core-readme-reconciliation.json)
+keep this observation separate from the still-open paired integration comparison.

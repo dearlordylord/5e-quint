@@ -31,8 +31,7 @@ module hitPointDamage {
   // playing-the-game.md, "Instant Death": "A creature dies if its Hit Point
   // maximum reaches 0." So a maximum of 0 is legal only for a dead creature;
   // a living one always has a positive maximum. No transition here lowers a
-  // maximum: the effects that drain one aren't modeled yet (README, "Hit Point
-  // maximum of 0").
+  // maximum: the effects that drain one aren't modeled yet.
   pure def legalVitals(vitals: CreatureVitals): bool = all {
     vitals.hitPointMaximum >= 0,
     not(vitals.dead) implies vitals.hitPointMaximum > 0,
