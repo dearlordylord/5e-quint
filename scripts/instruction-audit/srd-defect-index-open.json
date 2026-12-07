@@ -658,5 +658,29 @@
     "domain": "Corpus transcription and HTML layout are separate from Surface authored identity, Unit identity, runtime support and narration.",
     "architecture": "Existing corpus verifier and Surface scoped fidelity parser are inspected candidate owners, not credited as complete controls for all seven findings.",
     "quality": "67 overlapping source groups map exact original bytes; source remains pending. No new stage, dependency or expensive check."
+  },
+  "currentCorpusDiagnostic": {
+    "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm srd:verify",
+    "exitCode": 0,
+    "log": "/tmp/dnd-srd-defect-current-verify.log",
+    "pdfSha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87",
+    "pdfPages": 364,
+    "assertions": 8,
+    "fiveGramPdfCoverage": 0.942972,
+    "negativeControl": {
+      "mutation": "Insert the historical extra examples after the unique fine-control sentence in the actual .references/srd-5.2.1/spells.md; restore original bytes in finally.",
+      "command": "Same public pnpm srd:verify, under broad lock",
+      "exitCode": 1,
+      "diagnostic": "Markdown assertion failed: Telekinesis PDF ending",
+      "log": "/tmp/dnd-srd-telekinesis-negative.log",
+      "restoration": "Original source restored byte-for-byte; subsequent same public verifier passes."
+    },
+    "checkedInputs": {
+      "scripts/srd521/verify.mjs": "a7bfeffd33e6cb87cb504e33bc5a81cca5cc75a6797801e1f18e2f1e2a5d21f1",
+      "scripts/srd521/pdf-source.json": "5273ee19251c4904bb735949919d715705a0f277fc73557ff3a6ab763ab0dad4",
+      ".references/srd-5.2.1/spells.md": "84ab8aa908806448362738505588341ea99a7f38e833abd4a069f9f2a4ea75a9",
+      ".references/srd-5.2.1/legal.md": "4853c1acffa2373e71383af6787b43b7864e1ea92195b7f5b8baf8c30076f839"
+    },
+    "qualificationLimit": "Diagnostic only. No srd:verify reference found in current .github/workflows or scripts/quality-milestone-plan.cjs; mandatory recurrence is not established. Five-gram overlap is not a proof of exact table cells, header alignment, RAW fidelity, upstream defects or current runtime support. No assertion is added, no domain rule is changed, and whole-source completion remains false."
   }
 }
