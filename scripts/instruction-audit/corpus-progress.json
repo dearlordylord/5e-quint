@@ -569,7 +569,8 @@
     {
       "path": "README.md",
       "bytes": 9125,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "root-readme-reconciliation.json"
     },
     {
       "path": "UBIQUITOUS_LANGUAGE.md",

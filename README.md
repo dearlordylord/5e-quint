@@ -46,24 +46,9 @@ formal models, and conformance tools. Availability in arbitrary languages is a
 goal, not a shipped SDK promise.
 
 The [MCP server](packages/mcp/README.md) exposes these workflows to an agent,
-including Play Sessions that can recover across HTTP server restarts. For
-example, an illustrative interaction during an existing battle:
+including Play Sessions that can recover across HTTP server restarts.
 
-> **Player:** What can my fighter do?
->
-> **Agent:** You can attack with your weapon. Which target?
->
-> **Player:** The goblin. I'll roll at the table.
->
-> **Agent:** Tell me the attack result.
->
-> **Player:** 17.
->
-> **Agent:** That hits. What did you roll for damage?
->
-> **Player:** 8.
->
-> **Agent:** The hit deals 8 damage. Here is what you can do next.
+The executable [baseline acceptance scenario](packages/mcp/test-support/mcp-acceptance-scenarios.ts) exercises the tool-level workflow.
 
 The agent discovers Acts and answers the runtime's questions through tools;
 the particular choices and outcomes depend on the battle state. See
@@ -80,110 +65,14 @@ Consumer instructions: [SDK](distribution/sdk/README.md) and [MCP](distribution/
 
 ## SDK example
 
-_Programmatic usage_
-
-Conceptual pseudocode; the public API exposes each discovery and fill step:
-
-```ts
-let creation = beginCharacter();
-
-creation = fill(creation, {
-  class: "fighter",
-  background: "soldier",
-  species: "human",
-  size: "medium",
-  humanSkill: "perception",
-  originFeat: "alert",
-  fighterSkills: ["acrobatics", "survival"],
-  fightingStyle: "defense",
-});
-
-const fighter1 = finishCharacter(creation);
-const fighter2 = levelUp(fighter1);
-const fighter3 = levelUp(fighter2, { subclass: "champion" });
-const fighterSheet = createCharacterSheet(fighter3);
-
-const encounter = startBattle(fighterSheet, srd.monsters.goblinWarrior, {
-  witnesses: { fighterInitiative: 17, goblinInitiative: 12 },
-});
-let battle = encounter.battle;
-const fighter = encounter.character;
-const goblin = encounter.opponent;
-
-battle = attack(battle, {
-  target: goblin,
-  witnesses: { distance: 5, attackRoll: 17, damageRoll: 8 },
-});
-
-battle = takeDamage(battle, {
-  target: fighter,
-  witnesses: { damage: 7 },
-});
-
-battle = secondWind(battle, {
-  witnesses: { healingRoll: 6 },
-});
-
-battle = actionSurge(battle);
-battle = attack(battle, {
-  target: goblin,
-  witnesses: { distance: 5, attackRoll: 16, damageRoll: 7 },
-});
-
-const fighterAfterBattle = handoff(battle, fighterSheet);
-```
+See the executable [packed SDK consumer](scripts/distribution/consumer.ts.txt),
+validated by `pnpm check:distribution`.
 
 ## Inspect the content
 
-Abilities are authored as Dhall data. Ice Knife, an SRD spell, composes an
-attack phase and a saving-throw phase. This dependency trace is generated from
-its [compiled JSON](packages/surface/content/ice_knife.json), authored in
-[Dhall](packages/surface/content/ice_knife.dhall). Colors distinguish costs,
-input holes, resolution, effects, and scaling:
-
-```mermaid
-flowchart TD
-  classDef source fill:#1f77b4,color:#fff,stroke:#0d3c61
-  classDef procedure fill:#2ca02c,color:#fff,stroke:#185018
-  classDef window fill:#9467bd,color:#fff,stroke:#4a2b66
-  classDef hole fill:#f4a261,color:#000,stroke:#8a4f12
-  classDef attachment fill:#ffcc00,color:#000,stroke:#8a6d00
-  classDef resolution fill:#ff7f0e,color:#fff,stroke:#8a4308
-  classDef lifecycle fill:#7f7f7f,color:#fff,stroke:#333
-  classDef resource fill:#e377c2,color:#000,stroke:#8a457a
-  classDef scaling fill:#17becf,color:#000,stroke:#0a5f6a
-  classDef effect fill:#d62728,color:#fff,stroke:#6a1414
-  classDef statBlock fill:#111827,color:#fff,stroke:#f59e0b,stroke-width:4px
-  root1["spell_root<br/>Ice Knife"]:::source
-  act2["activate"]:::procedure
-  q3["action_quota<br/>(Casting Time: Action)"]:::resource
-  slot4["spell_slot<br/>≥ level 1"]:::resource
-  att5["hole<br/>target<br/>target<br/>one<br/>range 60 ft"]:::hole
-  res6["attack_roll [phase 1]<br/>ranged spell attack"]:::resolution
-  dmg7["damage: 1d10 piercing"]:::effect
-  win8["on_hit_window"]:::window
-  att9["hole<br/>burst origin<br/>area<br/>emanation r=5 ft<br/>origin: primary target"]:::hole
-  res10["save_gate [phase 2]<br/>DEX save<br/>DC: caster spell save DC"]:::resolution
-  dmg11["damage: 2d6 (linear per slot level) cold"]:::effect
-  sc12["scale_die_size<br/>axis=slot<br/>+1d6 per level above 1"]:::scaling
-  act2 -- consumes --> q3
-  act2 -- consumes --> slot4
-  act2 -- attaches_to --> att5
-  act2 -- grants --> res6
-  res6 -- attaches_to --> att5
-  res6 -- opens_window --> win8
-  win8 -- grants --> dmg7
-  dmg7 -- attaches_to --> att5
-  act2 -- attaches_to --> att9
-  act2 -- grants --> res10
-  res10 -- attaches_to --> att9
-  res10 -- branches_on_save --> dmg11
-  dmg11 -- attaches_to --> att9
-  sc12 -- modifies --> dmg11
-  slot4 -- modifies --> sc12
-  res6 -- branches_on_completion --> res10
-  root1 -- roots --> act2
-```
+Inspect authored [Dhall](packages/surface/content/ice_knife.dhall) and
+[compiled JSON](packages/surface/content/ice_knife.json). The
+[interpreter](packages/surface/src/interpreter/mermaid.ts) renders dependency traces.
 
 Another authored record can reuse implemented mechanical procedures without a
 handler keyed to its name. New procedure shapes need runtime support. The

@@ -1018,3 +1018,7 @@ proposed multiplayer interfaces. Those proposals receive no implementation
 credit; canonical architecture and independent accepted contracts remain. No
 networking dependency, spike or external-source refresh was added. Corpus
 progress is 165 of 240; 75 remain pending.
+
+The [root README inventory](root-readme-reconciliation.json) accounts for all original bytes in 30 groups. It removes conceptual pseudocode, illustrative numeric dialogue and a copied authored spell graph in favor of actual consumer, acceptance-scenario and Surface owners. The source remains pending: broad support, provenance, witness, recovery and identity-purity parents are not closed by this pruning. No new semantic obligation or individual-document efficacy is claimed.
+
+The root README link check exposed a stale historical Oracle README line citation in the Cleanroom research report after earlier pruning. It now pins the original Git object; no current Oracle or Cleanroom capability is inferred from the dated citation.

@@ -205,7 +205,7 @@ integrated and audited from that branch, not independently reimplemented.
 
 The package already defines its conformance purpose, source-free role, and
 authority boundary
-([`README.md`](../../packages/opaque-oracle/README.md#L3-L30)). It builds a
+([historical `README.md`](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/packages/opaque-oracle/README.md#L3-L30)). It builds a
 level-one/two workflow projection while retaining all Stat Blocks and closing
 mechanics dependencies
 ([`oracle-startup-catalog.ts`](../../packages/opaque-oracle/src/oracle-startup-catalog.ts#L212-L269)).
