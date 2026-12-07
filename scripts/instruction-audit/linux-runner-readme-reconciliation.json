@@ -18,7 +18,8 @@
             "scripts/linux-verification/Dockerfile",
             "scripts/linux-verification/run.mjs:runContainerVerification"
           ],
-          "dispositionRef": "restates-code"
+          "dispositionRef": "restates-code",
+          "sourceUtf8Span": [33, 874]
         },
         {
           "sourceLines": [15, 18],
@@ -26,7 +27,8 @@
           "classification": "restates-code",
           "concept": "Public entrypoints and composed pipeline workspace",
           "owners": ["package.json", "scripts/verification-platform.sh"],
-          "dispositionRef": "restates-code"
+          "dispositionRef": "restates-code",
+          "sourceUtf8Span": [875, 1189]
         },
         {
           "sourceLines": [22, 27],
@@ -38,7 +40,8 @@
             "scripts/linux-verification/prepare.sh",
             "scripts/verification-receipts.mjs"
           ],
-          "dispositionRef": "mechanically-enforceable"
+          "dispositionRef": "mechanically-enforceable",
+          "sourceUtf8Span": [1221, 1731]
         },
         {
           "sourceLines": [29, 33],
@@ -50,7 +53,8 @@
             "scripts/linux-verification/runner.test.mjs",
             "scripts/with-resource-lock.sh"
           ],
-          "dispositionRef": "mechanically-enforceable"
+          "dispositionRef": "mechanically-enforceable",
+          "sourceUtf8Span": [1732, 2126]
         },
         {
           "sourceLines": [35, 46],
@@ -62,7 +66,8 @@
             "scripts/linux-verification/check-input.mjs:verifyFrozenSource",
             "scripts/linux-verification/run.mjs:containerArguments/containerLimits"
           ],
-          "dispositionRef": "mechanically-enforceable"
+          "dispositionRef": "mechanically-enforceable",
+          "sourceUtf8Span": [2127, 3055]
         },
         {
           "sourceLines": [50, 55],
@@ -73,7 +78,8 @@
             "scripts/linux-verification/run.mjs:runContainerVerification",
             "scripts/linux-verification/entry.mjs"
           ],
-          "dispositionRef": "restates-code"
+          "dispositionRef": "restates-code",
+          "sourceUtf8Span": [3082, 3532]
         },
         {
           "sourceLines": [57, 65],
@@ -85,7 +91,8 @@
             "scripts/linux-verification/entry.mjs:cancel",
             "scripts/linux-verification/integration.mjs"
           ],
-          "dispositionRef": "restates-code"
+          "dispositionRef": "restates-code",
+          "sourceUtf8Span": [3533, 4222]
         },
         {
           "sourceLines": [67, 70],
@@ -97,7 +104,8 @@
             "scripts/linux-verification/run.mjs",
             "scripts/verification-workflow.test.mjs"
           ],
-          "dispositionRef": "restates-code"
+          "dispositionRef": "restates-code",
+          "sourceUtf8Span": [4223, 4519]
         },
         {
           "sourceLines": [72, 77],
@@ -108,7 +116,8 @@
             "scripts/linux-verification/run.mjs:containerArguments/runContainerVerification",
             "scripts/linux-verification/entry.mjs"
           ],
-          "dispositionRef": "mechanically-enforceable"
+          "dispositionRef": "mechanically-enforceable",
+          "sourceUtf8Span": [4520, 4866]
         },
         {
           "sourceLines": [78, 81],
@@ -119,7 +128,8 @@
             "scripts/linux-verification/run.mjs:containerLimits/containerArguments",
             "scripts/linux-verification/runner.test.mjs"
           ],
-          "dispositionRef": "mechanically-enforceable"
+          "dispositionRef": "mechanically-enforceable",
+          "sourceUtf8Span": [4866, 5128]
         },
         {
           "sourceLines": [83, 86],
@@ -129,7 +139,8 @@
           "owners": [
             "scripts/linux-verification/run.mjs:containerArguments/containerLimits"
           ],
-          "dispositionRef": "irreducible-judgment"
+          "dispositionRef": "irreducible-judgment",
+          "sourceUtf8Span": [5129, 5431]
         },
         {
           "sourceLines": [88, 89],
@@ -139,7 +150,8 @@
           "owners": [
             "scripts/linux-verification/run.mjs:snapshotInput/containerArguments"
           ],
-          "dispositionRef": "restates-code"
+          "dispositionRef": "restates-code",
+          "sourceUtf8Span": [5432, 5589]
         },
         {
           "sourceLines": [91, 93],
@@ -150,7 +162,8 @@
             "scripts/linux-verification/Dockerfile",
             "packages/surface/dhall-json-toolchain.json"
           ],
-          "dispositionRef": "restates-code"
+          "dispositionRef": "restates-code",
+          "sourceUtf8Span": [5590, 5814]
         },
         {
           "sourceLines": [97, 103],
@@ -162,14 +175,48 @@
             "scripts/linux-verification/runner.test.mjs",
             "scripts/linux-verification/integration.mjs"
           ],
-          "dispositionRef": "restates-code"
+          "dispositionRef": "restates-code",
+          "sourceUtf8Span": [5826, 6349]
         },
         {
           "sourceLines": [69, 70],
           "classification": "mechanically-enforceable",
           "concept": "Require demonstrated remediation before retrying unchanged after resource failure",
           "dispositionRef": "unqualified-retry-policy",
-          "sourceSha256": "ce4fe53b7c7da6a74c9db600f1a83203e9a588c10fb53d2d7b51ff9a591dc522"
+          "sourceSha256": "ce4fe53b7c7da6a74c9db600f1a83203e9a588c10fb53d2d7b51ff9a591dc522",
+          "sourceUtf8Span": [4381, 4519]
+        },
+        {
+          "sourceLines": [1, 1],
+          "sourceUtf8Span": [0, 32],
+          "sourceSha256": "d3dc56e760ededc77117898ea4f9cea2b209c9aea689f7f192eaae241e04e314",
+          "classification": "restates-code",
+          "concept": "Navigation heading; no independent operational rule",
+          "dispositionRef": "restates-code"
+        },
+        {
+          "sourceLines": [20, 20],
+          "sourceUtf8Span": [1190, 1220],
+          "sourceSha256": "f42a88d7fca3deee067074f40855f075f0773317562a42bad1b8c7a8cd56fbe8",
+          "classification": "restates-code",
+          "concept": "Navigation heading; no independent operational rule",
+          "dispositionRef": "restates-code"
+        },
+        {
+          "sourceLines": [48, 48],
+          "sourceUtf8Span": [3056, 3081],
+          "sourceSha256": "1338712c10da7f38f157a6149b9a05da809543e0aefca2e2ed7252066cff215d",
+          "classification": "restates-code",
+          "concept": "Navigation heading; no independent operational rule",
+          "dispositionRef": "restates-code"
+        },
+        {
+          "sourceLines": [95, 95],
+          "sourceUtf8Span": [5815, 5825],
+          "sourceSha256": "ac47f2a1e5d0363e11b8c0d8e21c414707ea1d3388414101b9c41bbeb7b8c8b3",
+          "classification": "restates-code",
+          "concept": "Navigation heading; no independent operational rule",
+          "dispositionRef": "restates-code"
         }
       ]
     }
@@ -215,5 +262,6 @@
     "architecture": "Code and existing controls own isolation, locking and lifecycle; no replacement prose hub.",
     "quality": "All original paragraphs located, with15overlapping groups. The unique retry-admission policy remains unqualified; full source pass remains pending.",
     "taskWide": "Overall audit, retry admission and final qualification remain incomplete."
-  }
+  },
+  "sourceAccounting": "Exact original line-to-UTF8 ranges, per-claim hashes and full non-whitespace coverage. No retry-admission enforcement or source-pass completion is claimed."
 }

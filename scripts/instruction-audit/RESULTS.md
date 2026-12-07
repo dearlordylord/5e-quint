@@ -1048,3 +1048,5 @@ The historical glossary corrections trace to exact local RAW:
 - “The Initiative of a controlled mount changes to match yours when you mount it.” “In contrast, an independent mount—one that lets you ride but ignores your control—retains its place in the Initiative order and moves and acts as it likes.” [Controlling a Mount](../../.references/srd-5.2.1/playing-the-game.md#L1114).
 
 These passages supersede the conflicting historical availability, speed and initiative components. Remaining applicability and link predicates retain their open parents; runtime behavior is unchanged.
+
+The Linux runner README now joins these original-byte and corruption controls (18 selected inventories total). Its existing retry-policy child remains open: recording exit 137 does not prevent an unchanged retry. This source remains pending; no new enforcement obligation or completed source is claimed.
