@@ -3,7 +3,7 @@
   "path": "plans/rules-kernel-coverage/PRD_B_C_COVERAGE_AND_GENERATOR_READINESS.md",
   "bytes": 9799,
   "sha256": "b73523a7a071240104014a9476331cb15e2c747061ee20f6440b77bc2a27e790",
-  "currentSha256": "b73523a7a071240104014a9476331cb15e2c747061ee20f6440b77bc2a27e790",
+  "currentSha256": "8d7dca36ed9c666fc6f734aa9f651caee5673d3c3635b1794b1d99d16271069f",
   "sourcePassComplete": false,
   "status": "Full original claim inventory; program acceptance and retention reconciliation OPEN. Source retained, no source completion credit.",
   "claims": [
@@ -85,7 +85,7 @@
       "sourceSha256": "7070e772c0824da33bec49fec4e1616fc64dc35ef28e4befa0a10da89c516d9f",
       "classification": "mechanically-enforceable",
       "concept": "Solution: manifest, ownership or parity acceptance",
-      "dispositionRef": "parent"
+      "dispositionRef": "canonical"
     },
     {
       "sourceLines": [32, 39],
@@ -93,7 +93,7 @@
       "sourceSha256": "85e0ee82a5720ce95b08bf1dc830e2b6c4be4c777526d56a7d4ce3a311765f49",
       "classification": "mechanically-enforceable",
       "concept": "Solution: manifest, ownership or parity acceptance",
-      "dispositionRef": "parent"
+      "dispositionRef": "canonical"
     },
     {
       "sourceLines": [41, 42],
@@ -101,7 +101,7 @@
       "sourceSha256": "08c9999801c91124eaeddf10711c855c9cd137d9b1a955f1da6f46c52e3eee09",
       "classification": "mechanically-enforceable",
       "concept": "Solution: manifest, ownership or parity acceptance",
-      "dispositionRef": "parent"
+      "dispositionRef": "canonical"
     },
     {
       "sourceLines": [44, 50],
@@ -109,7 +109,7 @@
       "sourceSha256": "89d4cc91686861af2a54c6dcf01f31718b544a739996ed62751f0d74858f59f0",
       "classification": "mechanically-enforceable",
       "concept": "Solution: manifest, ownership or parity acceptance",
-      "dispositionRef": "parent"
+      "dispositionRef": "canonical"
     },
     {
       "sourceLines": [52, 55],
@@ -453,7 +453,7 @@
       "sourceSha256": "f210fb15f67c715f8c4af00c9a7bc0216171662f5869ad1023fec9c7e842c21a",
       "classification": "mechanically-enforceable",
       "concept": "Testing Decisions: manifest, ownership or parity acceptance",
-      "dispositionRef": "parity"
+      "dispositionRef": "canonical"
     },
     {
       "sourceLines": [105, 105],
@@ -461,7 +461,7 @@
       "sourceSha256": "ad1deffe638c6d5a8780ccc4f06c76c22e7903076f356388d4c0d2898b547101",
       "classification": "mechanically-enforceable",
       "concept": "Testing Decisions: manifest, ownership or parity acceptance",
-      "dispositionRef": "parity"
+      "dispositionRef": "canonical"
     },
     {
       "sourceLines": [106, 106],
@@ -469,7 +469,7 @@
       "sourceSha256": "b42ac61e5f080723c5cd64ea419cc861c41e1ce3462f0947a7d71c8dc0abf728",
       "classification": "mechanically-enforceable",
       "concept": "Testing Decisions: manifest, ownership or parity acceptance",
-      "dispositionRef": "parity"
+      "dispositionRef": "canonical"
     },
     {
       "sourceLines": [107, 107],
@@ -485,7 +485,7 @@
       "sourceSha256": "52c0e31753b7d831c1f63d91cab4db5c38f593ce3b492a43317cfb78cc78fcea",
       "classification": "mechanically-enforceable",
       "concept": "Testing Decisions: manifest, ownership or parity acceptance",
-      "dispositionRef": "parity"
+      "dispositionRef": "canonical"
     },
     {
       "sourceLines": [109, 109],
@@ -493,7 +493,7 @@
       "sourceSha256": "6266f5c3dbfdbbc468802b327f8026caf656023ab40edbc35a927420d0b46157",
       "classification": "mechanically-enforceable",
       "concept": "Testing Decisions: manifest, ownership or parity acceptance",
-      "dispositionRef": "parity"
+      "dispositionRef": "canonical"
     },
     {
       "sourceLines": [110, 110],
@@ -657,6 +657,14 @@
         "scripts/instruction-audit/rust-recovery-dry-run-retirement.json"
       ],
       "disposition": "The PRD explicitly requires a manual dry run before future generation. Current live Rust-sketch instructions were retired; immutable historical artifacts remain linked from the owning README and original source commits. Their existence is historical evidence, not fresh proof of current C completion: the damage sketch has a documented superseded maximum constructor. This acceptance parent remains OPEN; no StageD/E generator or compile/parity guarantee invented."
+    },
+    "canonical": {
+      "disposition": "Remove duplicate requirement wording here; owning README coverage-chain/parity-witness-mode contracts remain verbatim. No implementation or acceptance credit.",
+      "owners": [
+        "plans/rules-kernel-coverage/README.md#coverage-chain",
+        "plans/rules-kernel-coverage/README.md#parity-witness-modes"
+      ],
+      "qualificationLimit": "Canonicalization only. Semantic execution/RAW/source-readiness parents remain open; green metadata is not a production-path witness."
     }
   },
   "qualification": {

@@ -180,6 +180,7 @@ for name in [
     'mcp-readme-reconciliation.json',
     'equipment-research-reconciliation.json',
     'unit-profile-readme-reconciliation.json',
+    'kernel-readme-reconciliation.json',
     'creation-readme-reconciliation.json',
     'battle-readme-reconciliation.json',
     'srd-defect-index-open.json',

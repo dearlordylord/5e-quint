@@ -52,6 +52,10 @@ directly; there is no exported snapshot/hash/pass manifest.
 
 ## Coverage Chain
 
+[Registry and marker validation](../../scripts/rules-kernel-coverage-check.cjs) ·
+[Coverage vocabulary](../../scripts/rules-kernel-coverage-config.cjs) ·
+[Witness kinds](../../scripts/evidence-witness-kind-config.cjs)
+
 Rules-kernel obligations enter through one of two evidence paths.
 
 Surface-backed profile obligations cover reducer semantics reached from authored
@@ -82,13 +86,6 @@ enumeration and display payload width. Focused random MBT, deterministic QNT
 replay, or a profile-scoped runtime test connects the modeled obligation to
 current TS behavior according to the witness-mode rules below.
 
-`profile-obligations.jsonl` is the single source of truth for the join from a
-Unit support profile to rules-kernel semantic obligations. A row either maps a
-profile to one or more obligation ids or, for an intentionally open profile
-join, names non-empty `followUpTaskIds` plus a `reason`. Obligation rows do not
-duplicate their profile lists; generated reports derive those lists from
-`profile-obligations.jsonl`.
-
 `battle-hole-frontier.jsonl` is the single source of truth for the current
 BattleHole/BattleFill/BattleSubject protocol inventory. The checker parses
 `packages/battle-runtime/src/battle-state-execution.ts` and requires one
@@ -106,24 +103,6 @@ never substitutes for reducer-semantic ownership.
 `generator-readiness.jsonl` records the separate C-axis question defined in
 [Generator Readiness Source Of Truth](#generator-readiness-source-of-truth).
 Generated reports summarize those rows but are not the source of truth.
-
-`kernel-ir-boundaries.jsonl` records the future kernel IR boundary inventory.
-It is descriptive C-lane evidence, not a new runtime abstraction. Each row names
-one checked boundary kind, existing runtime boundary paths, related obligation
-ids, and a concise evidence note. The checker requires exactly one row for each
-listed boundary kind: command, fill, result, state, active-effect,
-support-profile, resource, and handoff.
-
-`qnt-owner-roles.jsonl` records the C-lane role classification for every QNT
-owner path cited by a covered obligation or by an assessed generator-readiness
-`semanticCore`/`proofOnly` list. Rows classify only the owner path; the
-obligation list for each owner is derived from `obligations.jsonl` so the
-owner-to-obligation join has one source of truth. The checker fails if a covered
-or assessed-readiness QNT owner is missing a role row, if a role row points at
-a non-owner, or if a generator-readiness `semanticCore` path is classified as
-anything other than `semantic-core`. A globally semantic-core owner may still
-appear in a row's `proofOnly` list when that row uses it as supporting proof
-evidence rather than as its own generator input.
 
 ## Outcome Oracle Disambiguation
 
@@ -165,16 +144,6 @@ readiness gate.
 [Historical damage dry run](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/plans/rules-kernel-coverage/HIT_POINT_DAMAGE_RUST_DRY_RUN.md) ·
 [Historical recovery dry run](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/plans/rules-kernel-coverage/HIT_POINT_RECOVERY_RUST_DRY_RUN.md).
 
-`generator-readiness.jsonl` is obligation-centered. Each row must point to a
-real obligation id and must explicitly declare `semanticCore`, `proofOnly`,
-`generatorSubset`, and `blockedBy`; omitted arrays are invalid because empty and
-unknown are different states. If present, `dryRun` points at a checked manual
-dry-run artifact. The checker requires a row for every covered obligation with
-at least one QNT owner role classified as `semantic-core`, and it fails if that
-row is omitted or still `not-assessed`. `not-assessed` is only a transient
-inventory value before an obligation enters the covered semantic-core checker
-scope.
-
 - `semanticCore`: QNT owner files intended to supply executable rule semantics
   for the obligation. Every path must also be declared by the obligation's QNT
   owner list.
@@ -198,23 +167,6 @@ scope.
   [`task-claims.jsonl`](../unit-profile-coverage/task-claims.jsonl) ledger;
   selected-identity evidence task ids are not follow-up owners. The checker
   rejects syntactically valid ids that have no canonical task claim.
-
-`generatorSubset` and `blockedBy` values are checked vocabularies documented in
-`scripts/rules-kernel-coverage-config.cjs`. Keep the token catalog there so
-readiness row data, checker validation, and token descriptions change together.
-Generation-subset tokens name observed QNT constructs such as records, record
-updates, variants, pure definitions, local bindings, conditionals, pattern
-matches, collection operators, and integer/Boolean expressions. Blocker tokens
-name concrete generator-cleanliness blockers such as run-block coupling, MBT
-harness coupling, proof-helper coupling, fixture-world coupling, bridge
-projection coupling, selected-identity coupling, or an unsupported construct;
-they are not migration history labels.
-
-Checker-produced generator-readiness blocker findings must also declare their
-token in `generatorReadinessScannerBlockers` in
-`scripts/rules-kernel-coverage-config.cjs`. The checker fails if a scanner
-blocker is not present in the documented blocker vocabulary, so adding a new
-scanner blocker requires adding its catalog description in the same file.
 
 Generator-readiness statuses are:
 
@@ -285,20 +237,6 @@ During bootstrap, transitional statuses are allowed so the baseline can be
 audited. After closure, new reducer semantics should enter only as `covered`,
 `boundary-only`, or `unsupported-by-admission`.
 
-## Source Markers
-
-The checker scans source files for:
-
-```text
-KERNEL-COVERAGE: qnt-owner OBLIGATION.ID
-KERNEL-COVERAGE: runtime-owner OBLIGATION.ID
-KERNEL-COVERAGE: parity-witness OBLIGATION.ID
-KERNEL-COVERAGE: boundary-owner OBLIGATION.ID
-```
-
-Rows in `obligations.jsonl` reference those files. A `covered` row fails if any
-declared source file lacks the corresponding marker.
-
 ## New Feature Flow
 
 New reducer semantics are QNT-first:
@@ -317,12 +255,6 @@ New reducer semantics are QNT-first:
 7. Run `pnpm rules-kernel-coverage:check` and the relevant witness test.
 
 ## Parity Witness Modes
-
-Rules-kernel parity witness rows use the checked witness-kind vocabulary
-`focused-mbt`, `deterministic-qnt-replay`, `runtime-test`, and
-`contract-test`. MCP scenario evidence uses `mcp-scenario` in
-`plans/unit-profile-coverage/`; it is an ultra-golden user-flow layer, not a
-rules-kernel parity witness.
 
 The default witness for reducer procedures is focused MBT with random traces.
 Use it for sequencing, holes, reactions, resources, active-effect lifecycle,

@@ -1197,7 +1197,8 @@
     {
       "path": "plans/rules-kernel-coverage/README.md",
       "bytes": 19921,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "kernel-readme-reconciliation.json"
     },
     {
       "path": "plans/rules-kernel-coverage/REPORT.md",

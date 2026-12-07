@@ -422,3 +422,12 @@ check adds one source receipt to its byte-coverage input list; its observed
 post-review duration was 0.809 s. No generator, QNT, MBT, runtime suite, permanent
 command or CI stage was added or rerun for this prose-only batch. This is a
 single execution observation, not an incremental-cost benchmark.
+
+The following rules-kernel README/PRD batch removes 4,968 current UTF-8 bytes:
+3,772 bytes of checker/vocabulary representation caches and 1,196 bytes of
+requirements duplicated in the same lane's owning README. The new README
+receipt inventories 63 original groups. The existing migration-ledger test
+passes in 0.862 s observed process duration after the combined edits. Semantic
+source-readiness, oracle-selection, witness-scope and production-parity contracts
+remain open. No runtime checker, generator, proof or MBT was repeated; no
+permanent stage was introduced. This is not a paired timing measurement.

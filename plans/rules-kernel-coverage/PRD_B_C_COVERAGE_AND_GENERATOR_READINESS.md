@@ -25,29 +25,8 @@ hide the actual coverage denominator.
 Close the existing rules-kernel coverage baseline first, then run a separate
 generator-readiness program.
 
-For B, the rules-kernel coverage lane becomes the source of truth for
-TS-current reducer semantic coverage. Surface-backed reducer features count as
-covered only when the chain is complete:
-
-```text
-Surface record
-  -> deterministic admission/projection evidence
-  -> support profile
-  -> semantic obligation id
-  -> QNT owner
-  -> executable TS parity witness
-```
-
-Reducer semantics without a Surface Unit profile enter through the shorter
-direct entrypoint chain:
-
-```text
-reducer entry point
-  -> semantic obligation id
-  -> QNT owner
-  -> production TypeScript runtime owner
-  -> executable TS parity witness
-```
+The [coverage chain](README.md#coverage-chain) owns the Surface-backed and
+direct reducer-entrypoint requirements for B.
 
 For C, the QNT corpus is classified and refactored toward the
 [generator-readiness source of truth](README.md#generator-readiness-source-of-truth).
@@ -98,15 +77,13 @@ a future generator plausible.
 
 ## Testing Decisions
 
+[Parity witness modes](README.md#parity-witness-modes) own witness eligibility
+and the distinction between semantic parity and concrete Surface admission.
+
 - The rules-kernel coverage checker is the main gate for manifest consistency.
 - Covered obligations require source markers for QNT owner, runtime owner, and parity witness.
 - Parity witnesses must be executable and QNT-connected.
-- Focused random MBT is used for sequencing, holes, reactions, resources, active effects, and interleavings.
-- Deterministic QNT replay is acceptable for fixed projection/scalar obligations and tiny explicitly named finite fixtures. It is a replay witness, not MBT coverage, and must not be copied into procedure/interleaving coverage.
-- Index-gated deterministic replay such as `qReplayIndex` requires an executable `deterministicReplayRationale`: the obligation must be closed over explicitly named cases, and random exploration must add no sequencing or interleaving value. Branch rarity alone is not enough reason to avoid focused random MBT.
 - QNT-generated projection checks are not an accepted parity witness kind yet; adding them requires a checker-enforced QNT/action/projection contract.
-- Plain TS unit tests do not count as full-circle QNT coverage by themselves.
-- Deterministic Surface admission/projection tests count for the Surface-to-profile link, not for profile semantics by themselves.
 - Unit-profile and rules-kernel coverage continue to validate independently. Historical RAW coverage is available as evidence and is not a required gate.
 - MBT remains scarce and should not be used for exploratory catalog enumeration.
 
