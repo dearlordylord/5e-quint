@@ -2,9 +2,8 @@
 
 Keep reusable reducer state here and scalar/domain facts in `@dnd/shared`.
 Surface-specific adapters translate authored vocabulary into reducer facts; that
-translation must be explicit. Hole identity is shared, while act subjects,
-Battle state, Unit support and executable hole variants belong to the consuming
-runtime.
+translation must be explicit. Act subjects, Battle state, Unit support and
+executable hole variants belong to the consuming runtime.
 
 Use deterministic contracts for Surface vocabulary and authored-record coverage.
 Use focused parity/proof lanes for state-transition algebras, replaying the

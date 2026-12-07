@@ -1931,6 +1931,28 @@
       "ordinaryGate": "Existing sheet-lifecycle module in ordinary character-sheet-runtime tests; no new stage, dependencies, frequency or timeout.",
       "disposition": "Compute capped branded HP once after overflow guard; same HP preserves original canonical sheet; remove copied Rust proposal after exact source reconciliation.",
       "parentResidual": "No generated Rust wrapper, ABI, independent target calibration or full healing/rest lifecycle parity established."
+    },
+    {
+      "id": "hole-identity-brand-separation",
+      "classification": "mechanically-enforceable",
+      "requirement": "The four existing hole identity constructor return types reject plain strings and one another; reusable pairing identity stays distinct from occurrence identity.",
+      "sources": [
+        {
+          "path": "packages/shared-algebras/README.md",
+          "clause": "Original lines55–56 distinguish reusable HoleId pairing from one-occurrence HoleInstanceKey; line63 references branded identities."
+        }
+      ],
+      "scope": "Static production constructor return types only: HoleId, HoleStepKey, HoleLocalKey, HoleInstanceKey.",
+      "mechanism": [
+        "packages/shared-algebras/src/runtime-hole-algebra.ts",
+        "packages/shared-algebras/src/runtime-hole-algebra.test.ts:existing constructor test expectTypeOf assertions"
+      ],
+      "negativeControls": [
+        "shared-algebras-readme-reconciliation.json#brandSeparationFollowup:actual HoleInstanceKey=HoleId mutation fails two new static assertions, original source restored"
+      ],
+      "ordinaryGate": "Existing @dnd/shared-algebras typecheck, which includes **/*.ts tests; existing runtime-hole test remains4tests. No new gate or MBT lane.",
+      "disposition": "Remove duplicate shared-identity README statement after qualifying the static child.",
+      "parentResidual": "Replay stability/correlation, key derivation/uniqueness and consumer executable variants remain OPEN."
     }
   ],
   "stillRequired": [
