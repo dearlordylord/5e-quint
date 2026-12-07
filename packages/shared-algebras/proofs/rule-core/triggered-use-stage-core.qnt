@@ -51,6 +51,10 @@ module triggeredUseStageCore {
     step: str,
   }
 
+  // Independent effects are ordered separately. Attack damage modifiers
+  // join one damage event and are decided together at its stage (A88).
+  type UseTiming = IndependentEffect | AttackDamageModifier
+
   // A use whose trigger fired at a point. optional: its text says its owner
   // "can" use it. choices: the answers its decision offers, decline among
   // them ("use", or one of its effects). followUpSteps: the steps each
@@ -59,6 +63,7 @@ module triggeredUseStageCore {
     point: OutcomePoint,
     useRef: str,
     optional: bool,
+    timing: UseTiming,
     choices: Set[str],
     followUpSteps: Set[ChoiceStep],
   }
@@ -169,7 +174,8 @@ module triggeredUseStageCore {
       )
 
   // The things that happen at the same time at a point: each optional use
-  // offered there and, at a weapon attack's hit, the attack's damage. Anentropic
+  // offered there as an independent effect and, at a weapon attack's hit,
+  // the attack's damage. Damage modifiers join that one damage event. Anentropic
   // ruled the hit's effects and the damage one ordered set, with the uses
   // ordered after the damage decided once it is dealt (ASSUMPTIONS.md A88).
   type SimultaneousEffect =
@@ -182,8 +188,10 @@ module triggeredUseStageCore {
     effects: List[SimultaneousEffect],
   }
 
-  pure def optionalUseRefsAt(point: OutcomePoint, offered: Set[OfferedUse]): Set[str] =
-    offeredAt(point, offered).filter(u => u.optional).map(u => u.useRef)
+  pure def independentlyOrderedUseRefsAt(point: OutcomePoint, offered: Set[OfferedUse]): Set[str] =
+    offeredAt(point, offered)
+      .filter(u => u.optional and u.timing == IndependentEffect)
+      .map(u => u.useRef)
 
   // damagePoints: the points whose attack's damage happens there, beside the
   // uses (a weapon attack's hit).
@@ -192,7 +200,7 @@ module triggeredUseStageCore {
     offered: Set[OfferedUse],
     damagePoints: Set[OutcomePoint],
   ): Set[SimultaneousEffect] =
-    optionalUseRefsAt(point, offered)
+    independentlyOrderedUseRefsAt(point, offered)
       .map(useRef => TriggeredUse(useRef))
       .union(if (damagePoints.contains(point)) Set(AttackDamage) else Set())
 
@@ -234,8 +242,10 @@ module triggeredUseStageCore {
     ordersAt(point, orders).size() <= 1,
   }
 
-  // The optional use whose decision is asked next: the first in the order
-  // that its owner has not answered, or the one optional use when no order is
+  // The optional uses whose decisions are asked next: damage modifiers are
+  // asked together at the damage stage, before damage is dealt. An
+  // independent use is the first in the order that its owner has not
+  // answered, or the one independently ordered use when no order is
   // asked. Nothing is asked while the order itself is awaited, and a use
   // ordered after the attack's damage is not asked until the damage is dealt.
   pure def nextAwaitedDecision(
@@ -247,19 +257,30 @@ module triggeredUseStageCore {
     damageDealt: bool,
   ): Set[str] =
     val undecided = awaitingDecision(point, offered, decisions)
+    val damageUses = offeredAt(point, offered)
+      .filter(u => u.timing == AttackDamageModifier)
+      .map(u => u.useRef)
+      .intersect(undecided)
+    val independentUses = undecided.exclude(damageUses)
     if (not(orderAsked(point, offered, damagePoints)))
-      undecided
+      if (independentUses != Set()) independentUses
+      else if (not(damageDealt)) damageUses
+      else Set()
     else
-      ordersAt(point, orders).fold(Set(), (asked, o) =>
-        o.effects.foldl((asked, false), (search, effect) =>
+      ordersAt(point, orders).fold(Set(), (asked, o) => {
+        val search = o.effects.foldl((asked, false), (search, effect) =>
           if (search._1 != Set() or search._2)
             search
           else
             match effect {
-              | AttackDamage => (search._1, not(damageDealt))
+              | AttackDamage =>
+                  if (not(damageDealt)) (damageUses, true) else search
               | TriggeredUse(useRef) =>
-                  if (undecided.contains(useRef)) (Set(useRef), false) else search
+                  if (independentUses.contains(useRef)) (Set(useRef), false) else search
             }
-        )._1
-      )
+        )
+        if (search._1 != Set() or search._2 or damagePoints.contains(point) or damageDealt)
+          search._1
+        else damageUses
+      })
 }
