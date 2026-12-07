@@ -16,8 +16,9 @@
         "packages/character-creation-runtime/README.md:Boundary",
         "packages/character-creation-runtime/README.md:Implemented Behavior"
       ],
-      "disposition": "Delete this redundant example narrative; package README remains a candidate for the new ablation.",
-      "qualification": "The claim that only an Orc Soldier Fighter is supported is stale: support-gates.ts and the class capability tests admit more classes, origins and progressions."
+      "qualification": "The claim that only an Orc Soldier Fighter is supported is stale: support-gates.ts and the class capability tests admit more classes, origins and progressions.",
+      "proseDisposition": "Delete this redundant example narrative; package README remains a candidate for the new ablation.",
+      "terminalProseDisposition": "Delete this duplicated narrative/guidance under both completed frozen C bundle decisions. No new ablation or individual-passage efficacy is planned or inferred. Independent Creation README source review and broader ownership/extension parents remain open."
     },
     "frontier": {
       "classification": "restates-code",
@@ -84,8 +85,9 @@
         "packages/character-creation-runtime/README.md:Implemented Behavior",
         "CLAUDE.md:Authored identity and PHB+ content"
       ],
-      "disposition": "Delete this duplicate rationale; retain concise owning-boundary candidates pending the new ablation.",
-      "qualification": "The direct UnitCatalog import proves current API reuse, not a universal ban on all future duplicate state."
+      "qualification": "The direct UnitCatalog import proves current API reuse, not a universal ban on all future duplicate state.",
+      "proseDisposition": "Delete this duplicate rationale; retain concise owning-boundary candidates pending the new ablation.",
+      "terminalProseDisposition": "Delete this duplicated narrative/guidance under both completed frozen C bundle decisions. No new ablation or individual-passage efficacy is planned or inferred. Independent Creation README source review and broader ownership/extension parents remain open."
     },
     "draft-shape": {
       "classification": "restates-code",
@@ -362,8 +364,9 @@
         "packages/character-creation-runtime/README.md:Authored-Identity Dispatch Enforcement",
         "packages/character-creation-runtime/README.md:Parity"
       ],
-      "disposition": "Remove duplicated guidance here; the owning README already carries this candidate for the new ablation.",
-      "qualification": "Existing MBT catches divergence in its modeled domain; it cannot decide which new domain capabilities the operator intends to add."
+      "qualification": "Existing MBT catches divergence in its modeled domain; it cannot decide which new domain capabilities the operator intends to add.",
+      "proseDisposition": "Remove duplicated guidance here; the owning README already carries this candidate for the new ablation.",
+      "terminalProseDisposition": "Delete this duplicated narrative/guidance under both completed frozen C bundle decisions. No new ablation or individual-passage efficacy is planned or inferred. Independent Creation README source review and broader ownership/extension parents remain open."
     },
     "inventory": {
       "classification": "restates-code",
@@ -1251,5 +1254,6 @@
       "concepts": ["extension-review"],
       "fragments": 1
     }
-  ]
+  ],
+  "terminalDispositionCorrection": "Advice81: old prospective new-ablation wording remains historical in proseDisposition; terminalProseDisposition is the exported current decision for summaries and indexed range joins."
 }

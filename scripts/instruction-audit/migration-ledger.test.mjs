@@ -51,6 +51,15 @@ assert len([r for r in claims if r['source_path'] == qa['source']['path']]) == l
 import copy, hashlib, subprocess
 # Bad range/concept joins must refuse rendering instead of dropping evidence.
 creation_receipt = json.loads((root / 'creation-runtime-reconciliation.json').read_text())
+for name in ['scope', 'surface-boundary', 'extension-review']:
+    concept = creation_receipt['concepts'][name]
+    emitted = [r for r in claims if r['source_path'] == creation_receipt['source']['path'] and r['concept'] == concept['claim']]
+    assert len(emitted) > 1, name
+    for row in emitted:
+        destination = json.loads(row['destination_or_disposition'])
+        assert destination['proseDisposition'] == concept['terminalProseDisposition'], name
+        assert destination['initialProseDisposition'] == concept['proseDisposition'], name
+        assert 'disposition' not in destination, name
 for mutation in ['unknown-concept', 'invalid-range']:
     broken = copy.deepcopy(creation_receipt)
     if mutation == 'unknown-concept':

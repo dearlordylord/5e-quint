@@ -176,37 +176,53 @@
       "sourceLines": [31, 31],
       "sourceUtf8Span": [1213, 1280],
       "sourceSha256": "cf8a114b1be23111ff202b6e1ac807d013714125c3db431d6d58d3e2a8cc7974",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- Attack: attacker spends action/extra attack, target takes damage",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open transaction parent",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "This example or transaction-shape item asserts a mechanical relationship. Map it to the retained open transaction/interrupt/link parent; do not treat it as editorial judgment or certify its historical gameplay wording."
     },
     {
       "sourceLines": [32, 32],
       "sourceUtf8Span": [1280, 1325],
       "sourceSha256": "619d6455b49ef10719cd05986eead7469c080a6ca8ad7b6eaeb49f00aec1f852",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- Heal: healer expends slot, target gains HP",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open transaction parent",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "This example or transaction-shape item asserts a mechanical relationship. Map it to the retained open transaction/interrupt/link parent; do not treat it as editorial judgment or certify its historical gameplay wording."
     },
     {
       "sourceLines": [33, 33],
       "sourceUtf8Span": [1325, 1397],
       "sourceSha256": "d741d6d07ccf1b1b431a86895e7193bbc021d2da5628ccfbb13efb7106bbc248",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- Buff: caster expends slot + starts concentration, target gains effect",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open transaction parent",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "This example or transaction-shape item asserts a mechanical relationship. Map it to the retained open transaction/interrupt/link parent; do not treat it as editorial judgment or certify its historical gameplay wording."
     },
     {
       "sourceLines": [34, 34],
       "sourceUtf8Span": [1397, 1485],
       "sourceSha256": "7dd81bc2f438135f8ab40729e4736275745d1ed7d3021d65968fa0364a8c41eb",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- Grapple: attacker spends attack, target gains grappled condition (linked to attacker)",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open transaction parent",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "This example or transaction-shape item asserts a mechanical relationship. Map it to the retained open transaction/interrupt/link parent; do not treat it as editorial judgment or certify its historical gameplay wording."
     },
     {
       "sourceLines": [36, 36],
@@ -230,55 +246,79 @@
       "sourceLines": [40, 40],
       "sourceUtf8Span": [1611, 1688],
       "sourceSha256": "7539a20f36c54228bbcc83ffd2d95ca8b30a94f1a3f9c3f460117f141d7a812d",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- **1-to-1 attack**: attacker rolls, target may react, damage applied. (R20)",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open transaction parent",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "This example or transaction-shape item asserts a mechanical relationship. Map it to the retained open transaction/interrupt/link parent; do not treat it as editorial judgment or certify its historical gameplay wording."
     },
     {
       "sourceLines": [41, 41],
       "sourceUtf8Span": [1688, 1761],
       "sourceSha256": "bc52462c2583c25cf59688aa0a903d62a36102ce67b7a3d7e62ef36b7eb506a9",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- **1-to-1 save**: caster's DC, target rolls save, effect on fail. (R31)",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open transaction parent",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "This example or transaction-shape item asserts a mechanical relationship. Map it to the retained open transaction/interrupt/link parent; do not treat it as editorial judgment or certify its historical gameplay wording."
     },
     {
       "sourceLines": [42, 42],
       "sourceUtf8Span": [1761, 1852],
       "sourceSha256": "bbb07813afeeff43062f484c0347d78fb0497f526ef044ef5bc0290f24046911",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- **1-to-many AoE**: caster acts once, each target saves/takes damage independently. (R32)",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open transaction parent",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "This example or transaction-shape item asserts a mechanical relationship. Map it to the retained open transaction/interrupt/link parent; do not treat it as editorial judgment or certify its historical gameplay wording."
     },
     {
       "sourceLines": [43, 43],
       "sourceUtf8Span": [1852, 1933],
       "sourceSha256": "1c36287f205e6fb2914f94ae2bc807b0004ec975399b0d66057d31aa508b27b0",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- **1-to-1 heal**: healer spends resource, target gains HP. No interrupt points.",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open transaction parent",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "This example or transaction-shape item asserts a mechanical relationship. Map it to the retained open transaction/interrupt/link parent; do not treat it as editorial judgment or certify its historical gameplay wording."
     },
     {
       "sourceLines": [44, 44],
       "sourceUtf8Span": [1933, 2043],
       "sourceSha256": "584062178964565fb5e538e4a344f102fb72c55ec8a716e9acfd6fd7eb7ebda9",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- **1-to-1 buff/debuff**: caster concentrates, target gains/loses effect. Creates a concen",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open transaction parent",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "This example or transaction-shape item asserts a mechanical relationship. Map it to the retained open transaction/interrupt/link parent; do not treat it as editorial judgment or certify its historical gameplay wording."
     },
     {
       "sourceLines": [45, 45],
       "sourceUtf8Span": [2043, 2137],
       "sourceSha256": "72244c6cade1b6e59c8a18abff8c60a75100426ad82b1535880d1b93b6b45eac",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- **1-to-1 help**: helper spends action, ally gains advantage on next roll vs a target. (R",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open transaction parent",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "This example or transaction-shape item asserts a mechanical relationship. Map it to the retained open transaction/interrupt/link parent; do not treat it as editorial judgment or certify its historical gameplay wording."
     },
     {
       "sourceLines": [47, 47],
@@ -345,28 +385,47 @@
       "sourceLines": [57, 57],
       "sourceUtf8Span": [2907, 2958],
       "sourceSha256": "cb440689363de10c5ea0452d26aa2d558876a7292be673b3f885b59b754f24f1",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- Has reaction available (not yet used this round)",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open parents",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "Map the historical predicate to the retained open interrupt or effect/link parent. It is not an irreducible editorial choice and receives no executable qualification in this pass.",
+      "rawSupersession": {
+        "topic": "Reaction reset",
+        "sourcePath": ".references/srd-5.2.1/playing-the-game.md",
+        "line": 695,
+        "exactQuote": "When you take a Reaction, you can't take another one until the start of your next turn.",
+        "disposition": "The conflicting historical round-reset, unconditional grappler-speed or all-mounts-share-initiative component is superseded by this local RAW passage. Remaining applicability/link predicates stay open; no runtime change or new mechanical implementation credit."
+      }
     },
     {
       "sourceLines": [58, 58],
       "sourceUtf8Span": [2958, 3003],
       "sourceSha256": "4ecbed9680fc72d294fb8887171b898c5f977991f410821c7b0a41a46d495455",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- Has a valid reaction for this trigger type",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open parents",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "Map the historical predicate to the retained open interrupt or effect/link parent. It is not an irreducible editorial choice and receives no executable qualification in this pass."
     },
     {
       "sourceLines": [59, 59],
       "sourceUtf8Span": [3003, 3072],
       "sourceSha256": "aa6db02989c890884a0e41caaf9ca6a1d6dfb0bd85868fc5e00cd4a4aae6452c",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- Meets the reaction's specific conditions (range, visibility, etc.)",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open parents",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "Map the historical predicate to the retained open interrupt or effect/link parent. It is not an irreducible editorial choice and receives no executable qualification in this pass."
     },
     {
       "sourceLines": [61, 61],
@@ -661,37 +720,74 @@
       "sourceLines": [113, 113],
       "sourceUtf8Span": [6085, 6242],
       "sourceSha256": "ad61a84f2339e06228cb1cce4539f1b2588ad3e8854d6387833d8a11647d039b",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- **Concentration link**: caster concentrates on spell \u2192 target(s) have effect. Caster's c",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open parents",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "Map the historical predicate to the retained open interrupt or effect/link parent. It is not an irreducible editorial choice and receives no executable qualification in this pass."
     },
     {
       "sourceLines": [114, 114],
       "sourceUtf8Span": [6242, 6408],
       "sourceSha256": "5415306dcb8e4a23200e74c9daa8dd01db08d9aa23da823e9a33310b6295598b",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- **Grapple link**: grappler and target. Grappler's speed halved, target's speed 0. Ends i",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open parents",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "Map the historical predicate to the retained open interrupt or effect/link parent. It is not an irreducible editorial choice and receives no executable qualification in this pass.",
+      "rawSupersession": {
+        "topic": "Grappled movement",
+        "sourcePath": ".references/srd-5.2.1/rules-glossary.md",
+        "line": 832,
+        "exactQuote": "The grappler can drag or carry you when it moves, but every foot of movement costs it 1 extra foot unless you are Tiny or two or more sizes smaller than it.",
+        "disposition": "The conflicting historical round-reset, unconditional grappler-speed or all-mounts-share-initiative component is superseded by this local RAW passage. Remaining applicability/link predicates stay open; no runtime change or new mechanical implementation credit."
+      }
     },
     {
       "sourceLines": [115, 115],
       "sourceUtf8Span": [6408, 6517],
       "sourceSha256": "a1150cc282f304e24b92a25163acf070e7e0c1f665c2de60a73a87263db99a6a",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- **Help link**: helper \u2192 beneficiary. Expires on beneficiary's next relevant roll. One-to",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open parents",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "Map the historical predicate to the retained open interrupt or effect/link parent. It is not an irreducible editorial choice and receives no executable qualification in this pass."
     },
     {
       "sourceLines": [116, 116],
       "sourceUtf8Span": [6517, 6667],
       "sourceSha256": "34779ccecd73e9693638e7fc8169c61c50174a30f981949ec2f635f07c722ad8",
-      "classification": "irreducible-judgment",
+      "classification": "mechanically-enforceable",
       "concept": "- **Mount link**: rider and mount share initiative. Mount death \u2192 rider falls. Controlled ",
-      "owners": ["UBIQUITOUS_LANGUAGE.md"],
-      "disposition": "Remove duplicate glossary framing, examples or taxonomy. Canonical context map already assigns shared vocabulary to UBIQUITOUS_LANGUAGE.md; no replacement prose hub or new domain term."
+      "owners": [
+        "battle/DOMAIN.md:retained open parents",
+        "battle/REQUIREMENTS.md",
+        "UBIQUITOUS_LANGUAGE.md"
+      ],
+      "disposition": "Map the historical predicate to the retained open interrupt or effect/link parent. It is not an irreducible editorial choice and receives no executable qualification in this pass.",
+      "rawSupersession": {
+        "topic": "Mount initiative",
+        "sourcePath": ".references/srd-5.2.1/playing-the-game.md",
+        "line": 1114,
+        "exactQuote": "The Initiative of a controlled mount changes to match yours when you mount it.",
+        "disposition": "The conflicting historical round-reset, unconditional grappler-speed or all-mounts-share-initiative component is superseded by this local RAW passage. Remaining applicability/link predicates stay open; no runtime change or new mechanical implementation credit.",
+        "additionalExactQuotes": [
+          {
+            "sourcePath": ".references/srd-5.2.1/playing-the-game.md",
+            "line": 1116,
+            "exactQuote": "In contrast, an independent mount\u2014one that lets you ride but ignores your control\u2014retains its place in the Initiative order and moves and acts as it likes."
+          }
+        ]
+      }
     },
     {
       "sourceLines": [118, 118],
@@ -734,5 +830,6 @@
     "durationMilliseconds": 757.325245,
     "sourceIdentity": "Original and pre-edit HEAD body byte-identical (git diff --quiet original HEAD -- battle/DOMAIN.md).",
     "limit": "No new runtime or RAW qualification."
-  }
+  },
+  "advice81Correction": "All 17 mechanical list-item predicates, including examples and transaction shapes, are mechanically enforceable rather than editorial judgment. Three stale components have exact local RAW supersession evidence. Transaction/interrupt/link parents remain open and the source stays pending."
 }

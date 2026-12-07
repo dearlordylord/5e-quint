@@ -1038,3 +1038,13 @@ The [battle glossary inventory](battle-domain-glossary-reconciliation.json) remo
 The [Creation source-range export repair](creation-source-range-join-repair.json) fixes a real review-table gap: 88 indexed source ranges were not joined to shared concepts. The existing test fails against the old renderer on original atomicity lines 10–12; the corrected renderer adds 133 range/concept rows, and rejects unknown concepts or invalid ranges. The one-off locator diagnostic now locates 510 additional Creation source lines; its 17 remaining lines are inspected diagram syntax already separately recorded. This is traceability repair, not new semantic qualification or source completion. Other candidate locator gaps still need review.
 
 The [source-coordinate repairs](source-coordinate-repairs.json) normalize Semantic Review locators from an intermediate post-pruning checkpoint to the original inventory bytes and include the final line of an archived Ralph navigation sentence. Both receipts now pass the existing complete-byte and corruption controls (17 selected inventories total). Other candidate gaps inspected in the same bounded scan are recorded table/navigation or diagram syntax, not newly missing behavioral predicates. Source-completion and enforcement counts do not increase.
+
+Fresh [Astra81 corrections](astra81-source-disposition-corrections.json) classify the battle glossary's mechanical list predicates as mechanical parents and export terminal Creation retention decisions while keeping their prospective wording as history. Battle remains pending; neither correction closes an engineering obligation.
+
+The historical glossary corrections trace to exact local RAW:
+
+- “When you take a Reaction, you can't take another one until the start of your next turn.” [Reactions](../../.references/srd-5.2.1/playing-the-game.md#L695).
+- “The grappler can drag or carry you when it moves, but every foot of movement costs it 1 extra foot unless you are Tiny or two or more sizes smaller than it.” [Grappled](../../.references/srd-5.2.1/rules-glossary.md#L832).
+- “The Initiative of a controlled mount changes to match yours when you mount it.” “In contrast, an independent mount—one that lets you ride but ignores your control—retains its place in the Initiative order and moves and acts as it likes.” [Controlling a Mount](../../.references/srd-5.2.1/playing-the-game.md#L1114).
+
+These passages supersede the conflicting historical availability, speed and initiative components. Remaining applicability and link predicates retain their open parents; runtime behavior is unchanged.
