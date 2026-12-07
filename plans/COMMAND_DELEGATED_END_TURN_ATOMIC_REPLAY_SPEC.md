@@ -2,12 +2,6 @@
 
 ## Problem Statement
 
-Command option execution delegates to End Turn from five related paths: Approach,
-Drop, Flee, Grovel, and Halt. Each path currently performs its own projection of
-an unresolved delegated result back onto the Command replay root. The repeated
-projection rewrites the returned battle state and subject, but leaves the
-delegated snapshot untouched.
-
 That behavior is internally contradictory. A `needsHoles` result can report the
 outer committed state while exposing a snapshot made from provisional Command or
 End Turn progress. A rejected nested fill can likewise expose a provisional
@@ -161,10 +155,7 @@ unchanged.
 3. A Grovel scenario suspends in delegated End Turn and proves that returned
    state and snapshot remain at the enclosing committed boundary, without
    exposing provisional prone application or Command consumption.
-4. A Drop scenario suspends in delegated End Turn and proves that state and
-   snapshot remain committed and that dropped-object outcomes are absent. Its
-   resolved counterpart proves those outcomes are attached exactly once and only
-   to the resolved result.
+4. [Drop checkpoint, rejected-fill retry, and single resolved outcome tests](../packages/battle-runtime/src/unit-profile-admission-command-control-options.test.ts).
 5. An Approach scenario whose movement reaches within 5 feet suspends in delegated
    End Turn and proves atomic projection. A counterexample scenario that moves
    without reaching within 5 feet proves that movement alone does not force End

@@ -1873,6 +1873,29 @@
       "ordinaryGate": "Existing battle-runtime test module under ordinary package tests; no added stage, dependency or execution frequency.",
       "disposition": "Remove active-form literal-score shortcut; reuse canonical merged check algorithm; delete duplicate plan after exact source reconciliation.",
       "parentResidual": "Whole Wild Shape rules completeness, contextual Advantage/Disadvantage and persistence are not established."
+    },
+    {
+      "id": "pending-command-end-turn-invalid-retry-envelope",
+      "classification": "mechanically-enforceable",
+      "requirement": "A rejected nested End Turn answer preserves the owned pending public checkpoint and Holes frontier for a valid retry.",
+      "sources": [
+        {
+          "path": "plans/COMMAND_DELEGATED_END_TURN_ATOMIC_REPLAY_SPEC.md",
+          "clause": "User stories2/7 and testing decision9: nested rejection preserves committed snapshot, accepted prefix, holes and precise diagnostics."
+        }
+      ],
+      "scope": "Existing Command Drop weapon/owned-item cases submit duplicate saving-throw answers, retain the exact preceding public envelope and then resolve with one valid answer and one drop outcome. Other options and nested interrupt combinations remain open.",
+      "mechanism": [
+        "packages/battle-runtime/src/battle-runtime-transaction.ts:invalidTransactionWithRetryOwner",
+        "packages/battle-runtime/src/battle-runtime-transaction.ts:invalidTransactionRetryResolution",
+        "packages/battle-runtime/src/unit-profile-admission-command-control-options.test.ts:command Drop uses canonical facts"
+      ],
+      "negativeControls": [
+        "command-atomic-replay-open.json:corrected public old-code regression fails both variants with Acts replacing the expected Holes frontier"
+      ],
+      "ordinaryGate": "Existing battle-runtime package test module; no extra stage, dependency, execution frequency or timeout.",
+      "disposition": "Use the existing owned retry-envelope projection for the generic invalid fallback. Full source retained pending broader acceptance reconciliation.",
+      "parentResidual": "All-option replay equivalence, every legitimate metadata combination, and accepted/declined Opportunity Attack followed by End Turn remain open."
     }
   ],
   "stillRequired": [

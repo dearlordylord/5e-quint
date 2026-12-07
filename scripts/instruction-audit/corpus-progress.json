@@ -1055,7 +1055,8 @@
     {
       "path": "plans/COMMAND_DELEGATED_END_TURN_ATOMIC_REPLAY_SPEC.md",
       "bytes": 14225,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "command-atomic-replay-open.json"
     },
     {
       "path": "plans/CREATION_BATTLE_ADMISSION_REACHABILITY_PLAN.md",
