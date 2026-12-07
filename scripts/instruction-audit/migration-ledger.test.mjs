@@ -177,6 +177,8 @@ for name in [
     'authored-prose-policy-retirement.json',
     'quantized-spatial-research-retirement.json',
     'plugin-rejection-audit-open.json',
+    'mcp-readme-reconciliation.json',
+    'equipment-research-reconciliation.json',
     'creation-readme-reconciliation.json',
     'battle-readme-reconciliation.json',
     'srd-defect-index-open.json',

@@ -550,117 +550,25 @@ packed-protocol verification, and release instructions.
 
 ## Operation accounting
 
-Run `pnpm --filter @dnd/mcp check:operation-accounting`. The script derives
-finite operation domains from the types consumed by execution, checks exhaustive
-[decisions](scripts/operation-accounting-decisions.ts), resolves implemented
-function owners, verifies canonical spell profile callbacks, and compares public
-entry points with the actual hosted/local tool builder. This analysis is an opt-in diagnostic. A new member requires an explicit decision; there is no
-fallback bucket or snapshot regeneration step.
+[The accounting command](package.json),
+[compiler and report](scripts/operation-accounting.ts),
+[execution domains](src/chatgpt/execution-domains.ts),
+[tool plan](src/chatgpt/operation-tool-plan.ts), and
+[registrations](src/chatgpt/tool-surface.ts) own the executable inventory.
+The analysis remains an opt-in diagnostic.
 
-Generate a complete report when needed:
-
-```sh
-pnpm --filter @dnd/mcp exec tsx scripts/operation-accounting.ts --report /tmp/dnd-operation-accounting.md
-```
-
-`--json PATH` provides the same accounting as machine-readable output. Generated
-reports are not committed sources of truth. The
-[execution contract](src/chatgpt/execution-domains.ts) names the audited
-families and their canonical types. It preserves compound subject discriminants
-and spell operations behind references, including persistent-effect follow-ups.
-Each member is classified as a caller operation, reference dispatch,
-continuation, internal composition, or unavailable binding, with source evidence.
-Reports also derive each implemented owner's finite return tags from its TypeScript
-signature. The gate rejects compiler errors in the loaded production source graph
-before accepting these type-derived facts. Unclassified return shapes are reported
-explicitly. An owner's absence
-of `needsHoles` describes that function alone: interrupt dispatch, replay, and
-caller composition must also be accounted for before narrowing a tool's continuation
-schema.
-
-[Owner frontier analysis](scripts/execution-owner-frontiers.ts) projects ordinary
-hole kinds and replay-subject carriers from each implemented owner's declared
-result type, retaining their association within each frontier branch. Terminal owners
-report an empty set; unresolved signatures, tags, and frontier shapes report an
-explicit unclassified result. Narrow Ready and Help result contracts retain their
-constructor-derived hole types and their initiating subject types. These are owner declarations, not a transitive
-proof across dispatch, callbacks, interrupts, or replay, and do not alone narrow
-a tool's continuation schema.
-
-The report also projects instantiated return types at calls to named generic
-ordinary-frontier producers. This preserves subject and hole associations through
-forwarding helpers, including spatial procedures and spell selection. The scope
-includes direct needs-holes branches and the `result` of a resolution wrapper;
-each row records its result path. Indirect calls and other result shapes remain
-outside this evidence. These call-site facts do not establish transitive
-operation reachability.
-
-The report records symbol-resolved calls to the canonical ordinary-hole result
-helpers, whose return types preserve the supplied hole tuple and subject. Each call reports
-its inferred hole kinds and the subject carriers supplied at that call; broad
-inputs remain broad and unclassified carriers remain explicit. Accounting checks
-the structural carrier projection against the complete canonical subject-key
-domain before accepting the report. It also reports shortest
-named-caller ancestor distances in a symbol-resolved graph, deduplicating cycles
-by declaration identity. Anonymous callbacks are attributed to their enclosing
-named declaration, and indirect calls remain unresolved. These requests are evidence
-for a continuation analysis, and require the same caller/interrupt/replay proof
-before they can narrow a named tool schema.
-
-The report also inventories typed hole-shaped object constructions in the loaded
-runtime graph, with source owners, symbol-resolved direct calls to named owners,
-and explicit unclassified discriminants. Empty caller lists do not establish
-unreachability; indirect calls and transitive operation reachability remain outside
-this construction evidence.
+Generated reports are not committed sources of truth.
+An owner's absence of `needsHoles` describes that function alone: interrupt
+dispatch, replay, and caller composition must also be accounted for before
+narrowing a tool's continuation schema.
+Owner declarations are not a transitive proof across dispatch, callbacks,
+interrupts, or replay. Empty caller lists do not establish unreachability.
 
 Families overlap; their counts are not unique action or required tool totals.
-This checks completeness of the named typed execution domains, not reachability
-or arbitrary semantic changes within an unchanged discriminant. Adding an
-entirely new execution pathway requires extending the audited families during
-architecture review. Existing RAW, runtime, and formal checks still apply.
-The accounting verifies the implemented ChatGPT tool split against the typed
-execution domains and actual advertised registrations. It does not establish
-review approval. Content record
-identities and state-dependent act availability do not create additional tools.
-Internal admin and HTTP/OAuth methods are outside the model-callable surface.
+Adding an entirely new execution pathway requires extending the audited families
+during architecture review. Existing RAW, runtime, and formal checks still apply.
 
-The [ChatGPT tool plan](src/chatgpt/operation-tool-plan.ts) is a strongly typed
-consumer of that execution contract. Each execution member has a concrete tool
-route, a refinement into a named family or specific operation subset, a bound
-continuation, internal composition, or an unavailable decision. Common Battle
-and Unit procedure decisions are referenced by their overlapping families.
-The accounting generator checks every mapping key against its live execution
-analysis, validates referenced operations and tool names, rejects refinement
-cycles and hidden caller operations, and verifies the implemented tool count.
-The generated report lists every named tool and its execution selections.
-
-`ChatGptToolSelection<Name>` and `ChatGptToolInvocation` preserve the correlation
-between a tool name and its concrete execution selectors.
-`chatGptToolAcceptsSelection` supplies a guard for typed selection consumers;
-reference gateways must first resolve to a concrete procedure or retained action.
-Ordinary continuation inputs route to `provide_battle_input`, which derives the
-selected subject from the pending transaction. Nested Reaction choices use the
-explicit tool that owns that operation. Engine admission,
-ownership, timing and resource checks remain necessary. The selection contract is
-routing metadata, not a replacement for canonical parsed engine inputs.
-
-Reaction navigation entries contain `selection` and routing information. The
-selection schema derives from every canonical Reaction-choice branch with its
-`initialHoles` field removed; the complete choices and their holes remain in the
-Battle frontier at `choices[].choice`. Navigation does not copy those execution
-facts or change the declared operation inputs.
-
-The [ChatGPT registrations](src/chatgpt/tool-surface.ts) exhaustively implement
-the plan's tool names. The generator compares their actual hosted definitions
-with its execution analysis and checks descriptions, closed root inputs, and
-annotations. The HTTP host selects them explicitly; regular MCP registration
-remains the default. Generated reports are evidence, not a second configuration
-source.
-
-The submission fast gate scans the hosted ChatGPT definitions and their canonical
-codec owners. Candidate evidence fingerprints the same canonical host and exercises
-named Battle attacks and Reaction decisions. Canonical output review derives from
-execution/replay grammar owners even where an advertised output schema is omitted;
-it does not add those review schemas to tool discovery. The shared pending-procedure
-codec also owns recovery-envelope continuations returned by non-Battle operations;
-the scanner follows local references while retaining their property ownership.
+Reference gateways must first resolve to a concrete procedure or retained action.
+Engine admission, ownership, timing and resource checks remain necessary.
+The selection contract is routing metadata, not a replacement for canonical
+parsed engine inputs.

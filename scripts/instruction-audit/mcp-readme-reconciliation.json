@@ -1,0 +1,1180 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "packages/mcp/README.md",
+  "bytes": 39933,
+  "sha256": "38594466fd256e27f0e276f934619be85f006d7fcd51611d7881a9c5e889fca3",
+  "sourcePassComplete": false,
+  "status": "Full original-byte inventory; operation-accounting implementation narrative pruned, mixed semantic obligations retained and broader MCP contracts remain pending.",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 11],
+      "sourceSha256": "bb91e7969688c1b347315bb9f8b6cd6c4196098a28484456aadd5980c5c111ee",
+      "classification": "irreducible-judgment",
+      "concept": "# @dnd/mcp",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [3, 4],
+      "sourceUtf8Span": [12, 100],
+      "sourceSha256": "1a5c74209aeec6349f5ccdaff04cefb0f3af2098a046b2d77a997f2efe3327c0",
+      "classification": "restates-code",
+      "concept": "`@dnd/mcp` exposes tool-facing composition and session wiring for the runtime packages.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [6, 10],
+      "sourceUtf8Span": [101, 444],
+      "sourceSha256": "24e6c8fee6e31ef636c463fcbbcb8134f63d6d18f2d8a0e7c8a2922237e6dc6e",
+      "classification": "restates-code",
+      "concept": "Use this package to expose character creation, character-sheet operations, and Battle through MCP. Clients discover the next available operations and supply choices or table facts; the underlying runtime packages apply t",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [12, 12],
+      "sourceUtf8Span": [445, 459],
+      "sourceSha256": "77bf887bcebedffd032bea84347a5563ae8d4d12feca990489e2aff6263f81da",
+      "classification": "irreducible-judgment",
+      "concept": "## Start here",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [14, 14],
+      "sourceUtf8Span": [460, 542],
+      "sourceSha256": "f653a7ceed45f719754e371a37db5942736a25c2612ae10675a7a60aed7da445",
+      "classification": "restates-code",
+      "concept": "- [Run the server](#run-the-server) for HTTP configuration and the stdio command.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [15, 15],
+      "sourceUtf8Span": [542, 625],
+      "sourceSha256": "f8776cb9b54084424454a61fe8118f14d50daff9272815b41c31d50c4c53b39b",
+      "classification": "restates-code",
+      "concept": "- [Tool workflows](#tool-workflows) for discovery, character creation, and Battle.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [16, 17],
+      "sourceUtf8Span": [625, 756],
+      "sourceSha256": "21f886c76f8afd02ec5139b3f9dfd08b79aa1c0d9e1f5979315fa62d51f6258c",
+      "classification": "restates-code",
+      "concept": "- [Play Session ownership](#play-session-ownership) and [recovery](#recovery-and-persistence) for persistence and authorization.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [18, 18],
+      "sourceUtf8Span": [756, 836],
+      "sourceSha256": "0dc56d0cf9ede3cdc210416610fed3c597651003bde8cd197a5b25dd87a230e8",
+      "classification": "restates-code",
+      "concept": "- [Output contracts](#output-contracts-and-projections) for client projections.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [19, 20],
+      "sourceUtf8Span": [836, 994],
+      "sourceSha256": "b942ec18f7d5b32330d80322ea9b20f29167d3237c235d897726bac34c515cf1",
+      "classification": "restates-code",
+      "concept": "- [Plugin connection runbook](../../plugins/dnd-srd-oracle/README.md) for client setup; [operations](../../operations/public-mcp/README.md) for deployment.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [22, 25],
+      "sourceUtf8Span": [995, 1281],
+      "sourceSha256": "5a06d74dd49ada2adc3aa0655426a27e081839a229bb73fcd442e85ffe6f3f0f",
+      "classification": "restates-code",
+      "concept": "The [root README](../../README.md) introduces the SDK. The [Battle runtime protocol](../battle-runtime/README.md#runtime-protocol) owns rule execution, fill replay, and interrupts. MCP owns tool routing, Play Session sto",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [27, 27],
+      "sourceUtf8Span": [1282, 1307],
+      "sourceSha256": "83d001ed0699d5f98d0e6d8fb34b667a8b7dfd7b1e04fe7e324ea35f0ce3b7b5",
+      "classification": "irreducible-judgment",
+      "concept": "## Play through an agent",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [29, 33],
+      "sourceUtf8Span": [1308, 1708],
+      "sourceSha256": "ead5165e68c229d6799bb02b992ce30c7e93604f4ce99d6fd3b27e3b04ede66c",
+      "classification": "mechanically-enforceable",
+      "concept": "Connect an MCP client using the [plugin runbook](../../plugins/dnd-srd-oracle/README.md). Ask the agent to create a character or continue an encounter. The agent can call `describe_mcp_workflow` for the workflow contract",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [35, 38],
+      "sourceUtf8Span": [1709, 1978],
+      "sourceSha256": "7e97b576511bd076903c0bb224d5df1e77f0e5e82c84cabbaf0d23510dad32a7",
+      "classification": "restates-code",
+      "concept": "For character creation, the agent calls `create_character_draft`, presents the returned choices, submits `apply_character_creation_choices`, and repeats discovery until `finalize_character` succeeds. The player's answers",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [40, 41],
+      "sourceUtf8Span": [1979, 2092],
+      "sourceSha256": "851598a5882d3d813cc12cf972423267fed42c959194b72b28d211033699a6ef",
+      "classification": "restates-code",
+      "concept": "During an active Battle, the interaction in the [root example](../../README.md#use-it) maps to these operations:",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [43, 44],
+      "sourceUtf8Span": [2093, 2325],
+      "sourceSha256": "cb1c451ffe485ca26554dfbab1ec7f01f415646f5b1d025240c3c534a741b1cf",
+      "classification": "restates-code",
+      "concept": "| Player or agent step | MCP operation | | ----------------------------------------------- | ------------------------------------------------------------- |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [45, 45],
+      "sourceUtf8Span": [2325, 2441],
+      "sourceSha256": "a5a886a2c314979d7b9c1119825abb4acf3446c4643bffa6cc59063634d7146d",
+      "classification": "restates-code",
+      "concept": "| Ask what the character can do | `discover_battle_acts` |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [46, 46],
+      "sourceUtf8Span": [2441, 2557],
+      "sourceSha256": "bb365b380ffead6ba0fdac7ca44276acc3d0bd9e97608f9008fc02add71dbf48",
+      "classification": "restates-code",
+      "concept": "| Select an Act and answer its required questions | `fill_battle_hole`, using the returned hole and fill contract |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [47, 47],
+      "sourceUtf8Span": [2557, 2673],
+      "sourceSha256": "e105ee0a636984e6a15e5880b0a630efb27d3d45618eba1c44430ebddafc6cfd",
+      "classification": "restates-code",
+      "concept": "| Select an Act with no required holes | `resolve_battle_act` |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [48, 48],
+      "sourceUtf8Span": [2673, 2789],
+      "sourceSha256": "0ea01f586efd2fc8bfedf8ccfdf0cc2df524d570573356431759bd8812092254",
+      "classification": "restates-code",
+      "concept": "| Inspect the resulting battle | `read_battle_state` |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [50, 54],
+      "sourceUtf8Span": [2790, 3178],
+      "sourceSha256": "28cf846f0126b3bb4e7b12a4ae70566e89d09d00a52d90e3de647d7285bbd1df",
+      "classification": "restates-code",
+      "concept": "Continue from the returned frontier and relevant next operations, including any interrupt decision. The example is illustrative dialogue, not a fixed tool script or a promise that every attack needs the same inputs. Dice",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [56, 56],
+      "sourceUtf8Span": [3179, 3202],
+      "sourceSha256": "b449ee85d339b65b55ffe5294de3dfed83a8d165288eff5843cdc76aa5a42356",
+      "classification": "irreducible-judgment",
+      "concept": "## Runtime Composition",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [58, 62],
+      "sourceUtf8Span": [3203, 3568],
+      "sourceSha256": "c19c6bbd827d3bdf5b966a6ef54004c6d6e15f7471143018455e75fd8ecf880e",
+      "classification": "restates-code",
+      "concept": "Immutable application services share the Surface Unit/Stat Block catalogs and creation support profile. Each Play Session owns its mutable store and Admin Mirror publication. Character creation, progression, sheet projec",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [64, 67],
+      "sourceUtf8Span": [3569, 3789],
+      "sourceSha256": "c73bbcd1d9492d1562e113a25dc12eb49724cc798f985204fde078d3b7342a91",
+      "classification": "mechanically-enforceable",
+      "concept": "Use [composition-root.ts](src/composition-root.ts) and [session-store.ts](src/session-store.ts) when changing that boundary. Do not introduce MCP-private catalogs, support lists, rules tables, or parallel runtime state.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [69, 69],
+      "sourceUtf8Span": [3790, 3816],
+      "sourceSha256": "30f14339dd02181e12b46eef67e8012d40e0daa8f20e632534971f4b721a3952",
+      "classification": "irreducible-judgment",
+      "concept": "## Play Session ownership",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [71, 76],
+      "sourceUtf8Span": [3817, 4239],
+      "sourceSha256": "a8f32c921a0e8a4c29ae8efc9c1665b5c0b86ed5e819e99c09b5d9c8407e54f3",
+      "classification": "mechanically-enforceable",
+      "concept": "`create_play_session` returns a branded correlation handle. On the public HTTP host, creation and every stateful call require the `play-sessions` OAuth scope; authenticated creation is saved by default. The local stdio h",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [78, 78],
+      "sourceUtf8Span": [4240, 4329],
+      "sourceSha256": "e3fe941e11195a707241050c7eb814de0d4f6cb3ecc284cfdf02f46ac5394dcd",
+      "classification": "restates-code",
+      "concept": "[ADR 0007](../../docs/adr/0007-public-play-session-tenure-and-ownership.md) owns tenure:",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [80, 81],
+      "sourceUtf8Span": [4330, 4434],
+      "sourceSha256": "22efa6bc51f62e8271249c06082ecbe347e7e984f5a7a55ee7861295890e50d7",
+      "classification": "restates-code",
+      "concept": "- Saved sessions expire after 90 inactive days and support listing, resuming, and permanent deletion.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [82, 83],
+      "sourceUtf8Span": [4434, 4574],
+      "sourceSha256": "ee2ee18467a95127fae3d356300038373027bcf067e508a430eecd57237b08df",
+      "classification": "mechanically-enforceable",
+      "concept": "- Local stdio sessions are held only in memory and disappear when that process exits; they cannot be promoted into public saved sessions.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [84, 85],
+      "sourceUtf8Span": [4574, 4678],
+      "sourceSha256": "6805f3247b17c5355c6011b7d3ac1cab2f74a446e0be7d34e67a4dde78392fca",
+      "classification": "restates-code",
+      "concept": "- Unavailable sessions always return `playSessionUnavailable`, without guessing why they disappeared.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [87, 89],
+      "sourceUtf8Span": [4679, 4912],
+      "sourceSha256": "09b4d27f160a7f2f5bae50b3da4a1f18f9cadb74645f1946436abdabf027bfb4",
+      "classification": "mechanically-enforceable",
+      "concept": "Results expose compact tenure status. Authorization isolates principal-owned create/list/resume/delete operations. A missing or invalid hosted identity fails closed with the OAuth challenge and never creates durable anon",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [91, 91],
+      "sourceUtf8Span": [4913, 4941],
+      "sourceSha256": "371c8fba3c7ec3413206944cc589398d2ac65b1fdde2fe04b056b255a52ca056",
+      "classification": "irreducible-judgment",
+      "concept": "## Recovery and persistence",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [93, 99],
+      "sourceUtf8Span": [4942, 5484],
+      "sourceSha256": "429eb6cf93c55436050d436087aeb744e0b99bfc6cdc279181464d9c4499def2",
+      "classification": "restates-code",
+      "concept": "HTTP stores one canonical continuation per Play Session with tenure, revision, original random-source metadata, and an inert command archive. The continuation retains drafts, Character Sheets, Battle runtime state and pe",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [101, 105],
+      "sourceUtf8Span": [5485, 5840],
+      "sourceSha256": "f16332b632d3a5801c3388136031820b4e38461e3a1d0ee8f618de058d92b484",
+      "classification": "mechanically-enforceable",
+      "concept": "Each successful operation restores that continuation, applies its input, and atomically replaces the snapshot against the expected revision. Conflicts reload and retry. Mirror publication follows commit. Archive appends ",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [107, 116],
+      "sourceUtf8Span": [5841, 6581],
+      "sourceSha256": "27f2cb36a7c363ccb18064a5f651056ffec3530b26c8cb447fb2b8a31b116805",
+      "classification": "mechanically-enforceable",
+      "concept": "Storage format 6 retains Character Sheet state and development decisions. Opening a session reconstructs each build from those decisions before installing it in the session. Opening the [SQLite repository](src/sqlite-pla",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [118, 122],
+      "sourceUtf8Span": [6582, 6913],
+      "sourceSha256": "173babd293d9e2377b69dee466ad11e09cf2bc535e55bf2d6ad51a62c8b11999",
+      "classification": "restates-code",
+      "concept": "Default limits: 20 saved sessions per principal, 10,000 commands per session, and 120 stateful requests/minute per principal. Legacy guest rows from an older release remain bounded by their original expiry and are not pu",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [124, 126],
+      "sourceUtf8Span": [6914, 7130],
+      "sourceSha256": "ad1e1cc893121bc8ec7820bea9a1e0e0be4d80f12d6f9ea0920d13d444d54344",
+      "classification": "restates-code",
+      "concept": "[Recovery protocol tests](src/recoverable-play-session-protocol.test.ts) cover restart and concurrent-operation behavior; [property tests](src/recoverable-play-session.property.test.ts) cover resumed random streams.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [128, 128],
+      "sourceUtf8Span": [7131, 7149],
+      "sourceSha256": "b22561d599c49c19c5b4cd0ef79d94f42570ab2d60f87025d81294a3cbf25f70",
+      "classification": "irreducible-judgment",
+      "concept": "## Run the server",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [130, 133],
+      "sourceUtf8Span": [7150, 7460],
+      "sourceSha256": "299b2ac2f3d2cd5afd8573c480c0c0aaac6f73064b29e93e0cb93050ffa5dac4",
+      "classification": "restates-code",
+      "concept": "The public `/mcp` endpoint executes requests through a request-owned transport with complete JSON responses over POST. Optional server-to-client SSE GET requests return `405` with `Allow: POST` before allocating a transp",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [135, 136],
+      "sourceUtf8Span": [7461, 7564],
+      "sourceSha256": "020c9cb8c26c71a710c7ee8fc431d21277e20629bb9fba281feef0e2a6960548",
+      "classification": "restates-code",
+      "concept": "Run the provider-neutral Node HTTP entrypoint with explicit application and authorization state paths:",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [138, 144],
+      "sourceUtf8Span": [7565, 7924],
+      "sourceSha256": "14ff1399defe25a2a62ea9b6a1028b22c02101d28d5f87d771443202cbd44b79",
+      "classification": "restates-code",
+      "concept": "```sh DND_MCP_PUBLIC_ORIGIN=https://oracle.example.test \\ DND_PLAY_SESSION_DATABASE_PATH=/var/lib/dnd-oracle/play-sessions.sqlite \\ DND_SAVED_SESSION_AUTHORIZATION_DATABASE_PATH=/var/lib/dnd-oracle/saved-session-authoriz",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [146, 150],
+      "sourceUtf8Span": [7925, 8310],
+      "sourceSha256": "76ab5fa72cdce7643dfae7c78fcdd1e44cde734d2efff4a13286200d98d43c9c",
+      "classification": "restates-code",
+      "concept": "`DND_MCP_HOST` defaults to `0.0.0.0` and `PORT` defaults to `8787`. Stdio development continues to use `pnpm --filter @dnd/mcp dev`; Secure MCP Tunnel continues to launch that stdio entrypoint rather than the public data",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [152, 167],
+      "sourceUtf8Span": [8311, 9417],
+      "sourceSha256": "95b5540a86937ad417c0ef9c7de792a36ff47257182c576704247587e870ac51",
+      "classification": "restates-code",
+      "concept": "Stateless catalog discovery remains anonymous. The same public process owns credential-free saved-session authorization under `/api/auth`; there is no external identity-provider configuration and no provider-specific hos",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [169, 172],
+      "sourceUtf8Span": [9418, 9523],
+      "sourceSha256": "3778aeaeacdc070499c21f68dd54ee164375e7502f05b5ef9abcf83ed693b764",
+      "classification": "restates-code",
+      "concept": "```sh DND_MCP_STAGING_URL=https://staging.example.test/mcp \\ pnpm --filter @dnd/mcp verify:staging ```",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [174, 177],
+      "sourceUtf8Span": [9524, 9820],
+      "sourceSha256": "3a669474b61302fabfc2fce1f7a8810d81ee129c54a872633cb63a9870726ddc",
+      "classification": "mechanically-enforceable",
+      "concept": "For a private Glama Gateway, set its connection-profile token in `DND_MCP_STAGING_GATEWAY_TOKEN` for the duration of this smoke. The token gates the Gateway; the smoke still requires the application to reject that token ",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [179, 182],
+      "sourceUtf8Span": [9821, 10087],
+      "sourceSha256": "fc098831d3d366becaec82848dba32a03ec84fea1a9232f904d0a4b0213d1461",
+      "classification": "restates-code",
+      "concept": "The provider-neutral OCI image, isolated staging/production Compose boundary, deploy/rollback automation, redacted observability contract, budget dimensions, and incident procedures live in the [public MCP operations run",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [184, 184],
+      "sourceUtf8Span": [10088, 10106],
+      "sourceSha256": "3c4e68dc864ab7a4a0ae0e8ae5a27c46146c07d8adf943e1383a0fa314dc15cd",
+      "classification": "irreducible-judgment",
+      "concept": "## Tool workflows",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [186, 186],
+      "sourceUtf8Span": [10107, 10134],
+      "sourceSha256": "4c74b9f72cb987b213c7e447f95bf69644979faee949cd23de2364465d4bb336",
+      "classification": "irreducible-judgment",
+      "concept": "### ChatGPT plugin surface",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [188, 192],
+      "sourceUtf8Span": [10135, 10465],
+      "sourceSha256": "b7d6a79207e79e3f611631b984062bbd417e9d39dc9acdcc19b89bae240eb822",
+      "classification": "restates-code",
+      "concept": "Set `DND_MCP_TOOL_SURFACE=chatgpt` on the HTTP host to expose the named ChatGPT tools. The default is `regular`; stdio continues to expose the regular MCP contract. Choose the surface for the host, rather than per model ",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [194, 199],
+      "sourceUtf8Span": [10466, 10932],
+      "sourceSha256": "8fbcdcc44183085b044fad21ee0b4e7e91c66860554c0452e72f7bd4004130a4",
+      "classification": "restates-code",
+      "concept": "The ChatGPT surface replaces the five generic execution/query entry points with named character mutations, queries, roster/setup operations, Battle actions, spell operations, feature procedures, event reports, and Reacti",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [201, 209],
+      "sourceUtf8Span": [10933, 11649],
+      "sourceSha256": "4570eaf16c5ad3f4103ee42c3f8653f9a38735cf3c9383a327917564f82d6da5",
+      "classification": "restates-code",
+      "concept": "Advertised ChatGPT schemas share repeated constraints, factor common object-union fields, and [inline definitions](src/json-schema-definition-inlining.ts) when references cost more bytes than the constraints themselves. ",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [211, 241],
+      "sourceUtf8Span": [11650, 14146],
+      "sourceSha256": "cb9eddc26edf1c9c354ffb5bf1b8fa19107ba8b3e45e3e9bd18ee3e5191889b4",
+      "classification": "mechanically-enforceable",
+      "concept": "Battle results and `read_play_session` include the typed `chatGptBattleOperations` field in structured content and its matching JSON text. Its available Acts carry a label and executable `readyCalls`. Copy the chosen cal",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [243, 254],
+      "sourceUtf8Span": [14147, 15063],
+      "sourceSha256": "e821253024e66cf198269a470ace64cd87979e9c7f230d4d39fe0b238890345d",
+      "classification": "restates-code",
+      "concept": "`cancel_battle_action` withdraws an unanswered player Act only when the runtime proves that no inputs or checkpoint progress have been accepted. ChatGPT guidance returns its availability and tool name, or a reason cancel",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [256, 262],
+      "sourceUtf8Span": [15064, 15580],
+      "sourceSha256": "f99a9566349b995ffaf605a26b0d20634b2f02ee568c06729b0c04c5723ea284",
+      "classification": "mechanically-enforceable",
+      "concept": "The checkpoint owns applied HP, resources, and effects. Pending requests describe unfinished work and may coexist with already committed Reactions. Raw dice and external narration do not apply Battle results. A client ma",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [264, 267],
+      "sourceUtf8Span": [15581, 15890],
+      "sourceSha256": "8d84ee69d4d3b2ec17be257500be1154655f262c45c4f526c907bed1e26c14e7",
+      "classification": "restates-code",
+      "concept": "Saved ChatGPT commands retain `toolSurface: \"chatgpt\"`, their named operation, and canonical inputs. Reconstruction uses that surface, preserving overlapping names such as `end_turn` when a saved session is accessed thro",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [269, 270],
+      "sourceUtf8Span": [15891, 16036],
+      "sourceSha256": "5fe00c10af39e3c61d6c1fb73374c6ae48f8d537da7fc17573b0e7a0e6cfac94",
+      "classification": "restates-code",
+      "concept": "The following workflow tables describe the regular surface. On the ChatGPT host, `describe_mcp_workflow` describes the named-operation workflow.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [272, 275],
+      "sourceUtf8Span": [16037, 16303],
+      "sourceSha256": "a7f568126ccb552948e6e8eb57b47e686341a9a9d22334be5e6323cd8095b40b",
+      "classification": "restates-code",
+      "concept": "`describe_mcp_workflow` returns lifecycle guidance, fill examples, result paths, and limits. The contextual result envelope derives the current projection, unresolved inputs, next operations, and restoration status from ",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [277, 277],
+      "sourceUtf8Span": [16304, 16330],
+      "sourceSha256": "a338959643e06d4231827482f70239e3184154337c8e0fc81b0f6e44ac584968",
+      "classification": "irreducible-judgment",
+      "concept": "### Catalog and character",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [279, 280],
+      "sourceUtf8Span": [16331, 16641],
+      "sourceSha256": "697cad21441268521d6a70d022ad85a43f18b433b209877423eb88440b90b5ae",
+      "classification": "restates-code",
+      "concept": "| Intent | Tools / contract | | ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [281, 281],
+      "sourceUtf8Span": [16641, 16796],
+      "sourceSha256": "7833a1054f029d54996c6fdac103f2bbaac24a60cf1677dccf8829b20b84a505",
+      "classification": "restates-code",
+      "concept": "| Browse installed content | `list_catalog_units`, `inspect_catalog_unit`, `list_stat_blocks`, `inspect_stat_block`; stateless, no Play Session required |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [282, 282],
+      "sourceUtf8Span": [16796, 16951],
+      "sourceSha256": "53bfef8bd68c56cf710437695b490d99d842b5a48411f88049c910b80bcbe1e5",
+      "classification": "restates-code",
+      "concept": "| Build a character | `create_character_draft`, `get_character_creation_choices`, `apply_character_creation_choices`, `finalize_character` |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [283, 283],
+      "sourceUtf8Span": [16951, 17106],
+      "sourceSha256": "8bc8796584b62114621f56ea3f1099fd4a969be5115bad056e04be33834a61ac",
+      "classification": "restates-code",
+      "concept": "| Read characters | `list_characters`, `inspect_character_session`, `query_character_session` |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [284, 284],
+      "sourceUtf8Span": [17106, 17261],
+      "sourceSha256": "720a8d64ee4d7fcdcaff99b00ad0a344a33e38adac1e824136fee38cc0e26a17",
+      "classification": "restates-code",
+      "concept": "| Change a sheet | `apply_character_session_operation` delegates supported advancement, rest, calendar, companion, and resource operations |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [286, 289],
+      "sourceUtf8Span": [17262, 17529],
+      "sourceSha256": "1280f30ad263cb743b6616838c727a4f6ffce9b4cfd160d21ff12bbd2140c1f5",
+      "classification": "restates-code",
+      "concept": "Catalog presence does not imply executable support. Legal choices come from runtime discovery; no presets or direct draft patches. Accepted fills replace the draft atomically; finalization stores an available Character S",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [291, 295],
+      "sourceUtf8Span": [17530, 17918],
+      "sourceSha256": "bc522ef24d176c0a4e46dfcc3fae78c1bbaace6228c4110092e4305aa865f802",
+      "classification": "mechanically-enforceable",
+      "concept": "A `ready` Build can still require initial Character Sheet choices. Discovery and fill responses expose `finalizationInput.phase` and an `argumentsSchema` for `finalize_character`. Supply its required known forms and Circ",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [297, 302],
+      "sourceUtf8Span": [17919, 18324],
+      "sourceSha256": "91f96883dc5ac6fa0151319bc7aca187a35e8e6faa179315d42cdb7e90dbac7a",
+      "classification": "mechanically-enforceable",
+      "concept": "The default creation support profile exposes every selectable Standard Language, all nine alignments, and every Fighter skill option returned by the SRD class record. Common is automatic and is not a language fill option",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [304, 313],
+      "sourceUtf8Span": [18325, 19070],
+      "sourceSha256": "03d4a6a503f6bb93046750062dd4a8124961e1411dac0eedee94804801924aa8",
+      "classification": "restates-code",
+      "concept": "Before starting a Battle, use `apply_character_session_operation` with the `setEquipmentLoadout` operation. Pass item references returned in the character's `build.equipment.owned` collection; omit a slot to retain it an",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [315, 319],
+      "sourceUtf8Span": [19071, 19429],
+      "sourceSha256": "2fdf5dcf2fdb3b7086c5c631e153e3552b8700ef548b31e4720dc89056bceb59",
+      "classification": "mechanically-enforceable",
+      "concept": "Finalization stores canonical weapon references in the `main:<unitId>` slot. To move one to the off hand, pass that returned main-slot reference as `offHandWeapon.itemId`; the MCP adapter rekeys it to `off:<unitId>` befo",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [321, 324],
+      "sourceUtf8Span": [19430, 19706],
+      "sourceSha256": "5bd368484f4076aa1395d07aa81a2c97b94a94b77bd2cd5ed824fceb2f41525d",
+      "classification": "mechanically-enforceable",
+      "concept": "Stored sheets contain mutable state and selections. Derive capacities through Character Sheet projections. During Battle, character reads expose the `inBattle` ownership variant, not stale pre-Battle HP or expenditures. ",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [326, 326],
+      "sourceUtf8Span": [19707, 19730],
+      "sourceSha256": "74eeae043aefef2376e679b06f14ea494b678cf5516614b154ed07ebba188e99",
+      "classification": "restates-code",
+      "concept": "Specialized contracts:",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [328, 330],
+      "sourceUtf8Span": [19731, 19929],
+      "sourceSha256": "3864e6c86bdd6beeb5a9cf2d24a57be0192b6947b462f54b00b765f337bb2f57",
+      "classification": "restates-code",
+      "concept": "- [Queries](src/character-session-query.ts) return canonical derived facts; they are unavailable in Battle. The public spell query admits ritual invocation, not arbitrary out-of-Battle casting.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [331, 334],
+      "sourceUtf8Span": [19929, 20231],
+      "sourceSha256": "ae7ca21a243c108736147b2768e4eb81a6006ed204907e2e3082bb51ef76d9bb",
+      "classification": "mechanically-enforceable",
+      "concept": "- [Rest timing](src/character-session-rest-timing.ts) uses strictly increasing `cumulativeRestedTicks`; derive adjacent intervals so time cannot count twice. Interrupted Long Rest includes its interruption history and fi",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [335, 337],
+      "sourceUtf8Span": [20231, 20463],
+      "sourceSha256": "5c3722821b45967bd09b60d862b56314bec186e8886ac6814d9495549f93d3ec",
+      "classification": "restates-code",
+      "concept": "- [Rest operations](src/character-session-rest-operation.ts) delegate recovery and reselection rules. [Healing targets](src/character-session-healing-targets.ts) validate all affected sessions before any multi-recipient ",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [338, 339],
+      "sourceUtf8Span": [20463, 20617],
+      "sourceSha256": "a9751c51af6590e4e1d75fa1d2d7eb7edb910a5a3f66e5618a8e19be94c6c1cd",
+      "classification": "restates-code",
+      "concept": "- [Resource operations](src/character-session-resource-operation.ts) delegate expenditure/conversion to sheet reducers without a second resource store.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [341, 349],
+      "sourceUtf8Span": [20618, 21253],
+      "sourceSha256": "14d00f18bbf979d57dcebbbabf6f6a4226ca7c9bc87260b5dd6b9b9753d1de2d",
+      "classification": "restates-code",
+      "concept": "`list_stat_blocks` searches installed names or ids with an optional `query` substring. It returns at most 20 encounter-selection entries by default; `limit` can request up to 50. Entries include Challenge Rating, Size, c",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [351, 351],
+      "sourceUtf8Span": [21254, 21265],
+      "sourceSha256": "723652b26c2c5e1c16a47afb2640241d2ee3119faf658662339e534f8dc5f022",
+      "classification": "irreducible-judgment",
+      "concept": "### Battle",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [353, 354],
+      "sourceUtf8Span": [21266, 21440],
+      "sourceSha256": "4c3063194c67e5845edee3074017367794633c57f7faa7b30e7c565f4499676a",
+      "classification": "restates-code",
+      "concept": "| Intent | Tools | | --------------------------- | ---------------------------------------------------- |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [355, 355],
+      "sourceUtf8Span": [21440, 21527],
+      "sourceSha256": "d23c08f9ed24eac89c8d88e722499f17ae9602637cb5f75580ce3544b74dea5d",
+      "classification": "restates-code",
+      "concept": "| Choose a catalog origin | `select_stat_block` retains its id |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [356, 356],
+      "sourceUtf8Span": [21527, 21614],
+      "sourceSha256": "f6ce265806494e25002b692ea41f068f4f16dbebec480fe5b01fa8ceb28d8de8",
+      "classification": "restates-code",
+      "concept": "| Enter Battle | `start_battle` |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [357, 357],
+      "sourceUtf8Span": [21614, 21701],
+      "sourceSha256": "67f02c27a89bf7b28baf921b428cdc1557e0a1298a6c4f005ae0bc43a97fe247",
+      "classification": "restates-code",
+      "concept": "| Manage setup/roster | `battle_lifecycle` |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [358, 358],
+      "sourceUtf8Span": [21701, 21788],
+      "sourceSha256": "3f4a86d090b366d9bbc704a8ccc71267d805ea3ce7aa803b3c3e7f7b49031c52",
+      "classification": "restates-code",
+      "concept": "| Discover and inspect | `discover_battle_acts`, `read_battle_state` |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [359, 359],
+      "sourceUtf8Span": [21788, 21875],
+      "sourceSha256": "e43b6d9b4201bdb24fc0d9362bda5cf291636b6c940e054b2e0477b661180d59",
+      "classification": "restates-code",
+      "concept": "| Answer or resolve | `fill_battle_hole`, `resolve_battle_act`, `end_turn` |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [360, 360],
+      "sourceUtf8Span": [21875, 21962],
+      "sourceSha256": "e64b9bb89f4cbb8a3048e8fda3dc73b372f942aae51dd89bff8526095da5d409",
+      "classification": "restates-code",
+      "concept": "| Settle characters and close | `end_battle` |",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [362, 369],
+      "sourceUtf8Span": [21963, 22509],
+      "sourceSha256": "0234fa8a74e62a44e83c65a65430cd73d348e8392285171692d681052068210d",
+      "classification": "mechanically-enforceable",
+      "concept": "`start_battle` accepts a non-empty mixed roster of available characters and SRD Stat Blocks. Callers supply final Initiative scores, including companions; MCP performs no Initiative arithmetic or roll-mode interpretation",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [371, 373],
+      "sourceUtf8Span": [22510, 22729],
+      "sourceSha256": "6d631ff175ac8af4c3872f4bdb99d5dafc98ebed9775eb7f014879f3867349be",
+      "classification": "mechanically-enforceable",
+      "concept": "Roster changes commit prospective Battle state and character occupancy atomically. [Character Battle](../character-battle-runtime/README.md) owns admission and settlement; MCP must not duplicate its projection helpers.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [375, 379],
+      "sourceUtf8Span": [22730, 23095],
+      "sourceSha256": "a83358a3820b090770792037be25e2cb0518d15e8fb5d593b6812bf01c6d2999",
+      "classification": "restates-code",
+      "concept": "`fill_battle_hole` supplies one answer to the selected subject. Continue from the runtime-owned checkpoint/frontier; clear accepted fills on successful commit. [Battle transactions](src/battle-tool-transaction.ts) own to",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [381, 386],
+      "sourceUtf8Span": [23096, 23582],
+      "sourceSha256": "b21a7b78c2c9659c0a4933397109b2b13ca6b14a1fb77539bd4f7ee0366339f5",
+      "classification": "mechanically-enforceable",
+      "concept": "`end_battle` computes every character settlement before one atomic roster commit. Rejection preserves all sessions. Success clears Battle and returns the complete character list and SDK-derived Initiative position, witho",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [388, 388],
+      "sourceUtf8Span": [23583, 23592],
+      "sourceSha256": "d4eec6d7ed3e410778a3476fe49ae19fb20d690d2f55fe659936dcd76d1e765a",
+      "classification": "irreducible-judgment",
+      "concept": "### Dice",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [390, 397],
+      "sourceUtf8Span": [23593, 24229],
+      "sourceSha256": "ca94790b6a0d942d4af0ec8f782c6d3f06f606bb0b81c7b43f2a6e7c9054fe66",
+      "classification": "mechanically-enforceable",
+      "concept": "`roll_dice` is an optional bounded raw-face sampler. Each accepted call advances the owning Play Session's dice sequence; repeated calls are not deduplicated and may produce another roll, so a caller should not automatic",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [399, 399],
+      "sourceUtf8Span": [24230, 24266],
+      "sourceSha256": "b360828059039b03cdb09e3fe36ae4048db3e80c576f674335ede7941f84726b",
+      "classification": "irreducible-judgment",
+      "concept": "## Output contracts and projections",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [401, 403],
+      "sourceUtf8Span": [24267, 24476],
+      "sourceSha256": "d879b32866c6a8121fb6e5454127835d5dc310313715ba4d4deae9c09fdac024",
+      "classification": "mechanically-enforceable",
+      "concept": "Effect Schema codecs own input parsing and output encoding. Responses provide both `structuredContent` and encoded text. Generated JSON Schema derives from those codecs; do not author a parallel result model.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [405, 410],
+      "sourceUtf8Span": [24477, 24932],
+      "sourceSha256": "a31028e09bf827ed524c9d69b2bfd5d63fea54b1f3accba8eda737436a658ffc",
+      "classification": "restates-code",
+      "concept": "Successful `operation.result` keeps the operation's own shape in every Battle phase: `roll_dice` always returns `operation.result.groups`. A pending Battle does not wrap an unrelated success or attach a full checkpoint t",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [412, 416],
+      "sourceUtf8Span": [24933, 25275],
+      "sourceSha256": "3c412e53d8924846f96b90223824fd4b0e61656d2eea61dac9f749e2324d8fcf",
+      "classification": "restates-code",
+      "concept": "MCP discovery advertises input contracts, descriptions, and annotations, without the output grammar of every possible future state. Actual responses retain their structured data and encoded text. Full output schemas rema",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [418, 421],
+      "sourceUtf8Span": [25276, 25580],
+      "sourceSha256": "8abeb9d72e05ac12bca2d49b26b068d67497dca89e078113e708adebf41c0b50",
+      "classification": "restates-code",
+      "concept": "`provide_battle_input` advertises the `kind`/`holeId` envelope of a pending request. Its complete argument contract is the current request's returned `fillSchema`, rather than the union of every possible Battle input. Th",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [423, 428],
+      "sourceUtf8Span": [25581, 25998],
+      "sourceSha256": "4e97949dc64dbe074eb38929ea9a1e21c89b2132d026aaba13ab42f3de1b30c9",
+      "classification": "mechanically-enforceable",
+      "concept": "Internal output schemas use content-addressed identities and shared `$defs`. Capacity-rich outputs derive their facts from runtime projections; storage schemas must not accept those capacities as independent state. Chara",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [430, 432],
+      "sourceUtf8Span": [25999, 26236],
+      "sourceSha256": "0f4d4046a0712a2bfc1b9126ca71a05da717624d6c18d8ba0b63e9d31932ef30",
+      "classification": "restates-code",
+      "concept": "The complete advertised inventory is measured as serialized model context; see the [MCP context review rules](../../.claude/review-rules.md#mcp-context-cost). Compare captured `tools.json` inventories without starting a ",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [434, 436],
+      "sourceUtf8Span": [26237, 26389],
+      "sourceSha256": "08dd78b2fa0d796c3a477c682255a313bad395b876d8ca2e8c6025b7402a895f",
+      "classification": "restates-code",
+      "concept": "```sh pnpm --filter @dnd/mcp report:tool-context /path/to/tools.json --baseline /path/to/previous-tools.json --output /tmp/tool-context-report.json ```",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [438, 439],
+      "sourceUtf8Span": [26390, 26534],
+      "sourceSha256": "7a84902fe06c1efb1df5cdcbcfc1d1b2f52bc61846c30c18e0573a8e62703009",
+      "classification": "mechanically-enforceable",
+      "concept": "The command prints component sizes and the largest definitions; its optional output must be a new file. It is a report, not an acceptance gate.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [441, 443],
+      "sourceUtf8Span": [26535, 26715],
+      "sourceSha256": "68cdf808a3f126c070fe8ca7838f93d2a0b7ceab54c253f0af4348488bf4619a",
+      "classification": "restates-code",
+      "concept": "Canonical output validation remains covered by the [model-facing schemas](src/play-session-model-facing-schema.ts) and [output schema tests](src/model-output-json-schema.test.ts).",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [445, 445],
+      "sourceUtf8Span": [26716, 26732],
+      "sourceSha256": "967a0847252e3d1cba91c583204d1c991d0d62c378b10628d354daa32f99f138",
+      "classification": "irreducible-judgment",
+      "concept": "## Verification",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [447, 447],
+      "sourceUtf8Span": [26733, 26804],
+      "sourceSha256": "987131b85d9636301115b53a1f417f4952cd837f3afbb21abcc4673eec099158",
+      "classification": "restates-code",
+      "concept": "Use production tools and catalog-backed discovery in acceptance tests.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [449, 450],
+      "sourceUtf8Span": [26805, 26928],
+      "sourceSha256": "2ab58f6378ad51f57bd2158d8ecc15bba8ac5e9ac5d26672505eb26ad5cd20ae",
+      "classification": "restates-code",
+      "concept": "- [End-user acceptance](src/end-user-vertical.acceptance.test.ts): creation, Battle interaction, and character closeout.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [451, 451],
+      "sourceUtf8Span": [26928, 27007],
+      "sourceSha256": "c6ab77ff1e83c69d928e8dc88c417f3a0f73cd11fb1e1f6c16311920123c3aee",
+      "classification": "restates-code",
+      "concept": "- [MCP protocol](src/mcp-protocol.test.ts): registered contracts and encoding.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [452, 452],
+      "sourceUtf8Span": [27007, 27094],
+      "sourceSha256": "e18e3b925dcc90686d6004b19b365c48e9a84771c51995da9f8dcf7869fb6c3f",
+      "classification": "restates-code",
+      "concept": "- [Play Session protocol](src/play-session-protocol.test.ts): routed session behavior.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [453, 453],
+      "sourceUtf8Span": [27094, 27187],
+      "sourceSha256": "c8596751f845f61323b60ac047abdb6363c92e1508009c660ba2e825736afb2f",
+      "classification": "restates-code",
+      "concept": "- [Recovery protocol](src/recoverable-play-session-protocol.test.ts): persistence and retry.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [455, 458],
+      "sourceUtf8Span": [27188, 27259],
+      "sourceSha256": "a801a7f11feed7496563b3075661f8386cef1592ddf6f0e511873d7e7e2d5b95",
+      "classification": "restates-code",
+      "concept": "```sh pnpm --filter @dnd/mcp typecheck pnpm --filter @dnd/mcp test ```",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [460, 466],
+      "sourceUtf8Span": [27260, 27782],
+      "sourceSha256": "33c52b6ed04baaee7a6753121962dee547b0b84dcccc5164b576747727d0b540",
+      "classification": "restates-code",
+      "concept": "The existing typecheck first traverses the canonical retained continuation type once to check its generated storage validator. This catches required fields and widened unions that a stale generated type guard would other",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [468, 474],
+      "sourceUtf8Span": [27783, 28329],
+      "sourceSha256": "4484f0d17323f3f65cd2e123ce11f842b50db402c5217df6377f9e409b77ec17",
+      "classification": "mechanically-enforceable",
+      "concept": "The explicit [migration qualification](test-support/verify-play-session-migration.mjs) requires prebuilt source and target MCP fixture bundles plus a prepared conversion kit. It checks two sessions created through the or",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [476, 477],
+      "sourceUtf8Span": [28330, 28484],
+      "sourceSha256": "19a7f8eb6c718a80cd63dfb9f444f958d30668d3cb4abcdfdff2c1e25c187d6c",
+      "classification": "mechanically-enforceable",
+      "concept": "Local transport/parity tests do not establish live HTTPS deployment health. Use the staging smoke in [Run the server](#run-the-server) for that evidence.",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [479, 479],
+      "sourceUtf8Span": [28485, 28516],
+      "sourceSha256": "0bc80c6e4ca6068fbdb234fca790f64bbec72655bf4b4a0ee79a6d2060b2a9bb",
+      "classification": "irreducible-judgment",
+      "concept": "### Autonomous dialogue checks",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [481, 482],
+      "sourceUtf8Span": [28517, 28625],
+      "sourceSha256": "561133a31537dc910859fb4cced34ec42236fccbcad4c60a5d329a3950bedc18",
+      "classification": "restates-code",
+      "concept": "Run the opt-in model scenario from the repository root with an `OPENAI_API_KEY` already in the environment:",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [484, 486],
+      "sourceUtf8Span": [28626, 28755],
+      "sourceSha256": "9e52a893df9ae4e4cc7b5a5b922617b0d0bc6d427f6e3729532dc659d7dd08a9",
+      "classification": "restates-code",
+      "concept": "```sh pnpm --filter @dnd/mcp eval:dialogue --case wizard-fireball-battle --out /tmp/dnd-wizard-check --code-interpreter true ```",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [488, 493],
+      "sourceUtf8Span": [28756, 29240],
+      "sourceSha256": "832c738335fce0c5dc0dd720834d02be3407dbab44984c3aef4adc9588d0ac1f",
+      "classification": "mechanically-enforceable",
+      "concept": "The [evaluation inventory](../../plugins/dnd-srd-oracle/evals/evaluation-inventory.json) owns the prompt. The client exposes the canonical ChatGPT MCP tools to a fresh API model, retains exact calls and responses, and in",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [495, 498],
+      "sourceUtf8Span": [29241, 29571],
+      "sourceSha256": "611d23eff8b60d53e174d689046688469c7dc249fc27297c273b50c5bc15361c",
+      "classification": "restates-code",
+      "concept": "This produces `apiFunctionBridge` evidence. It does not certify native remote MCP ingestion, OAuth, or the installed ChatGPT widget host. API access is not required by ordinary tests or release checks. Run the offline me",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [500, 502],
+      "sourceUtf8Span": [29572, 29800],
+      "sourceSha256": "7411ce90b130a0a1a55dd5042d8d63f525ed0f0e8ce583e9fa4e125b1a640f3e",
+      "classification": "restates-code",
+      "concept": "`verdict-reviewed.json` separates mechanical completion, rejected calls, sampled dice provenance, and live visual evidence. `--resume` clones a prior safe checkpoint for diagnosis; fresh conversations qualify a final can",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [504, 504],
+      "sourceUtf8Span": [29801, 29881],
+      "sourceSha256": "75e24ad166dff513a96b04f6afe4ab87271b55118f427559226407e55675dd84",
+      "classification": "restates-code",
+      "concept": "The dialogue runner also supports an existing Codex CLI ChatGPT login on macOS:",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [506, 508],
+      "sourceUtf8Span": [29882, 30039],
+      "sourceSha256": "56bbe0e0170a732eec9c3973c54440ad54d0bea6b82c5254a955fdc9a8c1bd40",
+      "classification": "restates-code",
+      "concept": "```sh pnpm --filter @dnd/mcp eval:dialogue --client codex --case wizard-fireball-battle --out /tmp/dnd-wizard-codex-check --max-calls 150 --timeout 2400 ```",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [510, 519],
+      "sourceUtf8Span": [30040, 30759],
+      "sourceSha256": "064d613abd34d57ebcdcff7ed4039bdf8017edb470e889bfcaaf17150b88d888",
+      "classification": "restates-code",
+      "concept": "This backend exposes the complete canonical ChatGPT MCP surface through native stdio and records its actual tool inventory. It uses sandboxed local Python for geometry and a local live viewer. Its evidence is labeled `co",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [521, 536],
+      "sourceUtf8Span": [30760, 31977],
+      "sourceSha256": "e44d5b7a06337da33680cd68fbc8d5ea5e3cc27d38eacf75515c2a328ead6a9e",
+      "classification": "mechanically-enforceable",
+      "concept": "The Codex backend starts fresh games and enforces call and wall-clock budgets; the CLI manages its own context and turn count. Raw CLI events, MCP messages, canonical observations, computed files, live frames and source ",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [538, 540],
+      "sourceUtf8Span": [31978, 32208],
+      "sourceSha256": "0d8812ab5c2d1be39ccd6333a9859242cdc8247b6d3a630b006b110c22bff37d",
+      "classification": "mechanically-enforceable",
+      "concept": "The API client shown above remains available with its own API key, native Code Interpreter and explicit context compaction. Its automated logical-end check requires knockout evidence; it does not use the Codex cessation ",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [542, 542],
+      "sourceUtf8Span": [32209, 32229],
+      "sourceSha256": "7fea529c80fef66e0927806ecb27c0dc90b807645b67001110993b11971b625d",
+      "classification": "irreducible-judgment",
+      "concept": "## npm distribution",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [544, 547],
+      "sourceUtf8Span": [32230, 32507],
+      "sourceSha256": "8fb52abd9dd70956f2ac8ee07103ff3fa08ddbec848b858f62621292a0b8b674",
+      "classification": "restates-code",
+      "concept": "The stdio entrypoint is packaged as `@dearlordylord/dnd-mcp` in the same repository. See [consumer setup](../../distribution/mcp/README.md) and the [distribution workflow](../../scripts/distribution/README.md) for build,",
+      "dispositionRef": "pending"
+    },
+    {
+      "sourceLines": [549, 549],
+      "sourceUtf8Span": [32508, 32532],
+      "sourceSha256": "4dc85d4955412c0dd4ace6c954ba0d848e197dd0c1d7ac4b3b5b8f47e10328f5",
+      "classification": "irreducible-judgment",
+      "concept": "## Operation accounting",
+      "dispositionRef": "navigation"
+    },
+    {
+      "sourceLines": [551, 556],
+      "sourceUtf8Span": [32533, 33046],
+      "sourceSha256": "12f66377d7638fd0fc45132242acff8bde17d7564916ac3e7b645503aa30c7a2",
+      "classification": "mechanically-enforceable",
+      "concept": "Run `pnpm --filter @dnd/mcp check:operation-accounting`. The script derives finite operation domains from the types consumed by execution, checks exhaustive [decisions](scripts/operation-accounting-decisions.ts), resolve",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [558, 558],
+      "sourceUtf8Span": [33047, 33087],
+      "sourceSha256": "ae6a26c9c8f225b779a3d17e1a38527b50d4af9f45dd2cc6a186450b00997ca5",
+      "classification": "restates-code",
+      "concept": "Generate a complete report when needed:",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [560, 562],
+      "sourceUtf8Span": [33088, 33204],
+      "sourceSha256": "c9d995bba61fe8f7618dda306e83f05d0582d93069ec1f58a9becf7a492d81c7",
+      "classification": "restates-code",
+      "concept": "```sh pnpm --filter @dnd/mcp exec tsx scripts/operation-accounting.ts --report /tmp/dnd-operation-accounting.md ```",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [564, 577],
+      "sourceUtf8Span": [33205, 34170],
+      "sourceSha256": "ba4923b15928721c738a114b9cc07c19b28231a596fd7613192b097755829112",
+      "classification": "mechanically-enforceable",
+      "concept": "`--json PATH` provides the same accounting as machine-readable output. Generated reports are not committed sources of truth. The [execution contract](src/chatgpt/execution-domains.ts) names the audited families and their",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [579, 586],
+      "sourceUtf8Span": [34171, 34804],
+      "sourceSha256": "361d461428494ddac83cf799f51fe1c2e0e706c5425ba7c3da9404efa228be69",
+      "classification": "mechanically-enforceable",
+      "concept": "[Owner frontier analysis](scripts/execution-owner-frontiers.ts) projects ordinary hole kinds and replay-subject carriers from each implemented owner's declared result type, retaining their association within each frontie",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [588, 594],
+      "sourceUtf8Span": [34805, 35300],
+      "sourceSha256": "24d7f111df255d643a89fb819a5e5920149274a99b0667a4625a03658b118c99",
+      "classification": "mechanically-enforceable",
+      "concept": "The report also projects instantiated return types at calls to named generic ordinary-frontier producers. This preserves subject and hole associations through forwarding helpers, including spatial procedures and spell se",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [596, 606],
+      "sourceUtf8Span": [35301, 36138],
+      "sourceSha256": "ea8f02dfed69e9a0ac3d85e78a03dee78f664d16c918af683aaf5f27021daf67",
+      "classification": "mechanically-enforceable",
+      "concept": "The report records symbol-resolved calls to the canonical ordinary-hole result helpers, whose return types preserve the supplied hole tuple and subject. Each call reports its inferred hole kinds and the subject carriers ",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [608, 612],
+      "sourceUtf8Span": [36139, 36490],
+      "sourceSha256": "c93aecf77e0a86dd97c3a991ae50cf49b0b52615ed1de77a69ad5f0ba2c70471",
+      "classification": "mechanically-enforceable",
+      "concept": "The report also inventories typed hole-shaped object constructions in the loaded runtime graph, with source owners, symbol-resolved direct calls to named owners, and explicit unclassified discriminants. Empty caller list",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [614, 623],
+      "sourceUtf8Span": [36491, 37220],
+      "sourceSha256": "02077a355bc1896da1b2088ac5a34ad193afee0f1af6db068672d7bc925b5996",
+      "classification": "mechanically-enforceable",
+      "concept": "Families overlap; their counts are not unique action or required tool totals. This checks completeness of the named typed execution domains, not reachability or arbitrary semantic changes within an unchanged discriminant",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [625, 633],
+      "sourceUtf8Span": [37221, 37917],
+      "sourceSha256": "0065ede8750d554e7dd7eb55b5696dd6a41e4ea3d7079584952e59fa724188f7",
+      "classification": "restates-code",
+      "concept": "The [ChatGPT tool plan](src/chatgpt/operation-tool-plan.ts) is a strongly typed consumer of that execution contract. Each execution member has a concrete tool route, a refinement into a named family or specific operation",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [635, 643],
+      "sourceUtf8Span": [37918, 38589],
+      "sourceSha256": "f8b728de4c9e54cf3296f6f6f36653a3ea112d28348855d7d3033ffc8802bbca",
+      "classification": "mechanically-enforceable",
+      "concept": "`ChatGptToolSelection<Name>` and `ChatGptToolInvocation` preserve the correlation between a tool name and its concrete execution selectors. `chatGptToolAcceptsSelection` supplies a guard for typed selection consumers; re",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [645, 649],
+      "sourceUtf8Span": [38590, 38953],
+      "sourceSha256": "f659882f0d6f6b7ef4e463a1e7de1708371ea491be008957903442cc1150734e",
+      "classification": "restates-code",
+      "concept": "Reaction navigation entries contain `selection` and routing information. The selection schema derives from every canonical Reaction-choice branch with its `initialHoles` field removed; the complete choices and their hole",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [651, 656],
+      "sourceUtf8Span": [38954, 39354],
+      "sourceSha256": "8f3823e00644951cd454843134f3c5ffd5cc7103bde85641a20f5aed89c6f9df",
+      "classification": "restates-code",
+      "concept": "The [ChatGPT registrations](src/chatgpt/tool-surface.ts) exhaustively implement the plan's tool names. The generator compares their actual hosted definitions with its execution analysis and checks descriptions, closed ro",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [658, 664],
+      "sourceUtf8Span": [39355, 39933],
+      "sourceSha256": "8eb7f393619b9f09bff3b18a0c911d673dd5505e0e91a47f37969575af5570d2",
+      "classification": "restates-code",
+      "concept": "The submission fast gate scans the hosted ChatGPT definitions and their canonical codec owners. Candidate evidence fingerprints the same canonical host and exercises named Battle attacks and Reaction decisions. Canonical",
+      "dispositionRef": "accounting"
+    },
+    {
+      "sourceLines": [564, 577],
+      "sourceUtf8Span": [33205, 34170],
+      "sourceSha256": "ba4923b15928721c738a114b9cc07c19b28231a596fd7613192b097755829112",
+      "classification": "mechanically-enforceable",
+      "concept": "Generated reports are not configuration sources; absent local needsHoles does not qualify continuation narrowing",
+      "dispositionRef": "accounting-residual"
+    },
+    {
+      "sourceLines": [579, 586],
+      "sourceUtf8Span": [34171, 34804],
+      "sourceSha256": "361d461428494ddac83cf799f51fe1c2e0e706c5425ba7c3da9404efa228be69",
+      "classification": "mechanically-enforceable",
+      "concept": "Owner declarations are not transitive dispatch/callback/interrupt/replay proof",
+      "dispositionRef": "accounting-residual"
+    },
+    {
+      "sourceLines": [596, 606],
+      "sourceUtf8Span": [35301, 36138],
+      "sourceSha256": "ea8f02dfed69e9a0ac3d85e78a03dee78f664d16c918af683aaf5f27021daf67",
+      "classification": "mechanically-enforceable",
+      "concept": "Symbol-resolved hole requests still require caller/interrupt/replay evidence before schema narrowing",
+      "dispositionRef": "accounting-residual"
+    },
+    {
+      "sourceLines": [614, 623],
+      "sourceUtf8Span": [36491, 37220],
+      "sourceSha256": "02077a355bc1896da1b2088ac5a34ad193afee0f1af6db068672d7bc925b5996",
+      "classification": "mechanically-enforceable",
+      "concept": "Overlapping families are not unique actions; new execution pathways need an audited family",
+      "dispositionRef": "accounting-residual"
+    },
+    {
+      "sourceLines": [635, 643],
+      "sourceUtf8Span": [37918, 38589],
+      "sourceSha256": "f8b728de4c9e54cf3296f6f6f36653a3ea112d28348855d7d3033ffc8802bbca",
+      "classification": "mechanically-enforceable",
+      "concept": "Reference gateways resolve to concrete execution; routing does not replace admission/timing/resources",
+      "dispositionRef": "accounting-residual"
+    }
+  ],
+  "dispositions": {
+    "navigation": {
+      "closed": false,
+      "qualification": "Current source navigation remains pending final source disposition."
+    },
+    "pending": {
+      "closed": false,
+      "qualification": "Original API, client-workflow, persistence, admission, projection, transport and verification claims classified but not reconciled by this accounting-only batch. Mixed paragraphs may need narrower semantic children. No runtime or whole-source completeness credit."
+    },
+    "accounting": {
+      "closed": false,
+      "owners": [
+        "packages/mcp/scripts/operation-accounting.ts",
+        "packages/mcp/scripts/operation-accounting-compiler.ts",
+        "packages/mcp/scripts/execution-owner-frontiers.ts",
+        "packages/mcp/scripts/execution-hole-constructions.ts",
+        "packages/mcp/scripts/chatgpt-tool-plan-check.ts",
+        "packages/mcp/src/chatgpt/execution-domains.ts",
+        "packages/mcp/src/chatgpt/operation-tool-plan.ts",
+        "packages/mcp/src/chatgpt/tool-surface.ts"
+      ],
+      "proseDisposition": "Implementation report/API repetition deleted; mixed semantic residuals retained separately.",
+      "qualification": "Read existing compiler/renderer and checks: finite family coverage, evidence locations, source diagnostics, live registration/name/annotation checks and report output. Source ownership only, no fresh execution or inferred whole-runtime reachability."
+    },
+    "accounting-residual": {
+      "closed": false,
+      "proseDisposition": "retained concise original semantic obligations",
+      "qualification": "No claim that type-derived local results establish transitive reachability, that every future pathway is enumerated, or that arbitrary committed reports cannot become duplicate configuration. Original constraints remain in the README."
+    }
+  },
+  "review": {
+    "raw": "No game-rule changes or rule explanation.",
+    "domain": "Surface authored facts, Unit identity, runtime execution and narration remain separate; no new domain representation.",
+    "architecture": "Existing executable accounting stays opt-in diagnostic; no mandatory gate, new graph analysis or report-as-configuration introduced.",
+    "codeQuality": "Delete code-owned report narrative rather than rerunning unchanged compiler/runtime/MBT work. Existing broad semantic requirements remain open."
+  },
+  "resourceCost": "No new check, dependency, process, recursive scan or production change. Existing original-byte audit validator used once for the stable prose batch.",
+  "currentDocument": {
+    "bytes": 33875,
+    "sha256": "0e2d582071e0f300a84a11045685b88a5d7014a8c98c3df6c5174c7cac6faa26",
+    "scope": "Operation-accounting section only pruned. Broader MCP source remains pending."
+  }
+}

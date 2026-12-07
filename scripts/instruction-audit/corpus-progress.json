@@ -787,7 +787,8 @@
     {
       "path": "docs/research/mcp-starting-equipment-and-weapon-support.md",
       "bytes": 27758,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "equipment-research-reconciliation.json"
     },
     {
       "path": "docs/research/oracle-cleanroom-boundary-audit.md",
@@ -942,7 +943,8 @@
     {
       "path": "packages/mcp/README.md",
       "bytes": 39933,
-      "status": "pending-source-claim-reconciliation"
+      "status": "pending-source-claim-reconciliation",
+      "receipt": "mcp-readme-reconciliation.json"
     },
     {
       "path": "packages/mcp/src/saved-session-authorization/README.md",
