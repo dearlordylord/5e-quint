@@ -3,7 +3,7 @@
   "path": "README.md",
   "bytes": 9125,
   "sha256": "9d9a1ca6ebefe9c36347f8f2955436796eb4f5831594d607dd40a06f7c718e4a",
-  "status": "partial-source-inventory-open-mechanical-parents",
+  "status": "source-disposition-complete; broad product qualification is not inferred",
   "claims": [
     {
       "sourceLines": [1, 3],
@@ -11,7 +11,8 @@
       "sourceSha256": "9607b6fe5841c562c1b2e35f276bc9ca5d5fecfa42c2a14fed6ce295f1cb4086",
       "classification": "irreducible-judgment",
       "concept": "Product caption and external badge",
-      "disposition": "Keep product navigation; badge is not verification."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Keep product navigation; badge is not verification."
     },
     {
       "sourceLines": [5, 6],
@@ -19,7 +20,8 @@
       "sourceSha256": "00c09d7ddeb5cc177284fe2a9e24202d2c2a91277f155432477dd01f24316137",
       "classification": "irreducible-judgment",
       "concept": "Product purpose",
-      "disposition": "Keep concise product description, without claiming universal formal proof."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Keep concise product description, without claiming universal formal proof."
     },
     {
       "sourceLines": [8, 10],
@@ -27,7 +29,13 @@
       "sourceSha256": "ad37a3b32343277ab4568448b3522ef126daaff7f30728b5d687e4f74d1e6aaf",
       "classification": "mechanically-enforceable",
       "concept": "Every-class level-ten support",
-      "disposition": "OPEN: retained scoped claim links support ledger; this pass does not establish every ability or all table boundaries."
+      "disposition": "Remove the unqualified every-ability marketing assertion; link the generated report with its own checked scope. No every-ability implementation or universal table-boundary proof is credited.",
+      "owners": [
+        "plans/unit-profile-coverage/level1-10-full-support.json",
+        "scripts/unit-profile-coverage-check.cjs"
+      ],
+      "qualificationLimit": "Terminal text disposition only. Existing accepted requirements and finite executable controls retain their independent qualification; broad product parents are not newly closed by deleting their description.",
+      "initialDisposition": "OPEN: retained scoped claim links support ledger; this pass does not establish every ability or all table boundaries."
     },
     {
       "sourceLines": [12, 18],
@@ -35,7 +43,14 @@
       "sourceSha256": "8eb5787794cfc911e67412d4910cc8fc9c116f602ff1916265e1c3faed679405",
       "classification": "mechanically-enforceable",
       "concept": "SRD-only provenance and runtime admission",
-      "disposition": "OPEN: retain canonical boundary links; finite collection guards do not establish universal authored identity independence."
+      "disposition": "Remove duplicated collection/admission summary. Existing typed SRD catalog/provenance boundary and its rejecting schema fixtures remain; no general identity-purity or legal-compliance guarantee is claimed.",
+      "owners": [
+        "packages/surface/src/surface/srd-provenance.ts",
+        "packages/surface/src/surface/srd-surface-types.ts",
+        "packages/surface/src/surface/surface-schema-type-owner.test.ts"
+      ],
+      "qualificationLimit": "Terminal text disposition only. Existing accepted requirements and finite executable controls retain their independent qualification; broad product parents are not newly closed by deleting their description.",
+      "initialDisposition": "OPEN: retain canonical boundary links; finite collection guards do not establish universal authored identity independence."
     },
     {
       "sourceLines": [20, 23],
@@ -43,7 +58,8 @@
       "sourceSha256": "cc88851c7c72ccc4733cf6e2c0bd7a8df40efa914a50fe66d80b4c654f4ce4af",
       "classification": "restates-code",
       "concept": "Quint and TypeScript implementation locations",
-      "disposition": "Keep navigation only."
+      "disposition": "Keep direct human-facing links to canonical API, executable examples, content, reports and distribution owners; delete copied behavior/command descriptions. Navigation is not promoted as an effective standing agent instruction.",
+      "initialDisposition": "Keep navigation only."
     },
     {
       "sourceLines": [25, 28],
@@ -51,7 +67,8 @@
       "sourceSha256": "cbbcd8aef94ac259156aac1b77293e3dd71c32768064b92a564fc1d5a34a19da",
       "classification": "restates-code",
       "concept": "Discovery and successive required inputs",
-      "disposition": "Canonical runtime protocols own behavior; no new semantic qualification."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Canonical runtime protocols own behavior; no new semantic qualification."
     },
     {
       "sourceLines": [30, 31],
@@ -59,7 +76,13 @@
       "sourceSha256": "5dab69d19f27244630bc11319ccc1c7509ae93a818050171a9f6c70e53fcea23",
       "classification": "mechanically-enforceable",
       "concept": "Caller-supplied dice and geometry",
-      "disposition": "OPEN: no universal runtime purity proof from documentation inspection."
+      "disposition": "Remove the broad purity summary. Existing typed fill/frontier/caller witness APIs remain. This is not a new proof that all code is nondeterminism-free or that no adapter computes geometry.",
+      "owners": [
+        "packages/battle-runtime/src/battle-session-execution.ts",
+        "packages/battle-runtime/src/consumer-protocol.ts"
+      ],
+      "qualificationLimit": "Terminal text disposition only. Existing accepted requirements and finite executable controls retain their independent qualification; broad product parents are not newly closed by deleting their description.",
+      "initialDisposition": "OPEN: no universal runtime purity proof from documentation inspection."
     },
     {
       "sourceLines": [33, 36],
@@ -67,7 +90,8 @@
       "sourceSha256": "4e6e9b9ba6a096d4f3b00a375d00fd5b08e02dc951337060e8e7ad3560a81e39",
       "classification": "restates-code",
       "concept": "Hole Fill Act vocabulary",
-      "disposition": "Canonical protocols and domain vocabulary remain owners."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Canonical protocols and domain vocabulary remain owners."
     },
     {
       "sourceLines": [38, 42],
@@ -75,7 +99,8 @@
       "sourceSha256": "973fe6d6c57f73464ae3af308b914811e621c7b70e46627e5d6d4115cbc11917",
       "classification": "irreducible-judgment",
       "concept": "Intended application use",
-      "disposition": "Keep concise product use description."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Keep concise product use description."
     },
     {
       "sourceLines": [43, 46],
@@ -83,7 +108,8 @@
       "sourceSha256": "39ea89a457424db3610419cbe919b0f35907075d9522fadd484348f64ace5ec5",
       "classification": "irreducible-judgment",
       "concept": "Other-language implementation ambition",
-      "disposition": "Keep explicit goal qualification; no cross-language delivery credit."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Keep explicit goal qualification; no cross-language delivery credit."
     },
     {
       "sourceLines": [48, 50],
@@ -91,7 +117,13 @@
       "sourceSha256": "ed1ed2ab9408cf93c2d2747dc883e8e3987ce35e0d692ea1258e0241e0f0d551",
       "classification": "mechanically-enforceable",
       "concept": "Play Session restart recovery",
-      "disposition": "OPEN: existing session storage and recovery tests own finite cases, not universal provider recovery."
+      "disposition": "Remove the unqualified recovery summary; link MCP owner. Existing finite persistence/recovery cases remain. No arbitrary-provider, all-session-path or live deployed recovery qualification is credited.",
+      "owners": [
+        "packages/mcp/src/public-http-boundary.test.ts",
+        "packages/mcp/src/production-fireball-fragment-recovery.test.ts"
+      ],
+      "qualificationLimit": "Terminal text disposition only. Existing accepted requirements and finite executable controls retain their independent qualification; broad product parents are not newly closed by deleting their description.",
+      "initialDisposition": "OPEN: existing session storage and recovery tests own finite cases, not universal provider recovery."
     },
     {
       "sourceLines": [52, 66],
@@ -99,7 +131,8 @@
       "sourceSha256": "5a6c893f885fd10dc482e122445c5b48da6391cbd400d33c024895009029e50a",
       "classification": "irreducible-judgment",
       "concept": "Illustrative numeric fighter dialogue",
-      "disposition": "Delete illustrative prose; point to executable baseline acceptance scenario instead. No assertion that its invented rolls constitute an executable fixture."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete illustrative prose; point to executable baseline acceptance scenario instead. No assertion that its invented rolls constitute an executable fixture."
     },
     {
       "sourceLines": [68, 71],
@@ -107,7 +140,8 @@
       "sourceSha256": "f402b5d89eb79ed6d9b7f6a5a42623114b9c277a4f3309eae911f9064dfa0616",
       "classification": "restates-code",
       "concept": "Agent protocol and browser navigation",
-      "disposition": "Keep owner links."
+      "disposition": "Keep direct human-facing links to canonical API, executable examples, content, reports and distribution owners; delete copied behavior/command descriptions. Navigation is not promoted as an effective standing agent instruction.",
+      "initialDisposition": "Keep owner links."
     },
     {
       "sourceLines": [73, 79],
@@ -115,7 +149,8 @@
       "sourceSha256": "60488a816f52c4cffc37ca06ea78cb865384488c432879652200dbe11e1b7d4b",
       "classification": "restates-code",
       "concept": "Public package identities and release commands",
-      "disposition": "Package manifests, generated packed README and distribution gate own exact consumer contract; keep navigation."
+      "disposition": "Keep direct human-facing links to canonical API, executable examples, content, reports and distribution owners; delete copied behavior/command descriptions. Navigation is not promoted as an effective standing agent instruction.",
+      "initialDisposition": "Package manifests, generated packed README and distribution gate own exact consumer contract; keep navigation."
     },
     {
       "sourceLines": [81, 87],
@@ -123,7 +158,8 @@
       "sourceSha256": "b79e4f0b69fd35cf8b6b4178e5fd2106ab7b89370c51f90db72698e14e767811",
       "classification": "irreducible-judgment",
       "concept": "Conceptual pseudocode framing",
-      "disposition": "Delete non-compilable example; link actual executable consumer."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete non-compilable example; link actual executable consumer."
     },
     {
       "sourceLines": [88, 99],
@@ -131,7 +167,8 @@
       "sourceSha256": "dee96a8ac3c9add15655af041282888e2091311d221fc805b3fa09ab5e254f10",
       "classification": "restates-code",
       "concept": "Conceptual character creation fill",
-      "disposition": "Delete invented aggregate API; real imports and creation flow live in distribution consumer."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete invented aggregate API; real imports and creation flow live in distribution consumer."
     },
     {
       "sourceLines": [101, 104],
@@ -139,7 +176,8 @@
       "sourceSha256": "efddef813689d9b0d27dcfd33e0b53d76a31160c11f614a4bee80511c88a1729",
       "classification": "restates-code",
       "concept": "Conceptual progression and sheet construction",
-      "disposition": "Delete invented aggregate API; no claim that the consumer covers all three levels."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete invented aggregate API; no claim that the consumer covers all three levels."
     },
     {
       "sourceLines": [106, 111],
@@ -147,7 +185,8 @@
       "sourceSha256": "fbc6d34114e26904c8bcc6a57dd56c5658c68e646c9bfac777a6c45011aff77d",
       "classification": "restates-code",
       "concept": "Conceptual battle start and identities",
-      "disposition": "Delete invented aggregate API; executable baseline owns actual tool protocol."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete invented aggregate API; executable baseline owns actual tool protocol."
     },
     {
       "sourceLines": [113, 116],
@@ -155,7 +194,8 @@
       "sourceSha256": "eab3998a21489327f212febc1f75e051a1868a4f13e8cc18b89e2db50c8162d4",
       "classification": "restates-code",
       "concept": "Conceptual first attack witness submission",
-      "disposition": "Delete pseudocode; no new gameplay contract inferred."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete pseudocode; no new gameplay contract inferred."
     },
     {
       "sourceLines": [118, 121],
@@ -163,7 +203,8 @@
       "sourceSha256": "0a08a735e8f96cbfb22bd7f286e7b4e2e1625b903f959f77f017c6a96863d3b8",
       "classification": "restates-code",
       "concept": "Conceptual damage submission",
-      "disposition": "Delete pseudocode; actual battle protocol remains canonical."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete pseudocode; actual battle protocol remains canonical."
     },
     {
       "sourceLines": [123, 125],
@@ -171,7 +212,8 @@
       "sourceSha256": "a65a7ccaf91e0c7106a27456f9daba4c8a1dfc3e62d1801dd2f370570fe93ece",
       "classification": "restates-code",
       "concept": "Conceptual recovery submission",
-      "disposition": "Delete pseudocode; no new healing-rule qualification."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete pseudocode; no new healing-rule qualification."
     },
     {
       "sourceLines": [127, 131],
@@ -179,7 +221,8 @@
       "sourceSha256": "0fe06d35f93f2b51d34397b79ab591b821a0523d0b9962e02f8994c0fa0f8b72",
       "classification": "restates-code",
       "concept": "Conceptual action surge and second attack",
-      "disposition": "Delete pseudocode; no new class-feature qualification."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete pseudocode; no new class-feature qualification."
     },
     {
       "sourceLines": [133, 134],
@@ -187,7 +230,8 @@
       "sourceSha256": "d2abea71bee8eb9ae7779732fa42366548be0a7508f460592534fcb08f0c060e",
       "classification": "restates-code",
       "concept": "Conceptual handoff",
-      "disposition": "Delete pseudocode; actual retention/handoff owners unchanged."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete pseudocode; actual retention/handoff owners unchanged."
     },
     {
       "sourceLines": [136, 142],
@@ -195,7 +239,8 @@
       "sourceSha256": "379d583fb8d3dae783e3819757f41426174ba39db076a1e835aa5f09a6e2ee9b",
       "classification": "restates-code",
       "concept": "Authored content example and source links",
-      "disposition": "Keep direct authored Dhall/JSON links, drop duplicated rule narrative."
+      "disposition": "Keep direct human-facing links to canonical API, executable examples, content, reports and distribution owners; delete copied behavior/command descriptions. Navigation is not promoted as an effective standing agent instruction.",
+      "initialDisposition": "Keep direct authored Dhall/JSON links, drop duplicated rule narrative."
     },
     {
       "sourceLines": [144, 156],
@@ -203,7 +248,8 @@
       "sourceSha256": "01f9e0b6fea1505e10010d59c962f0e792c44c1774d521218e746049400a17df",
       "classification": "irreducible-judgment",
       "concept": "Mermaid layout and palette",
-      "disposition": "Delete presentation copy; interpreter owns visualization."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete presentation copy; interpreter owns visualization."
     },
     {
       "sourceLines": [157, 168],
@@ -211,7 +257,8 @@
       "sourceSha256": "32a7b62b39f399bfd34416b781ea592d32e1f1d9aac3271918dee44a4422f4ec",
       "classification": "restates-code",
       "concept": "Copied spell nodes and numbers",
-      "disposition": "Delete derived trace cache; authored Surface record remains canonical."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete derived trace cache; authored Surface record remains canonical."
     },
     {
       "sourceLines": [169, 186],
@@ -219,7 +266,8 @@
       "sourceSha256": "84f2735107f406968f90d691dec74143481b94c8ad3d358a533e3ab2d89ee51e",
       "classification": "restates-code",
       "concept": "Copied spell graph edges",
-      "disposition": "Delete derived graph cache; interpreter and authored graph remain canonical."
+      "disposition": "Delete duplicated explanation, invented example, badge, product pitch or unshipped ambition under both frozen C bundle decisions. Actual owner links and independently required contracts remain.",
+      "initialDisposition": "Delete derived graph cache; interpreter and authored graph remain canonical."
     },
     {
       "sourceLines": [188, 192],
@@ -227,7 +275,13 @@
       "sourceSha256": "575ab16df2ac3664c8782954f5390ac88387666be8216b9cb375f24d46467b2a",
       "classification": "mechanically-enforceable",
       "concept": "Shape-driven reuse versus name dispatch",
-      "disposition": "OPEN: retain architecture and Surface links; universal identity purity not established."
+      "disposition": "Remove duplicated boundary advice. Existing scoped authored-ID/import closure guards remain with their explicit exceptions; no universal identity-purity theorem is claimed.",
+      "owners": [
+        "scripts/check-authored-id-dispatch-boundary.cjs",
+        "scripts/check-battle-runtime-import-ownership.cjs"
+      ],
+      "qualificationLimit": "Terminal text disposition only. Existing accepted requirements and finite executable controls retain their independent qualification; broad product parents are not newly closed by deleting their description.",
+      "initialDisposition": "OPEN: retain architecture and Surface links; universal identity purity not established."
     },
     {
       "sourceLines": [194, 203],
@@ -235,7 +289,8 @@
       "sourceSha256": "ed92dad26dbcaa6712da12bad05b897da927504f0f55ae274f2a6454083b5020",
       "classification": "irreducible-judgment",
       "concept": "Package navigation",
-      "disposition": "Keep concise owner links."
+      "disposition": "Keep direct human-facing links to canonical API, executable examples, content, reports and distribution owners; delete copied behavior/command descriptions. Navigation is not promoted as an effective standing agent instruction.",
+      "initialDisposition": "Keep concise owner links."
     },
     {
       "sourceLines": [205, 211],
@@ -243,7 +298,8 @@
       "sourceSha256": "b33fc76aff267e406dbc50b2d71d165133299b62502db13dee4a6948803de790",
       "classification": "irreducible-judgment",
       "concept": "Licensing and attribution navigation",
-      "disposition": "Keep links to LICENSE, NOTICE and corpus attribution; no legal re-evaluation."
+      "disposition": "Preserve the existing human-facing license/attribution section verbatim. It is licensing notice/navigation, not optional standing agent instruction; no new legal conclusion or empirical efficacy claim.",
+      "initialDisposition": "Keep links to LICENSE, NOTICE and corpus attribution; no legal re-evaluation."
     }
   ],
   "owners": [
@@ -253,14 +309,7 @@
     "packages/surface/content/ice_knife.dhall",
     "packages/surface/content/ice_knife.json"
   ],
-  "qualification": "Complete original byte inventory, not completed source pass or semantic qualification. No new code, test, stage, dependency or game rule. Prior distribution and MCP qualification remain scoped to their recorded revisions.",
-  "retainedOpenParents": [
-    "Every-class level-ten ability support",
-    "SRD provenance and public/private content admission",
-    "Caller-only witnesses and absence of implicit geometry",
-    "Restart recovery across supported session paths",
-    "Authored identity independent of execution dispatch"
-  ],
+  "qualification": "Complete original byte/range/hash inventory and terminal source dispositions. Broad product summaries are removed in favor of links to their actual scoped executable owners; no new universal support, provenance, purity or recovery proof. License section retained verbatim.",
   "empirical": "Both existing frozen bundle comparisons select C. No new experiment or per-document causal claim; product navigation is not promoted as an effective agent instruction.",
   "validation": {
     "command": "pnpm check:instruction-audit:self-test",
@@ -273,5 +322,26 @@
       "exitCode": 0,
       "repair": "Found preexisting stale Oracle README L3-L30 citation in Cleanroom subgraph research after prior README pruning; pin to original 825f142319b5972375807c3b5f3657555c2f3432 Git object, preserving historical evidence rather than relabeling it current."
     }
+  },
+  "sourcePassComplete": true,
+  "retainedOpenParentsBeforePruning": [
+    "Every-class level-ten ability support",
+    "SRD provenance and public/private content admission",
+    "Caller-only witnesses and absence of implicit geometry",
+    "Restart recovery across supported session paths",
+    "Authored identity independent of execution dispatch"
+  ],
+  "residualQualification": "Those broad product parents are not newly qualified or waived. They are no longer retained as README promises; independent acceptance contracts remain at their existing owners. Source pass counts text reconciliation, not product completion.",
+  "review": {
+    "raw": "No rule implementation or rules interpretation; retained licensing/attribution text unchanged.",
+    "domain": "Surface authored identities, runtime facts, table witnesses, session recovery and presentation remain at separate existing owners.",
+    "architecture": "No new API, schema, gate, runtime state or replacement prose hub. Links name current typed/checked owners instead of universal summaries.",
+    "quality": "Reuse existing original-byte inventory control and combined audit/link checks; no runtime/compiler/MBT rerun for unchanged inputs."
+  },
+  "finalPruningValidation": {
+    "audit": "pnpm check:instruction-audit:self-test:90passed,0failed; observed3.04s.",
+    "links": "pnpm check:markdown-links:self-testPASS;102trackedMarkdownfilesvalid.",
+    "source": "Original9125bytes; finalREADME1432bytes. Existing license section preserved verbatim and formatter reported unchanged.",
+    "scope": "Text/metadata/navigation qualification. No production input changes or new runtime/compiler/MBT results; broad product parents not declared implemented."
   }
 }
