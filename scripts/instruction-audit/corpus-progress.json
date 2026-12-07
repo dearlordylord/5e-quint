@@ -926,7 +926,7 @@
       "path": "packages/character-sheet-runtime/README.md",
       "bytes": 8582,
       "status": "pending-source-claim-reconciliation",
-      "receipt": "sparse-sheet-save-reconciliation.json"
+      "receipt": "character-sheet-readme-reconciliation.json"
     },
     {
       "path": "packages/mcp/README.md",

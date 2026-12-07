@@ -1002,3 +1002,11 @@ Astra79 also removes an unsupported drop-in comment from the historical player
 example and qualifies the Oracle equality statement with its README exception.
 [Published `a3d552215` CI](published-a3d552-ci-qualification.json) is now entirely
 green; later local changes require their own qualification.
+
+The [Character Sheet README inventory](character-sheet-readme-reconciliation.json)
+classifies all 127 original lines and removes API, field and behavior
+walkthroughs in favor of actual owners. Four concise mechanical parents remain:
+capacity derivation, Creation-profile restoration, static projection ownership
+and new-reducer semantic evidence. These remain unqualified and provisional;
+the source stays pending and the completed-source count does not increase.
+The sparse-save child retains its independent executable qualification.
