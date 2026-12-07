@@ -153,13 +153,33 @@ The smoke intentionally verifies that a Glama access token is not accepted as
 the application's `play-sessions` bearer. It does not replace the separate
 same-origin OAuth test required before stateful use.
 
-Do not make the Glama deployment public while its Gateway retains complete MCP
-arguments or results. Those payloads contain private
-Play Session data that this service's observability contract excludes. A public
-candidate also needs the anonymous-boundary and saved-session authorization
-smokes, restart recovery, and isolation between two unrelated Glama accounts.
-The investigation and exact evidence still required are recorded in
-[`docs/research/glama-mcp-hosting-and-session-model.md`](../../docs/research/glama-mcp-hosting-and-session-model.md).
+Public adoption is conditional on all six checks below. They remain unqualified
+for Glama; local health, rejection-log and ownership tests do not certify the
+Gateway. Keep the deployment private until the actual deployment meets them.
+
+1. Glama reaches the application's `/ping` health alias and reports the
+   deployment healthy.
+2. The external origin reaches `/mcp`, protected-resource discovery,
+   authorization-server discovery, login/consent pages, token and registration
+   endpoints, and JWKS on one canonical origin.
+3. Anonymous catalog calls remain anonymous while the application's OAuth
+   challenges and bearer tokens reach the application correctly for stateful
+   calls.
+4. Restarts retain both SQLite databases and the authorization secret.
+5. Glama disables or field-redacts JSON-RPC payload capture so bearer tokens,
+   Play Session ids, and private game state are not stored in gateway logs. If
+   it cannot, the public D&D service should stay on the existing
+   provider-neutral container ingress rather than use Glama's Gateway.
+6. Two unrelated Glama accounts complete the application's OAuth flow and
+   operate independent Play Sessions concurrently; neither account can read,
+   resume, save, list, or delete the other's session.
+
+A public candidate also requires the existing anonymous-boundary and saved-session
+authorization smokes, in addition to all six conditions above.
+
+The [dated research](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/research/glama-mcp-hosting-and-session-model.md)
+retains historical provider observations. These conditions do not authorize a
+new deployment or claim that Glama currently meets them.
 
 ## Current Dokku host
 

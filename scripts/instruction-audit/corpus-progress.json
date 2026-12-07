@@ -2,10 +2,10 @@
   "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
   "scope": "Original tracked inventory only; alias is not a second body. Additional non-Markdown sources remain in source-format-supplement.json; private local supplement is not published. New audit evidence is not recursively claimed as original treatment text.",
   "counts": {
-    "source-pass-complete": 168,
+    "source-pass-complete": 169,
     "common-authoritative-or-historical-reference-data": 69,
     "root-body-alias": 1,
-    "pending-source-claim-reconciliation": 72,
+    "pending-source-claim-reconciliation": 71,
     "root-partial": 1,
     "projection-removed-source-pass-complete": 32,
     "projection-removed-semantic-subclaims-open": 3
@@ -756,7 +756,7 @@
     {
       "path": "docs/research/glama-mcp-hosting-and-session-model.md",
       "bytes": 16378,
-      "status": "pending-source-claim-reconciliation",
+      "status": "source-pass-complete",
       "receipt": "glama-research-reconciliation.json"
     },
     {

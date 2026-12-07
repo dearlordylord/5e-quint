@@ -171,6 +171,8 @@ def summary():
     sources = progress['files']
     complete = sum(source['status'] == 'source-pass-complete' for source in sources)
     pending = sum(source['status'] == 'pending-source-claim-reconciliation' for source in sources)
+    partial_roots = sum(source['status'] == 'root-partial' for source in sources)
+    open_projections = sum(source['status'] == 'projection-removed-semantic-subclaims-open' for source in sources)
     obligations = json.loads((DIRECTORY / 'obligations.json').read_text())['obligations']
     records = list(rows())
     inventories = sum(row['record_kind'] == 'file-inventory' for row in records)
@@ -193,6 +195,8 @@ The existing audit self-test rejects a stale summary.
 There are {len(obligations)} scoped executable obligations, {dispositions:,} overlapping
 source dispositions and {inventories} file inventories. These are different counts:
 source review and byte accounting do not prove a mechanical parent implemented.
+Outside that authored-source denominator, {partial_roots} partial root and
+{open_projections} removed projections retain unresolved semantic claims.
 
 [Original and supplementary file inventory with byte sizes and statuses,
 plus recorded claim categories, destinations, qualification limits and receipts](MIGRATIONS.csv) is in the generated migration table.
