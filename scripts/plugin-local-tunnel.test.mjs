@@ -17,8 +17,8 @@ const cli = resolve(import.meta.dirname, "plugin-local-tunnel.mjs");
 test("tunnel launcher shares credentials, keeps worktree source and preserves failures without shell evaluation", () => {
   const temporary = mkdtempSync(join(tmpdir(), "dnd-tunnel-"));
   try {
-    const main = join(temporary, "main ' $(false)");
-    const worktree = join(temporary, "linked ' $(false)");
+    const main = join(temporary, "main ' $(false) ");
+    const worktree = join(temporary, "linked ' $(false) ");
     mkdirSync(main);
     const git = (...args) =>
       execFileSync(

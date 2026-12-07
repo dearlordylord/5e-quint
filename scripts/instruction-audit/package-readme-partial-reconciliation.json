@@ -120,7 +120,7 @@
       "disposition": "Replace foreground shell recipe with launcher and add local subprocess/worktree checks to existing instruction-audit self-test. Managed-runtime recipe becomes upstream operator pointer; no background runtime launched.",
       "removedBytes": 2675,
       "sourceTextSha256": "edba8cca3f166ce848973cce833740b97728ed82fd6d7286bf53537c81b37d20",
-      "qualificationLimit": "Synthetic tunnel-client only; no installed binary or live tunnel in this environment. Does not qualify OAuth, connectivity, permissions, foreground readiness or managed-runtime health. Original source pass still open.",
+      "qualificationLimit": "Persistent CI test uses a synthetic tunnel-client. Separate cached upstream v0.0.12 init/doctor fixture passed; see local-tunnel-upstream-probe.json. No live tunnel, OAuth, workspace permissions or readiness qualified.",
       "cost": "One existing-stage local test ~0.20s; two temporary Git checkouts and fake child processes; no new CI stage or live network calls.",
       "officialSources": [
         "https://developers.openai.com/api/docs/guides/secure-mcp-tunnels",
@@ -131,7 +131,7 @@
   ],
   "limits": [
     "Remaining installation, delivery, capability and session claims are pending in the five-README batch.",
-    "Original inventory source-pass count remains 156/240.",
+    "SDK source pass now complete in sdk-package-readme-reconciliation.json; original inventory source-pass count is 157/240.",
     "Stable SDK/MCP package changes passed distribution qualification. Plugin source/publication README work remains open; no hosted-account or installed ChatGPT claims qualified.",
     "Publication runbook partial pruning removes duplicate schemas and historical timings only. Remaining claims remain open; no source-pass count increment.",
     "Launcher self-review caught a shared-profile source hazard: run and doctor now override MCP command with the current checkout rather than reusing the init checkout. Fake-client foreground command is executed to verify the linked-worktree source path."
@@ -174,6 +174,14 @@
       "durationMilliseconds": 719.825442,
       "logSha256": "ca4c28f5ca16de0d2e6d81fbc95f93c95060354351fd74a7eee6c576cd2d5156",
       "scope": "Existing complete instruction-audit self-test stage, including new fake-client checkout/worktree launcher test; no live client invocation."
+    },
+    {
+      "command": "pnpm check:instruction-audit:self-test",
+      "exitCode": 0,
+      "passed": 83,
+      "durationMilliseconds": 773.039975,
+      "logSha256": "6319ea62808d51bd601e463e5dc257cd8750cfdb5ddbdb5064eb9fa347a09502",
+      "scope": "After Astra76 path correction and SDK source reconciliation; no expensive unaffected qualification repeated."
     }
   ],
   "packedReadmes": [
@@ -189,5 +197,13 @@
       "readmeBytes": 1072,
       "readmeSha256": "7ed1a6623c3b90dbeeb619be81d7c73a1300d2d42e30a8704ae358201509002e"
     }
-  ]
+  ],
+  "reviewCorrections": {
+    "astra76": [
+      "Preserve valid trailing spaces in Git paths by removing only terminal newline; extended actual linked-worktree fixture. Old trim mutation fails (exit1), fixed seven focused tests pass.",
+      "SDK synthetic manifest includes not-imported export and asserts generated export list.",
+      "Previous binary-availability wording was too broad: client was not on PATH, but cached upstream binary exists. Real isolated init and offline doctor both exit0. Doctor resolves executable with native parser; shell-based fake alone did not prove that parser."
+    ],
+    "upstreamProbe": "local-tunnel-upstream-probe.json"
+  }
 }

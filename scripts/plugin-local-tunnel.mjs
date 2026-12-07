@@ -15,7 +15,7 @@ export function runLocalTunnel(
     throw new Error("Expected one action: init, doctor, or run");
   }
   const gitPath = (...args) =>
-    execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+    execFileSync("git", args, { cwd, encoding: "utf8" }).replace(/\r?\n$/, "");
   const repository = gitPath("rev-parse", "--show-toplevel");
   const common = gitPath(
     "rev-parse",

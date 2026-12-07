@@ -125,7 +125,7 @@ test("SDK consumer documentation follows changed package contracts and executabl
     {
       name: "@synthetic/rules",
       engines: { node: ">=99" },
-      exports: { "./synthetic": {} },
+      exports: { "./synthetic": {}, "./not-imported": {} },
       license: "Synthetic-License",
     },
     'import { synthetic } from "@synthetic/rules/synthetic";\nimport assert from "node:assert";',
@@ -136,6 +136,7 @@ test("SDK consumer documentation follows changed package contracts and executabl
     readme,
     /import \{ synthetic \} from "@synthetic\/rules\/synthetic"/,
   );
+  assert.match(readme, /Exports: `\.\/synthetic`, `\.\/not-imported`/);
   assert.match(readme, /Synthetic-License/);
   assert.doesNotMatch(readme, /node:assert|dnd-sdk|22\.19/);
 });
