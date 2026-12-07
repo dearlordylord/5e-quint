@@ -4,107 +4,107 @@
   "fileHashes": {
     "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json": {
       "before": "986b41cdfa35582b688f923e94b3da5f0b883fb61a5759725b770591ef78bb0c",
-      "after": "b45cabf80d57f225419d897fa525ea452479ae83dcb09eb777d278de72d6fa06"
+      "after": "0d5e3bf3d968dd7152ba3d78751eb2f98508f3baec57070a6fe8bf367783ec4b"
     },
     "plans/unit-profile-coverage/level1-10-full-support.json": {
       "before": "43785855ea0526721abacc845c863e32d74514e79f5585be0d76e813550198cd",
-      "after": "b23642e4807eee8f1502c1f1e4ce6f02e344cc30fd5b159d031cd2123098c2e1"
+      "after": "334bdda4f374fdd62886a0224aa6a0008ceb1690b1cf9c67ba12dab92f578f8d"
     },
     "plans/unit-profile-coverage/level1-10-mining-audit.json": {
       "before": "f857cc844b8a063a8324f5bae8f1ba7456647343b302b3806b9ccf99b6d30965",
-      "after": "4b2e49769280588f97c9908741df9fab480745a794d354d0f547d4551d5b9951"
+      "after": "6d58734a2f2477a651df09e7cbe199dcfd00354ce2ea6d7e8389f317f94cee68"
     },
     "plans/unit-profile-coverage/level1-11-mining-audit.json": {
       "before": "73952e200838b35c7a167e368626efc9637b30dd3689f7c819cbcd4da62d32c1",
-      "after": "d98382acca073e0d8703eff1f73cabca7036b45f01a2845c9210a59044a05b59"
+      "after": "2887a36271fda828e1704fe427d4e41230fdcedf40fba9ac372b1a27d69824d4"
     },
     "plans/unit-profile-coverage/level1-12-mining-audit.json": {
       "before": "3d3a605c40ec5ee13c90cd0e533a3df0acd32ae235278359e66a86fc607fb98d",
-      "after": "6a275c27fc95d0fecd45f1be9076965d6fa2bf8f5a44e5fff5d89a3911f0e911"
+      "after": "0bdee6889f3344184d2fd3f6108c0dd955464cfae2cdc8b863ba60b579fe8709"
     },
     "plans/unit-profile-coverage/level1-13-mining-audit.json": {
       "before": "820e6190a880b01862099ff31c942c7b64e50866dc0f0f3bec3d8aae234d2a13",
-      "after": "7fdd268a5c29e89e0d8a4522ddc0d96435b6114c5727ede0ed42b3d29e80b77a"
+      "after": "eb0515cbf2eff6935afcf96bf1d057dbeebddc38c0f36bc6bf1df7f3eb8a6c8c"
     },
     "plans/unit-profile-coverage/level1-14-mining-audit.json": {
       "before": "4da33b6574ac1de6519f6eee1eee5253e60cb42cf1dfde6da0e8b7392afcd85d",
-      "after": "4e74fe73546a5a84dcf4030ec5165a19e6eb7f4d1f23cf2583bf365192867dc9"
+      "after": "f90149f18c99a8af8b16077ddaf34c13b4e859e1f38db327242ce2b91f483485"
     },
     "plans/unit-profile-coverage/level1-15-mining-audit.json": {
       "before": "ba0baf5ee6452302c694fece1e69f78fc45b85b676e744c1e7cd080f063f5af8",
-      "after": "f48ec145299f02f55658a97064371352f4b20103b446f88d56cc9bb7ec9bf93d"
+      "after": "5b41814709fe63e67e8e240ae2362428582efb92b4550c29f26c68d13300ba92"
     },
     "plans/unit-profile-coverage/level1-16-mining-audit.json": {
       "before": "71421f2554755ad9e6b9f1be4088f60668f0304a84ccbc6f7e6c23251c2ff8de",
-      "after": "607a26324cb724783cafa61f09bf23d811441d11777962d39fd87ef92ac04e7a"
+      "after": "61567f3bfc123a5b7330a6e07bd7a76b46b9bb3dd0a8f04d1001d94bfd79606e"
     },
     "plans/unit-profile-coverage/level1-17-mining-audit.json": {
       "before": "7b41f970c848bd617817128dd6dcb160d950a3da20621be7ea6115576dacde84",
-      "after": "84b849a05cb8ba61dd1bb870b0d5d214c5045e9b5b33baa9f33516faf8d302ca"
+      "after": "c0d4d22f39ed8e7e459c83e434af15f1b53c9e659706181ff41619e05a107298"
     },
     "plans/unit-profile-coverage/level1-18-mining-audit.json": {
       "before": "78c2161e53a49e9624de53117b1f38dee6b4c5a8826c3dbc2613262694c56cd7",
-      "after": "10c91b79a7230b50af0d7ee3cf1bb0043c8fa0cd7c7dd45cb6990560aa7bea1c"
+      "after": "de769a529ba4f78f96d8775028a5b93b918bfc700b0fdfcc46ee0000390f08d5"
     },
     "plans/unit-profile-coverage/level1-19-mining-audit.json": {
       "before": "e3e35306a85225bc15d0aa1934b489a8f1aa870c2936bdc7fd43c79f7dfb54f8",
-      "after": "d34e0321d6be3170062298d9eb839a978c58af5ebd015c7d89bcadcc1f9cb0c3"
+      "after": "c9894f736bfad962c68e4337e1ba5cfbb12cb721e7afe1df9b7a2526233b8b92"
     },
     "plans/unit-profile-coverage/level1-2-full-support.json": {
       "before": "cc245a02475e330025964b3acb754c9097b5b5d10da03e3d609e14f72d3a7f2f",
-      "after": "b415760858ce7f0cda6593ff0f4cb65c3fcaac1eba4021161528aedd5c77d599"
+      "after": "fa23dd6d33ce4cae244d92bbc1265ffb653a61a41763735dd9c1df62e038bd3f"
     },
     "plans/unit-profile-coverage/level1-20-mining-audit.json": {
       "before": "bcab3297228159873b618f0b26b9185d7f1174a4c8ab62fb8ae9126c80185007",
-      "after": "b9d01f94f28493f0ab25ebbfccc072707894020c178d05964596b8f67751c8d6"
+      "after": "a2f72eedc00a6bad5beda18b98bcbab15fb69c2e2ab58142753442f2c5c7f203"
     },
     "plans/unit-profile-coverage/level1-3-full-support.json": {
       "before": "8423501836cc123004b4c5298928f59a686f0a083601166c08a6c02b9b6adf6b",
-      "after": "a9d8f3f7c162b8a4d136c793e1e15a1d60d71f89ad2c3295e87275fa69766623"
+      "after": "a69615eaaf57938007025854a61d79153b92b56cad5c3868b921f429176e8aab"
     },
     "plans/unit-profile-coverage/level1-4-full-support.json": {
       "before": "30b286eeb11d3ad87c9c8f9c0e37a3032c42dc8a239ab1c48ded5b26aecdc54c",
-      "after": "a4c9cbbff6e49649722a19d95f1b40832b0e36c162f223c046528341733f129d"
+      "after": "3b3985b64de573f9294d3df4e8920622e509f24796a0ab01228780acf1a43f30"
     },
     "plans/unit-profile-coverage/level1-5-full-support.json": {
       "before": "2541425413cc0a6fea313150d35a9639c46e26fce997b11136b05c53da4c1e38",
-      "after": "c93adcf35085217f0e54d2d24e4c94194ddca221743b5236f34a6b9fd9cb170f"
+      "after": "52e2e9132b58821c64de6df9bf517749020714075c9f0ad9a55772a9f15fdf91"
     },
     "plans/unit-profile-coverage/level1-6-full-support.json": {
       "before": "184404239de707b2bc0dd4ac4bb0c56402d9f9d860ccfb75240ccd792dcea260",
-      "after": "0d36fb79f5d3aed87b92a1492ae29a62bcfb5cb875019b4109551b16632800a8"
+      "after": "c1cf0d0acf0e49ccb33a4374eaa372132317c22051e2f0e983a531d295d7a75c"
     },
     "plans/unit-profile-coverage/level1-7-full-support.json": {
       "before": "a1efb968c4c788b7d8ce036256fc9bb6093b3123d786506abff25aa8abe1a9ec",
-      "after": "fdcefdf1efb932c4673e8d194682a6eefbc091339af2724f4762e7eb62f59008"
+      "after": "89bc956ec83812bcc25b2befa222176accba2d34a7d3285cbc67292c1d17e1c6"
     },
     "plans/unit-profile-coverage/level1-7-mining-audit.json": {
       "before": "f83010396e72b7566df0346a210ad9d0e4251f037527becf0fdc4919d08bfd31",
-      "after": "f8fbd4292fd35bfe98a7e47d5f4c4332ce8fe08219ce43469dea613e17669e06"
+      "after": "49c75d0703093bd8405f911e6e3df94f04cf5c614e23467e78dc98fab2018d38"
     },
     "plans/unit-profile-coverage/level1-8-full-support.json": {
       "before": "1e416266dcc7e302b786a71014ef67224b7314f67f9f83cdf88249bed3a20451",
-      "after": "ed53bd8f12b6b8cba7c5580334a8b1f38ddf857e46cb6ca9191c68fd15d70f0b"
+      "after": "8a624050eb35b44a2b4e408362269a3cf30c0c8fb6f17bc40c39e920c072c039"
     },
     "plans/unit-profile-coverage/level1-8-mining-audit.json": {
       "before": "758d06011c315be2b95695570155200950404a5146b40937a64f5fd11fff237d",
-      "after": "c6e35321c2513093603d4e1b65e0146e881ef02416368fed957044b2e3e8ca23"
+      "after": "4545e6cbcb88d440e9b28e9367ed8001beda761ea859b91f044a1409cd2f7b57"
     },
     "plans/unit-profile-coverage/level1-9-full-support.json": {
       "before": "59bd075f767c17211b4db28b57e048d46f8069a19319cc320f3b28346d535d05",
-      "after": "08800a0728b1a52bebbfa365203f72c89342261b0ae879ce0de977fea365ba0f"
+      "after": "13070d8e2dc5c143584c18a55f980f38dcd522d45c76c2ccaba701ec23fa857d"
     },
     "plans/unit-profile-coverage/level1-9-mining-audit.json": {
       "before": "4b629c220fc860936836f946615f4aefd9d777e305481a84d940c2794e13b0b3",
-      "after": "2d6465f0d863f67aa9ca5c6c1e16c8e4d42c6776eb4a56545469ff606a298fdd"
+      "after": "763007e4b48b2a9916ac682951c05c0832aab92c6eb8bd5a3544192b0bb63070"
     },
     "plans/unit-profile-coverage/level1-full-support.json": {
       "before": "9f51285daa64f9de875496384e17e026df202c111e6f59fce460fc2797d09752",
-      "after": "946910726882c3d8452b474bb303968e2ee0eb90022e0827cd9f19a6147f6a5f"
+      "after": "6c3719a06a35ab1ab0b82315f2a1f66f99b2aadbfe5a91ecb68b21cd5dda4e9d"
     },
     "plans/unit-profile-coverage/srd-unit-inventory.json": {
       "before": "1caea15c7bd4930820594a9459797c1d115b5fb4d854d729e8b6b4aee4949bcf",
-      "after": "3c3f7bbed5f0430ac858b6363787b5a82778e3e11380df83a941ee70b9a6ec0f"
+      "after": "343c0ed3c273a4e21e71248415962a73e47d6507280c71c3f4de3d12aa7a7307"
     }
   },
   "classifiedChanges": {
@@ -114,13 +114,13 @@
     "emptyTrailingDetailColumns": 40
   },
   "sourceHashes": {
-    ".references/srd-5.2.1/classes.md": {
-      "before": "faed31b122429262362f97cec71c0ada54786dc7d8c26ebfaa104d4e26325327",
-      "after": "efe1a4fa45665d4ba21ae4583090e3c03ac65eaa453aa6ca815750009f535ab9"
-    },
     ".references/srd-5.2.1/spells.md": {
       "before": "84ab8aa908806448362738505588341ea99a7f38e833abd4a069f9f2a4ea75a9",
       "after": "17b7e436a88ecc51d86ddf89c28e4669456d2f32b2e0894a11993897a6223312"
+    },
+    ".references/srd-5.2.1/classes.md": {
+      "before": "faed31b122429262362f97cec71c0ada54786dc7d8c26ebfaa104d4e26325327",
+      "after": "6fd4ef17ce50c40ea3a65738d36630c547fd31ed38121026b984b7805b0f1bad"
     }
   },
   "unexpectedDifferences": []

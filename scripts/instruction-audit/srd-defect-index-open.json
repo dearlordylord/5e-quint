@@ -1037,7 +1037,7 @@
       "scripts/srd521/verify.mjs": "1405ceea3556349865489fbefd64bedf8cbfe51419e9e136f735462e22bc9674",
       "package.json": "38696e0665445de0242f3c050a712e8aa782bdbcf59bb934e44ae011563b4562",
       ".references/srd-5.2.1/spells.md": "17b7e436a88ecc51d86ddf89c28e4669456d2f32b2e0894a11993897a6223312",
-      ".references/srd-5.2.1/classes.md": "efe1a4fa45665d4ba21ae4583090e3c03ac65eaa453aa6ca815750009f535ab9",
+      ".references/srd-5.2.1/classes.md": "6fd4ef17ce50c40ea3a65738d36630c547fd31ed38121026b984b7805b0f1bad",
       ".references/srd-5.2.1/magic-items.md": "432fad91c6565e92973bbf3b2567422fb8476145a9a4df216c3404dd2401c7c8"
     },
     "qualification": {
@@ -1056,24 +1056,39 @@
         "exitCode": 0,
         "log": "/tmp/dnd-srd-table-eslint.log"
       },
-      "unitProfileFreshness": {
-        "command": "node scripts/unit-profile-coverage-check.cjs",
-        "exitCode": 0,
-        "units": 498,
-        "profiles": 302,
-        "log": "/tmp/dnd-srd-table-unit-profile-check.log"
-      },
-      "sdkFreshness": {
-        "command": "pnpm sdk-raw-integration-inventory:check",
-        "exitCode": 0,
-        "log": "/tmp/dnd-srd-table-sdk-inventory-check.log"
-      },
       "workspaceInventory": {
         "command": "pnpm check:workspace-quality-inventory",
         "exitCode": 0,
         "log": "/tmp/dnd-srd-table-workspace-inventory.log"
       },
-      "executionPolicy": "Owning writers/freshness and workspace commands ran under existing broad lock. No local full milestone, new model/proof campaign or hosted followup success claimed."
+      "executionPolicy": "Owning writers/freshness and workspace commands ran under existing broad lock. No local full milestone, new model/proof campaign or hosted followup success claimed.",
+      "finalUnitProfileWriter": {
+        "command": "node scripts/unit-profile-coverage-check.cjs --write",
+        "exitCode": 0,
+        "log": "/tmp/dnd-srd-table-unit-profile-write.log",
+        "scope": "Existing core validations pass for498Units/302profiles and generated projections refreshed after source formatting. Earlier read-only check is not claimed for this byte frame."
+      },
+      "finalSdkWriter": {
+        "command": "pnpm sdk-raw-integration-inventory:check --write",
+        "exitCode": 0,
+        "log": "/tmp/dnd-srd-table-sdk-inventory-write.log"
+      }
+    },
+    "formatFollowup": {
+      "failure": "Post-hook digest comparison caught a formatter change to classes.md after artifact generation. The initial shell chain masked the nonzero formatting-check status. Unpublished commit was not pushed.",
+      "repair": "Freeze formatter-accepted source bytes, regenerate dependent source metadata with existing owning writers, then compare actual source/projection hashes before publication. Reuse existing freshness and identity checks; no additional permanent guard or stage.",
+      "formatCommand": "pnpm exec prettier --check .references/srd-5.2.1/classes.md",
+      "formatExitCode": 0,
+      "formatLog": "/tmp/dnd-srd-table-format-check.log",
+      "limits": "Earlier byte-sensitive freshness evidence is superseded by the repaired artifact frame; unchanged code and behavior checks are not restarted.",
+      "postformatEquivalence": {
+        "files": 14,
+        "textEquivalentTo": "1a1fb41eb",
+        "abilityTables": 336,
+        "rectangularTables": 559,
+        "issues": []
+      },
+      "reuseLimit": "The full PDF verifier previously passed. Its text inputs remain equivalent and actual table evaluation returns the identical336/559valid tables; PDF/code/dependencies are unchanged. Byte-sensitive metadata was regenerated, not relabeled as an unaffected check."
     }
   }
 }
