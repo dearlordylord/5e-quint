@@ -1160,3 +1160,28 @@ checks to existing tests. The operations README retains the provider adoption
 conditions. The four selected local tests passed on 334a15561. They do not prove
 live provider privacy, routing, durability, or unrelated-account isolation.
 Both source files remain pending. The source-pass count is 152, with 88 pending.
+
+## Scenario execution beyond initial setup
+
+The [shared execution receipt](scenario-shared-execution-reconciliation.json)
+adds Help and two-Wolf actor/distance contracts to the existing four cases.
+`authored-scenario-turn-attack-frontier` also resolves actual Dodge, End Turn,
+and the following ranged target selection through typed runtime APIs. The
+attack-roll frontier requires Disadvantage while the same unmodified setup
+without Dodge has no roll-mode constraint. This is one finite scenario path.
+A controlled ordinary-Dodge mutation leaves all six initial cases passing and
+fails the new execution case. Restored source passes all seven selected cases.
+No damage resolution, general lifecycle proof, live-player adherence, or
+scenario source-pass completion is claimed. The SDK-player tsconfig excludes
+test files. Focused Vitest and ESLint results are not a new semantic compiler run.
+
+The [native-result API migration](scenario-native-result-reconciliation.json)
+encodes one bounded connascence claim: scenario successor admission accepts the
+native battle result with its effect payload. All 16 existing calls were migrated;
+separate session/effect arguments are rejected by compiler contracts. The owner
+file passed 41 tests, and the subsequently corrected compiled fixtures passed the
+affected test and SDK compiler. Native fields remain optional and structural;
+this does not prove provenance or close the general connascence parent.
+The declaration review reused one emitted artifact: only the scenario-session
+API declaration changed, reducing the same 422-file tree by 60 bytes. No new
+mandatory stage, dependency, timeout or performance budget was introduced.

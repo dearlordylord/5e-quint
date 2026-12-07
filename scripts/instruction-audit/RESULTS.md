@@ -17,11 +17,11 @@ These small, near-ceiling samples do not establish universal equivalence.
 
 [Current migration table](MIGRATIONS.csv) lists 346 original paths and 52
 supplementary formats/inline sources with file sizes and statuses, followed by
-6,460 recorded source dispositions and their receipt links. These are overlapping
+6,466 recorded source dispositions and their receipt links. These are overlapping
 source groups, not unique rules or proof of whole-corpus completion.
 [Migration traceability](TRACEABILITY.md) is the entry point for concepts,
 executable destinations, real negative controls and unresolved parent claims.
-There are fifty-three scoped obligations, a complete creation-diagram source pass,
+There are fifty-five scoped obligations, a complete creation-diagram source pass,
 a complete rule-README source pass, an obsolete 116 KB refactor-map source pass,
 and 37 generated reports retired. The latest two SRD reports retain historical
 JSON and optional renderers; their receipt records stale locator differences. The root index records 96 judgment clauses removed and four
@@ -78,6 +78,23 @@ judgments and launcher duplicates are removed. The existing guide receipt record
 the superseding residual decisions and a real consumer build with byte-identical
 pruned player input and unchanged scenario input. Only accepted-fill recovery
 remains as an unresolved caller protocol; delivery is not a live-play efficacy eval.
+
+The [shared scenario execution receipt](scenario-shared-execution-reconciliation.json)
+extends the initial-relation table to six cases. A seventh case resolves the
+actual Dodge setup through End Turn into the Goblin ranged attack-roll frontier.
+Its counterfactual branch ends the same turn without Dodge. The battlefield
+remains unchanged. The local SRD [Dodge passage](../../.references/srd-5.2.1/rules-glossary.md#dodge-action)
+says "until the start of your next turn, any attack roll made against you has
+Disadvantage if you can see the attacker". The new case checks that frontier.
+It does not roll damage or qualify the complete scenario trajectory.
+
+All seven selected cases pass. A controlled runtime mutation that omits the
+Dodge fact leaves six initial-state cases passing and makes the new execution
+case fail. The production file was restored byte-for-byte. Three failed harness
+attempts are recorded separately, including an omitted scoped proximity fact
+and an incorrect assumption about an absent roll-mode constraint. The existing
+Raw Swarm lane already schedules the test file. No scenario input was changed
+or awarded a completed-source pass.
 
 [Two dated artifact notes](historical-artifact-notes-reconciliation.json) are
 retired with35 source groups. The demo media bytes remain unchanged; its digest
@@ -824,3 +841,14 @@ and real reducer replay constraints remain interim candidates; no completed
 source-pass or whole-engine credit is awarded. Five incoming QNT comment
 references now point to actual procedure owners, with complete parsed module
 trees unchanged apart from ids/documentation.
+
+The [native-result API migration](scenario-native-result-reconciliation.json)
+encodes one bounded connascence claim: scenario successor admission accepts the
+native battle result with its effect payload. All 16 existing calls were migrated;
+separate session/effect arguments are rejected by compiler contracts. The owner
+file passed 41 tests, and the subsequently corrected compiled fixtures passed the
+affected test and SDK compiler. Native fields remain optional and structural;
+this does not prove provenance or close the general connascence parent.
+The declaration review reused one emitted artifact: only the scenario-session
+API declaration changed, reducing the same 422-file tree by 60 bytes. No new
+mandatory stage, dependency, timeout or performance budget was introduced.

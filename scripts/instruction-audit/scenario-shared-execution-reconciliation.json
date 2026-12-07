@@ -1,0 +1,129 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "checkedSourceRevision": "78bd464cf plus the recorded test delta",
+  "status": "owner-tests-compiled-fixtures-and-four-negative-api-contracts-qualified",
+  "claims": [
+    {
+      "source": {
+        "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.md",
+        "sourceLines": [1, 3],
+        "sourceSha256": "4aae4171d1a088caedb3f30a39ccce99fe897a10b38ae2302b6c9edb145de645",
+        "sourceUtf8Span": [0, 1002],
+        "sourceBytes": 1932
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Named initial actor identities, two pair distances, and the full authored three-actor initiative order",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.setup.ts"
+      ],
+      "assertedActors": ["goblin-warrior", "skeleton", "wolf"],
+      "assertedRelationFeet": [
+        ["goblin-warrior", "wolf", 5],
+        ["skeleton", "wolf", 10]
+      ],
+      "assertedInitiativePrefix": ["goblin-warrior", "skeleton", "wolf"],
+      "disposition": "Existing deterministic test table extended. Source task body remains unchanged.",
+      "qualificationLimit": "Listed IDs, both pair distances, full Goblin Warrior/Skeleton/Wolf initiative order, clear sight, no cover, open traversal and geometry mode only. Creature-to-catalog identity, other initial facts and actual Help execution remain open."
+    },
+    {
+      "source": {
+        "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.md",
+        "sourceLines": [1, 1],
+        "sourceSha256": "ba3742f89e32ee11abc8616f619a39c0601660aac5ac0856b2ac9c6168e08c84",
+        "sourceUtf8Span": [0, 588],
+        "sourceBytes": 1270
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Named initial actor identities and five-foot pair distance",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.setup.ts"
+      ],
+      "assertedActors": ["biting-wolf", "target-wolf"],
+      "assertedRelationFeet": [["biting-wolf", "target-wolf", 5]],
+      "assertedInitiativePrefix": [],
+      "disposition": "Existing deterministic test table extended. Source task body remains unchanged.",
+      "qualificationLimit": "Listed actor IDs, five-foot pair distance, clear sight, no cover, open traversal and geometry mode only. No initiative order is asserted. Hit Points, Prone state, actual Bite and its accepted-prefix continuation remain open."
+    },
+    {
+      "source": {
+        "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.md",
+        "sourceLines": [3, 3],
+        "sourceSha256": "69df5343793809b8fab579bda0e30a2fb4a9af4ae7d3bc7078b09056ee318e97",
+        "sourceUtf8Span": [838, 1731],
+        "sourceBytes": 1731
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Actual Dodge, End Turn and the following Goblin ranged attack-roll frontier",
+      "owners": ["scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"],
+      "disposition": "Existing scheduled test now resolves the named setup through Dodge and End Turn, preserves the battlefield, supplies typed target/proximity facts from actual geometry, and requires a Disadvantage attack-roll frontier. Counterfactual End Turn without Dodge has no roll-mode constraint.",
+      "qualificationLimit": "One synthetic authored scenario and one attack-roll frontier only. Does not roll/apply attack damage, prove arbitrary Dodge prerequisites/expiry cases, exercise all forbidden tactics, control a live player, or qualify the full source paragraph. Source task remains unchanged."
+    }
+  ],
+  "raw": {
+    "path": ".references/srd-5.2.1/rules-glossary.md",
+    "sourceLines": [752, 756],
+    "quotation": "until the start of your next turn, any attack roll made against you has Disadvantage if you can see the attacker",
+    "qualification": "Existing rule checked, not changed. Other prerequisites and expiry cases are outside this scenario sample."
+  },
+  "negativeControl": {
+    "mutation": "Ordinary Dodge consumes its action but does not set the runtime dodging fact.",
+    "path": "packages/battle-runtime/src/battle-reducer/attack-resolution.ts",
+    "sourceSha256": "3f01f691a287463bec414f7d1b1326697658b47de3b065f7be77bc51a500dfab",
+    "restoredByteIdentical": true,
+    "childExitCode": 1,
+    "result": "Six initial-state cases pass; one real scenario turn/attack frontier case fails.",
+    "logSha256": "94bb907f038d1aa4ad6464c20924bfe4884507530531840a48013ba339a2ee3b",
+    "checkpoint": "Before final matched-target and complete-result API review fixes; not rerun against the final body."
+  },
+  "verification": {
+    "command": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm exec vitest run scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts -t 'preserves the authored initial actors|retains the authored Dodge effect'",
+    "final": {
+      "exitCode": 0,
+      "passed": 7,
+      "skipped": 34,
+      "durationSeconds": 16.32,
+      "importSeconds": 16.01,
+      "testsSeconds": 0.2,
+      "logSha256": "219c8d66ca8edb29123cd5043e91a75a61818efda77ffd637260d2dfd34a7521",
+      "checkedDelta": "Before complete-result API migration and latest successor/matched-target reviewer fixes."
+    },
+    "preMutation": {
+      "exitCode": 0,
+      "passed": 7,
+      "skipped": 34,
+      "durationSeconds": 10.92,
+      "testsSeconds": 0.176
+    },
+    "developmentFailures": [
+      {
+        "exitCode": 1,
+        "durationSeconds": 8.78,
+        "cause": "New harness omitted the required scoped ranged-enemy proximity fact."
+      },
+      {
+        "exitCode": 1,
+        "durationSeconds": 18.93,
+        "cause": "Same harness omission, diagnosed with precise parser result."
+      },
+      {
+        "exitCode": 1,
+        "durationSeconds": 13.76,
+        "cause": "Harness incorrectly expected explicit normal; the unmodified frontier omits an unconstrained roll mode."
+      }
+    ],
+    "focusedEslintExitCode": 0,
+    "compilerLimit": "The SDK-player tsconfig excludes *.test.ts; no new semantic compiler qualification is claimed for this root test file."
+  },
+  "review": {
+    "raw": "Read local Dodge/Help passages and relevant shared-language action/turn terms; no rule or assumption changed.",
+    "domain": "Actual ScenarioSession and BattleRuntimeSession owners retained. Surface/Unit identity and narration unchanged.",
+    "architecture": "No parallel scenario registry or stored runtime fact. Test choices use existing typed acts, geometry projection, and successor APIs.",
+    "quality": "One existing table extended; one actual turn/attack case includes a counterfactual baseline. No new stage, dependency or budget.",
+    "sourcePass": "All23 scenario source statuses remain pending; no bundle rerun or per-scenario efficacy result.",
+    "cost": "Focused diagnostics and controlled fault run disclosed separately; import-dominated single observations are not a paired CI-cost estimate.",
+    "adviceCorrections": "Native result forwarding, matched act/target uniqueness and initiative assertion scope corrected. Owner file 41 tests passed; compiled fixture delta passed its affected case and SDK compiler. Final SDK compiler also passed all four negative API contracts."
+  },
+  "currentQualification": "scenario-native-result-reconciliation.json"
+}

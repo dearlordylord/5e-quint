@@ -7,7 +7,6 @@ import type {
   BattleIllumination,
   BattleId,
   BattleObjectDamageDisposition,
-  BattleObjectDamageOutcome,
   BattleObjectId,
   BattleOrdinaryHole,
   BattleOrdinaryMovementRouteOccupant,
@@ -20,6 +19,7 @@ import type {
   BattleReadyResponse,
   BattleResolvedMovement,
   BattleRuntimeSession,
+  BattleRuntimeResolutionResult,
   BattleStatBlockProcedureExecutionRef,
   BattleSubject,
   BattleTargetSpatialFact,
@@ -3268,13 +3268,27 @@ function admitScenarioBattleSuccessor(
 
 export function scenarioSessionWithBattleResult(
   session: ScenarioSession,
-  battle: BattleRuntimeSession,
-  objectDamages: readonly BattleObjectDamageOutcome[] = [],
-  movements: readonly BattleResolvedMovement[] = [],
+  result: BattleRuntimeResolutionResult,
 ): Result.Result<ScenarioSession, ScenarioSessionUpdateIssue> {
+  const battle = result.session;
   const admittedBattle = admitScenarioBattleSuccessor(session, battle);
   if (Result.isFailure(admittedBattle))
     return Result.fail(admittedBattle.failure);
+  const { objectDamages, movements } = Match.value(result).pipe(
+    Match.when({ tag: "resolved" }, (resolved) => ({
+      objectDamages: resolved.objectDamages ?? [],
+      movements: resolved.movements ?? [],
+    })),
+    Match.when({ tag: "needsHoles" }, () => ({
+      objectDamages: [],
+      movements: [],
+    })),
+    Match.when({ tag: "invalid" }, () => ({
+      objectDamages: [],
+      movements: [],
+    })),
+    Match.exhaustive,
+  );
   let objects = session.battlefield.objects;
   for (const outcome of objectDamages) {
     const index = objects.findIndex(
@@ -3420,8 +3434,9 @@ export function scenarioSessionWithBattleResult(
 
 export function scenarioSessionAfterRejectedMovement(
   session: ScenarioSession,
-  battle: BattleRuntimeSession,
+  result: Extract<BattleRuntimeResolutionResult, { readonly tag: "invalid" }>,
 ): Result.Result<ScenarioSession, ScenarioSessionUpdateIssue> {
+  const battle = result.session;
   const admittedBattle = admitScenarioBattleSuccessor(session, battle);
   if (Result.isFailure(admittedBattle))
     return Result.fail(admittedBattle.failure);

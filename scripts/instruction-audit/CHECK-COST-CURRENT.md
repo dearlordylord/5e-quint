@@ -236,3 +236,21 @@ reported 32 milliseconds of queue time. Vitest reported 23.70 seconds total,
 21.31 seconds of imports, and 2.19 seconds of tests. The command and log digest
 are in [the Glama receipt](glama-research-reconciliation.json). This is one focused
 run, with no paired control or inferred speedup. No new test or CI stage was added.
+
+### Scenario turn and attack qualification
+
+The existing scheduled setup test file gained two initial-state cases and one
+turn/attack case. Seven selected cases passed after formatting and restoration
+of the controlled runtime mutation. Vitest reported 16.32 seconds total,
+16.01 seconds of imports, and 0.200 seconds of tests. The receipt records three
+failed harness attempts, a successful pre-mutation run, and the expected
+negative-control failure. These different, unpaired process runs do not measure
+marginal CI cost. No stage, dependency, timeout, or source task was added.
+
+The scenario successor API migration adds four compiler-negative call sites and
+uses existing SDK/compiler and deterministic test gates. The 41-case owner run
+was 22.32 s; the later affected fixture case was 8.85 s (40 skipped). These are
+single diagnostics, not paired estimates of CI change. Declaration emission
+was 278.144 s; reviewing the changed exact manifest reused that artifact rather
+than emitting again. A final compiler receipt was lost during context recovery;
+only that compiler check was repeated, with its exit code persisted explicitly.

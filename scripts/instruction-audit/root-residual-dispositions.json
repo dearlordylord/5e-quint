@@ -72,7 +72,7 @@
       "sourceId": "root-ecdc1eda73168be6",
       "sourceUtf8Bytes": [3285, 3434],
       "sourceSha256": "11f9f9e8b6b7a7ce2ecde404d0345fa60d38c77246f91cf323e1b5fe2f89b046",
-      "sourceText": "Production execution must dispatch on\nparsed Surface shape, typed procedure facts, and runtime state—not names, ids,\nslugs, or provenance sections.",
+      "sourceText": "Production execution must dispatch on\nparsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids,\nslugs, or provenance sections.",
       "classification": "mechanically-enforceable",
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "bounded-selector-demonstrated",
@@ -284,5 +284,25 @@
     "decision": "Apply both pre-registered bundle retention decisions to the actual root: remove all unqualified intermediate text. No new model calls, rule changes or post-hoc scores.",
     "qualification": "Exact instruction text selected on two frozen tasks, not proof of every repository task or enforcement obligation. Other retained instruction sources remain outside this root-only match. Human publishing authorization, private/public boundaries, required gates and live operator instructions remain binding; no publication/release/merge is performed.",
     "openEngineering": "All obligationDisposition and limits fields remain unchanged. Deleting empirical losers is prose pruning, not a claim that compiler/lint/test now enforces their parent concepts."
-  }
+  },
+  "scopedCodeEncodings": [
+    {
+      "source": {
+        "path": "CLAUDE.md",
+        "sourceLines": [98, 104],
+        "sourceBytes": 12891,
+        "sourceSha256": "5eb3daa546bf7b451a494d0588ea6612dd8cd03c8012ca3124fcea19ed1bcd03"
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Keep the battle result and its effect payload together during scenario successor admission.",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-session.ts",
+        "scripts/raw-swarm/sdk-player/scenario-session.typecheck.ts"
+      ],
+      "obligationIds": ["scenario-native-result-adoption"],
+      "disposition": "Native-result-shaped admission replaces separate session/effect arguments.",
+      "limits": "Native effect fields remain optional and structurally typed. This does not establish result provenance, prevent deliberately fabricated native-shaped values, or enforce general connascence. The broad root parent remains open.",
+      "receipt": "scenario-native-result-reconciliation.json"
+    }
+  ]
 }

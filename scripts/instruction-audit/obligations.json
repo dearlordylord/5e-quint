@@ -443,7 +443,7 @@
       "sources": [
         {
           "path": "CLAUDE.md",
-          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state—not names, ids, slugs, or provenance sections."
+          "clause": "Production execution must dispatch on parsed Surface shape, typed procedure facts, and runtime state\u2014not names, ids, slugs, or provenance sections."
         }
       ],
       "scope": "Existing package-source scanner, discovered authored literal lexicon, defined AST/pattern roles, explicit test/artifact exclusions, eight whole-file allowlisted files and exact reviewed collision certificate. It includes SRD identities. Not universal semantic data-flow enforcement.",
@@ -860,7 +860,7 @@
       "sources": [
         {
           "path": "plans/unit-profile-coverage/L3MMETA-06_QUICKENED_REMAINING_ACTION_SPELLS_SURVEY.md",
-          "clause": "Small evidence note, original lines 45–49."
+          "clause": "Small evidence note, original lines 45\u201349."
         }
       ],
       "scope": "Two missing assertions in the existing three-run rule-core example module; no claim of whole-model completeness.",
@@ -871,7 +871,7 @@
         "glyph-quickened-research-reconciliation.json:verification/quint/controls"
       ],
       "ordinaryGate": "Existing qnt-proof-harness.ts runProofModule discovery and TypeScript backend, shared-algebras proof tests/CI proof lane. No new stage or run.",
-      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true→false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
+      "disposition": "Add direct support and selected-option assertions before removing the research note. Same single predicate true\u2192false defect passes old examples (3 passing) and fails augmented examples (QNT508); intact examples pass all 3.",
       "limits": [
         "Initial no-match attempt excluded; explicit run-name match required.",
         "Runtime/model predicates unchanged. Existing proof lane covers this module; no fresh full proof suite or MBT result claimed."
@@ -1319,7 +1319,7 @@
       "sources": [
         {
           "path": "plans/unit-profile-coverage/L1L_LANGUAGE_ACCESS_PRECHECK.md",
-          "clause": "Validate source ownership and reject restored source/language mismatches; original lines148–167 and210–216."
+          "clause": "Validate source ownership and reject restored source/language mismatches; original lines148\u2013167 and210\u2013216."
         }
       ],
       "scope": "One canonical valid saved Rogue language choice, substituting fighter_second_wind while keeping its language option and other decisions unchanged. Both original and replacement are existing class_feature Units; this is not an unknown-id test or complete malformed-correlation coverage.",
@@ -1416,7 +1416,7 @@
     {
       "id": "authored-scenario-initial-relations",
       "classification": "mechanically-enforceable",
-      "requirement": "Four named authored SDK scenarios retain their declared initial actor identities and pair distances, with Skeleton first where the task specifies it.",
+      "requirement": "Six named authored SDK scenarios retain their declared initial actor identities and pair distances, with authored initiative prefixes where specified.",
       "sources": [
         {
           "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.md",
@@ -1433,9 +1433,17 @@
         {
           "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-disengage-multiple-reactors-001.md",
           "clause": "Authored initial actor identities and named pair distances; declared initial turn prefix only where specified."
+        },
+        {
+          "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.md",
+          "clause": "Named initial actors, pair distances and authored initiative prefix"
+        },
+        {
+          "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.md",
+          "clause": "Named initial actors, pair distances and authored initiative prefix"
         }
       ],
-      "scope": "Dodge, long-range Shortbow, Disengage crossing and multiple-reactor initial states; exact fields and limits in scenario-initial-relations-reconciliation.json.",
+      "scope": "Original four cases plus Help and the two-Wolf initial relation; exact fields and limits in scenario-initial-relations-reconciliation.json and scenario-shared-execution-reconciliation.json",
       "mechanism": [
         "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"
       ],
@@ -1443,7 +1451,7 @@
         "Controlled long-range setup displacement produces95feet; unchanged100-foot assertion rejects it. Canonical setup restored."
       ],
       "ordinaryGate": "Existing Raw Swarm deterministic lane, scenario-setup-runtime.test.ts",
-      "disposition": "Four existing-family finite contracts qualified. Scenario MD remains canonical task input pending full source/ownership reconciliation.",
+      "disposition": "Six finite initial contracts qualified through the existing deterministic lane; all scenario source bodies remain pending and unchanged.",
       "parentResidual": "All other initial facts, full multi-turn execution, strategy choices, scenario usefulness and general prose pruning remain open."
     },
     {
@@ -1461,7 +1469,7 @@
         "packages/battle-runtime/battle-runtime-death-saving-throw-witness-tests.qnt"
       ],
       "negativeControls": [
-        "Mutating the existing roll5 literal failure count2→1 makes exactly the corresponding rule-core comparison fail; original driver restored byte-for-byte."
+        "Mutating the existing roll5 literal failure count2\u21921 makes exactly the corresponding rule-core comparison fail; original driver restored byte-for-byte."
       ],
       "ordinaryGate": "Existing self-discovered bounded battle-runtime QNT proof lane.",
       "disposition": "Four finite samples qualified through the existing harness; MBT driver and rule core unchanged.",
@@ -1515,6 +1523,51 @@
       "ordinaryGate": "pnpm check:qnt-proof-closure (existing quality/proof stage)",
       "disposition": "Gate implemented and actual controlled state leakage rejected before deleting the source bullet.",
       "parentResidual": "Identity-free fixtures, proof state ownership, all reducer parity and full README source reconciliation remain open."
+    },
+    {
+      "id": "authored-scenario-turn-attack-frontier",
+      "classification": "mechanically-enforceable",
+      "requirement": "The named authored Dodge setup can resolve Dodge and End Turn into a Goblin ranged attack frontier that retains Disadvantage while leaving the battlefield unchanged.",
+      "sources": [
+        {
+          "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.md",
+          "clause": "Actual Dodge, End Turn and the following Goblin ranged attack-roll frontier"
+        }
+      ],
+      "scope": "One synthetic authored scenario and one attack-roll frontier only. Does not roll/apply attack damage, prove arbitrary Dodge prerequisites/expiry cases, exercise all forbidden tactics, control a live player, or qualify the full source paragraph. Source task remains unchanged.",
+      "mechanism": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"
+      ],
+      "negativeControls": [
+        "Ordinary Dodge runtime mutation true\u2192false leaves all six initial-state cases passing and makes the new turn/attack frontier case fail; source restored byte-identical."
+      ],
+      "ordinaryGate": "Existing Raw Swarm deterministic lane; lane-classification.cjs already lists scenario-setup-runtime.test.ts. No new stage.",
+      "disposition": "Existing scheduled test now resolves the named setup through Dodge and End Turn, preserves the battlefield, supplies typed target/proximity facts from actual geometry, and requires a Disadvantage attack-roll frontier. Counterfactual End Turn without Dodge has no roll-mode constraint.",
+      "parentResidual": "Remaining scenario execution, all final-damage and complete caller-trajectory obligations remain open.",
+      "qualification": "scenario-shared-execution-reconciliation.json"
+    },
+    {
+      "id": "scenario-native-result-adoption",
+      "classification": "mechanically-enforceable",
+      "requirement": "Keep the battle result and its effect payload together during scenario successor admission.",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "clause": "Keep strong coupling local; prefer single operations over caller sequencing."
+        }
+      ],
+      "scope": "Native-result-shaped inputs replace bare sessions and positional effect arguments at all 16 existing call sites. Exhaustive matching admits all three result tags; only invalid results cancel pending movement.",
+      "mechanism": [
+        "scripts/raw-swarm/sdk-player/scenario-session.ts",
+        "scripts/raw-swarm/sdk-player/scenario-session.typecheck.ts"
+      ],
+      "negativeControls": [
+        "Four expected-negative compiler call sites qualified by final SDK compiler exit 0."
+      ],
+      "ordinaryGate": "Existing SDK-player TypeScript check and Raw Swarm deterministic test lane.",
+      "disposition": "Typed successor API accepts the complete native result.",
+      "parentResidual": "Native effect fields remain optional and structurally typed. This does not establish result provenance, prevent deliberately fabricated native-shaped values, or enforce general connascence. The broad root parent remains open.",
+      "qualification": "scenario-native-result-reconciliation.json"
     }
   ],
   "stillRequired": [

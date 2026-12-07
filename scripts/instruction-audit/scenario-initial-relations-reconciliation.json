@@ -1,5 +1,5 @@
 {
-  "status": "four-finite-initial-state-contracts-qualified-family-source-pass-open",
+  "status": "six-finite-initial-state-contracts-qualified-family-source-pass-open",
   "base": "825f142319b5972375807c3b5f3657555c2f3432",
   "claims": [
     {
@@ -88,6 +88,49 @@
       "disposition": "Existing deterministic test file extended; scenario input unchanged.",
       "qualificationLimit": "Only listed actor identities, pair distances, clear sight, no cover, open traversal and geometry mode are asserted. Source paragraph contains other facts; this does not qualify its unlisted coordinates, Hit Points, conditions, goals, multi-turn tactics or game-rule outcomes.",
       "setupSha256": "8c83415b819ef1248911469390e6fc7bc8a38cfd473bf08037ad9820192550cb"
+    },
+    {
+      "source": {
+        "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.md",
+        "sourceLines": [1, 3],
+        "sourceSha256": "4aae4171d1a088caedb3f30a39ccce99fe897a10b38ae2302b6c9edb145de645",
+        "sourceUtf8Span": [0, 1002],
+        "sourceBytes": 1932
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Named initial actor identities, two pair distances, and the full authored three-actor initiative order",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.setup.ts"
+      ],
+      "assertedActors": ["goblin-warrior", "skeleton", "wolf"],
+      "assertedRelationFeet": [
+        ["goblin-warrior", "wolf", 5],
+        ["skeleton", "wolf", 10]
+      ],
+      "assertedInitiativePrefix": ["goblin-warrior", "skeleton", "wolf"],
+      "disposition": "Existing deterministic test table extended. Source task body remains unchanged.",
+      "qualificationLimit": "Listed IDs, both pair distances, full Goblin Warrior/Skeleton/Wolf initiative order, clear sight, no cover, open traversal and geometry mode only. Creature-to-catalog identity, other initial facts and actual Help execution remain open."
+    },
+    {
+      "source": {
+        "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.md",
+        "sourceLines": [1, 1],
+        "sourceSha256": "ba3742f89e32ee11abc8616f619a39c0601660aac5ac0856b2ac9c6168e08c84",
+        "sourceUtf8Span": [0, 588],
+        "sourceBytes": 1270
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Named initial actor identities and five-foot pair distance",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.setup.ts"
+      ],
+      "assertedActors": ["biting-wolf", "target-wolf"],
+      "assertedRelationFeet": [["biting-wolf", "target-wolf", 5]],
+      "assertedInitiativePrefix": [],
+      "disposition": "Existing deterministic test table extended. Source task body remains unchanged.",
+      "qualificationLimit": "Listed actor IDs, five-foot pair distance, clear sight, no cover, open traversal and geometry mode only. No initiative order is asserted. Hit Points, Prone state, actual Bite and its accepted-prefix continuation remain open."
     }
   ],
   "taskInputCarrier": {
@@ -248,7 +291,7 @@
       "queueMilliseconds": 23
     },
     "negative": {
-      "mutation": "Long-range setup Skeleton cell y23\u219222, giving95feet rather than authored100; source MD and expectations unchanged.",
+      "mutation": "Long-range setup Skeleton cell y23→22, giving95feet rather than authored100; source MD and expectations unchanged.",
       "status": "EXPECTED-FAIL",
       "passed": 3,
       "failed": 1,
@@ -277,5 +320,6 @@
     "Remove or structurally derive duplicated initial-fact prose without invalidating authored-source review contracts",
     "Enforce required continuations such as crank four-turn execution separately from setup",
     "Resolve general player instruction pruning under frozen C decisions; no individual-scenario efficacy claim"
-  ]
+  ],
+  "extensionReceipt": "scenario-shared-execution-reconciliation.json"
 }

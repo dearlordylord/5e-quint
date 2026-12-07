@@ -2387,8 +2387,9 @@
           "classification": "mechanically-enforceable",
           "concept": "No repositioning; Skeleton Dodge then End Turn before next act",
           "owners": [],
-          "disposition": "No complete execution predicate is qualified here. Preserve the task requirement until its actual consumer is changed; setup construction alone is not later-turn evidence.",
-          "closed": false
+          "disposition": "One real Dodge/End Turn/attack-frontier path now qualified; No complete execution predicate is qualified here. Preserve the task requirement until its actual consumer is changed; setup construction alone is not later-turn evidence.",
+          "closed": false,
+          "qualificationReceipt": "scenario-shared-execution-reconciliation.json"
         },
         {
           "sourceLines": [3, 3],
@@ -2420,8 +2421,9 @@
           "classification": "mechanically-enforceable",
           "concept": "Observe Dodge across turn boundary with minimal consequent resolution",
           "owners": [],
-          "disposition": "Required observable frontier needs explicit acceptance projection; no complete sequence was run by this source review.",
-          "closed": false
+          "disposition": "One real Dodge/End Turn/attack-frontier path now qualified; Required observable frontier needs explicit acceptance projection; no complete sequence was run by this source review.",
+          "closed": false,
+          "qualificationReceipt": "scenario-shared-execution-reconciliation.json"
         },
         {
           "sourceLines": [3, 3],
@@ -2458,7 +2460,8 @@
             "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.setup.ts"
           ],
           "disposition": "Initial joint actor/placement/environment predicate; ready setup alone does not assert all values.",
-          "closed": false
+          "closed": false,
+          "qualificationReceipt": "scenario-shared-execution-reconciliation.json"
         },
         {
           "sourceLines": [1, 1],
@@ -2493,7 +2496,8 @@
             "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.setup.ts"
           ],
           "disposition": "Initial typed target frontier and distance/range/visibility conjunction needs direct assertions.",
-          "closed": false
+          "closed": false,
+          "qualificationReceipt": "scenario-shared-execution-reconciliation.json"
         },
         {
           "sourceLines": [1, 1],
@@ -2519,7 +2523,8 @@
             "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.setup.ts"
           ],
           "disposition": "Initial initiative-order predicate.",
-          "closed": false
+          "closed": false,
+          "qualificationReceipt": "scenario-shared-execution-reconciliation.json"
         },
         {
           "sourceLines": [3, 3],
@@ -3398,7 +3403,8 @@
           "concept": "Initial bright clear twenty-five-foot geometry and two canonical Wolves",
           "owners": [],
           "disposition": "Candidate task constraint: precise execution/setup/admission owner and complete assertion remain open. A neighboring setup, supported operation or ready result alone does not establish this whole predicate.",
-          "closed": false
+          "closed": false,
+          "qualificationReceipt": "scenario-shared-execution-reconciliation.json"
         },
         {
           "sourceLines": [1, 1],
@@ -3409,7 +3415,8 @@
           "concept": "Initial five-foot pair separation",
           "owners": [],
           "disposition": "Candidate task constraint: precise execution/setup/admission owner and complete assertion remain open. A neighboring setup, supported operation or ready result alone does not establish this whole predicate.",
-          "closed": false
+          "closed": false,
+          "qualificationReceipt": "scenario-shared-execution-reconciliation.json"
         },
         {
           "sourceLines": [1, 1],
@@ -4755,5 +4762,68 @@
     "Historical RAW review and authority hashes do not prove that current setup or runtime matches each scenario.",
     "Nine contained scenarios retain explicit unsupported probes or candidate boundaries; no support, promotion, new RAW decision or feature cancellation is implied.",
     "The23 source statuses remain pending; this inventory does not award completed-source credit."
-  ]
+  ],
+  "qualifiedSourceClaims": [
+    {
+      "source": {
+        "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.md",
+        "sourceLines": [1, 3],
+        "sourceSha256": "4aae4171d1a088caedb3f30a39ccce99fe897a10b38ae2302b6c9edb145de645",
+        "sourceUtf8Span": [0, 1002],
+        "sourceBytes": 1932
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Named initial actor identities, two pair distances, and the full authored three-actor initiative order",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-help-attack-held-advantage-retry-002.setup.ts"
+      ],
+      "assertedActors": ["goblin-warrior", "skeleton", "wolf"],
+      "assertedRelationFeet": [
+        ["goblin-warrior", "wolf", 5],
+        ["skeleton", "wolf", 10]
+      ],
+      "assertedInitiativePrefix": ["goblin-warrior", "skeleton", "wolf"],
+      "disposition": "Existing deterministic test table extended. Source task body remains unchanged.",
+      "qualificationLimit": "Listed IDs, both pair distances, full Goblin Warrior/Skeleton/Wolf initiative order, clear sight, no cover, open traversal and geometry mode only. Creature-to-catalog identity, other initial facts and actual Help execution remain open.",
+      "qualificationReceipt": "scenario-shared-execution-reconciliation.json"
+    },
+    {
+      "source": {
+        "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.md",
+        "sourceLines": [1, 1],
+        "sourceSha256": "ba3742f89e32ee11abc8616f619a39c0601660aac5ac0856b2ac9c6168e08c84",
+        "sourceUtf8Span": [0, 588],
+        "sourceBytes": 1270
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Named initial actor identities and five-foot pair distance",
+      "owners": [
+        "scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts",
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-wolf-bite-prone-prefix-001.setup.ts"
+      ],
+      "assertedActors": ["biting-wolf", "target-wolf"],
+      "assertedRelationFeet": [["biting-wolf", "target-wolf", 5]],
+      "assertedInitiativePrefix": [],
+      "disposition": "Existing deterministic test table extended. Source task body remains unchanged.",
+      "qualificationLimit": "Listed actor IDs, five-foot pair distance, clear sight, no cover, open traversal and geometry mode only. No initiative order is asserted. Hit Points, Prone state, actual Bite and its accepted-prefix continuation remain open.",
+      "qualificationReceipt": "scenario-shared-execution-reconciliation.json"
+    },
+    {
+      "source": {
+        "path": "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.md",
+        "sourceLines": [3, 3],
+        "sourceSha256": "69df5343793809b8fab579bda0e30a2fb4a9af4ae7d3bc7078b09056ee318e97",
+        "sourceUtf8Span": [838, 1731],
+        "sourceBytes": 1731
+      },
+      "classification": "mechanically-enforceable",
+      "concept": "Actual Dodge, End Turn and the following Goblin ranged attack-roll frontier",
+      "owners": ["scripts/raw-swarm/sdk-player/scenario-setup-runtime.test.ts"],
+      "disposition": "Existing scheduled test now resolves the named setup through Dodge and End Turn, preserves the battlefield, supplies typed target/proximity facts from actual geometry, and requires a Disadvantage attack-roll frontier. Counterfactual End Turn without Dodge has no roll-mode constraint.",
+      "qualificationLimit": "One synthetic authored scenario and one attack-roll frontier only. Does not roll/apply attack damage, prove arbitrary Dodge prerequisites/expiry cases, exercise all forbidden tactics, control a live player, or qualify the full source paragraph. Source task remains unchanged.",
+      "qualificationReceipt": "scenario-shared-execution-reconciliation.json"
+    }
+  ],
+  "qualificationLimit": "396 first-pass sentence/clause groups remain in files[].claims; three overlapping scoped qualification records are separate. No source-pass credit."
 }
