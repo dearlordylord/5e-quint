@@ -165,6 +165,7 @@ for name in [
     'companion-research-retirement.json',
     'wild-shape-action-plan-retirement.json',
     'wild-shape-perception-plan-retirement.json',
+    'battle-connectivity-map-retirement.json',
 ]:
     receipt = json.loads((root / name).read_text())
     document = receipt['files'][0] | {'sourceCommit': receipt['sourceCommit']} if name in {'linux-runner-readme-reconciliation.json', 'glama-research-reconciliation.json', 'incursion-research-reconciliation.json'} else receipt
