@@ -2,10 +2,6 @@ name: Hit-order MBT
 
 on:
   pull_request:
-    paths:
-      - "packages/battle-runtime/**"
-      - ".github/workflows/hit-order-mbt.yml"
-      - "pnpm-lock.yaml"
   workflow_dispatch:
 
 permissions:
