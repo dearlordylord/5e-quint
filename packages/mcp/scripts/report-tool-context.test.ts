@@ -181,7 +181,7 @@ test("observes wire extensions while preserving the SDK result and listener", as
   }
 });
 
-test("CI reports all measured surfaces and rejects an unmeasured comparison revision", () => {
+test("CI reports all surfaces, distinguishes absent baseline snapshots and rejects invalid revisions", () => {
   const directory = mkdtempSync(resolve(tmpdir(), "dnd-tool-context-ci-"));
   const event = resolve(directory, "event.json");
   const summary = resolve(directory, "summary.md");
@@ -217,8 +217,17 @@ test("CI reports all measured surfaces and rejects an unmeasured comparison revi
     }
     writeFileSync(
       event,
-      JSON.stringify({ before: "36815af0b51edda0532c44fadf67fd767fd5c589" }),
+      JSON.stringify({ before: "9a7ddef51bec9d502a076c1db23f93e74f33eaa9" }),
     );
+    writeFileSync(summary, "");
+    execFileSync(process.execPath, command, options);
+    const missingBaselineReport = readFileSync(summary, "utf8");
+    expect(missingBaselineReport.match(/No baseline snapshot/gu)).toHaveLength(
+      4,
+    );
+    expect(missingBaselineReport.match(/No delta measured/gu)).toHaveLength(4);
+    expect(missingBaselineReport).not.toContain("→");
+    writeFileSync(event, JSON.stringify({ before: "0".repeat(40) }));
     expect(() => execFileSync(process.execPath, command, options)).toThrow();
   } finally {
     rmSync(directory, { recursive: true, force: true });

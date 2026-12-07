@@ -43,7 +43,7 @@ function comparisonRevision(): string {
   return git(["merge-base", "HEAD", "origin/master"]);
 }
 const revision = comparisonRevision();
-const report = [`## MCP tool context\n\nMeasured baseline: ${revision}.`];
+const report = [`## MCP tool context\n\nComparison revision: ${revision}.`];
 for (const transport of ["hosted", "localProcess"]) {
   for (const surface of MCP_TOOL_SURFACES) {
     const file = `${transport}-${surface}.snap`;
@@ -59,16 +59,30 @@ for (const transport of ["hosted", "localProcess"]) {
             "utf8",
           )
         : git([
-            "show",
-            `${revision}:packages/mcp/test-support/tool-context/${file}`,
-          ]);
+              "ls-tree",
+              "--name-only",
+              revision,
+              "--",
+              `packages/mcp/test-support/tool-context/${file}`,
+            ]).length === 0
+          ? undefined
+          : git([
+              "show",
+              `${revision}:packages/mcp/test-support/tool-context/${file}`,
+            ]);
     const current = readFileSync(
       resolve(import.meta.dirname, "../test-support/tool-context", file),
       "utf8",
     );
-    report.push(
-      `\n### ${transport}/${surface}\n\n${toolContextComparison(parseToolContextSnapshot(baseline), parseToolContextSnapshot(current))}`,
-    );
+    const currentSnapshot = parseToolContextSnapshot(current);
+    const comparison =
+      baseline === undefined
+        ? `No baseline snapshot at the comparison revision. Current result bytes: ${currentSnapshot.totalBytes}. JSON-RPC response bytes: ${currentSnapshot.responseBytes}. Tool count: ${currentSnapshot.toolCount}. No delta measured.`
+        : toolContextComparison(
+            parseToolContextSnapshot(baseline),
+            currentSnapshot,
+          );
+    report.push(`\n### ${transport}/${surface}\n\n${comparison}`);
   }
 }
 const markdown = `${report.join("\n")}\n`;
