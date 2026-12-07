@@ -21,6 +21,10 @@ inventory = [r for r in records if r['record_kind'] == 'file-inventory']
 assert collections.Counter(r['source_path'] for r in inventory) == collections.Counter(expected.keys())
 assert {r['source_path']: r['source_bytes'] for r in inventory} == expected
 claims = [r for r in records if r['record_kind'] == 'source-disposition']
+for source in original:
+    if source['status'] == 'source-pass-complete':
+        assert source.get('receipt'), source['path']
+        assert any(r['source_path'] == source['path'] for r in claims), source['path']
 assert all(r['classification'] in {'restates-code', 'mechanically-enforceable', 'irreducible-judgment'} for r in claims)
 for source in supplement:
     if 'classification' in source:
@@ -39,11 +43,11 @@ legacy_row = next(ledger.recorded_rows(legacy, {'path': 'example.md', 'source_st
 assert json.loads(legacy_row['destination_or_disposition']) == {'proseDisposition': 'keep concise'}
 qa = json.loads((root / 'qa-classification-enforcement.json').read_text())
 assert len([r for r in claims if r['source_path'] == qa['source']['path']]) == len(qa['claims'])
-# Completed README source passes must account for the actual original bytes.
+# Selected completed source passes must account for the actual original bytes.
 # This qualifies source coverage only, never the prose's enforcement claims.
 import copy, hashlib, subprocess
 
-def validate_readme_source(document, original):
+def validate_receipt_source(document, original):
     assert len(original) == document['bytes']
     assert hashlib.sha256(original).hexdigest() == document['sha256']
     lines = original.splitlines(keepends=True)
@@ -68,10 +72,13 @@ for name in [
     'plugin-package-readme-reconciliation.json',
     'plugin-publication-runbook-reconciliation.json',
     'plugin-developer-runbook-reconciliation.json',
+    'raw-coverage-classification-reconciliation.json',
+    'historical-player-example-reconciliation.json',
+    'opaque-oracle-readme-reconciliation.json',
 ]:
     document = json.loads((root / name).read_text())
     original_bytes = subprocess.check_output(['git', 'show', document['sourceCommit'] + ':' + document['path']])
-    validate_readme_source(document, original_bytes)
+    validate_receipt_source(document, original_bytes)
     for mutation in ['missing-claims', 'missing-classification', 'wrong-span', 'wrong-hash']:
         broken = copy.deepcopy(document)
         if mutation == 'missing-claims':
@@ -83,7 +90,7 @@ for name in [
         else:
             broken['claims'][0]['sourceSha256'] = '0' * 64
         try:
-            validate_readme_source(broken, original_bytes)
+            validate_receipt_source(broken, original_bytes)
         except AssertionError:
             pass
         else:
