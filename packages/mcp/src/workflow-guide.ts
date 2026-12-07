@@ -9,6 +9,7 @@ export function workflowGuide(toolSurface: McpToolSurface) {
     lifecycle,
     fillOperation,
     resolveOperation,
+    battleInputLocation,
   } = workflowTools(toolSurface);
   return {
     lifecycle: [
@@ -68,7 +69,7 @@ export function workflowGuide(toolSurface: McpToolSurface) {
         workflowInputExamples.spellTargetAllocationFill,
       attackRollFill: workflowInputExamples.attackRollFill,
       savingThrowOutcomeFill: workflowInputExamples.savingThrowOutcomeFill,
-      savingThrowAreaFacts: `Read ${toolSurface === "chatgpt" ? "chatGptBattleOperations.inputs" : "envelope.frontier.holes and their areaInput requirements"} for the current input. The savingThrowOutcomeFill example includes a rolled save and shows ordinary area membership only. Follow the current hole's areaInput requirement for specialized areas. Copy the required area kind and provide its object, push, or persistent-area facts. Use an empty requested collection only when the table confirms there are no facts to report.`,
+      savingThrowAreaFacts: `Read ${battleInputLocation} for the current input. The savingThrowOutcomeFill example includes a rolled save and shows ordinary area membership only. Follow the current hole's areaInput requirement for specialized areas. Copy the required area kind and provide its object, push, or persistent-area facts. Use an empty requested collection only when the table confirms there are no facts to report.`,
       rolledDiceFill: workflowInputExamples.rolledDiceFill,
       characterSessionOperations: `${characterMutation} accepts atomic completeShortRest, interruptShortRest, completeLongRest, composed interruptLongRest histories with strictly increasing cumulativeRestedTicks boundaries and a final cumulative resumed segment, and passCalendarTime operations.`,
       setEquipmentLoadoutOperation: `Use ${characterMutation} with {"kind":"setEquipmentLoadout","loadout":{"armor":"owned armor reference or null","shield":"owned shield reference or null","weapon":{"itemId":"owned main weapon reference","grip":"one_handed or two_handed"},"offHandWeapon":{"itemId":"owned weapon reference"},"heldItem":{"instanceId":"owned physical instance ID","hand":"left or right"}}}; omit slots to retain them. Use heldItem: null to clear the held reference. The chosen hand must be free. A Two-Handed weapon can be held with one hand but needs the two_handed grip to attack. A two_handed grip leaves no hand for a shield or an off-hand weapon. Standard finalization stores weapon refs as main:<unitId>; when moving one to offHandWeapon, pass that main:<unitId> ref and the adapter rekeys it to off:<unitId>. Only main/off weapon aliases are accepted; armor and shield refs must keep their own slots. Battle admission remains authoritative for executable weapon mechanics.`,
@@ -114,6 +115,7 @@ function workflowTools(surface: McpToolSurface) {
       characterQuery: "the named query tool (such as query_spell_access)",
       lifecycle:
         "apply_initiative_swap, finalize_initial_initiative_setup, add_combatant, or remove_combatant",
+      battleInputLocation: "chatGptBattleOperations.inputs",
       fillOperation: "provide_battle_input, with fill and without subject",
       resolveOperation:
         "the owning named tool from chatGptBattleOperations, omitting fill",
@@ -122,6 +124,8 @@ function workflowTools(surface: McpToolSurface) {
       characterMutation: "apply_character_session_operation",
       characterQuery: "query_character_session",
       lifecycle: "battle_lifecycle",
+      battleInputLocation:
+        "envelope.frontier.holes and their areaInput requirements",
       fillOperation: "fill_battle_hole",
       resolveOperation: "resolve_battle_act",
     })),
