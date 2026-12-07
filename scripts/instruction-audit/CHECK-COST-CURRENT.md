@@ -413,3 +413,12 @@ prose correction (1.934 s observed Node duration); runtime tests and QNT proofs
 were not repeated. Changes remain grouped for publication rather than launching
 CI for each sentence. Whole-candidate timing and integration qualification
 remain outstanding.
+
+Unit-profile README reconciliation inventories 88 original source groups and
+removes 3,299 current UTF-8 bytes of grammar/vocabulary caches and preferred
+work sequencing. Semantic admission, replay production-binding and promoted
+battle-path acceptance requirements remain open. The existing migration-ledger
+check adds one source receipt to its byte-coverage input list; its observed
+post-review duration was 0.809 s. No generator, QNT, MBT, runtime suite, permanent
+command or CI stage was added or rerun for this prose-only batch. This is a
+single execution observation, not an incremental-cost benchmark.

@@ -49,58 +49,12 @@ The derived view is never authored directly.
 
 ## Claim Convention
 
-Owner artifacts use a separate claim prefix from RAW coverage:
+[Marker scanning](../../scripts/unit-profile-coverage-claim-scan.cjs) ·
+[Evidence validation](../../scripts/unit-profile-coverage-validation.cjs) ·
+[Profile vocabulary](../../scripts/unit-profile-coverage-config.cjs) ·
+[Witness kinds](../../scripts/evidence-witness-kind-config.cjs)
 
-```text
-<claim-prefix> <claim-kind> <profile-id> [<profile-id> ...]
-```
-
-where `<claim-prefix>` is `UNIT-PROFILE-COVERAGE:`.
-
-Supported claim kinds are `qnt-owner`, `runtime-owner`,
-`verification-owner:qnt-proof`, `verification-owner:focused-mbt`,
-and `verification-owner:runtime-test`.
-
-`task-claims.jsonl` is the canonical task-owner ledger. Cross-lane rules-kernel
-follow-up references use the `RKBC-*` ids declared there; selected-identity
-evidence may name a task id for replay provenance without becoming a follow-up
-owner.
-
-`unit-evidence.jsonl` records concrete Unit identity evidence. The evidence row
-does not restate profile ids; the checker derives those from `unit-claims.jsonl`
-so profile classification stays single-source. Rows use exactly `unitId` plus
-`evidence.tag`, `evidence.taskId`, and `evidence.ownerPath`; there are no
-optional evidence fields. Evidence owner paths are repo-relative source paths.
-Evidence owners must also carry a matching marker:
-
-```text
-UNIT-IDENTITY-EVIDENCE marker fields:
-<evidence-tag> <task-id> <unit-id> [<unit-id> ...]
-```
-
-`selected-identity-replay` is the evidence tag for selected Unit identity replay.
-The deterministic replay rows required by this tag are identity/wiring
-witnesses, not MBT coverage by themselves. When the same owner also executes
-QNT through `run(...)`, that second claim is deterministic QNT replay or focused
-MBT according to the owner shape; it is not implied by the tag alone.
-
-Rows with this tag also require owner-local replay markers:
-
-```text
-UNIT-IDENTITY-REPLAY marker fields:
-<task-id> <unit-id> <driver-action> [<driver-action> ...]
-```
-
-The checker treats these replay markers as the wiring witness for
-`selected-identity-replay`: every selected evidence row must name at least one
-driver action for that Unit id, every replay action must be declared in an
-owner-local driver schema or selected identity replay helper, and every replay
-action must match deterministic replay data for the same task and Unit id.
-When a separate QNT replay owner exists, its `UNIT-IDENTITY-QNT-REPLAY` marker
-is joined by task id, Unit id, and action set, and those actions must be
-reachable from the QNT `step` action passed to that owner.
-
-Rows with this tag must also have owner-local deterministic replay data and an
+Selected-identity-replay rows must also have owner-local deterministic replay data and an
 owner-local deterministic replay test consumer. That replay test is the
 executable witness that the named actions actually run, compare the same
 projection shape, and bind the claimed Unit id at a Unit-bearing production
@@ -126,16 +80,6 @@ Current evidence tags are:
   actions with `UNIT-IDENTITY-REPLAY`, executes deterministic replay rows for
   those actions, and compares QCORE-observable projections. QNT parity is a
   separate owner claim when the file executes `run(...)`.
-
-Ultra-golden witness kinds are checked vocabulary, not prose labels:
-
-- `focused-mbt`: random-trace QNT/MBT reducer parity evidence.
-- `deterministic-qnt-replay`: closed-case QNT replay evidence; not MBT
-  coverage by itself.
-- `runtime-test`: profile-scoped runtime test evidence for a reducer path that
-  already has profile-level QNT proof ownership.
-- `mcp-scenario`: MCP acceptance scenario evidence for
-  user-facing tool and workflow flows.
 
 Profile-subset claims may also classify selected-identity expectations for
 their deferred mechanics. Use
@@ -187,9 +131,6 @@ Classic non-SRD id.
 
 ## Coverage Flows
 
-The coverage lane intentionally spans several ownership layers, but the work
-does not always move through them in one direction.
-
 A **promoted Unit tracer bullet** is the smallest end-to-end slice that proves
 one authored Unit, or one supported part of a `profile-subset-supported` Unit,
 is truly executable at its promoted runtime boundary. It is a per-Unit or
@@ -199,29 +140,6 @@ includes QNT/parity because battle reducer semantics must be represented in
 QNT. For table-only, exploration-only, character-creation-only, or
 character-sheet-only dispositions, the tracer bullet stops at that explicit
 owner boundary and does not require battle QNT.
-
-For already-authored TypeScript content, the usual evidence flow is:
-
-```text
-authored Unit sources
-  -> TypeScript catalog/support admission
-  -> QNT Procedure Parity profiles
-  -> focused QMBT Procedure Parity
-  -> matrix profile/evidence accounting
-  -> selected Unit identity replay/wiring
-```
-
-For mechanics that are not implemented in TypeScript yet, the preferred
-red/green flow can start from the matrix and QNT/MBT side:
-
-```text
-matrix gap or authored-source pressure
-  -> QNT Procedure Parity profile
-  -> focused Procedure Parity MBT expectation
-  -> TypeScript catalog/support/runtime implementation
-  -> deterministic admission/projection evidence
-  -> selected Unit identity replay/wiring when identity risk justifies it
-```
 
 For promoted battle behavior, the promoted Unit tracer bullet is stricter than
 the generic Unit evidence flow:
