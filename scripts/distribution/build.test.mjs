@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { assertSrdAttribution } from "./srd-attribution.mjs";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { resolve } from "node:path";
 import ts from "typescript";
@@ -63,4 +65,52 @@ test("JSON imports gain ESM attributes without changing their destination", () =
     host,
   );
   assert.match(text, /from "\.\/synthetic\.json" with \{ type: "json" \}/);
+});
+
+test("packed notices retain the local SRD attribution independent of line wrapping", () => {
+  const legalText = readFileSync(
+    resolve(root, ".references/srd-5.2.1/legal.md"),
+    "utf8",
+  );
+  const noticeText = readFileSync(resolve(root, "NOTICE"), "utf8");
+  assert.doesNotThrow(() =>
+    assertSrdAttribution({ legalText, noticeText, label: "fixture" }),
+  );
+  assert.doesNotThrow(() =>
+    assertSrdAttribution({
+      legalText,
+      noticeText: noticeText.replace(/\s+/g, "\n"),
+      label: "wrapped fixture",
+    }),
+  );
+  for (const corrupted of [
+    "",
+    noticeText.replace(
+      "System Reference Document",
+      "Changed Reference Document",
+    ),
+    noticeText.replace(
+      "https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "https://example.invalid/license",
+    ),
+  ]) {
+    assert.throws(
+      () =>
+        assertSrdAttribution({
+          legalText,
+          noticeText: corrupted,
+          label: "corrupted fixture",
+        }),
+      /NOTICE must contain the prescribed attribution/,
+    );
+  }
+  assert.throws(
+    () =>
+      assertSrdAttribution({
+        legalText: "No quoted statement",
+        noticeText,
+        label: "missing source fixture",
+      }),
+    /Local SRD legal source must contain/,
+  );
 });

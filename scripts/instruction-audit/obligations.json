@@ -1621,6 +1621,31 @@
       "disposition": "Replace prose wire templates with typed serialized examples; use a decoded example in the existing real-discovery Stat Block target admission case.",
       "parentResidual": "Other guide instructions and model-facing efficacy remain unqualified. The two stale protocol sentences have source-reviewed corrections with separate limits.",
       "qualification": "workflow-guidance-reconciliation.json"
+    },
+    {
+      "id": "packed-srd-attribution-statement",
+      "classification": "mechanically-enforceable",
+      "requirement": "Each public SDK/MCP package archive NOTICE contains the prescribed attribution quoted in the tracked local SRD legal source, allowing whitespace reflow only.",
+      "sources": [
+        {
+          "path": "docs/research/srd-attribution-comparators.md",
+          "clause": "Required official SRD attribution wording"
+        }
+      ],
+      "scope": "Statement inclusion in the two packed npm distributions; no general legal-compliance or additional-attribution interpretation.",
+      "mechanism": [
+        "scripts/distribution/srd-attribution.mjs",
+        "scripts/distribution/check.mjs",
+        "scripts/distribution/build.test.mjs"
+      ],
+      "negativeControls": [
+        "Missing/changed statement and changed license URL rejected; empty quoted legal source rejected.",
+        "Both actual packed NOTICE texts pass; corrupted extracted texts fail while old path-presence predicate remains true."
+      ],
+      "ordinaryGate": "Existing pnpm check:distribution / existing quality CI packed-consumer step and release qualifier.",
+      "disposition": "Delete duplicate survey instruction only after real packed-consumer qualification passed.",
+      "parentResidual": "Other channels, legal interpretation, provenance, publication and whole-corpus completion remain open.",
+      "qualification": "attribution-survey-reconciliation.json"
     }
   ],
   "stillRequired": [

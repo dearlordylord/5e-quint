@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { assertSrdAttribution } from "./srd-attribution.mjs";
 import { execFileSync } from "node:child_process";
 import {
   cpSync,
@@ -61,6 +62,16 @@ try {
     }
     for (const name of ["LICENSE", "NOTICE"])
       assert(files.includes(`package/${name}`));
+    assertSrdAttribution({
+      legalText: readFileSync(
+        resolve(root, ".references/srd-5.2.1/legal.md"),
+        "utf8",
+      ),
+      noticeText: execFileSync("tar", ["-xOf", archive, "package/NOTICE"], {
+        encoding: "utf8",
+      }),
+      label: manifest.name,
+    });
     cpSync(archive, resolve(output, archive.split("/").at(-1)));
     archives.push(archive);
   }

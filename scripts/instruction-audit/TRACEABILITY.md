@@ -1245,3 +1245,12 @@ recipe remains in `operations/public-mcp/Dockerfile`. Published-registry and
 Glama readiness are historical unqualified observations, not facts transferred
 to those files. Optional submission and competitive-positioning recommendations
 are discarded; no new mandatory external gate replaces a speculative listing.
+
+The attribution requirement from `docs/research/srd-attribution-comparators.md`
+now has a bounded executable owner: [the checker](../distribution/srd-attribution.mjs)
+reads the prescribed statement from the tracked local legal source, and the
+existing [packed gate](../distribution/check.mjs) checks `package/NOTICE` from
+both archives. [Source dispositions](attribution-survey-reconciliation.json)
+keep19 overlapping groups separate from that single obligation. Comparative
+notices and legal interpretations receive no enforcement credit. Canonical
+legal data, the shipped notice and accepted authoring/release contracts remain.

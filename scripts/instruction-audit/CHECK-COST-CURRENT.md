@@ -296,3 +296,14 @@ Awesome-list readiness research retirement changes documentation only. It adds
 no command, external health probe, CI stage, dependency, recurring test or
 runtime work. Existing local distribution/hosting acceptance contracts remain;
 no registry, Docker or provider qualification ran for deleting this snapshot.
+
+Packed-attribution child: existing `check:distribution` passed15 self-tests
+(8.801seconds for that observed self-test batch), then real builds, packs and
+isolated SDK/MCP consumers. One added self-test took1.683milliseconds in that
+batch; a separate focused invocation took173.207milliseconds process wall and
+1.096milliseconds in its test. These single observations are not speed deltas.
+Recurring production work adds two `tar` NOTICE-extraction subprocesses and two
+small legal-source reads per two-package qualification. Frequency is unchanged:
+the existing Quality packed-consumer step and existing release qualifier own it.
+No new CI stage, external probe or full-milestone restart was introduced. Final
+paired whole-candidate timing remains open.
