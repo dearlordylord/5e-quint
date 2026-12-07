@@ -17,6 +17,12 @@ const {
   spellNameFromPressureRow,
 } = require("./level1-7-mining-audit-report.cjs");
 
+const {
+  srdClassNames,
+  spellListEntries,
+  classSpellLevelIsReachableByCharacterLevel,
+} = require("./srd-unit-inventory.cjs");
+
 const root = process.env.SDK_RAW_INTEGRATION_ROOT ?? process.cwd();
 const write = process.argv.includes("--write");
 
@@ -5809,6 +5815,41 @@ function surfaceClassSpellAccessCoversRow(row) {
   );
 }
 
+function assertLevelFiveSpellAccessPaths(rows, classLines) {
+  const expected = new Set(
+    srdClassNames.flatMap((className) =>
+      classSpellLevelIsReachableByCharacterLevel(classLines, className, 3, 5)
+        ? spellListEntries(classLines, className, 3).map((spell) =>
+            JSON.stringify([className, spell.name]),
+          )
+        : [],
+    ),
+  );
+  const actual = rows
+    .filter(
+      (row) =>
+        row.rowKind === "spell-unit-pressure" &&
+        row.levelBand === "spell-level-3",
+    )
+    .map((row) =>
+      JSON.stringify([row.className, spellNameFromPressureRow(row)]),
+    );
+  const actualSet = new Set(actual);
+  const missing = [...expected].filter((key) => !actualSet.has(key));
+  const unexpected = [...actualSet].filter((key) => !expected.has(key));
+  const duplicates = actual.length - actualSet.size;
+  if (
+    expected.size === 0 ||
+    missing.length > 0 ||
+    unexpected.length > 0 ||
+    duplicates > 0
+  ) {
+    throw new Error(
+      `Level-5 SRD spell access paths differ: missing ${JSON.stringify(missing)}, unexpected ${JSON.stringify(unexpected)}, duplicate paths ${duplicates}; expected ${expected.size}.`,
+    );
+  }
+}
+
 function assertSurfaceClassSpellAccessCoversMinedRows(rows) {
   const missing = rows
     .filter((row) => row.rowKind === "spell-unit-pressure")
@@ -6029,6 +6070,12 @@ function buildInventory() {
   assertLocalRawSources(miningRows);
   assertSeedScenarios(seedScenarioSources, miningRows);
   assertSurfaceClassSpellAccessCoversMinedRows(miningRows);
+  assertLevelFiveSpellAccessPaths(
+    miningRows,
+    fs
+      .readFileSync(path.join(root, ".references/srd-5.2.1/classes.md"), "utf8")
+      .split(/\r?\n/),
+  );
   const levelOneFourRows = miningRows.filter(
     (row) => row.levelBand !== "level-5" && row.levelBand !== "spell-level-3",
   );
@@ -6354,6 +6401,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  assertLevelFiveSpellAccessPaths,
   spellDescriptionSource,
   levelFiveClassTableSummaryRecordedClosureEvidence,
 };

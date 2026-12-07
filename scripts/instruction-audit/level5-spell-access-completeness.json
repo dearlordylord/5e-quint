@@ -1,0 +1,56 @@
+{
+  "source": {
+    "path": "plans/unit-profile-coverage/L5_FULL_SRD_REACHABLE_UNIT_ACCOUNTING.md",
+    "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+    "bytes": 47795,
+    "sha256": "a5b5b96ad13a585581b5636cec4d9344f0e59921793428a805cb59434f021b38",
+    "sourceLines": [11, 21]
+  },
+  "acceptedObligation": "Audit mechanically enforceable source claims before pruning: every independently reachable level5 class/spell access path is a denominator row, not merely each unique spell identity.",
+  "classification": "mechanically-enforceable",
+  "code": "scripts/sdk-raw-integration-inventory.cjs#assertLevelFiveSpellAccessPaths",
+  "tests": "scripts/instruction-audit/level5-spell-access-paths.test.mjs",
+  "enforcement": {
+    "owner": "Existing SDK inventory check; no new CI stage",
+    "expected": "Derive reachable class/level3 spell pairs directly from local SRD class tables using the existing source parser and reachability helper.",
+    "actual": "Current projected spell-unit-pressure rows at spell-level-3. Reject missing, unexpected and duplicate class/spell pairs, and an empty parsed denominator.",
+    "preserved": "No emitted JSON, dispositions, runtime behavior, Surface rules values, Unit identities or resource pools changed."
+  },
+  "gapEvidence": "The preceding Surface check iterated supplied rows only. A dropped class access path could leave every remaining row valid and all42 unique spell identities present.",
+  "negativeControls": [
+    {
+      "mutation": "Remove Sorcerer Fireball access",
+      "remainingUniqueSpellIdentities": 42,
+      "result": "FAIL as expected: missing Sorcerer/Fireball"
+    },
+    {
+      "mutation": "Replace that missing path with a duplicate existing path",
+      "rows": 110,
+      "uniqueSpellIdentities": 42,
+      "result": "FAIL as expected: missing path plus duplicate count1"
+    },
+    {
+      "mutation": "Add Paladin Fireball access",
+      "result": "FAIL as expected: unexpected pair"
+    },
+    {
+      "mutation": "Pass no source headings",
+      "result": "FAIL as expected: expected denominator0"
+    }
+  ],
+  "qualification": {
+    "normalInventoryCheck": "PASS",
+    "focusedNodeTests": "10 PASS,0 skipped;199.048ms total for three suites in one observed run",
+    "focusedEslint": "PASS",
+    "compilerReuse": "No TypeScript or generated compiler inputs changed after the completed affected MCP/app check on8e1a323bc and prior10+4 scope qualification. No repeated broad compiler run for Node-only metadata checks.",
+    "limits": "This establishes exact source accounting for level3 class access paths reachable at level5. It does not establish execution support for the42 spells or wholeSDK coverage. No source-pass completion credit until the entire document is reconciled."
+  },
+  "cost": {
+    "frequency": "Existing public SDK inventory gate",
+    "newStage": false,
+    "newDependency": false,
+    "newParser": false,
+    "singleRunPositiveProbeMilliseconds": 15.300893,
+    "comparison": "Single observations, not a paired benchmark or CI speed estimate. No full milestone was rerun."
+  }
+}
