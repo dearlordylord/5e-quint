@@ -1,0 +1,372 @@
+{
+  "sourceCommit": "825f142319b5972375807c3b5f3657555c2f3432",
+  "path": "plugins/dnd-srd-oracle/publication/README.md",
+  "bytes": 13235,
+  "sha256": "f22184a42c136348129a3ee652750a61ac141f1e6e58d660faeb36f489014bbd",
+  "currentBytes": 2473,
+  "status": "source-pass-complete; concise external operator sequence retained provisionally, executable metadata and contract caches removed",
+  "claims": [
+    {
+      "sourceLines": [1, 1],
+      "sourceUtf8Span": [0, 22],
+      "sourceSha256": "684b5b243d2d80f213778a10728be4ab20e3f3e143feffaa42bc2b19dda157ce",
+      "classification": "irreducible-judgment",
+      "concept": "Navigation caption",
+      "disposition": "Keep short publication entry point.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [3, 5],
+      "sourceUtf8Span": [23, 258],
+      "sourceSha256": "10f9258e2329fbd4d703d8d527b4f044acc3de33891bc896da96a327a12753d9",
+      "classification": "restates-code",
+      "concept": "Production page routes and deployment composition",
+      "disposition": "Remove cache; endpoint generation and hosted HTTP owner remain unchanged.",
+      "dispositionRef": "preparation"
+    },
+    {
+      "sourceLines": [7, 13],
+      "sourceUtf8Span": [259, 747],
+      "sourceSha256": "5ad8533f14cae726b9eb9607b45458bc716ce3fddb87e07c52fd67d6fe78cef6",
+      "classification": "mechanically-enforceable",
+      "concept": "Separate development package from verified production identity",
+      "disposition": "Remove detailed rationale and repeated rejection rules; real package preparation requires deployment/identity attestations and rejects placeholder domains.",
+      "dispositionRef": "preparation"
+    },
+    {
+      "sourceLines": [15, 26],
+      "sourceUtf8Span": [748, 1259],
+      "sourceSha256": "e330eb484d558f60ab0e310475097ebe8b415b87e164b628f15e58539d4c7e9d",
+      "classification": "restates-code",
+      "concept": "Candidate commands and copied production environment values",
+      "disposition": "Remove hard-coded operator/configuration snapshot and CLI flag copy. Link existing commands and operations owner; candidate script already includes fast gate, so omit duplicate standalone invocation.",
+      "dispositionRef": "candidate"
+    },
+    {
+      "sourceLines": [28, 35],
+      "sourceUtf8Span": [1260, 1866],
+      "sourceSha256": "15ddcf32c713af3dc082d7abad8cedca9a0b9e1b1a63f95a7637f4cc29411721",
+      "classification": "mechanically-enforceable",
+      "concept": "Historical fast-gate timings and unmet ten-second goal",
+      "disposition": "Retire dated observations without declaring a current budget, speedup or passing experiment. Original Git blob preserves measurements.",
+      "dispositionRef": "history"
+    },
+    {
+      "sourceLines": [37, 40],
+      "sourceUtf8Span": [1867, 2172],
+      "sourceSha256": "0a4eceb9a796d5d25d47b73028a15ef5d36e1b96f08d282eb861e0a11b86ab4c",
+      "classification": "restates-code",
+      "concept": "Pre-deployment candidate fingerprint component schema",
+      "disposition": "Delete component enumeration; schema/producer own actual candidate fields.",
+      "dispositionRef": "candidate"
+    },
+    {
+      "sourceLines": [41, 43],
+      "sourceUtf8Span": [2172, 2363],
+      "sourceSha256": "c658078ef683e563827a167ffb441579c557f61c9abee930183cb614488778d8",
+      "classification": "irreducible-judgment",
+      "concept": "Historical installed evidence does not certify current release",
+      "disposition": "Keep one concise distinction; no new installed observation.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [45, 46],
+      "sourceUtf8Span": [2364, 2456],
+      "sourceSha256": "bf09ab96e8aef8886a1f96947fe6457a71ec33373e7fdee05b8432d144eb774f",
+      "classification": "mechanically-enforceable",
+      "concept": "Release evidence stage dependency order",
+      "disposition": "Keep brief operator sequence; existing candidate/deployment/package/observation bindings check attested chronology and matching facts, not all real-world actions.",
+      "dispositionRef": "live"
+    },
+    {
+      "sourceLines": [48, 50],
+      "sourceUtf8Span": [2457, 2620],
+      "sourceSha256": "19ce5e7a23e69092ca6f8190cd4a54f703b7591744debda05e4bb51b2d13884b",
+      "classification": "irreducible-judgment",
+      "concept": "Generate candidate before deployment",
+      "disposition": "Retain ordered operator step; commands own mechanical inputs.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [52, 56],
+      "sourceUtf8Span": [2621, 2794],
+      "sourceSha256": "349444859dfce3f7f90b3a077daf6ac05fd4e310d3c64fcc74b8bfcb2f1bb55c",
+      "classification": "restates-code",
+      "concept": "Deployment verifier argument syntax",
+      "disposition": "Remove copied CLI syntax; link existing verifier/operations owner.",
+      "dispositionRef": "candidate"
+    },
+    {
+      "sourceLines": [58, 60],
+      "sourceUtf8Span": [2795, 3031],
+      "sourceSha256": "47f89aa8e7ccd6f4b67d79095f640511b8a6488e2b31557c7ca2c010cf133c41",
+      "classification": "irreducible-judgment",
+      "concept": "External pre-upload publication facts",
+      "disposition": "Keep requirement to obtain truthful external facts and prepare before installed observations.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [62, 67],
+      "sourceUtf8Span": [3032, 3327],
+      "sourceSha256": "52555be5adc628d96ccb137e1e96d81712c065825ca1c6389f4cae03a276c319",
+      "classification": "restates-code",
+      "concept": "Package preparation command flags",
+      "disposition": "Remove repeated flag schema; builder owns its arguments.",
+      "dispositionRef": "preparation"
+    },
+    {
+      "sourceLines": [69, 70],
+      "sourceUtf8Span": [3328, 3449],
+      "sourceSha256": "d1344fdcd33fe0978722f6b9d2a454106e904f65abd31856527afc13eb2c01ae",
+      "classification": "mechanically-enforceable",
+      "concept": "Generated directory digest and immutability",
+      "disposition": "Keep concise operator handoff; package digest check rejects changed README bytes in existing actual-builder regression.",
+      "dispositionRef": "preparation"
+    },
+    {
+      "sourceLines": [72, 87],
+      "sourceUtf8Span": [3450, 4532],
+      "sourceSha256": "b759346a60d3a5e0b92c959f4f38aa4c764605deb0d7945a0a4feb27aaaf204e",
+      "classification": "irreducible-judgment",
+      "concept": "Portal installation, recording and observation collection",
+      "disposition": "Condense to external install/scan/case/recording steps; local evidence cannot establish operator observations. Drop fixed live URL assertion.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [74, 80],
+      "sourceUtf8Span": [3600, 4119],
+      "sourceSha256": "a0195963428a494cb490c8f9021d1c5278b1a48747c0378e6b1a412449f5d069",
+      "classification": "mechanically-enforceable",
+      "concept": "Installed/static/deployment evidence provenance",
+      "disposition": "Delete case-count/source enumeration; existing case inventory and live tests reject missing or wrongly sourced cases. Keep concise evidence separation.",
+      "dispositionRef": "live"
+    },
+    {
+      "sourceLines": [81, 87],
+      "sourceUtf8Span": [4119, 4532],
+      "sourceSha256": "8183b6a7b6dc77a7f0c6ed6184c74e9e4885b0b308bbcee7d6cd7d27d996e9d1",
+      "classification": "restates-code",
+      "concept": "Candidate/package fingerprint and case-result fields",
+      "disposition": "Delete copied field instructions; preparation/final schemas and validators own bindings.",
+      "dispositionRef": "live"
+    },
+    {
+      "sourceLines": [89, 92],
+      "sourceUtf8Span": [4533, 4790],
+      "sourceSha256": "5cb397199853be868c2c6178ab2f8d2141c4b8a3ace8b39aa163babee74fc2bf",
+      "classification": "mechanically-enforceable",
+      "concept": "Hosted demo recording requirements and fixed URL",
+      "disposition": "Delete deployment snapshot. Existing live recording URL/schema checks are scoped; current external MP4 availability was not observed.",
+      "dispositionRef": "live"
+    },
+    {
+      "sourceLines": [94, 104],
+      "sourceUtf8Span": [4791, 5319],
+      "sourceSha256": "e08a3280e5e8ac4c732872bacb6a52558099ea6e97f4fa8bbb02093bd40567f1",
+      "classification": "restates-code",
+      "concept": "Final live gate command and copied origin/paths",
+      "disposition": "Link canonical CLI rather than copying argument grammar and production origin.",
+      "dispositionRef": "live"
+    },
+    {
+      "sourceLines": [106, 109],
+      "sourceUtf8Span": [5320, 5617],
+      "sourceSha256": "7a56b0de7f5e8b1c8d5e96e9685d13ba51997afe687852957fcb82c9f3039bce",
+      "classification": "restates-code",
+      "concept": "Final release/tool/page/fingerprint/digest/case/disclosure predicates",
+      "disposition": "Delete duplicate validator summary.",
+      "dispositionRef": "live"
+    },
+    {
+      "sourceLines": [111, 125],
+      "sourceUtf8Span": [5618, 6716],
+      "sourceSha256": "9f554b148956e5db1ce09b30f82d3ca8351b6772edab8d5a5f450814df2e3e34",
+      "classification": "restates-code",
+      "concept": "Repeated deployment invocation, package file inventory, CSP, listing and import format",
+      "disposition": "Delete cache; actual package builder and source manifest own emitted package. No portal acceptance claimed.",
+      "dispositionRef": "preparation"
+    },
+    {
+      "sourceLines": [127, 130],
+      "sourceUtf8Span": [6717, 6986],
+      "sourceSha256": "2de7024378d273e32250e324f8711aafe26d8d77c5e28da29c00fc365a36e1a2",
+      "classification": "irreducible-judgment",
+      "concept": "External truthful non-secret attestations kept outside Git",
+      "disposition": "Keep concise operator evidence/credential boundary; schema shape cannot prove honesty or absence of secrets in arbitrary text fields.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [132, 176],
+      "sourceUtf8Span": [6987, 8472],
+      "sourceSha256": "17b76e9ba8b6613961c4090431d959ac21618b3f4c62ae98bcf1084c33994a5b",
+      "classification": "restates-code",
+      "concept": "Hand-maintained pre-upload JSON shape",
+      "disposition": "Delete full shape template; link actual preparation decoder.",
+      "dispositionRef": "preparation"
+    },
+    {
+      "sourceLines": [178, 179],
+      "sourceUtf8Span": [8473, 8607],
+      "sourceSha256": "88ed625a34aa61c1125c2ab85892487e29a354a5dbbed2a4f7a471a85a454b45",
+      "classification": "restates-code",
+      "concept": "Post-install attestation member changes",
+      "disposition": "Link distinct final schema instead of maintaining field mutation prose.",
+      "dispositionRef": "live"
+    },
+    {
+      "sourceLines": [181, 215],
+      "sourceUtf8Span": [8608, 9740],
+      "sourceSha256": "2c6b73c00fdb5d3f3a9ce8af8b9d748203f898c0cd74ea7425460fc647f2d9d9",
+      "classification": "restates-code",
+      "concept": "Hand-maintained final evidence JSON template",
+      "disposition": "Delete full shape template; final schema and live tests own it.",
+      "dispositionRef": "live"
+    },
+    {
+      "sourceLines": [217, 223],
+      "sourceUtf8Span": [9741, 10216],
+      "sourceSha256": "1dc5c79ba18dfe8d9fb4b77b4603dbcb1b78911cd4768a5b83d2fa9c10f0ae6f",
+      "classification": "mechanically-enforceable",
+      "concept": "Exact eight-case inventory and evidence-kind allocation",
+      "disposition": "Delete enumeration; inventory equality and wrong-provenance negative cases remain in current live gate.",
+      "dispositionRef": "live"
+    },
+    {
+      "sourceLines": [225, 229],
+      "sourceUtf8Span": [10217, 10584],
+      "sourceSha256": "30a5e1696cfc31b95f2a625ad98663c11983cbbce7455e9725c79a593a8060c9",
+      "classification": "irreducible-judgment",
+      "concept": "Secure external reviewer credentials and truthful identity facts",
+      "disposition": "Keep short no-credentials-in-evidence instruction; retain actual external identity/access confirmation.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [226, 229],
+      "sourceUtf8Span": [10298, 10584],
+      "sourceSha256": "0bc0663012c66dfa70a44739ef724964e0ae14a88c20a487aa2744730bbf4610",
+      "classification": "mechanically-enforceable",
+      "concept": "Exact publisher/domain/reviewer-status/MFA predicates",
+      "disposition": "Delete duplicated preparation checks; synthetic package tests do not verify real portal truth.",
+      "dispositionRef": "preparation"
+    },
+    {
+      "sourceLines": [231, 244],
+      "sourceUtf8Span": [10585, 11589],
+      "sourceSha256": "600f6f07fb3ed8ef2dcd7381815038f74a80dfe64f34f9b8225e81da1f1c90ce",
+      "classification": "irreducible-judgment",
+      "concept": "Portal OAuth UI field mapping and reconnect troubleshooting",
+      "disposition": "Delete unqualified UI-level recipe and historical invalid_scope diagnosis. Use generated scopes and current official requirements; no live OAuth behavior claim.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [236, 238],
+      "sourceUtf8Span": [10960, 11151],
+      "sourceSha256": "a9ebbc1079e245306572a24d835f2ebe2c4c26d5d7f27f7e3b51051166d6525e",
+      "classification": "mechanically-enforceable",
+      "concept": "Canonical reviewer scopes emitted to submission metadata",
+      "disposition": "Remove duplicate set description; existing canonical scope constant and package decoder reject wrong scope sets.",
+      "dispositionRef": "preparation"
+    },
+    {
+      "sourceLines": [246, 250],
+      "sourceUtf8Span": [11590, 11944],
+      "sourceSha256": "e0896afda2aca0da5ae00b6e2848f4e55be306452384af2a49fab30ca2106412",
+      "classification": "irreducible-judgment",
+      "concept": "Portal enterprise warning and synthetic-identity advice",
+      "disposition": "Drop unqualified external warning interpretation and import-format commentary. Do not alter actual identity/auth implementation.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [252, 254],
+      "sourceUtf8Span": [11945, 12121],
+      "sourceSha256": "30978635de79ca19df98f0d0917cbaf01a7d808b3fdfee6836ec389bce4f4e01",
+      "classification": "irreducible-judgment",
+      "concept": "Hosted ownership navigation to former ADR",
+      "disposition": "Remove redundant pointer; operations/runtime owners retain the contract.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [256, 259],
+      "sourceUtf8Span": [12122, 12397],
+      "sourceSha256": "67be65802eb5d1cadd837218d7377fea3b87d544e8acb593829068fb58e96c01",
+      "classification": "irreducible-judgment",
+      "concept": "Authenticated reviewer access not inferred from anonymous smoke",
+      "disposition": "Retain concise instruction to confirm authenticated access using operations owner; no fresh live access evidence.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [261, 269],
+      "sourceUtf8Span": [12398, 12993],
+      "sourceSha256": "79afd81a00badcede175be7603b89cd944cb4e7d4987c4124fa33d781436a2bf",
+      "classification": "irreducible-judgment",
+      "concept": "External portal readiness, identity/domain, availability and live cases",
+      "disposition": "Condense into actual-fact confirmation and explicit local-versus-external limit. Automated validation predicates remain scoped to their own evidence.",
+      "dispositionRef": "operator"
+    },
+    {
+      "sourceLines": [271, 273],
+      "sourceUtf8Span": [12994, 13235],
+      "sourceSha256": "90377b9ff77c377e0c7cca40b99d3348aa3f3f32e17dbe850a68d7f66c0e2b7b",
+      "classification": "irreducible-judgment",
+      "concept": "Official submission/packaging references",
+      "disposition": "Retain concise links for operator requirements review; do not claim current remote portal state.",
+      "dispositionRef": "operator"
+    }
+  ],
+  "dispositions": {
+    "preparation": {
+      "owners": [
+        "plugins/dnd-srd-oracle/publication/prepare-package.mjs",
+        "packages/mcp/src/oauth-scopes.ts",
+        "packages/mcp/src/plugin-publication-package.test.ts"
+      ],
+      "limit": "Actual builder tests use synthetic release/deployment/portal facts; no independent external truth proof."
+    },
+    "candidate": {
+      "owners": [
+        "packages/mcp/scripts/submission-candidate-cli.ts",
+        "packages/mcp/src/submission-candidate-evidence.ts",
+        "package.json",
+        "packages/mcp/package.json",
+        "operations/public-mcp/README.md"
+      ],
+      "limit": "No fresh candidate generation, deployment or operator-data attestation was performed."
+    },
+    "live": {
+      "owners": [
+        "packages/mcp/src/submission-live-attestation-schemas.ts",
+        "packages/mcp/src/submission-live-gate.ts",
+        "packages/mcp/src/submission-live-gate.test.ts",
+        "packages/mcp/scripts/submission-live-cli.ts"
+      ],
+      "limit": "Synthetic evidence structure, binding, chronology and rejection checks are not real installed/live observations."
+    },
+    "operator": {
+      "disposition": "Only concise external judgment/observation sequence and canonical owner pointers retained. No restored root instruction or skill, and no separate instruction-efficacy claim.",
+      "limit": "Retention remains subject to final whole-candidate pruning; source-pass completion is not empirical individual-document promotion."
+    },
+    "history": {
+      "disposition": "Retire outdated timing narrative; preserved in baseline Git blob.",
+      "limit": "No new performance gate or present-day success/measurement credit."
+    }
+  },
+  "checks": [
+    {
+      "command": "pnpm --filter @dnd/mcp exec vitest run src/submission-live-gate.test.ts --pool=threads --maxWorkers=1",
+      "exitCode": 0,
+      "tests": 10,
+      "durationSeconds": 7.2,
+      "logSha256": "cea163fe01464f86ef1a0c617309d0a4d12c28e93c1996974de2eb5e5df50ba4"
+    },
+    {
+      "reuse": "plugin-package-readme-reconciliation.json#checks",
+      "scope": "All8 actual package preparation tests passed immediately before this Markdown-only change. Executable inputs unchanged."
+    }
+  ],
+  "limits": [
+    "All273 original lines represented; groups overlap and are not unique atomic rules.",
+    "Original source-to-current difference includes previously retired ADR navigation; its contract now belongs to the existing runtime/operations owners.",
+    "No gate removed, no accepted external acceptance contract cancelled, no live resource created, no cohort/task altered.",
+    "No whole-corpus, legal-compliance, full SDK-support or actual deployment qualification."
+  ]
+}
