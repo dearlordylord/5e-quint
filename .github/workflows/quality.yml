@@ -64,6 +64,7 @@ jobs:
 
       - name: Run workspace quality gate
         id: milestone
+        timeout-minutes: 75
         # The typecheck and coverage jobs below run those checks in parallel.
         run: |
           set -o pipefail
@@ -71,6 +72,7 @@ jobs:
 
       - name: Preserve workspace quality diagnostics
         if: ${{ always() && steps.milestone.outcome != 'skipped' }}
+        timeout-minutes: 5
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: workspace-quality-diagnostics

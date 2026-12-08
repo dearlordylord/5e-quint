@@ -668,4 +668,12 @@ implementation failed all three selected regression cases in10.845 s wall, with
 production files unchanged and temporary files removed. See the
 [negative control](resource-admission-negative-control.json). These observations
 measure qualification cost, not a before/after performance effect. Final CI
-qualifies the complete published candidate.
+qualification of the complete published candidate remains pending.
+
+## Later hosted CI observations
+
+[Final CI observations](final-ci-cost-observations.json) record the subsequent `e48f102ef` and `ab336700d` runs. Both Quality jobs exceeded the 90-minute limit and ended cancelled, with 95-minute start-to-terminal timestamps including cancellation handling. The baseline job completed in 18:07. The cancelled workloads did not complete, so these values do not establish a completed-work speed ratio. Neither candidate job log was available; the second diagnostics upload remained pending. The internal stage and cause remain unknown.
+
+Typecheck completed 14/14 tasks with zero Turbo cache hits in both candidate runs. Job durations were 22:15 and 22:22 against the baseline 13:54. On `ab336700d`, coverage jobs took 13:39 (MCP/Oracle), 12:19 (runtimes/libraries) and 18:34 (Surface), against 17:37, 12:49 and 20:33 respectively. These are observations on different hosted runners, with one baseline run and uncontrolled host and other cache state. They establish neither causal attribution nor a sustained regression estimate. The earlier paired lint result remains inconclusive.
+
+A follow-up gives the main GitHub step a 75-minute deadline and the diagnostics upload five minutes inside the unchanged 90-minute job limit. This reserves recovery time if the inner wrapper fails to return. It does not identify the prior cause or guarantee artifact upload after runner loss. Qualification of that follow-up is pending.

@@ -1,0 +1,75 @@
+{
+  "scope": "Hosted CI observations; not a controlled performance experiment. Completed job durations include setup and exclude workflow queue time. Cancelled jobs did not finish the same workload. Parallel job times are not summed.",
+  "baseline": {
+    "source": "73d7acf98eec024d841f7f9f86c1e8f6a64f95b5",
+    "run": 47953120541,
+    "qualityJob": 147096110543,
+    "qualityJobSeconds": 1087,
+    "qualityMainStepSeconds": 791
+  },
+  "observations": [
+    {
+      "source": "e48f102ef21e3635e9f74420597e3e03a2fa61b2",
+      "run": 47971953663,
+      "qualityJob": 147162223964,
+      "qualityConclusion": "cancelled",
+      "annotation": "The job has exceeded the maximum execution time of 1h30m0s",
+      "qualityJobSeconds": 5700,
+      "qualityMainStepConclusion": null,
+      "qualityInternalStage": "unknown",
+      "jobLog": "BlobNotFound; omitted from workflow log archive",
+      "typecheckJobSeconds": 1335,
+      "typecheckTasks": 14,
+      "typecheckSuccessfulTasks": 14,
+      "typecheckTurboCacheHits": 0
+    },
+    {
+      "source": "ab336700df0bbebc2f39c63edb35c7a8a8309017",
+      "run": 47985860046,
+      "qualityJob": 147206021595,
+      "qualityConclusion": "cancelled",
+      "annotation": "The job has exceeded the maximum execution time of 1h30m0s",
+      "qualityJobSeconds": 5700,
+      "qualityMainStepConclusion": null,
+      "qualityInternalStage": "unknown",
+      "jobLog": "BlobNotFound; omitted from workflow log archive",
+      "diagnosticArtifact": "absent; upload step remained pending",
+      "completedJobs": [
+        {
+          "name": "Typecheck",
+          "baselineJobSeconds": 834,
+          "candidateJobSeconds": 1342,
+          "conclusion": "success",
+          "job": 147206021280
+        },
+        {
+          "name": "Coverage (mcp-and-opaque-oracle)",
+          "baselineJobSeconds": 1057,
+          "candidateJobSeconds": 819,
+          "conclusion": "success",
+          "job": 147206165603
+        },
+        {
+          "name": "Coverage (runtimes-and-libraries)",
+          "baselineJobSeconds": 769,
+          "candidateJobSeconds": 739,
+          "conclusion": "success",
+          "job": 147206165676
+        },
+        {
+          "name": "Coverage (surface)",
+          "baselineJobSeconds": 1233,
+          "candidateJobSeconds": 1114,
+          "conclusion": "success",
+          "job": 147206165689
+        }
+      ],
+      "typecheckTasks": 14,
+      "typecheckSuccessfulTasks": 14,
+      "typecheckTurboCacheHits": 0,
+      "typecheckTaskBodySeconds": 1230.76
+    }
+  ],
+  "interpretation": "Both candidate Quality observations are material qualification failures. The internal cause remains unknown. Candidate typecheck jobs were longer than the one baseline observation; all three coverage jobs were shorter. Different runners and other cache/host state were uncontrolled. No causal attribution, sustained-regression estimate or completed Quality speed ratio is established.",
+  "followUp": "GitHub step deadline75min and upload deadline5min reserve recovery time within job90min. This is unqualified diagnostic configuration, not a root-cause fix or guaranteed upload if the runner is lost."
+}
