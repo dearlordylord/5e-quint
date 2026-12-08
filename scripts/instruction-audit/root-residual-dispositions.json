@@ -3,7 +3,7 @@
   "scope": "Twenty source units left after the first root prune. Editorial deletion and engineering qualification are independent fields; a bundle result is not proof of enforcement.",
   "frozenCExactRoot": "Use pnpm. Implement the requested task and run focused checks.\n",
   "frozenCRootSha256": "4b7155bd6535a9dc47c62baa65d07af5b2a5d60ed81557a810ca667ed2597d15",
-  "decision": "Both task bundle rules select C, and the terminal root is the exact measured 63-byte C text. Intermediate proseDisposition values are historical checkpoints; terminalProseDisposition is the current decision. Partial engineering obligations and host authority remain separate from prose retirement. No-default lint retains 76 explicit unresolved legacy sites after two typed formatter syntax conversions.",
+  "decision": "Both task bundle rules select C, and the terminal root is the exact measured 63-byte C text. Intermediate proseDisposition values are historical checkpoints; terminalProseDisposition is the current decision. Partial engineering obligations and host authority remain separate from prose retirement. All78 historical default branches were migrated; ordinary ESLint rejects defaults and the legacy allowance registry is deleted. Final combined CI remains pending.",
   "entries": [
     {
       "sourceId": "root-c7ce37e1da57bbd7",
@@ -2571,7 +2571,7 @@
       "spellLifecycleProvenance": "Regenerated after registry commit, no bypass."
     },
     "partialBenchmark": "Stopped old9a/e7comparison; incomplete sample excluded. Baseline refreshed to73 with identical lock/native modules.",
-    "qualification": "Strict declaration emission and exact manifest inspection PASS; current production cohort qualified. Final CI and paired current-master check costs remain pending."
+    "qualification": "Historical integration snapshot: strict declaration emission and exact manifest inspection passed for its recorded production cohort. The then-pending paired cost study is superseded by finalMeasuredCheckCost. Final combined CI remains pending."
   },
   "finalMeasuredCheckCost": {
     "before": "73d7acf98eec024d841f7f9f86c1e8f6a64f95b5",
@@ -2906,5 +2906,36 @@
     "review": "All251initiallyunclassifieddirectsitesreceivedcontextdecisions, including18still-unresolved. Classification issourcejudgment, notreachabilitytheorem/throwban/exceptionregistry.",
     "confirmedCandidate": "Rawresourcefactory path to unsafeForUnit accessor repaired; adjacent class/count preconditions encodedandregressionqualified.",
     "limits": "Indirectexceptionsandwhole-programfailureclassificationnotproved; unresolvedruntimeinvariants/prototypepaths remainexplicit. No new concrete ordinary admitted-domain defect established there."
+  },
+  "finalRequirementEvidenceAudit": {
+    "sourceCommit": "7e895064e753c25be5871f4d840cf1702e430d51",
+    "review": "Independent read-only requirement audit; no new model cohort or production change requested.",
+    "inventory": {
+      "files": 398,
+      "overlappingDispositions": 12313,
+      "evidence": ["MIGRATIONS.csv", "TRACEABILITY.md", "obligations.json"]
+    },
+    "experiments": {
+      "tasks": 2,
+      "validReplicatesPerTask": 9,
+      "conditions": ["A", "B", "C"],
+      "selected": "C on both tasks",
+      "anonymousArchiveMemberCounts": [54, 63],
+      "archiveCrcChecks": "PASS",
+      "evidence": [
+        "ablation-v2/TASK-1-RESULTS.md",
+        "ablation-v2/TASK-1-EXPOSURE.md",
+        "ablation-consumer/TASK-2-RESULTS.md"
+      ]
+    },
+    "sourceRetention": "Exact63-byte C root and AGENTS alias verified. Development skills retired. Retained runtime scenario goals and independent domain/task authority were A/treatment; no common-condition or measured efficacy exemption claimed.",
+    "executableControls": "77 scoped obligations with source/destination/qualification; actual old-code negative controls include three resource admission failures. No universal semantic theorem inferred.",
+    "checkCost": "Six paired public lint observations complete and inconclusive. Later source qualification costs remain separate.",
+    "reportCorrections": "Current top decision, integration checkpoint supersession, stillRequired and aggregate counts corrected. Frozen experiment scores and historical measurements unchanged.",
+    "outstanding": [
+      "Commit and push these report status corrections to PR921.",
+      "Observe final combined candidate CI; earlier results qualify only their recorded inputs."
+    ],
+    "limits": "Audit verifies the recorded requirement evidence, not atomic completeness of overlapping claim groups, OS isolation or future product/game capability."
   }
 }
