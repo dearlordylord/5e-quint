@@ -10,6 +10,7 @@ import { SAVED_INACTIVITY_RETENTION_MS } from "../play-session-access.ts";
 import { SAVED_SESSION_OAUTH_SCOPES } from "../oauth-scopes.ts";
 import type { AuthorizationServerOrigin } from "../public-origin.ts";
 import { fetchClientMetadataResource } from "./client-metadata-fetch.ts";
+import { migrateLegacyAccountIssuer } from "./legacy-account-migration.ts";
 import {
   applySavedSessionAuthorizationBackpressure,
   pruneExpiredAuthorizationState,
@@ -68,6 +69,10 @@ export function savedSessionAuthorizationLayer(
         }),
         (acquired) => Effect.sync(() => acquired.close()),
       );
+      yield* Effect.try({
+        try: () => migrateLegacyAccountIssuer(database),
+        catch: (cause) => authorizationIssue("initializationFailed", cause),
+      });
       const auth = makeBetterAuth(configuration, database);
       yield* Effect.tryPromise({
         try: async () => {
