@@ -23,7 +23,7 @@ import { spellHasAvailableSpend } from "./spell-turn-resources.ts";
 import { spendSpellCastAction } from "./spellcasting-action-cost.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
-import { parseSpellCastReactionFactsFill } from "./spells-resolve-fill-set.ts";
+import { parseSpellCastReactionFactsFill } from "./spell-cast-reaction-facts-fill.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import {

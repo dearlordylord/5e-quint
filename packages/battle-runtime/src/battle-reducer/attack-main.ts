@@ -58,7 +58,10 @@ import {
   type AttackGrant,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 
-import { damageAmount as toDamageAmount } from "@dnd/shared/types";
+import {
+  damageAmount as toDamageAmount,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 
 import {
   attackActionOptionForSubject,
@@ -127,8 +130,12 @@ import {
   type FollowUpAttackProcedure,
   type FollowUpAttackTurn,
   type OfferedFollowUpAttack,
+  type TriggeredUseReactionStep,
+  type TriggeredUseReactionWindow,
+  type TriggeredUseReactionWindows,
   type TriggeredUsesAfterAttackDamage,
 } from "./triggered-use-stage.ts";
+import { attackHitSpellCastReactionFactsFromFills } from "./spell-cast-reaction-facts-fill.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
 
 import {
@@ -254,7 +261,17 @@ import {
   resolveAnyAttackHitUsesForSubject,
   resolveFollowUpAttackHitUsesForSubject,
   resolveAttackHitUses,
+  HIT_ORDER_WITHOUT_REACTION_WINDOWS,
+  NO_HIT_SPELL_CASTING,
+  type AttackHitOrder,
 } from "./attack-hit-uses.ts";
+import {
+  attackHitDamageSpellCastAt,
+  attackHitDamageSpellInvocation,
+  attackHitDamageSpellUses,
+  type AttackHitDamageSpellCast,
+} from "./attack-hit-damage-spells.ts";
+import { attackHitEffectSpellUses } from "./attack-hit-effect-spells.ts";
 import { ongoingFeatureProfileIsRecklessAttackForFrenzy } from "./barbarian-frenzy.ts";
 import {
   cunningStrikeDamageContinuation,
@@ -315,6 +332,9 @@ import type {
   BattleAttackRollHole,
   BattleAttackRollRelationshipFact,
   BattleAttackRollResult,
+  BattleAttackHitRecord,
+  BattleAttackRollRecord,
+  AttackSpellDamageAddition,
   BattleAfterDamageEvent,
   AttackDamageRider,
   BattleCreatureState,
@@ -322,8 +342,11 @@ import type {
   BattleRolledDiceFill,
   BattleHoleId,
   BattleInterruptedProcedure,
+  BattleAttackHitOrderProgress,
+  BattleHitSpellCastResumePoint,
   BattleResolutionResult,
   BattleShovePushOutcome,
+  BattleSpellCastReactionFact,
   SpellAttackDamageComponent,
   SpellMarkedDamageRider,
   BattleState,
@@ -390,6 +413,11 @@ type AttackProcedureResolutionInput = Omit<
   "subject"
 > & {
   readonly subject: BattleAttackHostSubject;
+  /**
+   * The damage the spell that makes this attack adds to its hit (True
+   * Strike's Radiant dice), for a spell's weapon attack.
+   */
+  readonly hostedSpellDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
 };
 
 type SpendAttackProcedure<
@@ -1426,6 +1454,662 @@ function fillsBeforePrimaryAttackRollIssue(
   /* v8 ignore stop -- @preserve */
 }
 
+/**
+ * The attack roll's stage of a weapon attack on a creature, once its roll is
+ * checked against the attack's roll mode: the after-roll decisions, hit and
+ * Critical Hit, the battle the roll leaves, and what the hit offers its damage (its
+ * riders, damage dice choices and fixed damage). A question or refusal on the
+ * way comes back as the subject's result.
+ */
+function resolveAttackRollStage<
+  Attack extends BoundSupportedAttackActionOption,
+>(
+  stage: AttackRollStageInput<Attack>,
+): AttackRollStage | BattleResolutionResult {
+  const settled = settleAttackRoll(stage);
+  if (settled.tag !== "settled") return settled;
+  const rolled = attackRolledStateAfterRoll(stage, settled);
+  const duplicate = duplicateHitInterceptionResult(stage, settled, rolled);
+  if (duplicate !== null) return duplicate;
+  const { input, attack, attackerId, target, fillSet, grantedBy } = stage;
+  const { attackRolledState } = rolled;
+  const { attacker, hit } = settled;
+  const offers = hitDamageOffers(stage, settled, attackRolledState);
+  if (offers.tag === "result") return offers.result;
+  const grazeMissDamage = weaponMasteryGrazeMissDamage({
+    invalidFillState: input.state,
+    state: attackRolledState,
+    subject: input.subject,
+    attacker,
+    targetId: target.combatantId,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    attack,
+    hit,
+    fills: fillSet.triggeredUseFills,
+    grantedBy,
+  });
+  if (grazeMissDamage.tag === "result") return grazeMissDamage.result;
+  const record: BattleAttackRollRecord = {
+    attackRoll: settled.effectiveAttackRoll,
+    criticalHit: rolled.critical,
+    hiddenBeforeAttack: rolled.hiddenBeforeAttack,
+    ...offers.offers,
+  };
+  return {
+    tag: "rolled",
+    attacker,
+    attackRolledState,
+    hit,
+    settled: record,
+    // A miss deals damage only through Graze, whose fixed amount takes no riders.
+    ...fixedDamageAfterTargetAdjustments(
+      attackRolledState,
+      target,
+      hit
+        ? fixedHitDamageByType(attackRolledState, attackerId, attack, record)
+        : grazeMissDamage.damageByType,
+    ),
+  };
+}
+
+/** The attack roll as it settled: its after-roll decisions, and hit or miss. */
+type SettledAttackRoll = {
+  readonly tag: "settled";
+  readonly attacker: BattleCreatureState;
+  readonly criticalThreshold: ReturnType<typeof criticalThresholdForAttack>;
+  readonly afterRollUses: AttackRollAfterRollUses;
+  readonly effectiveAttackRoll: BattleAttackRollResult;
+  readonly missToHitReplacement: ReturnType<
+    typeof selectedAttackRollMissToHitReplacement
+  >;
+  readonly hit: boolean;
+};
+
+/**
+ * The attack roll with its after-roll decisions, against the target's Armor
+ * Class: whether it hits, also by a replacement of a miss.
+ */
+function settleAttackRoll<Attack extends BoundSupportedAttackActionOption>({
+  input,
+  attack,
+  attackerId,
+  target,
+  targetAdmission,
+  attackRoll,
+  resolvedRequiredRollMode,
+  brutalStrikeSelected,
+}: AttackRollStageInput<Attack>): SettledAttackRoll | BattleResolutionResult {
+  const attacker = input.state.combatants.get(attackerId);
+  if (attacker === undefined) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "Attack actor is no longer in the battle.",
+    );
+  }
+  const criticalThreshold = criticalThresholdForAttack(attacker, attack);
+  const targetArmorClass = armorClassAgainstAttack(
+    input.state,
+    target,
+    targetAdmission.cover,
+  );
+  const afterRoll = attackRollAfterRollDecisions({
+    state: input.state,
+    subject: input.subject,
+    attackerId: attackerId,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    attackRoll: attackRoll,
+    requiredRollMode: resolvedRequiredRollMode,
+    misses: (roll) =>
+      !attackRollHitsWithCriticalThreshold(
+        roll,
+        targetArmorClass,
+        criticalThreshold,
+      ),
+  });
+  if (afterRoll.tag === "decisionsRequired") {
+    return needsHolesResult(input.state, input.subject, [
+      attackRollHoleAskedAfterRoll(
+        attackRollHoleWithBrutalStrikeForfeiture(
+          attackRollHole(
+            attacker,
+            attack,
+            resolvedRequiredRollMode,
+            attackRollOngoingFeatureActivations(
+              input.state,
+              attackerId,
+              attack,
+            ),
+          ),
+          brutalStrikeSelected,
+        ),
+        afterRoll.ask,
+      ),
+    ]);
+  }
+  if (afterRoll.tag === "invalid") {
+    return invalidResult(input.state, "invalidFill", afterRoll.issue);
+  }
+  const effectiveAttackRoll = afterRoll.roll;
+  const ordinaryHit = attackRollHitsWithCriticalThreshold(
+    effectiveAttackRoll,
+    targetArmorClass,
+    criticalThreshold,
+  );
+  const missToHitReplacement = selectedAttackRollMissToHitReplacement({
+    state: input.state,
+    subject: input.subject,
+    attackerId: attackerId,
+    targetId: target.combatantId,
+    attackRoll: effectiveAttackRoll,
+    ordinaryHit,
+  });
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (
+    attackRoll.missToHitReplacementProcedureRef !== undefined &&
+    missToHitReplacement === null
+  ) {
+    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      ordinaryHit
+        ? "Attack-roll miss-to-hit replacement can only be selected after a miss."
+        : "Attack-roll miss-to-hit replacement is not available for this attack roll.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const hit = ordinaryHit || missToHitReplacement !== null;
+  return {
+    tag: "settled",
+    attacker,
+    criticalThreshold,
+    afterRollUses: afterRoll.uses,
+    effectiveAttackRoll,
+    missToHitReplacement,
+    hit,
+  };
+}
+
+/** The battle the attack roll leaves, and whether its hit is a Critical Hit. */
+type RolledAttack = {
+  readonly attackRolledState: BattleState;
+  readonly hiddenBeforeAttack: BattleAttackRollRecord["hiddenBeforeAttack"];
+  readonly critical: boolean;
+};
+
+function attackRolledStateAfterRoll<
+  Attack extends BoundSupportedAttackActionOption,
+>(
+  {
+    input,
+    attack,
+    attackerId,
+    target,
+    fillSet,
+    activatedOngoingFeatureProfile,
+    brutalStrikePending,
+  }: AttackRollStageInput<Attack>,
+  {
+    criticalThreshold,
+    afterRollUses,
+    effectiveAttackRoll,
+    missToHitReplacement,
+    hit,
+  }: SettledAttackRoll,
+): RolledAttack {
+  const attackRollState = battleStateAfterAttackRollAfterRollUses(
+    battleStateAfterTargetActionEarlyEndForActor(input.state, attackerId),
+    afterRollUses,
+  );
+  const hiddenBeforeAttack =
+    attackRollState.combatants.get(attackerId)?.hidden ?? null;
+  const attackRolledState = battleStateAfterBrutalStrikeRollSelection(
+    recordAttackRollMissToHitReplacementUsed(
+      consumeHelpAttackForAttackRoll(
+        recordAttackRollOngoingFeatures(
+          revealHidden(attackRollState, attackerId),
+          attackerId,
+          target.combatantId,
+          activatedOngoingFeatureProfile,
+          fillSet.targetRelationshipFacts,
+          hit,
+        ),
+        attackerId,
+        target.combatantId,
+      ),
+      attackerId,
+      missToHitReplacement,
+      {
+        subject: input.subject,
+        targetId: target.combatantId,
+        attackRoll: effectiveAttackRoll,
+      },
+    ),
+    brutalStrikePending,
+  );
+  const critical = attackRollHitIsCritical({
+    roll: effectiveAttackRoll,
+    criticalThreshold,
+    hit,
+    attackerId,
+    target,
+    attack,
+    targetSpatialFacts: fillSet.targetSpatialFacts,
+  });
+  return { attackRolledState, hiddenBeforeAttack, critical };
+}
+
+/**
+ * A duplicate-hit interception at the attack's hit, or `null` when none
+ * redirects the hit: its question, or the attack ended on the duplicate.
+ */
+function duplicateHitInterceptionResult<
+  Attack extends BoundSupportedAttackActionOption,
+>(
+  stage: AttackRollStageInput<Attack>,
+  settled: SettledAttackRoll,
+  rolled: RolledAttack,
+): BattleResolutionResult | null {
+  const { input, attackerId, target, fillSet } = stage;
+  const { hit } = settled;
+  const { attackRolledState } = rolled;
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (!hit && fillSet.duplicateHitInterceptionRoll !== undefined) {
+    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "duplicate-hit interception duplicate roll is only valid after an attack-roll hit.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  if (!hit) return null;
+  {
+    const duplicateInterceptionAttacker =
+      attackRolledState.combatants.get(attackerId);
+    /* v8 ignore start -- @preserve -- Defensive inconsistent-state guard: attackRolledState is produced from the admitted state by resource/effect updates that preserve the already-resolved attacker entry. */
+    if (duplicateInterceptionAttacker === undefined) {
+      return invalidResult(
+        input.state,
+        "missingCombatant",
+        "Attack actor is no longer in this battle.",
+      );
+    }
+    /* v8 ignore stop -- @preserve */
+    const duplicateInterceptionCheck = duplicateHitInterceptionCheck({
+      state: attackRolledState,
+      attacker: duplicateInterceptionAttacker,
+      target: requireCurrentAttackParticipant(attackRolledState, target),
+      targetSpatialFacts: fillSet.targetSpatialFacts,
+      triggeringAttackRollHoleId: ATTACK_ROLL_HOLE_ID,
+      fill: fillSet.duplicateHitInterceptionRoll,
+    });
+    if (duplicateInterceptionCheck.tag === "needsHoles") {
+      return needsHolesResult(attackRolledState, input.subject, [
+        duplicateInterceptionCheck.hole,
+      ]);
+    }
+    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+    if (duplicateInterceptionCheck.tag === "invalid") {
+      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+      return invalidResult(
+        input.state,
+        "invalidFill",
+        duplicateInterceptionCheck.message,
+      );
+    }
+    /* v8 ignore stop -- @preserve */
+    return duplicateInterceptionCheck.tag === "hitDuplicate"
+      ? duplicateHitResult(stage, settled, rolled, duplicateInterceptionCheck)
+      : null;
+  }
+  return null;
+}
+
+/** The attack's hit redirected to a duplicate: the uses at the hit, then the attack ends. */
+function duplicateHitResult<Attack extends BoundSupportedAttackActionOption>(
+  {
+    input,
+    attack,
+    attackerId,
+    fillSet,
+    spendAttackProcedure,
+    brutalStrikePending,
+  }: AttackRollStageInput<Attack>,
+  { hit }: SettledAttackRoll,
+  { attackRolledState, critical }: RolledAttack,
+  duplicateInterceptionCheck: Extract<
+    ReturnType<typeof duplicateHitInterceptionCheck>,
+    { readonly tag: "hitDuplicate" }
+  >,
+): BattleResolutionResult {
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (attackPostDuplicateHitInterceptionFillsArePresent(fillSet)) {
+    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Attack damage and after-hit fills are not valid when duplicate-hit interception redirects the hit to a duplicate.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const hitUses = resolveAnyAttackHitUsesForSubject({
+    state: duplicateInterceptionCheck.state,
+    beforeDuplicateDestroyed: attackRolledState,
+    subject: input.subject,
+    invalidFillState: input.state,
+    actorId: attackerId,
+    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
+    hit,
+    criticalHit: critical,
+    fills: fillSet.triggeredUseFills,
+  });
+  return Match.value(hitUses).pipe(
+    Match.when({ tag: "result" }, ({ result }) => result),
+    Match.when({ tag: "ok" }, ({ state }) =>
+      spendAttackProcedure(
+        battleStateAfterBrutalStrikeAttackCompletion(
+          state,
+          brutalStrikePending,
+        ),
+        attackerId,
+        attack,
+        { kind: "acceptedAttack" },
+      ),
+    ),
+    Match.exhaustive,
+  );
+}
+
+/** What a hit offers its damage, before the hit's uses decide on any of it. */
+type HitDamageOffers = Omit<
+  BattleAttackRollRecord,
+  "attackRoll" | "criticalHit" | "hiddenBeforeAttack"
+>;
+
+const NO_HIT_DAMAGE_OFFERS: HitDamageOffers = {
+  damageRiders: [],
+  weaponDamageDiceRollChoices: [],
+  damageDieFloorChoices: [],
+  spellWeaponDamageRiders: [],
+  spellMarkedDamageRiders: [],
+  damageSpellUses: [],
+  hitEffectSpellUses: [],
+};
+
+/**
+ * What the hit offers its damage: its riders (with the Frenzy damage type,
+ * asked first), its damage dice choices, and the spells' riders. A miss offers
+ * none.
+ */
+function hitDamageOffers<Attack extends BoundSupportedAttackActionOption>(
+  {
+    input,
+    attack,
+    attackerId,
+    target,
+    fillSet,
+    grantedBy,
+    brutalStrikeSelected,
+    brutalStrikeSupportSelection,
+    hostedSpellDamageAdditions,
+  }: AttackRollStageInput<Attack>,
+  { hit, effectiveAttackRoll }: SettledAttackRoll,
+  attackRolledState: BattleState,
+):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | { readonly tag: "offers"; readonly offers: HitDamageOffers } {
+  const frenzyDamageType = frenzyDamageTypeDecision({
+    state: attackRolledState,
+    attackerId,
+    attack,
+    target: CREATURE_ATTACK_TARGET,
+    grantedBy,
+    hitWithAttackRoll: hit,
+    selectedDamageType: fillSet.frenzyDamageTypeChoice?.value,
+  });
+  if (frenzyDamageType.tag === "decisionRequired") {
+    return {
+      tag: "result",
+      result: needsHolesResult(attackRolledState, input.subject, [
+        frenzyDamageType.hole,
+      ]),
+    };
+  }
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (frenzyDamageType.tag === "invalid") {
+    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.state,
+        "invalidFill",
+        frenzyDamageType.message,
+      ),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  if (!hit) return { tag: "offers", offers: NO_HIT_DAMAGE_OFFERS };
+  return {
+    tag: "offers",
+    offers: {
+      damageRiders: [
+        ...eligibleAttackDamageRiders(
+          attackRolledState,
+          attackerId,
+          target.combatantId,
+          attack,
+          grantedBy,
+          effectiveAttackRoll,
+          fillSet.targetSpatialFacts,
+          frenzyDamageType,
+        ),
+        ...(brutalStrikeSelected && brutalStrikeSupportSelection !== null
+          ? [brutalStrikeDamageRider(brutalStrikeSupportSelection)]
+          : []),
+      ],
+      weaponDamageDiceRollChoices:
+        eligibleWeaponDamageDiceRollChoiceProcedureRefs(
+          attackRolledState,
+          attackerId,
+          attack,
+          "creature",
+          grantedBy,
+        ),
+      damageDieFloorChoices: eligibleAttackDamageDieFloorProcedureRefs(
+        attackRolledState,
+        attackerId,
+        attack,
+        attack.procedureRef,
+      ),
+      spellWeaponDamageRiders: [
+        ...activeSpellWeaponDamageRiders(
+          attackRolledState,
+          attackerId,
+          attack,
+          CREATURE_ATTACK_TARGET,
+          grantedBy,
+        ),
+        ...hostedSpellDamageAdditions,
+      ],
+      spellMarkedDamageRiders: activeMarkedDamageRiders(
+        attackRolledState.combatants.get(attackerId),
+        target.combatantId,
+      ),
+      ...hitSpellUses({
+        state: attackRolledState,
+        subject: input.subject,
+        attackerId,
+        attackOutcomeFacts: attackOutcomeFactsForAttack(
+          attackRolledState,
+          attackerId,
+          attack,
+          CREATURE_ATTACK_TARGET,
+          grantedBy,
+        ),
+      }),
+    },
+  };
+}
+
+/** The spells the attacker can cast as the hit lands, by what they act on. */
+function hitSpellUses(
+  input: Parameters<typeof attackHitDamageSpellUses>[0],
+): Pick<HitDamageOffers, "damageSpellUses" | "hitEffectSpellUses"> {
+  return {
+    damageSpellUses: attackHitDamageSpellUses(input),
+    hitEffectSpellUses: attackHitEffectSpellUses(input),
+  };
+}
+
+/**
+ * A hit's fixed damage, with the riders the hit took, before the target's
+ * adjustments. A hit that offers a spell whose damage joins the attack's has
+ * none: the spell's dice would join the damage roll.
+ */
+function fixedHitDamageByType(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: BoundSupportedAttackActionOption,
+  hit: BattleAttackRollRecord,
+): readonly DamageAmountByTypeEntry[] | null {
+  if (hit.damageSpellUses.length > 0) return null;
+  return eligibleFixedHitDamage({
+    baseDamage: fixedAttackDamageByTypeEntries(
+      state,
+      state.combatants.get(attackerId),
+      attack,
+      hit.attackRoll,
+    ),
+    attackDamageRiders: hit.damageRiders,
+    spellMarkedDamageRiders: hit.spellMarkedDamageRiders,
+    spellWeaponDamageRiders: hit.spellWeaponDamageRiders,
+  });
+}
+
+/** Fixed damage by type, and the amount the target takes of it. */
+function fixedDamageAfterTargetAdjustments(
+  state: BattleState,
+  target: BattleCreatureState,
+  byType: readonly DamageAmountByTypeEntry[] | null,
+): Pick<
+  AttackRollStage,
+  "fixedDamageByTypeBeforeTargetAdjustments" | "fixedDamageAmount"
+> {
+  return {
+    fixedDamageByTypeBeforeTargetAdjustments: byType,
+    fixedDamageAmount:
+      byType === null
+        ? null
+        : damageAmountByTypeAfterTargetAdjustments(
+            state,
+            target,
+            damageAmountByTypeEntriesToMap(byType),
+          ),
+  };
+}
+
+type AttackFillSetAttackRoll = Extract<
+  AttackFillSet,
+  { readonly tag: "ok" }
+>["attackRoll"];
+
+/** What the attack roll's stage reads from the attack and its checked roll. */
+type AttackRollStageInput<Attack extends BoundSupportedAttackActionOption> = {
+  readonly input: AttackProcedureResolutionInput;
+  readonly attack: Attack;
+  readonly attackerId: CombatantId;
+  readonly target: BattleCreatureState;
+  readonly targetAdmission: Exclude<
+    ReturnType<typeof qualifyAttackTargetFacts>,
+    { readonly tag: string }
+  >;
+  readonly fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>;
+  readonly grantedBy: AttackGrant;
+  /** The attack roll, its fill checked against the attack's roll mode. */
+  readonly attackRoll: NonNullable<AttackFillSetAttackRoll>;
+  readonly resolvedRequiredRollMode: ReturnType<
+    typeof attackRollModeAfterBrutalStrike
+  >;
+  readonly activatedOngoingFeatureProfile: ReturnType<
+    typeof attackRollOngoingFeatureActivationProfile
+  >;
+  readonly brutalStrikeSelected: boolean;
+  readonly brutalStrikePending: ReturnType<
+    typeof brutalStrikePendingForSubject
+  >;
+  readonly brutalStrikeSupportSelection: ReturnType<
+    typeof brutalStrikeSelection
+  >;
+  readonly spendAttackProcedure: SpendAttackProcedure<Attack>;
+  readonly hostedSpellDamageAdditions: readonly AttackSpellDamageAddition[];
+};
+
+/**
+ * The attack roll's stage as the rest of the attack reads it: the battle the
+ * roll left, whether it hit, the roll as it settled (`settled`, which the
+ * hit's order keeps once it begins), and the fixed damage of a hit (or of
+ * Graze on a miss).
+ */
+type AttackRollStage = {
+  readonly tag: "rolled";
+  readonly attacker: BattleCreatureState;
+  readonly attackRolledState: BattleState;
+  readonly hit: boolean;
+  readonly settled: BattleAttackRollRecord;
+  readonly fixedDamageByTypeBeforeTargetAdjustments:
+    | readonly DamageAmountByTypeEntry[]
+    | null;
+  readonly fixedDamageAmount: ReturnType<
+    typeof damageAmountByTypeAfterTargetAdjustments
+  > | null;
+};
+
+/**
+ * The attack roll's stage when the hit's order resumes after a step that
+ * opened a Reaction window: the hit as the roll settled it, read from the
+ * order's record, on the battle the steps so far left. The roll is not
+ * resolved again, since those steps have changed what the battle says about
+ * it (a Stunned or Prone target, an effect spent on the next attack roll).
+ */
+function attackRollStageOfResumedHit({
+  input,
+  attack,
+  attackerId,
+  target,
+  settled,
+}: {
+  readonly input: AttackProcedureResolutionInput;
+  readonly attack: BoundSupportedAttackActionOption;
+  readonly attackerId: CombatantId;
+  readonly target: BattleCreatureState;
+  readonly settled: BattleAttackHitRecord;
+}): AttackRollStage | BattleResolutionResult {
+  const attacker = input.state.combatants.get(attackerId);
+  /* v8 ignore start -- @preserve -- Stale subject: the order's steps cannot remove the attacker from the battle. */
+  if (attacker === undefined) {
+    return invalidResult(
+      input.state,
+      "staleSubject",
+      "Attack actor is no longer in the battle.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  return {
+    tag: "rolled",
+    attacker,
+    attackRolledState: input.state,
+    hit: settled.hit,
+    settled,
+    ...fixedDamageAfterTargetAdjustments(
+      input.state,
+      target,
+      fixedHitDamageByType(input.state, attackerId, attack, settled),
+    ),
+  };
+}
+
 function resolveSelectedAttackBeforeDamage<
   Attack extends BoundSupportedAttackActionOption,
 >(
@@ -1437,7 +2121,7 @@ function resolveSelectedAttackBeforeDamage<
   let attack = selectedAttack;
   const pendingAttackDamageReductions =
     input.pendingAttackDamageReductions ?? [];
-  const pendingAttackDamageAdditions = input.pendingAttackDamageAdditions ?? [];
+  const hostedSpellDamageAdditions = input.hostedSpellDamageAdditions ?? [];
 
   const attackerId = battleAttackHostParticipantId(input.subject);
   const grantedBy = attackGrantForHostSubject(input.subject);
@@ -1932,323 +2616,56 @@ function resolveSelectedAttackBeforeDamage<
     );
   }
   /* v8 ignore stop -- @preserve */
-  const attacker = input.state.combatants.get(attackerId);
-  if (attacker === undefined) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "Attack actor is no longer in the battle.",
-    );
-  }
-  const criticalThreshold = criticalThresholdForAttack(attacker, attack);
-  const targetArmorClass = armorClassAgainstAttack(
-    input.state,
-    target,
-    targetAdmission.cover,
-  );
-  const afterRoll = attackRollAfterRollDecisions({
-    state: input.state,
-    subject: input.subject,
-    attackerId: attackerId,
-    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    attackRoll: fillSet.attackRoll,
-    requiredRollMode: resolvedRequiredRollMode,
-    misses: (roll) =>
-      !attackRollHitsWithCriticalThreshold(
-        roll,
-        targetArmorClass,
-        criticalThreshold,
-      ),
-  });
-  if (afterRoll.tag === "decisionsRequired") {
-    return needsHolesResult(input.state, input.subject, [
-      attackRollHoleAskedAfterRoll(
-        attackRollHoleWithBrutalStrikeForfeiture(
-          attackRollHole(
-            attacker,
-            attack,
-            resolvedRequiredRollMode,
-            attackRollOngoingFeatureActivations(
-              input.state,
-              attackerId,
-              attack,
-            ),
-          ),
-          brutalStrikeSelected,
-        ),
-        afterRoll.ask,
-      ),
-    ]);
-  }
-  if (afterRoll.tag === "invalid") {
-    return invalidResult(input.state, "invalidFill", afterRoll.issue);
-  }
-  const effectiveAttackRoll = afterRoll.roll;
-  const ordinaryHit = attackRollHitsWithCriticalThreshold(
-    effectiveAttackRoll,
-    targetArmorClass,
-    criticalThreshold,
-  );
-  const missToHitReplacement = selectedAttackRollMissToHitReplacement({
-    state: input.state,
-    subject: input.subject,
-    attackerId: attackerId,
-    targetId: target.combatantId,
-    attackRoll: effectiveAttackRoll,
-    ordinaryHit,
-  });
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    fillSet.attackRoll.missToHitReplacementProcedureRef !== undefined &&
-    missToHitReplacement === null
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      ordinaryHit
-        ? "Attack-roll miss-to-hit replacement can only be selected after a miss."
-        : "Attack-roll miss-to-hit replacement is not available for this attack roll.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const hit = ordinaryHit || missToHitReplacement !== null;
-  const attackRollState = battleStateAfterAttackRollAfterRollUses(
-    battleStateAfterTargetActionEarlyEndForActor(input.state, attackerId),
-    afterRoll.uses,
-  );
-  const hiddenBeforeAttack =
-    attackRollState.combatants.get(attackerId)?.hidden ?? null;
-  const attackRolledState = battleStateAfterBrutalStrikeRollSelection(
-    recordAttackRollMissToHitReplacementUsed(
-      consumeHelpAttackForAttackRoll(
-        recordAttackRollOngoingFeatures(
-          revealHidden(attackRollState, attackerId),
-          attackerId,
-          target.combatantId,
-          activatedOngoingFeatureProfile,
-          fillSet.targetRelationshipFacts,
-          hit,
-        ),
-        attackerId,
-        target.combatantId,
-      ),
-      attackerId,
-      missToHitReplacement,
-      {
-        subject: input.subject,
-        targetId: target.combatantId,
-        attackRoll: effectiveAttackRoll,
-      },
-    ),
-    brutalStrikePending,
-  );
-  const critical = attackRollHitIsCritical({
-    roll: effectiveAttackRoll,
-    criticalThreshold,
-    hit,
-    attackerId,
-    target,
-    attack,
-    targetSpatialFacts: fillSet.targetSpatialFacts,
-  });
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!hit && fillSet.duplicateHitInterceptionRoll !== undefined) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "duplicate-hit interception duplicate roll is only valid after an attack-roll hit.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  if (hit) {
-    const duplicateInterceptionAttacker =
-      attackRolledState.combatants.get(attackerId);
-    /* v8 ignore start -- @preserve -- Defensive inconsistent-state guard: attackRolledState is produced from the admitted state by resource/effect updates that preserve the already-resolved attacker entry. */
-    if (duplicateInterceptionAttacker === undefined) {
-      return invalidResult(
-        input.state,
-        "missingCombatant",
-        "Attack actor is no longer in this battle.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    const duplicateInterceptionCheck = duplicateHitInterceptionCheck({
-      state: attackRolledState,
-      attacker: duplicateInterceptionAttacker,
-      target: requireCurrentAttackParticipant(attackRolledState, target),
-      targetSpatialFacts: fillSet.targetSpatialFacts,
-      triggeringAttackRollHoleId: ATTACK_ROLL_HOLE_ID,
-      fill: fillSet.duplicateHitInterceptionRoll,
-    });
-    if (duplicateInterceptionCheck.tag === "needsHoles") {
-      return needsHolesResult(attackRolledState, input.subject, [
-        duplicateInterceptionCheck.hole,
-      ]);
-    }
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (duplicateInterceptionCheck.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        duplicateInterceptionCheck.message,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    if (duplicateInterceptionCheck.tag === "hitDuplicate") {
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (attackPostDuplicateHitInterceptionFillsArePresent(fillSet)) {
-        /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-        return invalidResult(
-          input.state,
-          "invalidFill",
-          "Attack damage and after-hit fills are not valid when duplicate-hit interception redirects the hit to a duplicate.",
-        );
-      }
-      /* v8 ignore stop -- @preserve */
-      const hitUses = resolveAnyAttackHitUsesForSubject({
-        state: duplicateInterceptionCheck.state,
-        beforeDuplicateDestroyed: attackRolledState,
-        subject: input.subject,
-        invalidFillState: input.state,
-        actorId: attackerId,
-        attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-        hit,
-        criticalHit: critical,
-        fills: fillSet.triggeredUseFills,
-      });
-      return Match.value(hitUses).pipe(
-        Match.when({ tag: "result" }, ({ result }) => result),
-        Match.when({ tag: "ok" }, ({ state }) =>
-          spendAttackProcedure(
-            battleStateAfterBrutalStrikeAttackCompletion(
-              state,
-              brutalStrikePending,
-            ),
-            attackerId,
-            attack,
-            { kind: "acceptedAttack" },
-          ),
-        ),
-        Match.exhaustive,
-      );
-    }
-  }
-  const frenzyDamageType = frenzyDamageTypeDecision({
-    state: attackRolledState,
-    attackerId,
-    attack,
-    target: CREATURE_ATTACK_TARGET,
-    grantedBy,
-    hitWithAttackRoll: hit,
-    selectedDamageType: fillSet.frenzyDamageTypeChoice?.value,
-  });
-  if (frenzyDamageType.tag === "decisionRequired") {
-    return needsHolesResult(attackRolledState, input.subject, [
-      frenzyDamageType.hole,
-    ]);
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (frenzyDamageType.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", frenzyDamageType.message);
-  }
-  /* v8 ignore stop -- @preserve */
-  const eligibleDamageRiders = hit
-    ? [
-        ...eligibleAttackDamageRiders(
-          attackRolledState,
-          attackerId,
-          target.combatantId,
+  const rollStage =
+    input.attackHitOrderProgress === undefined
+      ? resolveAttackRollStage({
+          input,
           attack,
-          grantedBy,
-          effectiveAttackRoll,
-          fillSet.targetSpatialFacts,
-          frenzyDamageType,
-        ),
-        ...(brutalStrikeSelected && brutalStrikeSupportSelection !== null
-          ? [brutalStrikeDamageRider(brutalStrikeSupportSelection)]
-          : []),
-      ]
-    : [];
-  const eligibleDamageDiceChoiceUnitIds = hit
-    ? eligibleWeaponDamageDiceRollChoiceProcedureRefs(
-        attackRolledState,
-        attackerId,
-        attack,
-        "creature",
-        grantedBy,
-      )
-    : [];
-  const eligibleDamageDieFloorChoiceUnitIds = hit
-    ? eligibleAttackDamageDieFloorProcedureRefs(
-        attackRolledState,
-        attackerId,
-        attack,
-        attack.procedureRef,
-      )
-    : [];
-  const spellWeaponDamageRiders = hit
-    ? [
-        ...activeSpellWeaponDamageRiders(
-          attackRolledState,
           attackerId,
-          attack,
-          CREATURE_ATTACK_TARGET,
-          grantedBy,
-        ),
-        ...pendingAttackDamageAdditions,
-      ]
-    : [];
-  const spellMarkedDamageRiders = hit
-    ? activeMarkedDamageRiders(
-        attackRolledState.combatants.get(attackerId),
-        target.combatantId,
-      )
-    : [];
-  const grazeMissDamage = weaponMasteryGrazeMissDamage({
-    invalidFillState: input.state,
-    state: attackRolledState,
-    subject: input.subject,
-    attacker,
-    targetId: target.combatantId,
-    attackRollHoleId: ATTACK_ROLL_HOLE_ID,
-    attack,
-    hit,
-    fills: fillSet.triggeredUseFills,
-    grantedBy,
-  });
-  if (grazeMissDamage.tag === "result") return grazeMissDamage.result;
-  const fixedBaseDamageByTypeEntries = hit
-    ? fixedAttackDamageByTypeEntries(
-        attackRolledState,
-        attackRolledState.combatants.get(attackerId),
-        attack,
-        effectiveAttackRoll,
-      )
-    : null;
-  // A miss deals damage only through Graze, whose fixed amount takes no riders.
-  const fixedDamageByTypeBeforeTargetAdjustments = hit
-    ? eligibleFixedHitDamage({
-        baseDamage: fixedBaseDamageByTypeEntries,
-        attackDamageRiders: eligibleDamageRiders,
-        spellMarkedDamageRiders,
-        spellWeaponDamageRiders,
-      })
-    : grazeMissDamage.damageByType;
-  const fixedDamageAmount =
-    fixedDamageByTypeBeforeTargetAdjustments === null
-      ? null
-      : damageAmountByTypeAfterTargetAdjustments(
-          attackRolledState,
           target,
-          damageAmountByTypeEntriesToMap(
-            fixedDamageByTypeBeforeTargetAdjustments,
-          ),
-        );
-  if (hit && input.handledInterruptTrigger !== "attackHit") {
+          targetAdmission,
+          fillSet,
+          grantedBy,
+          attackRoll: fillSet.attackRoll,
+          resolvedRequiredRollMode,
+          activatedOngoingFeatureProfile,
+          brutalStrikeSelected,
+          brutalStrikePending,
+          brutalStrikeSupportSelection,
+          spendAttackProcedure,
+          hostedSpellDamageAdditions,
+        })
+      : attackRollStageOfResumedHit({
+          input,
+          attack,
+          attackerId,
+          target,
+          settled: input.attackHitOrderProgress.hit,
+        });
+  if (rollStage.tag !== "rolled") return rollStage;
+  const {
+    attacker,
+    attackRolledState,
+    hit,
+    settled,
+    fixedDamageByTypeBeforeTargetAdjustments,
+    fixedDamageAmount,
+  } = rollStage;
+  const {
+    attackRoll: effectiveAttackRoll,
+    criticalHit: critical,
+    hiddenBeforeAttack,
+    damageRiders: eligibleDamageRiders,
+    weaponDamageDiceRollChoices: eligibleDamageDiceChoiceUnitIds,
+    damageDieFloorChoices: eligibleDamageDieFloorChoiceUnitIds,
+    spellWeaponDamageRiders: settledSpellWeaponDamageRiders,
+    spellMarkedDamageRiders,
+  } = settled;
+  if (
+    hit &&
+    input.attackHitOrderProgress === undefined &&
+    input.handledInterruptTrigger !== "attackHit"
+  ) {
     const reactionWindow = maybeOpenInterruptWindow(
       stateWithThrownWeaponReleasedPendingContinuation({
         state: attackRolledState,
@@ -2279,7 +2696,7 @@ function resolveSelectedAttackBeforeDamage<
           critical,
           effectiveAttackRoll,
           eligibleDamageRiders,
-          spellWeaponDamageRiders,
+          settledSpellWeaponDamageRiders,
           spellMarkedDamageRiders,
         ),
         continuation: {
@@ -2312,13 +2729,51 @@ function resolveSelectedAttackBeforeDamage<
     fillSet,
     damageRiders: eligibleDamageRiders,
     weaponDamageDiceRollChoices: eligibleDamageDiceChoiceUnitIds,
+    damageSpellUses: settled.damageSpellUses,
+    hitEffectSpellUses: settled.hitEffectSpellUses,
+    hitSpellCastReactionFacts: fillSet.hitSpellCastReactionFacts,
+    spellCastResume: hitEffectSpellCastResume(
+      input.attackHitOrderProgress,
+      settled.hitEffectSpellUses,
+    ),
+    order: primaryAttackHitOrder({
+      input,
+      attack,
+      attackerId,
+      hit,
+      settled,
+      targetSpatialFacts: fillSet.targetSpatialFacts,
+    }),
   });
+  if (hitUses.tag === "reactionWindow") return hitUses.result;
   if (hitUses.tag === "invalid") {
     return invalidResult(input.state, "invalidFill", hitUses.message);
   }
   if (hitUses.tag === "needsHoles") {
     return needsHolesResult(attackRolledState, input.subject, hitUses.holes);
   }
+  const shovePushes = hitOrderShovePushesSoFar(
+    input.attackHitOrderProgress,
+    hitUses.shovePushes,
+  );
+  const damageSpellCast = primaryAttackHitDamageSpellCast({
+    input,
+    state: hitUses.state,
+    attack,
+    attackerId,
+    target: requireCurrentAttackParticipant(hitUses.state, target),
+    settled,
+    damageSpellUse: hitUses.damageSpellUse,
+    shovePushes,
+    relocatedCreatureIds: [...hitUses.afterDamage.earlier.relocatedCreatureIds],
+    targetSpatialFacts: fillSet.targetSpatialFacts,
+    reactionFacts: fillSet.hitSpellCastReactionFacts,
+  });
+  if (damageSpellCast.tag === "result") return damageSpellCast.result;
+  const spellWeaponDamageRiders = spellWeaponDamageRidersWithHitSpell(
+    settledSpellWeaponDamageRiders,
+    damageSpellCast.damage,
+  );
   const hitWeaponDamageDiceRollChoices = hitUses.weaponDamageDiceRollChoices;
   const cunningStrikeOption = cunningStrikeOptionAtHit({
     fill: fillSet.cunningStrikeOption,
@@ -2335,8 +2790,7 @@ function resolveSelectedAttackBeforeDamage<
   const selectedCunningStrike = cunningStrikeOption.cunningStrike;
   /** The hit's damage riders, the Sneak Attack less any Cunning Strike cost. */
   const hitDamageRiders = cunningStrikeOption.attackDamageRiders;
-  const shovePushes = hitUses.shovePushes;
-  const weaponHitAppliedState = hitUses.state;
+  const weaponHitAppliedState = damageSpellCast.state;
   const hitAppliedState =
     hit && attack.kind === "statBlockAttack"
       ? applyStatBlockAttackHitConditionRiders({
@@ -2562,12 +3016,10 @@ function resolveSelectedAttackBeforeDamage<
               attackDamageRiders: [],
               attack,
               fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
-              ...nonEmptyArrayProperty(
-                "shovePushesBeforeDamage",
-                hitUses.shovePushes,
-              ),
+              ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
               hitAfterDamage: attackHitAfterDamage({
                 afterDamage: hitUses.afterDamage,
+                hitEffectSpellUses: hitUses.hitEffectSpellUses,
                 criticalHit: critical,
                 brutalStrikeChosen: brutalStrikeSelected,
                 targetSpatialFacts: fillSet.targetSpatialFacts,
@@ -2692,6 +3144,7 @@ function resolveSelectedAttackBeforeDamage<
       },
       criticalHit: critical,
       brutalStrikeChosen: brutalStrikeSelected,
+      hitEffectSpellUses: hitUses.hitEffectSpellUses,
     });
   }
   if (hit && fillSet.damageRoll == null) {
@@ -3069,12 +3522,10 @@ function resolveSelectedAttackBeforeDamage<
             attackDamageRiders: hitDamageRiders,
             attack,
             fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
-            ...nonEmptyArrayProperty(
-              "shovePushesBeforeDamage",
-              hitUses.shovePushes,
-            ),
+            ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
             hitAfterDamage: attackHitAfterDamage({
               afterDamage: hitUses.afterDamage,
+              hitEffectSpellUses: hitUses.hitEffectSpellUses,
               criticalHit: critical,
               brutalStrikeChosen: brutalStrikeSelected,
               targetSpatialFacts: fillSet.targetSpatialFacts,
@@ -3157,12 +3608,10 @@ function resolveSelectedAttackBeforeDamage<
               attackDamageRiders: hitDamageRiders,
               attack,
               fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
-              ...nonEmptyArrayProperty(
-                "shovePushesBeforeDamage",
-                hitUses.shovePushes,
-              ),
+              ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
               hitAfterDamage: attackHitAfterDamage({
                 afterDamage: hitUses.afterDamage,
+                hitEffectSpellUses: hitUses.hitEffectSpellUses,
                 criticalHit: critical,
                 brutalStrikeChosen: brutalStrikeSelected,
                 targetSpatialFacts: fillSet.targetSpatialFacts,
@@ -3322,6 +3771,7 @@ function resolveSelectedAttackBeforeDamage<
       },
       criticalHit: critical,
       brutalStrikeChosen: brutalStrikeSelected,
+      hitEffectSpellUses: hitUses.hitEffectSpellUses,
     });
   }
 
@@ -3442,6 +3892,7 @@ function resolvePrimaryAttackAfterDamage(input: {
   >;
   readonly criticalHit: boolean;
   readonly brutalStrikeChosen: boolean;
+  readonly hitEffectSpellUses: readonly BattleProcedureExecutionRef[];
 }): BattleResolutionResult {
   const state = stateAfterVexWeaponDamage({
     ...input.usesAfterDamage,
@@ -3459,6 +3910,7 @@ function resolvePrimaryAttackAfterDamage(input: {
     criticalHit: input.criticalHit,
     brutalStrikeChosen: input.brutalStrikeChosen,
     targetSpatialFacts: input.fillSet.targetSpatialFacts,
+    hitEffectSpellUses: input.hitEffectSpellUses,
   });
   const followUpFills = attackFollowUpFillsAfterPrimaryDamage(input.fills);
   if (input.deferredMarkedSecondary !== undefined)
@@ -3507,9 +3959,11 @@ function resolvePrimaryAttackAfterDamage(input: {
       damageUseRefs: input.usesAfterDamage.afterDamage.damageUses.map(
         (use) => use.useRef,
       ),
+      hitEffectSpellUses: input.hitEffectSpellUses,
       damageAmount: toDamageAmount(input.usesAfterDamage.damageAmount),
     },
     followUp,
+    shovePushesBeforeDamage: input.shovePushes,
   });
   const result =
     work.tag === "result"
@@ -3570,6 +4024,251 @@ function resolveAttackHitUsesWithFollowUpAttacks(
         followUpAttacks: followUpAttackOffers(followUpAttacks, subject.actorId),
       })
     : { tag: "invalid", message: issue };
+}
+
+/**
+ * The order of a weapon attack's hit made as the subject's own attack: from
+ * the start, or, on the replay after a window a step of it opened, from the
+ * step after that one. A step whose result can be reacted to (a creature
+ * failing a save from it) opens its Reaction window there ("Playing the
+ * Game", Reactions; ASSUMPTIONS.md A90). The window keeps the battle as the
+ * step left it, and its replay carries the hit as the roll settled it and
+ * what the steps so far did.
+ */
+function primaryAttackHitOrder(input: {
+  readonly input: AttackProcedureResolutionInput;
+  readonly attack: BoundSupportedAttackActionOption;
+  readonly attackerId: CombatantId;
+  readonly hit: boolean;
+  readonly settled: BattleAttackRollRecord;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+}): AttackHitOrder<TriggeredUseReactionWindow> {
+  // A miss has no hit's order to stop, only the uses at the miss.
+  if (!input.hit) return HIT_ORDER_WITHOUT_REACTION_WINDOWS;
+  const progress = input.input.attackHitOrderProgress;
+  return {
+    resumedAfter: attackHitOrderResumedAfter(progress),
+    reactionWindows: (step) => {
+      const continuationAfter = (
+        resumeAfter: BattleAttackHitOrderProgress["resumeAfter"],
+      ) =>
+        attackHitOrderReplay({
+          input: input.input,
+          settled: input.settled,
+          resumeAfter,
+          shovePushes: [...(progress?.shovePushes ?? []), ...step.shovePushes],
+          relocatedCreatureIds: [...step.earlier.relocatedCreatureIds],
+        });
+      const result = hitOrderStepReactionWindow({
+        step,
+        state: stateWithThrownWeaponReleasedPendingContinuation({
+          state: step.state,
+          attackerId: input.attackerId,
+          attack: input.attack,
+          facts: input.targetSpatialFacts,
+          subject: input.input.subject,
+        }),
+        subject: input.input.subject,
+        continuationAfter,
+      });
+      return result === null ? null : { tag: "reactionWindow", result };
+    },
+  };
+}
+
+/**
+ * The Reaction window a step of a hit's order opens on `state`, or null when
+ * no creature can react to it: a failed save's, whose continuation resumes
+ * the order after the step's use, or a spell's casting's, whose continuation
+ * resumes the use at the step the window closes at.
+ */
+function hitOrderStepReactionWindow(input: {
+  readonly step: TriggeredUseReactionStep;
+  readonly state: BattleState;
+  readonly subject: BattleAttackHostSubject;
+  readonly continuationAfter: (
+    resumeAfter: BattleAttackHitOrderProgress["resumeAfter"],
+  ) => BattleInterruptedProcedure;
+}): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
+  const { step } = input;
+  const trigger = step.reactionTrigger;
+  return trigger.trigger === "spellCastStep"
+    ? trigger.openWindow({
+        state: input.state,
+        subject: input.subject,
+        continuation: input.continuationAfter({
+          kind: "spellCastUse",
+          useRef: step.useRef,
+          step: trigger.windowClosesAt,
+        }),
+      })
+    : maybeOpenInterruptWindow(
+        input.state,
+        {
+          trigger: trigger.trigger,
+          targetId: trigger.targetId,
+          sourceProcedureRef: step.useRef,
+          continuation: input.continuationAfter({
+            kind: "triggeredUse",
+            useRef: step.useRef,
+          }),
+        },
+        // Each step's Reaction trigger is its own, even on the replay after
+        // an earlier step's window.
+        undefined,
+      );
+}
+
+/**
+ * Where the hit's order resumes in the casting of a spell a use at the hit
+ * casts on the creature hit, if the replay resumes there.
+ */
+function hitEffectSpellCastResume(
+  progress: BattleAttackHitOrderProgress | undefined,
+  hitEffectSpellUses: readonly BattleProcedureExecutionRef[],
+): BattleHitSpellCastResumePoint | null {
+  const resumeAfter = progress?.resumeAfter;
+  return resumeAfter?.kind === "spellCastUse" &&
+    hitEffectSpellUses.includes(resumeAfter.useRef)
+    ? resumeAfter
+    : null;
+}
+
+/** The pushes of the hit's order so far, before a window it opened too. */
+function hitOrderShovePushesSoFar(
+  progress: BattleAttackHitOrderProgress | undefined,
+  pushes: readonly BattleShovePushOutcome[],
+): readonly BattleShovePushOutcome[] {
+  return progress === undefined ? pushes : [...progress.shovePushes, ...pushes];
+}
+
+/** The spells' damage riders, with the spell the hit's damage took, if any. */
+function spellWeaponDamageRidersWithHitSpell(
+  riders: readonly SpellAttackDamageComponent[],
+  hitSpellDamage: AttackSpellDamageAddition | null,
+): readonly SpellAttackDamageComponent[] {
+  return hitSpellDamage === null ? riders : [...riders, hitSpellDamage];
+}
+
+/** Where the hit's order resumes, from the replay's progress through it. */
+function attackHitOrderResumedAfter(
+  progress: BattleAttackHitOrderProgress | undefined,
+): AttackHitOrder<TriggeredUseReactionWindow>["resumedAfter"] {
+  if (progress === undefined) return null;
+  const earlier = {
+    relocatedCreatureIds: new Set(progress.relocatedCreatureIds),
+  };
+  return Match.value(progress.resumeAfter).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      triggeredUse: ({ useRef }) => ({
+        kind: "triggeredUse" as const,
+        useRef,
+        earlier,
+      }),
+      // A smite's casting resumes at the damage, and a spell cast on the
+      // creature hit resumes within its use.
+      spellCastUse: ({ useRef }) =>
+        progress.hit.hitEffectSpellUses.includes(useRef)
+          ? { kind: "withinUse" as const, useRef, earlier }
+          : { kind: "attackDamageUses" as const, earlier },
+    }),
+  );
+}
+
+/**
+ * The replay of the subject's attack from a step of its hit's order: it takes
+ * the hit from the roll as it settled, keeps what the steps so far did, and
+ * goes on after `resumeAfter`.
+ */
+function attackHitOrderReplay(input: {
+  readonly input: AttackProcedureResolutionInput;
+  readonly settled: BattleAttackRollRecord;
+  readonly resumeAfter: BattleAttackHitOrderProgress["resumeAfter"];
+  readonly shovePushes: readonly BattleShovePushOutcome[];
+  readonly relocatedCreatureIds: readonly CombatantId[];
+}): BattleInterruptedProcedure {
+  const reductions = input.input.pendingAttackDamageReductions;
+  return {
+    kind: "replay",
+    subject: input.input.subject,
+    fills: input.input.fills,
+    attackHitOrderProgress: {
+      hit: { ...input.settled, hit: true },
+      resumeAfter: input.resumeAfter,
+      shovePushes: input.shovePushes,
+      relocatedCreatureIds: input.relocatedCreatureIds,
+    },
+    ...(reductions === undefined ? {} : { attackDamageReductions: reductions }),
+  };
+}
+
+/**
+ * The spell a use that joins the hit's damage took (a smite), cast when the
+ * damage's turn comes, after the uses ordered before it: on the replay after
+ * a window on its casting, from the step that window closed at. Its damage
+ * then joins the attack's, unless it was countered.
+ */
+function primaryAttackHitDamageSpellCast(input: {
+  readonly input: AttackProcedureResolutionInput;
+  readonly state: BattleState;
+  readonly attack: BoundSupportedAttackActionOption;
+  readonly attackerId: CombatantId;
+  readonly target: BattleCreatureState;
+  readonly settled: BattleAttackRollRecord;
+  readonly damageSpellUse: BattleProcedureExecutionRef | null;
+  readonly shovePushes: readonly BattleShovePushOutcome[];
+  readonly relocatedCreatureIds: readonly CombatantId[];
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+  readonly reactionFacts: readonly BattleSpellCastReactionFact[] | undefined;
+}): AttackHitDamageSpellCast {
+  const useRef = input.damageSpellUse;
+  if (useRef === null) return { tag: "cast", state: input.state, damage: null };
+  const invocation = attackHitDamageSpellInvocation(
+    input.state,
+    input.attackerId,
+    useRef,
+  );
+  /* v8 ignore start -- @preserve -- The hit offered the use from the attacker's own spell invocations, which the hit's steps never take away. */
+  if (invocation === null) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.input.state,
+        "staleSubject",
+        "The spell taken with the hit's damage is no longer the attacker's to cast.",
+      ),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  const resumeAfter = input.input.attackHitOrderProgress?.resumeAfter;
+  return attackHitDamageSpellCastAt({
+    state: input.state,
+    subject: input.input.subject,
+    casterId: input.attackerId,
+    target: input.target,
+    invocation,
+    step:
+      resumeAfter?.kind === "spellCastUse" && resumeAfter.useRef === useRef
+        ? resumeAfter.step
+        : null,
+    reactionFacts: input.reactionFacts,
+    continuationAt: (step) =>
+      attackHitOrderReplay({
+        input: input.input,
+        settled: input.settled,
+        resumeAfter: { kind: "spellCastUse", useRef, step },
+        shovePushes: input.shovePushes,
+        relocatedCreatureIds: input.relocatedCreatureIds,
+      }),
+    stateForWindow: (state) =>
+      stateWithThrownWeaponReleasedPendingContinuation({
+        state,
+        attackerId: input.attackerId,
+        attack: input.attack,
+        facts: input.targetSpatialFacts,
+        subject: input.input.subject,
+      }),
+  });
 }
 
 /** The follow-up attacks a weapon attack's hit offers, by the use's kind. */
@@ -3717,8 +4416,10 @@ function resolveAttackHitWorkAfterDamage(input: {
   >;
   readonly followUp: Omit<
     BattleAttackContinuationResolutionInput,
-    "state" | "hitUsesAfterDamage"
+    "state" | "hitUsesAfterDamage" | "shovePushesBeforeDamage"
   >;
+  /** The pushes of the hit's order before its damage. */
+  readonly shovePushesBeforeDamage: readonly BattleShovePushOutcome[];
 }):
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | {
@@ -3728,8 +4429,38 @@ function resolveAttackHitWorkAfterDamage(input: {
     } {
   let shovePushes: readonly BattleShovePushOutcome[] = [];
   let uses = input.uses;
+  // A step after the damage whose result can be reacted to opens its window
+  // there (ASSUMPTIONS.md A90). Its continuation is the hit's work from the
+  // step after it, as a Reaction to the damage resumes it.
+  const reactionWindows: TriggeredUseReactionWindows<
+    TriggeredUseReactionWindow
+  > = (step) => {
+    const result = hitOrderStepReactionWindow({
+      step,
+      state: step.state,
+      subject: input.followUp.subject,
+      continuationAfter: (resumeAfter) =>
+        primaryAttackAfterDamageWork({
+          subject: input.followUp.subject,
+          firstTargetId: input.followUp.firstTargetId,
+          attack: input.followUp.attack,
+          fills: input.followUp.fills,
+          ...nonEmptyArrayProperty("shovePushesBeforeDamage", [
+            ...input.shovePushesBeforeDamage,
+            ...shovePushes,
+            ...step.shovePushes,
+          ]),
+          hitUsesAfterDamage: {
+            ...input.hit,
+            relocatedCreatureIds: [...step.earlier.relocatedCreatureIds],
+            resumeAfter,
+          },
+        }),
+    });
+    return result === null ? null : { tag: "reactionWindow", result };
+  };
   for (;;) {
-    const ran = weaponMasteryUsesAfterDamage(uses);
+    const ran = weaponMasteryUsesAfterDamage(uses, reactionWindows);
     if (ran.tag === "result") {
       return {
         tag: "result",
@@ -3873,6 +4604,7 @@ function resolveAttackHitUsesAfterDamageContinuation(
 ): BattleResolutionResult {
   const {
     hitUsesAfterDamage: { resumeAfter: _resumeAfter, ...hit },
+    shovePushesBeforeDamage = [],
     ...followUp
   } = input;
   const uses = resumedAttackHitUsesAfterDamage(input, input.hitUsesAfterDamage);
@@ -3882,6 +4614,7 @@ function resolveAttackHitUsesAfterDamageContinuation(
     uses: uses.uses,
     hit,
     followUp,
+    shovePushesBeforeDamage,
   });
   return work.tag === "result"
     ? work.result
@@ -4006,6 +4739,7 @@ function resolveHordeBreakerDamageDealt(
       brutalStrike: null,
       attackAction: false,
       followUpAttacks: [],
+      ...NO_HIT_SPELL_CASTING,
     },
     {
       relocatedCreatureIds: new Set(damage.hitAfterDamage.relocatedCreatureIds),
@@ -4206,6 +4940,48 @@ function resumePrimaryAttackFollowUp(input: {
 }
 
 /**
+ * The fills of the uses at a hit after its damage, the table's facts for the
+ * Reaction window on a spell's casting there once given, and the casting the
+ * work resumes within, which must be of a spell the hit offered to cast on
+ * the creature hit (the only spells cast after the damage).
+ */
+function attackHitUseFillsAfterDamage(
+  fills: readonly BattleFill[],
+  work: BattleAttackHitUsesAfterDamage,
+):
+  | {
+      readonly tag: "ok";
+      readonly fills: TriggeredUseFills;
+      readonly reactionFacts:
+        | readonly BattleSpellCastReactionFact[]
+        | undefined;
+      readonly spellCastResume: BattleHitSpellCastResumePoint | null;
+    }
+  | { readonly tag: "invalid"; readonly message: string } {
+  const { resumeAfter } = work;
+  if (
+    resumeAfter.kind === "spellCastUse" &&
+    !work.hitEffectSpellUses.includes(resumeAfter.useRef)
+  ) {
+    return {
+      tag: "invalid",
+      message:
+        "The hit's work after its damage resumes within a spell's casting the hit did not offer.",
+    };
+  }
+  const useFills = attackTriggeredUseFills(fills);
+  if (useFills.tag === "invalid") return useFills;
+  const reactionFacts = attackHitSpellCastReactionFactsFromFills(fills);
+  if (reactionFacts.tag === "invalid") return reactionFacts;
+  return {
+    tag: "ok",
+    fills: useFills.fills,
+    reactionFacts: reactionFacts.facts,
+    spellCastResume: resumeAfter.kind === "spellCastUse" ? resumeAfter : null,
+  };
+}
+
+/**
  * The input of the hit's things after `work.resumeAfter`, rebuilt on the
  * battle as it now stands; nothing is left when the attacker or the creature
  * it hit has left the battle.
@@ -4225,7 +5001,7 @@ function resumedAttackHitUsesAfterDamage(
   const target = input.state.combatants.get(input.firstTargetId);
   if (attacker === undefined || target === undefined)
     return { tag: "done", state: input.state };
-  const fills = attackTriggeredUseFills(input.fills);
+  const fills = attackHitUseFillsAfterDamage(input.fills, work);
   if (fills.tag === "invalid")
     return {
       tag: "result",
@@ -4267,6 +5043,9 @@ function resumedAttackHitUsesAfterDamage(
         }),
         input.subject.actorId,
       ),
+      hitEffectSpellUses: work.hitEffectSpellUses,
+      hitSpellCastReactionFacts: fills.reactionFacts,
+      spellCastResume: fills.spellCastResume,
     },
     { relocatedCreatureIds: new Set(work.relocatedCreatureIds) },
     work.resumeAfter,
@@ -4295,23 +5074,26 @@ function resumedAttackHitUsesAfterDamage(
  * attack first: a decision hole or step, or a fill they can't take. A
  * follow-up attack's turn stops the uses there, before Slow.
  */
-function weaponMasteryUsesAfterDamage(input: {
-  readonly invalidFillState: BattleState;
-  readonly subject: BattleAttackHostSubject;
-  readonly state: BattleState;
-  /**
-   * The state before the attack's damage. A decision hole returns it, so the
-   * replay after the decision applies the damage once.
-   */
-  readonly preDamageState: BattleState;
-  readonly attacker: BattleCreatureState;
-  readonly target: BattleCreatureState;
-  readonly attack: SupportedAttackActionOption;
-  readonly grantedBy: AttackGrant;
-  readonly damageAmount: number;
-  readonly fills: TriggeredUseFills;
-  readonly afterDamage: TriggeredUsesAfterAttackDamage;
-}):
+function weaponMasteryUsesAfterDamage(
+  input: {
+    readonly invalidFillState: BattleState;
+    readonly subject: BattleAttackHostSubject;
+    readonly state: BattleState;
+    /**
+     * The state before the attack's damage. A decision hole returns it, so the
+     * replay after the decision applies the damage once.
+     */
+    readonly preDamageState: BattleState;
+    readonly attacker: BattleCreatureState;
+    readonly target: BattleCreatureState;
+    readonly attack: SupportedAttackActionOption;
+    readonly grantedBy: AttackGrant;
+    readonly damageAmount: number;
+    readonly fills: TriggeredUseFills;
+    readonly afterDamage: TriggeredUsesAfterAttackDamage;
+  },
+  reactionWindows: TriggeredUseReactionWindows<TriggeredUseReactionWindow>,
+):
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | {
       readonly tag: "ok";
@@ -4327,7 +5109,11 @@ function weaponMasteryUsesAfterDamage(input: {
     state: input.state,
     fills: input.fills,
     afterDamage: input.afterDamage,
+    reactionWindows,
   });
+  if (hitUses.tag === "reactionWindow") {
+    return { tag: "result", result: hitUses.result };
+  }
   if (hitUses.tag === "needsHoles") {
     return {
       tag: "result",
@@ -5877,8 +6663,15 @@ function resolveHordeBreakerHitUsesAndMiss(
     fills: input.fillSet.triggeredUseFills,
     followUpAttacks: [],
     damageRiders: stage.riders.eligible,
-    // A follow-up attack's damage takes no weapon damage dice roll choice.
+    // A follow-up attack's damage takes no weapon damage dice roll choice,
+    // and no spell: its hit is not the one the attacker's Bonus Action spell
+    // follows.
     weaponDamageDiceRollChoices: [],
+    damageSpellUses: [],
+    ...NO_HIT_SPELL_CASTING,
+    // A follow-up attack's procedure opens no Reaction window at a step of
+    // its hit's order yet.
+    order: HIT_ORDER_WITHOUT_REACTION_WINDOWS,
   });
   if (hitUses.tag === "invalid") {
     return {
@@ -5904,6 +6697,7 @@ function resolveHordeBreakerHitUsesAndMiss(
         damageRiders: hitUses.damageRiders,
         hordeBreakerHitAfterDamage: attackHitAfterDamage({
           afterDamage: hitUses.afterDamage,
+          hitEffectSpellUses: hitUses.hitEffectSpellUses,
           criticalHit: rolled.critical,
           brutalStrikeChosen: false,
           targetSpatialFacts: prepared.targetFacts,

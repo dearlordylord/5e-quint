@@ -3217,5 +3217,40 @@
     "head": "d82f7f744ef85a4d17b476a752e2c6619d4b81bb",
     "scope": "Successful Quality contains mandatory import-ownership and proof-closure stages. Their code and mapped execution owners are unchanged by this graph removal. No new test run or universal semantic guarantee is claimed."
   },
-  "sourcePassStatus": "complete; grouped source descriptions and open semantic parents"
+  "sourcePassStatus": "complete; grouped source descriptions and open semantic parents",
+  "upstreamMergeFollowup": {
+    "upstreamCommit": "73d7acf98",
+    "sourceRanges": [
+      [31, 49],
+      [506, 523]
+    ],
+    "classification": "restates-code-or-types",
+    "disposition": "Keep deleted. The updated hit-spell module map and casting-order narration duplicate current runtime owners.",
+    "owners": {
+      "packages/battle-runtime/src/battle-reducer/attack-hit-bonus-action-spell-caster.ts": [
+        "attackHitBonusActionSpellUses",
+        "attackHitBonusActionSpellSpendAvailable",
+        "openAttackHitSpellCastWindow",
+        "openAttackHitPostCastWindow"
+      ],
+      "packages/battle-runtime/src/battle-reducer/attack-hit-damage-spells.ts": [
+        "attackHitDamageSpellCastAt"
+      ],
+      "packages/battle-runtime/src/battle-reducer/attack-hit-effect-spells.ts": [
+        "attackHitEffectSpellUseEntries"
+      ],
+      "packages/battle-runtime/src/battle-reducer/attack-hit-spell-cast-countered.ts": [
+        "attackHitSpellCastCounteredReplay"
+      ],
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/attack-hit-damage-spell-casts.ts": [
+        "resolveAfterHitDamage",
+        "resolveAfterHitTimedDamageAndSave",
+        "resolveAfterHitDamageAndIllumination"
+      ],
+      "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/attack-hit-effect-spell-casts.ts": [
+        "castAfterHitSaveGatedCondition"
+      ]
+    },
+    "bounds": "Bounded source and upstream Markdown inspection only; no new execution, RAW validation, exhaustive ordering proof, or future SDK guarantee. Existing acceptance contracts remain in source/model/test owners."
+  }
 }

@@ -46,6 +46,7 @@ import {
   type OpenHandTechniqueDecisionChoice,
 } from "./domain-constants.ts";
 import {
+  afterFailedSave,
   triggeredUseEntry,
   withCombatantAtPoint,
   triggeredUseFollowUp,
@@ -218,11 +219,14 @@ function resolveOpenHandTechniqueSaveChoice(
       movedCreatureIds: [],
     };
   }
-  return choice === "pushAwayOnFailedSave"
-    ? applyOpenHandTechniquePushAway(savingThrowState, hit, push)
-    : withCombatantAtPoint(savingThrowState, hit.targetId, (target) =>
-        applyOpenHandTechniqueApplyProne(savingThrowState, hit, target),
-      );
+  return afterFailedSave(
+    choice === "pushAwayOnFailedSave"
+      ? applyOpenHandTechniquePushAway(savingThrowState, hit, push)
+      : withCombatantAtPoint(savingThrowState, hit.targetId, (target) =>
+          applyOpenHandTechniqueApplyProne(savingThrowState, hit, target),
+        ),
+    hit.targetId,
+  );
 }
 
 function openHandTechniqueSavingThrowHole(

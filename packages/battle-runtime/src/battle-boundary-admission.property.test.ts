@@ -75,7 +75,6 @@ import {
   triggeredReactionSpellTurnResourceAvailable,
 } from "./battle-reducer/reaction-triggered-spells.ts";
 import {
-  attackHitBonusActionSpellReactionChoices,
   currentInterruptCheckpoint,
   interruptWindowProgress,
   maybeOpenInterruptWindow,
@@ -2192,9 +2191,6 @@ describe("battle boundary admission owners", () => {
         frame.trigger,
       ),
     ).toBeNull();
-    expect(
-      attackHitBonusActionSpellReactionChoices(setup.result.state, frame),
-    ).toEqual([]);
     const meleeSelection = meleeWeaponOrUnarmedStrikeSelectionsForReactor(
       setup.result.state,
       fighterId,

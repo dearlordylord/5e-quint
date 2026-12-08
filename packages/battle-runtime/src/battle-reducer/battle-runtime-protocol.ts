@@ -10,6 +10,8 @@ import {
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 export {
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
   SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
 } from "../procedure-execution/spell-cast-reaction-protocol.ts";
@@ -27,6 +29,7 @@ import type {
   BattleAttackRollResult,
   BattleFill,
   BattleRolledDiceFill,
+  BattleSpellCastReactionFact,
   BattleTargetSpatialFact,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
@@ -264,6 +267,13 @@ export type AttackFillSet =
         | undefined;
       /** Fills for the uses the attack's Outcome Points offered. */
       readonly triggeredUseFills: TriggeredUseFills;
+      /**
+       * The table's facts for the Reaction window on a spell cast as the hit's
+       * damage joins it (who can see its caster, for Counterspell), once asked.
+       */
+      readonly hitSpellCastReactionFacts:
+        | readonly BattleSpellCastReactionFact[]
+        | undefined;
       readonly tacticalMasterReplacementDecision:
         | Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>
         | undefined;

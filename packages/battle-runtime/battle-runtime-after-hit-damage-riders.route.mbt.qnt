@@ -29,7 +29,7 @@ module battleRuntimeAfterHitSpellsRouteMbt {
   type AfterHitRouteSurface =
     | FreshRouteSurface
     | InterruptDecisionRouteSurface
-    | SaveGatedInterruptDecisionRouteSurface
+    | SaveGatedUseDecisionRouteSurface
     | SlotSpendRouteSurface
     | FreeCastSpendRouteSurface
     | SaveGatedSlotAndActionEconomySpendRouteSurface
@@ -97,50 +97,54 @@ module battleRuntimeAfterHitSpellsRouteMbt {
     List(startRoute),
   )
 
+  // A spell cast at the hit whose damage joins the attack's is decided as a
+  // use with the attack's damage roll; its casting opens the Reaction window
+  // on a spell's casting (a Readied spell's, Counterspell's).
   action doRouteInterruptDecision = all {
     qSurface == FreshRouteSurface,
     recordSurface(
       InterruptDecisionRouteSurface,
       List(
         startRoute,
-        discoverAfterHit(Set(InterruptDecisionHoleKind), BattleInterruptStackOwner),
         resolveAfterHit(
-          InterruptDecisionFillKind,
-          Set(RolledDiceHoleKind),
+          TriggeredUseDecisionFillKind,
+          Set(InterruptDecisionHoleKind),
           BattleInterruptStackOwner,
         ),
       ),
     ),
   }
 
-  action doRouteSaveGatedInterruptDecision = all {
+  // Ensnaring Strike, a use of its own in the hit's order, decided "use"
+  // when its turn comes: its casting asks for the target's save before its
+  // Spell Slot and Bonus Action are spent.
+  action doRouteSaveGatedUseDecision = all {
     qSurface == InterruptDecisionRouteSurface,
     recordSurface(
-      SaveGatedInterruptDecisionRouteSurface,
+      SaveGatedUseDecisionRouteSurface,
       List(
         startRoute,
-        discoverAfterHit(Set(InterruptDecisionHoleKind), BattleInterruptStackOwner),
         resolveAfterHit(
-          InterruptDecisionFillKind,
+          TriggeredUseDecisionFillKind,
           Set(SavingThrowOutcomeHoleKind),
-          BattleInterruptStackOwner,
+          BattleSpellSlotAndActionEconomyOwner,
         ),
       ),
     ),
   }
 
   action doRouteSlotSpend = all {
-    qSurface == SaveGatedInterruptDecisionRouteSurface,
+    qSurface == SaveGatedUseDecisionRouteSurface,
     recordSurface(
       SlotSpendRouteSurface,
       List(
         startRoute,
         discoverAfterHit(
-          Set(InterruptDecisionHoleKind),
+          Set(TriggeredUseDecisionHoleKind),
           BattleSpellSlotAndActionEconomyOwner,
         ),
         resolveAfterHit(
-          InterruptDecisionFillKind,
+          TriggeredUseDecisionFillKind,
           Set(RolledDiceHoleKind),
           BattleSpellSlotAndActionEconomyOwner,
         ),
@@ -154,9 +158,9 @@ module battleRuntimeAfterHitSpellsRouteMbt {
       FreeCastSpendRouteSurface,
       List(
         startRoute,
-        discoverAfterHit(Set(InterruptDecisionHoleKind), BattleFeatureResourceOwner),
+        discoverAfterHit(Set(TriggeredUseDecisionHoleKind), BattleFeatureResourceOwner),
         resolveAfterHit(
-          InterruptDecisionFillKind,
+          TriggeredUseDecisionFillKind,
           Set(RolledDiceHoleKind),
           BattleFeatureResourceOwner,
         ),
@@ -164,16 +168,15 @@ module battleRuntimeAfterHitSpellsRouteMbt {
     ),
   }
 
+  // Ensnaring Strike's save, asked by its casting as a step of its use, is
+  // no act to discover: its fill spends the spell's resources and applies
+  // its condition and Concentration.
   action doRouteSaveGatedSlotAndActionEconomySpend = all {
     qSurface == FreeCastSpendRouteSurface,
     recordSurface(
       SaveGatedSlotAndActionEconomySpendRouteSurface,
       List(
         startRoute,
-        discoverAfterHit(
-          Set(SavingThrowOutcomeHoleKind),
-          BattleSpellSlotAndActionEconomyOwner,
-        ),
         resolveAfterHit(
           SavingThrowOutcomeFillKind,
           Set(RolledDiceHoleKind),
@@ -201,10 +204,6 @@ module battleRuntimeAfterHitSpellsRouteMbt {
       SaveGatedConditionRouteSurface,
       List(
         startRoute,
-        discoverAfterHit(
-          Set(SavingThrowOutcomeHoleKind),
-          BattleConditionLifecycleOwner,
-        ),
         resolveAfterHit(
           SavingThrowOutcomeFillKind,
           Set(RolledDiceHoleKind),
@@ -220,7 +219,6 @@ module battleRuntimeAfterHitSpellsRouteMbt {
       SaveGatedConcentrationRouteSurface,
       List(
         startRoute,
-        discoverAfterHit(Set(SavingThrowOutcomeHoleKind), BattleConcentrationOwner),
         resolveAfterHit(
           SavingThrowOutcomeFillKind,
           Set(RolledDiceHoleKind),
@@ -312,9 +310,9 @@ module battleRuntimeAfterHitSpellsRouteMbt {
       IlluminationEffectRouteSurface,
       List(
         startRoute,
-        discoverAfterHit(Set(InterruptDecisionHoleKind), BattleActiveEffectOwner),
+        discoverAfterHit(Set(TriggeredUseDecisionHoleKind), BattleActiveEffectOwner),
         resolveAfterHit(
-          InterruptDecisionFillKind,
+          TriggeredUseDecisionFillKind,
           Set(RolledDiceHoleKind),
           BattleActiveEffectOwner,
         ),
@@ -328,9 +326,9 @@ module battleRuntimeAfterHitSpellsRouteMbt {
       IlluminationConcentrationRouteSurface,
       List(
         startRoute,
-        discoverAfterHit(Set(InterruptDecisionHoleKind), BattleConcentrationOwner),
+        discoverAfterHit(Set(TriggeredUseDecisionHoleKind), BattleConcentrationOwner),
         resolveAfterHit(
-          InterruptDecisionFillKind,
+          TriggeredUseDecisionFillKind,
           Set(RolledDiceHoleKind),
           BattleConcentrationOwner,
         ),
@@ -364,7 +362,7 @@ module battleRuntimeAfterHitSpellsRouteMbt {
 
   action step = any {
     doRouteInterruptDecision,
-    doRouteSaveGatedInterruptDecision,
+    doRouteSaveGatedUseDecision,
     doRouteSlotSpend,
     doRouteFreeCastSpend,
     doRouteSaveGatedSlotAndActionEconomySpend,

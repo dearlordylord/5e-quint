@@ -194,13 +194,6 @@ describe("battle act composition presentations", () => {
         reactorId: wizardId,
         procedureRef: spellAct.subject.procedureRef,
       },
-      {
-        tag: "runtimeCommand",
-        actorId: goblinId,
-        command: "castAttackHitBonusActionSpell",
-        casterId: wizardId,
-        procedureRef: spellAct.subject.procedureRef,
-      },
     ] as const satisfies ReadonlyArray<BattleSubject>;
 
     expect(
@@ -208,10 +201,6 @@ describe("battle act composition presentations", () => {
         battleSubjectPresentation(session, subject),
       ),
     ).toEqual([
-      expect.objectContaining({
-        kind: "spell",
-        procedureRef: spellAct.subject.procedureRef,
-      }),
       expect.objectContaining({
         kind: "spell",
         procedureRef: spellAct.subject.procedureRef,

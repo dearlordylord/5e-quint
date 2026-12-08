@@ -30,7 +30,8 @@ module battleRuntimeAfterHitSpellsMbt {
   type AfterHitHole =
     | TargetChoice
     | AttackRoll
-    | InterruptDecision
+    | HitOrder
+    | DamageUseDecision
     | SaveOutcome
     | AttackDamageRoll
     | TurnStartDamageRoll
@@ -191,6 +192,14 @@ module battleRuntimeAfterHitSpellsMbt {
     ),
   }
 
+  // A spell cast at the hit whose damage joins the attack's (Divine, Searing
+  // and Shining Smite) is decided when the damage's turn comes, as a use with
+  // the damage roll. Ensnaring Strike acts on the creature hit: it is a use
+  // of its own in the hit's order, which the attacker orders first.
+  pure def isEnsnaringStrikeScenario(scenario: AfterHitScenario): bool =
+    scenario == EnsnaringStrikeFailedSave or
+      scenario == EnsnaringStrikeSuccessfulSave
+
   action doFillHitAttackRoll = all {
     qState.qPhase == AttackRollNeeded,
     qState.protocol.holes == Set(AttackRoll),
@@ -206,7 +215,8 @@ module battleRuntimeAfterHitSpellsMbt {
       false,
       false,
       false,
-      Set(InterruptDecision),
+      if (isEnsnaringStrikeScenario(qState.qScenario)) Set(HitOrder)
+      else Set(DamageUseDecision),
       WNeedsHoles,
     ),
   }
@@ -214,7 +224,7 @@ module battleRuntimeAfterHitSpellsMbt {
   action doChooseDivineSmiteSlot = all {
     qState.qScenario == DivineSmiteSlot,
     qState.qPhase == AfterHitChoiceNeeded,
-    qState.protocol.holes == Set(InterruptDecision),
+    qState.protocol.holes == Set(DamageUseDecision),
     recordProjection(
       DivineSmiteSlot,
       AttackDamageNeeded,
@@ -235,7 +245,7 @@ module battleRuntimeAfterHitSpellsMbt {
   action doChooseDivineSmiteFreeCast = all {
     qState.qScenario == DivineSmiteFreeCast,
     qState.qPhase == AfterHitChoiceNeeded,
-    qState.protocol.holes == Set(InterruptDecision),
+    qState.protocol.holes == Set(DamageUseDecision),
     recordProjection(
       DivineSmiteFreeCast,
       AttackDamageNeeded,
@@ -253,13 +263,15 @@ module battleRuntimeAfterHitSpellsMbt {
     ),
   }
 
+  // Ensnaring Strike ordered before the attack's damage and decided "use":
+  // its casting asks for the target's save before anything is spent.
   action doChooseEnsnaringStrike = all {
     (
       qState.qScenario == EnsnaringStrikeFailedSave or
       qState.qScenario == EnsnaringStrikeSuccessfulSave
     ),
     qState.qPhase == AfterHitChoiceNeeded,
-    qState.protocol.holes == Set(InterruptDecision),
+    qState.protocol.holes == Set(HitOrder),
     recordProjection(
       qState.qScenario,
       EnsnaringSaveNeeded,
@@ -322,7 +334,7 @@ module battleRuntimeAfterHitSpellsMbt {
   action doChooseSearingSmite = all {
     qState.qScenario == SearingSmiteHit,
     qState.qPhase == AfterHitChoiceNeeded,
-    qState.protocol.holes == Set(InterruptDecision),
+    qState.protocol.holes == Set(DamageUseDecision),
     recordProjection(
       SearingSmiteHit,
       AttackDamageNeeded,
@@ -343,7 +355,7 @@ module battleRuntimeAfterHitSpellsMbt {
   action doChooseShiningSmite = all {
     qState.qScenario == ShiningSmiteHit,
     qState.qPhase == AfterHitChoiceNeeded,
-    qState.protocol.holes == Set(InterruptDecision),
+    qState.protocol.holes == Set(DamageUseDecision),
     recordProjection(
       ShiningSmiteHit,
       AttackDamageNeeded,

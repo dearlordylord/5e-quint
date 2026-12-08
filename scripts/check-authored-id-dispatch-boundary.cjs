@@ -276,8 +276,6 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "sleep is a creature-state predicate",
   ),
   ...[
-    "AttackHitBonusActionSpellCommandInput",
-    "AttackHitBonusActionSpellCommandSubject",
     "BattleRuntimeCommand",
     "CompelledBehaviorFollowUpCommand",
     "PersistentSpatialSpellProcedureCommand",
@@ -722,7 +720,6 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "runtimeCommandSubjectKind",
     "resolveControlledVerticalSuspensionAltitudeControlCommand",
     "resolveReplaceSelfTransformationModeCommand",
-    "resolveCastAttackHitBonusActionSpellCommand",
     "resolveReleaseGrappleCommand",
     "resolveExecuteCompelledGrovelCommand",
     "resolveExecuteCompelledDropCommand",
@@ -2841,9 +2838,9 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
 );
 
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "72078de7d2ccf3bbbc463105cb6083aef210812d01a43c9d240f312d41a1a1a0",
-  siteCount: 1786,
-  violationCount: 1925,
+  sha256: "4bb6629dd7f84cf8160b63de2ab8e8de009fdcd5627522250a219acca0d06b5e",
+  siteCount: 1771,
+  violationCount: 1909,
 };
 
 function escapeForRegExp(text) {

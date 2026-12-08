@@ -2274,6 +2274,197 @@
       "after": "F extends { readonly holeId: BattleHoleId }; holes readonly { readonly holeId: BattleHoleId }[]; exact Set membership on canonical HoleId values",
       "mechanism": "Existing BattleHoleId brand narrows the internal helper input and removes coercion; no new brand/state/registry.",
       "limit": "No claim about all unknown fields in typed internals, arbitrary forged values or every hole-matching helper. Parent owns compiler/runtime qualification."
+    },
+    "additionalPrivateSignatureNarrowings": {
+      "status": "Five implemented signature-only finite repairs; compiler and broader combined-candidate qualification pending. Runtime bodies, String coercions, callers and type predicates unchanged.",
+      "files": [
+        {
+          "file": "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
+          "beforeSha256": "9954a8742bd71b2beea5bd9ac5ffbd92fc27ccde7bb7d38bf718dec08d64597f",
+          "signatureEdits": [
+            {
+              "before": "import type { CombatantId } from \"../identity.ts\";",
+              "after": "import type { BattleHoleId, CombatantId } from \"../identity.ts\";"
+            },
+            {
+              "before": "function matchingHoleIdFills<F extends { readonly holeId: unknown }>(",
+              "after": "function matchingHoleIdFills<F extends { readonly holeId: BattleHoleId }>("
+            },
+            {
+              "before": "  holes: readonly { readonly holeId: unknown }[],",
+              "after": "  holes: readonly { readonly holeId: BattleHoleId }[],"
+            }
+          ],
+          "afterSha256": "fb1b3244d68a5fa5e7469aa846434061903503fb3a06ea98471af7ae61ceddb8"
+        },
+        {
+          "file": "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts",
+          "beforeSha256": "765dc894b5ebe9be03cda551a7e1066adeeed755c37ff8859384869af996a3b0",
+          "signatureEdits": [
+            {
+              "before": "  fills: readonly { readonly holeId: unknown }[],",
+              "after": "  fills: readonly { readonly holeId: BattleHoleId }[],"
+            },
+            {
+              "before": "  holes: readonly { readonly holeId: unknown }[],",
+              "after": "  holes: readonly { readonly holeId: BattleHoleId }[],"
+            }
+          ],
+          "afterSha256": "2e34566d8a499c5e5a2b868bad2b17cf52aeb9b81a3aa9005c94fecc14866641"
+        },
+        {
+          "file": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts",
+          "beforeSha256": "e8ccf2ada852a23f6fa21bab22105da5d25aa0e49f72700a0acbbeac96dc6402",
+          "signatureEdits": [
+            {
+              "before": "function isAreaConditionImmunity(\n  condition: unknown,",
+              "after": "function isAreaConditionImmunity(\n  condition: Extract<SaveGateFailureEffect, { readonly kind: \"grant_condition_immunity\" }>[\"condition\"],"
+            },
+            {
+              "before": "function isDamageType(value: unknown): value is DamageType {",
+              "after": "function isDamageType(value: SaveGateDamageEffect[\"damageType\"]): value is DamageType {"
+            }
+          ],
+          "afterSha256": "186d8f6306e1ec28eaaa153431f0197e94378fde7617663866acde101cf16f3f"
+        },
+        {
+          "file": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/marked-damage-rider.ts",
+          "beforeSha256": "079c75b882319506d3625bb2c34fdfaf3428cdf0dd8a0e067ea9c9248e425197",
+          "signatureEdits": [
+            {
+              "before": "  matches: (operation: OngoingEffectOperation) => unknown,",
+              "after": "  matches: (operation: OngoingEffectOperation) => boolean,"
+            }
+          ],
+          "afterSha256": "1a020ede16ba530b1d2d4abdc3f1d301bf457825ae67da878815152db8fae966"
+        }
+      ],
+      "callTypesAndRepairs": [
+        {
+          "file": "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
+          "name": "matchingHoleIdFills",
+          "line": 193,
+          "before": "F extends { readonly holeId: unknown }; holes: readonly { readonly holeId: unknown }[]",
+          "after": "F extends { readonly holeId: BattleHoleId }; holes: readonly { readonly holeId: BattleHoleId }[]",
+          "callers": [
+            {
+              "line": 837,
+              "arguments": [
+                "fillSet.concentrationSavingThrows",
+                "concentrationLifecycleHoles"
+              ]
+            },
+            {
+              "line": 899,
+              "arguments": [
+                "fillSet.saveGatedConditionWithRepeatDamageRepeatSaves",
+                "stagedConditionLifecycleHoles"
+              ]
+            }
+          ],
+          "reason": "Private internal membership helper. Both callers pass canonical BattleFill extracts and lifecycle-generated BattleHole collections. Same finite canonical HoleId repair as damage-apply; String coercion can be removed after type qualification.",
+          "qualification": "Source call evidence only; compiler assignability not run."
+        },
+        {
+          "file": "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts",
+          "name": "hasUnexpectedOrDuplicateFills",
+          "line": 3062,
+          "before": "fills and holes: readonly { readonly holeId: unknown }[]",
+          "after": "fills and holes: readonly { readonly holeId: BattleHoleId }[]",
+          "reason": "Private helper invoked only with typed glyph fill arrays and lifecycle/discovered hole arrays. All hole identifiers originate from existing BattleHoleId contracts. Keep invalid/unexpected/duplicate validation behavior; narrower input does not delete checks.",
+          "qualification": "All lexical calls local; source evidence only; compiler not run."
+        },
+        {
+          "file": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts",
+          "name": "isAreaConditionImmunity",
+          "line": 2871,
+          "before": "condition: unknown",
+          "after": "condition: Extract<SaveGateFailureEffect, { readonly kind: \"grant_condition_immunity\" }>[\"condition\"]",
+          "callers": [
+            {
+              "line": 2896,
+              "arguments": ["effect.condition"],
+              "narrowing": "effect.kind === \"grant_condition_immunity\" within SaveGatePhase.onFail composite effects"
+            }
+          ],
+          "reason": "Private subset guard over already parsed typed Surface condition union. Runtime predicate still determines supported subset; narrow input rather than pretend parsed values untrusted.",
+          "qualification": "Check exact SaveGateFailureEffect alias and predicate assignability in later affected compiler qualification; runtime body unchanged."
+        },
+        {
+          "file": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts",
+          "name": "isDamageType",
+          "line": 5355,
+          "before": "value: unknown",
+          "after": "value: SaveGateDamageEffect[\"damageType\"]",
+          "callers": [
+            {
+              "line": 5203,
+              "arguments": ["effects.damage.damageType"]
+            },
+            {
+              "line": 5211,
+              "arguments": ["damage.damageType"]
+            },
+            {
+              "line": 5314,
+              "arguments": ["damage.damageType"]
+            }
+          ],
+          "reason": "All three private callers project damageType from already typed save-gate damage effects, matching previous isConcreteDamageType repair. Retain predicate and runtime body.",
+          "qualification": "Source aliases/call sites inspected; compiler not run."
+        },
+        {
+          "file": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/marked-damage-rider.ts",
+          "name": "markedDamageRiderOperationIndices",
+          "line": 1105,
+          "before": "matches: (operation: OngoingEffectOperation) => unknown",
+          "after": "matches: (operation: OngoingEffectOperation) => boolean",
+          "callers": [
+            {
+              "line": 1141,
+              "predicate": "markedDamageRiderDamageEffect"
+            },
+            {
+              "line": 1145,
+              "predicate": "markedDamageRiderAbilityEffect"
+            }
+          ],
+          "reason": "Both existing callbacks are boolean type predicates and helper consumes a predicate. Narrow callback return contract; no runtime change. This is unknown nested in a parameter type, not an untrusted argument.",
+          "qualification": "Both predicate definitions and all lexical calls inspected; compiler not run."
+        }
+      ],
+      "boundedCensus": {
+        "method": "TypeScript 5.9.3 createSourceFile AST only; recursively enumerated unknown keyword occurrences within runtime function-like parameter syntax. No Program/typechecker, compiler, test or lint execution. Lexical caller inspection for concrete candidates.",
+        "scope": {
+          "requestedRoots": [
+            "battle-runtime",
+            "character-battle-runtime",
+            "character-creation-runtime",
+            "character-sheet-runtime",
+            "surface",
+            "shared-algebras"
+          ],
+          "filesParsed": 894,
+          "allFunctionLikeUnknownParameterSites": 416,
+          "excludedTestSupportSites": 165,
+          "excludedProductionTypeOnlySites": 4,
+          "productionRuntimeFunctionSites": 247,
+          "counts": {
+            "type-level-selector-or-conditional-neutral-element-not-unknown-value-input": 13,
+            "concrete-internal-narrowing-candidate": 5,
+            "boundary-parser-schema-admission-typeguard-or-structural-validation-not-proven-narrowing-miss": 216,
+            "intentional-value-agnostic-structural-or-cardinality-operation": 13
+          }
+        },
+        "limits": [
+          "Syntactic unknown enumeration does not expand aliases or generic instantiations; this is not a global no-unknown proof.",
+          "Unknown within Extract constraints, conditional-type neutral elements and schema introspection is not automatically unknown domain input.",
+          "Parsers/storage/tool inputs, validation predicates and recursive structural walkers legitimately inspect unknown. Existing guards are not mechanically classified as failures merely because their callers are typed; only the private finite subset guards with concrete canonical input evidence are proposed.",
+          "Noncandidate bucket does not assert every API is optimally narrow; it records that this bounded pass found no additional proven canonical narrowing beyond five listed candidates. No compiler assignability claimed.",
+          "Read-only during benchmark freeze: no source edits, tests, compiler programs or spawned agents."
+        ]
+      },
+      "formatting": "pnpm exec prettier --write over the four owned source files only; no tests/compiler/generator/staging/commit."
     }
   },
   "combinedTypedQualification": {

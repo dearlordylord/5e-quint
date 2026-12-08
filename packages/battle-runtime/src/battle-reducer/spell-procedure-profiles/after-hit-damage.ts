@@ -2,11 +2,6 @@ import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-t
 import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { supportedDamageAmountExpr } from "../spells-execution-facts.ts";
-import { optionalProperty } from "../../optional-property.ts";
-import {
-  completeAfterHitSpellDamageCast,
-  maybeOpenAfterHitSpellCastInterrupt,
-} from "../after-hit-spell-resolution.ts";
 import type {
   BattleSpellExecutionSource,
   SupportedSpellInvocation,
@@ -33,11 +28,13 @@ import {
 //     Damage Roll, Spell Slot, and Spell Invocation.
 //
 // What stays in shared infrastructure:
-//   - The attack-hit interrupt checkpoint and eligibility orchestration stay in
-//     dispatcher.ts until the after-hit rider family migrates together.
+//   - The hit offers the spell as a use that joins its damage, and opens the
+//     Reaction window on its casting, in attack-hit-damage-spells.ts; its
+//     casting's spend and the damage it adds are in
+//     attack-hit-damage-spell-casts.ts, which the attack reaches without
+//     this profile's admission.
 //   - The metamagic table entry remains Wave 9 migration work.
 
-import { spendActivationResource } from "@dnd/shared-algebras/action-economy-algebra";
 import type { CreatureType } from "@dnd/shared/game-facts";
 import type {
   DamageType,
@@ -45,31 +42,13 @@ import type {
   DiceExpr,
   SpellMechanics,
 } from "@dnd/surface/surface/types";
-import { Result, Match } from "effect";
+import { resolveAfterHitDamage } from "./attack-hit-damage-spell-casts.ts";
 
-import {
-  type AttackSpellDamageAddition,
-  type AvailableBattleAct,
-  type BattleResolutionResult,
-  type BattleState,
-} from "../../battle-state-execution.ts";
-import {
-  type BattleResourcePoolExecutionRef,
-  type CombatantId,
-} from "../../identity.ts";
-import { battleCreatureType } from "../domain-helpers.ts";
-import { invalidResult } from "../result-helpers.ts";
+import { type AvailableBattleAct } from "../../battle-state-execution.ts";
 import { sameStringSet } from "../spells-execution-facts.ts";
-import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
-import {
-  spendSpellAccessFreeCastResource,
-  spendSpellCastResources,
-  type SpellCastResourceSpendResult,
-} from "../spells-resolve-resources.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
-  SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
 import {
@@ -118,8 +97,6 @@ type AfterHitDamageMechanicsFacts = SpellDefinitionRuleFacts & {
   readonly conditionalBonusExpr: DiceExpr;
   readonly conditionalBonusDamageType: DamageType;
 };
-type AfterHitDamageResolveInput =
-  SpellProcedureProfileResolveInput<AfterHitDamageInvocation>;
 
 function admitAfterHitDamage(
   spell: BattleSpellExecutionSource,
@@ -444,134 +421,6 @@ function sameCreatureTypeSet(
 
 function discoverAfterHitDamageCastAct(): readonly AvailableBattleAct[] {
   return [];
-}
-
-function resolveAfterHitDamage(
-  input: AfterHitDamageResolveInput,
-): BattleResolutionResult {
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!fillsBelongToSpellCastHoles(input.input.fills)) {
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "Attack-hit Bonus Action spell accepts only spell-cast Reaction trigger facts.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const spellCastReactionWindow = maybeOpenAfterHitSpellCastInterrupt({
-    input: input.input,
-    invocation: input.invocation,
-    fillSet: input.fillSet,
-    casterId: input.input.subject.casterId,
-    targetId: input.input.target.combatantId,
-  });
-  if (spellCastReactionWindow !== null) {
-    return spellCastReactionWindow;
-  }
-
-  const resourced = Match.value(input.invocation.resource).pipe(
-    Match.when({ tag: "spellAccessFreeCast" }, ({ resourcePoolRef }) =>
-      spendAfterHitDamageFreeCastResource(
-        input.input.state,
-        input.input.subject.casterId,
-        resourcePoolRef,
-        input.invocation,
-      ),
-    ),
-    Match.when({ tag: "spellSlot" }, () =>
-      spendSpellCastResources({
-        state: input.input.state,
-        actorId: input.input.subject.casterId,
-        invocation: input.invocation,
-        errorState: input.input.state,
-      }),
-    ),
-    Match.when({ tag: "statBlockAtWill" }, () =>
-      spendSpellCastResources({
-        state: input.input.state,
-        actorId: input.input.subject.casterId,
-        invocation: input.invocation,
-        errorState: input.input.state,
-      }),
-    ),
-    Match.when({ tag: "statBlockLimited" }, () =>
-      spendSpellCastResources({
-        state: input.input.state,
-        actorId: input.input.subject.casterId,
-        invocation: input.invocation,
-        errorState: input.input.state,
-      }),
-    ),
-    Match.exhaustive,
-  );
-  if (resourced.tag === "invalid") {
-    return resourced;
-  }
-
-  const targetCreatureType = battleCreatureType(input.input.target);
-  const conditionalBonusApplies =
-    targetCreatureType !== null &&
-    input.invocation.conditionalBonusDamage.targetCreatureTypes.includes(
-      targetCreatureType,
-    );
-  const damageAddition: AttackSpellDamageAddition = {
-    kind: "attackSpellDamageAddition",
-    sourceProcedure: "afterHitDamage",
-    sourceProcedureRef: input.invocation.sourceProcedureRef,
-    sourceCombatantId: input.input.subject.casterId,
-    damage: {
-      expr: {
-        ...input.invocation.damage.expr,
-        dice:
-          input.invocation.damage.expr.dice +
-          (conditionalBonusApplies
-            ? input.invocation.conditionalBonusDamage.expr.dice
-            : 0),
-      },
-      damageType: input.invocation.damage.damageType,
-    },
-  };
-  return completeAfterHitSpellDamageCast({
-    state: resourced.state,
-    frame: input.input.frame,
-    subject: input.input.subject,
-    casterId: input.input.subject.casterId,
-    invocation: input.invocation,
-    targetId: input.input.target.combatantId,
-    damageAddition,
-    ...optionalProperty(
-      "handledInterruptTrigger",
-      input.input.handledInterruptTrigger,
-    ),
-  });
-}
-
-function spendAfterHitDamageFreeCastResource(
-  state: BattleState,
-  casterId: CombatantId,
-  resourcePoolRef: BattleResourcePoolExecutionRef,
-  invocation: AfterHitDamageResolveInput["invocation"],
-): SpellCastResourceSpendResult {
-  const spentBonusAction = spendActivationResource(state.currentTurnResources, {
-    kind: "bonusAction",
-  });
-  if (Result.isFailure(spentBonusAction)) {
-    return invalidResult(
-      state,
-      "staleSubject",
-      "Bonus Action spell is no longer available for the current actor.",
-    );
-  }
-  return spendSpellAccessFreeCastResource(
-    {
-      ...state,
-      currentTurnResources: spentBonusAction.success,
-    },
-    casterId,
-    resourcePoolRef,
-    invocation,
-    state,
-  );
 }
 
 const AfterHitDamageInvocationSchema = spellProcedureExecutionSchema(

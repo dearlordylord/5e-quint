@@ -9,7 +9,7 @@ import type {
 import { activeFeatureSpellAttackRollModeDiscoveryRouteEvents } from "./active-feature-spell-routes.ts";
 import {
   afterHitSpellDiscoveryRoutesForDiscoveredAct,
-  afterHitSpellDiscoveryRoutesForResolution,
+  afterHitSpellUseRouteForResolution,
   afterHitSpellEscapeRouteForResolution,
   afterHitSpellTurnBoundaryRouteForResolution,
 } from "./after-hit-spell-routes.ts";
@@ -494,15 +494,15 @@ function inferBattleReducerRouteForResolution(
     terminalRouteCandidate(() =>
       withWildShapeTerminal(companionRouteForResolution(input, result)),
     ),
+    terminalRouteCandidate(() =>
+      withWildShapeTerminal(afterHitSpellUseRouteForResolution(input, result)),
+    ),
     terminalRouteCandidate(() => {
       const interruptResumeRoute =
         interruptStackResumeDiscoveryRouteForResolution(input, result);
-      const afterHitDiscoveryRoutes =
-        afterHitSpellDiscoveryRoutesForResolution(result);
       const damageReductionDiscoveryRoute =
         spellDamageReductionAdjustmentDiscoveryRouteForResolution(result);
       return interruptResumeRoute === undefined &&
-        afterHitDiscoveryRoutes === undefined &&
         damageReductionDiscoveryRoute === undefined
         ? undefined
         : withWildShapeTerminal(
@@ -510,7 +510,6 @@ function inferBattleReducerRouteForResolution(
               ...(interruptResumeRoute === undefined
                 ? []
                 : [interruptResumeRoute]),
-              ...(afterHitDiscoveryRoutes ?? []),
               ...(damageReductionDiscoveryRoute === undefined
                 ? []
                 : [damageReductionDiscoveryRoute]),

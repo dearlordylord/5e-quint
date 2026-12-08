@@ -3060,8 +3060,8 @@ function glyphExplosiveRuneSpellDamageReductionHoles(input: {
 }
 
 function hasUnexpectedOrDuplicateFills(
-  fills: readonly { readonly holeId: unknown }[],
-  holes: readonly { readonly holeId: unknown }[],
+  fills: readonly { readonly holeId: BattleHoleId }[],
+  holes: readonly { readonly holeId: BattleHoleId }[],
 ): boolean {
   const holeIds = new Set(holes.map((hole) => String(hole.holeId)));
   const seen = new Set<string>();

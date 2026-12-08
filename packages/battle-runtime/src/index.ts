@@ -727,7 +727,10 @@ export {
   SELF_TRANSFORMATION_MODE_KINDS,
   type SelfTransformationModeKind,
 } from "./battle-reducer/domain-constants.ts";
-export { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+export {
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+  SPELL_CAST_REACTION_FACTS_HOLE_ID,
+} from "./battle-reducer/battle-runtime-protocol.ts";
 export {
   validateWildShapeEquipmentDispositionFill,
   wildShapeLoadoutObjectRefs,

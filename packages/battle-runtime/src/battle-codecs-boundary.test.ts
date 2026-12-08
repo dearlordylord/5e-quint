@@ -3164,17 +3164,6 @@ describe("battle codec act ownership boundaries", () => {
         subject: {
           tag: "runtimeCommand",
           actorId: fighterId,
-          command: "castAttackHitBonusActionSpell",
-          casterId: goblinId,
-          procedureRef: encodedReadiedAttack.subject.procedureRef,
-        },
-        initialHoles: [],
-      },
-      {
-        kind: "nestedProcedure",
-        subject: {
-          tag: "runtimeCommand",
-          actorId: fighterId,
           command: "castTriggeredReactionSpell",
           reactorId: goblinId,
           procedureRef: encodedReadiedAttack.subject.procedureRef,

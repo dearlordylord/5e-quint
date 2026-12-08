@@ -791,7 +791,13 @@ damage (Sneak Attack's or Colossus Slayer's dice, or Savage Attacker's second
 roll of the weapon's damage dice) is part of the damage, not a thing in the
 order: so a hit whose only use is one of these asks for no order. Each such
 use is decided when the damage's turn comes, after the uses ordered before the
-damage have run, and the ones taken shape the damage roll. Cleave's and Horde
+damage have run, and the ones taken shape the damage roll. A spell cast as the
+attack hits whose damage joins the attack's (Divine Smite, Searing Smite,
+Shining Smite) is such a use too: it is cast when the damage's turn comes. A
+spell cast as the attack hits that acts on the creature hit without adding
+damage (Ensnaring Strike) is a thing in the order like the hit's other
+effects, cast when its turn comes. One spell of either kind at most is cast at
+a hit. Cleave's and Horde
 Breaker's extra attack is one of the things too: it always comes after the
 damage, with the uses ordered there, and a hit offering both asks for their
 order. An extra attack whose owner is dead by its turn is skipped; the
@@ -805,6 +811,13 @@ joins the order, or where Cleave and Horde Breaker's extra attacks fall. This
 model asks each owner when its use comes up and orders damage with hit effects.
 Brutal Strike, Sneak Attack, Colossus Slayer and Savage Attacker modify that
 damage roll rather than becoming separate ordered things.
+
+Divine Smite, Searing Smite and Shining Smite add damage from the attack
+([local spell rules](.references/srd-5.2.1/spells.md)), so their Bonus Action
+casting is decided with the damage roll. Ensnaring Strike instead acts on the
+creature hit without adding damage and is ordered with the other hit effects.
+One Bonus Action permits at most one such spell at the hit. These are the
+spell-casting cases of the same ordering decision, not a separate order.
 
 [Cleave](.references/srd-5.2.1/equipment.md#mastery-properties) and
 [Horde Breaker](.references/srd-5.2.1/classes.md#level-3-hunters-prey)
@@ -833,23 +846,52 @@ option whose target is already out of reach is used up, or grapples and ends
 at once. The model spends the benefit when its owner chooses it, so a choice
 that turns out to have no target within reach is still the turn's one use.
 
-## A90: A Reaction to an attack's damage comes right after the damage
+## A90: A Reaction to a step of a hit's order comes right after that step
 
-**Assumption:** When the damage of a weapon attack's hit triggers a Reaction
-(for example Hellish Rebuke), the Reaction is offered as soon as the damage is
-dealt, before the uses the hit's order put after the damage (A88) and before
-Slow. Those uses are then decided, each when its turn comes, on the battle as
-the Reaction left it: a use whose owner or target is dead by then is skipped
-(A88). Cleave and Horde Breaker take their chosen places among the effects
-ordered after the damage. The same Reaction timing applies to a Reaction
-attack's hit, such as an Opportunity Attack.
+**Assumption:** When something that happens at a weapon attack's hit triggers
+a Reaction, the Reaction is offered as soon as that thing has happened, before
+the next thing in the hit's order (A88). The damage is one such step: a
+Reaction to it (for example Hellish Rebuke) comes before the uses the order put
+after the damage and before Slow. A use is another: a creature failing the
+saving throw of Stunning Strike, Topple, Open Hand Technique or Punch and
+Grab's grapple is the trigger of a Reaction readied for a failed save, which
+comes before the next thing in the order, the damage too when the use was
+ordered before it. Casting a spell at the hit (A88) is the trigger of Counterspell
+and of a spell readied for a casting, offered when the spell's turn comes (for
+a spell whose damage joins the attack's, the damage's turn), before the spell
+takes effect (Counterspell) or once it is cast (the readied spell). A countered
+spell has no effect, its Bonus Action is wasted and its Spell Slot isn't
+expended: a smite adds no damage, and the attack's damage is dealt without it;
+Ensnaring Strike's target makes no save. Ensnaring Strike's target fails its
+save while the spell is being cast, so a Reaction readied for a failed save
+comes after the casting is done and its own readied-spell window has closed. The rest of the order is then decided, each use when its
+turn comes, on the battle as the Reaction left it: a use whose owner or target
+is dead by then is skipped (A88). The attack roll, its hit and Critical Hit,
+and what the hit offers its damage stay as they were when the roll was made,
+and the damage is still dealt when its turn comes, also to a target the
+Reaction dropped to 0 Hit Points or killed. Cleave and Horde Breaker take their
+chosen places among the effects ordered after the damage. The same Reaction
+timing to the damage applies to a Reaction attack's hit, such as an
+Opportunity Attack. The model opens a window at a use's step only at the hit
+of an attack that is not itself a Reaction attack or a follow-up attack
+(Cleave's, Horde Breaker's); at those, a failed save from a use opens none.
 
 **Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`,
-"Reactions": "A Reaction is an instant response to a trigger of some kind".
-Hellish Rebuke is cast "in response to taking damage"
-(`.references/srd-5.2.1/spells.md`, "Hellish Rebuke"), and Slow needs the
-damage dealt ("If you hit a creature with this weapon and deal damage to it",
-`.references/srd-5.2.1/equipment.md`, "Slow"). The rules don't say whether a
-Reaction to the damage waits for the other things that happen when the attack
-hits. The model reads "instant" as right after the damage, so the Reaction
-comes before anything ordered after the damage.
+"Reactions": "A Reaction is an instant response to a trigger of some kind,
+which can occur on your turn or on someone else's." Hellish Rebuke is cast "in
+response to taking damage" (`.references/srd-5.2.1/spells.md`, "Hellish
+Rebuke"), and Slow needs the damage dealt ("If you hit a creature with this
+weapon and deal damage to it", `.references/srd-5.2.1/equipment.md`, "Slow").
+The rules don't say whether a Reaction to one of the things that happen when
+the attack hits waits for the others. The model reads "instant" as right after
+the thing that triggered it, so the Reaction comes before anything ordered
+after that thing. The attack roll was made before any of them, so a Reaction
+or an earlier use (a Stunned or Prone target) doesn't change what the roll
+was or whether it hit, and the hit's damage, one of the things that happen
+when it hits, is dealt in its turn whatever the Reaction did. Counterspell
+interrupts "a creature in the process of casting a spell", and on a failed
+save "the spell dissipates with no effect, and the action, Bonus Action, or
+Reaction used to cast it is wasted. If that spell was cast with a spell slot,
+the slot isn't expended" (`.references/srd-5.2.1/spells.md`, "Counterspell"):
+a countered smite's extra damage never joins the attack's, while the attack's
+own damage, which the smite didn't cause, is still dealt.

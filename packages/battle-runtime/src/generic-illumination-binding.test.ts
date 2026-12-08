@@ -2,9 +2,9 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { describe, expect, test } from "vitest";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 
-import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
-  battleFrontierInterruptDecisionForState,
+  attackDamageSpellUseFill,
+  attackDamageSpellUseHoles,
   characterSpellInvocationRefForProcedureRefForTest,
 } from "./battle-runtime.test-support.ts";
 import {
@@ -17,7 +17,6 @@ import {
   attackRollFill,
   attackTargetFill,
   damageRollFillWithGroups,
-  interruptDecisionFill,
   requireHole,
   requireResultHole,
   weaponAttackSubject,
@@ -36,7 +35,6 @@ import {
   battleObjectId,
   elapsedTimeTicks,
   movementFeet,
-  resolveBattleInterrupt,
   resolveBattleSubject,
   snapshotBattle,
 } from "./unit-profile-admission.test-support.ts";
@@ -122,56 +120,31 @@ describe("generic illumination procedure bindings", () => {
       "attackRoll",
     );
     const rollFill = attackRollFill(roll, { total: 15, naturalD20: 10 });
-    const awaitingInterrupt = resolveBattleSubject({
+    const afterHit = resolveBattleSubject({
       state: session.state,
       subject,
       fills: [targetFill, rollFill],
     });
-    if (awaitingInterrupt.tag !== "needsHoles") {
-      throw new Error("Expected an after-hit interrupt window.");
-    }
-    const choice = battleFrontierInterruptDecisionForState(
-      awaitingInterrupt.state,
-    )?.choices.find((candidate) => {
-      if (
-        candidate.kind !== "nestedProcedure" ||
-        candidate.subject.command !== "castAttackHitBonusActionSpell"
-      )
-        return false;
-      return (
-        characterSpellInvocationRefForProcedureRefForTest(
-          battleRuntimeSessionForTest({
-            ...session,
-            state: awaitingInterrupt.state,
-          }),
-          candidate.subject.casterId,
-          candidate.subject.procedureRef,
-        ).spellId === syntheticAfterHitSpellId
-      );
-    });
+    const [offer] = attackDamageSpellUseHoles(afterHit);
     if (
-      choice?.kind !== "nestedProcedure" ||
-      choice.subject.command !== "castAttackHitBonusActionSpell"
+      offer === undefined ||
+      characterSpellInvocationRefForProcedureRefForTest(
+        session,
+        offer.actorId,
+        offer.useRef,
+      ).spellId !== syntheticAfterHitSpellId
     ) {
-      throw new Error("Expected the synthetic after-hit spell choice.");
+      throw new Error("Expected the synthetic after-hit spell offered.");
     }
-    const afterSpell = resolveBattleInterrupt({
-      state: awaitingInterrupt.state,
-      fill: interruptDecisionFill(
-        requireHole(
-          battleResolutionHolesForTest(awaitingInterrupt),
-          "interruptDecision",
-        ),
-        {
-          kind: "resolve",
-          responderId: spellCasterId,
-          choice: {
-            kind: "castAttackHitBonusActionSpell",
-            procedureRef: choice.subject.procedureRef,
-            fills: [],
-          },
-        },
-      ),
+    const spellFills = [
+      targetFill,
+      rollFill,
+      attackDamageSpellUseFill(afterHit),
+    ];
+    const afterSpell = resolveBattleSubject({
+      state: session.state,
+      subject,
+      fills: spellFills,
     });
     if (afterSpell.tag !== "needsHoles") {
       throw new Error("Expected the host attack damage hole.");
@@ -181,13 +154,9 @@ describe("generic illumination procedure bindings", () => {
       "rolledDice",
     );
     const resolved = resolveBattleSubject({
-      state: afterSpell.state,
+      state: session.state,
       subject,
-      fills: [
-        targetFill,
-        rollFill,
-        damageRollFillWithGroups(damage, [[4], [2, 3]]),
-      ],
+      fills: [...spellFills, damageRollFillWithGroups(damage, [[4], [2, 3]])],
     });
     if (resolved.tag !== "resolved") {
       throw new Error("Expected the synthetic after-hit spell to resolve.");
@@ -196,7 +165,7 @@ describe("generic illumination procedure bindings", () => {
     expect(snapshotBattle(resolved.state).lightEmitters).toEqual([
       {
         kind: "spellLightEmitter",
-        sourceProcedureRef: choice.subject.procedureRef,
+        sourceProcedureRef: offer.useRef,
         sourceCombatantId: spellCasterId,
         attachment: { kind: "combatant", combatantId: spellTargetId },
         emission: {

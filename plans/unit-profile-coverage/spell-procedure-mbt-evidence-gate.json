@@ -237,6 +237,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -246,6 +256,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -293,6 +309,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -777,6 +797,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -786,6 +816,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -833,6 +869,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -1176,6 +1216,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -1185,6 +1235,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -1232,6 +1288,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -1448,6 +1508,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -1457,6 +1527,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -1504,6 +1580,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -2174,6 +2254,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.invocation-forced-reaction-movement",
@@ -2183,6 +2273,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -2230,6 +2326,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -2359,6 +2459,10 @@
               "ownerPath": "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-after-hit-damage-riders.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.invocation-after-hit-damage",
@@ -2485,6 +2589,10 @@
               "ownerPath": "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-after-hit-damage-riders.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.invocation-after-hit-restraint-turn-start-damage",
@@ -2911,6 +3019,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.invocation-feather-fall-mitigation",
@@ -2920,6 +3038,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -2967,6 +3091,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -3558,6 +3686,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -3567,6 +3705,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -3614,6 +3758,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -4620,6 +4768,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -4629,6 +4787,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -4676,6 +4840,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -5251,6 +5419,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -5260,6 +5438,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -5307,6 +5491,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -5650,6 +5838,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -5659,6 +5857,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -5706,6 +5910,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -6049,6 +6257,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -6058,6 +6276,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -6105,6 +6329,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -6712,6 +6940,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -6721,6 +6959,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -6768,6 +7012,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -7111,6 +7359,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -7120,6 +7378,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -7167,6 +7431,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -7557,6 +7825,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -7566,6 +7844,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -7613,6 +7897,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -7829,6 +8117,10 @@
               "ownerPath": "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-after-hit-damage-riders.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.invocation-after-hit-timed-damage-save",
@@ -8224,6 +8516,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -8233,6 +8535,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -8280,6 +8588,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -9314,6 +9626,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -9323,6 +9645,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -9370,6 +9698,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -9743,6 +10075,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -9752,6 +10094,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -9799,6 +10147,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -10283,6 +10635,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -10292,6 +10654,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -10339,6 +10707,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -10682,6 +11054,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -10691,6 +11073,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -10738,6 +11126,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -10954,6 +11346,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -10963,6 +11365,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -11010,6 +11418,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -11680,6 +12092,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.invocation-forced-reaction-movement",
@@ -11689,6 +12111,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -11736,6 +12164,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -11865,6 +12297,10 @@
               "ownerPath": "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-after-hit-damage-riders.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.invocation-after-hit-damage",
@@ -11991,6 +12427,10 @@
               "ownerPath": "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-after-hit-damage-riders.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.invocation-after-hit-restraint-turn-start-damage",
@@ -12417,6 +12857,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.invocation-feather-fall-mitigation",
@@ -12426,6 +12876,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -12473,6 +12929,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -13064,6 +13524,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -13073,6 +13543,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -13120,6 +13596,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -14126,6 +14606,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -14135,6 +14625,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -14182,6 +14678,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -14757,6 +15257,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -14766,6 +15276,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -14813,6 +15329,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -15156,6 +15676,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -15165,6 +15695,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -15212,6 +15748,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -15377,6 +15917,10 @@
               "ownerPath": "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-after-hit-damage-riders.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.invocation-after-hit-damage",
@@ -15622,6 +16166,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -15631,6 +16185,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -15678,6 +16238,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -16285,6 +16849,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -16294,6 +16868,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -16341,6 +16921,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -16684,6 +17268,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -16693,6 +17287,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -16740,6 +17340,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -17130,6 +17734,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -17139,6 +17753,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -17186,6 +17806,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -17402,6 +18026,10 @@
               "ownerPath": "packages/battle-runtime/src/after-hit-damage-riders.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-after-hit-damage-riders.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.invocation-after-hit-timed-damage-save",
@@ -17797,6 +18425,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -17806,6 +18444,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -17853,6 +18497,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",
@@ -18887,6 +19535,16 @@
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
               "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts"
             }
           ],
           "profileId": "spell.readied-action-time-spell",
@@ -18896,6 +19554,12 @@
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/rule-core-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
               "stepAction": "step"
             }
           ],
@@ -18943,6 +19607,10 @@
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-opportunity-attack.qnt",
               "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
+              "role": "mbt-fixture"
             }
           ],
           "runtime": "battle",

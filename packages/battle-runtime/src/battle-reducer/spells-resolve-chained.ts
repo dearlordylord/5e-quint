@@ -47,7 +47,7 @@ import { spellInvocationCastLevel } from "./spells-effective-level.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
-import type { CombatantId } from "../identity.ts";
+import type { BattleHoleId, CombatantId } from "../identity.ts";
 import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
@@ -138,9 +138,9 @@ import {
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import {
   admitSpellTriggeredUseFill,
-  parseSpellCastReactionFactsFill,
   type SpellCastReactionFact,
 } from "./spells-resolve-fill-set.ts";
+import { parseSpellCastReactionFactsFill } from "./spell-cast-reaction-facts-fill.ts";
 
 type ChainedSpellTargetChoiceFill = Omit<
   BattleAttackTargetChoiceFill,
@@ -190,9 +190,9 @@ export type ChainedSpellFillSet =
     }
   | { readonly tag: "invalid"; readonly message: string };
 
-function matchingHoleIdFills<F extends { readonly holeId: unknown }>(
+function matchingHoleIdFills<F extends { readonly holeId: BattleHoleId }>(
   fills: readonly F[],
-  holes: readonly { readonly holeId: unknown }[],
+  holes: readonly { readonly holeId: BattleHoleId }[],
 ): readonly F[] {
   const holeIds = new Set(holes.map((hole) => String(hole.holeId)));
   return fills.filter((fill) => holeIds.has(String(fill.holeId)));

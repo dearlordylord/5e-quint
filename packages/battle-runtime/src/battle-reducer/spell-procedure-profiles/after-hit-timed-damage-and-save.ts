@@ -3,8 +3,7 @@ import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
-import { resolveAfterHitSlotSpellDamageCast } from "../after-hit-spell-resolution.ts";
-import { replaceTargetActiveEffect } from "../active-effect-replacement.ts";
+import { resolveAfterHitTimedDamageAndSave } from "./attack-hit-damage-spell-casts.ts";
 import type {
   BattleSpellExecutionSource,
   SupportedSpellInvocation,
@@ -50,20 +49,13 @@ import type {
   SpellMechanics,
 } from "@dnd/surface/surface/types";
 
-import {
-  type AttackSpellDamageAddition,
-  type BattleActDiscoveryCandidate,
-  type BattleExecutableSpellInvocation,
-  type BattleResolutionResult,
-  type BattleState,
-} from "../../battle-state-execution.ts";
+import { type BattleActDiscoveryCandidate } from "../../battle-state-execution.ts";
 import { CombatantId } from "../../identity.ts";
 import { supportedDamageAmountExpr } from "../spells-execution-facts.ts";
 import { scalarBuffActiveEffectExpiration } from "../spells-profiles-support.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
-  SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
@@ -143,8 +135,6 @@ const SpellTurnStartDamageAndSaveEffectSchema = Schema.Struct({
   }),
   expiresAt: BattleActiveEffectExpirationSchema,
 });
-type AfterHitTimedDamageAndSaveResolveInput =
-  SpellProcedureProfileResolveInput<AfterHitTimedDamageAndSaveInvocation>;
 
 function admitAfterHitTimedDamageAndSave(
   spell: BattleSpellExecutionSource,
@@ -542,58 +532,6 @@ function admitAfterHitTimedDamageAndSaveMechanics(
 
 function discoverAfterHitTimedDamageAndSaveCastAct(): readonly BattleActDiscoveryCandidate[] {
   return [];
-}
-
-function applyAfterHitTimedDamageAndSaveSpellEffect(
-  state: BattleState,
-  targetId: CombatantId,
-  invocation: Extract<
-    BattleExecutableSpellInvocation,
-    { readonly procedure: "afterHitTimedDamageAndSave" }
-  >,
-): BattleState {
-  return replaceTargetActiveEffect(
-    state,
-    targetId,
-    (effect) =>
-      effect.kind === "spellTurnStartDamageAndSave" &&
-      effect.sourceProcedureRef === invocation.sourceProcedureRef &&
-      effect.sourceCombatantId === invocation.activeEffect.sourceCombatantId,
-    {
-      ...invocation.activeEffect,
-      sourceProcedureRef: invocation.sourceProcedureRef,
-    },
-  );
-}
-
-function resolveAfterHitTimedDamageAndSave(
-  input: AfterHitTimedDamageAndSaveResolveInput,
-): BattleResolutionResult {
-  const damageAddition: AttackSpellDamageAddition = {
-    kind: "attackSpellDamageAddition",
-    sourceProcedure: "afterHitTimedDamageAndSave",
-    sourceProcedureRef: input.invocation.sourceProcedureRef,
-    sourceCombatantId: input.input.subject.casterId,
-    damage: {
-      expr: input.invocation.immediateDamage.expr,
-      damageType: input.invocation.immediateDamage.damageType,
-    },
-  };
-  return resolveAfterHitSlotSpellDamageCast({
-    input: input.input,
-    frame: input.input.frame,
-    fillSet: input.fillSet,
-    casterId: input.input.subject.casterId,
-    invocation: input.invocation,
-    targetId: input.input.target.combatantId,
-    damageAddition,
-    applyEffect: (state) =>
-      applyAfterHitTimedDamageAndSaveSpellEffect(
-        state,
-        input.input.target.combatantId,
-        input.invocation,
-      ),
-  });
 }
 
 const AfterHitTimedDamageAndSaveInvocationSchema =

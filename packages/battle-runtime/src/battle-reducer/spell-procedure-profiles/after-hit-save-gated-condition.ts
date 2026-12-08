@@ -3,7 +3,6 @@ import { AttackOutcomeTriggerExecutionSchema } from "../attack-outcome-codecs.ts
 import { leveledSpellInvocationOptions } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 
-import { optionalProperty } from "../../optional-property.ts";
 import type {
   BattleSpellExecutionSource,
   SupportedSpellInvocation,
@@ -29,9 +28,10 @@ import type {
 //   - UBIQUITOUS_LANGUAGE.md: Rider, Bonus Action, Saving Throw, Restrained,
 //     Concentration, Spell Slot, and Spell Invocation.
 //
-// What stays in shared infrastructure:
-//   - The attack-hit interrupt checkpoint and eligibility orchestration stay in
-//     dispatcher.ts until the after-hit rider family migrates together.
+// What lives elsewhere:
+//   - Its casting at the hit is a use among the hit's things
+//     (attack-hit-effect-spells.ts), and its spends and effect are
+//     attack-hit-effect-spell-casts.ts.
 //   - The metamagic table entry remains Wave 9 migration work.
 
 import { DamageTypeSchema, DiceExprSchema } from "@dnd/surface/surface/schema";
@@ -43,40 +43,11 @@ import type {
   OngoingEffectMechanicsOperation,
   SpellMechanics,
 } from "@dnd/surface/surface/types";
-import type { BattleInterruptTrigger } from "../../battle-interrupt-triggers.ts";
-import {
-  type AvailableBattleAct,
-  type BattleCreatureState,
-  type BattleFill,
-  type BattleResolutionInputForSubject,
-  type BattleResolutionResult,
-  type BattleSpellSavingThrowOutcomeValue,
-} from "../../battle-state-execution.ts";
-import { snapshotBattle } from "../dispatcher.ts";
-import type { BattleSubject } from "../../battle-subjects.ts";
-import { type CombatantId } from "../../identity.ts";
-import { afterHitSaveGatedConditionSavingThrowOutcomeHole } from "../after-hit-save-gated-condition-hole.ts";
-import {
-  maybeOpenInterruptWindow,
-  maybeOpenPostCastReadySpellCastWindow,
-  maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices,
-} from "../interrupt-execution.ts";
-import { spellReplayContinuation } from "../spell-reaction-continuation.ts";
-
-import { needsHolesResult } from "../needs-holes-result.ts";
-import { invalidResult } from "../result-helpers.ts";
-import { spellCastInterruptFrame } from "../spell-cast-interrupt-frame.ts";
-import {
-  applyFailedSaveSpellConditionEffects,
-  selectFailedSaveConditionEffect,
-} from "../spells-active-effects.ts";
-import { spellFillSet, type SpellFillSet } from "../spells-resolve-fill-set.ts";
-import { spendSpellCastResources } from "../spells-resolve-resources.ts";
-import { spellActTurnResourceAvailable } from "../spell-turn-resources.ts";
+import { type AvailableBattleAct } from "../../battle-state-execution.ts";
+import { castAfterHitSaveGatedCondition } from "./attack-hit-effect-spell-casts.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
-  SpellProcedureProfileResolveInput,
 } from "./profile.ts";
 import { Schema } from "effect";
 import {
@@ -125,24 +96,6 @@ type AfterHitSaveGatedConditionInvocation = Extract<
   SupportedSpellInvocation,
   { readonly procedure: "afterHitSaveGatedCondition" }
 >;
-type AttackHitBonusActionSpellCommandSubject = Extract<
-  BattleSubject,
-  {
-    readonly tag: "runtimeCommand";
-    readonly command: "castAttackHitBonusActionSpell";
-  }
->;
-type AfterHitSaveGatedConditionBattleResolutionInput =
-  BattleResolutionInputForSubject<AttackHitBonusActionSpellCommandSubject> & {
-    readonly target: BattleCreatureState;
-    readonly handledInterruptTrigger?: BattleInterruptTrigger;
-  };
-type AfterHitSaveGatedConditionFillSet = Extract<
-  SpellFillSet,
-  { readonly tag: "ok" }
->;
-type AfterHitSaveGatedConditionResolveInput =
-  SpellProcedureProfileResolveInput<AfterHitSaveGatedConditionInvocation>;
 type AfterHitSaveGatedConditionMechanicsFacts =
   SpellMechanicsAdmissionSource["spellDefinitionRuleFacts"] & {
     readonly trigger: AttackOutcomeTrigger;
@@ -471,246 +424,6 @@ function discoverAfterHitSaveGatedConditionCastAct(): readonly AvailableBattleAc
   return [];
 }
 
-function afterHitSaveFailedReactionWindow(
-  input: AfterHitSaveGatedConditionResolveInput,
-  savingThrowSucceeded: boolean,
-): BattleResolutionResult | null {
-  if (savingThrowSucceeded) return null;
-  return maybeOpenInterruptWindow(
-    input.input.state,
-    {
-      trigger: "saveFailed",
-      targetId: input.input.target.combatantId,
-      sourceProcedureRef: input.invocation.sourceProcedureRef,
-      continuation: spellReplayContinuation(input.input),
-    },
-    input.input.handledInterruptTrigger,
-  );
-}
-
-function completeAfterHitSaveGatedCondition(
-  input: AfterHitSaveGatedConditionResolveInput,
-  failedTargets: readonly CombatantId[],
-): BattleResolutionResult {
-  const resourced = spendSpellCastResources({
-    state: input.input.state,
-    actorId: input.input.subject.casterId,
-    invocation: input.invocation,
-    errorState: input.input.state,
-    startConcentration: failedTargets.length > 0,
-  });
-  if (resourced.tag === "invalid") return resourced;
-  const selectedEffect = selectFailedSaveConditionEffect(
-    input.invocation.effect,
-    null,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (selectedEffect.tag !== "selected") {
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "Readied save-gate condition spell requires a fixed failed-save condition effect.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const effected = applyFailedSaveSpellConditionEffects(
-    resourced.state,
-    input.input.subject.casterId,
-    failedTargets,
-    input.invocation,
-    selectedEffect.effect,
-  );
-  const reactionWindow = maybeOpenPostCastReadySpellCastWindow({
-    state: effected,
-    subject: input.input.subject,
-    casterId: input.input.subject.casterId,
-    sourceProcedureRef: input.invocation.sourceProcedureRef,
-    spellProcedure: input.invocation.procedure,
-    targetIds: [input.input.target.combatantId],
-    ...optionalProperty(
-      "handledInterruptTrigger",
-      input.input.handledInterruptTrigger,
-    ),
-  });
-  if (reactionWindow !== null) return reactionWindow;
-  return {
-    tag: "resolved",
-    state: effected,
-    snapshot: snapshotBattle(effected),
-  };
-}
-
-function resolveAfterHitSaveGatedCondition(
-  input: AfterHitSaveGatedConditionResolveInput,
-): BattleResolutionResult {
-  const fillValidation = afterHitSaveGatedConditionFillSet(
-    input.input,
-    input.invocation,
-    input.input.target,
-    input.fillSet,
-  );
-  if (fillValidation.tag === "invalid") {
-    return fillValidation.result;
-  }
-  if (
-    !spellActTurnResourceAvailable(
-      input.input.state.currentTurnResources,
-      input.input.subject.casterId,
-      input.invocation,
-    )
-  ) {
-    return invalidResult(
-      input.input.state,
-      "staleSubject",
-      "Attack-hit Bonus Action spell is no longer available for this turn.",
-    );
-  }
-
-  const spellCastFrame = spellCastInterruptFrame({
-    casterId: input.input.subject.casterId,
-    invocation: input.invocation,
-    targetIds: [input.input.target.combatantId],
-    reactionSpellTargetFacts: fillValidation.fillSet.reactionSpellTargetFacts,
-    castingResource: { kind: "bonusAction" },
-    continuation: spellReplayContinuation(input.input),
-  });
-  const spellCastReactionWindow =
-    maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices(
-      input.input.state,
-      spellCastFrame,
-      input.input.handledInterruptTrigger,
-    );
-  if (spellCastReactionWindow !== null) {
-    return spellCastReactionWindow;
-  }
-
-  const savingThrowHole = afterHitSaveGatedConditionSavingThrowOutcomeHole(
-    input.input.state,
-    input.input.subject.casterId,
-    input.input.target,
-    input.invocation,
-  );
-  if (fillValidation.fillSet.savingThrowOutcomes === undefined) {
-    return needsHolesResult(input.input.state, input.input.subject, [
-      savingThrowHole,
-    ]);
-  }
-
-  const savingThrowSucceeded =
-    fillValidation.fillSet.savingThrowOutcomes.outcomes[0]!.succeeded;
-  const saveFailedReactionWindow = afterHitSaveFailedReactionWindow(
-    input,
-    savingThrowSucceeded,
-  );
-  if (saveFailedReactionWindow !== null) return saveFailedReactionWindow;
-  const failedTargets = savingThrowSucceeded
-    ? []
-    : [input.input.target.combatantId];
-  return completeAfterHitSaveGatedCondition(input, failedTargets);
-}
-
-function afterHitFillSetHasTargetOrRollFills(
-  fillSet: AfterHitSaveGatedConditionFillSet,
-): boolean {
-  return (
-    fillSet.targetId !== undefined ||
-    fillSet.targetList !== undefined ||
-    fillSet.targetAllocation !== undefined ||
-    fillSet.attackRoll !== undefined ||
-    fillSet.damageRoll !== undefined ||
-    fillSet.attackBurstDamageRoll !== undefined ||
-    fillSet.healingRoll !== undefined
-  );
-}
-
-function afterHitFillSetHasLifecycleFills(
-  fillSet: AfterHitSaveGatedConditionFillSet,
-): boolean {
-  return (
-    fillSet.concentrationSavingThrows.length > 0 ||
-    fillSet.damageDispositions.length > 0 ||
-    fillSet.spellDamageReductionRolls.length > 0
-  );
-}
-
-function afterHitSaveGatedConditionFillSet(
-  input: AfterHitSaveGatedConditionBattleResolutionInput,
-  invocation: AfterHitSaveGatedConditionResolveInput["invocation"],
-  target: BattleCreatureState,
-  fills: readonly BattleFill[],
-):
-  | {
-      readonly tag: "ok";
-      readonly fillSet: AfterHitSaveGatedConditionFillSet;
-    }
-  | {
-      readonly tag: "invalid";
-      readonly result: Extract<
-        BattleResolutionResult,
-        { readonly tag: "invalid" }
-      >;
-    } {
-  const fillSet = spellFillSet(
-    fills,
-    invocation,
-    input.subject.procedureRef,
-    input.subject.actorId,
-    input.state,
-  );
-  /* v8 ignore start -- @preserve -- Malformed fill set: the discovered after-hit spell subject forwards only fills for its own typed holes, so generic spell-fill parser rejection is defensive. */
-  if (fillSet.tag === "invalid") {
-    return {
-      tag: "invalid",
-      result: invalidResult(input.state, "invalidFill", fillSet.message),
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed fill set: this procedure discovers only a single Saving Throw outcome hole; targeting, attack, damage, healing, and lifecycle fills contradict that contract. */
-  if (
-    afterHitFillSetHasTargetOrRollFills(fillSet) ||
-    afterHitFillSetHasLifecycleFills(fillSet)
-  ) {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        input.state,
-        "invalidFill",
-        "Attack-hit save-gated condition spells only use Saving Throw outcome fills.",
-      ),
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  if (fillSet.savingThrowOutcomes === undefined) {
-    return { tag: "ok", fillSet };
-  }
-  const validation = validateAfterHitSaveGatedConditionSavingThrowOutcome(
-    fillSet.savingThrowOutcomes,
-    target.combatantId,
-  );
-  /* v8 ignore start -- @preserve -- Malformed saving-throw witness: discovery fixes the triggering hit target and does not request area facts; the admitted outcome path remains measured. */
-  return validation === null
-    ? { tag: "ok", fillSet }
-    : {
-        tag: "invalid",
-        result: invalidResult(input.state, "invalidFill", validation),
-      };
-  /* v8 ignore stop -- @preserve */
-}
-
-/* v8 ignore start -- @preserve -- Malformed saving-throw validator: the after-hit hole adapter fixes single-target cardinality, identity, and absence of area facts before resolution. */
-function validateAfterHitSaveGatedConditionSavingThrowOutcome(
-  value: BattleSpellSavingThrowOutcomeValue,
-  targetId: CombatantId,
-): string | null {
-  if ("area" in value) {
-    return "Single-target save-gate spell outcomes must not include area facts.";
-  }
-  return value.outcomes.length === 1 && value.outcomes[0]?.targetId === targetId
-    ? null
-    : "Single-target save-gate spell Saving Throw outcome must match the triggering hit target.";
-}
-/* v8 ignore stop -- @preserve */
-
 const AfterHitSaveGatedConditionInvocationSchema =
   spellProcedureExecutionSchema(
     Schema.Struct({
@@ -751,7 +464,7 @@ export const afterHitSaveGatedConditionProfile = {
   }),
   admitMechanics: admitAfterHitSaveGatedConditionMechanics,
   discoverCastAct: discoverAfterHitSaveGatedConditionCastAct,
-  resolve: resolveAfterHitSaveGatedCondition,
+  resolve: castAfterHitSaveGatedCondition,
 } satisfies SpellProcedureDeclaration<
   "afterHitSaveGatedCondition",
   AfterHitSaveGatedConditionInvocation

@@ -1,13 +1,16 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
 import { damageAmount } from "@dnd/shared/types";
+import { Match } from "effect";
 import type {
   AttackDamageRider,
   BattleAttackHitAfterDamage,
   BattleAttackHitUsesAfterDamage,
   BattleAttackOutcomePoint,
+  BattleHitSpellCastResumePoint,
   BattleHoleId,
   BattleResolutionResult,
+  BattleSpellCastReactionFact,
   BattleState,
   BattleTargetSpatialFact,
   TriggeredUseFills,
@@ -20,6 +23,8 @@ import {
 } from "./brutal-strike-effect.ts";
 import { openHandTechniqueHitUseEntry } from "./open-hand-technique.ts";
 import { ATTACK_DAMAGE_USE_LABEL } from "./attack-damage-use-label.ts";
+import { ONE_ATTACK_HIT_BONUS_ACTION_SPELL_MESSAGE } from "./attack-hit-bonus-action-spell-caster.ts";
+import { attackHitEffectSpellUseEntries } from "./attack-hit-effect-spells.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { punchAndGrabHitUseEntry } from "./punch-and-grab.ts";
 import { remarkableAthleteHitUseEntry } from "./remarkable-athlete-critical-movement.ts";
@@ -27,18 +32,25 @@ import { invalidResult } from "./result-helpers.ts";
 import { stunningStrikeHitUseEntry } from "./stunning-strike.ts";
 import {
   followUpAttackEntry,
+  NO_REACTION_WINDOWS,
   offeredTriggeredUse,
   resolveTriggeredUsesAtPoint,
   resolveTriggeredUsesAtPointWithDamageUses,
   resolveTriggeredUsesBeforeAttackDamage,
+  resolveTriggeredUsesBeforeAttackDamageAtUse,
+  resolveTriggeredUsesAtAttackDamage,
+  triggeredUseDecisionHoleId,
   triggeredUsesAfterAttackDamageFromOrder,
   type EarlierTriggeredUses,
   type OfferedFollowUpAttack,
   type OfferedTriggeredUse,
   type TriggeredUseBodyEntry,
-  type TriggeredUseBodyResult,
   type TriggeredUseEntry,
+  type TriggeredUseQuestion,
+  type TriggeredUseReactionWindow,
+  type TriggeredUseReactionWindows,
   type TriggeredUsesAfterAttackDamage,
+  type TriggeredUsesRunResult,
 } from "./triggered-use-stage.ts";
 import {
   weaponMasteryDamageDealtUseOffered,
@@ -58,6 +70,65 @@ export type AttackHitUsesInput = WeaponMasteryUseInput & {
   readonly attackAction: boolean;
   /** The follow-up attacks the hit offers (Cleave's, Horde Breaker's). */
   readonly followUpAttacks: readonly OfferedFollowUpAttack[];
+  /**
+   * The spells the hit offers to cast on the creature it hit (Ensnaring
+   * Strike), as its roll settled it.
+   */
+  readonly hitEffectSpellUses: readonly BattleProcedureExecutionRef[];
+  /** The table's facts for the Reaction window on a casting at the hit, once asked. */
+  readonly hitSpellCastReactionFacts:
+    | readonly BattleSpellCastReactionFact[]
+    | undefined;
+  /** Where the hit's order resumes in a spell's casting, if it does. */
+  readonly spellCastResume: BattleHitSpellCastResumePoint | null;
+};
+
+/**
+ * The casting at a hit that offers no spell to cast on the creature it hit (a
+ * Reaction attack's, a follow-up attack's).
+ */
+export const NO_HIT_SPELL_CASTING = {
+  hitEffectSpellUses: [],
+  hitSpellCastReactionFacts: undefined,
+  spellCastResume: null,
+} as const satisfies Pick<
+  AttackHitUsesInput,
+  "hitEffectSpellUses" | "hitSpellCastReactionFacts" | "spellCastResume"
+>;
+
+/**
+ * Where a hit's order runs from, and what a step of it that sets off a
+ * Reaction trigger does: from the start, or from right after the use whose
+ * step opened a Reaction window, or within the use whose spell's casting
+ * opened one, once that window has closed (with what the uses before it did).
+ */
+export type AttackHitOrder<Window extends TriggeredUseReactionWindow> = {
+  readonly resumedAfter:
+    | {
+        readonly kind: "triggeredUse" | "withinUse";
+        readonly useRef: BattleProcedureExecutionRef;
+        readonly earlier: EarlierTriggeredUses;
+      }
+    | {
+        /**
+         * At the damage, its uses decided: a spell one of them cast opened a
+         * Reaction window on its casting.
+         */
+        readonly kind: "attackDamageUses";
+        readonly earlier: EarlierTriggeredUses;
+      }
+    | null;
+  readonly reactionWindows: TriggeredUseReactionWindows<Window>;
+};
+
+/**
+ * The hit's order of an attack whose procedure opens no Reaction window at a
+ * step of it (a Reaction attack's, a follow-up attack's): it runs from the
+ * start, and a step's Reaction trigger opens no window.
+ */
+export const HIT_ORDER_WITHOUT_REACTION_WINDOWS: AttackHitOrder<never> = {
+  resumedAfter: null,
+  reactionWindows: NO_REACTION_WINDOWS,
 };
 
 /**
@@ -70,6 +141,8 @@ export type AttackHitUsesInput = WeaponMasteryUseInput & {
 type AttackHitDamageUseOffers = {
   readonly damageRiders: readonly AttackDamageRider[];
   readonly weaponDamageDiceRollChoices: readonly BattleProcedureExecutionRef[];
+  /** The spells whose damage joins the attack's that the attacker can cast (a smite). */
+  readonly damageSpellUses: readonly BattleProcedureExecutionRef[];
 };
 
 /** What the damage of a weapon attack's hit gets from its damage uses. */
@@ -81,6 +154,8 @@ type AttackHitDamageUsesTaken = {
   readonly damageRiders: readonly AttackDamageRider[];
   /** The weapon damage dice roll choices their owners took. */
   readonly weaponDamageDiceRollChoices: readonly BattleProcedureExecutionRef[];
+  /** The spell whose damage joins the attack's that its caster took, if any. */
+  readonly damageSpellUse: BattleProcedureExecutionRef | null;
 };
 
 /**
@@ -124,6 +199,9 @@ function offeredAttackDamageUses(
     ...offers.weaponDamageDiceRollChoices.map((procedureRef) =>
       offeredAttackDamageUse(procedureRef, attackerId, targetId),
     ),
+    ...offers.damageSpellUses.map((procedureRef) =>
+      offeredAttackDamageUse(procedureRef, attackerId, targetId),
+    ),
   ];
 }
 
@@ -137,16 +215,34 @@ function damageRidersTaken(
   );
 }
 
-/** What the damage gets: each rider that just happens, and each use taken. */
+/**
+ * What the damage gets: each rider that just happens, and each use taken. Two
+ * weapon damage dice roll choices are refused.
+ */
 function attackDamageUsesTaken(
   offers: AttackHitDamageUseOffers,
   chosenDamageUses: readonly BattleProcedureExecutionRef[],
-): AttackHitDamageUsesTaken {
+):
+  | AttackHitDamageUsesTaken
+  | { readonly tag: "invalid"; readonly message: string } {
+  const taken = (offered: readonly BattleProcedureExecutionRef[]) =>
+    offered.filter((procedureRef) => chosenDamageUses.includes(procedureRef));
+  const weaponDamageDiceRollChoices = taken(offers.weaponDamageDiceRollChoices);
+  /* v8 ignore start -- @preserve -- Two weapon damage dice roll choices taken at one hit: no admitted content binds two, and the damage roll fill carries only one, so the second use is refused where it is decided. */
+  if (weaponDamageDiceRollChoices.length > 1) {
+    return {
+      tag: "invalid",
+      message: "A hit can take only one weapon damage dice roll choice.",
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  // At most one spell is taken: each is cast with the attacker's one Bonus
+  // Action (hitBonusActionSpellsIssue).
+  const [damageSpellUse] = taken(offers.damageSpellUses);
   return {
     damageRiders: damageRidersTaken(offers.damageRiders, chosenDamageUses),
-    weaponDamageDiceRollChoices: offers.weaponDamageDiceRollChoices.filter(
-      (procedureRef) => chosenDamageUses.includes(procedureRef),
-    ),
+    weaponDamageDiceRollChoices,
+    damageSpellUse: damageSpellUse ?? null,
   };
 }
 
@@ -162,14 +258,19 @@ function attackDamageUsesTaken(
  * damage is dealt. On a miss nothing is offered, so an order, decision or
  * follow-up for this point is invalid.
  */
-export function resolveAttackHitUses(
-  input: AttackHitUsesInput & AttackHitDamageUseOffers,
+export function resolveAttackHitUses<
+  Window extends TriggeredUseReactionWindow = never,
+>(
+  input: AttackHitUsesInput &
+    AttackHitDamageUseOffers & { readonly order: AttackHitOrder<Window> },
 ):
-  | (Extract<TriggeredUseBodyResult, { readonly tag: "ok" }> &
-      AttackHitDamageUsesTaken & {
+  | (Extract<TriggeredUsesRunResult, { readonly tag: "ok" }> &
+      AttackHitDamageUsesTaken &
+      Pick<AttackHitUsesInput, "hitEffectSpellUses"> & {
         readonly afterDamage: TriggeredUsesAfterAttackDamage;
       })
-  | Exclude<TriggeredUseBodyResult, { readonly tag: "ok" }> {
+  | TriggeredUseQuestion
+  | Window {
   const point = attackHitPoint(input.attackRollHoleId);
   if (!input.hit) {
     const missed = resolveTriggeredUsesAtPoint({
@@ -183,6 +284,8 @@ export function resolveAttackHitUses(
           ...missed,
           damageRiders: [],
           weaponDamageDiceRollChoices: [],
+          damageSpellUse: null,
+          hitEffectSpellUses: [],
           afterDamage: {
             point,
             entries: [],
@@ -192,7 +295,9 @@ export function resolveAttackHitUses(
         }
       : missed;
   }
-  const result = resolveTriggeredUsesBeforeAttackDamage({
+  const spellsIssue = hitBonusActionSpellsIssue(input, point);
+  if (spellsIssue !== null) return spellsIssue;
+  const stage = {
     state: input.state,
     fills: input.fills,
     point,
@@ -202,22 +307,73 @@ export function resolveAttackHitUses(
       input.attacker.combatantId,
       input.target.combatantId,
     ),
-  });
+    reactionWindows: input.order.reactionWindows,
+  };
+  const result = resolveAttackHitOrderFrom(stage, input.order.resumedAfter);
   if (result.tag !== "ok") return result;
   const { chosenDamageUses, ...uses } = result;
   const taken = attackDamageUsesTaken(input, chosenDamageUses);
-  /* v8 ignore start -- @preserve -- Two weapon damage dice roll choices taken at one hit: no admitted content binds two, and the damage roll fill carries only one, so the second use is refused where it is decided. */
-  if (taken.weaponDamageDiceRollChoices.length > 1) {
-    return {
-      tag: "invalid",
-      message: "A hit can take only one weapon damage dice roll choice.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
+  if ("tag" in taken) return taken;
   const sapped = weaponMasterySapOnHit({ ...input, state: uses.state });
   return sapped.tag === "ok"
-    ? { ...uses, ...taken, state: sapped.state }
+    ? {
+        ...uses,
+        ...taken,
+        hitEffectSpellUses: input.hitEffectSpellUses,
+        state: sapped.state,
+      }
     : sapped;
+}
+
+/** The hit's order from the start, or from where it stopped for a window. */
+function resolveAttackHitOrderFrom<Window extends TriggeredUseReactionWindow>(
+  stage: Parameters<typeof resolveTriggeredUsesBeforeAttackDamage<Window>>[0],
+  resumedAfter: AttackHitOrder<Window>["resumedAfter"],
+): ReturnType<typeof resolveTriggeredUsesBeforeAttackDamage<Window>> {
+  if (resumedAfter === null)
+    return resolveTriggeredUsesBeforeAttackDamage(stage);
+  // The use the order resumes at, or none when it resumes at the damage.
+  const atUse = Match.value(resumedAfter).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      triggeredUse: ({ useRef }) => ({ kind: "afterUse" as const, useRef }),
+      withinUse: ({ useRef }) => ({ kind: "withinUse" as const, useRef }),
+      attackDamageUses: () => null,
+    }),
+  );
+  return atUse === null
+    ? resolveTriggeredUsesAtAttackDamage(stage, resumedAfter.earlier)
+    : resolveTriggeredUsesBeforeAttackDamageAtUse(
+        stage,
+        resumedAfter.earlier,
+        atUse,
+      );
+}
+
+/**
+ * Two spells taken at one hit, refused: each of them (a smite, Ensnaring
+ * Strike) is cast with the attacker's one Bonus Action. A spell ordered after
+ * the damage, taken once a smite was cast with the damage, is refused where it
+ * is cast, its Bonus Action already spent.
+ */
+function hitBonusActionSpellsIssue(
+  input: Pick<AttackHitUsesInput, "fills" | "hitEffectSpellUses"> &
+    Pick<AttackHitDamageUseOffers, "damageSpellUses">,
+  point: BattleAttackOutcomePoint,
+): { readonly tag: "invalid"; readonly message: string } | null {
+  const taken = [...input.damageSpellUses, ...input.hitEffectSpellUses].filter(
+    (useRef) =>
+      input.fills.decisions.some(
+        (fill) =>
+          fill.holeId === triggeredUseDecisionHoleId(point, useRef) &&
+          fill.value !== "decline",
+      ),
+  );
+  return taken.length > 1
+    ? {
+        tag: "invalid",
+        message: ONE_ATTACK_HIT_BONUS_ACTION_SPELL_MESSAGE,
+      }
+    : null;
 }
 
 /**
@@ -274,7 +430,10 @@ export function attackHitUsesAfterDamageWork(
       };
 }
 
-type AttackHitAfterDamageInput = {
+type AttackHitAfterDamageInput = Pick<
+  AttackHitUsesInput,
+  "hitEffectSpellUses"
+> & {
   readonly afterDamage: TriggeredUsesAfterAttackDamage;
   readonly criticalHit: boolean;
   readonly brutalStrikeChosen: boolean;
@@ -294,6 +453,7 @@ export function attackHitAfterDamage(
     targetSpatialFacts: input.targetSpatialFacts,
     relocatedCreatureIds: [...input.afterDamage.earlier.relocatedCreatureIds],
     damageUseRefs: input.afterDamage.damageUses.map((use) => use.useRef),
+    hitEffectSpellUses: input.hitEffectSpellUses,
   };
 }
 
@@ -350,6 +510,18 @@ function attackHitUseEntries(
           },
           point,
         ),
+    ...attackHitEffectSpellUseEntries(
+      {
+        state: input.state,
+        attackerId: input.attacker.combatantId,
+        targetId: input.target.combatantId,
+        useRefs: input.hitEffectSpellUses,
+        fills: input.fills,
+        reactionFacts: input.hitSpellCastReactionFacts,
+        spellCastResume: input.spellCastResume,
+      },
+      point,
+    ),
     ...input.followUpAttacks.map(followUpAttackEntry),
   ].flatMap((entry) => (entry === null ? [] : [entry]));
 }
@@ -384,7 +556,7 @@ export function resolveAnyAttackHitUses(
     readonly attackRollHoleId: BattleHoleId;
     readonly hit: boolean;
   },
-): TriggeredUseBodyResult {
+): TriggeredUsesRunResult {
   const point = {
     attackRollHoleId: input.attackRollHoleId,
     outcome: "attackHit",
@@ -458,7 +630,7 @@ type SubjectAttackHitUseQuestion = {
 /** A hit point's question or invalid fill, as the subject's result. */
 function subjectAttackHitUseQuestion(
   input: SubjectAttackHitUseInput,
-  uses: Exclude<TriggeredUseBodyResult, { readonly tag: "ok" }>,
+  uses: TriggeredUseQuestion,
 ): SubjectAttackHitUseQuestion {
   return uses.tag === "invalid"
     ? {

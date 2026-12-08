@@ -47,7 +47,6 @@ import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
 import { withEndedOngoingFeatureFlightFallCleanup } from "./ended-ongoing-feature-flight-fall-cleanup.ts";
 export {
   attackDamageContinuationConcentrationFrame,
-  attackHitBonusActionSpellReactionChoices,
   interruptCheckpointFrame,
   interruptChoices,
   interruptWindowProgress,
@@ -76,6 +75,7 @@ export {
   unofferedEligibleResponders,
 } from "./battle-snapshot.ts";
 import {
+  sameBattleSubject,
   type BattleSubject,
   type BattleSubjectAction,
   type BattleInterruptSubject,
@@ -129,7 +129,6 @@ import {
   resolveCreatureTypeProtectionPossessionAttemptCommand,
   resolveProtectionRelevantEffectSaveCommand,
 } from "./protection-charm-procedures.ts";
-import { resolveCastAttackHitBonusActionSpellCommand } from "./attack-hit-bonus-action-spell-procedures.ts";
 import { resolveD20TestRerollFills } from "./d20-test-reroll-fills.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { battleReducerRouteForInterrupt } from "./interrupt-route-projection.ts";
@@ -251,6 +250,7 @@ type ResolveBattleSubjectInternalOptions = {
   readonly attackResolvers: BattleAttackRouteResolvers;
   readonly interruptRouteOptions: BattleInterruptRouteOptions;
   readonly readiedActionActorId?: CombatantId;
+  readonly settledAttackHitContinuation?: AdmittedReplayContinuationSubject;
 };
 
 type OwnEffectEndingCommandSubject =
@@ -359,6 +359,12 @@ export function resolveAdmittedReplayContinuationSubject(
       executionRegistry,
       attackResolvers,
       interruptRouteOptions: admitted.interruptRouteOptions,
+      ...optionalProperty(
+        "settledAttackHitContinuation",
+        admitted.interruptRouteOptions.attackHitOrderProgress === undefined
+          ? undefined
+          : admitted,
+      ),
     },
   );
 }
@@ -538,7 +544,6 @@ const INTERRUPT_COMMAND_REQUIRES_CHECKPOINT = {
   releaseReadiedAction: true,
   releaseReadiedAttack: true,
   castTriggeredReactionSpell: true,
-  castAttackHitBonusActionSpell: true,
   opportunityAttack: true,
   retaliationAttack: true,
 } as const satisfies Record<BattleInterruptSubject["command"], boolean>;
@@ -720,12 +725,12 @@ function interruptConsumerRouteOptions(
         options.spellAttackSequenceProgress,
       ),
       ...optionalProperty(
-        "pendingAttackDamageReductions",
-        options.pendingAttackDamageReductions,
+        "attackHitOrderProgress",
+        options.attackHitOrderProgress,
       ),
       ...optionalProperty(
-        "pendingAttackDamageAdditions",
-        options.pendingAttackDamageAdditions,
+        "pendingAttackDamageReductions",
+        options.pendingAttackDamageReductions,
       ),
       ...optionalProperty(
         "spatialMeleeSpellAttackProxyCommitCheckpoint",
@@ -902,7 +907,7 @@ function battleSubjectObligationAdmissionResult(
       "Pending Stat Block Multiattack dispatches must be resolved, Movement or Drop Prone may be taken between attacks, or the turn must end before other battle subjects.",
     );
   }
-  if (paidSpellCastCheckpointMatchesSubject(input, options)) {
+  if (committedBattleSubjectContinuationMatchesSubject(input, options)) {
     return null;
   }
   if (
@@ -926,7 +931,20 @@ function battleSubjectObligationAdmissionResult(
     : invalidResult(input.state, "staleSubject", actionEligibilityIssue);
 }
 
-function paidSpellCastCheckpointMatchesSubject(
+function settledAttackHitContinuationMatchesSubject(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): boolean {
+  return (
+    options.settledAttackHitContinuation !== undefined &&
+    sameBattleSubject(
+      input.subject,
+      options.settledAttackHitContinuation.input.subject,
+    )
+  );
+}
+
+function committedBattleSubjectContinuationMatchesSubject(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): boolean {
@@ -934,7 +952,9 @@ function paidSpellCastCheckpointMatchesSubject(
     spatialMeleeSpellAttackProxyCommitCheckpointMatchesSubject(
       input,
       options,
-    ) || siphoningSpellCastCommitCheckpointMatchesSubject(input, options)
+    ) ||
+    siphoningSpellCastCommitCheckpointMatchesSubject(input, options) ||
+    settledAttackHitContinuationMatchesSubject(input, options)
   );
 }
 
@@ -1398,16 +1418,6 @@ function resolveBattleSubjectAfterD20TestRerolls(
       }
       if (subject.command === "castTriggeredReactionSpell") {
         return resolveCastTriggeredReactionSpellCommand(
-          {
-            ...input,
-            subject,
-            ...handledInterruptRouteOption,
-          },
-          options.executionRegistry,
-        );
-      }
-      if (subject.command === "castAttackHitBonusActionSpell") {
-        return resolveCastAttackHitBonusActionSpellCommand(
           {
             ...input,
             subject,

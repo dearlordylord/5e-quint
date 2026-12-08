@@ -1104,7 +1104,7 @@ type CompleteMarkedDamageRiderAdmissionProjection =
 
 function markedDamageRiderOperationIndices(
   mechanics: OngoingEffectMechanics,
-  matches: (operation: OngoingEffectOperation) => unknown,
+  matches: (operation: OngoingEffectOperation) => boolean,
 ): readonly number[] {
   return mechanics.operations.flatMap((operation, index) =>
     matches(operation) ? [index] : [],
