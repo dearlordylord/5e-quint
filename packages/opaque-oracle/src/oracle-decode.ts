@@ -408,9 +408,8 @@ function literalStrings(ast: AST.AST): readonly string[] {
       return ast.types.flatMap(literalStrings);
     case "Suspend":
       return literalStrings(ast.thunk());
-    default:
-      return [];
   }
+  return [];
 }
 
 function uniqueIssues(

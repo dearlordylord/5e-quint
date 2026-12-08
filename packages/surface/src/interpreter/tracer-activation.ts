@@ -333,13 +333,13 @@ export function tracePhase(
       }
       return resId;
     }
-    /* v8 ignore start -- @preserve -- ActivationPhase is a decoded tagged union exhausted above */
-    default: {
-      const _exhaustive: never = phase;
-      throw new Error(`unhandled phase: ${String(_exhaustive)}`);
-    }
-    /* v8 ignore stop -- @preserve */
   }
+  /* v8 ignore start -- @preserve -- ActivationPhase is a decoded tagged union exhausted above */
+  {
+    const _exhaustive: never = phase;
+    throw new Error(`unhandled phase: ${String(_exhaustive)}`);
+  }
+  /* v8 ignore stop -- @preserve */
 }
 
 function describeTargetAutoSuccess(

@@ -419,5 +419,12 @@ describe("Surface trace helper branches", () => {
     );
 
     expect(nodes).toHaveLength(2);
+    expect(edges).toEqual(
+      nodes.map((node) => ({
+        from: traceNodeId("effect"),
+        to: node.id,
+        relation: "persists_until",
+      })),
+    );
   });
 });

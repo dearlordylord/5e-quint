@@ -1407,7 +1407,9 @@ function isSpellAttackLaterDamageEffect(
   );
 }
 
-function isConcreteDamageType(value: unknown): value is DamageType {
+function isConcreteDamageType(
+  value: SpellAttackDamageEffect["damageType"],
+): value is DamageType {
   return (
     typeof value === "string" && DAMAGE_TYPES.some((type) => type === value)
   );

@@ -335,6 +335,52 @@ function runSelfTest() {
 
   const result = buildKernelCoverage({ root });
   assert.deepEqual(result.issues, []);
+  const rawObligationsPath = path.join(
+    root,
+    "plans",
+    "rules-kernel-coverage",
+    "obligations.jsonl",
+  );
+  const initialRawObligations = fs.readFileSync(rawObligationsPath, "utf8");
+  const rawObligations = initialRawObligations
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  const rawLocator = ".references/srd-5.2.1/spells.md#Sanctuary";
+  writeFile(
+    path.join(root, ".references", "srd-5.2.1", "spells.md"),
+    "#### Sanctuary\nA warded target requires a Wisdom saving throw.\n",
+  );
+  rawObligations[0].kind = "profile-procedure";
+  rawObligations[0].surfaceEvidence = [rawLocator];
+  const writeRawObligations = () =>
+    writeFile(
+      rawObligationsPath,
+      rawObligations.map((record) => JSON.stringify(record)).join("\n") + "\n",
+    );
+  writeRawObligations();
+  assert.deepEqual(buildKernelCoverage({ root }).issues, []);
+  rawObligations[0].surfaceEvidence = [];
+  writeRawObligations();
+  const missingRawIssue =
+    "BATTLE.SAMPLE is covered but has no existing local SRD 5.2.1 surfaceEvidence source.";
+  assert.ok(buildKernelCoverage({ root }).issues.includes(missingRawIssue));
+  rawObligations[0].surfaceEvidence = [
+    ".references/srd-5.2.1/missing.md#Sanctuary",
+  ];
+  writeRawObligations();
+  assert.ok(buildKernelCoverage({ root }).issues.includes(missingRawIssue));
+  fs.mkdirSync(path.join(root, ".references", "srd-5.2.1", "directory.md"));
+  rawObligations[0].surfaceEvidence = [
+    ".references/srd-5.2.1/directory.md#Sanctuary",
+  ];
+  writeRawObligations();
+  assert.ok(buildKernelCoverage({ root }).issues.includes(missingRawIssue));
+  rawObligations[0].kind = "boundary-protocol";
+  rawObligations[0].surfaceEvidence = [];
+  writeRawObligations();
+  assert.deepEqual(buildKernelCoverage({ root }).issues, []);
+  writeFile(rawObligationsPath, initialRawObligations);
   assert.equal(result.matrix.summary.byStatus.covered, 1);
   assert.equal(result.matrix.summary.byStatus["boundary-only"], 1);
   assert.equal(result.matrix.qntOwnerRoles.length, 6);

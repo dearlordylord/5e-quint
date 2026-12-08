@@ -1,24 +1,18 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { ESLint, Linter } from "eslint";
 import parser from "@typescript-eslint/parser";
-import existing from "./switch-defaults-existing.json" with { type: "json" };
-import rule, { createSwitchDefaultsRule } from "./switch-defaults.mjs";
+import rule from "./switch-defaults.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-function lint(
-  code,
-  path = "packages/example/src/index.ts",
-  selectedRule = rule,
-) {
+function lint(code, path = "packages/example/src/index.ts") {
   return new Linter({ cwd: root }).verify(
     code,
     {
       files: ["**/*.ts"],
       languageOptions: { parser },
-      plugins: { dnd: { rules: { "switch-defaults": selectedRule } } },
+      plugins: { dnd: { rules: { "switch-defaults": rule } } },
       rules: { "dnd/switch-defaults": "error" },
     },
     { filename: root + path },
@@ -42,42 +36,24 @@ test("accepts object properties named default and explicit cases", () => {
   );
 });
 
-test("an existing file exception does not allow another switch default", () => {
-  const path = Object.keys(existing)[0];
-  assert.ok(path, "the frozen existing-site census must be present");
-  const code = readFileSync(root + path, "utf8");
-  assert.deepEqual(lint(code, path), []);
+test("rejects a default even when its body has a never guard", () => {
   const messages = lint(
-    code +
-      "\nfunction unregisteredFallback(value: string) { switch (value) { default: return value; } }\n",
-    path,
+    'function read(value: "a") { switch (value) { case "a": return 1; default: { const exhaustive: never = value; return exhaustive; } } }',
   );
   assert.equal(messages.length, 1);
   assert.equal(messages[0].messageId, "newDefault");
-});
-
-test("rejects restoring the removed choice-count default exception", () => {
-  const path = "packages/surface/src/interpreter/tracer-rule-labels.ts";
-  const fingerprint =
-    "2d6f04607f963547d51669eff0c7b61d27c9cf0a4c683a4155459dbc0f777e2e";
-  const code = readFileSync(root + path, "utf8");
-  assert.deepEqual(lint(code, path), []);
-  const messages = lint(
-    code,
-    path,
-    createSwitchDefaultsRule({
-      ...existing,
-      [path]: { ...existing[path], [fingerprint]: 1 },
-    }),
+  assert.deepEqual(
+    lint(
+      'function read(value: "a") { switch (value) { case "a": return 1; } const exhaustive: never = value; return exhaustive; }',
+    ),
+    [],
   );
-  assert.equal(messages.length, 1);
-  assert.equal(messages[0].messageId, "unusedException");
-  assert.ok(messages[0].message.includes(fingerprint));
 });
 
 for (const path of [
   "packages/mcp/src/switch-default-control.ts",
   "packages/surface/src/switch-default-control.ts",
+  "packages/surface/src/interpreter/tracer-rule-labels.ts",
 ]) {
   test(`ordinary root config rejects a new default in ${path}`, async () => {
     const eslint = new ESLint({ cwd: root });

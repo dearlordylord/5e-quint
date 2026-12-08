@@ -2036,6 +2036,29 @@ function validateCoveredEvidence(rootPath, obligation, markerIndex) {
   const bridgeOwners = obligation.bridgeOwners ?? [];
   const runtimeOwners = obligation.runtimeOwners ?? [];
   const parityWitnesses = obligation.parityWitnesses ?? [];
+  const requiresRawSource = [
+    "profile-procedure",
+    "active-effect-lifecycle",
+    "resource-sequencing",
+    "projection-scalar",
+  ].includes(obligation.kind);
+  const hasLocalRawSource = (obligation.surfaceEvidence ?? []).some(
+    (evidence) => {
+      if (typeof evidence !== "string") return false;
+      const sourcePath = evidence.split("#", 1)[0];
+      return (
+        /^\.references\/srd-5\.2\.1\/[^/]+\.md$/.test(sourcePath) &&
+        fs
+          .statSync(path.join(rootPath, sourcePath), { throwIfNoEntry: false })
+          ?.isFile()
+      );
+    },
+  );
+  if (requiresRawSource && !hasLocalRawSource) {
+    issues.push(
+      `${obligation.id} is covered but has no existing local SRD 5.2.1 surfaceEvidence source.`,
+    );
+  }
   if (qntOwners.length === 0)
     issues.push(`${obligation.id} is covered but has no qntOwners.`);
   if (runtimeOwners.length === 0)

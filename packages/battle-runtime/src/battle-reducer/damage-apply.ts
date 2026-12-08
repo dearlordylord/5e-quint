@@ -76,6 +76,7 @@ import {
   type BattleDeathSavingThrowHole,
   type BattleFlySpeedGrantEndFallCleanupFrame,
   type BattleFill,
+  type BattleHoleId,
   type BattleDamageRelationshipDecision,
   type BattleDamageRelationshipDecisions,
   type BattleReadiedSpell,
@@ -641,12 +642,14 @@ export function damageLifecycleConcentrationSavingThrowHoles(input: {
   ];
 }
 
-export function fillsMatchingHoleIds<F extends { readonly holeId: unknown }>(
+export function fillsMatchingHoleIds<
+  F extends { readonly holeId: BattleHoleId },
+>(
   fills: readonly F[],
-  holes: readonly { readonly holeId: unknown }[],
+  holes: readonly { readonly holeId: BattleHoleId }[],
 ): readonly F[] {
-  const holeIds = new Set(holes.map((hole) => String(hole.holeId)));
-  return fills.filter((fill) => holeIds.has(String(fill.holeId)));
+  const holeIds = new Set(holes.map((hole) => hole.holeId));
+  return fills.filter((fill) => holeIds.has(fill.holeId));
 }
 
 export function damageLifecycleConcentrationSavingThrowFillCheck(input: {

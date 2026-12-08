@@ -880,17 +880,16 @@
     {
       "id": "switch-default-admission",
       "classification": "mechanically-enforceable",
-      "requirement": "Reject new TypeScript switch default branches; preserve and expose exact existing-site exceptions.",
+      "requirement": "Reject TypeScript switch default branches without grandfathered exceptions.",
       "sources": [
         {
           "path": "CLAUDE.md",
           "clause": "Do not use a `default` branch., original root-a499ea74d211ed73"
         }
       ],
-      "scope": "Ordinary root ESLint TypeScript inputs. Prospective admission is enforced. Current continuation records 76 remaining legacy branches in 28 owner files after two admitted-union formatter syntax conversions; the original census was 78 branches in 29 files.",
+      "scope": "Ordinary root ESLint TypeScript inputs. All 76 remaining defaults in 28 owner files are removed in the current continuation; combined compiler/runtime qualification remains pending.",
       "mechanism": [
         "scripts/eslint-rules/switch-defaults.mjs",
-        "scripts/eslint-rules/switch-defaults-existing.json",
         "eslint.config.mjs:dnd/switch-defaults"
       ],
       "negativeControls": [
@@ -898,24 +897,23 @@
         "scripts/eslint-rules/switch-defaults.test.mjs"
       ],
       "ordinaryGate": "Existing pnpm lint:eslint and check:eslint-rules:self-test paths; no new CI stage.",
-      "disposition": "Replace prospective no-default prose with syntax enforcement. Exact token/owner/discriminant fingerprints and counts avoid a blanket file exemption.",
+      "disposition": "Delete the allowance registry and enforce every switch default through the existing ESLint gate.",
       "limits": [
-        "76 remaining legacy branches are not migrated; universal Match adoption and mandatory Match implementation remain open. No package-local standalone config claim.",
-        "Root now matches the exact registered C instruction body. Final combined qualification and check-cost reporting remain independent; no historical control or timing was renewed by the two syntax conversions.",
-        "The original root semantic follow-up still has nine engineering/host gaps. Reducing the allowance population by two does not close those semantic gaps."
+        "Three manual Match conversions preserve admitted typed behavior; two change null/undefined error behavior outside that contract. Runtime and compiler qualification tracked independently.",
+        "This syntax rule does not establish universal semantic correctness or mandate Match for every union decision."
       ],
       "currentContinuation": {
         "owner": "root-residual-dispositions.json:legacyDefaultFollowup",
         "historicalEvidence": "switch-defaults-enforcement.json retains its original candidate census, registry hash, site positions, controls and timings; these are historical, not rerun current evidence.",
         "currentPopulation": {
-          "remainingBranches": 76,
-          "ownerFiles": 28
+          "remainingBranches": 0,
+          "migratedOwnerFiles": 28
         },
         "historicalPopulation": {
           "branches": 78,
           "ownerFiles": 29
         },
-        "limits": "Two typed formatter syntax conversions are not missing-case bug fixes. Existing never guards already enforced exhaustiveness there. Malformed inputs bypassing the typed contract are outside the preserved behavior claim."
+        "limits": "73 exact fallback-body relocations and three manual Match conversions; no missing-case bug-fix claim."
       },
       "allowanceDriftRepair": {
         "detectedFailure": "Focused ESLint rejected describeProficiencyGrant because an unrelated allowance was removed. Restored its795de9b fingerprint; actual removed choice-count default is2d6f0460. Earlier source-only review did not prove fingerprint ownership.",
@@ -926,7 +924,14 @@
           "configuredTracerAndRuleLint": "PASS",
           "allRegisteredOwnersActualRuleProbe": "PASS28files/76allowances;0.849s; no missing or excess defaults"
         },
-        "cost": "One map comparison per existing allowance during ordinary lint; no new CI stage, registry or standalone broad run."
+        "cost": "One map comparison per existing allowance during ordinary lint; no new CI stage, registry or standalone broad run.",
+        "status": "Historical evidence at published 033c1a0b4; superseded by complete removal of registry and allowance mechanism."
+      },
+      "zeroAllowanceQualification": {
+        "focusedRuleTests": "PASS7/7; node:test duration934.59686ms",
+        "negativeControl": "Actual root config rejects a default in formerly grandfathered tracer-rule-labels.ts; never-guard default rejected and post-switch guard accepted.",
+        "implementationReceipt": "/tmp/dnd-default-migration-implementation.json",
+        "remainingQualification": "Combined source compiler and three manual runtime branches pending."
       }
     },
     {

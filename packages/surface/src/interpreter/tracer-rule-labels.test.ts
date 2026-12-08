@@ -156,8 +156,8 @@ describe("Surface trace rule labels", () => {
         accessPreventionMeans: "mundane_or_magical",
         targetRelation: "loose",
       }),
-    ).toContain(
-      "weapon, nonmagical, metal, caster_can_see, manufactured, max_20_lb",
+    ).toBe(
+      "\nfilter: weapon, nonmagical, metal, caster_can_see, manufactured, max_20_lb, medium_or_smaller, mundane_or_magical_access_prevention, loose",
     );
     expect(
       describeObjectFilter({ targetRelation: "not_worn_or_carried" }),
