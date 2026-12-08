@@ -128,6 +128,8 @@ export {
   characterBattleResourceMaxPointsForExecutionFacts,
   characterBattleResourceMaxUsesForExecutionFacts,
   characterBattleResourceForUnit,
+  admitCharacterBattleResourceForUnit,
+  type CharacterBattleResourceUnitAdmission,
   characterBattleResourceSupportedForUnit,
   unitIsSupportedClassFeatureSpellFreeCastResource,
   classFeatureSpellFreeCastGrantsForUnit,

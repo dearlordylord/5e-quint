@@ -1763,7 +1763,7 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/spells.md#Antimagic Field",
-        ".references/srd-5.2.1/rules-glossary.md#Emanation",
+        ".references/srd-5.2.1/rules-glossary.md#Emanation [Area of Effect]",
         "UBIQUITOUS_LANGUAGE.md#Spellcasting",
         "UBIQUITOUS_LANGUAGE.md#Action Lifecycle"
       ],
@@ -4153,7 +4153,7 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/character-creation.md#Create Your Character",
-        ".references/srd-5.2.1/character-creation.md#Step 5: Fill in Details",
+        ".references/srd-5.2.1/character-creation.md#Step 5: Character Creation Details",
         ".references/srd-5.2.1/rules-glossary.md#Character Sheet",
         ".references/srd-5.2.1/playing-the-game.md#The Order of Combat",
         ".references/srd-5.2.1/playing-the-game.md#Hit Points",
@@ -4586,7 +4586,7 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/spells.md#Dragon's Breath",
-        ".references/srd-5.2.1/rules-glossary.md#Cone",
+        ".references/srd-5.2.1/rules-glossary.md#Cone [Area of Effect]",
         ".references/srd-5.2.1/rules-glossary.md#Concentration"
       ],
       "title": "Battle Dragon's Breath target-granted Magic action resolves Cone save-for-half damage"
@@ -5099,7 +5099,7 @@
         ".references/srd-5.2.1/playing-the-game.md#Falling Unconscious",
         ".references/srd-5.2.1/rules-glossary.md#Concentration",
         ".references/srd-5.2.1/rules-glossary.md#Incapacitated",
-        ".references/srd-5.2.1/rules-glossary.md#Unconscious",
+        ".references/srd-5.2.1/rules-glossary.md#Unconscious [Condition]",
         ".references/srd-5.2.1/spells.md#Shield of Faith",
         ".references/srd-5.2.1/spells.md#Eldritch Blast",
         "UBIQUITOUS_LANGUAGE.md#Hit Points and Death",
@@ -5517,8 +5517,8 @@
       ],
       "status": "covered",
       "surfaceEvidence": [
-        ".references/srd-5.2.1/rules-glossary.md#Prone",
-        ".references/srd-5.2.1/rules-glossary.md#Unconscious",
+        ".references/srd-5.2.1/rules-glossary.md#Prone [Condition]",
+        ".references/srd-5.2.1/rules-glossary.md#Unconscious [Condition]",
         ".references/srd-5.2.1/playing-the-game.md#Advantage/Disadvantage",
         "UBIQUITOUS_LANGUAGE.md#Conditions",
         "UBIQUITOUS_LANGUAGE.md#Advantage-and-Disadvantage"
@@ -5551,7 +5551,7 @@
       ],
       "status": "covered",
       "surfaceEvidence": [
-        ".references/srd-5.2.1/rules-glossary.md#Prone",
+        ".references/srd-5.2.1/rules-glossary.md#Prone [Condition]",
         ".references/srd-5.2.1/playing-the-game.md#Advantage/Disadvantage",
         "UBIQUITOUS_LANGUAGE.md#Conditions",
         "UBIQUITOUS_LANGUAGE.md#Advantage-and-Disadvantage"
@@ -5635,10 +5635,10 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/rules-glossary.md#Blinded [Condition]",
-        ".references/srd-5.2.1/rules-glossary.md#Restrained",
-        ".references/srd-5.2.1/rules-glossary.md#Paralyzed",
-        ".references/srd-5.2.1/rules-glossary.md#Petrified",
-        ".references/srd-5.2.1/rules-glossary.md#Stunned",
+        ".references/srd-5.2.1/rules-glossary.md#Restrained [Condition]",
+        ".references/srd-5.2.1/rules-glossary.md#Paralyzed [Condition]",
+        ".references/srd-5.2.1/rules-glossary.md#Petrified [Condition]",
+        ".references/srd-5.2.1/rules-glossary.md#Stunned [Condition]",
         ".references/srd-5.2.1/playing-the-game.md#Advantage/Disadvantage",
         "UBIQUITOUS_LANGUAGE.md#Conditions",
         "UBIQUITOUS_LANGUAGE.md#Advantage-and-Disadvantage"
@@ -5673,13 +5673,13 @@
         ".references/srd-5.2.1/playing-the-game.md#Unseen Attackers and Targets",
         ".references/srd-5.2.1/playing-the-game.md#Ranged Attacks",
         ".references/srd-5.2.1/equipment.md#Properties",
-        ".references/srd-5.2.1/rules-glossary.md#Grappled",
+        ".references/srd-5.2.1/rules-glossary.md#Grappled [Condition]",
         ".references/srd-5.2.1/rules-glossary.md#Blinded [Condition]",
         ".references/srd-5.2.1/rules-glossary.md#Blindsight",
         ".references/srd-5.2.1/rules-glossary.md#Dodge [Action]",
         ".references/srd-5.2.1/rules-glossary.md#Help [Action]",
-        ".references/srd-5.2.1/rules-glossary.md#Invisible",
-        ".references/srd-5.2.1/rules-glossary.md#Unconscious",
+        ".references/srd-5.2.1/rules-glossary.md#Invisible [Condition]",
+        ".references/srd-5.2.1/rules-glossary.md#Unconscious [Condition]",
         "UBIQUITOUS_LANGUAGE.md#Advantage-and-Disadvantage"
       ],
       "title": "Every attack-roll route asks one collector for its Advantage and Disadvantage sources, each named, so a source reaches every attack roll its RAW text covers whatever the target or means"
@@ -6307,7 +6307,7 @@
       ],
       "status": "covered",
       "surfaceEvidence": [
-        ".references/srd-5.2.1/classes.md#Level 6: Ability Score Improvement",
+        ".references/srd-5.2.1/classes.md#L4822-L4824",
         ".references/srd-5.2.1/classes.md#Level 7: Additional Fighting Style",
         ".references/srd-5.2.1/feats.md#Repeatable"
       ],
@@ -7370,7 +7370,7 @@
         ".references/srd-5.2.1/equipment.md#Strength",
         ".references/srd-5.2.1/equipment.md#Slow",
         ".references/srd-5.2.1/classes.md#Hamstring Blow",
-        ".references/srd-5.2.1/classes.md#Stunning Strike",
+        ".references/srd-5.2.1/classes.md#Level 5: Stunning Strike",
         ".references/srd-5.2.1/spells.md#Haste",
         ".references/srd-5.2.1/spells.md#Slow",
         ".references/srd-5.2.1/spells.md#Combining Spell Effects",

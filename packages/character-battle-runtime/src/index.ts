@@ -15,14 +15,12 @@ import {
   combatantKnockedOutUnconscious,
   battleObjectIsOnGround,
   heldItemBattleObjectId,
-  admitResourceFeature,
+  admitCharacterBattleResourceForUnit,
   combatantHasActiveDruidWildShape,
   classFeatureSpellFreeCastGrantsForResource,
   characterBattleResourceIsPointPool,
-  characterBattleResourceForUnit,
   characterBattleResourceMaxPointsForExecutionFacts,
   characterBattleResourceMaxUsesForExecutionFacts,
-  characterBattleResourceSupportedForUnit,
   resourceFeatureExecutionFacts,
   scoreModifier,
   type BattleCreatureState,
@@ -1840,7 +1838,9 @@ function characterBattleOwnedUnitResource(input: {
       "battleResourceUnitUnsupported",
       "Battle handoff unit resources must reference supported resource Units.",
     );
-  return Match.value(admitResourceFeature(input.ownership.unit)).pipe(
+  return Match.value(
+    admitCharacterBattleResourceForUnit(input.ownership.unit),
+  ).pipe(
     Match.discriminatorsExhaustive("tag")({
       rejected: unsupported,
       admitted: (admission) =>
@@ -1852,19 +1852,16 @@ function characterBattleOwnedUnitResource(input: {
             procedure: admission.procedure,
           },
         }),
-      notBattleOwned: () =>
-        characterBattleResourceSupportedForUnit(input.ownership.unit)
-          ? Result.succeed({
-              tag: "unitResource" as const,
-              ...input,
-              resourceAdmission: {
-                tag: "battleResource" as const,
-                executionFacts: characterBattleResourceForUnit(
-                  input.ownership.unit,
-                ),
-              },
-            })
-          : unsupported(),
+      battleResource: ({ executionFacts }) =>
+        Result.succeed({
+          tag: "unitResource" as const,
+          ...input,
+          resourceAdmission: {
+            tag: "battleResource" as const,
+            executionFacts,
+          },
+        }),
+      notBattleOwned: unsupported,
     }),
   );
 }

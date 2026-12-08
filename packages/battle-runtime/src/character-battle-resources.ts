@@ -90,6 +90,7 @@ import {
   admitResourceFeature,
   resourceFeatureExecutionFacts,
   type AdmittedResourceFeature,
+  type ResourceFeatureAdmission,
   type UnboundResourceFeatureProcedure,
 } from "./procedure-admission/resource-feature-admission.ts";
 import {
@@ -1310,6 +1311,24 @@ export function characterBattleResourceForUnit(
   return resource;
 }
 
+export type CharacterBattleResourceUnitAdmission =
+  | ResourceFeatureAdmission
+  | {
+      readonly tag: "battleResource";
+      readonly executionFacts: CharacterBattleResourceExecutionFacts;
+    };
+
+export function admitCharacterBattleResourceForUnit(
+  unit: UnitRecord,
+): CharacterBattleResourceUnitAdmission {
+  const feature = admitResourceFeature(unit);
+  if (feature.tag !== "notBattleOwned") return feature;
+  const executionFacts = legacyCharacterBattleResourceForUnitOrNull(unit);
+  return executionFacts === null
+    ? feature
+    : { tag: "battleResource", executionFacts };
+}
+
 export function characterBattleResourceSupportedForUnit(
   unit: UnitRecord,
 ): boolean {
@@ -1325,11 +1344,20 @@ export function unitIsSupportedClassFeatureSpellFreeCastResource(
 function characterBattleResourceForUnitOrNull(
   unit: UnitRecord,
 ): CharacterBattleResourceExecutionFacts | null {
-  const resourceFeature = admitResourceFeature(unit);
-  if (resourceFeature.tag === "rejected") return null;
-  if (resourceFeature.tag === "admitted") {
-    return resourceFeatureExecutionFacts(resourceFeature.procedure);
-  }
+  const admission = admitCharacterBattleResourceForUnit(unit);
+  return Match.value(admission).pipe(
+    Match.discriminatorsExhaustive("tag")({
+      rejected: () => null,
+      notBattleOwned: () => null,
+      admitted: ({ procedure }) => resourceFeatureExecutionFacts(procedure),
+      battleResource: ({ executionFacts }) => executionFacts,
+    }),
+  );
+}
+
+function legacyCharacterBattleResourceForUnitOrNull(
+  unit: UnitRecord,
+): CharacterBattleResourceExecutionFacts | null {
   const freeCastResource = classFeatureSpellFreeCastResource(unit);
   if (freeCastResource !== null) {
     return freeCastResource;

@@ -9,6 +9,7 @@ import {
   type CharacterBattleMetamagicInit,
   characterBattleMetamagicState,
   characterBattleResourceForUnit,
+  admitCharacterBattleResourceForUnit,
   characterBattleResourceMaxPoints,
   characterBattleResourceMaxUses,
   characterBattleResourceSupportedForUnit,
@@ -450,6 +451,39 @@ describe("character battle resource projections", () => {
       sorceryPointResourcePoolRef: resourcePoolRef,
       spellUseLimit: "one_per_spell_unless_option_allows_stacking",
       knownOptions: metamagic.knownOptions,
+    });
+  });
+
+  test("resource admission projects supported mechanics only once", () => {
+    const unit = unitLibrary.requireUnit(authoredUnitId("fighter_second_wind"));
+    if (unit.kind !== "class_feature") {
+      throw new Error("Expected a class feature resource fixture.");
+    }
+    let reads = 0;
+    const observed = {
+      ...unit,
+      get mechanics() {
+        reads += 1;
+        return unit.mechanics;
+      },
+    };
+    const expected = characterBattleResourceForUnit(observed);
+    const singleProjectionReads = reads;
+    reads = 0;
+
+    expect(admitCharacterBattleResourceForUnit(observed)).toEqual({
+      tag: "battleResource",
+      executionFacts: expected,
+    });
+    expect(singleProjectionReads).toBeGreaterThan(0);
+    expect(reads).toBe(singleProjectionReads);
+  });
+
+  test("resource admission reports unsupported Units without throwing", () => {
+    expect(
+      admitCharacterBattleResourceForUnit(spellRecord("acid_splash")),
+    ).toEqual({
+      tag: "notBattleOwned",
     });
   });
 
