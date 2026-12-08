@@ -456,8 +456,8 @@ describe("character battle resource projections", () => {
 
   test("resource admission projects supported mechanics only once", () => {
     const unit = unitLibrary.requireUnit(authoredUnitId("fighter_second_wind"));
-    if (unit.kind !== "class_feature") {
-      throw new Error("Expected a class feature resource fixture.");
+    if (unit.kind !== "class_feature" || unit.className !== "fighter") {
+      throw new Error("Expected a Fighter class feature resource fixture.");
     }
     let reads = 0;
     const observed = {
