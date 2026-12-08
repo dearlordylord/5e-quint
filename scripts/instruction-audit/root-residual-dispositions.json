@@ -2561,5 +2561,24 @@
     },
     "partialBenchmark": "Stopped old9a/e7comparison; incomplete sample excluded. Baseline refreshed to73 with identical lock/native modules.",
     "qualification": "Strict declaration emission and exact manifest inspection PASS; current production cohort qualified. Final CI and paired current-master check costs remain pending."
+  },
+  "finalMeasuredCheckCost": {
+    "before": "73d7acf98eec024d841f7f9f86c1e8f6a64f95b5",
+    "after": "770bbf2573b7924db2ab95f8e99e6296f3f45f61",
+    "command": "pnpm lint",
+    "samplesPerSide": 3,
+    "passedSamples": 6,
+    "verdict": "inconclusive",
+    "receipt": "check-cost-master73-770/review.json",
+    "limits": "Overlapping ranges; paired deltas change sign; no whole-CI or causal speed claim. Later docs/generated-plan/evidence changes are not a new timed revision."
+  },
+  "finalStandingGuidePruning": {
+    "paths": ["docs/agents/QNT-MBT.md", "docs/agents/verification.md"],
+    "disposition": "Removed after confirming both are only in frozen conditionA and absentB/C. Concrete executable gates and independent domain contracts preserved; unearned global advisory claims retired without pretending they are enforced.",
+    "owners": [
+      "qnt-language-reconciliation.json:terminalProseDisposition",
+      "verification-reconciliation.json:terminalProseDisposition"
+    ],
+    "remaining": "Exact63B C root; issue-tracker navigation is not a standing workflow policy."
   }
 }

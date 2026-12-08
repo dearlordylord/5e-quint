@@ -12,4 +12,5 @@ them and authored identity out of execution dispatch.
 New reducer semantics must extend a
 [rules-kernel semantic obligation](../../plans/rules-kernel-coverage/) and
 connect QNT ownership to production TypeScript through MBT or deterministic
-replay. Follow the [QNT/MBT policy](../../docs/agents/QNT-MBT.md).
+replay. [Run-block gate](../../scripts/check-qnt-run-block-separation.cjs) ·
+[Driver closure gate](../../scripts/check-mbt-driver-closure.cjs).

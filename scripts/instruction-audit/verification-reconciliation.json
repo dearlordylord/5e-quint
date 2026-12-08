@@ -17,7 +17,9 @@
       "sourceSha256": "f8b0509948c52ba152fb2a632334eb6fa5bca898fe839017e75bc38d64fb87e3",
       "classification": "mechanically-enforceable",
       "concept": "Read actual working-tree contents including unstaged edits",
-      "disposition": "retain input-admission gap"
+      "disposition": "retain input-admission gap",
+      "terminalProseDisposition": "partial-mechanical-owner-retained-prose-deleted",
+      "terminalBoundary": "Working-tree source receipts cover their current admitted files; this is not universal input admission."
     },
     {
       "sourceLines": [9, 14],
@@ -31,7 +33,9 @@
       "sourceSha256": "609cc7006f018cd932ed413bc4658f359bc07b48c2adfc8126d1349517c94798",
       "classification": "mechanically-enforceable",
       "concept": "Do not omit untracked/ignored/generated/external admitted inputs or clean-tree admission",
-      "disposition": "retain input-admission gap"
+      "disposition": "retain input-admission gap",
+      "terminalProseDisposition": "retired-optional-C-with-existing-gates-preserved",
+      "terminalBoundary": "Untracked/ignored/generated/external admission and clean-tree requirements remain only where specific executable owners implement them; broad advisory assertion retired."
     },
     {
       "sourceLines": [9, 14],
@@ -115,14 +119,18 @@
       "sourceSha256": "9343b3751a0e25e588102e2af05eb4e4d1b9e0ccff84a930e635eeab8a8e3540",
       "classification": "mechanically-enforceable",
       "concept": "Reuse only unchanged relevant inputs and execution preconditions",
-      "disposition": "retain semantic stage-reuse gap"
+      "disposition": "retain semantic stage-reuse gap",
+      "terminalProseDisposition": "retired-optional-C",
+      "terminalBoundary": "Manual evidence-reuse judgment retired; no universal host behavior enforcement."
     },
     {
       "sourceLines": [72, 73],
       "sourceSha256": "2410d5e46f385eb65eabfff909749e6a068f6787563ac3c5818b730cd2e4e270",
       "classification": "mechanically-enforceable",
       "concept": "Invalidate reused stage evidence by relevant inputs rather than commit alone",
-      "disposition": "retain semantic stage-reuse gap; automated source receipts conservatively include HEAD"
+      "disposition": "retain semantic stage-reuse gap; automated source receipts conservatively include HEAD",
+      "terminalProseDisposition": "retired-optional-C-with-existing-receipt-owner",
+      "terminalBoundary": "Existing receipt HEAD/source/runtime fingerprints remain conservative; no claim to cover every precondition."
     },
     {
       "sourceLines": [75, 76],
@@ -150,14 +158,18 @@
       "sourceSha256": "9395c1f2dc805a13f293e4bbdf105b207363dbc1e247b3360ae192ea91efee63",
       "classification": "mechanically-enforceable",
       "concept": "Combine complete evidence for every required stage; unchanged preconditions for reuse; no failed/unexecuted obligation",
-      "disposition": "retain semantic stage-reuse gap"
+      "disposition": "retain semantic stage-reuse gap",
+      "terminalProseDisposition": "retired-optional-C",
+      "terminalBoundary": "Manual stage-reuse judgment retired; no new global semantic guarantee."
     },
     {
       "sourceLines": [99, 102],
       "sourceSha256": "d94a58b7e8eb04e829a7a9a0c5c85673dab7e2d92ccada3114e1b4bec470a512",
       "classification": "mechanically-enforceable",
       "concept": "Focused evidence cannot certify broader scopes; failed original run must not be called passing",
-      "disposition": "retain scope/reporting gap"
+      "disposition": "retain scope/reporting gap",
+      "terminalProseDisposition": "partial-mechanical-owner-retained-prose-deleted",
+      "terminalBoundary": "CI aggregate preserves required job success; host reporting/scoped-evidence interpretation advice retired, not automatically enforced."
     },
     {
       "sourceLines": [106, 109],
@@ -206,7 +218,9 @@
       "sourceSha256": "63f76024a2281233379f417879269e5cf695090d72a9195ef24ebedb304e500c",
       "classification": "mechanically-enforceable",
       "concept": "Generated/dependency/external/session inputs must be separately qualified for reuse",
-      "disposition": "retain semantic stage-reuse gap"
+      "disposition": "retain semantic stage-reuse gap",
+      "terminalProseDisposition": "retired-optional-C",
+      "terminalBoundary": "Generated/dependency/external/session reuse advice retired; no new universal stale-input detector."
     },
     {
       "sourceLines": [147, 149],
@@ -234,7 +248,9 @@
       "sourceSha256": "716444b714ec2b7d993b2c7fa7d8258367942f7f5a938493322fed4aa18ab8b7",
       "classification": "mechanically-enforceable",
       "concept": "Probe output must stay outside admitted source inputs",
-      "disposition": "retain input-admission gap"
+      "disposition": "retain input-admission gap",
+      "terminalProseDisposition": "retired-optional-C",
+      "terminalBoundary": "Probe-output placement guidance retired; existing admitted-input exclusions remain owned by current receipt implementation."
     },
     {
       "sourceLines": [175, 177],
@@ -347,5 +363,149 @@
       "sha256": "1bc07ce235890fdc1c0d13419ae468ee6cba39b74e1e55e31c0672118d06c012",
       "inspection": "Read current existing job definitions only; no CI run or branch protection assertion."
     }
+  },
+  "terminalProseDisposition": {
+    "decision": "Delete the entire remaining optional standing agent engineering guide under both unchanged frozen bundle prune decisions selecting C. Reclassifying its advice as an acceptance contract does not earn retention. No per-document causal claim.",
+    "sourceBefore": {
+      "path": "docs/agents/verification.md",
+      "bytes": 920,
+      "sha256": "60bfe9817a9235d80b726ae751bd7d87b5a36532b95a0da72b68432812ec8794",
+      "utf8Span": [0, 920],
+      "lines": [1, 17]
+    },
+    "sourceAfter": {
+      "path": "docs/agents/verification.md",
+      "exists": false
+    },
+    "manifestEvidence": [
+      {
+        "path": "scripts/instruction-audit/ablation-v2/text-manifest.json",
+        "sha256": "3584a39afcfb26f3dee8678ebcd9767caf9fa49a42578888d1c2310f8887e114",
+        "entries": [
+          {
+            "jsonPointer": "/conditions/A/110",
+            "path": "docs/agents/QNT-MBT.md"
+          },
+          {
+            "jsonPointer": "/conditions/A/115",
+            "path": "docs/agents/verification.md"
+          }
+        ],
+        "BcontainsNeither": true,
+        "CcontainsNeither": true
+      },
+      {
+        "path": "scripts/instruction-audit/ablation-consumer/text-manifest.json",
+        "sha256": "feab0455106275fbd987b3fc78e99d23248a82555b60acb64df88b01e73d816d",
+        "entries": [
+          {
+            "jsonPointer": "/conditions/A/110",
+            "path": "docs/agents/QNT-MBT.md"
+          },
+          {
+            "jsonPointer": "/conditions/A/115",
+            "path": "docs/agents/verification.md"
+          }
+        ],
+        "BcontainsNeither": true,
+        "CcontainsNeither": true
+      }
+    ],
+    "claims": [
+      {
+        "originalClaimIndex": 1,
+        "originalConcept": "Read actual working-tree contents including unstaged edits",
+        "terminalProseDisposition": "partial-mechanical-owner-retained-prose-deleted",
+        "boundary": "Working-tree source receipts cover their current admitted files; this is not universal input admission."
+      },
+      {
+        "originalClaimIndex": 3,
+        "originalConcept": "Do not omit untracked/ignored/generated/external admitted inputs or clean-tree admission",
+        "terminalProseDisposition": "retired-optional-C-with-existing-gates-preserved",
+        "boundary": "Untracked/ignored/generated/external admission and clean-tree requirements remain only where specific executable owners implement them; broad advisory assertion retired."
+      },
+      {
+        "originalClaimIndex": 15,
+        "originalConcept": "Reuse only unchanged relevant inputs and execution preconditions",
+        "terminalProseDisposition": "retired-optional-C",
+        "boundary": "Manual evidence-reuse judgment retired; no universal host behavior enforcement."
+      },
+      {
+        "originalClaimIndex": 16,
+        "originalConcept": "Invalidate reused stage evidence by relevant inputs rather than commit alone",
+        "terminalProseDisposition": "retired-optional-C-with-existing-receipt-owner",
+        "boundary": "Existing receipt HEAD/source/runtime fingerprints remain conservative; no claim to cover every precondition."
+      },
+      {
+        "originalClaimIndex": 20,
+        "originalConcept": "Combine complete evidence for every required stage; unchanged preconditions for reuse; no failed/unexecuted obligation",
+        "terminalProseDisposition": "retired-optional-C",
+        "boundary": "Manual stage-reuse judgment retired; no new global semantic guarantee."
+      },
+      {
+        "originalClaimIndex": 21,
+        "originalConcept": "Focused evidence cannot certify broader scopes; failed original run must not be called passing",
+        "terminalProseDisposition": "partial-mechanical-owner-retained-prose-deleted",
+        "boundary": "CI aggregate preserves required job success; host reporting/scoped-evidence interpretation advice retired, not automatically enforced."
+      },
+      {
+        "originalClaimIndex": 28,
+        "originalConcept": "Generated/dependency/external/session inputs must be separately qualified for reuse",
+        "terminalProseDisposition": "retired-optional-C",
+        "boundary": "Generated/dependency/external/session reuse advice retired; no new universal stale-input detector."
+      },
+      {
+        "originalClaimIndex": 32,
+        "originalConcept": "Probe output must stay outside admitted source inputs",
+        "terminalProseDisposition": "retired-optional-C",
+        "boundary": "Probe-output placement guidance retired; existing admitted-input exclusions remain owned by current receipt implementation."
+      }
+    ],
+    "unchangedExecutableOwners": [
+      {
+        "path": "scripts/check-qnt-run-block-separation.cjs",
+        "sha256": "bf925e75b229bf7293dbe230d1f050490975619dcb2366ae3983ee54413ad120",
+        "scope": "Existing run-block admission/self-test, pnpm check:qnt-run-block-separation."
+      },
+      {
+        "path": "scripts/check-mbt-driver-closure.cjs",
+        "sha256": "94e7dbb1ab85b842bf56ce18aa550cf1852bdb987dbf07df4a720f787cf29300",
+        "scope": "Configured MBT import closure/budget and pure vocabulary leaves, pnpm check:mbt-driver-closure; not universal semantic purity."
+      },
+      {
+        "path": "scripts/qnt-import-closure.cjs",
+        "sha256": "d9a9566f8769bd7418dbde1b937affae5dba88c991509a04e7f163d8c968407a",
+        "scope": "Existing transitive import closure implementation."
+      },
+      {
+        "path": "scripts/verification-receipts.mjs",
+        "sha256": "d509b75febda541a7f2dfb5ccc53322ef62a922ffdbff2b0320a5a1d4d147e98",
+        "scope": "Current source/runtime receipt inputs and invalidation; not every external/generated/session precondition."
+      },
+      {
+        "path": "scripts/workspace-quality-harness.mjs",
+        "sha256": "f55e41be37d4bf5e4ee37652963fc305a36d6712fea8426f3e43aa03314d464c",
+        "scope": "Existing executed milestone orchestration."
+      },
+      {
+        "path": "scripts/verification-workflow.test.mjs",
+        "sha256": "f21d3437676e0762db0cb9d67f56695101fb2fd5234eb141238f56b5d8c982fa",
+        "scope": "Existing workflow/receipt tests, pnpm check:verification-workflow."
+      },
+      {
+        "path": ".github/workflows/quality.yml",
+        "sha256": "1bc07ce235890fdc1c0d13419ae468ee6cba39b74e1e55e31c0672118d06c012",
+        "scope": "Existing full typecheck and aggregate quality/typecheck/coverage result gate."
+      },
+      {
+        "path": "package.json",
+        "sha256": "38696e0665445de0242f3c050a712e8aa782bdbcf59bb934e44ae011563b4562",
+        "scope": "Existing command names, unchanged by prose retirement."
+      }
+    ],
+    "functionalAcceptanceLost": "None: no runtime capability, executable gate, product requirement or existing acceptance job is removed. Only optional agent advice and redundant guide narration are deleted.",
+    "universalBounds": "Global semantic parity/purity, complete arbitrary input admission and host/manual evidence reuse are not universally enforced by these existing gates. Retiring this optional text claims no new enforcement and cancels no independent domain/product contract.",
+    "originalInventory": "All original frozen claim inventories and earlier source/empirical evidence remain historical. This terminalProseDisposition supersedes earlier retain/open-as-guide decisions only.",
+    "verification": "Patch prepared outside repository only; no tests, compiler/lint checks, agents, staging or source writes."
   }
 }

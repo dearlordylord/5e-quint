@@ -25,8 +25,8 @@
     "text retained; no executable migration claimed": 1287
   },
   "sourceStates": {
-    "source-unit-edited-or-removed": 952,
-    "source-document-deleted": 2376,
+    "source-document-deleted": 2442,
+    "source-unit-edited-or-removed": 886,
     "private-source-not-published": 98,
     "source-unit-retained-verbatim": 28,
     "source-unit-retained-with-whitespace-changes": 77

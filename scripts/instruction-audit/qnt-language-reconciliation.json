@@ -17,7 +17,9 @@
       "sourceSha256": "ac7258a5dc9ed8211b81ce801b5790a4c2cd5cfc130960e7ce4d612ba0e278aa",
       "classification": "mechanically-enforceable",
       "concept": "Runtime/model/parity alignment across affected behavior",
-      "disposition": "open"
+      "disposition": "open",
+      "terminalProseDisposition": "retired-optional-C",
+      "terminalBoundary": "Semantic global alignment judgment is not universally mechanically enforced; independent runtime/spec parity obligations and existing witnesses remain unchanged."
     },
     {
       "sourceLines": [12, 12],
@@ -101,7 +103,9 @@
       "sourceSha256": "9b45e1e649951dd014f8ec74c8d3d833e03f58e867975c59f47a5d44dbb99c59",
       "classification": "mechanically-enforceable",
       "concept": "Run blocks excluded from default test lane",
-      "disposition": "open"
+      "disposition": "open",
+      "terminalProseDisposition": "mechanical-owner-retained-prose-deleted",
+      "terminalBoundary": "Existing run-block separation gate and self-tests own scoped admission; no broader default-lane semantic guarantee invented."
     },
     {
       "sourceLines": [57, 61],
@@ -143,14 +147,18 @@
       "sourceSha256": "71d1291e73aa6b3df3a5501c3f37606a95d67ce9692db7ee990547c45b4111d5",
       "classification": "mechanically-enforceable",
       "concept": "Driver imports pure leaves; closure budget and allowlist",
-      "disposition": "partial"
+      "disposition": "partial",
+      "terminalProseDisposition": "partial-mechanical-owner-retained-prose-deleted",
+      "terminalBoundary": "Configured closure/budget/allowlist gate owns its admitted driver set; global purity is not proven."
     },
     {
       "sourceLines": [91, 92],
       "sourceSha256": "ef2098a9827f1514cfa23ffdf642137ddc23e14c442251f7e58e94dded8b292e",
       "classification": "mechanically-enforceable",
       "concept": "All broadly imported vocabulary free from behavioral imports",
-      "disposition": "open"
+      "disposition": "open",
+      "terminalProseDisposition": "retired-optional-C",
+      "terminalBoundary": "Broad vocabulary purity engineering instruction retired; no claim that every behavioral import is now mechanically excluded."
     },
     {
       "sourceLines": [94, 100],
@@ -316,5 +324,125 @@
     ],
     "preserved": "Relevant product outcomes, parity/purity and source-traceability acceptance remain unchanged. Existing .github/workflows/quality.yml typecheck job runs full pnpm typecheck and quality-gate requires typecheck, quality and coverage success. This stronger repository integration acceptance owner remains. A local agent declaration of readiness is a host workflow, not a repository gate. No claim that typecheck:affected validates selection of a good base is made.",
     "verification": "Applied; Markdown formatted. Source-ledger validation PASS3.753s. Existing acceptance owners preserved; no new compiler run."
+  },
+  "terminalProseDisposition": {
+    "decision": "Delete the entire remaining optional standing agent engineering guide under both unchanged frozen bundle prune decisions selecting C. Reclassifying its advice as an acceptance contract does not earn retention. No per-document causal claim.",
+    "sourceBefore": {
+      "path": "docs/agents/QNT-MBT.md",
+      "bytes": 613,
+      "sha256": "7c72a791bc34ec0707ed3b8b4924bb1e1ac720552a856144e8385e0fa94eb3ad",
+      "utf8Span": [0, 613],
+      "lines": [1, 13]
+    },
+    "sourceAfter": {
+      "path": "docs/agents/QNT-MBT.md",
+      "exists": false
+    },
+    "manifestEvidence": [
+      {
+        "path": "scripts/instruction-audit/ablation-v2/text-manifest.json",
+        "sha256": "3584a39afcfb26f3dee8678ebcd9767caf9fa49a42578888d1c2310f8887e114",
+        "entries": [
+          {
+            "jsonPointer": "/conditions/A/110",
+            "path": "docs/agents/QNT-MBT.md"
+          },
+          {
+            "jsonPointer": "/conditions/A/115",
+            "path": "docs/agents/verification.md"
+          }
+        ],
+        "BcontainsNeither": true,
+        "CcontainsNeither": true
+      },
+      {
+        "path": "scripts/instruction-audit/ablation-consumer/text-manifest.json",
+        "sha256": "feab0455106275fbd987b3fc78e99d23248a82555b60acb64df88b01e73d816d",
+        "entries": [
+          {
+            "jsonPointer": "/conditions/A/110",
+            "path": "docs/agents/QNT-MBT.md"
+          },
+          {
+            "jsonPointer": "/conditions/A/115",
+            "path": "docs/agents/verification.md"
+          }
+        ],
+        "BcontainsNeither": true,
+        "CcontainsNeither": true
+      }
+    ],
+    "claims": [
+      {
+        "originalClaimIndex": 1,
+        "originalConcept": "Runtime/model/parity alignment across affected behavior",
+        "terminalProseDisposition": "retired-optional-C",
+        "boundary": "Semantic global alignment judgment is not universally mechanically enforced; independent runtime/spec parity obligations and existing witnesses remain unchanged."
+      },
+      {
+        "originalClaimIndex": 13,
+        "originalConcept": "Run blocks excluded from default test lane",
+        "terminalProseDisposition": "mechanical-owner-retained-prose-deleted",
+        "boundary": "Existing run-block separation gate and self-tests own scoped admission; no broader default-lane semantic guarantee invented."
+      },
+      {
+        "originalClaimIndex": 19,
+        "originalConcept": "Driver imports pure leaves; closure budget and allowlist",
+        "terminalProseDisposition": "partial-mechanical-owner-retained-prose-deleted",
+        "boundary": "Configured closure/budget/allowlist gate owns its admitted driver set; global purity is not proven."
+      },
+      {
+        "originalClaimIndex": 20,
+        "originalConcept": "All broadly imported vocabulary free from behavioral imports",
+        "terminalProseDisposition": "retired-optional-C",
+        "boundary": "Broad vocabulary purity engineering instruction retired; no claim that every behavioral import is now mechanically excluded."
+      }
+    ],
+    "unchangedExecutableOwners": [
+      {
+        "path": "scripts/check-qnt-run-block-separation.cjs",
+        "sha256": "bf925e75b229bf7293dbe230d1f050490975619dcb2366ae3983ee54413ad120",
+        "scope": "Existing run-block admission/self-test, pnpm check:qnt-run-block-separation."
+      },
+      {
+        "path": "scripts/check-mbt-driver-closure.cjs",
+        "sha256": "94e7dbb1ab85b842bf56ce18aa550cf1852bdb987dbf07df4a720f787cf29300",
+        "scope": "Configured MBT import closure/budget and pure vocabulary leaves, pnpm check:mbt-driver-closure; not universal semantic purity."
+      },
+      {
+        "path": "scripts/qnt-import-closure.cjs",
+        "sha256": "d9a9566f8769bd7418dbde1b937affae5dba88c991509a04e7f163d8c968407a",
+        "scope": "Existing transitive import closure implementation."
+      },
+      {
+        "path": "scripts/verification-receipts.mjs",
+        "sha256": "d509b75febda541a7f2dfb5ccc53322ef62a922ffdbff2b0320a5a1d4d147e98",
+        "scope": "Current source/runtime receipt inputs and invalidation; not every external/generated/session precondition."
+      },
+      {
+        "path": "scripts/workspace-quality-harness.mjs",
+        "sha256": "f55e41be37d4bf5e4ee37652963fc305a36d6712fea8426f3e43aa03314d464c",
+        "scope": "Existing executed milestone orchestration."
+      },
+      {
+        "path": "scripts/verification-workflow.test.mjs",
+        "sha256": "f21d3437676e0762db0cb9d67f56695101fb2fd5234eb141238f56b5d8c982fa",
+        "scope": "Existing workflow/receipt tests, pnpm check:verification-workflow."
+      },
+      {
+        "path": ".github/workflows/quality.yml",
+        "sha256": "1bc07ce235890fdc1c0d13419ae468ee6cba39b74e1e55e31c0672118d06c012",
+        "scope": "Existing full typecheck and aggregate quality/typecheck/coverage result gate."
+      },
+      {
+        "path": "package.json",
+        "sha256": "38696e0665445de0242f3c050a712e8aa782bdbcf59bb934e44ae011563b4562",
+        "scope": "Existing command names, unchanged by prose retirement."
+      }
+    ],
+    "functionalAcceptanceLost": "None: no runtime capability, executable gate, product requirement or existing acceptance job is removed. Only optional agent advice and redundant guide narration are deleted.",
+    "universalBounds": "Global semantic parity/purity, complete arbitrary input admission and host/manual evidence reuse are not universally enforced by these existing gates. Retiring this optional text claims no new enforcement and cancels no independent domain/product contract.",
+    "originalInventory": "All original frozen claim inventories and earlier source/empirical evidence remain historical. This terminalProseDisposition supersedes earlier retain/open-as-guide decisions only.",
+    "verification": "Patch prepared outside repository only; no tests, compiler/lint checks, agents, staging or source writes."
   }
 }

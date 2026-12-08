@@ -1,6 +1,60 @@
 # Measured check costs by revision
 
-The newest rule self-test measurement compares original base
+## Current public lint comparison
+
+The result is **inconclusive**. All six commands passed. The wall-time ranges
+overlap, and adjacent-pair differences change sign. These three pairs do not
+establish a speedup or regression.
+
+The measured revisions are master `73d7acf98` and candidate `770bbf257`.
+Both use the same lockfile and native dependency bytes. The baseline directory
+still has its historical `master9a` name; its recorded commit is `73d7acf98`.
+
+| Pair | Master seconds | Candidate seconds | Candidate minus master |
+| ---- | -------------: | ----------------: | ---------------------: |
+| 1    |        117.991 |           101.259 |                -16.732 |
+| 2    |        121.544 |           121.928 |                 +0.384 |
+| 3    |         88.888 |            97.250 |                 +8.362 |
+
+Per-condition wall medians are **117.991 and 101.259 seconds**.
+Master spans 88.888 to 121.544 seconds; candidate spans
+97.250 to 121.928 seconds. The median paired difference is
++0.384 seconds. Child CPU medians are 181.088 and 168.978 seconds.
+
+Each sample runs ordinary uncached `pnpm lint`, including ESLint and both
+Prettier checks. Order is master then candidate, candidate then master, and master then candidate. All outputs
+and exit codes are retained in [the raw samples](check-cost-master73-770/samples.json)
+and [the measurement review](check-cost-master73-770/review.json).
+
+The public lint command explicitly sets a 4096 MiB Node heap on both sides.
+The outer 3072 MiB setting does not override that argument. `GOMEMLIMIT=3GiB`
+is a soft target, not an RSS cap. No aggregate memory peak was measured.
+The host exposes 12 logical CPUs. Load averages change from
+20.225, 19.558, 16.571 to 8.306, 8.883, 12.219. Cache and host load remain
+uncontrolled. No separate limiter profile was run. Three pairs bound resource
+use; no statistical significance or causal interpretation is claimed.
+
+This comparison excludes the interrupted earlier9a/e7 attempt. Later guide
+removal, generated SDK snapshots and this report are not a new timed revision.
+The measurement does not cover builds, coverage, proof lanes, queue time or
+whole-CI critical paths.
+
+## Compiler qualification cost
+
+One affected typecheck on `0a975e539` passed 14 packages in **1216.643 seconds**
+with stable inputs. That is an observed cost, not a paired before/after result.
+The later master integration used targeted strict declaration emission.
+An invalid type import failed after 185.960 seconds. After correction, emission
+completed in 261.402 seconds wall time, and manifest inspection passed in
+4.741 seconds without another compile. The resulting bundle has 425 files and
+10,288,459 bytes. Existing compiler checks caught the import error.
+
+No reliable whole-CI speed change is established. The older measurements below
+retain their original revisions and workload limits.
+
+## Earlier rule self-test measurement
+
+The earlier rule self-test measurement compares original base
 `825f142319b5972375807c3b5f3657555c2f3432` with candidate
 `76781f2cd` in three alternating pairs. All six public commands passed;
 both worktrees were clean after measurement. Passing tests grew **20 → 122**.
