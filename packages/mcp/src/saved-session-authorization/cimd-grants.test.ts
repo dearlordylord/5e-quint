@@ -106,11 +106,9 @@ test.each(["none", "private_key_jwt"] as const)(
         ),
       );
       expect(registration.status).toBe(201);
-      const registered = await registration.json();
-      expect(registered.grant_types).toEqual([
-        "authorization_code",
-        "refresh_token",
-      ]);
+      await expect(registration.json()).resolves.toMatchObject({
+        grant_types: ["authorization_code", "refresh_token"],
+      });
       const unsupportedRegistration = await runtime.runPromise(
         service.handle(
           new Request(new URL("/api/auth/oauth2/register", origin), {

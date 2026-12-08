@@ -492,7 +492,7 @@
       "implementationOwner": "packages/mcp/src/saved-session-authorization/service.ts",
       "implementationEvidence": {
         "tag": "canonicalInventory",
-        "digest": "5d455d95088c28633ef468d07c599865c30e5ca0c46ef03f3197555c81647363"
+        "digest": "6a88ef4b2f0b8813135a13728611d0f4adb3ba57a8961fc42aa194d2181a6905"
       },
       "privacyAnchor": "authorization-records",
       "privacyEvidence": {
