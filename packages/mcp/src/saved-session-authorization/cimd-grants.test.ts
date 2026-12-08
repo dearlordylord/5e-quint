@@ -105,8 +105,27 @@ test.each(["none", "private_key_jwt"] as const)(
           }),
         ),
       );
-      expect(registration.status).toBe(400);
-      await expect(registration.json()).resolves.toMatchObject({
+      expect(registration.status).toBe(201);
+      const registered = await registration.json();
+      expect(registered.grant_types).toEqual([
+        "authorization_code",
+        "refresh_token",
+      ]);
+      const unsupportedRegistration = await runtime.runPromise(
+        service.handle(
+          new Request(new URL("/api/auth/oauth2/register", origin), {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              redirect_uris: metadata.redirect_uris,
+              token_endpoint_auth_method: "none",
+              grant_types: [JWT_BEARER_GRANT],
+            }),
+          }),
+        ),
+      );
+      expect(unsupportedRegistration.status).toBe(400);
+      await expect(unsupportedRegistration.json()).resolves.toMatchObject({
         error: "invalid_client_metadata",
       });
 
