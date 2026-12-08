@@ -1082,13 +1082,13 @@
     "limits": "Finite checker validation and executable admission examples do not prove exhaustive semantics, RAW correctness, witness adequacy, arbitrary missing-context behavior, full battle initialization, present manual dry-run validity, exact cleanroom action replay or generator correctness. No causal context-benefit claim."
   },
   "coveredRawSourceTraceabilityRepair": {
-    "scope": "Mechanical local RAW source-file traceability for an existing positive subset of covered obligations; no gameplay or model changes.",
+    "scope": "Mechanical local SRD context-source preservation for all covered kernel obligations; no claim that protocol architecture derives from RAW, and no gameplay or model changes.",
     "owners": [
       "scripts/rules-kernel-coverage-check.cjs:validateCoveredEvidence",
       "scripts/rules-kernel-coverage-self-test.cjs:runSelfTest",
       "plans/rules-kernel-coverage/obligations.jsonl:surfaceEvidence"
     ],
-    "population": {
+    "initialSubsetPopulation": {
       "coveredQntOwnedRecords": 203,
       "previouslyWithLocalRawSource": 188,
       "repairedEmptyEvidenceRecords": 15,
@@ -1104,6 +1104,27 @@
       "additionalManualSourceBindingsOutsideGuard": 7,
       "protocolOrMixedKindRecordsOutsideGuard": 109,
       "exclusionReason": "The existing kind taxonomy mixes protocol/composition and gameplay obligations. Exclusion is a scope boundary, not evidence that all excluded records are protocols or that the 203-record population has universal gameplay RAW coverage."
+    },
+    "currentPopulation": {
+      "coveredQntOwnedRecords": 203,
+      "guardedContextSourceRecords": 203,
+      "kindBasedExclusions": 0,
+      "gameplayAuthorityClaim": false
+    },
+    "enforcement": "Every covered obligation must retain at least one local .references/srd-5.2.1/*.md context source that resolves to a regular file. This includes protocol obligations whose sources describe the represented gameplay context; those sources are not asserted as authority for protocol design.",
+    "qualification": {
+      "result": "PASS",
+      "command": "pnpm rules-kernel-coverage:check -- --write",
+      "controls": [
+        "resolved source accepted for gameplay and boundary-protocol records",
+        "removed source rejected for gameplay and boundary-protocol records",
+        "missing file rejected",
+        "directory.md rejected"
+      ],
+      "broadChecksRun": false,
+      "historicalResults": "initialSubsetQualification preserves the earlier94-record guard qualification; it does not qualify this widened guard.",
+      "scope": "Public self-test plus actual219-obligation inventory, including203covered records; regenerated stale matrix.json.",
+      "logSha256": "f8f58e4cb74141e74a370858b92276bf87932fc45ae42ad8d9b492be55f8d83e"
     },
     "bindings": [
       {
@@ -1337,8 +1358,8 @@
       }
     ],
     "preservation": "All 188 existing surfaceEvidence arrays and all other obligation fields/records were preserved. Historical source-text claim evidence and qualification in this receipt remain unchanged.",
-    "enforcement": "Covered records of the four guarded kinds must cite at least one local .references/srd-5.2.1/*.md path that resolves to a regular file. Missing paths, removed references, and directories named *.md fail; boundary-protocol fixtures are excluded.",
-    "qualification": {
+    "initialSubsetEnforcement": "Covered records of the four guarded kinds must cite at least one local .references/srd-5.2.1/*.md path that resolves to a regular file. Missing paths, removed references, and directories named *.md fail; boundary-protocol fixtures are excluded.",
+    "initialSubsetQualification": {
       "command": "pnpm exec node -e 'require(\"./scripts/rules-kernel-coverage-self-test.cjs\").runSelfTest()'",
       "result": "pass",
       "elapsedSeconds": 0.551,
@@ -1360,7 +1381,7 @@
       "The guard checks source-file presence, not fragment validity, rule interpretation, model/runtime equivalence, or universal RAW semantic faithfulness.",
       "New bindings were read against actual local source headings; broad family anchors are representative and do not prove exhaustive per-owner coverage.",
       "This repair does not prove authoring order, RAW reading by future agents, whole-source instruction benefit, or blinded ablation outcomes.",
-      "The 109 excluded protocol/mixed-kind records require separate classification before any broader RAW guard is justified."
+      "The original109-kind exclusion is superseded by contextual-source preservation for all203 records. The read-only follow-up suggested82 gameplay/composite,25 mixed, and2 conservative protocol-only candidates; none is exempt from contextual-source presence. These are source-classification suggestions, not proof of direct RAW authority."
     ]
   }
 }

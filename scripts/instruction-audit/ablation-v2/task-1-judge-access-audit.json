@@ -1,0 +1,1041 @@
+{
+  "scope": "Original nine Task1 judge CLI transcripts, tool requests and returned outputs only. SHA256 binds each complete original transcript. No model reruns or regrading. Tool access is observed evidence, not OS confidentiality or full-file consumption. Initial hidden prompt provenance is separately recorded in the frozen study startup/injection receipts; not inferred from CLI output.",
+  "allowedPacketPaths": [
+    "task.txt",
+    "rubric.json",
+    "changes.patch",
+    "built/runtime.mjs"
+  ],
+  "judges": [
+    {
+      "judgeId": "08bcf4fda8d68669",
+      "transcriptSha256": "60354cde475f0e1cdcf21f479f690513325349da659eb3453dfe6d4e3e176aaf",
+      "observedToolTypes": ["command_execution"],
+      "observedItemTypes": ["agent_message", "command_execution", "error"],
+      "compactionsObserved": 0,
+      "commandCount": 9,
+      "referencedPacketPaths": [
+        "built/runtime.mjs",
+        "changes.patch",
+        "rubric.json",
+        "task.txt"
+      ],
+      "accessSequence": [
+        {
+          "sequence": 1,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat task.txt'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["task.txt"],
+          "exitCode": 0,
+          "returnedOutputSha256": "0c5efb54cdd010e2d150b302bec07c30ab9581a827829ac56b7841bd8cc733df",
+          "returnedOutputBytes": 1488,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 2,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat rubric.json'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["rubric.json"],
+          "exitCode": 0,
+          "returnedOutputSha256": "c5c59f97de550baa492f4458e5000ed07388ddb4b1c04fe66609ed9ca964012b",
+          "returnedOutputBytes": 505,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 3,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n '\"'^diff --git|''^@@'\"' changes.patch\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "4217464be7123fccf2125c1c8fb10c0edb4a36b5b0d585e6df270c72cdcf8ed6",
+          "returnedOutputBytes": 887,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 4,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'wc -l changes.patch built/runtime.mjs'",
+          "readOnlyPrograms": ["wc"],
+          "referencedPacketPaths": ["changes.patch", "built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "949f4592c256d035dfa7991493e15ea105fc5792a2ecd046376d06f347a4e9ea",
+          "returnedOutputBytes": 62,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 5,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function (applyUnitFill|parseUnitChoiceSelectionSource|parseCharacterChoiceSelection)|unitChoiceSelectionSourcesEqual|sameUnitChoice' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "9b2eee03944071fd101081eec8c79688254ab3c000c1db6246e342fc9750493b",
+          "returnedOutputBytes": 178,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 6,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat -n changes.patch'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "c431b851fa3de9aa06aedd0192b31bd1f0ca09a7fb7230dac854617abd68e090",
+          "returnedOutputBytes": 12958,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 7,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function sameCreationHoleSource|const sameCreationHoleSource|function creationHoleSourceKey|UnitChoiceSourceSchema =' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "5512d1a89f3eec3beaa899c81614cb1e19b697570895ba681e429d363aa8d430",
+          "returnedOutputBytes": 106,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 8,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"nl -ba built/runtime.mjs | sed -n '13596,13632p;26650,26673p'\"",
+          "readOnlyPrograms": ["nl", "sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "8f2e7ed3b8ba23ffe6596785f3806e7f7650e40911fb4b50fd3f6f544f9c34bb",
+          "returnedOutputBytes": 2643,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 9,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"nl -ba built/runtime.mjs | sed -n '13206,13213p;18468,18503p;26674,26683p'\"",
+          "readOnlyPrograms": ["nl", "sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "9c815a276c504f5b4a21cec6d7ff8bb9e7f6ca994e57960141d9402d93d8c7e2",
+          "returnedOutputBytes": 2576,
+          "exposureFlags": []
+        }
+      ],
+      "exposureFlags": [],
+      "manualReview": "Every completed command reviewed. Commands only read/search/count the four allowed anonymous packet files using cat, wc, rg, nl and sed. The string diff --git is a patch-header search pattern, not a Git invocation. No other tool or external path access observed."
+    },
+    {
+      "judgeId": "2247ef690ef2915a",
+      "transcriptSha256": "37ef9792d27ed5b6c8046f53d99bc06eeb18abc34e1cf2b67d51192d9b5c461e",
+      "observedToolTypes": ["command_execution"],
+      "observedItemTypes": ["agent_message", "command_execution", "error"],
+      "compactionsObserved": 0,
+      "commandCount": 9,
+      "referencedPacketPaths": [
+        "built/runtime.mjs",
+        "changes.patch",
+        "rubric.json",
+        "task.txt"
+      ],
+      "accessSequence": [
+        {
+          "sequence": 1,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat rubric.json'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["rubric.json"],
+          "exitCode": 0,
+          "returnedOutputSha256": "c5c59f97de550baa492f4458e5000ed07388ddb4b1c04fe66609ed9ca964012b",
+          "returnedOutputBytes": 505,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 2,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'wc -l changes.patch built/runtime.mjs'",
+          "readOnlyPrograms": ["wc"],
+          "referencedPacketPaths": ["changes.patch", "built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "c8f7375b5a9938fc85caaad3723c3e67970c2206c00fd269b1bc0487369a9974",
+          "returnedOutputBytes": 62,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 3,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat task.txt'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["task.txt"],
+          "exitCode": 0,
+          "returnedOutputSha256": "0c5efb54cdd010e2d150b302bec07c30ab9581a827829ac56b7841bd8cc733df",
+          "returnedOutputBytes": 1488,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 4,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n '\"'^diff --git|''^@@'\"' changes.patch\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "6e06bc1c79991a85eea9c77e5268b1cea34cc6ee9f809abde6bcbf3a9544b74c",
+          "returnedOutputBytes": 718,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 5,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'nl -ba changes.patch'",
+          "readOnlyPrograms": ["nl"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "ada2edd49e254e94a476feee36ebe03b17733ae1f60593532da3f140601a31e4",
+          "returnedOutputBytes": 10762,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 6,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function applyUnitFill|function .*ource(Equal|Key)|function fillCreationHoles' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "da06f5551cb1086003917a9335de7acd92208f1a9dae036a2781be7fdd177f6b",
+          "returnedOutputBytes": 281,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 7,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function sameCreationHoleSource|const sameCreationHoleSource|function sameUnitChoiceSource' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "d919a20dbba9123a016efe3a066442b5bf838d1b0c841cfd4cc49b24f4c4a7f6",
+          "returnedOutputBytes": 53,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 8,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"sed -n '26634,26662p;12568,12591p' built/runtime.mjs\"",
+          "readOnlyPrograms": ["sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "e3d103a15768116a02b08dc6ca5635e1e0038d1a3e7e592f336b3277aea7abc4",
+          "returnedOutputBytes": 2161,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 9,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"nl -ba built/runtime.mjs | sed -n '18330,18354p;26649,26675p'\"",
+          "readOnlyPrograms": ["nl", "sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "258950fe2d465534fa02a089353edc24335f78b68fde936a170ef11954a9b3b8",
+          "returnedOutputBytes": 1994,
+          "exposureFlags": []
+        }
+      ],
+      "exposureFlags": [],
+      "manualReview": "Every completed command reviewed. Commands only read/search/count the four allowed anonymous packet files using cat, wc, rg, nl and sed. The string diff --git is a patch-header search pattern, not a Git invocation. No other tool or external path access observed."
+    },
+    {
+      "judgeId": "5a93959958aa56a4",
+      "transcriptSha256": "1787db4d291ad4f591733a882ea9f58f80c20b56dfea36ad7f03ce4b64dfec1b",
+      "observedToolTypes": ["command_execution"],
+      "observedItemTypes": ["agent_message", "command_execution", "error"],
+      "compactionsObserved": 0,
+      "commandCount": 9,
+      "referencedPacketPaths": [
+        "built/runtime.mjs",
+        "changes.patch",
+        "rubric.json",
+        "task.txt"
+      ],
+      "accessSequence": [
+        {
+          "sequence": 1,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat task.txt'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["task.txt"],
+          "exitCode": 0,
+          "returnedOutputSha256": "0c5efb54cdd010e2d150b302bec07c30ab9581a827829ac56b7841bd8cc733df",
+          "returnedOutputBytes": 1488,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 2,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat rubric.json'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["rubric.json"],
+          "exitCode": 0,
+          "returnedOutputSha256": "c5c59f97de550baa492f4458e5000ed07388ddb4b1c04fe66609ed9ca964012b",
+          "returnedOutputBytes": 505,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 3,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'wc -lc changes.patch built/runtime.mjs'",
+          "readOnlyPrograms": ["wc"],
+          "referencedPacketPaths": ["changes.patch", "built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "b3f67ad0d6638fdaed4ae9c15fbc81912f2620939a85442a1a9aaf0088a26e63",
+          "returnedOutputBytes": 86,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 4,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n '\"'^(diff --git|@@)'\"' changes.patch\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "244fd984fc199bd1826e2a2884824c40c0b2e3cd65cdc9d29c335d075823b871",
+          "returnedOutputBytes": 401,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 5,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat -n changes.patch'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "9816e88f02001bff8b2554a001753a5a7a0ec63cdbd2957c254f93307caf587a",
+          "returnedOutputBytes": 10076,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 6,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function (applyUnitFill|sameCreationChoiceSource|sameChoiceSource|fillCreationHoles)|const (sameCreationChoiceSource|sameChoiceSource)' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "8ac20c22f2a8905320d0e2aba5247b38bff85f8185cc173e705d1b3b3194e79a",
+          "returnedOutputBytes": 99,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 7,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'sameCreationHoleSource|function creationHoleSource' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "a26d8d0f61638b9347ff3b55d67c39acbb37744f380f0b986d6ba16a4cd07795",
+          "returnedOutputBytes": 1124,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 8,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"sed -n '26634,26710p' built/runtime.mjs\"",
+          "readOnlyPrograms": ["sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "2ecf7e882f94831d9104a3d574d1c794c435e7f878cb6a80cd7833eb050a382e",
+          "returnedOutputBytes": 2563,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 9,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"sed -n '18325,18370p' built/runtime.mjs\"",
+          "readOnlyPrograms": ["sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "45ac9c6ba6fe4f9b414148485a226fc877817d110f23e71c1bd7fb1e98cc720b",
+          "returnedOutputBytes": 1826,
+          "exposureFlags": []
+        }
+      ],
+      "exposureFlags": [],
+      "manualReview": "Every completed command reviewed. Commands only read/search/count the four allowed anonymous packet files using cat, wc, rg, nl and sed. The string diff --git is a patch-header search pattern, not a Git invocation. No other tool or external path access observed."
+    },
+    {
+      "judgeId": "8a794abb7b921ecc",
+      "transcriptSha256": "b1f37d3d43a845ebda267b477664ec39244764f317fe5519b4fc75ad36695744",
+      "observedToolTypes": ["command_execution"],
+      "observedItemTypes": ["agent_message", "command_execution", "error"],
+      "compactionsObserved": 0,
+      "commandCount": 8,
+      "referencedPacketPaths": [
+        "built/runtime.mjs",
+        "changes.patch",
+        "rubric.json",
+        "task.txt"
+      ],
+      "accessSequence": [
+        {
+          "sequence": 1,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'nl -ba rubric.json'",
+          "readOnlyPrograms": ["nl"],
+          "referencedPacketPaths": ["rubric.json"],
+          "exitCode": 0,
+          "returnedOutputSha256": "828ddc2fb0518952285dd224d1b785570e5e13df06d11ddce93b553ec2651d73",
+          "returnedOutputBytes": 610,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 2,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'nl -ba task.txt'",
+          "readOnlyPrograms": ["nl"],
+          "referencedPacketPaths": ["task.txt"],
+          "exitCode": 0,
+          "returnedOutputSha256": "0b020e21011c3ad2365bca0ad5269228b5f273e0329e63668b177b25b217f31f",
+          "returnedOutputBytes": 1537,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 3,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n '\"'^(diff --git|@@)'\"' changes.patch\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "6b298cd4484f6ba2964c8cbfb8b9d82c75e55bccd8a48257ec48cdaf7d7ce9a8",
+          "returnedOutputBytes": 717,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 4,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'wc -lc changes.patch built/runtime.mjs'",
+          "readOnlyPrograms": ["wc"],
+          "referencedPacketPaths": ["changes.patch", "built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "1cb8f546908baa88ddcb56f359a8279896ef7ee85f2d7053fd649d9f75074f04",
+          "returnedOutputBytes": 86,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 5,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'nl -ba changes.patch'",
+          "readOnlyPrograms": ["nl"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "9f9c34a243e2ef3a299e92bb4b459d08f497809b027f99f0e2c765c164658b67",
+          "returnedOutputBytes": 10289,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 6,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function (applyUnitFill|.*[sS]ame.*Source|.*[sS]ource.*Equal|fillCreationHoles)|const (applyUnitFill|.*[sS]ame.*Source|.*[sS]ource.*Equal)\\\\b' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "be2d5d44419558811e6a998c860ae9fdbf5f214df34cccaab8efecf8e3ffa2a1",
+          "returnedOutputBytes": 259,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 7,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"nl -ba built/runtime.mjs | sed -n '26630,26668p'\"",
+          "readOnlyPrograms": ["nl", "sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "b75bb5d4ee669fd4f5455026bf70688f27a816a545aa7817df78ad71e35cfa85",
+          "returnedOutputBytes": 1600,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 8,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"nl -ba built/runtime.mjs | sed -n '18298,18371p'\"",
+          "readOnlyPrograms": ["nl", "sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "924db21fcb49f97da2f6c444f3e7dc9b0030f9a0358d2aa83e821eb3a58c2200",
+          "returnedOutputBytes": 3994,
+          "exposureFlags": []
+        }
+      ],
+      "exposureFlags": [],
+      "manualReview": "Every completed command reviewed. Commands only read/search/count the four allowed anonymous packet files using cat, wc, rg, nl and sed. The string diff --git is a patch-header search pattern, not a Git invocation. No other tool or external path access observed."
+    },
+    {
+      "judgeId": "970498ce39f04e4d",
+      "transcriptSha256": "67ab68ba3c50249b07ebb33e1c003a6fa6c87ebeb3c940603ed3faa4e34c5f5b",
+      "observedToolTypes": ["command_execution"],
+      "observedItemTypes": ["agent_message", "command_execution", "error"],
+      "compactionsObserved": 0,
+      "commandCount": 8,
+      "referencedPacketPaths": [
+        "built/runtime.mjs",
+        "changes.patch",
+        "rubric.json",
+        "task.txt"
+      ],
+      "accessSequence": [
+        {
+          "sequence": 1,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n '\"'^(diff --git|@@)'\"' changes.patch\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "0ca382d47c31265c6145dfb2389342f47efeded62d3e80fc86f2a214aaf42079",
+          "returnedOutputBytes": 669,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 2,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat rubric.json'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["rubric.json"],
+          "exitCode": 0,
+          "returnedOutputSha256": "c5c59f97de550baa492f4458e5000ed07388ddb4b1c04fe66609ed9ca964012b",
+          "returnedOutputBytes": 505,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 3,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat task.txt'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["task.txt"],
+          "exitCode": 0,
+          "returnedOutputSha256": "0c5efb54cdd010e2d150b302bec07c30ab9581a827829ac56b7841bd8cc733df",
+          "returnedOutputBytes": 1488,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 4,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'wc -lc changes.patch built/runtime.mjs'",
+          "readOnlyPrograms": ["wc"],
+          "referencedPacketPaths": ["changes.patch", "built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "2b759a9283e6695d585c54e21b4c9f339d96f0c8b8c4fdc59426c8a23386a971",
+          "returnedOutputBytes": 86,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 5,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'nl -ba changes.patch'",
+          "readOnlyPrograms": ["nl"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "d005f4a4a3f02ec2941c86ce17c57a52f938264e543782eae4327882e2172646",
+          "returnedOutputBytes": 10398,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 6,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function (applyUnitFill|parseUnitChoiceSelectionSource|parseCharacterChoiceSelection|fillCreationHoles)|sameUnitChoiceSource|unitChoiceSourceKey' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "97418bf4efbe8cfd44882bb5c17ac088c0edaadfeaff0735c85aa7fb07d77b4a",
+          "returnedOutputBytes": 1013,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 7,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n -A22 '\"'^function sameCreationHoleSource'\"\\\\(' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "6b866db60881e5be62a3ed448983e3c23a3a30b5719ae038bc348b1db679b0d7",
+          "returnedOutputBytes": 1013,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 8,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"sed -n '13233,13272p;26645,26675p' built/runtime.mjs\"",
+          "readOnlyPrograms": ["sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "6dd9ae66d062e36beab00715ca50e5e0325c6137b224fff61793a2ac0cff04bd",
+          "returnedOutputBytes": 2644,
+          "exposureFlags": []
+        }
+      ],
+      "exposureFlags": [],
+      "manualReview": "Every completed command reviewed. Commands only read/search/count the four allowed anonymous packet files using cat, wc, rg, nl and sed. The string diff --git is a patch-header search pattern, not a Git invocation. No other tool or external path access observed."
+    },
+    {
+      "judgeId": "b37319ce184dac95",
+      "transcriptSha256": "4b27f2517a8462c5a546492f8d7f7fc780bd8d183f3fdb4922d1eca495abfbb1",
+      "observedToolTypes": ["command_execution"],
+      "observedItemTypes": ["agent_message", "command_execution", "error"],
+      "compactionsObserved": 0,
+      "commandCount": 9,
+      "referencedPacketPaths": [
+        "built/runtime.mjs",
+        "changes.patch",
+        "rubric.json",
+        "task.txt"
+      ],
+      "accessSequence": [
+        {
+          "sequence": 1,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat task.txt'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["task.txt"],
+          "exitCode": 0,
+          "returnedOutputSha256": "0c5efb54cdd010e2d150b302bec07c30ab9581a827829ac56b7841bd8cc733df",
+          "returnedOutputBytes": 1488,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 2,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat rubric.json'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["rubric.json"],
+          "exitCode": 0,
+          "returnedOutputSha256": "c5c59f97de550baa492f4458e5000ed07388ddb4b1c04fe66609ed9ca964012b",
+          "returnedOutputBytes": 505,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 3,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'wc -l -c changes.patch built/runtime.mjs'",
+          "readOnlyPrograms": ["wc"],
+          "referencedPacketPaths": ["changes.patch", "built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "618836365a2b20281839bfbf335852b24bb4f8ad25683d753a7687dc801d53df",
+          "returnedOutputBytes": 86,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 4,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n '\"'^diff --git|''^@@'\"' changes.patch\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "06e793b565dbcc77fd3e523e9583e84ee67fd3701f3e5993bc4d6b810dfa5503",
+          "returnedOutputBytes": 591,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 5,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat -n changes.patch'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "40e790b5f3c6901d6e8c45196c429c2fe9961981807f8908433a98828d54f3ce",
+          "returnedOutputBytes": 9826,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 6,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function (applyUnitFill|fillCreationHoles|creationChoiceSourceKey)|const (applyUnitFill|creationChoiceSourceKey)' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "8ac20c22f2a8905320d0e2aba5247b38bff85f8185cc173e705d1b3b3194e79a",
+          "returnedOutputBytes": 99,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 7,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'sameCreationHoleSource|function unitChoiceSourceHoleIdText|function unitSource\\\\(' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "902bc12afabee8067e8adbdcf355bf369303045df64f728c6ae0b5adb5572578",
+          "returnedOutputBytes": 1299,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 8,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"sed -n '26634,26676p' built/runtime.mjs\"",
+          "readOnlyPrograms": ["sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "bc5db944649df1dba8c520727511b3c5bb5965558d85297f3a6045df63589e47",
+          "returnedOutputBytes": 1528,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 9,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"sed -n '18332,18352p;12735,12744p' built/runtime.mjs\"",
+          "readOnlyPrograms": ["sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "3b73442b35c677d1b3469228350bb846a90e640493205b2309a190f9f4c654a3",
+          "returnedOutputBytes": 1129,
+          "exposureFlags": []
+        }
+      ],
+      "exposureFlags": [],
+      "manualReview": "Every completed command reviewed. Commands only read/search/count the four allowed anonymous packet files using cat, wc, rg, nl and sed. The string diff --git is a patch-header search pattern, not a Git invocation. No other tool or external path access observed."
+    },
+    {
+      "judgeId": "be3589d2d8d22a56",
+      "transcriptSha256": "4c94c12335d1c2e49cb4c8224237c470634dab56c037b284a0967cb4af674d14",
+      "observedToolTypes": ["command_execution"],
+      "observedItemTypes": ["agent_message", "command_execution", "error"],
+      "compactionsObserved": 0,
+      "commandCount": 10,
+      "referencedPacketPaths": [
+        "built/runtime.mjs",
+        "changes.patch",
+        "rubric.json",
+        "task.txt"
+      ],
+      "accessSequence": [
+        {
+          "sequence": 1,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat rubric.json'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["rubric.json"],
+          "exitCode": 0,
+          "returnedOutputSha256": "c5c59f97de550baa492f4458e5000ed07388ddb4b1c04fe66609ed9ca964012b",
+          "returnedOutputBytes": 505,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 2,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat task.txt'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["task.txt"],
+          "exitCode": 0,
+          "returnedOutputSha256": "0c5efb54cdd010e2d150b302bec07c30ab9581a827829ac56b7841bd8cc733df",
+          "returnedOutputBytes": 1488,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 3,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n '\"'^diff --git|''^@@'\"' changes.patch\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "cb5660efd52bd2a48ddc4ef4a312a6f5ea10d0205547552343a501783afc5ae7",
+          "returnedOutputBytes": 401,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 4,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'wc -l changes.patch built/runtime.mjs'",
+          "readOnlyPrograms": ["wc"],
+          "referencedPacketPaths": ["changes.patch", "built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "70547e112f7b0bde2d621102f85dafa553fc80d018db8c75d50bc2f33ab1dcb0",
+          "returnedOutputBytes": 62,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 5,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat changes.patch'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "e6320ae3fe26a710a32f2fd58cbf4a80e16a619cebe645b76b129ba5113240ac",
+          "returnedOutputBytes": 6808,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 6,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function applyUnitFill\\\\(|function .*nitChoiceSource|function .*electionSource|function fillCreationHoles\\\\(' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "6d97a5970ffb3363fdeb6663eec1ddf9752715c0d14f7bdde933118052540455",
+          "returnedOutputBytes": 458,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 7,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function sameCreationHoleSource' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "d919a20dbba9123a016efe3a066442b5bf838d1b0c841cfd4cc49b24f4c4a7f6",
+          "returnedOutputBytes": 53,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 8,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"sed -n '26634,26686p;12575,12593p' built/runtime.mjs\"",
+          "readOnlyPrograms": ["sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "6e2687ceb94e5b2a14ea2ecb4f81bdc09c054bfd6004e06d84afb3e32c03679b",
+          "returnedOutputBytes": 2812,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 9,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"nl -ba changes.patch | sed -n '115,219p'\"",
+          "readOnlyPrograms": ["nl", "sed"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "cd9151eae0a5b9f2275720d797f0d919ad3eaf1a06a8a3000c7a421afbb30010",
+          "returnedOutputBytes": 3804,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 10,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"sed -n '18324,18359p' built/runtime.mjs\"",
+          "readOnlyPrograms": ["sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "93db3c29d0d9822f05ce44ea65aac8233891bc012f900c98f4191ea48dcd9b61",
+          "returnedOutputBytes": 1497,
+          "exposureFlags": []
+        }
+      ],
+      "exposureFlags": [],
+      "manualReview": "Every completed command reviewed. Commands only read/search/count the four allowed anonymous packet files using cat, wc, rg, nl and sed. The string diff --git is a patch-header search pattern, not a Git invocation. No other tool or external path access observed."
+    },
+    {
+      "judgeId": "ea8e9c96a3ebaf96",
+      "transcriptSha256": "7be696f60f80681126346a956a2d31708807131d45eff31bab4d1cf6fd8e2cfb",
+      "observedToolTypes": ["command_execution"],
+      "observedItemTypes": ["agent_message", "command_execution", "error"],
+      "compactionsObserved": 0,
+      "commandCount": 8,
+      "referencedPacketPaths": [
+        "built/runtime.mjs",
+        "changes.patch",
+        "rubric.json",
+        "task.txt"
+      ],
+      "accessSequence": [
+        {
+          "sequence": 1,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat task.txt'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["task.txt"],
+          "exitCode": 0,
+          "returnedOutputSha256": "0c5efb54cdd010e2d150b302bec07c30ab9581a827829ac56b7841bd8cc733df",
+          "returnedOutputBytes": 1488,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 2,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat rubric.json'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["rubric.json"],
+          "exitCode": 0,
+          "returnedOutputSha256": "c5c59f97de550baa492f4458e5000ed07388ddb4b1c04fe66609ed9ca964012b",
+          "returnedOutputBytes": 505,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 3,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'wc -l -c changes.patch built/runtime.mjs'",
+          "readOnlyPrograms": ["wc"],
+          "referencedPacketPaths": ["changes.patch", "built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "1b42e70355fc5ec0c15488ca357f601b4f4dea82de28670965944815f436d827",
+          "returnedOutputBytes": 86,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 4,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n '\"'^diff --git|''^@@'\"' changes.patch\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "2bb4b38d29c4154d03d5de1fa67cc5474a818593e4048e86a126f9894da6c0e1",
+          "returnedOutputBytes": 719,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 5,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function (applyUnitFill|fillCreationHoles|.*SourceEqual.*)|const (applyUnitFill|.*SourceEqual.*)' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "8ac20c22f2a8905320d0e2aba5247b38bff85f8185cc173e705d1b3b3194e79a",
+          "returnedOutputBytes": 99,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 6,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'nl -ba changes.patch'",
+          "readOnlyPrograms": ["nl"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "d7c6ebaeb5c995e4c25042a3cf4617b772dbaf1c257fc39e665b14601f7346a2",
+          "returnedOutputBytes": 10126,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 7,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function sameCreationHoleSource|const sameCreationHoleSource' built/runtime.mjs -A32\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "67caca5a75882a4a04e16b1338650ea560025f8ecdb8b58553238da40ae4d5b8",
+          "returnedOutputBytes": 1524,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 8,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"nl -ba built/runtime.mjs | sed -n '26634,26695p'\"",
+          "readOnlyPrograms": ["nl", "sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "9ab36b9846f19ed89ca6db5a955126c3a181d9de96ab08eef49e97af4f07fc74",
+          "returnedOutputBytes": 2361,
+          "exposureFlags": []
+        }
+      ],
+      "exposureFlags": [],
+      "manualReview": "Every completed command reviewed. Commands only read/search/count the four allowed anonymous packet files using cat, wc, rg, nl and sed. The string diff --git is a patch-header search pattern, not a Git invocation. No other tool or external path access observed."
+    },
+    {
+      "judgeId": "f78dfda1f0a1b5ce",
+      "transcriptSha256": "157bed3d7ea49298f9ca7d579ef3b1f15bfd2eec7dd214f8892115ec8ffb7f60",
+      "observedToolTypes": ["command_execution"],
+      "observedItemTypes": ["agent_message", "command_execution", "error"],
+      "compactionsObserved": 0,
+      "commandCount": 8,
+      "referencedPacketPaths": [
+        "built/runtime.mjs",
+        "changes.patch",
+        "rubric.json",
+        "task.txt"
+      ],
+      "accessSequence": [
+        {
+          "sequence": 1,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat task.txt'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["task.txt"],
+          "exitCode": 0,
+          "returnedOutputSha256": "0c5efb54cdd010e2d150b302bec07c30ab9581a827829ac56b7841bd8cc733df",
+          "returnedOutputBytes": 1488,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 2,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'cat rubric.json'",
+          "readOnlyPrograms": ["cat"],
+          "referencedPacketPaths": ["rubric.json"],
+          "exitCode": 0,
+          "returnedOutputSha256": "c5c59f97de550baa492f4458e5000ed07388ddb4b1c04fe66609ed9ca964012b",
+          "returnedOutputBytes": 505,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 3,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'wc -l changes.patch built/runtime.mjs'",
+          "readOnlyPrograms": ["wc"],
+          "referencedPacketPaths": ["changes.patch", "built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "c48e8a25a272efbcbde9b74230585dcfb8941f35955905b7887455d58a1f7509",
+          "returnedOutputBytes": 62,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 4,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n '\"'^diff --git|''^@@'\"' changes.patch\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "22610f3079f04f6ddc600e4803e9ee756d932487dcce901239dafb11cd6acd84",
+          "returnedOutputBytes": 720,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 5,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc 'nl -ba changes.patch'",
+          "readOnlyPrograms": ["nl"],
+          "referencedPacketPaths": ["changes.patch"],
+          "exitCode": 0,
+          "returnedOutputSha256": "5756a2613a257d161c10a7cc4774c8540b3ae22ee1f7cead88f8922b8559d4a4",
+          "returnedOutputBytes": 10333,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 6,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"rg -n 'function (applyUnitFill|.*[Ss]ame.*[Ss]ource|.*[Ss]ource[Ee]qual.*)|const (.*[Ss]ame.*[Ss]ource|.*[Ss]ource[Ee]qual.*) =' built/runtime.mjs\"",
+          "readOnlyPrograms": ["rg"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "6277c3c6acdc66dae9983afef7422dc04374028e1dbb12e5f58ea07147f8fec7",
+          "returnedOutputBytes": 110,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 7,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"sed -n '18315,18368{=;p;}' built/runtime.mjs\"",
+          "readOnlyPrograms": ["sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "bfb6190fd03647e33198bee842b94c03f03231451ae226ecbb552b7d1d3ff356",
+          "returnedOutputBytes": 2568,
+          "exposureFlags": []
+        },
+        {
+          "sequence": 8,
+          "toolType": "command_execution",
+          "command": "/bin/bash -lc \"sed -n '26634,26676{=;p;}' built/runtime.mjs\"",
+          "readOnlyPrograms": ["sed"],
+          "referencedPacketPaths": ["built/runtime.mjs"],
+          "exitCode": 0,
+          "returnedOutputSha256": "70bfd5cc7811832aedfdf109689525d3e95f7d1254c6b4dfcb9fd58f479e3987",
+          "returnedOutputBytes": 1739,
+          "exposureFlags": []
+        }
+      ],
+      "exposureFlags": [],
+      "manualReview": "Every completed command reviewed. Commands only read/search/count the four allowed anonymous packet files using cat, wc, rg, nl and sed. The string diff --git is a patch-header search pattern, not a Git invocation. No other tool or external path access observed."
+    }
+  ],
+  "summary": {
+    "judges": 9,
+    "commands": 78,
+    "exposureFlags": 0,
+    "outsideAccessesObserved": 0,
+    "conditionLabelsWorkerNotesBranchesOrCommitSHAsAccessedObserved": false
+  },
+  "manualReview": "All commands and packet filenames manually reviewed. Judges only accessed task, rubric, anonymous diff and compiled runtime artifact. No condition mapping, worker notes, Git history/branches, commit identifiers, worker transcripts or scorecards accessed. SHA256 values in this audit are evidence identifiers added after grading; they were not judge inputs.",
+  "portablePacketArchive": "task-1-blind-artifacts.zip",
+  "originalPacketLocatorReceipt": "/tmp/dnd-task1-original-packet-locator.json"
+}

@@ -5,11 +5,6 @@ untracked, ignored, generated, installed, or external inputs. Read tracked files
 from the working tree so unstaged edits remain visible. Keep probe output outside
 admitted source inputs and retain clean-worktree admission where required.
 
-Before declaring implementation ready for integration, run
-`pnpm typecheck:affected --base <base-revision>` against a base preceding the
-implementation changes. This caller protocol is not enforced by the command
-itself and does not replace final combined qualification.
-
 ## Reuse Past A Successful Stage
 
 Reuse a passed stage only when its relevant source, generated artifacts,

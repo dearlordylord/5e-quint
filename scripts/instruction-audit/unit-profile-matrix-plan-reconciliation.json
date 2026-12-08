@@ -896,5 +896,34 @@
       }
     ],
     "sourceCompletionLimit": "All original claim groups have a terminal prose disposition or preserved acceptance/history owner. This does not declare feature delivery or establish retention benefit from ABC. Broad independent parents stay OPEN."
+  },
+  "finalOptionalGuidanceFollowup": {
+    "decision": "Apply unchanged frozen +2 median promotion rules selecting minimal C to optional standing coding workflow advice. Remove a repeated scheduling instruction already owned by shared resource-lock enforcement. Preserve independent product and executable acceptance contracts.",
+    "empiricalLimit": "Bundle selection is not an individual-file causal finding. No new ablation cohort, model run, score, gate qualification or product cancellation is claimed.",
+    "sourceBefore": {
+      "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",
+      "bytes": 11979,
+      "sha256": "cb955465881fba2b22ef6fa8d2942abffb27ec32525c579956be36139d6c4493"
+    },
+    "sourceAfter": {
+      "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",
+      "bytes": 11830,
+      "sha256": "3959fadbde79a4961914ef8eca9a8f1088a54b5bf2fb43e88ab60b56bad3f9e8"
+    },
+    "removedClaims": [
+      {
+        "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",
+        "field": "Markdown body",
+        "sourceLines": [274, 275],
+        "sourceUtf8Span": [11830, 11979],
+        "sourceSha256": "311ce8566f8a72f1ba5635ef4b6aa7217199984743de95d4dbcbcca2d538ccfe",
+        "sourceText": "- [ ] reviewer loop convergence: after implementation, run reviewer loop for at\n      least two rounds and continue until no important fixes remain.\n",
+        "disposition": "optional-unearned-selected-C",
+        "replacement": "",
+        "classification": "irreducible-judgment"
+      }
+    ],
+    "preserved": "Relevant product outcomes, parity/purity and source-traceability acceptance remain unchanged. Existing .github/workflows/quality.yml typecheck job runs full pnpm typecheck and quality-gate requires typecheck, quality and coverage success. This stronger repository integration acceptance owner remains. A local agent declaration of readiness is a host workflow, not a repository gate. No claim that typecheck:affected validates selection of a good base is made.",
+    "verification": "Applied; Markdown formatted. Source-ledger validation PASS3.753s. Existing acceptance owners preserved; no new compiler run."
   }
 }

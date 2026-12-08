@@ -29,10 +29,6 @@ owner that a real user would exercise:
 - battle runtime for act discovery, fill protocol, resolution, and battle
   snapshots when the rule is battle-executable.
 
-This is big work. Do not attempt it as one monolithic change. Split it into
-small vertical slices, keep each slice mergeable, and treat the level matrix as
-the control surface for progress.
-
 ## Non-Goals
 
 - Do not add PHB+ authored ids, names, slugs, prose, examples, source headings,
@@ -336,10 +332,6 @@ Every implementation task in this plan must include:
   relevant SRD passage in `.references/srd-5.2.1/` and check
   `UBIQUITOUS_LANGUAGE.md`. The test or inventory row must trace modeled rules
   to concrete local RAW anchors.
-- **Reviewer-loop convergence**: after implementation, run RAW traceability,
-  ubiquitous-language/domain-language, architecture/connascence, and code-review
-  passes. Fix every reasonable finding, reject only with a concrete reason, and
-  repeat until no reasonable findings remain.
 
 For every task, run focused SDK tests for its touched level and retain the
 existing level-5 tracer regression. Typecheck packages whose implementation or

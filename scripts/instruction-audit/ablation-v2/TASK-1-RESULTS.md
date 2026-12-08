@@ -31,3 +31,5 @@ document bytes. Cumulative input includes repeated cached prefixes. Two A
 deadline rows retain their last reported counts and may omit final unreported
 usage; they are not complete cost measurements. The extraction publishes only
 whitelisted numeric counters and transcript hashes, without account metadata.
+
+[Original anonymous judge packets](task-1-blind-artifacts.zip), [per-file hashes](task-1-blind-artifacts-manifest.json), and [observed judge accesses](task-1-judge-access-audit.json) preserve the original nine judging sessions. Packaging adds no new scores or model runs.

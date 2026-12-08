@@ -2036,12 +2036,6 @@ function validateCoveredEvidence(rootPath, obligation, markerIndex) {
   const bridgeOwners = obligation.bridgeOwners ?? [];
   const runtimeOwners = obligation.runtimeOwners ?? [];
   const parityWitnesses = obligation.parityWitnesses ?? [];
-  const requiresRawSource = [
-    "profile-procedure",
-    "active-effect-lifecycle",
-    "resource-sequencing",
-    "projection-scalar",
-  ].includes(obligation.kind);
   const hasLocalRawSource = (obligation.surfaceEvidence ?? []).some(
     (evidence) => {
       if (typeof evidence !== "string") return false;
@@ -2054,9 +2048,9 @@ function validateCoveredEvidence(rootPath, obligation, markerIndex) {
       );
     },
   );
-  if (requiresRawSource && !hasLocalRawSource) {
+  if (!hasLocalRawSource) {
     issues.push(
-      `${obligation.id} is covered but has no existing local SRD 5.2.1 surfaceEvidence source.`,
+      `${obligation.id} is covered but has no existing local SRD 5.2.1 context source in surfaceEvidence.`,
     );
   }
   if (qntOwners.length === 0)

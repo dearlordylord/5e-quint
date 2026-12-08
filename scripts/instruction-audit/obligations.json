@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "base": "825f142319b5972375807c3b5f3657555c2f3432",
-  "status": "Incremental reconciliation, not completion. Reviewed scoped obligations are not an exhaustive corpus classification. Prose pruning and executable qualification are independent; root/pruning decisions do not close unresolved parent contracts.",
+  "status": "Source inventory and disposition pass complete at current scope: 240/240 authored source passes, 0 pending; 398 original-plus-supplement file inventories and 12,302 overlapping source dispositions (not atomic claims). The 76 scoped executable obligations are a separate population. Overall audit remains incomplete pending check-cost analysis, stable candidate qualification and final retention/evidence audit; source completion does not establish universal engineering enforcement.",
   "sourceInventory": "source-inventory.json",
   "obligations": [
     {
@@ -2107,11 +2107,11 @@
     }
   ],
   "stillRequired": [
-    "Reconcile every source in the complete public and private inventory, including unchanged documents and newly upstream skills.",
-    "Resolve overlapping original records to unique obligations and exactly the requested three claim categories.",
-    "Verify each removed restatement and each mechanical migration at its actual scope.",
-    "Apply the two completed frozen A/B/C promotion decisions to residual text; preserve scorecards/exposure limits and identify any delivery difference from tested C. No third cohort is authorized by the original one-to-two-task contract.",
-    "Produce final per-obligation dispositions, leak audit, scorecard, timing/resource report and integration qualification."
+    "Verify removed restatements and mechanical migrations at their actual selected scope; preserve unresolved semantic and external-host limitations rather than inferring universal enforcement.",
+    "Finish stable combined-candidate compiler/runtime/integration qualification for the implemented migrations and typed repairs. No CI completion is inferred from focused controls.",
+    "Reconcile the final RAW locator/owner exclusion audit against the independently owned kernel receipt; do not count its prepared all-203 update as applied or qualified until integrated.",
+    "Preserve the two completed frozen A/B/C decisions, blinded scorecards and exposure/leak limits; audit final retained text and delivery differences from tested C. No third cohort is authorized by the original one-to-two-task contract.",
+    "Complete the before/after check-cost and resource report and final per-obligation disposition/evidence audit before declaring the overall goal complete."
   ],
   "documentReconciliations": [
     {
@@ -2134,7 +2134,7 @@
     }
   ],
   "currentSourceDispositionFollowup": {
-    "scope": "Status corrections only for existing obligation records; original 76 obligation identities and historical controls/revisions/timings preserved. No mechanism, feature implementation or new qualification claimed.",
+    "scope": "Current aggregate status only; original 76 scoped obligation identities and historical controls/revisions/timings preserved. Inventory/disposition completion is distinct from executable qualification and final goal completion.",
     "sourceDispositionCompleteOwners": [
       "surface-readme-reconciliation.json",
       "level5-progression-audit-reconciliation.json",
@@ -2142,9 +2142,19 @@
       "command-atomic-replay-open.json"
     ],
     "productAcceptance": "Their independently owned unmet product contracts remain OPEN; source classification completion does not deliver the SDK.",
-    "switchPopulation": "76 legacy allowance branches in 28 files currently; 78 branches in 29 files in the historical census. This branch count is distinct from the 76 obligation records.",
-    "rootSemanticEngineeringHostGaps": 9,
-    "productSkillRetirement": "PENDING actual retirement and qualification on the changed delivery candidate; no pass inferred from prior schema controls or bundle selection.",
-    "verification": "No checks, new controls, new timings, staging or commit performed."
+    "switchPopulation": "0 legacy allowances remain. Current batch migrated 76 syntactic fallback sites in 28 files (73 exact relocations, 3 manual Match rewrites); with 2 prior conversions, all 78 historical defaults have implemented migrations. These counts differ from the 76 scoped executable obligations. Current unconditional lint/control evidence is in switch-defaults-enforcement.json; broader candidate qualification remains pending.",
+    "rootSemanticEngineeringHostGaps": "Nine original followup parts remain explicitly analyzed in root-residual-dispositions.json; this is not a count of nine remaining code migrations. C drops the unearned universal Match implementation preference. Global unknown/provenance/expected-failure flow enforcement is not claimed; external memory/wait ownership limitations remain explicit.",
+    "productSkillRetirement": "Retired on the current delivery candidate; scoped 033 qualification passed 24 tests in 4 modules in 101.56 seconds, as reported by integration. This is bounded retirement evidence, not final combined-candidate CI completion.",
+    "verification": "This status correction runs no checks and claims no new controls, timing samples or CI result. Recorded focused evidence retains its original scope; cost analysis, stable qualification and final retention/evidence audit remain pending.",
+    "inventoryAndClassification": {
+      "authoredSourcePassesComplete": 240,
+      "authoredSourcePassesTotal": 240,
+      "pendingAuthoredSourcePasses": 0,
+      "fileInventoriesOriginalPlusSupplement": 398,
+      "overlappingSourceDispositions": 12302,
+      "atomicClaimCount": false,
+      "separateScopedExecutableObligations": 76
+    },
+    "rawLocatorStatus": "Existing kernel receipt owns current 94-locator evidence and the separately prepared all-203 update/exclusion audit. This aggregate update neither edits that receipt nor declares the pending update applied."
   }
 }

@@ -34,6 +34,11 @@ function writeFile(filePath, text) {
 function runSelfTest() {
   require("./generated-markdown-snapshots.test.cjs").runSelfTest();
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "rules-kernel-coverage-"));
+  const rawLocator = ".references/srd-5.2.1/spells.md#Sanctuary";
+  writeFile(
+    path.join(root, ".references", "srd-5.2.1", "spells.md"),
+    "#### Sanctuary\nA warded target requires a Wisdom saving throw.\n",
+  );
   writeFile(
     path.join(root, ".ralph", "ignored.md"),
     "# KERNEL-COVERAGE: qnt-owner IGNORED-RALPH-ARTIFACT\n",
@@ -60,6 +65,7 @@ function runSelfTest() {
         runtime: "battle",
         kind: "state-transition",
         status: "covered",
+        surfaceEvidence: [rawLocator],
         qntOwners: [
           "sample.qnt",
           "sample-inductive.qnt",
@@ -346,11 +352,6 @@ function runSelfTest() {
     .trim()
     .split("\n")
     .map((line) => JSON.parse(line));
-  const rawLocator = ".references/srd-5.2.1/spells.md#Sanctuary";
-  writeFile(
-    path.join(root, ".references", "srd-5.2.1", "spells.md"),
-    "#### Sanctuary\nA warded target requires a Wisdom saving throw.\n",
-  );
   rawObligations[0].kind = "profile-procedure";
   rawObligations[0].surfaceEvidence = [rawLocator];
   const writeRawObligations = () =>
@@ -363,7 +364,7 @@ function runSelfTest() {
   rawObligations[0].surfaceEvidence = [];
   writeRawObligations();
   const missingRawIssue =
-    "BATTLE.SAMPLE is covered but has no existing local SRD 5.2.1 surfaceEvidence source.";
+    "BATTLE.SAMPLE is covered but has no existing local SRD 5.2.1 context source in surfaceEvidence.";
   assert.ok(buildKernelCoverage({ root }).issues.includes(missingRawIssue));
   rawObligations[0].surfaceEvidence = [
     ".references/srd-5.2.1/missing.md#Sanctuary",
@@ -377,9 +378,12 @@ function runSelfTest() {
   writeRawObligations();
   assert.ok(buildKernelCoverage({ root }).issues.includes(missingRawIssue));
   rawObligations[0].kind = "boundary-protocol";
-  rawObligations[0].surfaceEvidence = [];
+  rawObligations[0].surfaceEvidence = [rawLocator];
   writeRawObligations();
   assert.deepEqual(buildKernelCoverage({ root }).issues, []);
+  rawObligations[0].surfaceEvidence = [];
+  writeRawObligations();
+  assert.ok(buildKernelCoverage({ root }).issues.includes(missingRawIssue));
   writeFile(rawObligationsPath, initialRawObligations);
   assert.equal(result.matrix.summary.byStatus.covered, 1);
   assert.equal(result.matrix.summary.byStatus["boundary-only"], 1);
@@ -1318,6 +1322,7 @@ function runSelfTest() {
         runtime: "battle",
         kind: "state-transition",
         status: "covered",
+        surfaceEvidence: [rawLocator],
         qntOwners: ["multi.qnt"],
         runtimeOwners: ["multi.ts"],
         parityWitnesses: [
@@ -1942,6 +1947,7 @@ function runSelfTest() {
         runtime: "battle",
         kind: "state-transition",
         status: "covered",
+        surfaceEvidence: [rawLocator],
         profiles: [],
         qntOwners: ["sample.qnt"],
         runtimeOwners: ["sample.ts"],
@@ -2057,6 +2063,7 @@ function runSelfTest() {
       runtime: "battle",
       kind: "state-transition",
       status: "covered",
+      surfaceEvidence: [rawLocator],
       qntOwners: ["sample.qnt"],
       runtimeOwners: ["sample.ts"],
       parityWitnesses: [

@@ -276,5 +276,45 @@
     },
     "verification": "No checks run; parent integrates prose-only batch.",
     "changes": "Delete unqualified Rust match-arm syntax workaround advice. Backend/compiler owns valid syntax; no accepted product outcome removed and no production control claimed. Other unresolved parity/purity/Apalache requirements remain open."
+  },
+  "finalOptionalGuidanceFollowup": {
+    "decision": "Apply unchanged frozen +2 median promotion rules selecting minimal C to optional standing coding workflow advice. Remove a repeated scheduling instruction already owned by shared resource-lock enforcement. Preserve independent product and executable acceptance contracts.",
+    "empiricalLimit": "Bundle selection is not an individual-file causal finding. No new ablation cohort, model run, score, gate qualification or product cancellation is claimed.",
+    "sourceBefore": {
+      "path": "docs/agents/QNT-MBT.md",
+      "bytes": 771,
+      "sha256": "af4b6e80fed2f383b99a6fa601fff34f16026dc4c7a42119e7c32f518d5f637e"
+    },
+    "sourceAfter": {
+      "path": "docs/agents/QNT-MBT.md",
+      "bytes": 613,
+      "sha256": "7c72a791bc34ec0707ed3b8b4924bb1e1ac720552a856144e8385e0fa94eb3ad"
+    },
+    "removedClaims": [
+      {
+        "path": "docs/agents/QNT-MBT.md",
+        "field": "Markdown body",
+        "sourceLines": [6, 6],
+        "sourceUtf8Span": [180, 211],
+        "sourceSha256": "e752902b24296553e561322c2501fdd5957ccfece33929e335132875801bc5f2",
+        "sourceText": "Run one MBT process at a time. ",
+        "disposition": "mechanically-duplicated-shared-resource-lock",
+        "replacement": "",
+        "classification": "restates-code"
+      },
+      {
+        "path": "docs/agents/QNT-MBT.md",
+        "field": "Markdown body",
+        "sourceLines": [14, 17],
+        "sourceUtf8Span": [644, 771],
+        "sourceSha256": "615771f4973f757fb4d83f6a131a11cd98b1200e3f054c936069044e1434ac1e",
+        "sourceText": "\nThe following backend constraints still lack qualified automated controls:\n\n- Apalache membership before record-field access.\n",
+        "disposition": "optional-unearned-selected-C",
+        "replacement": "",
+        "classification": "irreducible-judgment"
+      }
+    ],
+    "preserved": "Relevant product outcomes, parity/purity and source-traceability acceptance remain unchanged. Existing .github/workflows/quality.yml typecheck job runs full pnpm typecheck and quality-gate requires typecheck, quality and coverage success. This stronger repository integration acceptance owner remains. A local agent declaration of readiness is a host workflow, not a repository gate. No claim that typecheck:affected validates selection of a good base is made.",
+    "verification": "Applied; Markdown formatted. Source-ledger validation PASS3.753s. Existing acceptance owners preserved; no new compiler run."
   }
 }

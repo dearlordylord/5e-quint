@@ -271,5 +271,3 @@ Every implementation phase must include:
       change.
 - [ ] Runtime parity gate: run promoted or focused MBT only after completed
       behavior changes, not for matrix-only edits.
-- [ ] reviewer loop convergence: after implementation, run reviewer loop for at
-      least two rounds and continue until no important fixes remain.

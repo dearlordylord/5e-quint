@@ -3787,5 +3787,45 @@
     "bytes": 17150,
     "sha256": "85e020f52245dc979c41c6bc8120cd8e25213e4f2642b304eab0135c1d76aba8",
     "scope": "Post-format source identity only; no product, runtime or empirical qualification."
+  },
+  "finalOptionalGuidanceFollowup": {
+    "decision": "Apply unchanged frozen +2 median promotion rules selecting minimal C to optional standing coding workflow advice. Remove a repeated scheduling instruction already owned by shared resource-lock enforcement. Preserve independent product and executable acceptance contracts.",
+    "empiricalLimit": "Bundle selection is not an individual-file causal finding. No new ablation cohort, model run, score, gate qualification or product cancellation is claimed.",
+    "sourceBefore": {
+      "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+      "bytes": 17150,
+      "sha256": "85e020f52245dc979c41c6bc8120cd8e25213e4f2642b304eab0135c1d76aba8"
+    },
+    "sourceAfter": {
+      "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+      "bytes": 16675,
+      "sha256": "2ae8d3cca3729fe119f229aa32b260368218833fc1e0ef1048d287ab849ca042"
+    },
+    "removedClaims": [
+      {
+        "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+        "field": "Markdown body",
+        "sourceLines": [32, 35],
+        "sourceUtf8Span": [1630, 1821],
+        "sourceSha256": "3b5d5b7abf7b82c87b17dc81bce61a2f854746bd2c3da83b1d993b54445e47fa",
+        "sourceText": "This is big work. Do not attempt it as one monolithic change. Split it into\nsmall vertical slices, keep each slice mergeable, and treat the level matrix as\nthe control surface for progress.\n\n",
+        "disposition": "optional-unearned-selected-C",
+        "replacement": "",
+        "classification": "irreducible-judgment"
+      },
+      {
+        "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+        "field": "Markdown body",
+        "sourceLines": [339, 342],
+        "sourceUtf8Span": [15682, 15966],
+        "sourceSha256": "0ecdf23257485d44d26e426bb7973df27de2817087ad885937300061b94ad352",
+        "sourceText": "- **Reviewer-loop convergence**: after implementation, run RAW traceability,\n  ubiquitous-language/domain-language, architecture/connascence, and code-review\n  passes. Fix every reasonable finding, reject only with a concrete reason, and\n  repeat until no reasonable findings remain.\n",
+        "disposition": "optional-unearned-selected-C",
+        "replacement": "",
+        "classification": "irreducible-judgment"
+      }
+    ],
+    "preserved": "Relevant product outcomes, parity/purity and source-traceability acceptance remain unchanged. Existing .github/workflows/quality.yml typecheck job runs full pnpm typecheck and quality-gate requires typecheck, quality and coverage success. This stronger repository integration acceptance owner remains. A local agent declaration of readiness is a host workflow, not a repository gate. No claim that typecheck:affected validates selection of a good base is made.",
+    "verification": "Applied; Markdown formatted. Source-ledger validation PASS3.753s. Existing acceptance owners preserved; no new compiler run."
   }
 }

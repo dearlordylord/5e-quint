@@ -778,7 +778,7 @@
   ],
   "sourceDispositionComplete": true,
   "engineeringComplete": false,
-  "status": "All20 residual source units semantically classified; exact63-byte C root unchanged. All78 historical switch defaults have implemented migrations with unconditional lint admission and focused qualification; broader compiler/runtime qualification remains pending. Two typed internal API repairs are finite; universal semantic and host obligations remain open.",
+  "status": "All20 residual source units classified; selected63-byte C root unchanged. All78 historical switch defaults migrated, unconditional lint and focused behavior controls pass; combined14-package compiler PASS on0a975e539 in1216.643s with stable inputs. Two finite typed API repairs qualified by that compiler. Universal semantic/host limitations remain explicit; final cost and combined integration acceptance remain pending.",
   "semanticFollowup": {
     "scope": "Twenty residual units only, not a replacement inventory for the whole original CLAUDE.md. Original source ids, UTF8 ranges, text, hashes, prose history and historical obligation dispositions preserved.",
     "sourceUnits": 20,
@@ -843,7 +843,7 @@
     ],
     "codeChanges": [],
     "checksRun": [],
-    "decision": "No new mandatory check or root instruction. Existing selected mechanisms are mapped rather than inferred from compiler success. Current broad gaps cannot be honestly closed by another prose rule or syntax-only selector.",
+    "decision": "Exact C drops the unearned universal Effect Match implementation preference rather than imposing a new repository-wide adoption project. Finite default and canonical-type repairs are implemented with recorded focused evidence and pending broader qualification. Global unknown/provenance/expected-failure flow guarantees are not claimed; their explicit semantic/population limits and external host ownership limits remain. RAW locator/exclusion work is owned by the separate kernel receipt. No new root prose or fictitious CI completion follows from source disposition completion.",
     "parentProposal": {
       "status": "proposal only; no code edited",
       "finding": "scripts/distribution/release.mjs currently publishes with no flag and accepts --dry-run explicitly. Human/agent identity and authorization are outside its validation.",
@@ -855,7 +855,20 @@
       "Effect Match preference, narrowest useful API, domain boundary/branding/ownership and RAW interpretation remain judgments; narrower syntactic or compiler mechanisms do not establish those decisions.",
       "No tests, lint, compiler, model, generator, release, memory write, stage or commit performed. Historical controls retain their recorded revision/scope.",
       "Frozen root treatment, prune rules, cohort scores, root bytes and live operator/host authority remain unchanged."
-    ]
+    ],
+    "currentAggregateQualification": {
+      "sourcePasses": "240/240 complete; 0 pending",
+      "fileInventoriesOriginalPlusSupplement": 398,
+      "overlappingSourceDispositions": 12302,
+      "separateScopedExecutableObligations": 76,
+      "productSkillRetirement": "Retired; 033 scoped qualification 24 tests/4 modules, 101.56 seconds (integration-reported).",
+      "remainingGoalWork": [
+        "check-cost/resource analysis",
+        "stable combined-candidate qualification",
+        "final retention/evidence audit"
+      ],
+      "rawOwner": "kernel receipt owns the current94 and separately prepared all203 locator/exclusion evidence; not applied or qualified by this status patch."
+    }
   },
   "legacyDefaultFollowup": {
     "historicalOriginalDefaults": 78,
@@ -2236,7 +2249,7 @@
     "cost": "One map comparison per existing allowance during ordinary lint; no new CI stage, registry or standalone broad run."
   },
   "typedInternalApiRepairs": {
-    "status": "Implemented finite type/API repairs; compiler and broader runtime qualification pending.",
+    "status": "Finite repairs implemented; combined14-package compiler PASS on0a975e539 with stable inputs. No universal typed-core population claim.",
     "damageType": {
       "path": "packages/battle-runtime/src/battle-reducer/spells-profiles-attack-damage.ts",
       "function": "isConcreteDamageType",
@@ -2262,5 +2275,34 @@
       "mechanism": "Existing BattleHoleId brand narrows the internal helper input and removes coercion; no new brand/state/registry.",
       "limit": "No claim about all unknown fields in typed internals, arbitrary forged values or every hole-matching helper. Parent owns compiler/runtime qualification."
     }
+  },
+  "combinedTypedQualification": {
+    "revision": "0a975e5390c0d02d98b2346942165380162add94",
+    "base": "033c1a0b4c5738033b40893ecb9e05b600f10f3c",
+    "inputSha256": "2c38247e9e01ffd12a90f80c3422cb8cb5f7c52e2f95dc7346b358af1be18c68",
+    "packages": [
+      "@dnd/app",
+      "@dnd/battle-runtime",
+      "@dnd/character-battle-runtime",
+      "@dnd/character-creation-runtime",
+      "@dnd/character-sheet-runtime",
+      "@dnd/mcp",
+      "@dnd/opaque-oracle",
+      "@dnd/shared",
+      "@dnd/shared-algebras",
+      "@dnd/surface",
+      "@dnd/tactical-adjudicator-prototype",
+      "@dnd/tactical-space",
+      "@dnd/tactical-space-cli-prototype",
+      "@dnd/tactical-space-prototype"
+    ],
+    "durationMilliseconds": 1216643,
+    "status": "PASS",
+    "execution": {
+      "kind": "exit",
+      "code": 0
+    },
+    "inputsStable": true,
+    "limits": "One exact committed candidate; subsequent Markdown, audit evidence and CJS locator-check changes have separate focused qualification. This does not qualify arbitrary future semantic claims."
   }
 }

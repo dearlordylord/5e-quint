@@ -400,7 +400,10 @@
         "packages/battle-runtime/src/battle-reducer/attack-resolution.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/rules-glossary.md#Unarmed-Strike",
+        ".references/srd-5.2.1/playing-the-game.md#Opportunity-Attacks"
+      ],
       "title": "Battle Shove applies Prone or emits a non-OA 5-foot pushed/blocked table disposition and spends the Attack resource on accepted outcomes"
     },
     {
@@ -616,7 +619,10 @@
         "packages/battle-runtime/src/battle-state-execution.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level-1:-Second-Wind",
+        ".references/srd-5.2.1/character-origins.md#Orc"
+      ],
       "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
     },
     {
@@ -665,7 +671,11 @@
         "packages/battle-runtime/src/battle-state-execution.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Spell-Slots",
+        ".references/srd-5.2.1/spells.md#Casting-Time",
+        ".references/srd-5.2.1/spells.md#Targets"
+      ],
       "title": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure"
     },
     {
@@ -704,7 +714,11 @@
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Saving-Throws",
+        ".references/srd-5.2.1/spells.md#Attack-Rolls",
+        ".references/srd-5.2.1/spells.md#Magic-Missile"
+      ],
       "title": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families"
     },
     {
@@ -730,7 +744,9 @@
         "packages/battle-runtime/src/battle-state-execution.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/rules-glossary.md#Ready-[Action]"
+      ],
       "title": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure"
     },
     {
@@ -787,7 +803,10 @@
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-hit-point-restoration.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/playing-the-game.md#Healing",
+        ".references/srd-5.2.1/spells.md#Cure-Wounds"
+      ],
       "title": "Battle spell Hit Point restoration target selection, healing-roll holes, zero-Hit-Point recovery, and multi-target healing projection"
     },
     {
@@ -886,7 +905,10 @@
         "packages/battle-runtime/src/battle-reducer/attack-resolution.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Hold-Person",
+        ".references/srd-5.2.1/playing-the-game.md#Immunity"
+      ],
       "title": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup"
     },
     {
@@ -1830,7 +1852,7 @@
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Sleep"],
       "title": "Battle Sleep initial save, pending repeat-save, failed-repeat Unconscious transition, successful-repeat cleanup, and concentration-break cleanup"
     },
     {
@@ -2945,7 +2967,7 @@
         "packages/battle-runtime/src/battle-reducer/targeting-save-interdiction.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Sanctuary"],
       "title": "Battle Sanctuary ward creation, direct-targeting interdiction, replacement target selection, area-effect exclusion, and target-action early end"
     },
     {
@@ -3101,7 +3123,9 @@
         "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/playing-the-game.md#Damage-Rolls"
+      ],
       "title": "Battle attack target legality, Attack Roll hit/miss/Critical Hit, damage dice, and Attack action resource-spend branches"
     },
     {
@@ -3173,7 +3197,10 @@
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Saving-Throws",
+        ".references/srd-5.2.1/spells.md#Attack-Rolls"
+      ],
       "title": "Battle spell attack and Saving Throw damage branches for hit, miss, Critical Hit, full damage, half damage, and no damage outcomes"
     },
     {
@@ -3204,7 +3231,10 @@
         "packages/battle-runtime/src/battle-reducer/spells-resolve.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/playing-the-game.md#Resistance-and-Vulnerability",
+        ".references/srd-5.2.1/playing-the-game.md#Order-of-Application"
+      ],
       "title": "Battle damage type choice and Resistance spell damage-reduction rolls feed by-type damage math and once-per-turn use state"
     },
     {
@@ -3240,7 +3270,10 @@
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/playing-the-game.md#Dropping-to-0-Hit-Points",
+        ".references/srd-5.2.1/playing-the-game.md#Healing"
+      ],
       "title": "Battle attack damage disposition offers ordinary damage, Knock Out, or zero-Hit-Point replacement before shared HP damage lifecycle application"
     },
     {
@@ -3275,7 +3308,9 @@
         "packages/shared-algebras/src/death-saves-algebra.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/playing-the-game.md#Death-Saving-Throws"
+      ],
       "title": "Battle start-turn Death Saving Throw holes apply shared death-save success, failure, Stable, death, and natural-20 recovery lifecycle and damage taken at 0 Hit Points applies Death Saving Throw failures or instant death"
     },
     {
@@ -4188,7 +4223,9 @@
         "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
       ],
       "status": "covered",
-      "surfaceEvidence": [],
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/playing-the-game.md#Hit-Points"
+      ],
       "title": "Shared resolved positive-Hit-Point damage procedure and its TS parity route through consuming reducers"
     },
     {

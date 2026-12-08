@@ -304,5 +304,48 @@
     "Automated receipts include HEAD and runtime, so manual semantic stage reuse is distinct from claiming a stale receipt query passes.",
     "Listed scanner snapshots are code descriptions, not proof every scanner accepts every possible input. No filesystem discovery was narrowed.",
     "CI source and existing plan show current aggregate gate structure; local workflow tests do not execute the whole CI or certify this combined candidate."
-  ]
+  ],
+  "finalOptionalGuidanceFollowup": {
+    "decision": "Apply unchanged frozen +2 median promotion rules selecting minimal C to optional standing coding workflow advice. Remove a repeated scheduling instruction already owned by shared resource-lock enforcement. Preserve independent product and executable acceptance contracts.",
+    "empiricalLimit": "Bundle selection is not an individual-file causal finding. No new ablation cohort, model run, score, gate qualification or product cancellation is claimed.",
+    "sourceBefore": {
+      "path": "docs/agents/verification.md",
+      "bytes": 1192,
+      "sha256": "17c7ee24d0995fa0bb12a45c65a141179f08a5ee12e17666e45fcaeb9f6fc3a8"
+    },
+    "sourceAfter": {
+      "path": "docs/agents/verification.md",
+      "bytes": 920,
+      "sha256": "60bfe9817a9235d80b726ae751bd7d87b5a36532b95a0da72b68432812ec8794"
+    },
+    "removedClaims": [
+      {
+        "path": "docs/agents/verification.md",
+        "field": "Markdown body",
+        "sourceLines": [8, 12],
+        "sourceUtf8Span": [351, 623],
+        "sourceSha256": "835df4793336c64b429d28eb687db669b9312fed3a58427acd477266f3084962",
+        "sourceText": "Before declaring implementation ready for integration, run\n`pnpm typecheck:affected --base <base-revision>` against a base preceding the\nimplementation changes. This caller protocol is not enforced by the command\nitself and does not replace final combined qualification.\n\n",
+        "disposition": "optional-caller-protocol-integration-acceptance-owned-by-existing-CI",
+        "replacement": "",
+        "classification": "mechanically-enforceable",
+        "owners": [
+          ".github/workflows/quality.yml:typecheck",
+          ".github/workflows/quality.yml:quality-gate"
+        ]
+      }
+    ],
+    "preserved": "Relevant product outcomes, parity/purity and source-traceability acceptance remain unchanged. Existing .github/workflows/quality.yml typecheck job runs full pnpm typecheck and quality-gate requires typecheck, quality and coverage success. This stronger repository integration acceptance owner remains. A local agent declaration of readiness is a host workflow, not a repository gate. No claim that typecheck:affected validates selection of a good base is made.",
+    "verification": "Applied; Markdown formatted. Source-ledger validation PASS3.753s. Existing acceptance owners preserved; no new compiler run.",
+    "acceptanceOwner": {
+      "path": ".github/workflows/quality.yml",
+      "field": "jobs.typecheck; jobs.quality-gate",
+      "lines": [
+        [85, 106],
+        [155, 174]
+      ],
+      "sha256": "1bc07ce235890fdc1c0d13419ae468ee6cba39b74e1e55e31c0672118d06c012",
+      "inspection": "Read current existing job definitions only; no CI run or branch protection assertion."
+    }
+  }
 }
