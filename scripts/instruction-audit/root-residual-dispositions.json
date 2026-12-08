@@ -2670,6 +2670,30 @@
           "rejects invalid explicit use counts without changing integer capacity policy"
         ],
         "result": "Actual old ed7 code failed all three new cases: unsupported Unit threw, missing class threw, and a negative count was accepted. Final expected failures use Result; this is a finite admission-path repair."
+      },
+      "publicBattleAdmissionRegression": {
+        "ciSourceCommit": "74a6714cbab44106d350eaab6b42d09adfd12def",
+        "job": "https://github.com/dearlordylord/5e-quint/actions/runs/47970264677/job/147154907585",
+        "failure": "Existing Innate Sorcery non-Sorcerer case expected startBattle to throw. Admission now returns a typed Result failure; the old assertion was not migrated.",
+        "observedSuite": {
+          "passed": 5494,
+          "failed": 1,
+          "skipped": 150,
+          "files": 458,
+          "coverageThresholds": "All four passed; failure was the assertion, not a threshold regression."
+        },
+        "repair": "Existing test now checks the exact characterAdmissionInvalid Result: combatant, executionBindings phase, issue index, initialCombatants owner path and original class-level message. Production source unchanged.",
+        "focused": {
+          "passed": 1,
+          "skipped": 47,
+          "files": 1,
+          "vitestSeconds": 14.6,
+          "testBodyMilliseconds": 53,
+          "eslint": "PASS"
+        },
+        "owner": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts:Innate Sorcery rejects exhausted uses and non-Sorcerer ownership",
+        "ownerSha256": "5cd931023da6f04661510d6c628e0af58d9cb2566ac925203dae1040fda452fd",
+        "remaining": "Final combined CI for the repaired test remains pending."
       }
     },
     "limits": [
