@@ -150,6 +150,10 @@ with a rejection. Never publish raw OAuth URLs, authorization codes, state,
 cookies, tokens or client identifiers. Health, token issuance and anonymous
 catalog discovery can succeed while the client's user-info request fails.
 
+The [September 8 incident](https://github.com/dearlordylord/5e-quint/blob/73d7acf98eec024d841f7f9f86c1e8f6a64f95b5/.artifacts/mcp-review-connection-2026-09-08.md)
+records that scope mismatch and the successful refreshed authorization. Its
+observations do not establish what an external reviewer experienced.
+
 ## External connectivity monitoring
 
 [The workflow](../../.github/workflows/public-mcp-connectivity.yml),

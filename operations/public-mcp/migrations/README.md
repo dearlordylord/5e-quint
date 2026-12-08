@@ -12,9 +12,16 @@ see [shared-checkout guidance](../../../scripts/distribution/README.md#shared-ho
 The state mount must be exclusive to the deployment. Stop independently managed
 host writers; the Docker adapter cannot discover them.
 
+An interruption leaves admission closed. Inspect the actual database, private
+report, and recovery record before choosing a recovery action. After conversion,
+admit only the recorded target release; keep the barrier until its smoke and
+release promotion succeed. Restoring an older copy automatically could overwrite
+player progress, so recovery selection remains an operator decision.
+
 Keep offline backups, reports and results in operator-only storage. The operator
-owns their retention and manual removal, separately from active-session deletion,
-expiry and the data-handling attestation. Offline copies have no automatic expiry.
+owns their retention and manual removal and includes those practices in the
+data-handling attestation. Active-session deletion and expiry affect only the
+active database. Offline copies have no automatic expiry.
 
 `inTransactionObservedMax` reports sampled per-file maxima, which may occur at
 different times; it is neither an OS peak nor a simultaneous total footprint.

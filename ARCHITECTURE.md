@@ -40,6 +40,12 @@ holes, state, support profiles or outcomes.
 
 ## Executable owners
 
+Quint expectations come from RAW and recorded assumptions, independently of the
+production TypeScript results being compared. Deriving expectations from those
+results would make a parity check confirm its own implementation. When composition
+needs a stronger fact, strengthen the owning runtime contract and its proof before
+passing that fact through callers.
+
 [Battle proof checks](packages/battle-runtime/README.md#quint-mbt-and-raw-parity)
 and the [slice gate](scripts/check-mbt-driver-closure.cjs) retain their scoped
 executable checks.

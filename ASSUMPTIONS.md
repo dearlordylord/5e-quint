@@ -779,6 +779,9 @@ the secondary damage can be applied.
 
 ## A88: The turn's creature orders the uses at an attack's Outcome Point, and each is decided when its turn comes
 
+The Outcome Point determines which uses are offered. Each chosen use resolves
+against the state left by the earlier steps.
+
 At a weapon attack's hit, the attack's damage is one of the things that happen
 at the same time, so it is ordered with the uses: a hit with one offered use
 asks for an order too, and a hit with none asks for none. The uses ordered
@@ -845,6 +848,12 @@ grappler exceeds the grapple's range". The rules don't say whether a Grapple
 option whose target is already out of reach is used up, or grapples and ends
 at once. The model spends the benefit when its owner chooses it, so a choice
 that turns out to have no target within reach is still the turn's one use.
+
+If an earlier use moves or pushes the attacker or target, ask for fresh Table
+reach facts. If those facts put the target out of reach when Punch and Grab is
+chosen, spend the benefit without a saving throw or applying Grappled. The
+[combined-use witness](packages/battle-runtime/src/battle-runtime-class-action-features.test.ts)
+exercises that branch.
 
 ## A90: A Reaction to a step of a hit's order comes right after that step
 
