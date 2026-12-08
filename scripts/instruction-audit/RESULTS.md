@@ -8,7 +8,7 @@ There are 77 scoped executable obligations, 12,313 overlapping
 source dispositions and 398 file inventories. These are different counts:
 source review and byte accounting do not prove a mechanical parent implemented.
 The same 398 inventoried entries total **20,957,114 original bytes
-and 4,353,174 current bytes**. Deleted files count zero; symlinks count
+and 4,353,175 current bytes**. Deleted files count zero; symlinks count
 link-text bytes. These totals include retained RAW/history and supplementary
 artifacts, exclude new audit evidence, and do not measure injected context.
 Each file-inventory row records its current byte count.

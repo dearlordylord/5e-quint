@@ -677,3 +677,51 @@ qualification of the complete published candidate remains pending.
 Typecheck completed 14/14 tasks with zero Turbo cache hits in both candidate runs. Job durations were 22:15 and 22:22 against the baseline 13:54. On `ab336700d`, coverage jobs took 13:39 (MCP/Oracle), 12:19 (runtimes/libraries) and 18:34 (Surface), against 17:37, 12:49 and 20:33 respectively. These are observations on different hosted runners, with one baseline run and uncontrolled host and other cache state. They establish neither causal attribution nor a sustained regression estimate. The earlier paired lint result remains inconclusive.
 
 A follow-up gives the main GitHub step a 75-minute deadline and the diagnostics upload five minutes inside the unchanged 90-minute job limit. This reserves recovery time if the inner wrapper fails to return. It does not identify the prior cause or guarantee artifact upload after runner loss. Qualification of that follow-up is pending.
+
+## Bounded final-stage isolation
+
+The third hosted Quality run on `be13d65b6` also timed out without retained
+job logs or an uploaded diagnostic artifact. Its completed Typecheck job took
+22:44 with 14/14 successful tasks and zero Turbo cache hits. Coverage jobs took
+19:29 (Surface), 11:50 (MCP/Oracle), and 7:09 (runtimes/libraries). These remain
+uncontrolled observations, not causal performance estimates.
+
+Local isolation on that source passed the instruction self-test (90 tests,
+7.432 s wall), the remaining 17 pre-build checks in one batch (119.891 s), and
+the full public lint command (109.171 s). The lint sampler observed at most
+3,965,036 KiB summed process-tree RSS. Summed RSS can double-count shared pages;
+250 ms sampling can miss spikes. No observed child remained after completion.
+These are qualification costs, not paired before/after measurements.
+
+A native publication typecheck reached its 180 s budget under a 3 GiB Go soft
+memory target without a TypeScript diagnostic. At the CI 8 GiB soft target,
+compiler diagnostics reported completion in158.966 s and7,760,788 KiB memory;
+the temporary sampler then lost the shell exit status to a `/proc` race. The
+compiler report is retained evidence of completion, not a qualified shell pass
+or peak-memory estimate. Neither Go soft target is an RSS cap.
+
+The next batched post-build pass stopped on three real publication CLI failures
+after188.660 s total. Nine preceding stages passed; later stages were blocked,
+not passed. A single failing CLI case reproduced in16.77 s after replacing
+whole-base64 diff output with exact equality and bounded diagnostics. Its log
+was1,274 bytes. Investigation found stale publication excerpts and a one-line
+RAW source shift that truncated the Illusory Script heading. No relationship
+between these local failures and the hosted timeout has yet been established.
+
+After repairing the RAW line span and refreshing the publication and its portable
+fixture inputs, all71 publication tests passed. Portable tests separately passed
+112/112 in23.47 s; all41 independent expected outcomes remained unchanged.
+The full publication synchronization command passed for969 canonical Dhall/JSON
+peers. The final repair batch passed13 stages, including required dependencies,
+in442.203 s wall including11.107 s lock admission. Its source fingerprint was
+stable. The sampler observed a maximum summed process-tree RSS of2,224,764 KiB
+and no remaining observed children. These are bounded qualification costs on a
+working-tree repair to `be13d65b6`, not a paired performance result. See the
+machine-readable bounded repair qualification in
+[the CI cost observations](final-ci-cost-observations.json).
+
+The repaired heading regression failed before the one-line restoration and
+passed afterward. Generated provenance changes were independently checked as
+line offsets, RAW citation offsets and verified source digests only. Hosted
+qualification of the repaired candidate remains pending; its relationship to
+the previous hosted timeouts remains unproven.

@@ -68,8 +68,157 @@
       "typecheckSuccessfulTasks": 14,
       "typecheckTurboCacheHits": 0,
       "typecheckTaskBodySeconds": 1230.76
+    },
+    {
+      "source": "be13d65b6362a47e4db7c01c8a8d3728eaf9d10f",
+      "run": 47998477007,
+      "qualityJob": 147247557849,
+      "qualityConclusion": "cancelled",
+      "annotation": "The job has exceeded the maximum execution time of 1h30m0s",
+      "qualityJobSeconds": 5700,
+      "qualityMainStepConclusion": null,
+      "qualityInternalStage": "unknown",
+      "jobLog": "BlobNotFound; omitted from workflow log archive",
+      "diagnosticArtifact": "absent; upload step remained pending",
+      "typecheckJobSeconds": 1364,
+      "typecheckTasks": 14,
+      "typecheckSuccessfulTasks": 14,
+      "typecheckTurboCacheHits": 0,
+      "completedCoverageJobSeconds": {
+        "surface": 1169,
+        "mcpAndOpaqueOracle": 710,
+        "runtimesAndLibraries": 429
+      }
     }
   ],
-  "interpretation": "Both candidate Quality observations are material qualification failures. The internal cause remains unknown. Candidate typecheck jobs were longer than the one baseline observation; all three coverage jobs were shorter. Different runners and other cache/host state were uncontrolled. No causal attribution, sustained-regression estimate or completed Quality speed ratio is established.",
-  "followUp": "GitHub step deadline75min and upload deadline5min reserve recovery time within job90min. This is unqualified diagnostic configuration, not a root-cause fix or guaranteed upload if the runner is lost."
+  "interpretation": "All three candidate Quality observations are material qualification failures. The hosted internal cause remains unknown. Candidate typecheck jobs were longer than the one baseline observation; coverage jobs were shorter. Different runners and other cache/host state were uncontrolled. No causal attribution, sustained-regression estimate or completed Quality speed ratio is established.",
+  "followUp": "The 75-minute main-step and 5-minute upload deadlines did not yield retained diagnostics in the third hosted run. Bounded local stage isolation found three real Surface publication CLI failures caused by stale projection bytes and a shifted numeric RAW locator. Their causal relationship to hosted timeouts is unproven. Repair and final CI qualification remain pending.",
+  "boundedRepairQualification": {
+    "sourceBase": "be13d65b6362a47e4db7c01c8a8d3728eaf9d10f",
+    "workingTreeRepair": true,
+    "scope": "Source span restoration, generated publication/provenance and portable input refresh; final hosted CI remains pending. Separate commands are not summed into a whole-workflow benchmark.",
+    "inputSha256": "221324c44e1baee255df638fc1dc0532ff701deefe4f89d33364f74f8250f959",
+    "inputsStable": true,
+    "repairCommand": "node scripts/workspace-quality-harness.mjs repair --checks srd-stat-block-catalog,stat-block-procedure-pressure-self-test,stat-block-procedure-pressure,stat-block-restricted-invocation-deltas-self-test,stat-block-restricted-invocation-deltas,stat-block-execution-reconciliation-self-test,stat-block-execution-reconciliation,opaque-oracle-distribution,unit-profile-coverage,circular,deployment-lifecycle",
+    "exitCode": 0,
+    "wallSecondsIncludingAdmission": 442.203,
+    "maximumSampledProcessTreeRssSumKiB": 2224764,
+    "remainingObservedPids": [],
+    "limits": "Two CPU affinity; GOMEMLIMIT8GiB soft target; Node3GiB; sampled RSS sum stop12GiB. GOMEMLIMIT is not a hard RSS cap. RSS sums may double-count shared pages and sampling can miss spikes. This is a bounded diagnostic, not a paired performance experiment.",
+    "stageOutcomes": [
+      {
+        "status": "PASS",
+        "id": "build",
+        "durationMilliseconds": 23513.784078
+      },
+      {
+        "status": "PASS",
+        "id": "surface-publication-self-test",
+        "durationMilliseconds": 106699.460609
+      },
+      {
+        "status": "PASS",
+        "id": "srd-stat-block-catalog",
+        "durationMilliseconds": 30047.303704
+      },
+      {
+        "status": "PASS",
+        "id": "stat-block-procedure-pressure-self-test",
+        "durationMilliseconds": 8124.331402
+      },
+      {
+        "status": "PASS",
+        "id": "stat-block-procedure-pressure",
+        "durationMilliseconds": 8575.371885
+      },
+      {
+        "status": "PASS",
+        "id": "stat-block-restricted-invocation-deltas-self-test",
+        "durationMilliseconds": 3410.660576
+      },
+      {
+        "status": "PASS",
+        "id": "stat-block-restricted-invocation-deltas",
+        "durationMilliseconds": 3186.574929
+      },
+      {
+        "status": "PASS",
+        "id": "stat-block-execution-reconciliation-self-test",
+        "durationMilliseconds": 9250.26402
+      },
+      {
+        "status": "PASS",
+        "id": "stat-block-execution-reconciliation",
+        "durationMilliseconds": 1286.076899
+      },
+      {
+        "status": "PASS",
+        "id": "opaque-oracle-distribution",
+        "durationMilliseconds": 9631.468984
+      },
+      {
+        "status": "PASS",
+        "id": "unit-profile-coverage",
+        "durationMilliseconds": 66442.966124
+      },
+      {
+        "status": "PASS",
+        "id": "circular",
+        "durationMilliseconds": 50813.18493
+      },
+      {
+        "status": "PASS",
+        "id": "deployment-lifecycle",
+        "durationMilliseconds": 108946.287948
+      }
+    ],
+    "separateChecks": {
+      "portableTests": 112,
+      "portableTestSeconds": 23.47,
+      "independentOutcomesUnchanged": 41,
+      "surfaceContentPublication": "passed;969canonical Dhall/JSON peers synchronized",
+      "regressionBeforeRepair": "failed: Illusory Script heading absent",
+      "regressionAfterRepair": "4/4 passed;5.00s"
+    },
+    "projectionDiff": {
+      "files": [
+        "plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json",
+        "plans/unit-profile-coverage/generated-reports.sha256",
+        "plans/unit-profile-coverage/level1-10-full-support.json",
+        "plans/unit-profile-coverage/level1-10-mining-audit.json",
+        "plans/unit-profile-coverage/level1-11-mining-audit.json",
+        "plans/unit-profile-coverage/level1-12-mining-audit.json",
+        "plans/unit-profile-coverage/level1-13-mining-audit.json",
+        "plans/unit-profile-coverage/level1-14-mining-audit.json",
+        "plans/unit-profile-coverage/level1-15-mining-audit.json",
+        "plans/unit-profile-coverage/level1-16-mining-audit.json",
+        "plans/unit-profile-coverage/level1-17-mining-audit.json",
+        "plans/unit-profile-coverage/level1-18-mining-audit.json",
+        "plans/unit-profile-coverage/level1-19-mining-audit.json",
+        "plans/unit-profile-coverage/level1-20-mining-audit.json",
+        "plans/unit-profile-coverage/level1-3-full-support.json",
+        "plans/unit-profile-coverage/level1-4-full-support.json",
+        "plans/unit-profile-coverage/level1-5-full-support.json",
+        "plans/unit-profile-coverage/level1-6-full-support.json",
+        "plans/unit-profile-coverage/level1-7-full-support.json",
+        "plans/unit-profile-coverage/level1-7-mining-audit.json",
+        "plans/unit-profile-coverage/level1-8-full-support.json",
+        "plans/unit-profile-coverage/level1-8-mining-audit.json",
+        "plans/unit-profile-coverage/level1-9-full-support.json",
+        "plans/unit-profile-coverage/level1-9-mining-audit.json",
+        "plans/unit-profile-coverage/srd-unit-inventory.json"
+      ],
+      "sourceHashes": {
+        "before": "17b7e436a88ecc51d86ddf89c28e4669456d2f32b2e0894a11993897a6223312",
+        "after": "3960cb4438235d5ab4ba24542d9939f9332b774c55a59ee782547d8f09ebcb09"
+      },
+      "changes": {
+        "sourceLinePlusOne": 1620,
+        "sourceCitationText": 179,
+        "sha256ManifestFiles": 1,
+        "sourceDigest": 15
+      },
+      "unexpected": []
+    }
+  }
 }

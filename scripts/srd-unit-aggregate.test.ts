@@ -9,6 +9,11 @@ import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 
 import { describe, expect, it } from "vitest";
+import { Schema } from "effect";
+
+import { PublishedSrdSurfaceSchema } from "../packages/surface/src/surface/schema.ts";
+import { srdSurface } from "../packages/surface/src/surface/surface-catalog.ts";
+import { buildSrdSurfacePublication } from "./srd-surface-publication-artifacts.ts";
 
 import {
   buildSrdUnitAggregateModule,
@@ -16,6 +21,24 @@ import {
 } from "./srd-unit-aggregate.ts";
 
 describe("SRD Unit aggregate membership", () => {
+  it("preserves the complete Illusory Script excerpt at its numeric source locator", () => {
+    const publication = buildSrdSurfacePublication({ surface: srdSurface });
+    if (publication.tag !== "ok") {
+      throw new Error(JSON.stringify(publication.issues));
+    }
+    const published = Schema.decodeUnknownSync(
+      Schema.fromJsonString(PublishedSrdSurfaceSchema),
+    )(Buffer.from(publication.bytes.aggregate).toString("utf8"));
+    const spell = published.units.find((unit) => unit.id === "illusory_script");
+
+    expect(spell?.rulesExcerpt.startsWith("#### Illusory Script\n\n")).toBe(
+      true,
+    );
+    expect(spell?.rulesExcerpt).toContain(
+      "A creature that has Truesight can read the hidden message.",
+    );
+  });
+
   it("selects canonical Unit peers in the declared publication order", () => {
     const repoRoot = mkdtempSync(join(tmpdir(), "srd-unit-aggregate-"));
     try {

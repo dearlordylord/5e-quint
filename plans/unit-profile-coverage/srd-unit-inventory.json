@@ -5,7 +5,7 @@
     "status": "complete",
     "sourceDigests": {
       ".references/srd-5.2.1/classes.md": "960dee9f008dbcdc082f693c023a39d760259f3a016e75b6216547587496b9d7",
-      ".references/srd-5.2.1/spells.md": "17b7e436a88ecc51d86ddf89c28e4669456d2f32b2e0894a11993897a6223312",
+      ".references/srd-5.2.1/spells.md": "3960cb4438235d5ab4ba24542d9939f9332b774c55a59ee782547d8f09ebcb09",
       ".references/srd-5.2.1/character-creation.md": "1c8f477398cc7ca5721542698d67147f303e4dd5a5dacdad7cb7cec1119f7c42",
       ".references/srd-5.2.1/feats.md": "3894f4a147df40adb8b090825b4c2e3e5ee2c67851aca42305b11f2477bcfbf7"
     },
@@ -29,8 +29,8 @@
     "supplementalSpellSources": {
       "Phantasmal Force": {
         "path": ".references/srd-5.2.1/spells.md",
-        "lineStart": 4032,
-        "lineEnd": 4032
+        "lineStart": 4033,
+        "lineEnd": 4033
       }
     },
     "issues": []
@@ -79015,8 +79015,8 @@
       "id": "srd521:spells:spell-level-2:spell-unit-pressure:bard_spell_list_phantasmal_force",
       "source": {
         "path": ".references/srd-5.2.1/spells.md",
-        "lineStart": 4032,
-        "lineEnd": 4032
+        "lineStart": 4033,
+        "lineEnd": 4033
       },
       "className": "Bard",
       "levelBand": "spell-level-2",
@@ -79071,8 +79071,8 @@
       "id": "srd521:spells:spell-level-2:spell-unit-pressure:sorcerer_spell_list_phantasmal_force",
       "source": {
         "path": ".references/srd-5.2.1/spells.md",
-        "lineStart": 4032,
-        "lineEnd": 4032
+        "lineStart": 4033,
+        "lineEnd": 4033
       },
       "className": "Sorcerer",
       "levelBand": "spell-level-2",
@@ -79127,8 +79127,8 @@
       "id": "srd521:spells:spell-level-2:spell-unit-pressure:wizard_spell_list_phantasmal_force",
       "source": {
         "path": ".references/srd-5.2.1/spells.md",
-        "lineStart": 4032,
-        "lineEnd": 4032
+        "lineStart": 4033,
+        "lineEnd": 4033
       },
       "className": "Wizard",
       "levelBand": "spell-level-2",

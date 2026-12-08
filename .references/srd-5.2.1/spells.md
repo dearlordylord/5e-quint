@@ -2766,6 +2766,7 @@ _Large Beast, Unaligned_
       <th colspan="2"></th>
       <th>MOD</th>
       <th>SAVE</th>
+
     </tr>
   </thead>
   <tbody>
