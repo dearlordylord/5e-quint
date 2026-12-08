@@ -11,8 +11,7 @@ for option behavior. The original private Command-helper sketch is superseded;
 it does not authorize replacing the shared continuation architecture.
 
 [Public Drop checkpoint, rejected-fill retry, and single resolved outcome tests](../packages/battle-runtime/src/unit-profile-admission-command-control-options.test.ts)
-qualify the finite weapon/owned-item cases recorded in the
-[audit receipt](../scripts/instruction-audit/command-atomic-replay-open.json).
+qualify finite weapon and owned-item cases.
 They do not establish the remaining contracts below. In particular, the Grovel
 continuation test expects Prone and consumed Command in `subjectContinuation`;
 its coherent snapshot does not prove equality with the incoming committed state.

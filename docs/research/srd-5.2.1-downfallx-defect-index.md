@@ -13,9 +13,7 @@ not Downfallx findings.
 Telekinesis text admission, selected PDF/text assertions and recognized HTML
 layout checks. The pinned PDF identity belongs to
 [pdf-source.json](../../scripts/srd521/pdf-source.json); these checks are reached
-through the existing conditional Quality workflow. Their historical positive and
-negative controls are recorded in the
-[audit receipt](../../scripts/instruction-audit/srd-defect-index-open.json).
+through the existing conditional Quality workflow.
 They do not prove every numeric value, full page transcription, upstream tree
 absence, arbitrary HTML fidelity or runtime support.
 

@@ -8,7 +8,7 @@ const eslint = new ESLint({ cwd: root });
 
 for (const path of [
   ".audit/old-checkout/packages/example/src/index.ts",
-  ".artifacts/instruction-audit/runs/example/artifact.mjs",
+  ".artifacts/verification/runs/example/artifact.mjs",
   ".scratch/parser/.venv/vendor.js",
   ".agents/skills/installed-tool/scripts/cli.ts",
 ]) {

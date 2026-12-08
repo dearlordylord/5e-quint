@@ -70,8 +70,7 @@ retain exact bases, landing SHAs, verification scopes, review results and ticket
 comment links. They are historical evidence, not current Source Readiness.
 
 Append new landing evidence to the owning ticket and record only the current
-checkpoint/frontier here. The paused resume state above is unchanged; this
-instruction audit neither resumes Cleanroom work nor changes ticket acceptance.
+checkpoint/frontier here.
 
 ## Active landing table
 

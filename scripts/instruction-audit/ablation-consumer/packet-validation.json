@@ -1,9 +1,0 @@
-{
-  "positiveControl": "Typed known-correct built consumer copied byte-for-byte; only registered task, contract, rubric, diff and built artifact supplied.",
-  "negativeControls": {
-    "runMetadataRejected": true,
-    "commitShaRejected": true,
-    "sourceMapRejected": true
-  },
-  "candidateArtifactsInspected": false
-}
