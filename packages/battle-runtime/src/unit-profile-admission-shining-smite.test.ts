@@ -6,15 +6,16 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import {
-  BattleInterruptProcedureChoiceSchema,
   BattleCheckpointFrontierEnvelopeSchema,
   BattleSnapshotSchema,
 } from "./index.ts";
 import { battleCheckpointFrontierEnvelope } from "./battle-session-execution.ts";
 import {
+  attackDamageSpellUseHoles,
   battleFrontierInterruptDecisionForState,
   characterSpellInvocationRefForProcedureRefForTest,
   testCharacterD20Statistics,
+  withAttackDamageUseDecisions,
 } from "./battle-runtime.test-support.ts";
 import { characterAttackSubjectForTest } from "./battle-runtime.test-support.ts";
 import {
@@ -26,7 +27,6 @@ import {
   attackRollFill,
   attackTargetFill,
   damageRollFillWithGroups,
-  interruptDecisionFill,
   requireCombatant,
   requireHole,
   requireResultHole,
@@ -45,7 +45,6 @@ import {
   Hp,
   movementFeet,
   proficiencyBonus,
-  resolveBattleInterrupt,
   resolveBattleSubject,
   snapshotBattle,
   spellSlotInvocationRef,
@@ -107,30 +106,19 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
       "attackRoll",
     );
     const rollFill = attackRollFill(roll, { total: 15, naturalD20: 10 });
-    const awaitingReaction = resolveBattleSubject({
+    const afterHit = resolveBattleSubject({
       state,
       subject,
       fills: [targetFill, rollFill],
     });
-    if (awaitingReaction.tag !== "needsHoles") {
-      throw new Error("Expected Shining Smite attack-hit window.");
+    if (afterHit.tag !== "needsHoles") {
+      throw new Error("Expected the hit to ask about Shining Smite.");
     }
-    const choice = battleFrontierInterruptDecisionForState(
-      awaitingReaction.state,
-    )?.choices.find((candidate) => {
-      if (
-        candidate.kind !== "nestedProcedure" ||
-        candidate.subject.command !== "castAttackHitBonusActionSpell"
-      ) {
-        return false;
-      }
+    const upcastOffer = attackDamageSpellUseHoles(afterHit).find((offer) => {
       const invocationRef = characterSpellInvocationRefForProcedureRefForTest(
-        battleRuntimeSessionForTest({
-          ...session,
-          state: awaitingReaction.state,
-        }),
-        candidate.subject.casterId,
-        candidate.subject.procedureRef,
+        session,
+        offer.actorId,
+        offer.useRef,
       );
       return (
         invocationRef.spellId === shiningSmiteUnitId &&
@@ -138,15 +126,11 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
         Number(invocationRef.slotLevel) === shiningSmiteUpcastSlotLevel
       );
     });
-    if (
-      choice === undefined ||
-      choice.kind !== "nestedProcedure" ||
-      choice.subject.command !== "castAttackHitBonusActionSpell"
-    ) {
-      throw new Error("Expected Shining Smite after-hit choice.");
+    if (upcastOffer === undefined) {
+      throw new Error("Expected Shining Smite offered with a 3rd-level slot.");
     }
     const encoded = Schema.encodeSync(BattleCheckpointFrontierEnvelopeSchema)(
-      battleCheckpointFrontierEnvelope(awaitingReaction.state),
+      battleCheckpointFrontierEnvelope(afterHit.state),
     );
     expect(
       Result.isSuccess(
@@ -157,12 +141,9 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
     ).toBe(true);
     expect(
       characterSpellInvocationRefForProcedureRefForTest(
-        battleRuntimeSessionForTest({
-          ...session,
-          state: awaitingReaction.state,
-        }),
-        choice.subject.casterId,
-        choice.subject.procedureRef,
+        session,
+        upcastOffer.actorId,
+        upcastOffer.useRef,
       ),
     ).toEqual(
       spellSlotInvocationRef(
@@ -172,29 +153,33 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
       ),
     );
 
-    const afterShining = resolveBattleInterrupt({
-      state: awaitingReaction.state,
-      fill: interruptDecisionFill(
-        requireHole(
-          battleResolutionHolesForTest(awaitingReaction),
-          "interruptDecision",
-        ),
-        {
-          kind: "resolve",
-          responderId: spellCasterId,
-          choice: {
-            kind: "castAttackHitBonusActionSpell",
-            procedureRef: choice.subject.procedureRef,
-            fills: [],
-          },
-        },
-      ),
-    });
+    const shiningTaken = withAttackDamageUseDecisions(
+      { state, subject, fills: [targetFill, rollFill] },
+      [upcastOffer.useRef],
+    );
+    const afterShining = shiningTaken.result;
     if (afterShining.tag !== "needsHoles") {
       throw new Error(
-        `Expected Shining Smite replay to need attack damage, got ${afterShining.tag}.`,
+        `Expected Shining Smite to leave the damage roll, got ${afterShining.tag}.`,
       );
     }
+    expect(afterShining.routeEvents).toEqual(
+      expect.arrayContaining(
+        (
+          [
+            "battleSpellSlotAndActionEconomy",
+            "battleActiveEffect",
+            "battleConcentration",
+          ] as const
+        ).map((owner) => ({
+          kind: "resolveBattleSubject",
+          subject: "afterHitSpell",
+          fill: "triggeredUseDecision",
+          holes: ["rolledDice"],
+          owner,
+        })),
+      ),
+    );
     const damage = requireHole(
       battleResolutionHolesForTest(afterShining),
       "rolledDice",
@@ -203,7 +188,7 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
       expect.objectContaining({
         spellWeaponDamageRiders: [
           expect.objectContaining({
-            sourceProcedureRef: choice.subject.procedureRef,
+            sourceProcedureRef: upcastOffer.useRef,
             damage: {
               expr: { dice: 3, dieSize: 6 },
               damageType: "radiant",
@@ -213,11 +198,10 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
       }),
     );
     const afterWeaponDamage = resolveBattleSubject({
-      state: afterShining.state,
+      state,
       subject,
       fills: [
-        targetFill,
-        rollFill,
+        ...shiningTaken.fills,
         damageRollFillWithGroups(damage, [[4], [1, 2, 3]]),
       ],
     });
@@ -231,7 +215,7 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
     expect(
       requireCombatant(afterWeaponDamage.state, spellCasterId).concentration,
     ).toEqual({
-      sourceProcedureRef: choice.subject.procedureRef,
+      sourceProcedureRef: upcastOffer.useRef,
       effectKind: "spellEffect",
     });
     expect(
@@ -240,7 +224,7 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
       {
         effectRef: expect.any(String),
         kind: "afterHitDamageAndIllumination",
-        sourceProcedureRef: choice.subject.procedureRef,
+        sourceProcedureRef: upcastOffer.useRef,
         sourceCombatantId: spellCasterId,
         expiresAt: {
           kind: "concentration",
@@ -252,7 +236,7 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
     expect(snapshotBattle(afterWeaponDamage.state).lightEmitters).toEqual([
       {
         kind: "spellLightEmitter",
-        sourceProcedureRef: choice.subject.procedureRef,
+        sourceProcedureRef: upcastOffer.useRef,
         sourceCombatantId: spellCasterId,
         attachment: { kind: "combatant", combatantId: spellTargetId },
         emission: {
@@ -453,47 +437,30 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
       ],
     });
     if (unarmedHit.tag !== "needsHoles") {
-      throw new Error("Expected Shining Smite Unarmed Strike window.");
+      throw new Error(
+        "Expected the Unarmed Strike hit to ask about Shining Smite.",
+      );
     }
-    const unarmedChoice = battleFrontierInterruptDecisionForState(
-      unarmedHit.state,
-    )?.choices.find(
-      (candidate) =>
-        candidate.kind === "nestedProcedure" &&
-        candidate.subject.command === "castAttackHitBonusActionSpell",
-    );
-    if (
-      unarmedChoice?.kind !== "nestedProcedure" ||
-      unarmedChoice.subject.command !== "castAttackHitBonusActionSpell"
-    ) {
-      throw new Error("Expected Shining Smite after-hit choice.");
-    }
-    expect(() =>
-      Schema.decodeUnknownSync(BattleInterruptProcedureChoiceSchema)(
-        unarmedChoice,
-      ),
-    ).not.toThrow();
     expect(() =>
       Schema.decodeUnknownSync(BattleSnapshotSchema)(
         Schema.encodeSync(BattleSnapshotSchema)(unarmedHit.snapshot),
       ),
     ).not.toThrow();
     expect(
-      characterSpellInvocationRefForProcedureRefForTest(
-        battleRuntimeSessionForTest({
-          ...unarmedSession,
-          state: unarmedHit.state,
-        }),
-        unarmedChoice.subject.casterId,
-        unarmedChoice.subject.procedureRef,
+      attackDamageSpellUseHoles(unarmedHit).map((offer) =>
+        characterSpellInvocationRefForProcedureRefForTest(
+          unarmedSession,
+          offer.actorId,
+          offer.useRef,
+        ),
       ),
-    ).toEqual(
+    ).toEqual([
       spellSlotInvocationRef(
         shiningSmiteUnitId,
         2,
         "afterHitDamageAndIllumination",
       ),
-    );
+    ]);
 
     const rangedSession = spellBattle({
       ...paladinFiveSpellcastingFacts,
@@ -535,5 +502,6 @@ describe("L12G-SPELL-SHINING-SMITE deterministic Shining Smite admission", () =>
       throw new Error("Expected Shining Smite ranged attack frontier.");
     }
     expect(battleFrontierInterruptDecisionForState(rangedHit.state)).toBeNull();
+    expect(attackDamageSpellUseHoles(rangedHit)).toEqual([]);
   });
 });

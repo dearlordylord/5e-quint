@@ -70,7 +70,6 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "releaseReadiedMovement":
       return "runtimeReadiedResponse";
     case "castTriggeredReactionSpell":
-    case "castAttackHitBonusActionSpell":
     case "opportunityAttack":
     case "releaseReadiedAction":
     case "releaseReadiedAttack":

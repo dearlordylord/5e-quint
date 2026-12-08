@@ -428,10 +428,6 @@ function runtimeCommandSubjectKind(
         () => "runtimeReadiedResponse" as const,
       ),
       byCommand("castTriggeredReactionSpell", () => "runtimeReaction" as const),
-      byCommand(
-        "castAttackHitBonusActionSpell",
-        () => "runtimeReaction" as const,
-      ),
       byCommand("releaseGrapple", () => "runtimeLinkRelease" as const),
       byCommand("opportunityAttack", () => "runtimeReaction" as const),
       byCommand(

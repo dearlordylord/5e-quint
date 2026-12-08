@@ -19,9 +19,9 @@ import type {
 } from "./battle-runtime.test-support.ts";
 import {
   attackDamageDispositionFill,
+  attackDamageSpellUseHoles,
   attackRollFill,
   attackTargetFill,
-  battleFrontierInterruptDecisionForState,
   battleId,
   characterBattleResourceIsUnlimited,
   characterBattleResourceIsUseCount,
@@ -37,13 +37,11 @@ import {
   findAct,
   findHole,
   goblinId,
-  interruptDecisionFill,
   paladinsSmiteResource,
   rangerFavoredEnemyResource,
   collectedAbilityCheckRollMode,
   requireHole,
   requireResolved,
-  resolveBattleInterrupt,
   resolveBattleSubject,
   resourceCount,
   snapshotBattle,
@@ -54,6 +52,7 @@ import {
   statBlockCreatureInit,
   targetFill,
   unitLibrary,
+  withAttackDamageUseDecisions,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 
@@ -496,69 +495,14 @@ describe("battle runtime: Paladin's Smite", () => {
   test("Paladin's Smite casts Divine Smite after a melee hit without expending a Spell Slot", () => {
     const paladinsSmite = paladinsSmiteResource();
     const session = paladinsSmiteBattleSession(paladinsSmite);
-    const state = session.state;
-    const subject = paladinLongswordAttackSubject(state);
-    const target = findHole(
-      findAct(state, subject).initialHoles,
-      "targetChoice",
+    const hit = paladinLongswordHit(session, session.state);
+    const freeCast = hit.offeredSmites.find(
+      (smite) => smite.invocation.tag === "spellAccessFreeCast",
     );
-    const targetFillValue = attackTargetFill(target, fighterId, goblinId);
-    const roll = requireHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [targetFillValue],
-      }),
-      "attackRoll",
-    );
-    const rollFill = attackRollFill(roll, { total: 15, naturalD20: 10 });
-    const awaitingReaction = resolveBattleSubject({
-      state,
-      subject,
-      fills: [targetFillValue, rollFill],
-    });
-    if (awaitingReaction.tag !== "needsHoles") {
-      throw new Error("Expected Paladin's Smite attack-hit window.");
+    if (freeCast === undefined) {
+      throw new Error("Expected Paladin's Smite free-cast use.");
     }
-    const smiteChoice = battleFrontierInterruptDecisionForState(
-      awaitingReaction.state,
-    )?.choices.find((choice) => {
-      if (
-        choice.kind !== "nestedProcedure" ||
-        choice.subject.tag !== "runtimeCommand" ||
-        choice.subject.command !== "castAttackHitBonusActionSpell" ||
-        choice.subject.casterId !== fighterId
-      )
-        return false;
-      return (
-        characterSpellInvocationRefForProcedureRefForTest(
-          battleRuntimeSessionForTest({
-            state: awaitingReaction.state,
-            context: session.context,
-          }),
-          choice.subject.casterId,
-          choice.subject.procedureRef,
-        ).tag === "spellAccessFreeCast"
-      );
-    });
-    if (
-      smiteChoice === undefined ||
-      smiteChoice.kind !== "nestedProcedure" ||
-      smiteChoice.subject.tag !== "runtimeCommand" ||
-      smiteChoice.subject.command !== "castAttackHitBonusActionSpell"
-    ) {
-      throw new Error("Expected Paladin's Smite free-cast choice.");
-    }
-    expect(
-      characterSpellInvocationRefForProcedureRefForTest(
-        battleRuntimeSessionForTest({
-          state: awaitingReaction.state,
-          context: session.context,
-        }),
-        smiteChoice.subject.casterId,
-        smiteChoice.subject.procedureRef,
-      ),
-    ).toEqual(
+    expect(freeCast.invocation).toEqual(
       spellAccessFreeCastSpellInvocationRef(
         "divine_smite",
         characterResourcePoolRefForUnit(
@@ -570,29 +514,15 @@ describe("battle runtime: Paladin's Smite", () => {
       ),
     );
 
-    const afterSmite = resolveBattleInterrupt({
-      state: awaitingReaction.state,
-      fill: interruptDecisionFill(
-        findHole(
-          battleResolutionHolesForTest(awaitingReaction),
-          "interruptDecision",
-        ),
-        {
-          kind: "resolve",
-          responderId: fighterId,
-          choice: {
-            kind: "castAttackHitBonusActionSpell",
-            procedureRef: smiteChoice.subject.procedureRef,
-            fills: [],
-          },
-        },
-      ),
-    });
-    if (afterSmite.tag !== "needsHoles") {
-      throw new Error("Expected Paladin's Smite replay to need attack damage.");
+    const afterSmite = withAttackDamageUseDecisions(
+      { state: hit.state, subject: hit.subject, fills: hit.fills },
+      [freeCast.useRef],
+    );
+    if (afterSmite.result.tag !== "needsHoles") {
+      throw new Error("Expected Paladin's Smite to leave the damage roll.");
     }
     const damage = findHole(
-      battleResolutionHolesForTest(afterSmite),
+      battleResolutionHolesForTest(afterSmite.result),
       "rolledDice",
     );
     expect(damage).toEqual(
@@ -609,24 +539,24 @@ describe("battle runtime: Paladin's Smite", () => {
       }),
     );
 
-    const damageApplied = resolveBattleSubject({
-      state: afterSmite.state,
-      subject,
-      fills: [
-        targetFillValue,
-        rollFill,
-        damageRollFillWithGroups(damage, [[4], [3, 4]]),
-      ],
-    });
-    const disposition = requireHole(damageApplied, "attackDamageDisposition");
+    const damageFills = [
+      ...afterSmite.fills,
+      damageRollFillWithGroups(damage, [[4], [3, 4]]),
+    ];
+    const disposition = requireHole(
+      resolveBattleSubject({
+        state: hit.state,
+        subject: hit.subject,
+        fills: damageFills,
+      }),
+      "attackDamageDisposition",
+    );
     const resolved = requireResolved(
       resolveBattleSubject({
-        state: afterSmite.state,
-        subject,
+        state: hit.state,
+        subject: hit.subject,
         fills: [
-          targetFillValue,
-          rollFill,
-          damageRollFillWithGroups(damage, [[4], [3, 4]]),
+          ...damageFills,
           attackDamageDispositionFill(disposition, { kind: "ordinaryDamage" }),
         ],
       }),
@@ -669,81 +599,14 @@ describe("battle runtime: Paladin's Smite", () => {
     const session = paladinsSmiteBattleSession(
       paladinsSmiteResource({ usesRemaining: 0 }),
     );
-    const state = session.state;
-    const subject = paladinLongswordAttackSubject(state);
-    const target = findHole(
-      findAct(state, subject).initialHoles,
-      "targetChoice",
-    );
-    const targetFillValue = attackTargetFill(target, fighterId, goblinId);
-    const roll = requireHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [targetFillValue],
-      }),
-      "attackRoll",
-    );
-    const awaitingReaction = resolveBattleSubject({
-      state,
-      subject,
-      fills: [
-        targetFillValue,
-        attackRollFill(roll, { total: 15, naturalD20: 10 }),
-      ],
-    });
-    if (awaitingReaction.tag !== "needsHoles") {
-      throw new Error("Expected Divine Smite attack-hit window.");
-    }
+    const hit = paladinLongswordHit(session, session.state);
 
     expect(
-      battleFrontierInterruptDecisionForState(
-        awaitingReaction.state,
-      )?.choices.some((choice) => {
-        if (
-          choice.kind !== "nestedProcedure" ||
-          choice.subject.tag !== "runtimeCommand" ||
-          choice.subject.command !== "castAttackHitBonusActionSpell"
-        )
-          return false;
-        const invocation = characterSpellInvocationRefForProcedureRefForTest(
-          battleRuntimeSessionForTest({
-            state: awaitingReaction.state,
-            context: session.context,
-          }),
-          choice.subject.casterId,
-          choice.subject.procedureRef,
-        );
-        return (
-          invocation.tag === "spellAccessFreeCast" &&
-          invocation.spellId === "divine_smite"
-        );
-      }),
-    ).toBe(false);
-    expect(
-      battleFrontierInterruptDecisionForState(
-        awaitingReaction.state,
-      )?.choices.some((choice) => {
-        if (
-          choice.kind !== "nestedProcedure" ||
-          choice.subject.tag !== "runtimeCommand" ||
-          choice.subject.command !== "castAttackHitBonusActionSpell"
-        )
-          return false;
-        const invocation = characterSpellInvocationRefForProcedureRefForTest(
-          battleRuntimeSessionForTest({
-            state: awaitingReaction.state,
-            context: session.context,
-          }),
-          choice.subject.casterId,
-          choice.subject.procedureRef,
-        );
-        return (
-          invocation.tag === "spellSlot" &&
-          invocation.spellId === "divine_smite"
-        );
-      }),
-    ).toBe(true);
+      hit.offeredSmites.map((smite) => [
+        smite.invocation.tag,
+        smite.invocation.spellId,
+      ]),
+    ).toEqual([["spellSlot", "divine_smite"]]);
   });
 
   test("Paladin's Smite free cast remains available after a Spell Slot use without offering slot Smite", () => {
@@ -757,80 +620,27 @@ describe("battle runtime: Paladin's Smite", () => {
         levelOnePlusSpellCastsThisTurn: [fighterId],
       },
     };
-    const subject = paladinLongswordAttackSubject(state);
-    const target = findHole(
-      findAct(state, subject).initialHoles,
-      "targetChoice",
-    );
-    const targetFillValue = attackTargetFill(target, fighterId, goblinId);
-    const roll = requireHole(
-      resolveBattleSubject({
-        state,
-        subject,
-        fills: [targetFillValue],
-      }),
-      "attackRoll",
-    );
-    const awaitingReaction = resolveBattleSubject({
-      state,
-      subject,
-      fills: [
-        targetFillValue,
-        attackRollFill(roll, { total: 15, naturalD20: 10 }),
-      ],
-    });
-    if (awaitingReaction.tag !== "needsHoles") {
-      throw new Error("Expected Paladin's Smite attack-hit window.");
-    }
+    const hit = paladinLongswordHit(session, state);
 
     expect(
-      battleFrontierInterruptDecisionForState(
-        awaitingReaction.state,
-      )?.choices.some((choice) => {
-        if (
-          choice.kind !== "nestedProcedure" ||
-          choice.subject.tag !== "runtimeCommand" ||
-          choice.subject.command !== "castAttackHitBonusActionSpell"
-        )
-          return false;
-        const invocation = characterSpellInvocationRefForProcedureRefForTest(
-          battleRuntimeSessionForTest({
-            state: awaitingReaction.state,
-            context: session.context,
-          }),
-          choice.subject.casterId,
-          choice.subject.procedureRef,
-        );
-        return (
-          invocation.tag === "spellAccessFreeCast" &&
-          invocation.spellId === "divine_smite"
-        );
-      }),
-    ).toBe(true);
+      hit.offeredSmites.map((smite) => [
+        smite.invocation.tag,
+        smite.invocation.spellId,
+      ]),
+    ).toEqual([["spellAccessFreeCast", "divine_smite"]]);
+  });
+
+  test("Paladin's Smite and a Spell Slot Divine Smite are not both cast at one hit", () => {
+    const session = paladinsSmiteBattleSession(paladinsSmiteResource());
+    const hit = paladinLongswordHit(session, session.state);
+    expect(hit.offeredSmites).toHaveLength(2);
+
     expect(
-      battleFrontierInterruptDecisionForState(
-        awaitingReaction.state,
-      )?.choices.some((choice) => {
-        if (
-          choice.kind !== "nestedProcedure" ||
-          choice.subject.tag !== "runtimeCommand" ||
-          choice.subject.command !== "castAttackHitBonusActionSpell"
-        )
-          return false;
-        const invocation = characterSpellInvocationRefForProcedureRefForTest(
-          battleRuntimeSessionForTest({
-            state: awaitingReaction.state,
-            context: session.context,
-          }),
-          choice.subject.casterId,
-          choice.subject.procedureRef,
-        );
-        return (
-          invocation.tag === "spellSlot" &&
-          invocation.spellId === "divine_smite"
-        );
-      }),
-    ).toBe(false);
+      withAttackDamageUseDecisions(
+        { state: hit.state, subject: hit.subject, fills: hit.fills },
+        hit.offeredSmites.map((smite) => smite.useRef),
+      ).result,
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
   });
 
   test("Paladin's Smite free-cast support requires Divine Smite grant identity", () => {
@@ -891,6 +701,37 @@ function paladinsSmiteBattleSession(
       statBlockCreatureInit({ initiative: 10 }),
     ],
   });
+}
+
+/**
+ * The Paladin's Longsword hit on the Goblin, the fills that got it there, and
+ * the Divine Smite castings the hit offers to join its damage.
+ */
+function paladinLongswordHit(
+  session: BattleRuntimeSession,
+  state: BattleState,
+) {
+  const subject = paladinLongswordAttackSubject(state);
+  const target = findHole(findAct(state, subject).initialHoles, "targetChoice");
+  const targetFillValue = attackTargetFill(target, fighterId, goblinId);
+  const roll = requireHole(
+    resolveBattleSubject({ state, subject, fills: [targetFillValue] }),
+    "attackRoll",
+  );
+  const fills = [
+    targetFillValue,
+    attackRollFill(roll, { total: 15, naturalD20: 10 }),
+  ];
+  const afterHit = resolveBattleSubject({ state, subject, fills });
+  const offeredSmites = attackDamageSpellUseHoles(afterHit).map((hole) => ({
+    useRef: hole.useRef,
+    invocation: characterSpellInvocationRefForProcedureRefForTest(
+      battleRuntimeSessionForTest({ state, context: session.context }),
+      hole.actorId,
+      hole.useRef,
+    ),
+  }));
+  return { state, subject, fills, offeredSmites };
 }
 
 function paladinLongswordAttackSubject(state: BattleState) {

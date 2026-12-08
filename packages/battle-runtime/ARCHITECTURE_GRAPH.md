@@ -29,9 +29,23 @@ delegates these admitted procedures without owning their staged algorithms.
 The central check of D20 Test reroll decisions on ability checks and saving
 throws (natural-1 rerolls and Heroic Inspiration), the re-asked holes, and the
 Heroic Inspiration spend are owned by `battle-reducer/d20-test-reroll-fills.ts`,
-which receives the post-D20 prefix-resolution operation as a closed capability. Attack-hit Bonus Action
-spell admission, fill parsing, and execution are owned by
-`battle-reducer/attack-hit-bonus-action-spell-procedures.ts`.
+which receives the post-D20 prefix-resolution operation as a closed capability. Spells cast
+with the Bonus Action taken as a weapon attack hits are uses in the hit's
+order: `battle-reducer/attack-hit-bonus-action-spell-caster.ts` offers them
+when the attacker and the spell's trigger admit them. The spells whose damage
+joins a weapon attack's (Divine, Searing, and Shining Smite) are uses at the
+hit's damage: `battle-reducer/attack-hit-damage-spells.ts` runs their casting
+at the hit (the table's Reaction facts, the Counterspell window, the post-cast
+Readied window, and the countered replay), and
+`battle-reducer/spell-procedure-profiles/attack-hit-damage-spell-casts.ts`
+spends their resources and applies their effects. The spell that acts on the
+creature hit (Ensnaring Strike) is a use of its own in the order:
+`battle-reducer/attack-hit-effect-spells.ts` runs its casting the same way,
+with the target's save between the casting's windows, and
+`battle-reducer/spell-procedure-profiles/attack-hit-effect-spell-casts.ts`
+spends its resources and applies its condition;
+`battle-reducer/attack-hit-spell-cast-countered.ts` resumes either kind's
+countered casting before or after the attack's damage.
 Levitate altitude and self-transformation controls live in
 `battle-reducer/active-spell-control-procedures.ts`; Fog Cloud, Cloudkill, and
 Warding Bond cleanup commands live in
@@ -490,16 +504,19 @@ flowchart TD
   and admitted Stat Block Bonus Action options spend the same Bonus Action
   resource while reusing package-owned procedures. Slot-spent
   spell procedures also share a turn-resource fact for the SRD one-Spell-Slot
-  per-turn rule. Divine Smite is admitted from an already-hit melee weapon or
-  Unarmed Strike window and threads its added damage through the interrupted
-  attack continuation. Ensnaring Strike is admitted from an already-hit weapon
-  attack window, gates Restrained behind the target Strength save, records
-  spell-owned turn-start Piercing damage, and uses the shared spell-restraint
-  escape action for the target or a table-positioned helper. Searing Smite is
-  admitted from an already-hit melee weapon or Unarmed Strike window, threads
-  immediate Fire damage through the interrupted attack continuation, records
-  timed turn-start Fire damage, and ends that spell effect on the target's
-  successful Constitution save. True Strike is admitted from an existing
+  per-turn rule. Divine Smite, Searing Smite, and Shining Smite are uses at a
+  melee weapon or Unarmed Strike hit's damage, one per hit, offered with the
+  hit's other uses on an attack not made with a Bonus Action: taking one casts
+  it when the damage's turn comes, opening the Reaction window on its casting
+  (Counterspell's) and joining its damage to the attack's unless countered.
+  Searing Smite also records timed turn-start Fire damage that ends on the
+  target's successful Constitution save. Ensnaring Strike is a use of its own
+  in a weapon attack hit's order (one Bonus Action spell per hit, smite or
+  not): its casting opens the same Reaction window, then gates Restrained
+  behind the target Strength save, records spell-owned turn-start Piercing
+  damage, and uses the shared spell-restraint escape action for the target or
+  a table-positioned helper.
+  True Strike is admitted from an existing
   character proficient weapon attack option, consumes the Magic action, and
   reuses the attack replay lane with spellcasting ability replacement plus
   Radiant cantrip-scaling damage. Off-Hand Attack

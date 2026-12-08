@@ -117,7 +117,6 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   releaseReadiedAction: false,
   releaseReadiedAttack: false,
   castTriggeredReactionSpell: false,
-  castAttackHitBonusActionSpell: false,
   releaseGrapple: false,
   opportunityAttack: false,
   retaliationAttack: false,

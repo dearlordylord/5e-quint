@@ -154,6 +154,8 @@ import {
 import {
   attackHitAfterDamage,
   attackHitUsesAfterDamageWork,
+  HIT_ORDER_WITHOUT_REACTION_WINDOWS,
+  NO_HIT_SPELL_CASTING,
   resolveAttackHitUses,
 } from "./attack-hit-uses.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
@@ -1203,6 +1205,12 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     followUpAttacks: [],
     damageRiders: input.eligibleDamageRiders,
     weaponDamageDiceRollChoices: input.eligibleDamageDiceChoiceUnitIds,
+    // A Reaction attack is made off its attacker's turn, so its hit offers
+    // no spell cast with the attacker's Bonus Action, and its procedure opens
+    // no Reaction window at a step of its hit's order, yet.
+    damageSpellUses: [],
+    ...NO_HIT_SPELL_CASTING,
+    order: HIT_ORDER_WITHOUT_REACTION_WINDOWS,
   });
   if (hitUses.tag === "invalid") {
     return {
@@ -1727,6 +1735,7 @@ function resolveReactionAttackDamageTransaction(input: {
     fills: reactionAttackFills(subject, resolutionInput.fills),
     hitAfterDamage: attackHitAfterDamage({
       afterDamage: input.afterDamage,
+      hitEffectSpellUses: NO_HIT_SPELL_CASTING.hitEffectSpellUses,
       criticalHit: critical,
       brutalStrikeChosen: false,
       targetSpatialFacts,
@@ -1981,6 +1990,7 @@ function reactionAttackHitUsesAfterDamage(
           fills: input.fillSet.triggeredUseFills,
           damageAmount: input.damageAmount,
         },
+        hitEffectSpellUses: NO_HIT_SPELL_CASTING.hitEffectSpellUses,
         criticalHit: input.critical,
         brutalStrikeChosen: false,
         targetSpatialFacts: input.targetSpatialFacts,

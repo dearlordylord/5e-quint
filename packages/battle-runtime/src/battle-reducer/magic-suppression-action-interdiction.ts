@@ -151,12 +151,6 @@ function magicSuppressionSubjectInterdiction(
   }
   if (
     subject.tag === "runtimeCommand" &&
-    subject.command === "castAttackHitBonusActionSpell"
-  ) {
-    return { actorId: subject.casterId, kind: "spellcasting" };
-  }
-  if (
-    subject.tag === "runtimeCommand" &&
     runtimeCommandSubjectSpendsMagicAction(state, subject)
   ) {
     return { actorId: subject.actorId, kind: "magicAction" };

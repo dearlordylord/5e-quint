@@ -1046,6 +1046,12 @@ export type BattleAttackHitAfterDamage = {
    * decisions stay among the hit's fills.
    */
   readonly damageUseRefs: readonly BattleProcedureExecutionRef[];
+  /**
+   * The spells the hit offered to cast on the creature it hit (Ensnaring
+   * Strike), each a use among the hit's things, whose decisions stay among
+   * the hit's fills.
+   */
+  readonly hitEffectSpellUses: readonly BattleProcedureExecutionRef[];
 };
 
 /** The hit's work for after its damage, once the damage it dealt is known. */
@@ -1055,15 +1061,106 @@ export type BattleAttackHitUsesAfterDamage = BattleAttackHitAfterDamage & {
 };
 
 /**
- * Where a weapon attack's hit's order resumes: right after the damage, or
- * after a follow-up attack ordered after it, once that attack has been made.
+ * Where a weapon attack's hit's order resumes: right after the damage, right
+ * after a use whose step opened a Reaction window (ASSUMPTIONS.md A90), in
+ * the casting of a spell a use ordered after the damage casts, or after a
+ * follow-up attack ordered after the damage, once that attack has been made.
  */
 export type BattleHitOrderResumePoint =
   | { readonly kind: "attackDamage" }
   | {
+      readonly kind: "triggeredUse";
+      readonly useRef: BattleProcedureExecutionRef;
+    }
+  | BattleHitSpellCastResumePoint
+  | {
       readonly kind: "followUpAttack";
       readonly useRef: BattleProcedureExecutionRef;
     };
+
+/**
+ * A weapon attack's roll as it settled, read once from the battle when the
+ * roll is resolved: the roll, Critical Hit, and what a hit offers its damage
+ * (nothing on a miss).
+ */
+export type BattleAttackRollRecord = {
+  readonly attackRoll: BattleAttackRollResult;
+  readonly criticalHit: boolean;
+  /** Where the attacker was hidden before the attack revealed it. */
+  readonly hiddenBeforeAttack: BattleHiddenState | null;
+  /** The damage riders the hit offers, each that just happens and each its owner can deal. */
+  readonly damageRiders: readonly AttackDamageRider[];
+  readonly weaponDamageDiceRollChoices: readonly BattleProcedureExecutionRef[];
+  readonly damageDieFloorChoices: readonly BattleProcedureExecutionRef[];
+  readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
+  readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+  /**
+   * The spells the attacker can cast as the attack hits whose damage joins
+   * the attack's (Divine Smite), each a use decided when the damage's turn
+   * comes.
+   */
+  readonly damageSpellUses: readonly BattleProcedureExecutionRef[];
+  /**
+   * The spells the attacker can cast as the attack hits that act on the
+   * creature hit (Ensnaring Strike), each a use ordered with the hit's other
+   * things.
+   */
+  readonly hitEffectSpellUses: readonly BattleProcedureExecutionRef[];
+};
+
+/**
+ * A weapon attack's hit as its attack roll settled it. Each step of the hit's
+ * order acts on the battle (a Stunned target, a spent use, an effect on the
+ * next attack roll), so once the order has begun the hit is read from here,
+ * not from the battle again.
+ */
+export type BattleAttackHitRecord = BattleAttackRollRecord & {
+  readonly hit: true;
+};
+
+/**
+ * The steps of a use's casting of a spell at a weapon attack's hit where the
+ * hit's order can stop for a Reaction window: the window on the casting
+ * (Counterspell's) closed with the spell still to take effect, the spell
+ * countered there, or the spell cast and the window after it closed.
+ */
+export const BATTLE_HIT_SPELL_CAST_STEPS = [
+  "castWindowClosed",
+  "countered",
+  "cast",
+] as const;
+
+/** A step of a use's casting of a spell at a weapon attack's hit. */
+export type BattleHitSpellCastStep =
+  (typeof BATTLE_HIT_SPELL_CAST_STEPS)[number];
+
+/**
+ * Where a weapon attack's hit's order resumes in the casting of a spell that
+ * a use at the hit casts: a smite whose damage joins the attack's, or a spell
+ * that acts on the creature hit (Ensnaring Strike).
+ */
+export type BattleHitSpellCastResumePoint = {
+  readonly kind: "spellCastUse";
+  readonly useRef: BattleProcedureExecutionRef;
+  readonly step: BattleHitSpellCastStep;
+};
+
+/**
+ * How far a weapon attack's hit's order had gone before the damage when a
+ * step of it opened a Reaction window: the replay once the window closes
+ * takes the hit from `hit`, keeps what the steps before did, and goes on with
+ * the step after `resumeAfter`.
+ */
+export type BattleAttackHitOrderProgress = {
+  readonly hit: BattleAttackHitRecord;
+  readonly resumeAfter:
+    | Extract<BattleHitOrderResumePoint, { readonly kind: "triggeredUse" }>
+    | BattleHitSpellCastResumePoint;
+  /** The pushes of the steps already taken. */
+  readonly shovePushes: readonly BattleShovePushOutcome[];
+  /** The creatures the steps already taken moved or pushed. */
+  readonly relocatedCreatureIds: readonly CombatantId[];
+};
 
 /** Progress already applied to the retained BattleState before a spell attack hit window. */
 export type BattleSpellAttackSequenceProgress = {
@@ -1084,11 +1181,11 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly parentPosition?: never;
         readonly glyphStoredSpellReleaseReplay?: never;
         readonly attackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
-        readonly attackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
         readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
         readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
+        readonly attackHitOrderProgress?: BattleAttackHitOrderProgress;
       }
     | {
         readonly kind: "replay";
@@ -1097,11 +1194,11 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly parentPosition: BattleStartTurnOccurrenceSequenceCheckpoint;
         readonly glyphStoredSpellReleaseReplay?: never;
         readonly attackDamageReductions?: never;
-        readonly attackDamageAdditions?: never;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
         readonly siphoningSpellCastCommitCheckpoint?: never;
         readonly spellAttackSequenceProgress?: never;
+        readonly attackHitOrderProgress?: never;
       }
     | {
         readonly kind: "replay";
@@ -1113,11 +1210,11 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly parentPosition?: never;
         readonly glyphStoredSpellReleaseReplay: GlyphStoredSpellReleaseReplayContext;
         readonly attackDamageReductions?: never;
-        readonly attackDamageAdditions?: never;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
         readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
         readonly siphoningSpellCastCommitCheckpoint?: never;
         readonly spellAttackSequenceProgress?: never;
+        readonly attackHitOrderProgress?: never;
       }
     | {
         readonly kind: "resolved";
@@ -1417,7 +1514,6 @@ export function interruptChoiceResponderId(
             releaseReadiedAction: (value) => value.reactorId,
             releaseReadiedAttack: (value) => value.reactorId,
             castTriggeredReactionSpell: (value) => value.reactorId,
-            castAttackHitBonusActionSpell: (value) => value.casterId,
             opportunityAttack: (value) => value.reactorId,
             retaliationAttack: (value) => value.reactorId,
           }),
@@ -1456,10 +1552,6 @@ export type BattleInterruptProcedureSelection = {
       readonly procedureRef: BattleProcedureExecutionRef;
     }
   | {
-      readonly kind: "castAttackHitBonusActionSpell";
-      readonly procedureRef: BattleProcedureExecutionRef;
-    }
-  | {
       readonly kind: "opportunityAttack";
       readonly selection: BattleOpportunityAttackSelection;
     }
@@ -1480,7 +1572,6 @@ type BattleActiveInterruptProcedure = {
   readonly handledInterruptOccurrence?: BattleHandledInterruptOccurrence;
   readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
   readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
-  readonly pendingAttackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
 };
 type BattleInterruptCheckpointBase = {
   readonly eligibleResponders: readonly CombatantId[];
@@ -9196,20 +9287,20 @@ export type BattleInterruptRouteOptions =
       readonly handledInterruptOccurrence?: never;
       readonly replayParentPosition?: never;
       readonly pendingAttackDamageReductions?: never;
-      readonly pendingAttackDamageAdditions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
       readonly siphoningSpellCastCommitCheckpoint?: never;
       readonly spellAttackSequenceProgress?: never;
+      readonly attackHitOrderProgress?: never;
     }
   | (BattleHandledInterruptRouteProjection & {
       readonly replayingInterruptedProcedure: true;
       readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
       readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
-      readonly pendingAttackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
       readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
       readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
+      readonly attackHitOrderProgress?: BattleAttackHitOrderProgress;
     });
 export type BattleInterruptConsumerOptions =
   | {
@@ -9217,20 +9308,20 @@ export type BattleInterruptConsumerOptions =
       readonly handledInterruptTrigger?: BattleInterruptTrigger;
       readonly replayParentPosition?: never;
       readonly pendingAttackDamageReductions?: never;
-      readonly pendingAttackDamageAdditions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
       readonly siphoningSpellCastCommitCheckpoint?: never;
       readonly spellAttackSequenceProgress?: never;
+      readonly attackHitOrderProgress?: never;
     }
   | {
       readonly replayingInterruptedProcedure: true;
       readonly handledInterruptTrigger: BattleInterruptTrigger;
       readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
-      readonly pendingAttackDamageAdditions?: ReadonlyNonEmptyArray<AttackSpellDamageAddition>;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
       readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;
       readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
+      readonly attackHitOrderProgress?: BattleAttackHitOrderProgress;
     };
 export type AttackBattleResolutionInput = BattleResolutionInputForSubject<
   Extract<BattleSubject, { readonly tag: "action"; readonly action: "attack" }>

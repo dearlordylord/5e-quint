@@ -1,8 +1,8 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
-import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { expect } from "vitest";
 import {
-  battleFrontierInterruptDecisionForState,
+  attackDamageSpellUseFill,
+  attackDamageSpellUseHoles,
   characterSpellInvocationRefForProcedureRefForTest,
 } from "./battle-runtime.test-support.ts";
 
@@ -15,7 +15,6 @@ import {
   attackRollFill,
   attackTargetFill,
   damageRollFillWithGroups,
-  interruptDecisionFill,
   requireHole,
   requireResultHole,
   weaponAttackSubject,
@@ -26,7 +25,6 @@ import { spellRecord } from "./unit-profile-admission-spell-record.test-support.
 import {
   elapsedTimeTicks,
   movementFeet,
-  resolveBattleInterrupt,
   resolveBattleSubject,
   snapshotBattle,
   spellSlotInvocationRef,
@@ -77,51 +75,29 @@ export const shiningSmiteSelectedIdentityReplay = {
               total: 15,
               naturalD20: 10,
             });
-            const awaitingReaction = resolveBattleSubject({
+            const afterHit = resolveBattleSubject({
               state: state.state,
               subject,
               fills: [targetFill, rollFill],
             });
-            if (awaitingReaction.tag !== "needsHoles") {
-              throw new Error("Expected Shining Smite attack-hit window.");
-            }
-            const choice = battleFrontierInterruptDecisionForState(
-              awaitingReaction.state,
-            )?.choices.find((candidate) => {
-              if (
-                candidate.kind !== "nestedProcedure" ||
-                candidate.subject.command !== "castAttackHitBonusActionSpell"
-              ) {
-                return false;
-              }
-              return (
+            const offer = attackDamageSpellUseHoles(afterHit).find(
+              (candidate) =>
                 characterSpellInvocationRefForProcedureRefForTest(
-                  battleRuntimeSessionForTest({
-                    state: awaitingReaction.state,
-                    context: state.context,
-                  }),
-                  candidate.subject.casterId,
-                  candidate.subject.procedureRef,
-                ).spellId === shiningSmiteUnitId
-              );
-            });
-            if (
-              choice === undefined ||
-              choice.kind !== "nestedProcedure" ||
-              choice.subject.command !== "castAttackHitBonusActionSpell"
-            ) {
+                  state,
+                  candidate.actorId,
+                  candidate.useRef,
+                ).spellId === shiningSmiteUnitId,
+            );
+            if (offer === undefined) {
               throw new Error(
-                "Expected selected Shining Smite after-hit choice.",
+                "Expected selected Shining Smite offered at the hit's damage.",
               );
             }
-            const selectedProcedureRef = choice.subject.procedureRef;
+            const selectedProcedureRef = offer.useRef;
             expect(
               characterSpellInvocationRefForProcedureRefForTest(
-                battleRuntimeSessionForTest({
-                  state: awaitingReaction.state,
-                  context: state.context,
-                }),
-                choice.subject.casterId,
+                state,
+                offer.actorId,
                 selectedProcedureRef,
               ),
             ).toEqual(
@@ -132,23 +108,15 @@ export const shiningSmiteSelectedIdentityReplay = {
               ),
             );
 
-            const afterShining = resolveBattleInterrupt({
-              state: awaitingReaction.state,
-              fill: interruptDecisionFill(
-                requireHole(
-                  battleResolutionHolesForTest(awaitingReaction),
-                  "interruptDecision",
-                ),
-                {
-                  kind: "resolve",
-                  responderId: spellCasterId,
-                  choice: {
-                    kind: "castAttackHitBonusActionSpell",
-                    procedureRef: selectedProcedureRef,
-                    fills: [],
-                  },
-                },
-              ),
+            const shiningFills = [
+              targetFill,
+              rollFill,
+              attackDamageSpellUseFill(afterHit),
+            ];
+            const afterShining = resolveBattleSubject({
+              state: state.state,
+              subject,
+              fills: shiningFills,
             });
             if (afterShining.tag !== "needsHoles") {
               throw new Error(
@@ -173,11 +141,10 @@ export const shiningSmiteSelectedIdentityReplay = {
               }),
             );
             const afterWeaponDamage = resolveBattleSubject({
-              state: afterShining.state,
+              state: state.state,
               subject,
               fills: [
-                targetFill,
-                rollFill,
+                ...shiningFills,
                 damageRollFillWithGroups(damage, [[4], [1, 2, 3]]),
               ],
             });

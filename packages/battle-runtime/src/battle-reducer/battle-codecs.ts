@@ -5835,11 +5835,6 @@ type BattleFillEncoded =
                   readonly fills: readonly BattleFillEncoded[];
                 }
               | {
-                  readonly kind: "castAttackHitBonusActionSpell";
-                  readonly procedureRef: string;
-                  readonly fills: readonly BattleFillEncoded[];
-                }
-              | {
                   readonly kind: "opportunityAttack";
                   readonly selection: BattleInterruptAttackExecutionSelectionEncoded;
                   readonly fills: readonly BattleFillEncoded[];
@@ -6177,11 +6172,6 @@ export function battleInterruptDecisionFillSchema() {
           }),
           Schema.Struct({
             kind: Schema.Literal("castTriggeredReactionSpell"),
-            procedureRef: BattleProcedureExecutionRef,
-            fills: Schema.Array(BattleFillSchema),
-          }),
-          Schema.Struct({
-            kind: Schema.Literal("castAttackHitBonusActionSpell"),
             procedureRef: BattleProcedureExecutionRef,
             fills: Schema.Array(BattleFillSchema),
           }),
@@ -10073,9 +10063,7 @@ type SerializedRuntimeCommandReferencePolicy =
       readonly kind: "spellInvocationOwned";
       readonly ownerId: CombatantId;
       readonly procedureRef: BattleProcedureExecutionRef;
-      readonly executionFactsKind:
-        | "attackHitBonusActionSpell"
-        | "triggeredReactionSpell";
+      readonly executionFactsKind: "triggeredReactionSpell";
     }
   | {
       readonly kind: "readiedAttackOwned";
@@ -10103,14 +10091,6 @@ function serializedRuntimeCommandReferencePolicy(
   ): SerializedRuntimeCommandReferencePolicy => combatantOwned(command.actorId);
   return Match.value(subject).pipe(
     Match.discriminatorsExhaustive("command")({
-      castAttackHitBonusActionSpell: (
-        command,
-      ): SerializedRuntimeCommandReferencePolicy => ({
-        kind: "spellInvocationOwned",
-        ownerId: command.casterId,
-        procedureRef: command.procedureRef,
-        executionFactsKind: "attackHitBonusActionSpell",
-      }),
       castTriggeredReactionSpell: (
         command,
       ): SerializedRuntimeCommandReferencePolicy => ({
@@ -11336,7 +11316,6 @@ function serializedReadiedInterruptChoiceOwnsResponse(
         pendingReadiedActionChoiceOwnsBoundResponse(choice, readiedResponses),
       releaseReadiedAttack: () => true,
       castTriggeredReactionSpell: () => true,
-      castAttackHitBonusActionSpell: () => true,
       opportunityAttack: () => true,
       retaliationAttack: () => true,
     }),
@@ -11972,7 +11951,6 @@ function serializedInterruptChoiceMatchesTrigger(
               trigger === "spellCast" ||
               trigger === "afterDamage" ||
               trigger === "creatureFalls",
-            castAttackHitBonusActionSpell: () => trigger === "attackHit",
             opportunityAttack: () => trigger === "opportunityAttack",
             retaliationAttack: () => trigger === "afterDamage",
           }),

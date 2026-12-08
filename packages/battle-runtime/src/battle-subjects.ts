@@ -214,7 +214,6 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "releaseReadiedAction",
   "releaseReadiedAttack",
   "castTriggeredReactionSpell",
-  "castAttackHitBonusActionSpell",
   "releaseGrapple",
   "opportunityAttack",
   "retaliationAttack",
@@ -804,16 +803,6 @@ const BattleInterruptCastTriggeredReactionSpellSubjectSchema = Schema.Struct({
   procedureRef: BattleProcedureExecutionRef,
 });
 
-const BattleInterruptCastAttackHitBonusActionSpellSubjectSchema = Schema.Struct(
-  {
-    tag: Schema.Literal("runtimeCommand"),
-    actorId: CombatantId,
-    command: Schema.Literal("castAttackHitBonusActionSpell"),
-    casterId: CombatantId,
-    procedureRef: BattleProcedureExecutionRef,
-  },
-);
-
 const BattleInterruptOpportunityAttackSubjectSchema =
   battleInterruptAttackExecutionSelectionWithFields({
     tag: Schema.Literal("runtimeCommand"),
@@ -840,7 +829,6 @@ export const BattleInterruptSubjectSchema = Schema.Union([
   BattleInterruptReleaseReadiedActionSubjectSchema,
   BattleInterruptReleaseReadiedAttackSubjectSchema,
   BattleInterruptCastTriggeredReactionSpellSubjectSchema,
-  BattleInterruptCastAttackHitBonusActionSpellSubjectSchema,
   BattleInterruptOpportunityAttackSubjectSchema,
   BattleInterruptRetaliationAttackSubjectSchema,
 ]);
@@ -1306,7 +1294,6 @@ export const BattleSubjectSchema = Schema.Union([
   BattleInterruptReleaseReadiedActionSubjectSchema,
   BattleInterruptReleaseReadiedAttackSubjectSchema,
   BattleInterruptCastTriggeredReactionSpellSubjectSchema,
-  BattleInterruptCastAttackHitBonusActionSpellSubjectSchema,
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
@@ -1673,7 +1660,6 @@ function battleRuntimeCommandProcedureRefs(
       releaseReadiedAction: noProcedureExecutionReferences,
       releaseReadiedAttack: (value) => [value.procedureRef],
       castTriggeredReactionSpell: (value) => [value.procedureRef],
-      castAttackHitBonusActionSpell: (value) => [value.procedureRef],
       releaseGrapple: noProcedureExecutionReferences,
       opportunityAttack: (value) => [value.procedureRef],
       retaliationAttack: (value) => [value.procedureRef],
@@ -1773,7 +1759,6 @@ export function battleSubjectProcedureRefsBelongToOwners(
         releaseReadiedAction: (v) => v.actorId,
         releaseReadiedAttack: (v) => v.reactorId,
         castTriggeredReactionSpell: (v) => v.reactorId,
-        castAttackHitBonusActionSpell: (v) => v.casterId,
         releaseGrapple: (v) => v.actorId,
         opportunityAttack: (v) => v.reactorId,
         retaliationAttack: (v) => v.reactorId,
@@ -1980,7 +1965,6 @@ function battleRuntimeCommandBoundExecutionReferences(
       releaseReadiedAction: noBoundExecutionReferences,
       releaseReadiedAttack: noBoundExecutionReferences,
       castTriggeredReactionSpell: noBoundExecutionReferences,
-      castAttackHitBonusActionSpell: noBoundExecutionReferences,
       releaseGrapple: noBoundExecutionReferences,
       opportunityAttack: noBoundExecutionReferences,
       retaliationAttack: noBoundExecutionReferences,

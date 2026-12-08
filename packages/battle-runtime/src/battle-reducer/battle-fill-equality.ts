@@ -18,6 +18,13 @@ import { sameMultisetBy } from "../mechanical-equality.ts";
 import { d20TestRollsEqual } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { opportunityAttackThreatEqual } from "./opportunity-attack-equality.ts";
 
+/**
+ * The fill kinds a continuation can compare with a resubmitted answer
+ * ({@link battleContinuationFillEquals}): a replay keeps one of each answer it
+ * already recorded, and a completed start-turn prefix may hold only these.
+ * Every kind a replayed procedure takes before a Reaction window belongs here,
+ * since a host sends only its new answers after the window.
+ */
 export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "targetChoice",
   "targetSpatialFacts",
@@ -41,6 +48,10 @@ export const BATTLE_CONTINUATION_COMPARABLE_FILL_KINDS = [
   "cunningStrikeEndTurnCoverFacts",
   "deathSavingThrow",
   "statBlockRechargeRoll",
+  "simultaneousEffectOrder",
+  "triggeredUseDecision",
+  "unitFeatureDecision",
+  "grappleOutcome",
 ] as const satisfies ReadonlyArray<BattleFill["kind"]>;
 
 export type BattleContinuationComparableFill = Extract<
@@ -192,6 +203,29 @@ export function battleContinuationFillEquals(
           left.d20TestAddedDice,
           b.d20TestAddedDice,
           d20TestAddedDieDecisionsEqual,
+        ),
+      simultaneousEffectOrder: (left) =>
+        b.kind === "simultaneousEffectOrder" &&
+        left.holeId === b.holeId &&
+        canonicalStructuralKey(left.value) === canonicalStructuralKey(b.value),
+      triggeredUseDecision: (left) =>
+        b.kind === "triggeredUseDecision" &&
+        left.holeId === b.holeId &&
+        left.value === b.value,
+      unitFeatureDecision: (left) =>
+        b.kind === "unitFeatureDecision" &&
+        left.holeId === b.holeId &&
+        canonicalStructuralKey(left.value) === canonicalStructuralKey(b.value),
+      grappleOutcome: (left) =>
+        b.kind === "grappleOutcome" &&
+        left.holeId === b.holeId &&
+        left.value.succeeded === b.value.succeeded &&
+        sameMultisetBy(
+          left.relationshipFacts ?? [],
+          b.relationshipFacts ?? [],
+          (leftFact, rightFact) =>
+            canonicalStructuralKey(leftFact) ===
+            canonicalStructuralKey(rightFact),
         ),
       statBlockRechargeRoll: (left) =>
         b.kind === "statBlockRechargeRoll" &&

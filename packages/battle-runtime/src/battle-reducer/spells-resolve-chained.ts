@@ -138,9 +138,9 @@ import {
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import {
   admitSpellTriggeredUseFill,
-  parseSpellCastReactionFactsFill,
   type SpellCastReactionFact,
 } from "./spells-resolve-fill-set.ts";
+import { parseSpellCastReactionFactsFill } from "./spell-cast-reaction-facts-fill.ts";
 
 type ChainedSpellTargetChoiceFill = Omit<
   BattleAttackTargetChoiceFill,

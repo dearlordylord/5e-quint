@@ -13,8 +13,10 @@ import type {
   BattlePrimaryHitAfterHordeBreaker,
   BattleResolutionResult,
   BattleResolutionInputForSubject,
+  BattleShovePushOutcome,
   BattleState,
 } from "../battle-state-execution.ts";
+import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { CombatantId } from "../identity.ts";
 
 export type BattleAttackContinuationResolutionInput = {
@@ -24,6 +26,8 @@ export type BattleAttackContinuationResolutionInput = {
   readonly attack: BoundSupportedAttackActionOption;
   readonly fills: readonly BattleFill[];
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
+  /** The pushes of the hit's order before the work this resumes. */
+  readonly shovePushesBeforeDamage?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
   /**
    * What the attack's hit left for once its damage is dealt, when that work
    * waited for a Reaction to the damage or a follow-up attack: the things its

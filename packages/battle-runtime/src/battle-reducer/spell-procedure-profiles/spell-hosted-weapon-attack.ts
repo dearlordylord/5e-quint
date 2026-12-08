@@ -64,6 +64,7 @@ import { loadoutHeldWeaponSlotIsUsable } from "../wild-shape-equipment.ts";
 import { loadoutWeaponIsHeld } from "../character-effective-loadout.ts";
 import { attackTargetHole } from "../hole-helpers.ts";
 import { needsHolesResult } from "../needs-holes-result.ts";
+import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "../battle-runtime-protocol.ts";
 import { invalidResult } from "../result-helpers.ts";
 import { spendSpellCastResources } from "../spells-resolve-resources.ts";
 import type {
@@ -991,23 +992,22 @@ function resolveSpellHostedWeaponAttack(
     componentWeapon.attack,
     selectedDamageType,
   );
+  // The spell's damage type and the table's facts for the window on its own
+  // casting belong to the spell, not to the attack it makes.
   const attackFills = input.input.fills.filter(
-    (fill) => fill.kind !== "damageTypeChoice",
+    (fill) =>
+      fill.kind !== "damageTypeChoice" &&
+      fill.holeId !== SPELL_CAST_REACTION_FACTS_HOLE_ID,
   );
   const hostedWeaponDamageAdditions =
     spellHostedWeaponAttackBonusDamageAdditions(
       input.invocation,
       input.actorId,
     );
-  const pendingAttackDamageAdditions = combinedAttackDamageAdditions(
-    input.input.pendingAttackDamageAdditions,
-    hostedWeaponDamageAdditions,
-  );
   const {
     replayingInterruptedProcedure: _replayingInterruptedProcedure,
     handledInterruptTrigger: _handledInterruptTrigger,
     pendingAttackDamageReductions: _pendingAttackDamageReductions,
-    pendingAttackDamageAdditions: _pendingAttackDamageAdditions,
     ...baseInput
   } = input.input;
   const replayOptions = {
@@ -1035,8 +1035,8 @@ function resolveSpellHostedWeaponAttack(
       subject: baseInput.subject,
       fills: attackFills,
       ...optionalProperty(
-        "pendingAttackDamageAdditions",
-        pendingAttackDamageAdditions,
+        "hostedSpellDamageAdditions",
+        hostedWeaponDamageAdditions,
       ),
     },
     attack,
@@ -1056,15 +1056,6 @@ function resolveSpellHostedWeaponAttack(
         startConcentration: false,
       }),
   );
-}
-
-function combinedAttackDamageAdditions(
-  pending: ReadonlyNonEmptyArray<AttackSpellDamageAddition> | undefined,
-  hosted: ReadonlyNonEmptyArray<AttackSpellDamageAddition> | undefined,
-): ReadonlyNonEmptyArray<AttackSpellDamageAddition> | undefined {
-  if (pending === undefined) return hosted;
-  if (hosted === undefined) return pending;
-  return [pending[0], ...pending.slice(1), ...hosted];
 }
 
 function spellHostedWeaponAttack(

@@ -207,10 +207,6 @@ describe("BattleSubject identity", () => {
         reactorId: targetId,
         procedureRef: targetProcedureRef,
       },
-      castAttackHitBonusActionSpell: {
-        casterId: targetId,
-        procedureRef: targetProcedureRef,
-      },
       releaseGrapple: { targetId },
       opportunityAttack: {
         reactorId: targetId,

@@ -2,6 +2,73 @@
 
 ## 0.2.0 — unreleased
 
+- A hit's order continues after a Reaction incapacitates its attacker, so
+  the damage of the established hit can still be resolved. Starting a smite
+  or Ensnaring Strike later in that order checks the attacker's ability to
+  cast and available resources again, before asking for Counterspell facts
+  or opening a casting window. An Incapacitated attacker cannot start that
+  Bonus Action spell.
+
+- Ensnaring Strike (cast with a "Bonus Action, which you take immediately
+  after hitting a creature") is now a use at a weapon attack's hit that acts
+  on the creature hit, ordered with the hit's other things (ASSUMPTIONS.md
+  A88). It is offered as a `triggeredUseDecision` hole labelled "Cast a spell
+  on the creature this hit struck" and decided when its turn comes. The
+  `castAttackHitBonusActionSpell` interrupt command, its `attackHit` Reaction
+  window choice and the `castAttackHitBonusActionSpell` interrupt selection
+  are removed. Its casting goes like a smite's: the table's facts for the
+  `spellCast` window when a creature could cast Counterspell, that window
+  before the spell takes effect, then the target's Strength save as the use's
+  own `savingThrowOutcome` hole (Advantage for a Large or larger target), the
+  window for a spell Readied for a casting once it is cast, and the
+  `saveFailed` window on a failed save (ASSUMPTIONS.md A90). A countered
+  Ensnaring Strike wastes its Bonus Action and keeps its Spell Slot. One
+  ordered after the attack's damage resumes in its casting from the work
+  after the damage (`hitUsesAfterDamage`, whose hit now records
+  `hitEffectSpellUses`). A hit takes one spell cast with the attacker's one
+  Bonus Action: a smite and Ensnaring Strike both taken at one hit are
+  refused.
+
+- Divine Smite, Searing Smite and Shining Smite (cast with a "Bonus Action,
+  which you take immediately after hitting a target", their damage "from the
+  attack") are now uses at a weapon attack's hit that join its damage, like
+  Sneak Attack (ASSUMPTIONS.md A88). They are offered as `triggeredUseDecision`
+  holes labelled "Use with this hit's damage roll" and decided when the
+  damage's turn comes; they are no longer `castAttackHitBonusActionSpell`
+  choices in the hit's `attackHit` Reaction window. Taking one casts it there: when a creature could cast Counterspell, the
+  attack first asks the table's facts with its own hole,
+  `ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID` (`targetSpatialFacts`, apart
+  from the facts for the casting that made the attack, such as True
+  Strike's), then the `spellCast` window opens before the spell takes effect,
+  and a window for a spell Readied for a casting opens once it is cast
+  (ASSUMPTIONS.md A90). The hit's order resumes in that casting with a new
+  `spellCastUse` resume point on `attackHitOrderProgress`; a countered smite
+  leaves the attack to go on from that point without it, wasting its Bonus
+  Action, keeping its Spell Slot and adding no damage. Two such spells taken
+  at one hit are refused. A True Strike attack offers them too, and now takes
+  the uses at its hit and its own casting's Reaction facts. The replay
+  continuation's `attackDamageAdditions` and the interrupt procedure's
+  `pendingAttackDamageAdditions` are gone, since the smite's damage is decided
+  with the attack's. Restoring a saved Battle refuses a `spellCastUse`
+  progress for a spell its hit did not offer or its replay fills did not take.
+
+- A creature failing the saving throw of a use at a weapon attack's hit
+  (Stunning Strike, Topple, Open Hand Technique, Punch and Grab's grapple) now
+  opens a `saveFailed` Reaction window right after that use, so a spell
+  Readied for a failed save can be released there (ASSUMPTIONS.md A90).
+  Previously only spells opened that window. The hit's order then goes on from
+  the next thing in it, also when that use was ordered before the damage. The
+  replay after such a window keeps the hit as its attack roll settled it (the
+  roll, hit and Critical Hit, and what the hit offers its damage) in a new
+  `attackHitOrderProgress` on the `replay` continuation, with what the uses so
+  far did, and a hit's order can resume after a `triggeredUse`
+  (`BattleHitOrderResumePoint`). Restoring a saved Battle refuses an
+  `attackHitOrderProgress` whose replay fills hold no attack roll or no order
+  listing its use before the damage. A use still ordered before the damage is
+  skipped when the Reaction killed a creature it acts on, and the damage is
+  still dealt. The uses at a Reaction attack's hit (an Opportunity Attack) or a
+  follow-up attack's (Cleave, Horde Breaker) open no such window yet.
+
 - Cunning Strike ("you can add one of the following Cunning Strike effects
   ... You remove the die before rolling") is now its own question: once a
   hit's Sneak Attack is taken, a new `cunningStrikeOption` hole asks the rogue

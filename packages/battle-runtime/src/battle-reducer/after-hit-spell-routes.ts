@@ -1,3 +1,4 @@
+import { Match } from "effect";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import {
   givesCondition,
@@ -5,19 +6,25 @@ import {
 } from "../active-effect/condition-ledger.ts";
 import type {
   AdmittedBattleResolutionInput,
-  AttackSpellDamageAddition,
   BattleActDiscoveryCandidate,
   BattleActiveEffect,
   BattleFill,
-  BattleInterruptCheckpoint,
-  BattleInterruptProcedureSelection,
   BattleResolutionInput,
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
-import { interruptChoiceResponderId } from "../battle-state-execution.ts";
-import type { BattleInterruptSubject } from "../battle-subjects.ts";
-import { currentInterruptCheckpoint } from "./battle-snapshot.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
+import type { BattleSpellProcedureExecution } from "../character-execution-queries.ts";
+import type { CombatantId } from "../identity.ts";
+import {
+  attackHitDamageSpellInvocation,
+  type AttackHitDamageSpellInvocation,
+} from "./attack-hit-damage-spells.ts";
+import {
+  attackHitEffectSpellInvocation,
+  type AttackHitEffectSpellInvocation,
+} from "./attack-hit-effect-spells.ts";
+import { executableSpellProceduresForActor } from "./executable-spell-procedures.ts";
 import {
   battleReducerRouteFill,
   battleReducerRouteHoles,
@@ -34,93 +41,21 @@ import type {
   BattleReducerRouteHole,
   BattleReducerRouteOwnerGroup,
 } from "./reducer-route-protocol.ts";
-import { spellInvocationForInterruptChoice } from "./reducer-route-spell-query.ts";
 import {
   combatantsActiveEffectsChanged,
   combatantsConcentrationChanged,
   combatantsConditionsChanged,
 } from "./reducer-route-state-query.ts";
 import { isEndTurnSubject } from "./reducer-route-subject-query.ts";
-
-type AfterHitSpellChoice = Extract<
-  BattleInterruptCheckpoint["choices"][number],
-  { readonly kind: "nestedProcedure" }
-> & {
-  readonly subject: Extract<
-    BattleInterruptSubject,
-    { readonly command: "castAttackHitBonusActionSpell" }
-  >;
-};
-type AfterHitSpellSelection = Extract<
-  BattleInterruptProcedureSelection,
-  { readonly kind: "castAttackHitBonusActionSpell" }
->;
-
-export function afterHitSpellDiscoveryRoutesForResolution(
-  result: BattleResolutionResult,
-): BattleReducerRouteEvents | undefined {
-  const discovery = afterHitSpellInterruptDiscovery(result);
-  if (discovery === undefined) return undefined;
-
-  const owners = new Set<BattleReducerRouteOwnerGroup>([
-    "battleInterruptStack",
-  ]);
-  for (const choice of discovery.frame.choices) {
-    if (!isAfterHitSpellChoice(choice)) {
-      continue;
-    }
-    const invocation = spellInvocationForInterruptChoice(
-      discovery.state,
-      interruptChoiceResponderId(choice),
-      choice.subject.procedureRef,
-    );
-    /* v8 ignore next -- @preserve -- Every admitted after-hit choice retains its executable procedure binding. */
-    if (invocation === undefined) continue;
-    addAfterHitSpellDiscoveryOwners(owners, invocation);
-  }
-
-  return nonEmptyRouteEvents(
-    [...owners].map((owner) =>
-      afterHitSpellDiscoverRoute(["interruptDecision"], owner),
-    ),
-  );
-}
-
-function afterHitSpellInterruptDiscovery(result: BattleResolutionResult):
-  | {
-      readonly frame: BattleInterruptCheckpoint;
-      readonly state: BattleState;
-    }
-  | undefined {
-  if (result.tag !== "needsHoles") return undefined;
-  if (
-    !battleReducerRouteHolesForResolution(result).includes("interruptDecision")
-  ) {
-    return undefined;
-  }
-  const frame = currentInterruptCheckpoint(result.state);
-  return frame?.trigger === "attackHit" &&
-    frame.choices.some(isAfterHitSpellChoice)
-    ? { frame, state: result.state }
-    : undefined;
-}
-
-function addAfterHitSpellDiscoveryOwners(
-  owners: Set<BattleReducerRouteOwnerGroup>,
-  invocation: NonNullable<ReturnType<typeof spellInvocationForInterruptChoice>>,
-): void {
-  const resourceTag = afterHitSpellResourceTag(invocation);
-  if (resourceTag === "spellSlot") {
-    owners.add("battleSpellSlotAndActionEconomy");
-  }
-  if (resourceTag === "spellAccessFreeCast") {
-    owners.add("battleFeatureResource");
-  }
-  if (invocation.procedure === "afterHitDamageAndIllumination") {
-    owners.add("battleActiveEffect");
-    owners.add("battleConcentration");
-  }
-}
+import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
+import {
+  isAttackHitDamageSpellInvocation,
+  isAttackHitEffectSpellInvocation,
+} from "./spell-interrupt-procedure-kinds.ts";
+import {
+  isTriggeredUseFillOf,
+  triggeredUseDecisionHoleId,
+} from "./triggered-use-stage.ts";
 
 export function afterHitSpellDiscoveryRoutesForDiscoveredAct(
   state: BattleState,
@@ -149,167 +84,14 @@ export function afterHitSpellDiscoveryRoutesForDiscoveredAct(
   ]);
 }
 
-export function afterHitSpellRouteForInterrupt(input: {
-  readonly before: BattleState;
-  readonly fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>;
-  readonly holes: readonly BattleReducerRouteHole[];
-  readonly result: BattleResolutionResult;
-}): BattleReducerRouteEvents | undefined {
-  if (input.fill.value.kind !== "resolve") {
-    return undefined;
-  }
-  const choice = input.fill.value.choice;
-  if (!isAfterHitSpellSelection(choice)) {
-    return undefined;
-  }
-  const selectedChoice =
-    /* v8 ignore next -- @preserve -- Reducer route projection runs only while the admitted interrupt frame remains on the stack. */
-    input.before.interruptStack.length === 0
-      ? undefined
-      : currentInterruptCheckpoint(input.before)?.choices.find(
-          (candidate): candidate is AfterHitSpellChoice =>
-            isAfterHitSpellChoice(candidate) &&
-            candidate.subject.procedureRef === choice.procedureRef,
-        );
-  const invocation =
-    /* v8 ignore next -- @preserve -- The selected after-hit choice is admitted from the same procedure binding retained by the frame. */
-    selectedChoice === undefined
-      ? undefined
-      : spellInvocationForInterruptChoice(
-          input.before,
-          interruptChoiceResponderId(selectedChoice),
-          selectedChoice.subject.procedureRef,
-        );
-  /* v8 ignore next -- @preserve -- The selected after-hit choice is admitted from the same procedure binding retained by the frame. */
-  if (invocation === undefined) return undefined;
-
-  const choiceFillKinds = choice.fills
-    .map(battleReducerRouteFill)
-    .filter((fill): fill is BattleReducerRouteFill => fill !== undefined);
-  const hasSaveFill = choiceFillKinds.includes("savingThrowOutcome");
-  const choiceHoles: readonly BattleReducerRouteHole[] = hasSaveFill
-    ? ["savingThrowOutcome"]
-    : input.holes;
-  const choiceFill: BattleReducerRouteFill = hasSaveFill
-    ? "savingThrowOutcome"
-    : "interruptDecision";
-  const route: BattleReducerRouteEvent[] = [
-    afterHitSpellResolveRoute(
-      "interruptDecision",
-      choiceHoles,
-      "battleInterruptStack",
-    ),
-  ];
-
-  const resourceTag = afterHitSpellResourceTag(invocation);
-  if (resourceTag === "spellSlot") {
-    route.push(
-      afterHitSpellDiscoverRoute(
-        hasSaveFill ? ["savingThrowOutcome"] : ["interruptDecision"],
-        "battleSpellSlotAndActionEconomy",
-      ),
-      afterHitSpellResolveRoute(
-        choiceFill,
-        input.holes,
-        "battleSpellSlotAndActionEconomy",
-      ),
-    );
-  }
-  if (resourceTag === "spellAccessFreeCast") {
-    route.push(
-      afterHitSpellDiscoverRoute(
-        hasSaveFill ? ["savingThrowOutcome"] : ["interruptDecision"],
-        "battleFeatureResource",
-      ),
-      afterHitSpellResolveRoute(
-        choiceFill,
-        input.holes,
-        "battleFeatureResource",
-      ),
-    );
-  }
-  if (invocation.procedure === "afterHitSaveGatedCondition") {
-    if (
-      input.result.tag !== "invalid" &&
-      combatantsConditionsChanged(input.before, input.result.state)
-    ) {
-      route.push(
-        afterHitSpellDiscoverRoute(
-          ["savingThrowOutcome"],
-          "battleConditionLifecycle",
-        ),
-        afterHitSpellResolveRoute(
-          "savingThrowOutcome",
-          input.holes,
-          "battleConditionLifecycle",
-        ),
-      );
-    }
-    if (
-      input.result.tag !== "invalid" &&
-      combatantsConcentrationChanged(input.before, input.result.state)
-    ) {
-      route.push(
-        afterHitSpellDiscoverRoute(
-          ["savingThrowOutcome"],
-          "battleConcentration",
-        ),
-        afterHitSpellResolveRoute(
-          "savingThrowOutcome",
-          input.holes,
-          "battleConcentration",
-        ),
-      );
-    }
-  }
-  route.push(...afterHitDamageAndIlluminationRoutes(input, invocation));
-  if (input.holes.includes("rolledDice")) {
-    route.push(afterHitSpellDiscoverRoute(input.holes, "battleHitPoint"));
-  }
-
-  return nonEmptyRouteEvents(route);
-}
-
 function afterHitSpellResourceTag(
-  invocation: NonNullable<ReturnType<typeof spellInvocationForInterruptChoice>>,
+  invocation: AttackHitSpellInvocation,
 ): "spellSlot" | "spellAccessFreeCast" | undefined {
   if (!("resource" in invocation)) return undefined;
   if (invocation.resource.tag === "spellSlot") return "spellSlot";
   return invocation.resource.tag === "spellAccessFreeCast"
     ? "spellAccessFreeCast"
     : undefined;
-}
-
-function afterHitDamageAndIlluminationRoutes(
-  input: Parameters<typeof afterHitSpellRouteForInterrupt>[0],
-  invocation: NonNullable<ReturnType<typeof spellInvocationForInterruptChoice>>,
-): readonly BattleReducerRouteEvent[] {
-  if (
-    invocation.procedure !== "afterHitDamageAndIllumination" ||
-    input.result.tag === "invalid"
-  ) {
-    return [];
-  }
-  return [
-    ...(combatantsActiveEffectsChanged(input.before, input.result.state)
-      ? [
-          afterHitSpellResolveRoute(
-            "interruptDecision",
-            input.holes,
-            "battleActiveEffect",
-          ),
-        ]
-      : []),
-    ...(combatantsConcentrationChanged(input.before, input.result.state)
-      ? [
-          afterHitSpellResolveRoute(
-            "interruptDecision",
-            input.holes,
-            "battleConcentration",
-          ),
-        ]
-      : []),
-  ];
 }
 
 export function afterHitSpellEscapeRouteForResolution(
@@ -393,22 +175,6 @@ function isAfterHitSpellConcentrationTeardownSubject(
   );
 }
 
-function isAfterHitSpellChoice(
-  choice: BattleInterruptCheckpoint["choices"][number],
-): choice is AfterHitSpellChoice {
-  return (
-    choice.kind === "nestedProcedure" &&
-    choice.subject.tag === "runtimeCommand" &&
-    choice.subject.command === "castAttackHitBonusActionSpell"
-  );
-}
-
-function isAfterHitSpellSelection(
-  choice: BattleInterruptProcedureSelection,
-): choice is AfterHitSpellSelection {
-  return choice.kind === "castAttackHitBonusActionSpell";
-}
-
 function afterHitSpellDiscoverRoute(
   holes: readonly BattleReducerRouteHole[],
   owner: BattleReducerRouteOwnerGroup,
@@ -429,27 +195,6 @@ function afterHitSpellResolveWithoutFillRoute(
   owner: BattleReducerRouteOwnerGroup,
 ): BattleReducerRouteEvent {
   return resolveBattleSubjectWithoutFillRoute("afterHitSpell", holes, owner);
-}
-
-export function afterHitSpellSavingThrowCompletionRoutes(input: {
-  readonly state: BattleState;
-  readonly fills: readonly BattleReducerRouteFill[];
-}): BattleReducerRouteEvents | undefined {
-  if (!battleHasAfterHitAttackDamageAddition(input.state)) {
-    return undefined;
-  }
-  const fills = input.fills;
-  if (!fills.includes("rolledDice") || !fills.includes("savingThrowOutcome")) {
-    return undefined;
-  }
-  return [
-    afterHitSpellResolveRoute(
-      "rolledDice",
-      ["savingThrowOutcome"],
-      "battleHitPoint",
-    ),
-    afterHitSpellResolveRoute("savingThrowOutcome", [], "battleActiveEffect"),
-  ];
 }
 
 export function afterHitSpellConcentrationTeardownRoutes(input: {
@@ -540,25 +285,249 @@ function isAfterHitTurnBoundaryEffect(effect: BattleActiveEffect): boolean {
   );
 }
 
-export function battleHasAfterHitAttackDamageAddition(
+/** A spell cast at a weapon attack's hit by a use there. */
+type AttackHitSpellInvocation =
+  | AttackHitDamageSpellInvocation
+  | AttackHitEffectSpellInvocation;
+
+/**
+ * The spell a weapon attack's fills take at its hit (Divine Smite, Ensnaring
+ * Strike): the attacker's spell whose use the fills decide "use" at the
+ * attack's hit.
+ */
+function afterHitSpellTaken(
   state: BattleState,
-): boolean {
-  const topFrame = state.interruptStack.at(-1);
-  const additions =
-    topFrame?.kind === "replayContinuation"
-      ? topFrame.continuation.attackDamageAdditions
-      : topFrame?.kind === "interruptCheckpoint"
-        ? topFrame.frame.activeInterrupt?.pendingAttackDamageAdditions
-        : undefined;
-  return additions?.some(isAfterHitAttackDamageAddition) ?? false;
+  attackerId: CombatantId,
+  fills: readonly BattleFill[],
+): AttackHitSpellInvocation | undefined {
+  const attackRoll = fills.find((fill) => fill.kind === "attackRoll");
+  const attacker = state.combatants.get(attackerId);
+  if (attackRoll === undefined || !isCharacterBattleCreatureState(attacker)) {
+    return undefined;
+  }
+  const point = {
+    attackRollHoleId: attackRoll.holeId,
+    outcome: "attackHit",
+  } as const;
+  return executableSpellProceduresForActor(state, attacker)
+    .filter(isAttackHitSpellInvocation)
+    .find((invocation) =>
+      fills.some(
+        (fill) =>
+          fill.kind === "triggeredUseDecision" &&
+          fill.value === "use" &&
+          fill.holeId ===
+            triggeredUseDecisionHoleId(point, invocation.sourceProcedureRef),
+      ),
+    );
 }
 
-function isAfterHitAttackDamageAddition(
-  addition: AttackSpellDamageAddition,
-): boolean {
+/** The spell whose damage joins the attack's that the fills take at its hit (a smite). */
+export function afterHitDamageSpellTaken(
+  state: BattleState,
+  attackerId: CombatantId,
+  fills: readonly BattleFill[],
+): AttackHitDamageSpellInvocation | undefined {
+  const taken = afterHitSpellTaken(state, attackerId, fills);
+  return taken !== undefined && isAttackHitDamageSpellInvocation(taken)
+    ? taken
+    : undefined;
+}
+
+function isAttackHitSpellInvocation(
+  invocation: BattleSpellProcedureExecution,
+): invocation is AttackHitSpellInvocation {
   return (
-    addition.sourceProcedure === "afterHitDamage" ||
-    addition.sourceProcedure === "afterHitTimedDamageAndSave" ||
-    addition.sourceProcedure === "afterHitDamageAndIllumination"
+    isAttackHitDamageSpellInvocation(invocation) ||
+    isAttackHitEffectSpellInvocation(invocation)
+  );
+}
+
+/**
+ * The routes of a weapon attack's step at its hit that offers a spell cast
+ * there, or decides to cast one: the owners of the spell's spend, of its
+ * illumination for Shining Smite's shape and of its condition for Ensnaring
+ * Strike's, the Reaction window its casting opens, and the damage roll a
+ * smite then joins.
+ */
+export function afterHitSpellUseRouteForResolution(
+  input: BattleResolutionInput,
+  result: BattleResolutionResult,
+): BattleReducerRouteEvents | undefined {
+  if (
+    !subjectMakesOwnTurnWeaponAttack(input.subject) ||
+    result.tag === "invalid"
+  ) {
+    return undefined;
+  }
+  const holes =
+    result.tag === "needsHoles"
+      ? battleReducerRouteHolesForResolution(result)
+      : [];
+  const cast = afterHitSpellCastThisStep(
+    input.state,
+    input.subject.actorId,
+    input.fills,
+  );
+  const lastFill = routeFillOf(input.fills.at(-1));
+  if (cast !== undefined && lastFill !== undefined) {
+    return nonEmptyRouteEvents([
+      ...[
+        ...afterHitSpellOwners(cast, input.state, result.state),
+        ...(holes.includes("interruptDecision")
+          ? ["battleInterruptStack" as const]
+          : []),
+      ].map((owner) => afterHitSpellResolveRoute(lastFill, holes, owner)),
+      ...(holes.includes("rolledDice")
+        ? [afterHitSpellDiscoverRoute(holes, "battleHitPoint")]
+        : []),
+    ]);
+  }
+  const offered = new Set(
+    afterHitSpellsOffered(result).flatMap((invocation) =>
+      afterHitSpellOwners(invocation, null, null),
+    ),
+  );
+  return nonEmptyRouteEvents(
+    [...offered].map((owner) =>
+      afterHitSpellDiscoverRoute(["triggeredUseDecision"], owner),
+    ),
+  );
+}
+
+/**
+ * A subject whose weapon attack its actor makes with something other than a
+ * Bonus Action (an Attack action's, or a spell's like True Strike), the
+ * attacks a spell whose damage joins the attack's can be cast at.
+ */
+function subjectMakesOwnTurnWeaponAttack(subject: BattleSubject): boolean {
+  return (
+    (subject.tag === "action" && subject.action === "attack") ||
+    subject.tag === "actionSpell"
+  );
+}
+
+function routeFillOf(
+  fill: BattleFill | undefined,
+): BattleReducerRouteFill | undefined {
+  return fill === undefined ? undefined : battleReducerRouteFill(fill);
+}
+
+/**
+ * The spell this step casts at the hit, or decides to: the spell the fills
+ * take, when the step answers its decision or one of its follow-ups.
+ */
+function afterHitSpellCastThisStep(
+  state: BattleState,
+  attackerId: CombatantId,
+  fills: readonly BattleFill[],
+): AttackHitSpellInvocation | undefined {
+  const taken = afterHitSpellTaken(state, attackerId, fills);
+  const attackRoll = fills.find((fill) => fill.kind === "attackRoll");
+  if (taken === undefined || attackRoll === undefined) return undefined;
+  const point = {
+    attackRollHoleId: attackRoll.holeId,
+    outcome: "attackHit",
+  } as const;
+  return attackHitStepFills(fills).some((fill) =>
+    isTriggeredUseFillOf(fill, point, taken.sourceProcedureRef),
+  )
+    ? taken
+    : undefined;
+}
+
+/**
+ * The fills of the step that gave the last fill: the decisions it fills
+ * together (holes a point asks together), or its one other answer (a use's
+ * follow-up, or the table's facts for a casting's window, each asked alone).
+ */
+function attackHitStepFills(
+  fills: readonly BattleFill[],
+): readonly BattleFill[] {
+  if (fills.at(-1)?.kind !== "triggeredUseDecision") return fills.slice(-1);
+  let start = fills.length - 1;
+  while (fills[start - 1]?.kind === "triggeredUseDecision") start -= 1;
+  return fills.slice(start);
+}
+
+/** The spells cast at the hit that the result asks about. */
+function afterHitSpellsOffered(
+  result: Exclude<BattleResolutionResult, { readonly tag: "invalid" }>,
+): readonly AttackHitSpellInvocation[] {
+  if (result.tag !== "needsHoles" || result.frontier.kind !== "holes") {
+    return [];
+  }
+  return result.frontier.holes.flatMap((hole) => {
+    if (hole.kind !== "triggeredUseDecision") return [];
+    const invocation =
+      attackHitDamageSpellInvocation(result.state, hole.actorId, hole.useRef) ??
+      attackHitEffectSpellInvocation(result.state, hole.actorId, hole.useRef);
+    return invocation === null ? [] : [invocation];
+  });
+}
+
+/**
+ * The owners of a spell cast at the hit: its spend's (a Spell Slot and the
+ * Bonus Action, or a feature's free casting), and its effect's: for Shining
+ * Smite's shape its illumination's and Concentration's, and for Ensnaring
+ * Strike's its condition's and Concentration's, which a casting names when it
+ * changes them (`before` and `after`) and an offer always names.
+ */
+function afterHitSpellOwners(
+  invocation: AttackHitSpellInvocation,
+  before: BattleState | null,
+  after: BattleState | null,
+): readonly BattleReducerRouteOwnerGroup[] {
+  const resourceTag = afterHitSpellResourceTag(invocation);
+  const effectOwners = afterHitSpellEffectOwners(invocation).filter(
+    (owner) =>
+      before === null ||
+      after === null ||
+      AFTER_HIT_SPELL_EFFECT_CHANGED[owner](before, after),
+  );
+  return [
+    ...(resourceTag === "spellSlot"
+      ? (["battleSpellSlotAndActionEconomy"] as const)
+      : []),
+    ...(resourceTag === "spellAccessFreeCast"
+      ? (["battleFeatureResource"] as const)
+      : []),
+    ...effectOwners,
+  ];
+}
+
+/** The owners of what a spell cast at the hit does besides its spend. */
+type AfterHitSpellEffectOwner =
+  | "battleActiveEffect"
+  | "battleConcentration"
+  | "battleConditionLifecycle";
+
+const AFTER_HIT_SPELL_EFFECT_CHANGED: Readonly<
+  Record<
+    AfterHitSpellEffectOwner,
+    (before: BattleState, after: BattleState) => boolean
+  >
+> = {
+  battleActiveEffect: combatantsActiveEffectsChanged,
+  battleConcentration: combatantsConcentrationChanged,
+  battleConditionLifecycle: combatantsConditionsChanged,
+};
+
+function afterHitSpellEffectOwners(
+  invocation: AttackHitSpellInvocation,
+): readonly AfterHitSpellEffectOwner[] {
+  return Match.value(invocation.procedure).pipe(
+    Match.withReturnType<readonly AfterHitSpellEffectOwner[]>(),
+    Match.when("afterHitDamageAndIllumination", () => [
+      "battleActiveEffect",
+      "battleConcentration",
+    ]),
+    Match.when("afterHitSaveGatedCondition", () => [
+      "battleConditionLifecycle",
+      "battleConcentration",
+    ]),
+    Match.when("afterHitDamage", () => []),
+    Match.when("afterHitTimedDamageAndSave", () => []),
+    Match.exhaustive,
   );
 }

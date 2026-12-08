@@ -66,8 +66,6 @@ export const CHATGPT_OPERATION_EXPOSURE = {
   },
   battleSubjects: BATTLE_SUBJECT_EXPOSURE,
   battleInterruptSubjects: {
-    "runtimeCommand.castAttackHitBonusActionSpell":
-      BATTLE_SUBJECT_EXPOSURE["runtimeCommand.castAttackHitBonusActionSpell"],
     "runtimeCommand.castTriggeredReactionSpell":
       BATTLE_SUBJECT_EXPOSURE["runtimeCommand.castTriggeredReactionSpell"],
     "runtimeCommand.opportunityAttack":
@@ -218,7 +216,6 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     resolve: refine("interruptSelections"),
   },
   interruptSelections: {
-    castAttackHitBonusActionSpell: tool("cast_spell"),
     castTriggeredReactionSpell: tool("cast_spell"),
     opportunityAttack: tool("attack"),
     reactionRollOrDamageReduction: refine("reactionModifiers"),

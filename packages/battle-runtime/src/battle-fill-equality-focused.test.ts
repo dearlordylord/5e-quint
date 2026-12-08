@@ -8,6 +8,7 @@ import {
   type BattleContinuationComparableFill,
 } from "./battle-reducer/battle-fill-equality.ts";
 import { ordinaryMovementPath } from "./battle-reducer/movement-path.ts";
+import { reconstructReplayContinuationFills } from "./battle-reducer/replay-continuation.ts";
 import {
   battleAttackExecutionScopeRef,
   battleAttackProcedureExecutionRef,
@@ -96,5 +97,82 @@ describe("battle fill equality focused boundary", () => {
     expect(battleFillPrefixAccumulated(ordered, reversed)).toBe(false);
     expect(battleFillPrefixAccumulated(reversed, ordered)).toBe(false);
     expect(battleFillPrefixAccumulated(ordered, [first])).toBe(false);
+  });
+
+  // A host sends only its new answers after a Reaction window in a hit's
+  // order; the replay holds the answers from before it (the order, the
+  // decisions, a use's follow-ups) and keeps each one once.
+  test("a replay keeps the answers a hit's order took before its window once", () => {
+    const order: BattleFill = {
+      kind: "simultaneousEffectOrder",
+      holeId: holeId("order"),
+      value: {
+        effects: [
+          { kind: "triggeredUse", useRef: procedureRef },
+          { kind: "attackDamage" },
+        ],
+      },
+    };
+    const decision: BattleFill = {
+      kind: "triggeredUseDecision",
+      holeId: holeId("decision"),
+      value: "use",
+    };
+    const featureDecision: BattleFill = {
+      kind: "unitFeatureDecision",
+      holeId: holeId("feature"),
+      value: "use",
+    };
+    const grapple: BattleFill = {
+      kind: "grappleOutcome",
+      holeId: holeId("grapple"),
+      value: { succeeded: false },
+    };
+    const recorded = [order, decision, featureDecision, grapple];
+    const added = targetChoiceFill("added", targetId);
+
+    expect(
+      reconstructReplayContinuationFills(recorded, [
+        ...structuredClone(recorded),
+        added,
+      ]),
+    ).toEqual([...recorded, added]);
+    expect(
+      reconstructReplayContinuationFills(recorded, [
+        { ...decision, value: "decline" },
+      ]),
+    ).toEqual([...recorded, { ...decision, value: "decline" }]);
+    expect(
+      reconstructReplayContinuationFills(recorded, [
+        { ...grapple, value: { succeeded: true } },
+      ]),
+    ).toEqual([...recorded, { ...grapple, value: { succeeded: true } }]);
+
+    // A grapple's relationship facts are kept as a set, in any order.
+    const fact = (target: string, targetIsEnemy: boolean) =>
+      ({
+        kind: "savingThrowTargetIsEnemy",
+        actorId: reactorId,
+        targetId: combatantId(target),
+        targetIsEnemy,
+      }) as const;
+    const withFacts: BattleContinuationComparableFill = {
+      kind: "grappleOutcome",
+      holeId: holeId("grapple"),
+      value: { succeeded: false },
+      relationshipFacts: [fact("first", true), fact("second", false)],
+    };
+    expect(
+      battleContinuationFillEquals(withFacts, {
+        ...withFacts,
+        relationshipFacts: [fact("second", false), fact("first", true)],
+      }),
+    ).toBe(true);
+    expect(
+      battleContinuationFillEquals(withFacts, {
+        ...withFacts,
+        relationshipFacts: [fact("second", true), fact("first", true)],
+      }),
+    ).toBe(false);
   });
 });

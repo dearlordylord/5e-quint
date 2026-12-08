@@ -24,18 +24,12 @@ import {
 } from "./battle-reducer/interrupt-execution.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
 import { battleCheckpointFrontierEnvelope } from "./battle-session-execution.ts";
-import { resolveReplayContinuationFromState as resolveComposedReplayContinuationFromState } from "./battle-execution-composition.ts";
-import { replayContinuationFrame } from "./battle-reducer/replay-continuation.ts";
-import {
-  ReplayContinuationExecution,
-  resolveReplayContinuationFromState,
-} from "./battle-reducer/replay-continuation.ts";
+import { ReplayContinuationExecution } from "./battle-reducer/replay-continuation.ts";
 import {
   InterruptContinuationExecution,
   resolveActiveInterruptContinuation,
 } from "./battle-reducer/interrupt-continuation.ts";
 import { spellProcedureExecutionRegistry } from "./battle-reducer/spell-procedure-profiles/execution-composition.ts";
-import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
 import type {
   BattleFallDamageLandingMitigationFrame,
@@ -47,7 +41,6 @@ import {
   InterruptLifecycleExecution,
   isInactiveInterruptCheckpoint,
   reconcileInterruptCheckpointAfterStateChange,
-  resolveActiveInterruptProcedure,
   resolveInterruptLifecycleDecision,
 } from "./battle-reducer/interrupt-lifecycle.ts";
 import {
@@ -94,10 +87,8 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import type {
-  AttackSpellDamageAddition,
   BattleFill,
   BattleAcceptedSubjectReplayEvidence,
-  BattleInterruptedProcedure,
 } from "./battle-state-execution.ts";
 import { REACTION_ROLL_OR_DAMAGE_REDUCTION_SUPPORT_PROFILE } from "./unit-feature-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
@@ -487,192 +478,6 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
     });
     expect(objectOutcomes.tag).toBe("withInterruptRoute");
     expect(objectOutcomes.result.tag).toBe("resolved");
-  });
-
-  test("carries admitted attack-damage additions into an active Ready replay", () => {
-    const state = fighterTurnWithReadiedRay("attackHit");
-    const subject = fighterAttackSubject(state);
-    const target = attackInitialTargetHole(state, subject);
-    const attackRoll = attackRollHoleAfterTarget(state, target, subject);
-    const addition = {
-      kind: "attackSpellDamageAddition",
-      sourceProcedure: "afterHitDamage",
-      sourceProcedureRef: battleProcedureExecutionRefForTest(
-        "synthetic-after-hit-addition",
-      ),
-      sourceCombatantId: fighterId,
-      damage: {
-        expr: { dice: 1, dieSize: 4 },
-        damageType: "fire",
-      },
-    } satisfies AttackSpellDamageAddition;
-    const continuation = {
-      kind: "replay",
-      subject,
-      fills: [
-        targetFill(target, goblinId),
-        attackRollFill(attackRoll, { total: 20, naturalD20: 15 }),
-      ],
-      attackDamageAdditions: [addition],
-    } as const satisfies Extract<
-      BattleInterruptedProcedure,
-      { readonly kind: "replay" }
-    >;
-    const replay = resolveBattleSubject({
-      state: {
-        ...state,
-        interruptStack: [
-          replayContinuationFrame(continuation, { trigger: "afterDamage" }),
-        ],
-      },
-      subject,
-      fills: [],
-    });
-    expect(
-      resolveComposedReplayContinuationFromState(
-        state,
-        continuation,
-        { trigger: "afterDamage" },
-        [],
-      ).tag,
-    ).toBe("needsHoles");
-    expect(
-      battleCheckpointFrontierEnvelope({
-        ...state,
-        interruptStack: [
-          replayContinuationFrame(continuation, { trigger: "afterDamage" }),
-        ],
-      }).checkpoint.battleId,
-    ).toBe(state.battleId);
-    expect(replay).toMatchObject({
-      tag: "needsHoles",
-      frontier: {
-        kind: "interruptDecision",
-        decisionHole: { kind: "interruptDecision", trigger: "attackHit" },
-      },
-    });
-    if (replay.tag !== "needsHoles") {
-      throw new Error("Expected the replay to open an attack-hit Reaction.");
-    }
-    expect(battleCheckpointFrontierEnvelope(replay.state).frontier.kind).toBe(
-      "interruptDecision",
-    );
-    const choice = currentInterruptCheckpoint(replay.state)?.choices.find(
-      (candidate) =>
-        candidate.kind === "nestedProcedure" &&
-        candidate.subject.command === "releaseReadiedSpell",
-    );
-    if (
-      choice?.kind !== "nestedProcedure" ||
-      choice.subject.command !== "releaseReadiedSpell"
-    ) {
-      throw new Error("Expected a readied spell choice.");
-    }
-    const started = resolveBattleInterrupt({
-      state: replay.state,
-      fill: interruptDecisionFill(requireHole(replay, "interruptDecision"), {
-        kind: "resolve",
-        responderId: choice.subject.readiedSpellCasterId,
-        choice: {
-          kind: "releaseReadiedSpell",
-          procedureRef: choice.subject.procedureRef,
-          fills: [],
-        },
-      }),
-    });
-    expect(started).toMatchObject({ tag: "needsHoles" });
-    if (started.tag !== "needsHoles") {
-      throw new Error("Expected the readied spell to request target holes.");
-    }
-    expect(battleCheckpointFrontierEnvelope(started.state).frontier.kind).toBe(
-      "holes",
-    );
-    const activeSubject = currentInterruptCheckpoint(started.state)
-      ?.activeInterrupt?.subject;
-    if (activeSubject === undefined) {
-      throw new Error("Expected an active readied spell subject.");
-    }
-    const nestedContinuation = {
-      kind: "replay",
-      subject: activeSubject,
-      fills: [],
-      attackDamageAdditions: [addition],
-    } as const satisfies Extract<
-      BattleInterruptedProcedure,
-      { readonly kind: "replay" }
-    >;
-    const replayExecution = ReplayContinuationExecution.fromExecutionRegistry(
-      spellProcedureExecutionRegistry(),
-      (admitted) => ({
-        tag: "needsHoles" as const,
-        state: admitted.input.state,
-        frontier:
-          started.frontier.kind === "holes"
-            ? {
-                ...started.frontier,
-                replaySubject: admitted.input.subject,
-              }
-            : (() => {
-                throw new Error("Expected an ordinary replay frontier.");
-              })(),
-        snapshot: snapshotBattle(admitted.input.state),
-      }),
-    );
-    const replayWithAdditions = resolveReplayContinuationFromState({
-      state: started.state,
-      continuation: nestedContinuation,
-      handledInterruptOccurrence: { trigger: "afterDamage" },
-      fills: [],
-      execution: replayExecution,
-    });
-    expect(replayWithAdditions).toMatchObject({ tag: "needsHoles" });
-    if (replayWithAdditions.tag !== "needsHoles") {
-      throw new Error("Expected the nested replay to remain active.");
-    }
-    expect(
-      currentInterruptCheckpoint(replayWithAdditions.state)?.activeInterrupt,
-    ).toEqual(
-      expect.objectContaining({
-        pendingAttackDamageAdditions: [addition],
-      }),
-    );
-    const admission = admitBattleResolutionInput({
-      state: replayWithAdditions.state,
-      subject: activeSubject,
-      fills: [],
-    });
-    if (admission.tag === "staleCharacterProcedure") {
-      throw new Error(
-        "Expected the active continuation subject to be admitted.",
-      );
-    }
-    const seenRouteOptions: {
-      additions: readonly AttackSpellDamageAddition[] | undefined;
-    } = {
-      additions: undefined,
-    };
-    const activeExecution = InterruptLifecycleExecution.fromResolvers(
-      (admitted) => {
-        seenRouteOptions.additions =
-          admitted.interruptRouteOptions.pendingAttackDamageAdditions;
-        return {
-          tag: "resolved" as const,
-          state: admitted.input.state,
-          snapshot: snapshotBattle(admitted.input.state),
-        };
-      },
-      ({ state: resumedState }) => ({
-        tag: "resolved" as const,
-        state: resumedState,
-        snapshot: snapshotBattle(resumedState),
-      }),
-    );
-    const activeResolved = resolveActiveInterruptProcedure({
-      resolution: admission.input,
-      execution: activeExecution,
-    });
-    expect(activeResolved.tag).toBe("resolved");
-    expect(seenRouteOptions.additions).toEqual([addition]);
   });
 
   test("reports stale subjects for pending Fly cleanup and landing mitigation continuations", () => {

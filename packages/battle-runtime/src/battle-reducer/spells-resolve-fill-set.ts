@@ -41,11 +41,13 @@ import {
   type TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import {
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
   ATTACK_ROLL_HOLE_ID,
   ATTACK_TARGET_HOLE_ID,
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
 } from "./battle-runtime-protocol.ts";
 import { isTargetListSpellInvocation } from "./spells-invocation-guards.ts";
+import { parseSpellCastReactionFactsFill } from "./spell-cast-reaction-facts-fill.ts";
 import { type SelfTransformationModeKind } from "./domain-constants.ts";
 import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import type {
@@ -577,11 +579,12 @@ export function spellFillSet(
       continue;
     }
 
-    const triggeredUse = admitSpellTriggeredUseFill(
-      triggeredUseFills,
+    const triggeredUse = admitSpellAttackOutcomeFill({
+      received: triggeredUseFills,
       fill,
-      triggeredUsePoints,
-    );
+      points: triggeredUsePoints,
+      invocation,
+    });
     if (triggeredUse.tag === "invalid") return triggeredUse;
     if (triggeredUse.tag === "admitted") continue;
 
@@ -2290,6 +2293,24 @@ export function admitSpellTriggeredUseFill(
   );
 }
 
+/**
+ * Keeps a fill that the spell act's attack asks at its Outcome Points: a
+ * triggered use, or, for a spell that makes a weapon attack (True Strike), the
+ * table's facts for the Reaction window on a spell cast as that attack hits,
+ * which the attack itself takes.
+ */
+function admitSpellAttackOutcomeFill(input: {
+  readonly received: ReceivedTriggeredUseFills;
+  readonly fill: BattleFill;
+  readonly points: readonly BattleAttackOutcomePoint[];
+  readonly invocation: RuntimeSpellProcedure;
+}): ReturnType<typeof admitSpellTriggeredUseFill> {
+  return input.fill.holeId === ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID &&
+    input.invocation.procedure === "spellHostedWeaponAttack"
+    ? { tag: "admitted" }
+    : admitSpellTriggeredUseFill(input.received, input.fill, input.points);
+}
+
 function spellInvocationMakesOneAttackRoll(
   invocation: RuntimeSpellProcedure,
 ): boolean {
@@ -2298,35 +2319,9 @@ function spellInvocationMakesOneAttackRoll(
     invocation.procedure === "heldLightHurl" ||
     invocation.procedure === "spellCreatedHeldObjectAttack" ||
     invocation.procedure === "spatialMeleeSpellAttackProxy" ||
-    invocation.procedure === "attackBurstSaveDamage"
+    invocation.procedure === "attackBurstSaveDamage" ||
+    invocation.procedure === "spellHostedWeaponAttack"
   );
-}
-
-export function parseSpellCastReactionFactsFill(
-  fill: BattleFill,
-):
-  | { readonly tag: "notSpellCastReactionFactsFill" }
-  | { readonly tag: "ok"; readonly facts: readonly SpellCastReactionFact[] }
-  | { readonly tag: "invalid"; readonly message: string } {
-  if (
-    fill.kind !== "targetSpatialFacts" ||
-    fill.holeId !== SPELL_CAST_REACTION_FACTS_HOLE_ID
-  ) {
-    return { tag: "notSpellCastReactionFactsFill" };
-  }
-  return fill.spatialFacts.every(isSpellCastReactionFact)
-    ? { tag: "ok", facts: fill.spatialFacts }
-    : {
-        tag: "invalid",
-        message:
-          "Spell-cast Reaction trigger facts must describe interrupted-caster visibility.",
-      };
-}
-
-function isSpellCastReactionFact(
-  fact: BattleTargetSpatialFact,
-): fact is SpellCastReactionFact {
-  return fact.kind === "spellCastInterruptionTriggerCasterVisibleWithinRange";
 }
 
 function isSpellAttackProximityTargetFill(

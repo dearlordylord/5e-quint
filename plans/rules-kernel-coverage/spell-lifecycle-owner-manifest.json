@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "da1b3bfc3d74aa08590482f54bc78058038a7dc3",
+    "registryCommit": "6634c6484469568c422b14f166ed584288977104",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "2d417f2bcc04b7fbf9092dda0c1b2e927c2f92392e44ee58815c7444c84418a2"
+        "sha256": "bde13c3a6967761042d225db9e12f72f365891b1e63d96662a203e8f372d13c1"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "042f080461882c05fee2b60e0589becccfd2f7bb2d32775b7bbc8a7d5f344c32"
+        "sha256": "42830067f0d903af6ae545cc90b843f4885ff31e8540c1d9b90557e2df4d49f5"
       }
     ]
   },
@@ -589,6 +589,7 @@
     "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath-tests.qnt",
     "packages/battle-runtime/battle-runtime-glyph-durable-occurrence.qnt",
     "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.qnt",
     "packages/battle-runtime/battle-runtime-interrupt-bridge.qnt",
     "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt",
@@ -630,6 +631,8 @@
     "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/heat-metal-object-contact.mbt.test.ts",
     "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts",
+    "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts",
+    "packages/battle-runtime/src/hit-order-suspension.mbt.test.ts",
     "packages/battle-runtime/src/insect-plague-area-hazard.mbt.test.ts",
     "packages/battle-runtime/src/interrupt-stack-resume.mbt.test.ts",
     "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
@@ -706,6 +709,7 @@
     "packages/battle-runtime/battle-runtime-gust-of-wind-line-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-heat-metal-object-contact.mbt.qnt",
+    "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
     "packages/battle-runtime/battle-runtime-insect-plague-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-interrupt-stack-resume.mbt.qnt",
     "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
@@ -739,11 +743,11 @@
     "counts": {
       "semanticCore": 133,
       "bridge": 4,
-      "mbtFixture": 2,
+      "mbtFixture": 3,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 151
+      "totalResolvedOwnerPaths": 152
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -889,6 +893,7 @@
       ],
       "mbtFixture": [
         "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
+        "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
         "packages/battle-runtime/battle-runtime-magic-suppression-action-interdiction.mbt.qnt"
       ],
       "proofOnly": [
@@ -954,8 +959,8 @@
   "pathCounts": {
     "obligationCount": 58,
     "sourceOrPure": 249,
-    "parityOrFixture": 103,
-    "qntFixtureSpec": 46,
+    "parityOrFixture": 106,
+    "qntFixtureSpec": 47,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

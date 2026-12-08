@@ -14,10 +14,15 @@ import type {
 } from "./battle-state-execution.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import { ATTACK_DAMAGE_USE_LABEL } from "./battle-reducer/attack-damage-use-label.ts";
+import { ATTACK_HIT_EFFECT_SPELL_USE_LABEL } from "./battle-reducer/attack-hit-effect-spells.ts";
 import type { WeaponMasteryPropertySupportProfile } from "./unit-feature-execution-constants.ts";
 import type { SpeedModifierFeature } from "./active-effect/speed-modifier.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import type {
+  BattlePendingTransaction,
+  BattleRuntimeTransactionResult,
+} from "./battle-runtime-transaction.ts";
 
 import {
   battleStateWithAllocatedEffectForTest,
@@ -2339,6 +2344,36 @@ export function findHole<Kind extends BattleHole["kind"]>(
   return hole;
 }
 
+/** The question of `kind` a host transaction asks. */
+export function transactionHoleForTest<Kind extends BattleHole["kind"]>(
+  result: BattleRuntimeTransactionResult,
+  kind: Kind,
+): Extract<BattleHole, { readonly kind: Kind }> {
+  if (
+    result.tag !== "needsHoles" ||
+    result.resolution.envelope.frontier.kind !== "holes"
+  ) {
+    throw new Error(`Expected the transaction to ask ${kind}.`);
+  }
+  return findHole(result.resolution.envelope.frontier.holes, kind);
+}
+
+/** The session and transaction a host's next answer to `result` goes to. */
+export function transactionNextAnswerForTest(
+  result: BattleRuntimeTransactionResult,
+): {
+  readonly session: BattleRuntimeSession;
+  readonly transaction: BattlePendingTransaction;
+} {
+  if (result.tag !== "needsHoles") {
+    throw new Error(`Expected a question, got ${result.tag}.`);
+  }
+  return {
+    session: result.resolution.session,
+    transaction: result.transaction,
+  };
+}
+
 function isSpellProcedureSelectorForTest(
   selector: BattleActSelectorForTest,
 ): selector is SpellProcedureSelectorForTest {
@@ -3611,6 +3646,91 @@ export function withAttackDamageUseDecisions(
   if (decisions.length === 0) return { fills: input.fills, result };
   const fills = [...input.fills, ...decisions];
   return { fills, result: resolveBattleSubject({ ...input, fills }) };
+}
+
+/**
+ * The decision holes of the spells a hit offers to join its damage (Divine
+ * Smite, say), decided when the damage's turn comes: those whose use is one
+ * of the attacker's spells.
+ */
+export function attackDamageSpellUseHoles(
+  result: ReturnType<typeof resolveBattleSubjectRuntime>,
+): readonly Extract<BattleHole, { readonly kind: "triggeredUseDecision" }>[] {
+  if (result.tag !== "needsHoles") return [];
+  return battleResolutionHolesForTest(result).flatMap((hole) => {
+    if (
+      hole.kind !== "triggeredUseDecision" ||
+      hole.label !== ATTACK_DAMAGE_USE_LABEL
+    ) {
+      return [];
+    }
+    const actor = result.state.combatants.get(hole.actorId);
+    const binding = isCharacterBattleCreatureState(actor)
+      ? actor.origin.execution.procedureBindings.find(
+          (candidate) => candidate.procedureRef === hole.useRef,
+        )
+      : undefined;
+    return binding?.procedure.kind === "spellInvocation" ? [hole] : [];
+  });
+}
+
+/** The fill taking the one spell the hit offers to join its damage. */
+export function attackDamageSpellUseFill(
+  result: ReturnType<typeof resolveBattleSubjectRuntime>,
+): BattleTriggeredUseDecisionFill {
+  const [hole, ...others] = attackDamageSpellUseHoles(result);
+  if (hole === undefined || others.length > 0) {
+    throw new Error("Expected one spell offered to join the hit's damage.");
+  }
+  return triggeredUseDecisionFill(hole, "use");
+}
+
+/**
+ * The fills taking the spell a hit offers to cast on the creature it struck
+ * (Ensnaring Strike, say): the hit's order, by label (the use before the
+ * attack's damage when none is given), then the decision to use it when its
+ * turn comes. The result asks for what the casting asks next.
+ */
+export function withAttackHitEffectSpellUse(
+  input: BattleResolutionInputForTest,
+  labels: readonly string[] = [
+    ATTACK_HIT_EFFECT_SPELL_USE_LABEL,
+    "The attack's damage",
+  ],
+): {
+  readonly fills: readonly BattleFill[];
+  readonly result: ReturnType<typeof resolveBattleSubjectRuntime>;
+  readonly useRef: BattleProcedureExecutionRef;
+} {
+  const atHit = resolveBattleSubject(input);
+  const order =
+    atHit.tag === "needsHoles"
+      ? battleResolutionHolesForTest(atHit).find(
+          (hole) => hole.kind === "simultaneousEffectOrder",
+        )
+      : undefined;
+  const ordered =
+    order === undefined
+      ? input.fills
+      : [...input.fills, simultaneousEffectOrderFill(order, labels)];
+  const atUse = resolveBattleSubject({ ...input, fills: ordered });
+  const decision =
+    atUse.tag === "needsHoles"
+      ? battleResolutionHolesForTest(atUse).find(
+          (hole) =>
+            hole.kind === "triggeredUseDecision" &&
+            hole.label === ATTACK_HIT_EFFECT_SPELL_USE_LABEL,
+        )
+      : undefined;
+  if (decision?.kind !== "triggeredUseDecision") {
+    throw new Error("Expected the hit to offer a spell cast on its target.");
+  }
+  const fills = [...ordered, triggeredUseDecisionFill(decision, "use")];
+  return {
+    fills,
+    result: resolveBattleSubject({ ...input, fills }),
+    useRef: decision.useRef,
+  };
 }
 
 /**

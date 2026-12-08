@@ -739,7 +739,6 @@ type CombatantReferenceProperty<Value> = Value extends unknown
 
 const BATTLE_SUBJECT_REFERENCE_PROPERTIES = {
   actorId: true,
-  casterId: true,
   companionId: true,
   effectOwnerId: true,
   fallingCreatureId: true,
