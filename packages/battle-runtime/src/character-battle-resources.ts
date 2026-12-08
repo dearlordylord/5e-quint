@@ -213,6 +213,63 @@ export type CharacterBattleResourceAdmissionInput =
   | CharacterBattleResourceInit
   | ProjectedCharacterBattleResourceInit;
 
+type CharacterBattleResourceStateDraft<State = CharacterBattleResourceState> =
+  State extends CharacterBattleResourceState
+    ? Omit<State, "resourcePoolRef">
+    : never;
+
+class AdmittedCharacterBattleResourceInit {
+  readonly #state: CharacterBattleResourceStateDraft;
+  readonly #ownership: Omit<
+    CharacterBattleResourceOwnership,
+    "resourcePoolRef"
+  >;
+
+  constructor(
+    state: CharacterBattleResourceStateDraft,
+    ownership: Omit<CharacterBattleResourceOwnership, "resourcePoolRef">,
+  ) {
+    this.#state = state;
+    this.#ownership = ownership;
+  }
+
+  get ownership(): Omit<CharacterBattleResourceOwnership, "resourcePoolRef"> {
+    return this.#ownership;
+  }
+
+  bind(
+    resourcePoolRef: BattleResourcePoolExecutionRef,
+  ): CharacterBattleResourceState {
+    return { ...this.#state, resourcePoolRef };
+  }
+}
+
+export type { AdmittedCharacterBattleResourceInit };
+
+export function admitCharacterBattleResourceInit(
+  input: CharacterBattleResourceAdmissionInput,
+  classLevels: CharacterBattleClassLevels,
+): Result.Result<AdmittedCharacterBattleResourceInit, string> {
+  const issue = characterBattleResourceInitIssue(input, classLevels);
+  if (issue !== null) return Result.fail(issue);
+  const init = characterBattleResourceInitFromAdmissionInput(input);
+  return Result.succeed(
+    new AdmittedCharacterBattleResourceInit(
+      characterResourceStateDraft(input, classLevels),
+      {
+        unit: init.unit,
+        purpose:
+          init.spellAccessFreeCast === undefined
+            ? { tag: "unitResource" }
+            : {
+                tag: "spellAccessFreeCast",
+                spellId: init.spellAccessFreeCast.spellId,
+              },
+      },
+    ),
+  );
+}
+
 export function characterBattleResourceExecutionFacts(
   input: CharacterBattleResourceAdmissionInput,
 ): CharacterBattleResourceExecutionFacts {
@@ -417,29 +474,17 @@ export type CharacterBattleResourceAdmission = {
 };
 
 export function admitCharacterBattleResources(
-  inits: readonly CharacterBattleResourceAdmissionInput[],
-  classLevels: CharacterBattleClassLevels,
+  inits: readonly AdmittedCharacterBattleResourceInit[],
   scopeRef: BattleCharacterExecutionScopeRef,
 ): CharacterBattleResourceAdmission {
-  const admitted = inits.map((input, ordinal) => {
-    const init = characterBattleResourceInitFromAdmissionInput(input);
+  const admitted = inits.map((admission, ordinal) => {
     const resourcePoolRef = battleResourcePoolExecutionRef(
       scopeRef,
       NonNegativeInteger(ordinal),
     );
     return {
-      state: characterResourceState(input, classLevels, resourcePoolRef),
-      ownership: {
-        resourcePoolRef,
-        unit: init.unit,
-        purpose:
-          init.spellAccessFreeCast === undefined
-            ? { tag: "unitResource" as const }
-            : {
-                tag: "spellAccessFreeCast" as const,
-                spellId: init.spellAccessFreeCast.spellId,
-              },
-      },
+      state: characterResourceState(admission, resourcePoolRef),
+      ownership: { resourcePoolRef, ...admission.ownership },
     };
   });
   return {
@@ -948,22 +993,20 @@ export function parseCharacterBattleInvocationSpellAccesses(
 }
 
 export function characterResourceState(
-  admissionInput: CharacterBattleResourceAdmissionInput,
-  classLevels: CharacterBattleClassLevels,
+  admission: AdmittedCharacterBattleResourceInit,
   resourcePoolRef: BattleResourcePoolExecutionRef,
 ): CharacterBattleResourceState {
-  const initIssue = characterBattleResourceInitIssue(
-    admissionInput,
-    classLevels,
-  );
-  /* v8 ignore start -- @preserve -- Resource admission runs this constructor only after the same initialization issue check at the battle boundary. */
-  if (initIssue !== null) {
-    throw new Error(initIssue);
-  }
-  /* v8 ignore stop -- @preserve */
+  return admission.bind(resourcePoolRef);
+}
+
+function characterResourceStateDraft(
+  admissionInput: CharacterBattleResourceAdmissionInput,
+  classLevels: CharacterBattleClassLevels,
+): CharacterBattleResourceStateDraft {
   const input = characterBattleResourceInitFromAdmissionInput(admissionInput);
-  const resource = characterBattleResourceExecutionFacts(admissionInput);
-  const base = { resourcePoolRef };
+  const resource = structuredClone(
+    characterBattleResourceExecutionFacts(admissionInput),
+  );
   if (resource.kind === "point_pool") {
     const defaultPointsRemaining = supportedResourceCapForLevel(
       resource,
@@ -971,7 +1014,6 @@ export function characterResourceState(
       input.capAbilityModifier,
     );
     return {
-      ...base,
       resource,
       pointsRemaining:
         input.pointsRemaining === undefined
@@ -980,7 +1022,6 @@ export function characterResourceState(
     };
   }
   const useCountBase = {
-    ...base,
     usedThisTurn: false,
   };
   if (activationResourceIsUnlimited(resource)) {
@@ -1076,7 +1117,7 @@ function characterBattleResourceLevel(
 }
 
 /* v8 ignore start -- @preserve -- Malformed resource initialization: admitted character resources match their Unit-defined pool kind, cap, and nonnegative bounded remaining amount. */
-export function characterBattleResourceInitIssue(
+function characterBattleResourceInitIssue(
   admissionInput: CharacterBattleResourceAdmissionInput,
   classLevels: CharacterBattleClassLevels,
 ): string | null {

@@ -15,6 +15,14 @@ def compact(value):
     return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
 
 
+def current_source_bytes(path):
+    source = DIRECTORY.parent.parent / path
+    try:
+        return source.lstat().st_size
+    except FileNotFoundError:
+        return 0
+
+
 def classification_category(value):
     category = {
         "restates-code-or-types": "restates-code",
@@ -130,8 +138,8 @@ def rows():
             "source_path": source["path"], "source_bytes": source["bytes"],
             "source_lines": "", "classification": "",
             "concept": "Inventory status only; not an independently classified claim.",
-            "destination_or_disposition": "",
-            "scope_or_limit": "Original tracked inventory or supplementary format; alias is not a second body.",
+            "destination_or_disposition": compact({"currentSourceBytes": current_source_bytes(source["path"])}),
+            "scope_or_limit": "Original tracked inventory or supplementary format; current bytes use filesystem entries, with deleted files zero and symlinks counted as link text. Alias is not a second body.",
             "source_status": source["status"],
             "receipt": "corpus-progress.json" if source in progress["files"] else "source-format-supplement.json",
         }
@@ -244,6 +252,9 @@ def summary():
     records = list(rows())
     inventories = sum(row['record_kind'] == 'file-inventory' for row in records)
     dispositions = sum(row['record_kind'] == 'source-disposition' for row in records)
+    file_records = [row for row in records if row['record_kind'] == 'file-inventory']
+    original_bytes = sum(row['source_bytes'] for row in file_records)
+    current_bytes = sum(current_source_bytes(row['source_path']) for row in file_records)
     score_rows = []
     for label, directory, task in [('Creation repair', 'ablation-v2', 1), ('MCP consumer', 'ablation-consumer', 2)]:
         scorecard = json.loads((DIRECTORY / directory / f'task-{task}-scorecard.json').read_text())
@@ -262,6 +273,11 @@ The existing audit self-test rejects a stale summary.
 There are {len(obligations)} scoped executable obligations, {dispositions:,} overlapping
 source dispositions and {inventories} file inventories. These are different counts:
 source review and byte accounting do not prove a mechanical parent implemented.
+The same {inventories} inventoried entries total **{original_bytes:,} original bytes
+and {current_bytes:,} current bytes**. Deleted files count zero; symlinks count
+link-text bytes. These totals include retained RAW/history and supplementary
+artifacts, exclude new audit evidence, and do not measure injected context.
+Each file-inventory row records its current byte count.
 Outside that authored-source denominator, {partial_roots} partial root and
 {open_projections} removed projections retain unresolved semantic claims.
 
@@ -309,13 +325,18 @@ retired Skill-pass marker and preserves actual MCP, policy and release gates.
 Scoped package/stdio/candidate/live-gate tests are separate from the frozen studies.
 
 [Check costs and raw samples](CHECK-COST-CURRENT.md) distinguish expanded workloads,
-queue time and hosted CI from paired local measurements. Final whole-candidate
-cost and stable integration qualification remain open. Published CI results prove
-only their recorded revisions and scopes; later local checks do not inherit them.
+queue time and hosted CI from paired local measurements. Six public lint samples
+on master `73d7acf98` and candidate `770bbf257` passed. The paired differences
+change sign and wall-time ranges overlap; the result is inconclusive. This does
+not measure whole-CI critical paths. Stable final-candidate qualification remains
+open. Published CI results prove only their recorded revisions and scopes; later
+local checks do not inherit them.
 
-The remaining work includes mechanical parent gaps recorded in the receipts,
-composite inline semantic qualifications, final retention reconciliation,
-whole-candidate cost measurement and task-wide acceptance. The source-pass counter
+The concrete repeated resource-admission validation is repaired through opaque
+prepared state. Its focused runtime controls pass; static negative controls await
+final-candidate Typecheck. Remaining work is stable final-candidate CI and
+task-wide acceptance. The root receipt separately records broad semantic and external-host
+limits; finite controls do not establish universal guarantees. The source-pass counter
 is not a count of enforced rules. No full-goal completion is claimed.
 
 The [earlier chronological report](https://github.com/dearlordylord/5e-quint/blob/f98b8f1a600013534c479cc639a599b5edc61777/scripts/instruction-audit/RESULTS.md)

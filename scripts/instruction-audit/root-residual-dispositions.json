@@ -251,7 +251,7 @@
       "classification": "mechanically-enforceable",
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "open",
-      "obligationIds": [],
+      "obligationIds": ["resource-admission-parse-once"],
       "limits": "The existing compiler narrows parsed facts but does not globally reject repeated parsing or define every system boundary. No parse-once guarantee is claimed.",
       "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
       "sourceDispositionComplete": true,
@@ -282,7 +282,9 @@
         }
       ],
       "terminalClassification": "mixed",
-      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged.",
+      "finiteRepairRef": "#/parseOnceResourceRepair",
+      "currentEngineeringDisposition": "Concrete duplicate resource validation repaired through opaque prepared state. Global parse-once enforcement is not claimed."
     },
     {
       "sourceId": "root-89338204ed65bd42",
@@ -723,7 +725,7 @@
       "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
     }
   ],
-  "remainingRoot": "Exact63-byte C text plus unchanged9-byte AGENTS.md alias. Other retained docs/prompts and open mechanical obligations remain unqualified.",
+  "remainingRoot": "Exact63-byte C text plus unchanged9-byte AGENTS.md alias. The two final A-only engineering guides are deleted; issue-tracker is navigation. Product/domain acceptance sources have independent terminal source roles; no measured coding-context benefit is claimed.",
   "terminalPruning": {
     "candidateBefore": "08ddd36a9",
     "beforeBytes": 2052,
@@ -778,7 +780,7 @@
   ],
   "sourceDispositionComplete": true,
   "engineeringComplete": false,
-  "status": "All20 residual source units classified; selected63-byte C root unchanged. All78 historical switch defaults migrated, unconditional lint and focused behavior controls pass; combined14-package compiler PASS on0a975e539 in1216.643s with stable inputs. Two finite typed API repairs qualified by that compiler. Universal semantic/host limitations remain explicit; final cost and combined integration acceptance remain pending.",
+  "status": "All20 residual source units classified; selected63-byte C root unchanged. Historical78 switch defaults migrated with unconditional lint and recorded compiler/declaration qualification. Seven finite canonical-type repairs qualified. Six paired public lint runs complete, inconclusive. Final acceptance repaired concrete repeated resource validation through opaque prepared state; focused controls pass, static controls await final CI. Final-candidate CI pending; universal semantic/host guarantees are not claimed.",
   "semanticFollowup": {
     "scope": "Twenty residual units only, not a replacement inventory for the whole original CLAUDE.md. Original source ids, UTF8 ranges, text, hashes, prose history and historical obligation dispositions preserved.",
     "sourceUnits": 20,
@@ -859,15 +861,14 @@
     "currentAggregateQualification": {
       "sourcePasses": "240/240 complete; 0 pending",
       "fileInventoriesOriginalPlusSupplement": 398,
-      "overlappingSourceDispositions": 12302,
-      "separateScopedExecutableObligations": 76,
+      "overlappingSourceDispositions": 12313,
+      "separateScopedExecutableObligations": 77,
       "productSkillRetirement": "Retired; 033 scoped qualification 24 tests/4 modules, 101.56 seconds (integration-reported).",
       "remainingGoalWork": [
-        "check-cost/resource analysis",
-        "stable combined-candidate qualification",
-        "final retention/evidence audit"
+        "qualify final combined candidate including new admission static controls",
+        "reconcile final requirement evidence"
       ],
-      "rawOwner": "kernel receipt owns the current94 and separately prepared all203 locator/exclusion evidence; not applied or qualified by this status patch."
+      "rawOwner": "All203 covered kernel records have existing local RAW context locators; public219-record gate qualified, with interpretation/whole-game limits in kernel receipt."
     }
   },
   "legacyDefaultFollowup": {
@@ -2484,11 +2485,15 @@
           "history": "Original afterSha256/signatureEdits retained as historical initial edit; sourceAfterSha256 records corrected current file."
         },
         "currentQualification": {
+          "result": "PASS",
+          "scope": "Strict native emission and manifest inspection; see sibling finalDeclarationQualification. Initial wrong-import failure preserved above."
+        },
+        "limits": "No tests/compiler/source edit/staging performed by receipt updater; passing qualification is not inferred from source correction.",
+        "historicalPendingQualification": {
           "result": "PENDING",
           "scope": "One targeted declaration repeat, parent job 5306; no full compiler repeat.",
           "verificationOwner": "Existing declaration compiler catches invalid export imports; no new prose rule or duplicate lint introduced."
-        },
-        "limits": "No tests/compiler/source edit/staging performed by receipt updater; passing qualification is not inferred from source correction."
+        }
       },
       "finalDeclarationQualification": {
         "mode": "strict native declaration emission",
@@ -2580,5 +2585,48 @@
       "verification-reconciliation.json:terminalProseDisposition"
     ],
     "remaining": "Exact63B C root; issue-tracker navigation is not a standing workflow policy."
+  },
+  "parseOnceResourceRepair": {
+    "sourceId": "root-cb0acba1ac70e90c",
+    "concept": "Parse once at a boundary and pass the narrowed type forward.",
+    "before": "Boundary characterResourceInitIssue and subsequent characterResourceState both called characterBattleResourceInitIssue on the same input/classLevels.",
+    "implementation": {
+      "admission": "admitCharacterBattleResourceInit returns Result of module-private class instance, exported as a type only. It validates once, computes runtime-state draft and snapshots finite execution facts.",
+      "handoff": "Character boundary retains admitted drafts through existing error aggregation; bind only attaches execution pool refs. No caller input or class-level alias is retained.",
+      "ownership": "Canonical Unit remains the composition ownership source; copied runtime execution facts are not new authored Surface or Unit identity.",
+      "expectedFailure": "Invalid resource input returns existing Result failure; the redundant constructor invariant throw is removed."
+    },
+    "rejectedIntermediateDesigns": [
+      "Structural Brand allowed spread replacement of admitted input/classLevels.",
+      "Private class retaining raw input still permitted mutable caller aliases. Both were found by independent review before commit."
+    ],
+    "sourceSha256": {
+      "packages/battle-runtime/src/character-battle-resources.ts": "bc9f2b8182b774e042ec9526b2dd8d8b2ca4f0bec78bd73a72894e685c32d40b",
+      "packages/battle-runtime/src/battle-reducer/creature-state.ts": "2d20d70c3ff75521cb4812e96b7277a6d171528fe4e5b3851f731e1589ef13ac",
+      "packages/battle-runtime/src/character-battle-resources.test.ts": "f6fe46a38b94c3958bc6f5b2482397a35e2886a8fbda4f165422338e0a12a068"
+    },
+    "controls": {
+      "runtime": "character-battle-resources.test.ts:constructs resource state only from admitted input and its class levels; negative/fractional/overflow points, missing cap modifier, wrong pool fields, mutation after admission retains accepted count.",
+      "types": "Raw inputs, unbranded records and modified admitted-token copies fail assignability to constructor admission parameter. Static qualification awaits final CI Typecheck.",
+      "review": "Independent read-only review identified both intermediate bypasses; final source re-review found them resolved and preserved spellcasting/resource/invariant issue order."
+    },
+    "qualification": {
+      "focusedTests": {
+        "passed": 26,
+        "skipped": 105,
+        "files": 2,
+        "seconds": 7.94,
+        "scope": "resource-projections and Metamagic resource bridge in existing two modules; final run only. Vitest does not qualify static controls."
+      },
+      "eslint": "PASS for all3changed TypeScript files",
+      "sdkInventory": "Public sdk-raw-integration-inventory:check PASS, no regeneration needed.",
+      "complexity": "First attempt caught boundary25→27; Result aggregation refactor restores25. Public prune passes, changes only Surface baseline improvements15→belowthreshold and14→11; no allowed maximum increased.",
+      "identityLedger": "Full before415/current comparison reproduces same7e2df704 hash,1771sites/1909occurrences,0remaining/0stale. No digest refresh or additional exemption needed.",
+      "compiler": "PENDING final-candidate CI; prior declaration/14package receipts are not relabeled."
+    },
+    "limits": [
+      "This repairs the inspected character resource admission flow, not every parser or trust boundary in the repository.",
+      "Brand/type discipline cannot determine semantic trust boundaries automatically. Runtime-state snapshot detaches accepted resource values; canonical Unit ownership remains a readonly reference."
+    ]
   }
 }

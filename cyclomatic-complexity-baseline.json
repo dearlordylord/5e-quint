@@ -825,8 +825,7 @@
       "module/binding:get5etoolsUrl": 18
     },
     "packages/surface/src/interpreter/tracer-activated-abilities.ts": {
-      "module/binding:traceActivationCost": 11,
-      "module/binding:traceResetCadence": 15
+      "module/binding:traceActivationCost": 11
     },
     "packages/surface/src/interpreter/tracer-activation.ts": {
       "module/binding:tracePhase": 26
@@ -872,7 +871,7 @@
       "module/binding:describeDiceAmount": 12,
       "module/binding:describeDurationEndTrigger": 13,
       "module/binding:describeExpr": 11,
-      "module/binding:describeObjectFilter": 14,
+      "module/binding:describeObjectFilter": 11,
       "module/binding:describeOngoingPredicate": 10,
       "module/binding:describeReactionTrigger": 16,
       "module/binding:describeTargetSelection": 25
