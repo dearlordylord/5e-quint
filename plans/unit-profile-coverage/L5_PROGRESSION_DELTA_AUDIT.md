@@ -10,10 +10,7 @@ labels and completed-queue statements are historical, not current qualification.
 [Semantic obligations](../rules-kernel-coverage/obligations.jsonl) ·
 [SDK evidence inventory](../sdk-raw-integration/level1-5-sdk-raw-inventory.json)
 
-Level-derived facts use existing generic progression, resource, spell-access,
-slot and handoff owners; do not copy a derived capacity or an existing resource
-into separate per-class state. A new feature must consume the canonical pool
-or activation it extends. Authored identity is not runtime dispatch.
+Authored identity is not runtime dispatch.
 
 This accounting audit does not establish RAW fidelity, current SDK reachability
 or complete level-5 support. Those claims require the owning executable evidence;

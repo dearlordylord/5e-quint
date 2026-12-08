@@ -188,7 +188,8 @@
       "sourceSha256": "c73bbcd1d9492d1562e113a25dc12eb49724cc798f985204fde078d3b7342a91",
       "classification": "mechanically-enforceable",
       "concept": "Use [composition-root.ts](src/composition-root.ts) and [session-store.ts](src/session-store.ts) when changing that boundary. Do not introduce MCP-private catalogs, support lists, rules tables, or parallel runtime state.",
-      "dispositionRef": "readme-composition"
+      "dispositionRef": "readme-composition",
+      "terminalProseDisposition": "Prune future MCP-private catalogs, rules/support/projection helpers and parallel-state architecture directions under frozen C. Retain composition owner navigation and client-visible narrower-support product boundary."
     },
     {
       "sourceLines": [69, 69],
@@ -676,7 +677,8 @@
       "sourceSha256": "6d631ff175ac8af4c3872f4bdb99d5dafc98ebed9775eb7f014879f3867349be",
       "classification": "mechanically-enforceable",
       "concept": "Roster changes commit prospective Battle state and character occupancy atomically. [Character Battle](../character-battle-runtime/README.md) owns admission and settlement; MCP must not duplicate its projection helpers.",
-      "dispositionRef": "readme-composition"
+      "dispositionRef": "readme-composition",
+      "terminalProseDisposition": "Prune MCP projection-helper placement prohibition under frozen C. Retain factual roster atomicity and Character Battle admission/settlement ownership."
     },
     {
       "sourceLines": [375, 379],
@@ -724,7 +726,8 @@
       "sourceSha256": "d879b32866c6a8121fb6e5454127835d5dc310313715ba4d4deae9c09fdac024",
       "classification": "mechanically-enforceable",
       "concept": "Effect Schema codecs own input parsing and output encoding. Responses provide both `structuredContent` and encoded text. Generated JSON Schema derives from those codecs; do not author a parallel result model.",
-      "dispositionRef": "readme-output"
+      "dispositionRef": "readme-output",
+      "terminalProseDisposition": "Prune parallel-result-model authoring prohibition under frozen C. Retain codec/result-shape owner navigation and facts; no universal future architecture enforcement claimed."
     },
     {
       "sourceLines": [405, 410],
@@ -756,7 +759,8 @@
       "sourceSha256": "4e97949dc64dbe074eb38929ea9a1e21c89b2132d026aaba13ab42f3de1b30c9",
       "classification": "mechanically-enforceable",
       "concept": "Internal output schemas use content-addressed identities and shared `$defs`. Capacity-rich outputs derive their facts from runtime projections; storage schemas must not accept those capacities as independent state. Chara",
-      "dispositionRef": "readme-output"
+      "dispositionRef": "readme-output",
+      "terminalProseDisposition": "Prune future storage-schema capacity-model authoring prohibition under frozen C. Retain independently specified stored-sheet/capacity product behavior and existing codec navigation."
     },
     {
       "sourceLines": [430, 432],
@@ -1013,7 +1017,8 @@
       "sourceSha256": "ba4923b15928721c738a114b9cc07c19b28231a596fd7613192b097755829112",
       "classification": "mechanically-enforceable",
       "concept": "`--json PATH` provides the same accounting as machine-readable output. Generated reports are not committed sources of truth. The [execution contract](src/chatgpt/execution-domains.ts) names the audited families and their",
-      "dispositionRef": "accounting"
+      "dispositionRef": "accounting",
+      "terminalProseDisposition": "Prune generated-report configuration prohibition and future schema-narrowing engineering directions under frozen C. Retain factual accounting limits; no global architecture enforcement claimed."
     },
     {
       "sourceLines": [579, 586],
@@ -1037,7 +1042,8 @@
       "sourceSha256": "ea8f02dfed69e9a0ac3d85e78a03dee78f664d16c918af683aaf5f27021daf67",
       "classification": "mechanically-enforceable",
       "concept": "The report records symbol-resolved calls to the canonical ordinary-hole result helpers, whose return types preserve the supplied hole tuple and subject. Each call reports its inferred hole kinds and the subject carriers ",
-      "dispositionRef": "accounting"
+      "dispositionRef": "accounting",
+      "terminalProseDisposition": "Prune future continuation-schema narrowing evidence mandate under frozen C; retain factual limit that local owner/caller observations do not prove transitive reachability."
     },
     {
       "sourceLines": [608, 612],
@@ -1053,7 +1059,8 @@
       "sourceSha256": "02077a355bc1896da1b2088ac5a34ad193afee0f1af6db068672d7bc925b5996",
       "classification": "mechanically-enforceable",
       "concept": "Families overlap; their counts are not unique action or required tool totals. This checks completeness of the named typed execution domains, not reachability or arbitrary semantic changes within an unchanged discriminant",
-      "dispositionRef": "accounting"
+      "dispositionRef": "accounting",
+      "terminalProseDisposition": "Prune new execution pathway architecture-review mandate under frozen C; retain factual overlapping-family count limitation."
     },
     {
       "sourceLines": [625, 633],

@@ -36,24 +36,19 @@ and the final resumed segment together. The server cannot establish truthful tab
 automatically retry an uncertain result: another call can roll again. Sampling
 is reproducible and non-cryptographic, with no commit/reveal fairness.
 
-## Boundaries requiring review
+## Boundaries
 
-[Composition](src/composition-root.ts) shares Surface catalogs and runtime owners;
-MCP must not grow private catalogs, support lists, rules tables, projection
-helpers or parallel runtime state. Surface authored facts and Unit identity do
+[Composition](src/composition-root.ts) shares Surface catalogs and runtime owners. Surface authored facts and Unit identity do
 not establish runtime executability. A host choosing a narrower creation support
 profile must make that product boundary visible to clients.
 
 [Codecs and projections](src/play-session-model-facing-schema.ts) own result
-shapes. Do not introduce parallel result models or persist derived capacities as
-independent state. Current codecs do not constrain every future architecture change.
+shapes.
 
-[Operation accounting](scripts/operation-accounting.ts) is opt-in; generated reports must
-not become committed configuration. Overlapping family counts are not unique action/tool totals.
+[Operation accounting](scripts/operation-accounting.ts) is opt-in. Overlapping family counts are not unique action/tool totals.
 Local `needsHoles`, declared owner returns and empty caller lists do not prove
 transitive reachability through dispatch, callbacks, interrupts or replay.
-Continuation-schema narrowing needs that evidence. New execution pathways need
-architecture review of the audited families. Reference gateways must resolve to
+Reference gateways must resolve to
 concrete procedures/actions; routing does not replace engine admission, ownership,
 timing or resource checks.
 

@@ -13,9 +13,3 @@ tactics and objective satisfaction as setup state.
 Leave delegated player/controller/GM choices to their owners, including Initiative and
 unresolved Table Decisions. Do not invent placeholders or support. Return a
 precise obstruction if those choices or a public-SDK gap prevent construction.
-
-Check the source with:
-
-```sh
-node tooling/typescript/bin/tsc --noEmit
-```

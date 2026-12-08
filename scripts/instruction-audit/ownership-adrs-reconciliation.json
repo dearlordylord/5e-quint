@@ -19,7 +19,8 @@
           "sourceSha256": "168554351c7030df1fe383618c1cd7359c5c9a5974160f09a1d8728e1251030d",
           "classification": "mechanically-enforceable",
           "concept": "Battle must not become an alternate owner of authored creation facts",
-          "ownerOrDisposition": "Retain concise ownership constraint; one current projection API does not prohibit every future write or parallel registry"
+          "ownerOrDisposition": "Retain concise ownership constraint; one current projection API does not prohibit every future write or parallel registry",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Battle must not become an alternate owner of authored creation facts. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [5, 5],
@@ -33,35 +34,40 @@
           "sourceSha256": "d829cee987035ee273cca1ea04c5739b0042628299e97ad41dc86c4d74f1fc91",
           "classification": "mechanically-enforceable",
           "concept": "Quint semantic authority and canonical adapter persistence across all entrypoints",
-          "ownerOrDisposition": "Retain; existing bounded parity checks do not prove every creation/advancement operation or all app/MCP stores"
+          "ownerOrDisposition": "Retain; existing bounded parity checks do not prove every creation/advancement operation or all app/MCP stores",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Quint semantic authority and canonical adapter persistence across all entrypoints. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [5, 5],
           "sourceSha256": "d829cee987035ee273cca1ea04c5739b0042628299e97ad41dc86c4d74f1fc91",
           "classification": "irreducible-judgment",
           "concept": "Navigation to architecture authority",
-          "ownerOrDisposition": "Delete navigation under both C bundle decisions"
+          "ownerOrDisposition": "Delete navigation under both C bundle decisions",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Navigation to architecture authority. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[2]."
         },
         {
           "sourceLines": [9, 9],
           "sourceSha256": "ce228a3d133b7ee90f3b7ccb58aa02e889483a58326e34af13e9a738486752e4",
           "classification": "irreducible-judgment",
           "concept": "Rationale for separate creation and battle domains",
-          "ownerOrDisposition": "Delete rejected-design rationale under both C decisions; active ownership constraint retained"
+          "ownerOrDisposition": "Delete rejected-design rationale under both C decisions; active ownership constraint retained",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Rationale for separate creation and battle domains. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[3]."
         },
         {
           "sourceLines": [10, 10],
           "sourceSha256": "e52971eab3f4ca6e30b6da9a0838fa20119692eff594b5d76212813dff6e57e9",
           "classification": "mechanically-enforceable",
           "concept": "No parallel rules engine",
-          "ownerOrDisposition": "Retain canonical Quint authority constraint; no repository-wide semantic equivalence checker demonstrated"
+          "ownerOrDisposition": "Retain canonical Quint authority constraint; no repository-wide semantic equivalence checker demonstrated",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: No parallel rules engine. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[4]."
         },
         {
           "sourceLines": [10, 10],
           "sourceSha256": "e52971eab3f4ca6e30b6da9a0838fa20119692eff594b5d76212813dff6e57e9",
           "classification": "irreducible-judgment",
           "concept": "Reasons for avoiding two rules engines",
-          "ownerOrDisposition": "Delete rationale under both C decisions"
+          "ownerOrDisposition": "Delete rationale under both C decisions",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Reasons for avoiding two rules engines. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[5]."
         },
         {
           "sourceLines": [11, 11],
@@ -75,7 +81,8 @@
           "sourceSha256": "1b93f482a1590c4ca8c4fd03a2996e14d925f7069886880b64a0d4ef1af579d1",
           "classification": "irreducible-judgment",
           "concept": "Domain naming rationale for the rejected flattening",
-          "ownerOrDisposition": "Delete under both C decisions"
+          "ownerOrDisposition": "Delete under both C decisions",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Domain naming rationale for the rejected flattening. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[6]."
         },
         {
           "sourceLines": [12, 12],
@@ -89,14 +96,16 @@
           "sourceSha256": "6c8e6a1b50b64b1ff11b2c6f9a33c22d6ce7a6da05dfbb43363d7e54fae63545",
           "classification": "mechanically-enforceable",
           "concept": "MCP must not add parallel authored schemas",
-          "ownerOrDisposition": "Retain canonical record constraint; all future entrypoints not mechanically prohibited"
+          "ownerOrDisposition": "Retain canonical record constraint; all future entrypoints not mechanically prohibited",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: MCP must not add parallel authored schemas. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[7]."
         },
         {
           "sourceLines": [13, 13],
           "sourceSha256": "6baefc8a70bfebfda40bcae05fb63d7d277e033ba4cfe5d5084dd7c5f5143269",
           "classification": "irreducible-judgment",
           "concept": "Preview edit model explicitly superseded",
-          "ownerOrDisposition": "Delete retired proposal; not an outstanding requirement"
+          "ownerOrDisposition": "Delete retired proposal; not an outstanding requirement",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Preview edit model explicitly superseded. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[8]."
         },
         {
           "sourceLines": [17, 17],
@@ -110,14 +119,16 @@
           "sourceSha256": "d244658718a6d613ed688b84474b3ba77fb0f9c84e6bd07e3b34898b1b7a1351",
           "classification": "irreducible-judgment",
           "concept": "Implementation ordering: model first, adapters after",
-          "ownerOrDisposition": "Delete workflow judgment under both C decisions; semantic authority remains"
+          "ownerOrDisposition": "Delete workflow judgment under both C decisions; semantic authority remains",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Implementation ordering: model first, adapters after. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[9]."
         },
         {
           "sourceLines": [18, 18],
           "sourceSha256": "d244658718a6d613ed688b84474b3ba77fb0f9c84e6bd07e3b34898b1b7a1351",
           "classification": "mechanically-enforceable",
           "concept": "Parity must cover reconstruction, legality, advancement and projection handoffs",
-          "ownerOrDisposition": "Retain explicit handoff parity scope; no all-handoff coverage claim made"
+          "ownerOrDisposition": "Retain explicit handoff parity scope; no all-handoff coverage claim made",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Parity must cover reconstruction, legality, advancement and projection handoffs. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[10]."
         },
         {
           "sourceLines": [19, 19],
@@ -131,14 +142,16 @@
           "sourceSha256": "bac1bc5a16dd9d034ceb98b8aa9a364367964407b89efb20b5e76ad5bcc0e33a",
           "classification": "mechanically-enforceable",
           "concept": "Retained origin facts must not transfer authored ownership to combat",
-          "ownerOrDisposition": "Retain ownership constraint; metadata presence alone does not establish provenance or ownership correctness"
+          "ownerOrDisposition": "Retain ownership constraint; metadata presence alone does not establish provenance or ownership correctness",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Retained origin facts must not transfer authored ownership to combat. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[11]."
         },
         {
           "sourceLines": [23, 23],
           "sourceSha256": "43715a8f99c91e7bd5bd4e975298a0f57be35d836de728cfe6a3eccbbc5bc094",
           "classification": "irreducible-judgment",
           "concept": "Historical preview-before-commit design explicitly did not ship",
-          "ownerOrDisposition": "Delete superseded workflow, no new preview API or dead acceptance gate"
+          "ownerOrDisposition": "Delete superseded workflow, no new preview API or dead acceptance gate",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Historical preview-before-commit design explicitly did not ship. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[12]."
         },
         {
           "sourceLines": [23, 23],
@@ -160,7 +173,8 @@
           "sourceSha256": "74a3e7bbfe0d77e3aa1db6bbd2f2ed95e40ca07ec5b61a775e9bfe5ff17e3a9a",
           "classification": "restates-code-or-types",
           "concept": "Surface owns the authored StatBlockRecord and procedure records",
-          "ownerOrDisposition": "packages/surface/src/surface/stat-block-catalog.ts; stat-block-types.ts:StatBlockProcedureEntry; field ownership is not proof of full SRD fidelity"
+          "ownerOrDisposition": "packages/surface/src/surface/stat-block-catalog.ts; stat-block-types.ts:StatBlockProcedureEntry; field ownership is not proof of full SRD fidelity",
+          "terminalProseDisposition": "Retain canonical authored Stat Block ownership as product/domain behavior; remove no authored record or supported procedure. Exact change: terminalAdr0003Prune."
         },
         {
           "sourceLines": [3, 3],
@@ -195,7 +209,8 @@
           "sourceSha256": "6ab788bad1d9a0a0341924185e67c1e883fbfe00cb4b85b1229500278a23ec90",
           "classification": "mechanically-enforceable",
           "concept": "No identity-specific handlers or adapter commands",
-          "ownerOrDisposition": "Existing root authored-identity authority remains; authored-id-selector obligation is bounded, not a universal flow checker"
+          "ownerOrDisposition": "Existing root authored-identity authority remains; authored-id-selector obligation is bounded, not a universal flow checker",
+          "terminalProseDisposition": "Delete the stale dispatch-policy route under both frozen C decisions. Existing scoped authored-identity selector remains unchanged; no universal dispatch guarantee claimed. Exact change: terminalAdr0003Prune."
         },
         {
           "sourceLines": [9, 9],
@@ -216,7 +231,8 @@
           "sourceSha256": "6a4ef1ef40b07b408e3614bae8a7dd5a1cfab8e03a0b1408d6aa2b487ce8b702",
           "classification": "mechanically-enforceable",
           "concept": "No parallel MCP/app monster registry",
-          "ownerOrDisposition": "Retain concise canonical Surface ownership boundary; current projection does not prove absence of every possible parallel registry"
+          "ownerOrDisposition": "Retain concise canonical Surface ownership boundary; current projection does not prove absence of every possible parallel registry",
+          "terminalProseDisposition": "Delete the unqualified standing prohibition on parallel MCP/app registries under both frozen C decisions; canonical authored Stat Block ownership remains. No absence-of-registry enforcement claim. Exact change: terminalAdr0003Prune."
         },
         {
           "sourceLines": [11, 11],
@@ -272,14 +288,16 @@
           "sourceSha256": "9cd84831b058cc55542a7ed6bf6063304901ad50b3e07f98f066f5708d459ecb",
           "classification": "mechanically-enforceable",
           "concept": "Runtime dispatch must not depend on authored identity",
-          "ownerOrDisposition": "Root authored-identity constraint retained; existing selector is partial, no stronger global claim"
+          "ownerOrDisposition": "Root authored-identity constraint retained; existing selector is partial, no stronger global claim",
+          "terminalProseDisposition": "Delete the stale standing dispatch-policy route under both frozen C decisions. Existing scoped executable selector remains unchanged; licensing and attribution authority remain at their owning publication policy. Exact change: terminalAdr0003Prune."
         },
         {
           "sourceLines": [19, 19],
           "sourceSha256": "31ed1b9fc0683fd36031788230916db0749396be876f65b00594103f7d1b8c51",
           "classification": "mechanically-enforceable",
           "concept": "Shared Surface shapes do not grant Units to Stat Block creatures",
-          "ownerOrDisposition": "Retain explicit ownership restriction; no universal cross-layer dataflow check demonstrated"
+          "ownerOrDisposition": "Retain explicit ownership restriction; no universal cross-layer dataflow check demonstrated",
+          "terminalProseDisposition": "Retain the accepted behavior that shared Surface shapes do not grant Units to Stat Block creatures; no universal cross-layer dataflow enforcement claimed. Exact change: terminalAdr0003Prune."
         },
         {
           "sourceLines": [19, 19],
@@ -386,7 +404,8 @@
           "sourceSha256": "8564a90b92c5599db4df3896e3af7844ca2077f41d94790ff4b32e97911365c8",
           "classification": "irreducible-judgment",
           "concept": "Accepted decision metadata",
-          "ownerOrDisposition": "Retain as document metadata for unresolved caller constraint, not a semantic enforcement claim"
+          "ownerOrDisposition": "Retain as document metadata for unresolved caller constraint, not a semantic enforcement claim",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Accepted decision metadata. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[13]."
         },
         {
           "sourceLines": [7, 17],
@@ -400,14 +419,16 @@
           "sourceSha256": "ac53ff2ccc0ec75326e3f1f21785f0551f81f7aff8c5b981591730a117c12893",
           "classification": "mechanically-enforceable",
           "concept": "Constructor return type must retain only the procedure branches it produces",
-          "ownerOrDisposition": "New ordinary/turn constructor precision in BattleOrdinaryNeedsHolesResult third generic; permanent type-tests/pending-procedure.ts; pending-procedure-compiler-probe.json"
+          "ownerOrDisposition": "New ordinary/turn constructor precision in BattleOrdinaryNeedsHolesResult third generic; permanent type-tests/pending-procedure.ts; pending-procedure-compiler-probe.json",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Constructor return type must retain only the procedure branches it produces. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[14]."
         },
         {
           "sourceLines": [7, 17],
           "sourceSha256": "ac53ff2ccc0ec75326e3f1f21785f0551f81f7aff8c5b981591730a117c12893",
           "classification": "mechanically-enforceable",
           "concept": "Every boundary caller selects canonical request rather than inferring from Hole kind",
-          "ownerOrDisposition": "Retain caller restriction; constructor precision does not force all future call sites to use the correct constructor"
+          "ownerOrDisposition": "Retain caller restriction; constructor precision does not force all future call sites to use the correct constructor",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Every boundary caller selects canonical request rather than inferring from Hole kind. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[15]."
         },
         {
           "sourceLines": [19, 24],
@@ -421,7 +442,8 @@
           "sourceSha256": "3033ab114c1dee7e458592ac195c2fe67a2b5dcb904cee3940af5fc4c8b774c1",
           "classification": "mechanically-enforceable",
           "concept": "No second durable ordinary cursor or sequencing owner",
-          "ownerOrDisposition": "Retain no-second-owner constraint; a typed current checkpoint does not prohibit all future duplicate fields"
+          "ownerOrDisposition": "Retain no-second-owner constraint; a typed current checkpoint does not prohibit all future duplicate fields",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: No second durable ordinary cursor or sequencing owner. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[16]."
         },
         {
           "sourceLines": [26, 35],
@@ -435,7 +457,8 @@
           "sourceSha256": "21ef21c358be67e2b901f5d09270a7420ed1fa159b90826ce01524fe5ba1220b",
           "classification": "mechanically-enforceable",
           "concept": "Do not copy sequence/cohort into presentation or create a parallel procedure registry",
-          "ownerOrDisposition": "Retain concise ownership restriction; ordinary type-only fixture does not cover arbitrary presentation dataflow"
+          "ownerOrDisposition": "Retain concise ownership restriction; ordinary type-only fixture does not cover arbitrary presentation dataflow",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Do not copy sequence/cohort into presentation or create a parallel procedure registry. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[17]."
         },
         {
           "sourceLines": [37, 41],
@@ -449,28 +472,32 @@
           "sourceSha256": "f0cff26ced8c9750aa89e6a6d2af090127a904ed3822541f0a2d08800901a06c",
           "classification": "irreducible-judgment",
           "concept": "Rationale against inference from Hole input shapes",
-          "ownerOrDisposition": "Delete rationale under both C decisions; active caller restriction retained"
+          "ownerOrDisposition": "Delete rationale under both C decisions; active caller restriction retained",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Rationale against inference from Hole input shapes. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[18]."
         },
         {
           "sourceLines": [48, 50],
           "sourceSha256": "5ab294ace437d6bae3308161d156d96931698ce205c4dd1dcb880a4a044a549a",
           "classification": "irreducible-judgment",
           "concept": "Rationale against a persisted ordinary cursor",
-          "ownerOrDisposition": "Delete rationale under both C decisions; active ownership restriction retained"
+          "ownerOrDisposition": "Delete rationale under both C decisions; active ownership restriction retained",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Rationale against a persisted ordinary cursor. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[19]."
         },
         {
           "sourceLines": [51, 53],
           "sourceSha256": "c6229dae4ab4f5e39ab6432bee3fa4174b69f5b32c6ee1d65a6ebc209da6e934",
           "classification": "irreducible-judgment",
           "concept": "Rationale against independent presentation classification",
-          "ownerOrDisposition": "Delete rationale under both C decisions; active ownership restriction retained"
+          "ownerOrDisposition": "Delete rationale under both C decisions; active ownership restriction retained",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Rationale against independent presentation classification. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[20]."
         },
         {
           "sourceLines": [57, 62],
           "sourceSha256": "9cb2ba8c82ff4d2e11aa948dfd86472224650bcaf92106505614564f586a792e",
           "classification": "mechanically-enforceable",
           "concept": "Canonical request at every boundary Hole return and projection-only public consumers",
-          "ownerOrDisposition": "Retain explicit caller/public-consumer constraint; broader than new scoped constructor precision"
+          "ownerOrDisposition": "Retain explicit caller/public-consumer constraint; broader than new scoped constructor precision",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Canonical request at every boundary Hole return and projection-only public consumers. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[21]."
         },
         {
           "sourceLines": [57, 62],
@@ -509,5 +536,212 @@
     "architecture": "Third procedure generic threads actual constructor output. Identical emitted JavaScript for three production files recorded in pending-procedure-erasure.json. Default union remains for general consumers.",
     "quality": "Permanent concrete type-only consumer fixture runs in existing package compiler. Focused ESLint and stable-input incremental compiler passed; failed diagnostic batches explicitly excluded.",
     "sourceCoverage": "All non-heading/nonblank source lines covered; compound ranges have separate classified subclaims. This proves located source-pass coverage, not universal mechanical enforcement."
+  },
+  "terminalEngineeringPrune": {
+    "basis": {
+      "decision": "prune-unqualified-standing-engineering-instruction",
+      "basis": [
+        "scripts/instruction-audit/ablation-v2/task-1-scorecard.json",
+        "scripts/instruction-audit/ablation-consumer/task-2-scorecard.json"
+      ],
+      "qualification": "Both frozen bundle decisions select minimal C. No individual-document efficacy or new enforcement claim; accepted product behavior and publication authority are unchanged."
+    },
+    "sourceClaims": [
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [3, 3],
+        "sourceSha256": "168554351c7030df1fe383618c1cd7359c5c9a5974160f09a1d8728e1251030d",
+        "concept": "Battle must not become an alternate owner of authored creation facts",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [5, 5],
+        "sourceSha256": "d829cee987035ee273cca1ea04c5739b0042628299e97ad41dc86c4d74f1fc91",
+        "concept": "Quint semantic authority and canonical adapter persistence across all entrypoints",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [5, 5],
+        "sourceSha256": "d829cee987035ee273cca1ea04c5739b0042628299e97ad41dc86c4d74f1fc91",
+        "concept": "Navigation to architecture authority",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [9, 9],
+        "sourceSha256": "ce228a3d133b7ee90f3b7ccb58aa02e889483a58326e34af13e9a738486752e4",
+        "concept": "Rationale for separate creation and battle domains",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [10, 10],
+        "sourceSha256": "e52971eab3f4ca6e30b6da9a0838fa20119692eff594b5d76212813dff6e57e9",
+        "concept": "No parallel rules engine",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [10, 10],
+        "sourceSha256": "e52971eab3f4ca6e30b6da9a0838fa20119692eff594b5d76212813dff6e57e9",
+        "concept": "Reasons for avoiding two rules engines",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [11, 11],
+        "sourceSha256": "1b93f482a1590c4ca8c4fd03a2996e14d925f7069886880b64a0d4ef1af579d1",
+        "concept": "Domain naming rationale for the rejected flattening",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [12, 12],
+        "sourceSha256": "6c8e6a1b50b64b1ff11b2c6f9a33c22d6ce7a6da05dfbb43363d7e54fae63545",
+        "concept": "MCP must not add parallel authored schemas",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [13, 13],
+        "sourceSha256": "6baefc8a70bfebfda40bcae05fb63d7d277e033ba4cfe5d5084dd7c5f5143269",
+        "concept": "Preview edit model explicitly superseded",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [18, 18],
+        "sourceSha256": "d244658718a6d613ed688b84474b3ba77fb0f9c84e6bd07e3b34898b1b7a1351",
+        "concept": "Implementation ordering: model first, adapters after",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [18, 18],
+        "sourceSha256": "d244658718a6d613ed688b84474b3ba77fb0f9c84e6bd07e3b34898b1b7a1351",
+        "concept": "Parity must cover reconstruction, legality, advancement and projection handoffs",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [19, 19],
+        "sourceSha256": "bac1bc5a16dd9d034ceb98b8aa9a364367964407b89efb20b5e76ad5bcc0e33a",
+        "concept": "Retained origin facts must not transfer authored ownership to combat",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "sourceLines": [23, 23],
+        "sourceSha256": "43715a8f99c91e7bd5bd4e975298a0f57be35d836de728cfe6a3eccbbc5bc094",
+        "concept": "Historical preview-before-commit design explicitly did not ship",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+        "sourceLines": [1, 3],
+        "sourceSha256": "8564a90b92c5599db4df3896e3af7844ca2077f41d94790ff4b32e97911365c8",
+        "concept": "Accepted decision metadata",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+        "sourceLines": [7, 17],
+        "sourceSha256": "ac53ff2ccc0ec75326e3f1f21785f0551f81f7aff8c5b981591730a117c12893",
+        "concept": "Constructor return type must retain only the procedure branches it produces",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+        "sourceLines": [7, 17],
+        "sourceSha256": "ac53ff2ccc0ec75326e3f1f21785f0551f81f7aff8c5b981591730a117c12893",
+        "concept": "Every boundary caller selects canonical request rather than inferring from Hole kind",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+        "sourceLines": [19, 24],
+        "sourceSha256": "3033ab114c1dee7e458592ac195c2fe67a2b5dcb904cee3940af5fc4c8b774c1",
+        "concept": "No second durable ordinary cursor or sequencing owner",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+        "sourceLines": [26, 35],
+        "sourceSha256": "21ef21c358be67e2b901f5d09270a7420ed1fa159b90826ce01524fe5ba1220b",
+        "concept": "Do not copy sequence/cohort into presentation or create a parallel procedure registry",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+        "sourceLines": [45, 47],
+        "sourceSha256": "f0cff26ced8c9750aa89e6a6d2af090127a904ed3822541f0a2d08800901a06c",
+        "concept": "Rationale against inference from Hole input shapes",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+        "sourceLines": [48, 50],
+        "sourceSha256": "5ab294ace437d6bae3308161d156d96931698ce205c4dd1dcb880a4a044a549a",
+        "concept": "Rationale against a persisted ordinary cursor",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+        "sourceLines": [51, 53],
+        "sourceSha256": "c6229dae4ab4f5e39ab6432bee3fa4174b69f5b32c6ee1d65a6ebc209da6e934",
+        "concept": "Rationale against independent presentation classification",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      },
+      {
+        "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+        "sourceLines": [57, 62],
+        "sourceSha256": "9cb2ba8c82ff4d2e11aa948dfd86472224650bcaf92106505614564f586a792e",
+        "concept": "Canonical request at every boundary Hole return and projection-only public consumers",
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction",
+        "qualification": "Standing implementation-placement, owner-separation or test/harness advice removed under C; existing runtime behavior and scoped type checks unchanged."
+      }
+    ],
+    "history": "Prior fields describe earlier candidate dispositions. These terminal updates supersede retention of the specified standing engineering rules only."
+  },
+  "terminalAdr0003Prune": {
+    "path": "docs/adr/0003-monster-stat-blocks-authored-data-provenance.md",
+    "beforeBytes": 354,
+    "afterBytes": 139,
+    "removedStandingRules": [
+      "MCP/app adapters must not create parallel registries",
+      "stale root attribution-and-dispatch policy route"
+    ],
+    "retainedProductAcceptance": [
+      "Surface owns canonical authored Stat Blocks",
+      "shared Surface shapes do not grant Units to Stat Block creatures"
+    ],
+    "basis": [
+      "scripts/instruction-audit/ablation-v2/task-1-scorecard.json",
+      "scripts/instruction-audit/ablation-consumer/task-2-scorecard.json"
+    ],
+    "qualification": "Both frozen C decisions; no individual-document efficacy or new enforcement claim."
   }
 }

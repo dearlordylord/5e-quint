@@ -15,10 +15,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Shared scalar facts versus reusable reducer ownership",
           "dispositionRef": "ownership",
-          "proseDisposition": "condensed-open",
+          "proseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed.",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
           "sourceUtf8Span": [19, 374],
-          "terminalProseDisposition": "Retain the concise owning-README module/runtime ownership acceptance contract; broader semantic enforcement remains independently OPEN."
+          "terminalProseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed."
         },
         {
           "sourceLines": [13, 13],
@@ -26,10 +26,10 @@
           "classification": "irreducible-judgment",
           "concept": "Explicit Surface-specific adapter boundary",
           "dispositionRef": "boundary",
-          "proseDisposition": "condensed-open",
+          "proseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed.",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
           "sourceUtf8Span": [405, 564],
-          "terminalProseDisposition": "Retain the concise owning-README explicit Surface adapter boundary acceptance contract; broader semantic enforcement remains independently OPEN."
+          "terminalProseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed."
         },
         {
           "sourceLines": [15, 15],
@@ -59,10 +59,10 @@
           "classification": "irreducible-judgment",
           "concept": "Translate Surface facts in adapters; avoid accidental coupling",
           "dispositionRef": "boundary",
-          "proseDisposition": "condensed-open",
+          "proseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed.",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
           "sourceUtf8Span": [714, 1000],
-          "terminalProseDisposition": "Retain the concise owning-README explicit Surface adapter boundary acceptance contract; broader semantic enforcement remains independently OPEN."
+          "terminalProseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed."
         },
         {
           "sourceLines": [20, 20],
@@ -81,10 +81,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Algebra module placement",
           "dispositionRef": "ownership",
-          "proseDisposition": "condensed-open",
+          "proseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed.",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
           "sourceUtf8Span": [1170, 1281],
-          "terminalProseDisposition": "Retain the concise owning-README module/runtime ownership acceptance contract; broader semantic enforcement remains independently OPEN."
+          "terminalProseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed."
         },
         {
           "sourceLines": [27, 30],
@@ -264,10 +264,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Consuming runtime owns action/Unit support and executable hole variants",
           "dispositionRef": "ownership",
-          "proseDisposition": "condensed-open",
+          "proseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed.",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
           "sourceUtf8Span": [3269, 3587],
-          "terminalProseDisposition": "Retain the concise owning-README module/runtime ownership acceptance contract; broader semantic enforcement remains independently OPEN."
+          "terminalProseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed."
         },
         {
           "sourceLines": [69, 74],
@@ -297,10 +297,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Reducer transition owner requires tests and parity proof lane",
           "dispositionRef": "verification",
-          "proseDisposition": "condensed-open",
+          "proseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed.",
           "qualificationLimit": "Grouped original source; code inventory is not proof every semantic requirement or proof lane is complete.",
           "sourceUtf8Span": [4587, 4893],
-          "terminalProseDisposition": "Retain the concise owning-README production-replay and transition/parity evidence acceptance contract; broader semantic enforcement remains independently OPEN."
+          "terminalProseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed."
         },
         {
           "sourceLines": [109, 112],
@@ -363,10 +363,10 @@
           "classification": "mechanically-enforceable",
           "concept": "Replay canonical production algebra in package tests",
           "dispositionRef": "verification",
-          "proseDisposition": "condensed-open",
+          "proseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed.",
           "qualificationLimit": "Scoped production-damage-driver-qualification.json: one deterministic driver fails when applyScenario bypasses production applyBattleHitPointDamage and passes after byte-identical restoration. No all-driver invocation, duplicate-logic exclusion, full state-space or shared-algebra-wide coverage claim; parent remains OPEN.",
           "sourceUtf8Span": [10178, 10413],
-          "terminalProseDisposition": "Retain the concise owning-README production-replay and transition/parity evidence acceptance contract; broader semantic enforcement remains independently OPEN."
+          "terminalProseDisposition": "Prune package placement, adapter explicitness and reducer proof/test authoring directions under frozen C. Retain HoleId/HoleInstanceKey definitions and existing export, proof-owner and dependency-lint navigation; no universal placement or proof enforcement claimed."
         },
         {
           "sourceLines": [144, 151],
@@ -1338,5 +1338,29 @@
     "limits": "No code, model, test, gate, frozen experiment or historical qualification changed. Source-pass completion is independent of these preserved OPEN product/architecture obligations.",
     "observedAgainstCommit": "8ddb75496ebc36bd875ae4e1f62e7ba1aa7e2893",
     "statusPrecedence": "This followup supersedes earlier source-pass-pending wording only. Earlier test/control qualification and all independent product/architecture limits remain unchanged."
+  },
+  "terminalRuntimeGuidancePruning": {
+    "sourceSha256": "5b8224e4fa28885d9142b8368ca060de8ed7cb40403f80c5660cacea234dfe8f",
+    "sourceBytes": 828,
+    "afterSha256": "054b60793ef7bd241de44181b702b993bb6ec0249c9a758beadcb22b5cb7bf72",
+    "afterBytes": 425,
+    "decision": "Frozen A/B/C selects C; prune unearned standing engineering instructions while retaining product behavior, definitions, ownership navigation and publishing authority.",
+    "claims": [
+      {
+        "sourceUtf8Span": [19, 309],
+        "sourceSha256": "7ec0108aadaf97d6e62475c9ebb876aeaa7a8c3aa93d8455e9c676ae11d3408f",
+        "sourceText": "Keep reusable reducer state here and scalar/domain facts in `@dnd/shared`.\nSurface-specific adapters translate authored vocabulary into reducer facts; that\ntranslation must be explicit. Act subjects, Battle state, Unit support and\nexecutable hole variants belong to the consuming runtime.\n\n",
+        "terminalDisposition": "Frozen C prune of future contributor procedure or architectural judgment; no universal enforcement inferred from linked owners.",
+        "replacement": ""
+      },
+      {
+        "sourceUtf8Span": [430, 543],
+        "sourceSha256": "69830d1ee3154e026bc12806ee0fb50f5acbb12e9bcedddb8ca54f0b88dd1351",
+        "sourceText": "Package tests must replay production reducers. Reducer transition owners require\ntests and a parity proof lane.\n\n",
+        "terminalDisposition": "Frozen C prune of future contributor procedure or architectural judgment; no universal enforcement inferred from linked owners.",
+        "replacement": ""
+      }
+    ],
+    "qualification": "Editorial terminal disposition only. Prior source hashes, claims and qualification history preserved. No tests, native runs or generators invoked."
   }
 }

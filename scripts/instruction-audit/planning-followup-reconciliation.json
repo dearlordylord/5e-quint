@@ -323,5 +323,23 @@
       "Preserved every matrix phase acceptance and verification section, every Command testing decision, and kernel exact action replay/export precondition.",
       "Complete source pass/retention and broad mechanical-parent closure remain unresolved in original receipts."
     ]
+  },
+  "wholeCorpusRetentionPruning": {
+    "policy": "Both preregistered three-replicate two-task cohorts selected C. Source disposition is not empirical text-retention qualification. Delete optional standing engineering guidance; preserve independently accepted product/task authority without claiming efficacy.",
+    "files": [
+      {
+        "path": "plans/COMMAND_DELEGATED_END_TURN_ATOMIC_REPLAY_SPEC.md",
+        "beforeSha256": "a66b476688b5d9955891d1f1ff524a313bc0172db2ac3623012acfc1b0d13027",
+        "afterSha256": "35a791cb4e067bdc622309a5b5a5ce85a1a084538735856c2212ab82d20e7d2b",
+        "beforeBytes": 6936,
+        "afterBytes": 6570,
+        "deletedBytes": 366,
+        "sourceLineSpans": [[73, 77]],
+        "action": "delete-unearned-standing-engineering-guidance",
+        "preserved": "Independent functional task/output acceptance, domain facts and operator/publication authority remain; no runtime implementation or admission predicate retired."
+      }
+    ],
+    "updatedOriginalClaimNodes": [],
+    "runtimeQualification": "No tests, compiler, model, generator, runtime changes or fresh enforcement claim."
   }
 }

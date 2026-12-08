@@ -13,4 +13,4 @@ add a separate choice schema or rules model.
 
 If no choice remains, leave the source byte-identical. Retain a precise
 obstruction for a genuine public-SDK gap; do not call your own delegated choice
-an unavailable capability. Run the typecheck in `SCENARIO_SETUP.md`.
+an unavailable capability.

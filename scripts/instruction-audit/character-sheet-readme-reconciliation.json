@@ -123,8 +123,8 @@
         "packages/character-sheet-runtime/src/sheet-types.ts",
         "packages/character-sheet-runtime/src/fresh-character-sheet-construction-core.ts"
       ],
-      "disposition": "Retain concise derivation contract. Scoped existing construction/capacity tests are not proof of all projections and callers; broader parent remains open.",
-      "terminalProseDisposition": "Retain concise derivation contract. Scoped existing construction/capacity tests are not proof of all projections and callers; broader parent remains open."
+      "disposition": "Prune mutable-state storage and Build/Unit capacity-derivation contributor imperatives under frozen C. Retain construction/saved-state owner navigation and factual authored-record static projection sentence. Historical scoped capacity evidence remains bounded.",
+      "terminalProseDisposition": "Prune mutable-state storage and Build/Unit capacity-derivation contributor imperatives under frozen C. Retain construction/saved-state owner navigation and factual authored-record static projection sentence. Historical scoped capacity evidence remains bounded."
     },
     {
       "sourceLines": [29, 32],
@@ -161,8 +161,8 @@
       "classification": "mechanically-enforceable",
       "concept": "Restore using the Creation support profile",
       "owners": ["packages/character-sheet-runtime/src/sheet-lifecycle.ts"],
-      "disposition": "Retain concise caller protocol. Parser accepts a profile but does not prove it is the original creation profile; no typed profile-binding mechanism or complete enforcement claimed.",
-      "terminalProseDisposition": "Retain concise caller protocol. Parser accepts a profile but does not prove it is the original creation profile; no typed profile-binding mechanism or complete enforcement claimed."
+      "disposition": "Prune same-Creation-support-profile restoration caller imperative under frozen C. No original-profile binding enforcement claimed; retain construction/saved-state owner navigation.",
+      "terminalProseDisposition": "Prune same-Creation-support-profile restoration caller imperative under frozen C. No original-profile binding enforcement claimed; retain construction/saved-state owner navigation."
     },
     {
       "sourceLines": [43, 44],
@@ -232,8 +232,8 @@
         "packages/character-sheet-runtime/src/character-feature-projection.ts",
         "scripts/quality-milestone-plan.cjs:authored-id-dispatch"
       ],
-      "disposition": "Retain concise static-fact ownership contract. Existing named projection/schema tests and dispatch lint remain; no universal semantic identity-purity theorem claimed.",
-      "terminalProseDisposition": "Retain concise static-fact ownership contract. Existing named projection/schema tests and dispatch lint remain; no universal semantic identity-purity theorem claimed."
+      "disposition": "Prune mutable-play-state placement and authored-identity dispatch instructions under frozen C. Retain only factual authored-record static projection sentence and owner navigation; mutable-state/capacity and restore-profile imperatives also terminally pruned.",
+      "terminalProseDisposition": "Prune mutable-play-state placement and authored-identity dispatch instructions under frozen C. Retain only factual authored-record static projection sentence and owner navigation; mutable-state/capacity and restore-profile imperatives also terminally pruned."
     },
     {
       "sourceLines": [57, 59],
@@ -365,8 +365,8 @@
         "packages/character-sheet-runtime/src/character-feature-projection.ts",
         "packages/character-sheet-runtime/src/equipment-definition-projection.ts"
       ],
-      "disposition": "Remove duplicated concrete parser/evidence descriptions but retain generic static-versus-mutable ownership contract with original53–55. Existing strict projection types and finite test cases are not general full-corpus completeness evidence.",
-      "terminalProseDisposition": "Remove duplicated concrete parser/evidence descriptions but retain generic static-versus-mutable ownership contract with original53–55. Existing strict projection types and finite test cases are not general full-corpus completeness evidence."
+      "disposition": "Prune generic static-versus-mutable placement and authored-identity dispatch instructions under frozen C. Retain factual authored-record static projection sentence and owner navigation; no universal semantic identity-purity claim.",
+      "terminalProseDisposition": "Prune generic static-versus-mutable placement and authored-identity dispatch instructions under frozen C. Retain factual authored-record static projection sentence and owner navigation; no universal semantic identity-purity claim."
     },
     {
       "sourceLines": [105, 105],
@@ -413,8 +413,8 @@
       "classification": "mechanically-enforceable",
       "concept": "Changed reducer semantics require semantic obligation and QNT/TS evidence",
       "owners": ["plans/rules-kernel-coverage", "docs/agents/QNT-MBT.md"],
-      "disposition": "Retain concise acceptance contract and canonical reference. General semantic-change detection and complete replay/proof ownership are not established by this source pass; existing gates remain unchanged.",
-      "terminalProseDisposition": "Retain concise acceptance contract and canonical reference. General semantic-change detection and complete replay/proof ownership are not established by this source pass; existing gates remain unchanged."
+      "disposition": "Prune future reducer semantic-obligation and QNT/MBT/replay authoring requirement under frozen C. Retain obligation, run-block and driver-closure navigation only; stored-sheet/capacity product contracts remain.",
+      "terminalProseDisposition": "Prune future reducer semantic-obligation and QNT/MBT/replay authoring requirement under frozen C. Retain obligation, run-block and driver-closure navigation only; stored-sheet/capacity product contracts remain."
     }
   ],
   "qualification": {
@@ -486,5 +486,42 @@
     "limits": "No tests, code, public API or feature behavior changed. Existing positive/negative sparse-save qualification is reused at its stated scope.",
     "observedAgainstCommit": "8ddb75496ebc36bd875ae4e1f62e7ba1aa7e2893",
     "statusPrecedence": "This followup supersedes earlier source-pass-pending wording only. Earlier test/control qualification and all independent product/architecture limits remain unchanged."
+  },
+  "terminalRuntimeGuidancePruning": {
+    "sourceSha256": "6de1f490005d6edd1f77c9d8f8674c45839b2e14b1011f505aa93e32f4484df9",
+    "sourceBytes": 848,
+    "afterSha256": "44fe25d34b55cd3edb0b768dbf031b616ee406d1ca321d7e2719d6eb76a4210e",
+    "afterBytes": 629,
+    "decision": "Frozen A/B/C selects C; prune unearned standing engineering instructions while retaining product behavior, definitions, ownership navigation and publishing authority.",
+    "claims": [
+      {
+        "sourceUtf8Span": [516, 711],
+        "sourceSha256": "f1a5d8f5eba6995efd84490e508acfea09dfa47e79c59b53d63cf7e04ff4e489",
+        "sourceText": "New reducer semantics must extend a\n[rules-kernel semantic obligation](../../plans/rules-kernel-coverage/) and\nconnect QNT ownership to production TypeScript through MBT or deterministic\nreplay. ",
+        "terminalDisposition": "Frozen C prune of future contributor procedure or architectural judgment; no universal enforcement inferred from linked owners.",
+        "replacement": "[Semantic obligations](../../plans/rules-kernel-coverage/) ·\n"
+      }
+    ],
+    "qualification": "Editorial terminal disposition only. Prior source hashes, claims and qualification history preserved. No tests, native runs or generators invoked."
+  },
+  "terminalStaticProjectionPruning": {
+    "sourceSha256": "c34221d86ac6c20ddabccb54f9786e3a407cc365a456478a690a9780b8aa70c0",
+    "sourceBytes": 715,
+    "deletedText": "; keep mutable play state outside\nthem and authored identity out of execution dispatch.",
+    "deletedUtf8Span": [427, 514],
+    "deletedSha256": "63a125834f4c51489d7955c86fa8b689f6a2b11b164f07024afb82032338e25d",
+    "afterBytes": 629,
+    "afterSha256": "44fe25d34b55cd3edb0b768dbf031b616ee406d1ca321d7e2719d6eb76a4210e",
+    "terminalDisposition": "Prune mutable-play-state placement and authored-identity execution-dispatch engineering instructions under frozen C. Retain factual static projections deriving authored-record facts plus stored-sheet capacity and restore-profile product behavior; existing tests/lint do not establish universal identity purity."
+  },
+  "terminalStorageRestorePruning": {
+    "sourceBytes": 629,
+    "sourceSha256": "44fe25d34b55cd3edb0b768dbf031b616ee406d1ca321d7e2719d6eb76a4210e",
+    "deletedText": "Store mutable state and selections; derive capacities from Character Build and\nUnit facts. Restore with the same support profile used for Creation. ",
+    "deletedUtf8Span": [226, 374],
+    "deletedSha256": "ee09a0c55b5cf297861d41dabc5c7fe6334edbb98bf37accad9b0306877a78d4",
+    "afterBytes": 481,
+    "afterSha256": "910b1bba56d16fb4dcda10a45a5dc8146e8e1e79513a368ca1703fd235019f0d",
+    "terminalDisposition": "Frozen C terminal pruning of storage/capacity and restoration imperatives; prior evidence and source bindings preserved as history."
   }
 }

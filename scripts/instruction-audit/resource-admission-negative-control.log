@@ -1,0 +1,75 @@
+
+ RUN  v4.1.11 /tmp/dnd-instruction-audit-pr/packages/battle-runtime
+
+ ❯ src/.instruction-audit-old-resource-e9b2878a1dac.test.ts (24 tests | 3 failed | 21 skipped) 27ms
+     × requires a resource class level only when deriving its capacity 22ms
+     × rejects invalid explicit use counts without changing integer capacity policy 4ms
+     × does not admit a spell as a character battle resource 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/.instruction-audit-old-resource-e9b2878a1dac.test.ts > character battle resource projections > requires a resource class level only when deriving its capacity
+Error: Character class feature resource requires a sorcerer class level.
+ ❯ requireCharacterClassLevel src/unit-feature-support.ts:8792:11
+    8790|   const classLevel = findCharacterClassLevel(classLevels, className);
+    8791|   if (classLevel === undefined) {
+    8792|     throw new Error(
+       |           ^
+    8793|       `Character class feature resource requires a ${className} class …
+    8794|     );
+ ❯ characterBattleResourceLevel src/.instruction-audit-old-resource-e9b2878a1dac.ts:1114:9
+ ❯ characterResourceStateDraft src/.instruction-audit-old-resource-e9b2878a1dac.ts:1013:7
+ ❯ admitCharacterBattleResourceInit src/.instruction-audit-old-resource-e9b2878a1dac.ts:258:7
+ ❯ src/.instruction-audit-old-resource-e9b2878a1dac.test.ts:356:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/.instruction-audit-old-resource-e9b2878a1dac.test.ts > character battle resource projections > rejects invalid explicit use counts without changing integer capacity policy
+AssertionError: expected { Object (success) } to deeply equal { Object (failure) }
+
+- Expected
++ Received
+
+  {
+    "_id": "Result",
+-   "_tag": "Failure",
+-   "failure": "Use-count character battle resource remaining uses must be a nonnegative integer.",
++   "_tag": "Success",
++   "value": AdmittedCharacterBattleResourceInit {},
+  }
+
+ ❯ src/.instruction-audit-old-resource-e9b2878a1dac.test.ts:397:9
+    395|       expect(
+    396|         admitCharacterBattleResourceInit({ unit, usesRemaining }, clas…
+    397|       ).toEqual(
+       |         ^
+    398|         Result.fail(
+    399|           "Use-count character battle resource remaining uses must be …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/.instruction-audit-old-resource-e9b2878a1dac.test.ts > character battle resource projections > does not admit a spell as a character battle resource
+Error: Character battle resources must be supported resource Units.
+ ❯ characterBattleResourceForUnit src/.instruction-audit-old-resource-e9b2878a1dac.ts:1274:11
+    1272|   const resource = characterBattleResourceForUnitOrNull(unit);
+    1273|   if (resource === null) {
+    1274|     throw new Error(
+       |           ^
+    1275|       "Character battle resources must be supported resource Units.",
+    1276|     );
+ ❯ characterBattleResourceExecutionFacts src/.instruction-audit-old-resource-e9b2878a1dac.ts:285:10
+ ❯ characterBattleResourceInitIssue src/.instruction-audit-old-resource-e9b2878a1dac.ts:1128:20
+ ❯ admitCharacterBattleResourceInit src/.instruction-audit-old-resource-e9b2878a1dac.ts:253:17
+ ❯ src/.instruction-audit-old-resource-e9b2878a1dac.test.ts:459:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 21 skipped (24)
+   Start at  20:51:47
+   Duration  9.55s (transform 6.96s, setup 0ms, import 9.39s, tests 27ms, environment 0ms)
+
+undefined
+/tmp/dnd-instruction-audit-pr/packages/battle-runtime:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run src/.instruction-audit-old-resource-e9b2878a1dac.test.ts -t does\ not\ admit\ a\ spell\ as\ a\ character\ battle\ resource|requires\ a\ resource\ class\ level\ only\ when\ deriving\ its\ capacity|rejects\ invalid\ explicit\ use\ counts\ without\ changing\ integer\ capacity\ policy --maxWorkers=1

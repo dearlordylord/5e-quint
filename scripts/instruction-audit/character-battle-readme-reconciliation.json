@@ -331,9 +331,9 @@
           "classification": "mechanically-enforceable",
           "concept": "MCP and app code should call this package instead of owning parallel",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
-          "disposition": "Retained pending broader boundary, capacity and semantic-admission qualification.",
+          "disposition": "Prune MCP/app package-placement and no-parallel-projection authoring instruction under frozen C. Stored-sheet initialization and settlement capacity contracts remain.",
           "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
-          "terminalProseDisposition": "Retain the concise no-parallel-application-projection architecture contract in the owning README; a package owner link does not mechanically prohibit every future duplicate implementation.",
+          "terminalProseDisposition": "Prune MCP/app package-placement and no-parallel-projection authoring instruction under frozen C. Stored-sheet initialization and settlement capacity contracts remain.",
           "sourceText": "MCP and app code should call this package instead of owning parallel\nCharacter Sheet/battle projection logic."
         },
         {
@@ -357,9 +357,9 @@
           "classification": "mechanically-enforceable",
           "concept": "Rules-kernel coverage for battle/sheet composition semantics is tracked in",
           "owners": ["packages/character-battle-runtime/src/index.ts"],
-          "disposition": "Retained pending broader boundary, capacity and semantic-admission qualification.",
+          "disposition": "Prune new-handoff semantic-obligation/QNT/MBT/replay authoring requirement under frozen C. Retain rules-kernel coverage navigation.",
           "limit": "Only the three named existing negative settlement cases were freshly executed. Function/branch ownership review is not proof of every summarized behavior.",
-          "terminalProseDisposition": "Retain the concise semantic-obligation and QNT/production-TS evidence acceptance contract in the owning README; complete semantic-change admission remains independently OPEN.",
+          "terminalProseDisposition": "Prune new-handoff semantic-obligation/QNT/MBT/replay authoring requirement under frozen C. Retain rules-kernel coverage navigation.",
           "sourceText": "Rules-kernel coverage for battle/sheet composition semantics is tracked in\n`plans/rules-kernel-coverage/`. New handoff or battle-initialization reducer\nbehavior should add or extend a semantic obligation and connect QNT ownership to\nproduction TS through MBT or deterministic QNT replay."
         },
         {
@@ -529,5 +529,29 @@
   "sourceBindingFollowup": {
     "scope": "Original rows, source hashes and historical qualifications preserved. Exact sourceText now binds existing subline spans; the direct-import subclaim is bound to its precise original sentence, and the previously unmapped title has a classified navigation disposition.",
     "execution": "No checks or behavioral execution performed for this receipt-only binding repair."
+  },
+  "terminalRuntimeGuidancePruning": {
+    "sourceSha256": "dfb793d0e71e43692efb342b492e5a70a733cdbe572e994a3c67cb612d25da76",
+    "sourceBytes": 1314,
+    "afterSha256": "4270110824b04ab01de605db1eb218970df32d45395a1d942fe09d6758d0f581",
+    "afterBytes": 976,
+    "decision": "Frozen A/B/C selects C; prune unearned standing engineering instructions while retaining product behavior, definitions, ownership navigation and publishing authority.",
+    "claims": [
+      {
+        "sourceUtf8Span": [915, 1026],
+        "sourceSha256": "36015cadbdf6552101253d70e22baecc0d07459278f662dc88091c2530265624",
+        "sourceText": "MCP and app code should call this package instead of owning parallel\nCharacter Sheet/battle projection logic.\n\n",
+        "terminalDisposition": "Frozen C prune of future contributor procedure or architectural judgment; no universal enforcement inferred from linked owners.",
+        "replacement": ""
+      },
+      {
+        "sourceUtf8Span": [1026, 1313],
+        "sourceSha256": "e6a45c8b14e8553e5cc22486e0fad69f24c0cf740e7f93851d836b2186f52473",
+        "sourceText": "Rules-kernel coverage for battle/sheet composition semantics is tracked in\n`plans/rules-kernel-coverage/`. New handoff or battle-initialization reducer\nbehavior should add or extend a semantic obligation and connect QNT ownership to\nproduction TS through MBT or deterministic QNT replay.",
+        "terminalDisposition": "Frozen C prune of future contributor procedure or architectural judgment; no universal enforcement inferred from linked owners.",
+        "replacement": "[Rules-kernel coverage](../../plans/rules-kernel-coverage/)."
+      }
+    ],
+    "qualification": "Editorial terminal disposition only. Prior source hashes, claims and qualification history preserved. No tests, native runs or generators invoked."
   }
 }

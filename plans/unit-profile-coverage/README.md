@@ -56,9 +56,7 @@ validator; actual runtime binding is the replay test's responsibility. Static
 agreement alone is not proof that those actions run correctly.
 
 The deterministic replay consumer is an identity/wiring witness, not MBT
-coverage for reusable reducer semantics. Use rules-kernel focused MBT when the
-risk is sequencing, holes, reactions, resources, active-effect lifecycle, or
-interleavings.
+coverage for reusable reducer semantics.
 
 [Evidence vocabulary](../../scripts/unit-profile-coverage-config.cjs) and the
 validator own tag grammar. Deterministic admission must admit the authored Unit
@@ -139,9 +137,7 @@ Feature Units are admitted directly through battle-runtime feature support
 profiles. Spell Units are first loaded as Spell Definitions from the production
 Unit catalog, then installed as creature-owned Spell Access, and finally
 projected by `discoverBattleActs` into runtime Spell Invocation subjects,
-initial holes, and spell-act ids. Evidence for a spell Unit should exercise
-that full catalog/access/invocation path rather than call a spell-shape helper
-or copy a parallel list of supported spell ids.
+initial holes, and spell-act ids.
 
 ## Workflow
 
@@ -152,9 +148,7 @@ This matrix has two verification layers:
   the profile, not a catalog loop over every authored Unit id.
 - **Specific Unit parity**: Unit claims prove that each authored Unit id is
   classified into supported profiles or an explicit unsupported/widening
-  disposition. Deterministic catalog/projection tests should cover supported
-  Unit claims; focused MBT should be added only for representative or high-risk
-  Unit identities.
+  disposition.
 
 [Report metrics](../../scripts/unit-profile-coverage-report.cjs) own evidence-tag
 counts and supported-claim denominators. Unsupported/widening rows are explicit
@@ -200,19 +194,11 @@ it can be below 100% while the strict claim passes when those blocker counts are
 zero. Turning a diagnostic status into a blocker requires an explicit checker
 gate change and self-test coverage.
 
-## Done-State Gate
+## Evidence consistency
 
-Any task that adds or changes `UNIT-IDENTITY-EVIDENCE`, `unit-claims.jsonl`,
-`unit-evidence.jsonl`, `profiles.jsonl`, Surface catalog admission, or profile
-owner markers must run `pnpm unit-profile-coverage:check --write` before the
-task can be marked `done`. The generated inventory and matrix artifacts in this
-directory are part of the task output and must agree with the current executable
-coverage registries.
-Any task that changes `plans/rules-kernel-coverage/profile-obligations.jsonl`,
-rules-kernel obligations, or rules-kernel covered status must run both
-`pnpm rules-kernel-coverage:check --write` and
-`pnpm unit-profile-coverage:check --write`, because Unit reports derive their
-rules-kernel join view from the rules-kernel lane.
+Generated inventory and matrix artifacts agree with the current executable
+coverage registries. Unit reports derive their rules-kernel join view from the
+rules-kernel lane.
 
 The checker-visible disposition is the source of truth for support status.
 When a Unit supports only an executable subset of the SRD text, use
@@ -251,14 +237,6 @@ procedure shape changes. Ensnaring Strike and Searing Smite are after-hit
 ongoing lifecycles with start-turn and save/end procedures, and True Strike is a
 spell-hosted weapon attack. Reusing existing rider profiles for those shapes
 would conflate different SRD triggers.
-
-Package-local QNT should be updated whenever the runtime adds or changes a
-promoted state fact, active-effect lifecycle, resource/turn sequencing rule, or
-cross-event damage calculation for these profiles. Focused reducer/admission
-tests are sufficient for deterministic catalog projection and narrow support
-gates. Add battle-runtime MBT only when the risk is sequencing or state-space
-interaction across turns, transfers, concentration breaks, recurring triggers,
-or after-hit windows.
 
 ## SRD Unit Inventory
 
@@ -311,13 +289,6 @@ The [CLI](../../scripts/unit-profile-coverage-check.cjs),
 [marker scanner](../../scripts/unit-profile-coverage-claim-scan.cjs),
 [validation](../../scripts/unit-profile-coverage-validation.cjs), and
 [reporter](../../scripts/unit-profile-coverage-report.cjs) own their boundaries.
-Add rules in the owning module rather than growing the CLI into a monolith.
-The Done-State Gate above owns required regeneration; package scripts own the
-public check command.
-
-New Unit authoring tasks must add or update `unit-claims.jsonl`. New QCORE work
-that proves Unit-facing mechanics must cite profile ids. New QMBT work that
-adds runtime parity must cite the same profile ids.
 
 [Discovery](../../scripts/unit-profile-coverage-discovery.cjs),
 [report classification](../../scripts/unit-profile-coverage-report.cjs), and

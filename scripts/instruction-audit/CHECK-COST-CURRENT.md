@@ -650,3 +650,22 @@ The next four-control assumption probe waited1,409,026ms for the public lock, th
 Exact reviewer-citation follow-up reuses the existing `review-output-validation.test.ts` owner: 21 tests passed (18 new table cases), Vitest 15.21 s with 18 ms in test bodies; import time dominates. Historical helper accepted an abbreviated `SDK sequence 1, 2` reference alongside a header, while the changed helper rejects it in an isolated Node probe without production mutation. No CI stage was added, and no whole-suite overhead or paired runtime effect is inferred.
 
 The57f9dc078 CI typecheck passed; Surface and runtimes/libraries coverage shards passed. MCP/Oracle failed five tests (four stale context snapshots and one removed classPath semantic description), while all reported MCP coverage percentages exceeded thresholds. One filtered four-file repair run passed five cases (162 skipped) and updated four snapshots in36.88s Vitest; no full local coverage/typecheck repeat. The refreshed captured inventory is3,145bytes smaller for each regular transport and5,484bytes smaller for each ChatGPT transport than the pre-pruning committed snapshot expectations. Those stale expectations were not successful57f9dc078 captures. This is artifact size accounting, not latency, tokens or model efficacy.
+
+## Final resource admission qualification
+
+The final class/count admission batch used one strict declaration emission. It
+compiled successfully in318.915 s wall and586.894 s child CPU, producing425 files
+and10,288,384 bytes. The CLI rejected the old manifest; reviewing the two changed
+declarations and inspecting the retained output passed in3.413 s without another
+compiler. Maximum observed child RSS was10,096,968 KiB (about9.63 GiB), not an
+aggregate peak. GOMEMLIMIT=3GiB is a soft target, not an RSS cap.
+
+[Source identity, budgets and logs](resource-declaration-cost.json) qualify the
+source before the final private boolean branch simplification. Public signatures
+and imports stayed unchanged. Two focused cases passed afterwards in9.43 s; the
+combined class/count suite previously passed28 cases in9.17 s. The actual old
+implementation failed all three selected regression cases in10.845 s wall, with
+production files unchanged and temporary files removed. See the
+[negative control](resource-admission-negative-control.json). These observations
+measure qualification cost, not a before/after performance effect. Final CI
+qualifies the complete published candidate.

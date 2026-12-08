@@ -518,7 +518,10 @@
       "classification": "mechanically-enforceable",
       "proseDisposition": "mechanical-parent-retained",
       "obligationDisposition": "open",
-      "obligationIds": ["creation-unit-choice-replacement"],
+      "obligationIds": [
+        "creation-unit-choice-replacement",
+        "resource-admission-parse-once"
+      ],
       "limits": "Typed parser results in the repaired task preserve precise failures; that bounded repair does not prove all domain lookups/readability/session/unsupported-content failures avoid exceptions.",
       "terminalProseDisposition": "Absent from terminal root under both pre-registered bundle decisions; engineering/authority limits remain unchanged.",
       "sourceDispositionComplete": true,
@@ -550,7 +553,10 @@
         }
       ],
       "terminalClassification": "mixed",
-      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged."
+      "semanticDisposition": "Original text retired or represented by exact C as already preregistered; parts below independently identify existing finite enforcement, irreducible judgment, explicit engineering gap or external authority. Historical obligationDisposition/limits remain unchanged.",
+      "finiteRepairRef": "#/parseOnceResourceRepair",
+      "expectedFailureControlRef": "resource-admission-negative-control.json",
+      "finiteExpectedFailureQualification": "Three old-code failures demonstrate the repaired resource-admission expected-failure paths. Broader semantic failure populations and exception channels remain open."
     },
     {
       "sourceId": "root-0a54b654c8ba3b70",
@@ -780,7 +786,7 @@
   ],
   "sourceDispositionComplete": true,
   "engineeringComplete": false,
-  "status": "All20 residual source units classified; selected63-byte C root unchanged. Historical78 switch defaults migrated with unconditional lint and recorded compiler/declaration qualification. Seven finite canonical-type repairs qualified. Six paired public lint runs complete, inconclusive. Final acceptance repaired concrete repeated resource validation through opaque prepared state; focused controls pass, static controls await final CI. Final-candidate CI pending; universal semantic/host guarantees are not claimed.",
+  "status": "Source claim dispositions recorded; exact 63-byte C root unchanged. Terminal pruning covers 29 modified source Markdown files. Resource admission has opaque prepared state, typed expected failures and three qualified old-code negative controls. Strict declaration emit predates the final private boolean refactor; final targeted tests pass. Final combined CI and requirement acceptance remain pending. No universal semantic or host guarantee is claimed.",
   "semanticFollowup": {
     "scope": "Twenty residual units only, not a replacement inventory for the whole original CLAUDE.md. Original source ids, UTF8 ranges, text, hashes, prose history and historical obligation dispositions preserved.",
     "sourceUnits": 20,
@@ -2591,7 +2597,7 @@
     "concept": "Parse once at a boundary and pass the narrowed type forward.",
     "before": "Boundary characterResourceInitIssue and subsequent characterResourceState both called characterBattleResourceInitIssue on the same input/classLevels.",
     "implementation": {
-      "admission": "admitCharacterBattleResourceInit returns Result of module-private class instance, exported as a type only. It validates once, computes runtime-state draft and snapshots finite execution facts.",
+      "admission": "admitCharacterBattleResourceInit resolves supported facts and required owning-class level once, validates counts and shape, and returns opaque snapshotted state as Result. Invalid supported-shape inputs use typed failure; materialization does not repeat class/resource lookup.",
       "handoff": "Character boundary retains admitted drafts through existing error aggregation; bind only attaches execution pool refs. No caller input or class-level alias is retained.",
       "ownership": "Canonical Unit remains the composition ownership source; copied runtime execution facts are not new authored Surface or Unit identity.",
       "expectedFailure": "Invalid resource input returns existing Result failure; the redundant constructor invariant throw is removed."
@@ -2601,32 +2607,304 @@
       "Private class retaining raw input still permitted mutable caller aliases. Both were found by independent review before commit."
     ],
     "sourceSha256": {
-      "packages/battle-runtime/src/character-battle-resources.ts": "bc9f2b8182b774e042ec9526b2dd8d8b2ca4f0bec78bd73a72894e685c32d40b",
+      "packages/battle-runtime/src/character-battle-resources.ts": "1b36db16bcd71571c532df30162f36b33805e6041bcc6ae4389738891dc714c7",
       "packages/battle-runtime/src/battle-reducer/creature-state.ts": "2d20d70c3ff75521cb4812e96b7277a6d171528fe4e5b3851f731e1589ef13ac",
-      "packages/battle-runtime/src/character-battle-resources.test.ts": "f6fe46a38b94c3958bc6f5b2482397a35e2886a8fbda4f165422338e0a12a068"
+      "packages/battle-runtime/src/character-battle-resources.test.ts": "7693dbcdd709475c550e74399ecbd9525c42eeeae31fffac3fbdefa4d1b64af0"
     },
     "controls": {
-      "runtime": "character-battle-resources.test.ts:constructs resource state only from admitted input and its class levels; negative/fractional/overflow points, missing cap modifier, wrong pool fields, mutation after admission retains accepted count.",
-      "types": "Raw inputs, unbranded records and modified admitted-token copies fail assignability to constructor admission parameter. Static qualification awaits final CI Typecheck.",
+      "runtime": "Existing resource-projection tests cover raw-input mutation, unsupported Units, missing owning-class levels for derived capacity, class-skip paths and invalid explicit counts. Nonnegative integer counts above capacity remain accepted.",
+      "types": "Raw records and modified-token copies are nonassignable. Earlier ed7 Typecheck qualifies the unchanged opaque constructor parameter controls. Strict declaration emit covers the source boundary recorded below; final combined CI remains pending.",
       "review": "Independent read-only review identified both intermediate bypasses; final source re-review found them resolved and preserved spellcasting/resource/invariant issue order."
     },
     "qualification": {
       "focusedTests": {
-        "passed": 26,
+        "passed": 28,
         "skipped": 105,
         "files": 2,
-        "seconds": 7.94,
-        "scope": "resource-projections and Metamagic resource bridge in existing two modules; final run only. Vitest does not qualify static controls."
+        "seconds": 9.17,
+        "scope": "Combined resource/class/count suite passed before the final private boolean refactor: 28 passed, 105 skipped, two files, 9.17 seconds. No whole-runtime claim."
       },
       "eslint": "PASS for all3changed TypeScript files",
       "sdkInventory": "Public sdk-raw-integration-inventory:check PASS, no regeneration needed.",
       "complexity": "First attempt caught boundary25→27; Result aggregation refactor restores25. Public prune passes, changes only Surface baseline improvements15→belowthreshold and14→11; no allowed maximum increased.",
       "identityLedger": "Full before415/current comparison reproduces same7e2df704 hash,1771sites/1909occurrences,0remaining/0stale. No digest refresh or additional exemption needed.",
-      "compiler": "PENDING final-candidate CI; prior declaration/14package receipts are not relabeled."
+      "compiler": "Strict production declaration compilation passed before the final private boolean refactor. Public signatures and imports are unchanged by that refactor. Final combined workspace Typecheck, coverage and CI remain pending; earlier results are not relabeled.",
+      "oldCodeNegativeControl": {
+        "receipt": "resource-admission-negative-control.json",
+        "result": "PASS asnegativecontrol:actualolded7codefailedall3newcases;1unsupportedUnitthrow,1missingclassthrow,1negativecount incorrectlyaccepted.",
+        "temporaryFilesRemoved": true,
+        "productionHashesUnchanged": true
+      },
+      "strictDeclarations": {
+        "result": "PASS",
+        "actual": {
+          "files": 425,
+          "bytes": 10288384,
+          "pathLedgerSha256": "44d9b75807efc8d3299b62d3ba43fe7ac4b1f145cc9590294f4aa3a7676dd0af",
+          "contentLedgerSha256": "eba3bade250e4f999a0c7f9ce0b4e2014f2bf4a7d57b58485353a9ed207ab315"
+        },
+        "changedDeclarationFiles": 2,
+        "diffReceipt": "resource-declaration-diff.json",
+        "costReceipt": "resource-declaration-cost.json",
+        "emitCliExit": 1,
+        "exitReason": "Strictnativecompilation succeeded; onlyoldreviewmanifestmismatch causedexit1. Actualtwo-filedeclarationdiffreviewedandmanifestupdated.",
+        "inspectResult": "PASS onexistingemitted425-filetree, no secondcompiler;body41.36ms/wall3413ms.",
+        "sourceBoundary": {
+          "compiledResourceSourceSha256": "d2b6791822a5cb0c99d612d7a5aec11034ad97bf80cf8480dd0fbbd3c628ddc9",
+          "finalResourceSourceSha256": "1b36db16bcd71571c532df30162f36b33805e6041bcc6ae4389738891dc714c7",
+          "qualification": "Native strict emit preceded the final private boolean refactor; signatures and imports are unchanged. Actual emitted manifest remains the recorded 425 files / 10,288,384 bytes. No second compiler run."
+        }
+      },
+      "usesCountBehavior": "Negative/fractioncounts previouslyclamped/floored; NaN/Infinitycouldthrow. Newadmission rejectsallinvalidintegercounts. Positiveintegerovercap policyunchanged.",
+      "finalTargetedTests": {
+        "passed": 2,
+        "skipped": 22,
+        "seconds": 9.43,
+        "scope": "Final private boolean refactor targeted tests; no compiler rerun or broader runtime qualification."
+      },
+      "expectedFailureControls": {
+        "receipt": "resource-admission-negative-control.json",
+        "selectedTests": [
+          "does not admit a spell as a character battle resource",
+          "requires a resource class level only when deriving its capacity",
+          "rejects invalid explicit use counts without changing integer capacity policy"
+        ],
+        "result": "Actual old ed7 code failed all three new cases: unsupported Unit threw, missing class threw, and a negative count was accepted. Final expected failures use Result; this is a finite admission-path repair."
+      }
     },
     "limits": [
       "This repairs the inspected character resource admission flow, not every parser or trust boundary in the repository.",
       "Brand/type discipline cannot determine semantic trust boundaries automatically. Runtime-state snapshot detaches accepted resource values; canonical Unit ownership remains a readonly reference."
     ]
+  },
+  "wholeCorpusTerminalPruning": {
+    "scope": "Terminal pruning of all currently modified source Markdown against HEAD ed7b5de80. Generated reports are not included; earlier source-pass completion did not establish earned retention.",
+    "comparedSourceCommit": "ed7b5de80",
+    "files": [
+      {
+        "path": "ARCHITECTURE.md",
+        "beforeBytes": 2894,
+        "afterBytes": 2173,
+        "beforeSha256": "efece9e1772e70a3a83d630033dae737492f0d1defe902e629b8cbb72c47482d",
+        "afterSha256": "9915d4a58b0190d32ba9572a67ca4d013fa5f79172569d5be563e7b3c635d879"
+      },
+      {
+        "path": "UBIQUITOUS_LANGUAGE.md",
+        "beforeBytes": 69340,
+        "afterBytes": 67298,
+        "beforeSha256": "ae46bfb91caee2d33a4865d7b04ba36047b93483dbbbaad430bca86a4e5651f1",
+        "afterSha256": "0e760caed5bf96843f516d0857351b727254c175d230e4581377536632e6c7b6"
+      },
+      {
+        "path": "docs/adr/0001-forest-of-qnt-slices.md",
+        "beforeBytes": 1461,
+        "afterBytes": 870,
+        "beforeSha256": "d2d811d123e34206843f9536fb53d7e7415ec0b44eda2bfacd461eb7ccf57260",
+        "afterSha256": "9d87d2d6a6383a168e4c374faf4d0c9f578163a926bf5ff41bf210019c1376c4"
+      },
+      {
+        "path": "docs/adr/0002-character-creature-monster-ownership.md",
+        "beforeBytes": 328,
+        "afterBytes": 169,
+        "beforeSha256": "eef8b36cb255df66cb909449994cbf47b376e944c46dd7d983b8a442227e57ef",
+        "afterSha256": "26c4ae343c7ce1a9d59ff87521a2586fdc866e4e6f79f33846e63f5a2ea87290"
+      },
+      {
+        "path": "docs/adr/0003-monster-stat-blocks-authored-data-provenance.md",
+        "beforeBytes": 354,
+        "afterBytes": 139,
+        "beforeSha256": "c66cdc4cc333be159c2aec497f6c1ddb27e13ced3e47c9f7037065eced81ba25",
+        "afterSha256": "1b034044f650b987f8588e5cd5863271e594577a9fdeca2bac8a0b0e71546092"
+      },
+      {
+        "path": "docs/adr/0010-battle-pending-procedures-derive-from-execution-requests.md",
+        "beforeBytes": 387,
+        "afterBytes": 345,
+        "beforeSha256": "fc687e7db3ecc4227e190dfa8879c82eaf3c57bffc125aa015e0130aad883a73",
+        "afterSha256": "ea869d507f22c0cd1810d78a7c2630fe72270c5fe4458341d54b484392d56431"
+      },
+      {
+        "path": "docs/mushroom-playbook/AUTHORING.md",
+        "beforeBytes": 2540,
+        "afterBytes": 2374,
+        "beforeSha256": "7b51d8386eafa1d96613552221f0cd3e90e6997c95cc076209c9f3c41747229f",
+        "afterSha256": "405ba7c83a65e98068aaf1e1c1fe1c34c92393ac39db6d8e45b4810e94d95faa"
+      },
+      {
+        "path": "packages/battle-runtime/README.md",
+        "beforeBytes": 1371,
+        "afterBytes": 966,
+        "beforeSha256": "3a56411ecc53f5e07e583189cefebdf81dc1cd46f40a1412c3336637780528f9",
+        "afterSha256": "f82b14b41c69984168a8ce457e33a9d899f19b6d65c9acb084a56d3619391e2a"
+      },
+      {
+        "path": "packages/character-battle-runtime/README.md",
+        "beforeBytes": 1314,
+        "afterBytes": 976,
+        "beforeSha256": "dfb793d0e71e43692efb342b492e5a70a733cdbe572e994a3c67cb612d25da76",
+        "afterSha256": "4270110824b04ab01de605db1eb218970df32d45395a1d942fe09d6758d0f581"
+      },
+      {
+        "path": "packages/character-sheet-runtime/README.md",
+        "beforeBytes": 848,
+        "afterBytes": 481,
+        "beforeSha256": "6de1f490005d6edd1f77c9d8f8674c45839b2e14b1011f505aa93e32f4484df9",
+        "afterSha256": "910b1bba56d16fb4dcda10a45a5dc8146e8e1e79513a368ca1703fd235019f0d"
+      },
+      {
+        "path": "packages/mcp/README.md",
+        "beforeBytes": 5075,
+        "afterBytes": 4606,
+        "beforeSha256": "a9d776643e106fabef40c93bfba6ec75d50a1c3d439baf18174c56c85312b76e",
+        "afterSha256": "640fb2605848174dc1de4c1ad52263db4441d430278a5fd0e601e0dcd3340099"
+      },
+      {
+        "path": "packages/shared-algebras/README.md",
+        "beforeBytes": 828,
+        "afterBytes": 425,
+        "beforeSha256": "5b8224e4fa28885d9142b8368ca060de8ed7cb40403f80c5660cacea234dfe8f",
+        "afterSha256": "054b60793ef7bd241de44181b702b993bb6ec0249c9a758beadcb22b5cb7bf72"
+      },
+      {
+        "path": "packages/shared-algebras/proofs/rule-core/README.md",
+        "beforeBytes": 1179,
+        "afterBytes": 676,
+        "beforeSha256": "55d1233553100a95d6aec0d4fa56ea1c99eb82b076329a29faf4e936729cb82b",
+        "afterSha256": "b3451b769c0fa351f75d7a9e12a17647a50d2b699c618e6aabf07a6a4fa145c4"
+      },
+      {
+        "path": "packages/surface/README.md",
+        "beforeBytes": 5744,
+        "afterBytes": 1130,
+        "beforeSha256": "d32f531beb83e17e80aa26f1be25278c64dfbef0a102e06c44d2ce7239e5964a",
+        "afterSha256": "f83a37b68c2f6bb57e97e48cd058320692966800d28216d878f5cf4fb932fa47"
+      },
+      {
+        "path": "plans/CLEANROOM_SOURCE_READINESS_LEDGER.md",
+        "beforeBytes": 17223,
+        "afterBytes": 11213,
+        "beforeSha256": "4efb44666cc404715da7bb32d86922ac23e83fa7779eacbed565d76a42b01e6c",
+        "afterSha256": "4f5a8d6de744b8200671748045cfc437633d7ffc03d02534c48249ca05cd34cf"
+      },
+      {
+        "path": "plans/COMMAND_DELEGATED_END_TURN_ATOMIC_REPLAY_SPEC.md",
+        "beforeBytes": 6936,
+        "afterBytes": 6570,
+        "beforeSha256": "a66b476688b5d9955891d1f1ff524a313bc0172db2ac3623012acfc1b0d13027",
+        "afterSha256": "35a791cb4e067bdc622309a5b5a5ce85a1a084538735856c2212ab82d20e7d2b"
+      },
+      {
+        "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+        "beforeBytes": 16675,
+        "afterBytes": 13442,
+        "beforeSha256": "2ae8d3cca3729fe119f229aa32b260368218833fc1e0ef1048d287ab849ca042",
+        "afterSha256": "9b5e9ca514f50c60f80355ae81ca42a4dc9c06d9b36e8f65230f00c05b03a935"
+      },
+      {
+        "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",
+        "beforeBytes": 11830,
+        "afterBytes": 10939,
+        "beforeSha256": "3959fadbde79a4961914ef8eca9a8f1088a54b5bf2fb43e88ab60b56bad3f9e8",
+        "afterSha256": "bf514eaa8edef5585652bade2a1ba8fb77cb240d9b8298006092593d60dab845"
+      },
+      {
+        "path": "plans/rules-kernel-coverage/PRD_B_C_COVERAGE_AND_GENERATOR_READINESS.md",
+        "beforeBytes": 4019,
+        "afterBytes": 3794,
+        "beforeSha256": "d31fc5c2ebc37ec028d3d1cfae9b21fa1fd99a2b05811d2be4a01a892c63c14a",
+        "afterSha256": "2ff37dfa039fc8e267cfdd53ede936f1dd77d247a1198ae057efdcbc25f61799"
+      },
+      {
+        "path": "plans/rules-kernel-coverage/README.md",
+        "beforeBytes": 13417,
+        "afterBytes": 11281,
+        "beforeSha256": "86770ea1bca0eeaf9ef276f9a132b9513ea4f3657e19e43132f6662759a7cafc",
+        "afterSha256": "bff27909eae9e39dc77fa0e27e3c8d74e18530d8676786b5e40d5850d4ac50c1"
+      },
+      {
+        "path": "plans/unit-profile-coverage/L3_METRIC_SCOPE_EXPANSION_PRECHECK.md",
+        "beforeBytes": 518,
+        "afterBytes": 444,
+        "beforeSha256": "9d32d4c8c73379b6011e3e33ab6ffcdcfffbd4108bf285b98b84a58e68891917",
+        "afterSha256": "df91eefd329f95d1cc803e7ac5264696c036e16c6cde9fbb8810ec3191fffdea"
+      },
+      {
+        "path": "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
+        "beforeBytes": 1307,
+        "afterBytes": 1046,
+        "beforeSha256": "254fc8cf85f89bb93e1488ddd1fed7fb35c4fc6d6a018a97b0e24dec61dc21e1",
+        "afterSha256": "fd3321770afcf3253a4ec49c70a4768cb1327432c00dfe855d3ae5ef0e4b2cc7"
+      },
+      {
+        "path": "plans/unit-profile-coverage/README.md",
+        "beforeBytes": 18003,
+        "afterBytes": 16106,
+        "beforeSha256": "d9d8c221d1f907de1bcd9f3b5cdb193091e3f54bf837952f90fed638ac032738",
+        "afterSha256": "dda456ad21d8d60f7123cc2b0b5786effb0fc6dd562d32314ac15bccd5eb45ba"
+      },
+      {
+        "path": "prd/01_UNIT_PROFILE_PARITY_MBT.md",
+        "beforeBytes": 5826,
+        "afterBytes": 4834,
+        "beforeSha256": "3095a6bf1ce52cca1d5c58d845d391f7c14a4a7a24cd32e8845b1115dfb63109",
+        "afterSha256": "7ee5d30cc43ddc40fa5d29e0ac062485c836dfbc889125c5dc3b8d16dbfaba05"
+      },
+      {
+        "path": "scripts/distribution/README.md",
+        "beforeBytes": 1702,
+        "afterBytes": 1007,
+        "beforeSha256": "567313f5476f2799606c26464ce8660b05904052160ed73d7a7e940b8bd3375c",
+        "afterSha256": "da039cbd0bb5415ab6b11c44bd5d6e71230841f42fd233f873795cff87750a03"
+      },
+      {
+        "path": "scripts/raw-swarm/sdk-player/PLAYER.md",
+        "beforeBytes": 167,
+        "afterBytes": 20,
+        "beforeSha256": "88efa044d9d9451e7b8685604890440e9baddce500613717e96beedebc0e53f4",
+        "afterSha256": "8f880ba798d597a814ca94694f14ad98d2d29ce3c66faceb37540446560d46d4"
+      },
+      {
+        "path": "scripts/raw-swarm/sdk-player/SCENARIO_CHARACTERS.md",
+        "beforeBytes": 702,
+        "afterBytes": 396,
+        "beforeSha256": "d1865d09c03251e18ae5999b7f0a56f5dd2454be70340267b91dba5e61deb87c",
+        "afterSha256": "f0e84f29f5eae0efd08254d2eb1846b87d6dfce63e5629b13f1803c4b356b687"
+      },
+      {
+        "path": "scripts/raw-swarm/sdk-player/SCENARIO_SETUP.md",
+        "beforeBytes": 914,
+        "afterBytes": 838,
+        "beforeSha256": "ed95043638db8d0d53a25d79595bb98e04e1cd8455d375d5dc3cf6bd7aabce70",
+        "afterSha256": "cacd141a91d32411cc2f29745380ee128622d4d7b07c57dfcdfe0f05a7cde03f"
+      },
+      {
+        "path": "scripts/raw-swarm/sdk-player/SCENARIO_SETUP_CONTROLLER.md",
+        "beforeBytes": 897,
+        "afterBytes": 855,
+        "beforeSha256": "242dfbd8e941b523f9e1c0af036d3da9d3fcc9e9c637f368f003e03ae3112482",
+        "afterSha256": "1dd61da8434f65a9a4a58dc020247d2646908419e859efb10d750a33fbaf8d77"
+      }
+    ],
+    "beforeBytes": 193799,
+    "afterBytes": 165413,
+    "decision": "Both frozen coding-task studies selected C. Remove unearned standing engineering instructions; retain independent product acceptance and publication authority. No individual-document efficacy or universal enforcement claim.",
+    "sourceRoles": "sdk-player-guides-reconciliation.json#/wholeCorpusPathRoleScan",
+    "preserved": "Independent accepted product/task contracts, pinned authored scenario facts, RAW/domain reference and legal/publication authority have individual source roles. Functional prompt/scenario files wereA/treatment, notcommon; no empirical utility exemption claimed.",
+    "receipts": "Exactdeletedspans/hashes and terminalProseDisposition updates are in each existing reconciliation receipt. Historical dispositions preserved.",
+    "fileCount": 29,
+    "snapshotQualification": "Exact current worktree source bytes and hashes at metadata consolidation; earlier per-receipt hashes remain historical candidate evidence. Audit evidence/report Markdown is excluded from this source-pruning comparison."
+  },
+  "domainFailureCensus": {
+    "receipt": "domain-failure-census.json.gz",
+    "bytes": 143506,
+    "sha256": "d61269436b17bc3971bc3bd0422e03cac460e8c30d400cf2fd0540c98dcdbdfc",
+    "sourceSnapshot": "ed7b5de80",
+    "trackedTsTsx": 2286,
+    "includedProductionOperational": 1120,
+    "directThrowSites": 325,
+    "owners": 246,
+    "review": "All251initiallyunclassifieddirectsitesreceivedcontextdecisions, including18still-unresolved. Classification issourcejudgment, notreachabilitytheorem/throwban/exceptionregistry.",
+    "confirmedCandidate": "Rawresourcefactory path to unsafeForUnit accessor repaired; adjacent class/count preconditions encodedandregressionqualified.",
+    "limits": "Indirectexceptionsandwhole-programfailureclassificationnotproved; unresolvedruntimeinvariants/prototypepaths remainexplicit. No new concrete ordinary admitted-domain defect established there."
   }
 }

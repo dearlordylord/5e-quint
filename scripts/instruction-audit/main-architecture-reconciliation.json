@@ -21,7 +21,8 @@
           "sourceSha256": "a1ded339faa43a8b86ddbde5537de54db6ed16f4926bbc1f14799626533bbbdf",
           "classification": "mechanically-enforceable",
           "concept": "Every modeled rule traces to RAW; ambiguous choices have one assumptions owner",
-          "dispositionRef": "rules-authority"
+          "dispositionRef": "rules-authority",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Quint expected-result authorship and focused parity/proof responsibilities as standing engineering instructions. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [8, 10],
@@ -63,7 +64,8 @@
           "sourceSha256": "551d02b0a8606cdd25cc1c28ad8a81afb06d33c36d3e021ab0c4a7819e72a79b",
           "classification": "mechanically-enforceable",
           "concept": "Only public SRD identity; private-only closed-name diagnostics; shape/profile dispatch",
-          "dispositionRef": "identity"
+          "dispositionRef": "identity",
+          "terminalProseDisposition": "Delete the prose restatement; retain navigation to existing executable owner scripts/check-authored-id-dispatch-boundary.cjs within its previously qualified scope. No expanded enforcement claim. Exact parts: terminalEngineeringPrune.sourceClaims[2]."
         },
         {
           "sourceLines": [45, 49],
@@ -112,7 +114,8 @@
           "sourceSha256": "a11f37bc79cdd5e354cb473813d373135b98ca59181a9a81dafd2be0b9689e18",
           "classification": "mechanically-enforceable",
           "concept": "No runtime QNT/TS call coupling and no single bounded witness as whole verification gate",
-          "dispositionRef": "parity"
+          "dispositionRef": "parity",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Quint expected-result authorship and focused parity/proof responsibilities as standing engineering instructions. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [132, 143],
@@ -133,14 +136,16 @@
           "sourceSha256": "ec8937b2d99b8fa0dd1b21e35c0aa84d08de3cd56504fda07221dd29f56fc8da",
           "classification": "mechanically-enforceable",
           "concept": "Authored Surface is distinct from reducer state and executable IR",
-          "dispositionRef": "runtime-boundaries"
+          "dispositionRef": "runtime-boundaries",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [163, 170],
           "sourceSha256": "5fe4e670acd0924096582bcc34b97f3668fd240fed3816376ebf70b378cedbb8",
           "classification": "mechanically-enforceable",
           "concept": "No authored-name/id dispatch outside specified content/composition boundaries",
-          "dispositionRef": "identity"
+          "dispositionRef": "identity",
+          "terminalProseDisposition": "Delete the prose restatement; retain navigation to existing executable owner scripts/check-authored-id-dispatch-boundary.cjs within its previously qualified scope. No expanded enforcement claim. Exact parts: terminalEngineeringPrune.sourceClaims[2]."
         },
         {
           "sourceLines": [172, 177],
@@ -161,7 +166,8 @@
           "sourceSha256": "cbd86be53e75f9b0fbc7b6a80e64c1a07837d0ee62fe54b0ccc89f23a24f2780",
           "classification": "mechanically-enforceable",
           "concept": "No second executable content language between Surface and runtime",
-          "dispositionRef": "runtime-boundaries"
+          "dispositionRef": "runtime-boundaries",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [209, 212],
@@ -203,7 +209,8 @@
           "sourceSha256": "52ba7a4e2a79e3e1f9bb724b1073ebfe1c5bc01fe91d4b0dfcd3fecfe7ddf8e2",
           "classification": "mechanically-enforceable",
           "concept": "Data-only content extensions use structural support/procedure families, not per-name reducers",
-          "dispositionRef": "identity"
+          "dispositionRef": "identity",
+          "terminalProseDisposition": "Delete the prose restatement; retain navigation to existing executable owner scripts/check-authored-id-dispatch-boundary.cjs within its previously qualified scope. No expanded enforcement claim. Exact parts: terminalEngineeringPrune.sourceClaims[2]."
         },
         {
           "sourceLines": [265, 268],
@@ -231,7 +238,8 @@
           "sourceSha256": "cc45865920db2a97e484c0e44fdc483324f60638102cbf8434c169a706a91156",
           "classification": "mechanically-enforceable",
           "concept": "Creature identity is not authored Unit ownership or provenance",
-          "dispositionRef": "runtime-boundaries"
+          "dispositionRef": "runtime-boundaries",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [282, 295],
@@ -308,28 +316,32 @@
           "sourceSha256": "448339756662134452441b573eab6f1645368874802867e8d3aff91640926180",
           "classification": "irreducible-judgment",
           "concept": "Choose canonical fact and owner before implementation",
-          "dispositionRef": "design-workflow"
+          "dispositionRef": "design-workflow",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [394, 416],
           "sourceSha256": "edd952b56b35827c566f5e7148c5576373efd72a8b1e2faa5627e621a8f9a114",
           "classification": "mechanically-enforceable",
           "concept": "Local RAW/assumptions, canonical fact ownership, formal-first chronology, narrow TS types and parity/caller threading",
-          "dispositionRef": "design-contracts"
+          "dispositionRef": "design-contracts",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [418, 422],
           "sourceSha256": "bccee5c256acda968b4dac4807f53f9e4d66ecfd114e90310b5d301234bd78c5",
           "classification": "irreducible-judgment",
           "concept": "Default proof-tool/workflow choice and avoiding per-record MBT",
-          "dispositionRef": "design-workflow"
+          "dispositionRef": "design-workflow",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [418, 422],
           "sourceSha256": "bccee5c256acda968b4dac4807f53f9e4d66ecfd114e90310b5d301234bd78c5",
           "classification": "mechanically-enforceable",
           "concept": "Formal semantic authority and owned parity boundary",
-          "dispositionRef": "parity"
+          "dispositionRef": "parity",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Quint expected-result authorship and focused parity/proof responsibilities as standing engineering instructions. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [426, 427],
@@ -350,7 +362,8 @@
           "sourceSha256": "2f6497a0390bc4e4ef8584fd8dab8a7cd8377e665dbba02fd6ba7bd2e5e64be0",
           "classification": "mechanically-enforceable",
           "concept": "Surface must not own runtime reducer/session state",
-          "dispositionRef": "runtime-boundaries"
+          "dispositionRef": "runtime-boundaries",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [429, 429],
@@ -364,7 +377,8 @@
           "sourceSha256": "cd6e11ec4f43e74931a7d66a1e3bab3d2ab19aab4109b122f3f6be1520a88c25",
           "classification": "mechanically-enforceable",
           "concept": "Shared-algebra excludes catalog/support/composition and whole reducers",
-          "dispositionRef": "runtime-boundaries"
+          "dispositionRef": "runtime-boundaries",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [430, 430],
@@ -378,7 +392,8 @@
           "sourceSha256": "975641bb6662093b3158d281ab0b0c976c861659cbfdde1b778328322f36a87c",
           "classification": "mechanically-enforceable",
           "concept": "Creation excludes battle/current HP/session expenditures and authored provenance",
-          "dispositionRef": "runtime-boundaries"
+          "dispositionRef": "runtime-boundaries",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [431, 431],
@@ -392,7 +407,8 @@
           "sourceSha256": "8add18a7df45df6debaa632a0255d00bcb587309d0fcabe0b8092dd4dc567787",
           "classification": "mechanically-enforceable",
           "concept": "Battle excludes draft legality/install/transient MCP stores/sheet persistence and geometry inference",
-          "dispositionRef": "runtime-boundaries"
+          "dispositionRef": "runtime-boundaries",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [432, 432],
@@ -420,14 +436,16 @@
           "sourceSha256": "c9e82ecf6b97e06328f5a9c5ab3673727fd37721032c1560801cae56b32b5edf",
           "classification": "mechanically-enforceable",
           "concept": "MCP excludes rules semantics, executable content and private geometry state",
-          "dispositionRef": "runtime-boundaries"
+          "dispositionRef": "runtime-boundaries",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [435, 438],
           "sourceSha256": "ec43559f1fe0868ed8d8220b17443499ce743e25a77364fd7be8c9717ace36cd",
           "classification": "mechanically-enforceable",
           "concept": "Strengthen lower owned APIs rather than duplicate MCP state/registry/adapters",
-          "dispositionRef": "runtime-boundaries"
+          "dispositionRef": "runtime-boundaries",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [442, 448],
@@ -441,7 +459,8 @@
           "sourceSha256": "e9c392ca31992814b1c18bbe6c298e55aace8ee18cc45d26c2f0fa489b17fa6e",
           "classification": "mechanically-enforceable",
           "concept": "No anonymous mutable session root or Skill-owned application/rules state",
-          "dispositionRef": "mcp-contracts"
+          "dispositionRef": "mcp-contracts",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [471, 480],
@@ -462,7 +481,8 @@
           "sourceSha256": "06c474ff2dd7e9d1b29a4cb9a52a9e8c179a9b85df909a45a79376b5cbe055e9",
           "classification": "mechanically-enforceable",
           "concept": "Quint/RAW expected results independent from TypeScript under test",
-          "dispositionRef": "parity"
+          "dispositionRef": "parity",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Quint expected-result authorship and focused parity/proof responsibilities as standing engineering instructions. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [492, 493],
@@ -483,14 +503,16 @@
           "sourceSha256": "dedd8904e98d7a648b68d149abef64c1c51bdc9ec809e082d26248d2c0a9adb3",
           "classification": "mechanically-enforceable",
           "concept": "Escalation conditions for changed record families, rules, reducer state, replay and composition",
-          "dispositionRef": "verification-contracts"
+          "dispositionRef": "verification-contracts",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Quint expected-result authorship and focused parity/proof responsibilities as standing engineering instructions. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [501, 505],
           "sourceSha256": "77e27adb51dce4f32503c4c2ddc1c2490daaddcf21524fdf66691ff8250d6a1f",
           "classification": "irreducible-judgment",
           "concept": "No MBT per authored identity; choose evidence by actual behavior change",
-          "dispositionRef": "design-workflow"
+          "dispositionRef": "design-workflow",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [509, 516],
@@ -560,7 +582,8 @@
           "sourceSha256": "39891fd10bdc3485011289e10a4358e0d9f3a86440f887da51246ea72463b951",
           "classification": "irreducible-judgment",
           "concept": "Workflow introduction",
-          "dispositionRef": "design-workflow"
+          "dispositionRef": "design-workflow",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [491, 491],
@@ -581,7 +604,8 @@
           "sourceSha256": "398adf2036944bed41d7afb7b20aef42f6eff26fe776a7d08cdaed64271c6aa2",
           "classification": "mechanically-enforceable",
           "concept": "MCP changed-schema/session/composition acceptance escalation",
-          "dispositionRef": "verification-contracts"
+          "dispositionRef": "verification-contracts",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Quint expected-result authorship and focused parity/proof responsibilities as standing engineering instructions. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         }
       ]
     }
@@ -638,7 +662,8 @@
         ".references/srd-5.2.1/"
       ],
       "closed": false,
-      "qualification": "No universal rule traceability checker demonstrated."
+      "qualification": "No universal rule traceability checker demonstrated.",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Quint expected-result authorship and focused parity/proof responsibilities as standing engineering instructions. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
     },
     "publication": {
       "disposition": "Retain a concise public catalog/synthetic-fixture constraint here. Mushroom-specific publication policy remains at AUTHORING.md; general fixtures are not silently assigned to a Mushroom-only owner.",
@@ -659,7 +684,8 @@
         "scripts/instruction-audit/obligations.json:authored-identity-dispatch-selector"
       ],
       "closed": false,
-      "qualification": "Existing selector checks and profiles are scoped; no universal semantic identity-dispatch proof."
+      "qualification": "Existing selector checks and profiles are scoped; no universal semantic identity-dispatch proof.",
+      "terminalProseDisposition": "Delete the prose restatement; retain navigation to existing executable owner scripts/check-authored-id-dispatch-boundary.cjs within its previously qualified scope. No expanded enforcement claim. Exact parts: terminalEngineeringPrune.sourceClaims[2]."
     },
     "runtime-boundaries": {
       "disposition": "Retain one cross-package canonical ownership constraint; detailed state/type inventories stay package-owned. Preserve creation and battle requirements at their existing owners.",
@@ -671,7 +697,8 @@
         "scripts/check-battle-runtime-import-ownership.cjs"
       ],
       "closed": false,
-      "qualification": "Typed APIs and specialized execution ownership gates are concrete slices, not universal semantic purity or complete future-state enforcement."
+      "qualification": "Typed APIs and specialized execution ownership gates are concrete slices, not universal semantic purity or complete future-state enforcement.",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
     },
     "obsolete-state-permission": {
       "disposition": "Delete the outdated permission to retain raw Surface spell records in battle state. Current execution projection strips authored mechanics and the specialized ownership guard protects execution entrypoints.",
@@ -746,7 +773,8 @@
         "packages/mcp/src/play-session-storage-boundary.test.ts"
       ],
       "closed": false,
-      "qualification": "Existing bounded test is not universal proof about all future code or plugin actions."
+      "qualification": "Existing bounded test is not universal proof about all future code or plugin actions.",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
     },
     "spatial-procedures": {
       "disposition": "Remove detailed spatial/Help/OA catalogs; procedure shapes and typed entrypoints remain canonical.",
@@ -795,7 +823,8 @@
         "packages/battle-runtime/README.md",
         "docs/adr/0001-forest-of-qnt-slices.md"
       ],
-      "qualification": "Editorial deletion, no claim that workflow preferences became compiler checks."
+      "qualification": "Editorial deletion, no claim that workflow preferences became compiler checks.",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
     },
     "design-contracts": {
       "disposition": "Deduplicate RAW, assumptions, types, canonical ownership and parity constraints against named owners; preserve formal-before-implementation authoring constraint once in concise architecture.",
@@ -805,7 +834,8 @@
         "packages/battle-runtime/README.md"
       ],
       "closed": false,
-      "qualification": "Final diffs can expose dependency/dataflow; they cannot prove chronology of author decisions or originality of hand-authored expected values. No green parity suite is credited as oracle independence."
+      "qualification": "Final diffs can expose dependency/dataflow; they cannot prove chronology of author decisions or originality of hand-authored expected values. No green parity suite is credited as oracle independence.",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Surface/runtime owner separation as prospective implementation direction; no parallel executable language, MCP state, registry or compensation adapter; canonical-owner/formal-first/narrow-types/caller-threading workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
     },
     "parity": {
       "disposition": "Remove duplicated proof catalog and retain independent expected-semantics direction at battle README and formal authority sentence here.",
@@ -815,7 +845,8 @@
         "docs/adr/0001-forest-of-qnt-slices.md"
       ],
       "closed": false,
-      "qualification": "Existing QNT roots/bridges are evidence for named slices, not universal correctness, chronology or independence."
+      "qualification": "Existing QNT roots/bridges are evidence for named slices, not universal correctness, chronology or independence.",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Quint expected-result authorship and focused parity/proof responsibilities as standing engineering instructions. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
     },
     "verification-contracts": {
       "disposition": "Delete duplicated escalation table; task-scoped acceptance, package checks and existing required gates retain their owners.",
@@ -826,7 +857,8 @@
         "scripts/quality-milestone-plan.cjs"
       ],
       "closed": false,
-      "qualification": "No gate removed; this editorial pass does not prove all conceivable behavior changes trigger sufficient evidence."
+      "qualification": "No gate removed; this editorial pass does not prove all conceivable behavior changes trigger sufficient evidence.",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: Quint expected-result authorship and focused parity/proof responsibilities as standing engineering instructions. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
     }
   },
   "limits": [
@@ -877,5 +909,50 @@
     },
     "verification": "No checks run; parent integrates prose-only batch.",
     "changes": "Delete model-before-implementation chronology recipe. Express Surface/runtime/no duplicate language-state-registry-adapter boundaries declaratively; retain independent RAW/QNT expectations and proof owners."
+  },
+  "terminalEngineeringPrune": {
+    "basis": {
+      "decision": "prune-unqualified-standing-engineering-instruction",
+      "basis": [
+        "scripts/instruction-audit/ablation-v2/task-1-scorecard.json",
+        "scripts/instruction-audit/ablation-consumer/task-2-scorecard.json"
+      ],
+      "qualification": "Both frozen bundle decisions select minimal C. No individual-document efficacy or new enforcement claim; accepted product behavior and publication authority are unchanged."
+    },
+    "sourceClaims": [
+      {
+        "dispositionRefs": [
+          "runtime-boundaries",
+          "design-contracts",
+          "design-workflow",
+          "mcp-contracts"
+        ],
+        "removedStandingRules": [
+          "Surface/runtime owner separation as prospective implementation direction",
+          "no parallel executable language, MCP state, registry or compensation adapter",
+          "canonical-owner/formal-first/narrow-types/caller-threading workflow"
+        ],
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction"
+      },
+      {
+        "dispositionRefs": [
+          "parity",
+          "verification-contracts",
+          "rules-authority"
+        ],
+        "removedStandingRules": [
+          "Quint expected-result authorship and focused parity/proof responsibilities as standing engineering instructions"
+        ],
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction"
+      },
+      {
+        "dispositionRefs": ["identity"],
+        "removedStandingRules": ["typed dispatch summary"],
+        "terminalDisposition": "existing-qualified-executable-owner",
+        "owner": "scripts/check-authored-id-dispatch-boundary.cjs",
+        "qualification": "Only the previously qualified executable scope; no universal semantic enforcement inferred."
+      }
+    ],
+    "history": "Prior fields describe earlier candidate dispositions. These terminal updates supersede retention of the specified standing engineering rules only."
   }
 }

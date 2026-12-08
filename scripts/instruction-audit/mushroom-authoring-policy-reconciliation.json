@@ -111,7 +111,8 @@
           "sourceSha256": "e140a6b868ca1a288e8fc15fb7728f143ac831a052ff534dd33ed90ba297f07c",
           "classification": "mechanically-enforceable",
           "concept": "Exact reviewed public base, clean worktree, expected paths, checks and pre-push stop",
-          "dispositionRef": "promotion"
+          "dispositionRef": "promotion",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: change only expected Mushroom paths, run public checks and stop before push engineering workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [47, 49],
@@ -125,7 +126,8 @@
           "sourceSha256": "ccadf4010e1600c92e87bb44379591d1bc43031d068935a643f42afc151d875c",
           "classification": "mechanically-enforceable",
           "concept": "Represent/execute exact mechanics or leave unsupported; no homebrew substitution",
-          "dispositionRef": "support"
+          "dispositionRef": "support",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: widen owning capability implementation instruction. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [57, 59],
@@ -230,7 +232,8 @@
           "sourceSha256": "a477a92b0be422cbeddb46910e71394684e51f6f4327325e1f900f09ab870b95",
           "classification": "mechanically-enforceable",
           "concept": "Mechanics/creative review precede exact-bundle approval; any source change invalidates it",
-          "dispositionRef": "promotion"
+          "dispositionRef": "promotion",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: change only expected Mushroom paths, run public checks and stop before push engineering workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [109, 112],
@@ -372,7 +375,8 @@
           "sourceSha256": "6397394c20a8d4d9f24323ff02d057fb04fc9a108a36534254af19890a3a9ec2",
           "classification": "irreducible-judgment",
           "concept": "Candidate is one exact immutable reviewed source/revision/manifest bundle",
-          "dispositionRef": "promotion"
+          "dispositionRef": "promotion",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: change only expected Mushroom paths, run public checks and stop before push engineering workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         }
       ],
       "sourceCoverage": "Every original nonempty nonheading line has a disposition; overlapping subclaims remain separate."
@@ -443,7 +447,8 @@
     "support": {
       "owners": ["docs/mushroom-playbook/AUTHORING.md", "ARCHITECTURE.md"],
       "proseDisposition": "Keep one exact-mechanics-or-unsupported constraint, delete explanatory repetition.",
-      "qualification": "OPEN Mushroom installation/execution support. A valid public record shape is not evidence that its mechanics are executable."
+      "qualification": "OPEN Mushroom installation/execution support. A valid public record shape is not evidence that its mechanics are executable.",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: widen owning capability implementation instruction. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
     },
     "creative": {
       "owner": "docs/mushroom-playbook/AUTHORING.md",
@@ -458,7 +463,8 @@
     "promotion": {
       "owner": "docs/mushroom-playbook/AUTHORING.md",
       "proseDisposition": "Keep reviewed source/base binding, whole-candidate approval, clean expected-path promotion/checks/pre-push stop and reapproval on change in concise form.",
-      "qualification": "OPEN promotion enforcement outside current public checker. Hashing a generated file alone does not prove owner authorization or an unchanged reviewed public base."
+      "qualification": "OPEN promotion enforcement outside current public checker. Hashing a generated file alone does not prove owner authorization or an unchanged reviewed public base.",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: change only expected Mushroom paths, run public checks and stop before push engineering workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
     },
     "dependencies": {
       "owner": "docs/mushroom-playbook/AUTHORING.md",
@@ -507,5 +513,32 @@
       "bytes": 0,
       "status": "deleted; public types remain in code and private/human authority has one policy owner"
     }
-  ]
+  ],
+  "terminalEngineeringPrune": {
+    "basis": {
+      "decision": "prune-unqualified-standing-engineering-instruction",
+      "basis": [
+        "scripts/instruction-audit/ablation-v2/task-1-scorecard.json",
+        "scripts/instruction-audit/ablation-consumer/task-2-scorecard.json"
+      ],
+      "qualification": "Both frozen bundle decisions select minimal C. No individual-document efficacy or new enforcement claim; accepted product behavior and publication authority are unchanged."
+    },
+    "sourceClaims": [
+      {
+        "dispositionRefs": ["promotion"],
+        "removedStandingRules": [
+          "change only expected Mushroom paths, run public checks and stop before push engineering workflow"
+        ],
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction"
+      },
+      {
+        "dispositionRefs": ["support"],
+        "removedStandingRules": [
+          "widen owning capability implementation instruction"
+        ],
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction"
+      }
+    ],
+    "history": "Prior fields describe earlier candidate dispositions. These terminal updates supersede retention of the specified standing engineering rules only."
+  }
 }

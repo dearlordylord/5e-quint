@@ -47,7 +47,8 @@
           "classification": "mechanically-enforceable",
           "concept": "Keep lower-level report meanings during expansion",
           "ownerOrDisposition": "shared-level-band-owner; inventory and support report share one function; existing golden tests",
-          "closed": true
+          "closed": true,
+          "terminalProseDisposition": "Removed residual generic capacity/resource design or row-classification authoring advice under frozen C. Historical source evidence and actual evidence-classification/game behavior requirements remain independently scoped; no current support or empirical retention claim."
         },
         {
           "sourceLines": [47, 55],
@@ -71,7 +72,8 @@
           "classification": "restates-code-or-types",
           "concept": "Old authored/installed/not-authored list",
           "ownerOrDisposition": "Current unit-matrix.json and unit-claims.jsonl; dated classification is superseded",
-          "closed": true
+          "closed": true,
+          "terminalProseDisposition": "Removed residual generic capacity/resource design or row-classification authoring advice under frozen C. Historical source evidence and actual evidence-classification/game behavior requirements remain independently scoped; no current support or empirical retention claim."
         },
         {
           "sourceLines": [82, 84],
@@ -111,7 +113,8 @@
           "classification": "mechanically-enforceable",
           "concept": "Keep character/subclass inventory distinct from spell-list pressure",
           "ownerOrDisposition": "Existing separate levelBand values and canonical band algorithm; broad semantic classification parent retained",
-          "closed": false
+          "closed": false,
+          "terminalProseDisposition": "Removed residual generic capacity/resource design or row-classification authoring advice under frozen C. Historical source evidence and actual evidence-classification/game behavior requirements remain independently scoped; no current support or empirical retention claim."
         },
         {
           "sourceLines": [149, 153],
@@ -119,7 +122,8 @@
           "classification": "mechanically-enforceable",
           "concept": "Every discovered row has truthful support classification",
           "ownerOrDisposition": "Existing JSON validation is not full semantic proof of evidence truth; residual retained",
-          "closed": false
+          "closed": false,
+          "terminalProseDisposition": "Removed residual generic capacity/resource design or row-classification authoring advice under frozen C. Historical source evidence and actual evidence-classification/game behavior requirements remain independently scoped; no current support or empirical retention claim."
         },
         {
           "sourceLines": [154, 156],
@@ -243,5 +247,26 @@
   "qualification": "level-band-owner-probe.json: public checker passes, controlled off-by-one source rejected by existing mining-audit self-test; exact source and five structured reports restored.",
   "retainedMechanicalGaps": "Concise metric precheck retains support-evidence truth, row classification, no autonomous control and broader identity-flow parents. Golden band tests do not close them.",
   "retention": "Both frozen bundle prune rules choose C. Remove old scheduling, navigation and snapshots, without attributing causal effect to either individual file.",
-  "review": "RAW: no rule behavior or authoritative text edited. Domain: character level, spell level, authored Unit, runtime support and presentation remain distinct. Architecture: reuse existing report-to-inventory dependency and exact shared function, no new module or parallel owner. Code quality: identical old function body removed; existing golden controls reused; no new stage."
+  "review": "RAW: no rule behavior or authoritative text edited. Domain: character level, spell level, authored Unit, runtime support and presentation remain distinct. Architecture: reuse existing report-to-inventory dependency and exact shared function, no new module or parallel owner. Code quality: identical old function body removed; existing golden controls reused; no new stage.",
+  "finalNormativeCueSweep": {
+    "policy": "Whole remaining 88-path normative-cue source review; no whole-file product exemption. Delete optional contributor/proof-design/branch-review workflow; preserve actual accepted behavior/evidence contracts and task oracle/legal authority. No efficacy or runtime qualification.",
+    "files": [
+      {
+        "path": "plans/unit-profile-coverage/L3_METRIC_SCOPE_EXPANSION_PRECHECK.md",
+        "beforeSha256": "9d32d4c8c73379b6011e3e33ab6ffcdcfffbd4108bf285b98b84a58e68891917",
+        "afterSha256": "df91eefd329f95d1cc803e7ac5264696c036e16c6cde9fbb8810ec3191fffdea",
+        "beforeBytes": 518,
+        "afterBytes": 444,
+        "deletedBytes": 74,
+        "deletedSourceLines": [3],
+        "deletedSourceLinesAtHead": [3]
+      }
+    ],
+    "updatedOriginalClaimNodes": [
+      "/files/0/claims/4",
+      "/files/0/claims/7",
+      "/files/0/claims/12",
+      "/files/0/claims/13"
+    ]
+  }
 }

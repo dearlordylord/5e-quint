@@ -28,8 +28,6 @@ Without this layer, the project risks two bad outcomes:
 
 ## Solution
 
-Keep the architecture split into two verification layers.
-
 **Procedure Parity MBT** proves behavior shapes. Existing focused QMBT lanes
 compare QCORE-observable projections against production reducers for bounded
 procedure profiles. They do not enumerate authored Units.
@@ -66,17 +64,11 @@ non-SRD identity, source separation and public authoring constraints.
   evidence.
 - Every executable Unit must have deterministic matrix/projection/admission
   coverage before it is considered covered as authored content.
-- Selected identity replay should be chosen from risk, profile pressure, and
-  representative identity value.
-- Matrix-only edits must not require broad battle MBT.
 - Matrix gaps can lead implementation for not-yet-implemented mechanics; the
   matrix is not only a retrospective report over TypeScript support.
 - Classic non-SRD mechanics-only Units remain separate from SRD Units at the
   collection boundary; the combined Classic library is a derived view.
 - Provenance, structured input, and runtime projection remain separate concepts.
-- The unit-profile checker/report pipeline must stay modular enough to add all
-  authored Units without turning one script or one generated report section into
-  the only place where every matrix concern changes.
 - Broad SRD content survey coverage is not the same as catalog admission.
   Class and class-feature coverage need a generated class/catalog backlog that
   preserves missing class containers, not-in-catalog authored features,
@@ -88,14 +80,6 @@ non-SRD identity, source separation and public authoring constraints.
 - The Unit profile checker is the fast gate for matrix shape, owner claims,
   profile references, collection boundaries, expression gates, and generated
   reports.
-- Deterministic runtime tests should cover broad Unit admission and projection
-  from authored Surface records into supported runtime profiles.
-- Focused MBT should cover behavior through production reducer entrypoints and
-  compare scalar QCORE-observable projections, not full runtime state.
-- Selected identity replay should reuse focused projection vocabulary where it
-  naturally matches existing QMBT lanes.
-- MBT runs are reserved for completed behavior changes or selected identity
-  parity slices. They are not used for exploratory matrix edits.
 - Existing Procedure Parity prior art is the set of focused QMBT lanes.
 
 ## Out of Scope

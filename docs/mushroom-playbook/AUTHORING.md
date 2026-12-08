@@ -15,8 +15,8 @@ checkout or revision.
 
 Construct a new public record from permitted typed fields; never redact a private
 record into public form. Before it enters this worktree, strictly decode it against the public
-schemas and privately compare it against the source. Preserve every rules-relevant mechanic exactly; widen the
-owning capability or leave unsupported rather than substitute homebrew.
+schemas and privately compare it against the source. Preserve every rules-relevant mechanic exactly; unsupported records remain
+unsupported rather than substituting homebrew.
 Dependencies retain canonical public identities: SRD identities for SRD records,
 Mushroom identities for the corresponding other records.
 
@@ -31,9 +31,7 @@ expressive sequencing fail creative review.
 A Mushroom Publication Candidate is the exact immutable public source/revisions
 and derived manifest, after mechanics and creative review. The owner must approve
 the whole candidate before promotion into this public worktree. Any source or reviewed public
-base change requires renewed approval. Promote only to a clean public worktree
-at that reviewed base, change only expected Mushroom source/derived paths, run
-public checks and stop before pushing. Repository approval is separate from a
+base change requires renewed approval. Repository approval is separate from a
 package release, deployment or product launch.
 
 Current scope is the unchanged SRD corpus plus one separately owned Mushroom

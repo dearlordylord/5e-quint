@@ -16,10 +16,4 @@ projections before any sheet state is written.
 Runtime encounter state such as combatant ids, initiative, turns, reactions,
 active effects, and battle-local resources is not written to `CharacterBuild`.
 
-MCP and app code should call this package instead of owning parallel
-Character Sheet/battle projection logic.
-
-Rules-kernel coverage for battle/sheet composition semantics is tracked in
-`plans/rules-kernel-coverage/`. New handoff or battle-initialization reducer
-behavior should add or extend a semantic obligation and connect QNT ownership to
-production TS through MBT or deterministic QNT replay.
+[Rules-kernel coverage](../../plans/rules-kernel-coverage/).

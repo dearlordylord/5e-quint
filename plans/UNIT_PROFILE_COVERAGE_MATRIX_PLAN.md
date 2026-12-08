@@ -127,8 +127,8 @@ named.
 
 Extend the checker to load every installed Unit record from SRD and Classic
 non-SRD collections. Validate parse success, collection policy, duplicate ids,
-profile claims, and closure disposition. Do not duplicate Unit facts in matrix
-artifacts; generated inventory comes from the authored collections.
+profile claims, and closure disposition. Generated inventory comes from the
+authored collections.
 
 ### Acceptance Criteria
 
@@ -173,13 +173,11 @@ remainder as unsupported/widening.
 ### What To Build
 
 Backfill focused QMBT profile parity claims. Add planned parity rows for ready
-tasks and completed parity rows for done tasks. Keep MBT scarce: profile MBT is
-representative semantics coverage, while catalog tests cover per-Unit
+tasks and completed parity rows for done tasks. Profile MBT is representative semantics coverage; catalog tests cover per-Unit
 classification.
 
-After the focused QMBT lanes, use the matrix as the input to a separate Specific Unit
-Parity MBT lane only where identity matters. That lane should bind selected
-Unit ids into production runtime fixtures, not enumerate all Units in QNT.
+Specific Unit parity binds selected Unit ids into production runtime fixtures;
+it is distinct from enumerating Units in QNT.
 
 ### Acceptance Criteria
 
@@ -236,38 +234,25 @@ from authored Surface records through runtime support gates.
 
 ---
 
-## Phase 8: Workspace Workflow
+## Phase 8: Workspace Integration
 
 ### What To Build
 
-Promote the checker into workspace scripts once stable. Update active-plan
-rules so new Surface Unit, QCORE, and QMBT tasks cite Unit profile impact.
-Document how this matrix interacts with `plans/raw-coverage/`.
+Workspace integration exposes the unit-profile checker through workspace
+scripts. RAW coverage and Unit profile coverage remain separate but linked
+layers.
 
 ### Acceptance Criteria
 
 - [ ] Workspace scripts include the unit-profile checker once it is stable.
-- [ ] New Unit authoring tasks must add or update profile claims.
-- [ ] New QCORE tasks must cite profile ids when they prove Unit-facing
-      mechanics.
-- [ ] New QMBT tasks must cite profile ids when they add runtime parity.
 - [ ] The docs clearly state that RAW coverage and Unit profile coverage are
       separate but linked layers.
 
 ## Verification
 
-Every implementation phase must include:
-
-- [ ] RAW/source check: read relevant local SRD text for SRD Units and the
-      approved Classic non-SRD source-lane notes for Classic mechanics-only
-      records.
 - [ ] Provenance check: prove collection boundaries reject mixed provenance and
       duplicate Unit ids.
 - [ ] Expression check: prove Classic non-SRD records contain only mechanics
       facts and synthetic labels.
 - [ ] Type/schema check: invalid states described in this plan are rejected by
       types, parser results, or the checker.
-- [ ] Matrix check: run the unit-profile checker when RAW requirement links
-      change.
-- [ ] Runtime parity gate: run promoted or focused MBT only after completed
-      behavior changes, not for matrix-only edits.

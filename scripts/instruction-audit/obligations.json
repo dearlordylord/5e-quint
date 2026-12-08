@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "base": "825f142319b5972375807c3b5f3657555c2f3432",
-  "status": "Current source inventory and dispositions:240/240 authored passes,0pending;398 original-plus-supplement file entries and12313overlapping dispositions, not atomic claims.77scoped executable obligations are a separate population. Paired public lint costs are measured and inconclusive. Overall audit remains incomplete pending new admission static controls, stable final-candidate qualification and final requirement acceptance; finite source controls do not establish universal semantic guarantees.",
+  "status": "Current source inventory and dispositions:240/240 authored passes,0pending;398 original-plus-supplement file entries and12313overlapping dispositions, not atomic claims.77scoped executable obligations are a separate population. Paired public lint costs are measured and inconclusive. Overall audit remains incomplete pending stable final-candidate qualification and final requirement acceptance; finite source controls do not establish universal semantic guarantees.",
   "sourceInventory": "source-inventory.json",
   "obligations": [
     {
@@ -2121,12 +2121,16 @@
         "packages/battle-runtime/src/battle-reducer/creature-state.ts"
       ],
       "negativeControls": [
-        "packages/battle-runtime/src/character-battle-resources.test.ts:constructs resource state only from admitted input and its class levels"
+        "packages/battle-runtime/src/character-battle-resources.test.ts:constructs resource state only from admitted input and its class levels",
+        "packages/battle-runtime/src/character-battle-resources.test.ts:does not admit a spell as a character battle resource",
+        "packages/battle-runtime/src/character-battle-resources.test.ts:requires a resource class level only when deriving its capacity",
+        "packages/battle-runtime/src/character-battle-resources.test.ts:rejects invalid explicit use counts without changing integer capacity policy"
       ],
       "ordinaryGate": "Runtime coverage and workspace Typecheck; actual changed-source ESLint.",
-      "disposition": "Concrete duplicate removed through opaque prepared state and typed Result handoff; focused runtime controls pass; final static controls await CI.",
+      "disposition": "Concrete duplicate removed through opaque prepared state and typed Result handoff. Three actual old-code expected-failure controls fail as intended; combined 28-test and final two-test runtime selections pass. Strict declaration emit predates the final private boolean refactor with unchanged signatures/imports. Final combined CI remains pending.",
       "parentResidual": "Selecting semantic trust boundaries remains judgment. No universal whole-program parse-once property claimed.",
-      "receipt": "root-residual-dispositions.json#/parseOnceResourceRepair"
+      "receipt": "root-residual-dispositions.json#/parseOnceResourceRepair",
+      "expectedFailureReceipt": "resource-admission-negative-control.json"
     }
   ],
   "stillRequired": [

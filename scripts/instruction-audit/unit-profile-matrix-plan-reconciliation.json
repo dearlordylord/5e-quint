@@ -404,7 +404,8 @@
       "classification": "mechanically-enforceable",
       "concept": "Extend the checker to load every installed Unit record from SRD and Classic non-SRD collections. Validate parse success, collection policy, duplicate ids, profile claims, and closure disposition. Do not duplica",
       "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit.",
-      "owners": ["plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md"]
+      "owners": ["plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md"],
+      "terminalProseDisposition": "Deleted contributor/task-authoring, decomposition, reviewer and proof-selection workflow regardless of Acceptance heading. Preserve only observable checker/evidence/product requirements and truthful unsupported-behavior limitations. No empirical retention claim."
     },
     {
       "sourceLines": [289, 289],
@@ -548,7 +549,8 @@
       "classification": "mechanically-enforceable",
       "concept": "Backfill focused QMBT profile parity claims. Add planned parity rows for ready tasks and completed parity rows for done tasks. Keep MBT scarce: profile MBT is representative semantics coverage, while catalog te",
       "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit.",
-      "owners": ["plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md"]
+      "owners": ["plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md"],
+      "terminalProseDisposition": "Deleted contributor/task-authoring, decomposition, reviewer and proof-selection workflow regardless of Acceptance heading. Preserve only observable checker/evidence/product requirements and truthful unsupported-behavior limitations. No empirical retention claim."
     },
     {
       "sourceLines": [351, 353],
@@ -557,7 +559,8 @@
       "classification": "mechanically-enforceable",
       "concept": "After the focused QMBT lanes, use the matrix as the input to a separate Specific Unit Parity MBT lane only where identity matters. That lane should bind selected Unit ids into production runtime fixtures, not e",
       "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit.",
-      "owners": ["plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md"]
+      "owners": ["plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md"],
+      "terminalProseDisposition": "Deleted contributor/task-authoring, decomposition, reviewer and proof-selection workflow regardless of Acceptance heading. Preserve only observable checker/evidence/product requirements and truthful unsupported-behavior limitations. No empirical retention claim."
     },
     {
       "sourceLines": [355, 355],
@@ -773,7 +776,8 @@
       "classification": "mechanically-enforceable",
       "concept": "Promote the checker into workspace scripts once stable. Update active-plan rules so new Surface Unit, QCORE, and QMBT tasks cite Unit profile impact. Document how this matrix interacts with `plans/raw-coverage/",
       "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit.",
-      "owners": ["plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md"]
+      "owners": ["plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md"],
+      "terminalProseDisposition": "Deleted contributor/task-authoring, decomposition, reviewer and proof-selection workflow regardless of Acceptance heading. Preserve only observable checker/evidence/product requirements and truthful unsupported-behavior limitations. No empirical retention claim."
     },
     {
       "sourceLines": [441, 441],
@@ -791,7 +795,8 @@
       "classification": "mechanically-enforceable",
       "concept": "- [ ] Workspace scripts include the unit-profile checker once it is stable. - [ ] New Unit authoring tasks must add or update profile claims. - [ ] New QCORE tasks must cite profile ids when they prove Unit-fac",
       "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit.",
-      "owners": ["plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md"]
+      "owners": ["plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md"],
+      "terminalProseDisposition": "Deleted contributor/task-authoring, decomposition, reviewer and proof-selection workflow regardless of Acceptance heading. Preserve only observable checker/evidence/product requirements and truthful unsupported-behavior limitations. No empirical retention claim."
     },
     {
       "sourceLines": [451, 451],
@@ -818,7 +823,8 @@
       "classification": "mechanically-enforceable",
       "concept": "- [ ] RAW/source check: read relevant local SRD text for SRD Units and the approved Classic non-SRD source-lane notes for Classic mechanics-only records. - [ ] Provenance check: prove collection boundaries reje",
       "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit.",
-      "owners": ["plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md"]
+      "owners": ["plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md"],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     }
   ],
   "qualification": {
@@ -925,5 +931,50 @@
     ],
     "preserved": "Relevant product outcomes, parity/purity and source-traceability acceptance remain unchanged. Existing .github/workflows/quality.yml typecheck job runs full pnpm typecheck and quality-gate requires typecheck, quality and coverage success. This stronger repository integration acceptance owner remains. A local agent declaration of readiness is a host workflow, not a repository gate. No claim that typecheck:affected validates selection of a good base is made.",
     "verification": "Applied; Markdown formatted. Source-ledger validation PASS3.753s. Existing acceptance owners preserved; no new compiler run."
+  },
+  "wholeCorpusRetentionPruning": {
+    "policy": "Both preregistered three-replicate two-task cohorts selected C. Source disposition is not empirical text-retention qualification. Delete optional standing engineering guidance; preserve independently accepted product/task authority without claiming efficacy.",
+    "files": [
+      {
+        "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",
+        "beforeSha256": "3959fadbde79a4961914ef8eca9a8f1088a54b5bf2fb43e88ab60b56bad3f9e8",
+        "afterSha256": "bf514eaa8edef5585652bade2a1ba8fb77cb240d9b8298006092593d60dab845",
+        "beforeBytes": 11830,
+        "afterBytes": 10939,
+        "deletedBytes": 891,
+        "sourceLineSpans": [
+          [259, 263],
+          [270, 273]
+        ],
+        "action": "delete-unearned-standing-engineering-guidance",
+        "preserved": "Independent functional task/output acceptance, domain facts and operator/publication authority remain; no runtime implementation or admission predicate retired."
+      }
+    ],
+    "updatedOriginalClaimNodes": ["/claims/85"],
+    "runtimeQualification": "No tests, compiler, model, generator, runtime changes or fresh enforcement claim."
+  },
+  "finalAcceptanceRolePruning": {
+    "files": [
+      {
+        "path": "plans/UNIT_PROFILE_COVERAGE_MATRIX_PLAN.md",
+        "beforeSha256": "691ae654e62de04903ca8f690b56ee538475e17d6e18abb18b02e9d660786441",
+        "afterSha256": "bf514eaa8edef5585652bade2a1ba8fb77cb240d9b8298006092593d60dab845",
+        "beforeBytes": 11405,
+        "afterBytes": 10939,
+        "deletedBytes": 466,
+        "changedSourceLines": [
+          130, 131, 176, 177, 180, 181, 182, 239, 243, 244, 245, 250, 251, 252,
+          253
+        ]
+      }
+    ],
+    "updatedOriginalClaimNodes": [
+      "/claims/39",
+      "/claims/55",
+      "/claims/56",
+      "/claims/80",
+      "/claims/82"
+    ],
+    "policy": "Acceptance heading does not exempt task/authoring/review workflow. Specific requested candidate qualification remains; no implementation or support is inferred."
   }
 }

@@ -33,13 +33,10 @@ owner that a real user would exercise:
 
 - Do not add PHB+ authored ids, names, slugs, prose, examples, source headings,
   or catalog identity.
-- Do not browse external rules sources.
 - Do not widen runtime behavior just to make an integration test pass. If a
   tracer exposes a real gap, update the owning Surface/runtime/QNT layer first.
 - Do not use direct battle test seeds as a substitute for SDK projection. Direct
   seeds remain valid only for lower-level focused runtime tests.
-- Do not run battle MBT for inventory or exploration. Use MBT only after actual
-  runtime/spec changes and only as the focused final validation lane.
 
 ## Durable Decisions
 
@@ -52,11 +49,6 @@ owner that a real user would exercise:
   `CharacterBuild` or `CharacterSheet`, project through character-battle, then
   use battle act discovery and resolution. Sheet-only rules stop at the sheet
   owner. Build-only rules stop at character creation/finalization.
-- **Harness style**: start with file-local builders. Promote helpers only after
-  repeated setup makes local duplication harmful. Helper promotion must encode
-  domain invariants, not hide projection failures.
-- **Evidence shape**: if a matrix/status artifact is added, it must become an
-  executable or reviewer-used boundary. Do not add inert status labels.
 - **Synthetic fixtures**: synthetic monsters, damage sources, and character ids
   are allowed when needed to stimulate SRD mechanics. They must be visibly
   synthetic and must not claim SRD provenance.
@@ -76,33 +68,20 @@ exclusions. These are historical observations, not current support claims.
 Removing that snapshot does not close unresolved owners, missing SDK scenarios,
 RAW fidelity or the task acceptance requirements below.
 
-## Lane Rules
+## Runtime ownership
 
-- Each task starts with local RAW and ubiquitous-language reading for the exact
-  rule rows it touches.
-- Make invalid states irrepresentable before adding data shape. Search for
-  existing state before adding any field, test fixture fact, or matrix column.
 - Preserve provenance, structured input, and runtime projection as distinct
   concepts.
 - Runtime behavior must not dispatch on authored identity. SRD identity may
   appear in catalog, selection, and test fixture boundaries, but executable
   behavior must flow through typed facts and support profiles.
-- Prefer vertical SDK scenarios over horizontal per-package assertions. If a
-  scenario cannot reach a lower owner through the SDK path, that is either a
-  gap to fix or a documented non-executable closure.
-- Keep deterministic tests cheap. Use focused package tests and typechecks as
-  the normal gate.
-- If a task is split into parallel worktrees later, include the declared-base
-  ancestry check in every spawned task prompt.
 
 ## Task dependencies
 
 Task numbers below retain the original `L15-SDK-RAW-01` through `-09` identities.
 The dependency order is 1 → 2; 3 depends on both; 4 → 5 → 6 → 7 follow 3;
 8 depends on 3 through 7; 9 depends on 8. This is an implementation queue, not
-current completion evidence. Merge small vertical slices: inventory/harness,
-then each level, then the gate and final convergence; adjust the split after
-inventory without creating cross-lane generated-artifact conflicts.
+current completion evidence.
 
 ## Task Details
 
@@ -147,13 +126,6 @@ Acceptance:
   to be used by a checker or reviewer workflow.
 
 ### Task 2 - L15-SDK-RAW-02 - Harden the shared SDK scenario harness
-
-Output:
-
-- Use the linked package-local harness for catalog/build/sheet projection and
-  typed fill/assertion helpers. Synthetic stimuli remain visibly non-SRD.
-- Keep helpers in the owning package test support only when multiple suites use
-  them. Otherwise keep them file-local.
 
 Acceptance:
 
@@ -222,8 +194,8 @@ Acceptance:
   battle shape when battle-executable.
 - Rest recovery tests assert RAW reset cadence and do not duplicate resource
   state.
-- Any unsupported runtime behavior is split into owner tasks rather than hidden
-  behind skipped SDK tests.
+- Unsupported runtime behavior remains explicitly identified; skipped SDK tests
+  do not establish support.
 
 ### Task 5 - L15-SDK-RAW-05 - Level 3 subclass and spell-level-2 integration suite
 
@@ -242,8 +214,8 @@ Acceptance:
 - Subclass/authored choice identity remains at selection/catalog boundaries.
 - Runtime assertions use typed procedure facts and support profiles rather than
   authored identity dispatch.
-- Any spell or subclass row that needs deeper runtime work is split into a
-  precise owner backlog item with RAW anchor and expected SDK assertion.
+- A spell or subclass row needing deeper runtime work retains its RAW anchor
+  and expected SDK assertion without claiming completed coverage.
 
 ### Task 6 - L15-SDK-RAW-06 - Level 4 ASI/feat/progression integration suite
 
@@ -281,8 +253,7 @@ Acceptance:
 
 - Existing tracer bullets remain green.
 - Glyph of Warding stored-spell behavior is either covered through SDK
-  integration or split into a precise deeper owner task if the SDK path is not
-  ready.
+  integration or explicitly identified as not yet SDK-reachable.
 - Every remaining level-5 inventory row has an executable scenario, lower-owner
   focused coverage, or explicit non-runtime closure.
 
@@ -301,8 +272,6 @@ Output:
 Acceptance:
 
 - The gate is deterministic and cheap enough for normal quality runs.
-- Generated artifacts, if any, are refreshed by one owner task and reviewed as
-  generated output.
 - The gate does not require battle MBT or QNT proof lanes.
 
 ### Task 9 - L15-SDK-RAW-09 - Final convergence and split-backlog audit
@@ -320,34 +289,10 @@ Acceptance:
 
 - All level 1-5 inventory rows are accounted for.
 - All deterministic SDK integration suites and coverage gates pass.
-- Any rejected reviewer finding has a concrete documented reason.
-- The final work can be split into reviewable PRs without cross-lane generated
-  artifact conflicts.
 
-## Shared Verification Requirements
+## Qualification acceptance
 
-Every implementation task in this plan must include:
-
-- **RAW/ubiquitous-language check**: before implementing any rule, read the
-  relevant SRD passage in `.references/srd-5.2.1/` and check
-  `UBIQUITOUS_LANGUAGE.md`. The test or inventory row must trace modeled rules
-  to concrete local RAW anchors.
-
-For every task, run focused SDK tests for its touched level and retain the
-existing level-5 tracer regression. Typecheck packages whose implementation or
-fixtures change: creation for builds, sheet for rests/state, character-battle
-for handoff/SDK tests, and battle-runtime for changed battle behavior. Run the
-inventory generator's existing check after generator/artifact changes; run
-`pnpm unit-profile-coverage:check` or `pnpm rules-kernel-coverage:check` only when
-the corresponding artifacts/evidence change. Include formatting and
-`git diff --check`. Package manifests own executable test/typecheck commands.
-
-Harness review includes shared literals, fill order, helper sequencing and
-export scope; level-2 review explicitly includes rest/resource connascence.
-Task 8 must qualify its focused gate command. Task 9 runs all level 1-5 suites,
-relevant typechecks and added/touched gates. Historical successful runs do not
+Modeled rules trace to concrete local RAW anchors. Task 8 qualifies its focused
+gate command. Task 9 qualifies all level 1–5 suites, relevant typechecks and
+added or touched gates at the candidate under review; historical runs do not
 qualify a new candidate.
-
-Battle MBT is not an inventory/exploration or normal plan gate. Run it only
-after actual runtime/spec behavior changes, focused on the changed behavior
-under the shared verification resource policy. This plan adds no QNT/MBT lane.

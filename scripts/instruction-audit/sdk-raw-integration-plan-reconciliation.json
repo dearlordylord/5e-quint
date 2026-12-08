@@ -167,7 +167,8 @@
       "classification": "irreducible-judgment",
       "concept": "- Do not run battle MBT for inventory or exploration. Use MBT only after actual runtime/spec changes and only as the focused final validation lane.",
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
-      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"]
+      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "sourceLines": [46, 46],
@@ -212,7 +213,8 @@
       "classification": "irreducible-judgment",
       "concept": "- **Harness style**: start with file-local builders. Promote helpers only after repeated setup makes local duplication harmful. Helper promotion must encode domain invariants, not hide projection failures.",
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
-      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"]
+      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "sourceLines": [60, 61],
@@ -221,7 +223,8 @@
       "classification": "irreducible-judgment",
       "concept": "- **Evidence shape**: if a matrix/status artifact is added, it must become an executable or reviewer-used boundary. Do not add inert status labels.",
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
-      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"]
+      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "sourceLines": [62, 64],
@@ -1284,7 +1287,8 @@
       "classification": "irreducible-judgment",
       "concept": "- Each task starts with local RAW and ubiquitous-language reading for the exact rule rows it touches.",
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
-      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"]
+      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "sourceLines": [442, 443],
@@ -1293,7 +1297,8 @@
       "classification": "irreducible-judgment",
       "concept": "- Make invalid states irrepresentable before adding data shape. Search for existing state before adding any field, test fixture fact, or matrix column.",
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
-      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"]
+      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "sourceLines": [444, 445],
@@ -1320,7 +1325,8 @@
       "classification": "irreducible-judgment",
       "concept": "- Prefer vertical SDK scenarios over horizontal per-package assertions. If a scenario cannot reach a lower owner through the SDK path, that is either a gap to fix or a documented non-executable closure.",
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
-      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"]
+      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "sourceLines": [452, 453],
@@ -1329,7 +1335,8 @@
       "classification": "irreducible-judgment",
       "concept": "- Keep deterministic tests cheap. Use focused package tests and typechecks as the normal gate.",
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
-      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"]
+      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "sourceLines": [454, 455],
@@ -1338,7 +1345,8 @@
       "classification": "irreducible-judgment",
       "concept": "- If a task is split into parallel worktrees later, include the declared-base ancestry check in every spawned task prompt.",
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
-      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"]
+      "owners": ["plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#scope"],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "sourceLines": [457, 457],
@@ -1791,7 +1799,8 @@
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
       "owners": [
         "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#task-2---l15-sdk-raw-02---harden-the-shared-sdk-scenario-harness"
-      ]
+      ],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "sourceLines": [540, 548],
@@ -2351,7 +2360,8 @@
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
       "owners": [
         "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#task-4---l15-sdk-raw-04---level-2-resource-and-rest-integration-suite"
-      ]
+      ],
+      "terminalProseDisposition": "Deleted contributor/task-authoring, decomposition, reviewer and proof-selection workflow regardless of Acceptance heading. Preserve only observable checker/evidence/product requirements and truthful unsupported-behavior limitations. No empirical retention claim."
     },
     {
       "sourceLines": [660, 660],
@@ -2516,7 +2526,8 @@
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
       "owners": [
         "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#task-5---l15-sdk-raw-05---level-3-subclass-and-spell-level-2-integration-suite"
-      ]
+      ],
+      "terminalProseDisposition": "Deleted contributor/task-authoring, decomposition, reviewer and proof-selection workflow regardless of Acceptance heading. Preserve only observable checker/evidence/product requirements and truthful unsupported-behavior limitations. No empirical retention claim."
     },
     {
       "sourceLines": [692, 692],
@@ -2915,7 +2926,8 @@
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
       "owners": [
         "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#task-7---l15-sdk-raw-07---level-5-class-feature-and-spell-level-3-completion-suite"
-      ]
+      ],
+      "terminalProseDisposition": "Deleted contributor/task-authoring, decomposition, reviewer and proof-selection workflow regardless of Acceptance heading. Preserve only observable checker/evidence/product requirements and truthful unsupported-behavior limitations. No empirical retention claim."
     },
     {
       "sourceLines": [763, 764],
@@ -3130,7 +3142,8 @@
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
       "owners": [
         "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#task-8---l15-sdk-raw-08---matrix-backed-generated-gate-and-ci-wiring"
-      ]
+      ],
+      "terminalProseDisposition": "Deleted contributor/task-authoring, decomposition, reviewer and proof-selection workflow regardless of Acceptance heading. Preserve only observable checker/evidence/product requirements and truthful unsupported-behavior limitations. No empirical retention claim."
     },
     {
       "sourceLines": [799, 799],
@@ -3365,7 +3378,8 @@
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
       "owners": [
         "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#task-9---l15-sdk-raw-09---final-convergence-and-split-backlog-audit"
-      ]
+      ],
+      "terminalProseDisposition": "Deleted contributor/task-authoring, decomposition, reviewer and proof-selection workflow regardless of Acceptance heading. Preserve only observable checker/evidence/product requirements and truthful unsupported-behavior limitations. No empirical retention claim."
     },
     {
       "sourceLines": [831, 832],
@@ -3376,7 +3390,8 @@
       "disposition": "Retained distinct requirement or navigation in the corresponding current plan section; repeated verification/dependencies have their single owners above. Mechanically enforceable acceptance remains OPEN product work, not claimed implemented by an owner link or source classification.",
       "owners": [
         "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#task-9---l15-sdk-raw-09---final-convergence-and-split-backlog-audit"
-      ]
+      ],
+      "terminalProseDisposition": "Deleted contributor/task-authoring, decomposition, reviewer and proof-selection workflow regardless of Acceptance heading. Preserve only observable checker/evidence/product requirements and truthful unsupported-behavior limitations. No empirical retention claim."
     },
     {
       "sourceLines": [834, 834],
@@ -3480,7 +3495,8 @@
         "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#shared-verification-requirements",
         "packages/character-battle-runtime/package.json#scripts",
         "package.json#scripts"
-      ]
+      ],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "sourceLines": [846, 849],
@@ -3493,7 +3509,8 @@
         "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#shared-verification-requirements",
         "packages/character-battle-runtime/package.json#scripts",
         "package.json#scripts"
-      ]
+      ],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "sourceLines": [850, 853],
@@ -3636,7 +3653,8 @@
         "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md#shared-verification-requirements",
         "packages/character-battle-runtime/package.json#scripts",
         "package.json#scripts"
-      ]
+      ],
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "sourceLines": [875, 875],
@@ -3827,5 +3845,68 @@
     ],
     "preserved": "Relevant product outcomes, parity/purity and source-traceability acceptance remain unchanged. Existing .github/workflows/quality.yml typecheck job runs full pnpm typecheck and quality-gate requires typecheck, quality and coverage success. This stronger repository integration acceptance owner remains. A local agent declaration of readiness is a host workflow, not a repository gate. No claim that typecheck:affected validates selection of a good base is made.",
     "verification": "Applied; Markdown formatted. Source-ledger validation PASS3.753s. Existing acceptance owners preserved; no new compiler run."
+  },
+  "wholeCorpusRetentionPruning": {
+    "policy": "Both preregistered three-replicate two-task cohorts selected C. Source disposition is not empirical text-retention qualification. Delete optional standing engineering guidance; preserve independently accepted product/task authority without claiming efficacy.",
+    "files": [
+      {
+        "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+        "beforeSha256": "2ae8d3cca3729fe119f229aa32b260368218833fc1e0ef1048d287ab849ca042",
+        "afterSha256": "9b5e9ca514f50c60f80355ae81ca42a4dc9c06d9b36e8f65230f00c05b03a935",
+        "beforeBytes": 16675,
+        "afterBytes": 13442,
+        "deletedBytes": 3233,
+        "sourceLineSpans": [
+          [36, 36],
+          [41, 42],
+          [55, 59],
+          [81, 84],
+          [90, 96],
+          [153, 156],
+          [327, 353]
+        ],
+        "action": "delete-unearned-standing-engineering-guidance",
+        "preserved": "Independent functional task/output acceptance, domain facts and operator/publication authority remain; no runtime implementation or admission predicate retired."
+      }
+    ],
+    "updatedOriginalClaimNodes": [
+      "/claims/16",
+      "/claims/21",
+      "/claims/22",
+      "/claims/101",
+      "/claims/102",
+      "/claims/105",
+      "/claims/106",
+      "/claims/107",
+      "/claims/147",
+      "/claims/288",
+      "/claims/289",
+      "/claims/300"
+    ],
+    "runtimeQualification": "No tests, compiler, model, generator, runtime changes or fresh enforcement claim."
+  },
+  "finalAcceptanceRolePruning": {
+    "files": [
+      {
+        "path": "plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md",
+        "beforeSha256": "45f42d055bc5ed3c3d4001335057285f8b4a42d05b0ca84e0addd4c1240ae757",
+        "afterSha256": "9b5e9ca514f50c60f80355ae81ca42a4dc9c06d9b36e8f65230f00c05b03a935",
+        "beforeBytes": 13929,
+        "afterBytes": 13442,
+        "deletedBytes": 487,
+        "changedSourceLines": [
+          84, 85, 86, 199, 200, 219, 220, 258, 259, 278, 279, 297, 298, 299
+        ]
+      }
+    ],
+    "updatedOriginalClaimNodes": [
+      "/claims/194",
+      "/claims/208",
+      "/claims/241",
+      "/claims/259",
+      "/claims/279",
+      "/claims/280"
+    ],
+    "policy": "Acceptance heading does not exempt task/authoring/review workflow. Specific requested candidate qualification remains; no implementation or support is inferred."
   }
 }

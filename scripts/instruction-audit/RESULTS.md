@@ -8,7 +8,7 @@ There are 77 scoped executable obligations, 12,313 overlapping
 source dispositions and 398 file inventories. These are different counts:
 source review and byte accounting do not prove a mechanical parent implemented.
 The same 398 inventoried entries total **20,957,114 original bytes
-and 4,381,560 current bytes**. Deleted files count zero; symlinks count
+and 4,353,174 current bytes**. Deleted files count zero; symlinks count
 link-text bytes. These totals include retained RAW/history and supplementary
 artifacts, exclude new audit evidence, and do not measure injected context.
 Each file-inventory row records its current byte count.
@@ -30,7 +30,7 @@ still does not close the historical private-filesystem inventory. The same recei
 records the bounded effective-worktree discovery and seven disposed captured
 instruction/documentation bodies; different dirty checkout variants are separate.
 
-Both frozen blinded evaluations are complete. Each task has three fresh isolated
+Both frozen blinded coding-task evaluations are complete. Each task has three fresh isolated
 attempts per condition, separate blinded judging, automated probes and exposure
 records. The pre-registered rule starts with C and promotes a larger set only for
 at least a two-point median gain over the selected smaller set, without pooling tasks.
@@ -40,7 +40,7 @@ at least a two-point median gain over the selected smaller set, without pooling 
 | [Creation repair](ablation-v2/TASK-1-RESULTS.md)    | 16, 16, 16  | 16, 16, 16    | 16, 16, 16     | C        |
 | [MCP consumer](ablation-consumer/TASK-2-RESULTS.md) | 16, 16, 15  | 15, 15, 15    | 16, 15, 15     | C        |
 
-Both select C. No additional cohort is proposed. These small near-ceiling samples
+Both select C for these two coding tasks. No additional cohort is proposed. These small near-ceiling samples
 do not establish universal equivalence or individual-document efficacy. Task 1's
 infrastructure amendment and deadline limits and Task 2's repaired grading layout
 and stricter exact-two-write criterion remain in their linked reports.
@@ -51,8 +51,17 @@ Actual initial-message injection is distinct from opening a file. The
 opened/never-opened file inventories, blind artifact packets, judge access records
 and token usage. Missing direct opens do not exclude snippets or injected influence.
 
-The root contains the selected minimal C body. Remaining product/navigation text
-is provisional unless its receipt establishes a terminal disposition. Surface
+The root contains the selected minimal C body. Current whole-corpus terminal pruning
+covers **29 source Markdown files: 193,799
+to 165,413 bytes** against `ed7b5de80`; exact file hashes and
+terminal source-claim dispositions are recorded in the
+[root receipt](root-residual-dispositions.json). These are source changes, not a
+universal enforcement result. Independent product acceptance, RAW/history and
+publication authority remain at their owners. The frozen Task 1 statement that
+corpus work was incomplete described that earlier boundary; current reconciliation
+supersedes it for source-disposition status, without changing the frozen study.
+Remaining product/navigation text is provisional unless its receipt establishes
+a terminal disposition. Surface
 owns authored facts; Unit identity, runtime execution support and narration retain
 their separate owners. No byte reduction establishes a game capability delivered.
 The [canonical product Skill and UI carrier](public-product-skill-reconciliation.json)
@@ -70,8 +79,13 @@ open. Published CI results prove only their recorded revisions and scopes; later
 local checks do not inherit them.
 
 The concrete repeated resource-admission validation is repaired through opaque
-prepared state. Its focused runtime controls pass; static negative controls await
-final-candidate Typecheck. Remaining work is stable final-candidate CI and
+prepared state and typed Result failures. Actual old code fails all three selected
+expected-failure regression cases. The combined runtime selection passed 28 tests
+with 105 skipped in 9.17 seconds; the final private boolean refactor passed two
+targeted tests with 22 skipped in 9.43 seconds. Strict native declarations passed
+before that last refactor: 425 files / 10,288,384 bytes. Public signatures and
+imports are unchanged, but that emit is not relabeled as a compile of final source.
+Remaining work is stable final-candidate CI and
 task-wide acceptance. The root receipt separately records broad semantic and external-host
 limits; finite controls do not establish universal guarantees. The source-pass counter
 is not a count of enforced rules. No full-goal completion is claimed.

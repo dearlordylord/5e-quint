@@ -18,39 +18,6 @@ This section is the sole mutable handoff for a new session.
 - Active owner or write lease: none. The completed integration branch and worktree are retired.
 - Resume action: create a fresh short-lived `SR-05` landing branch from current `master` only when the operator authorizes continuation.
 
-## How to update this ledger
-
-For every implementation or gate milestone:
-
-1. Create or resume the active landing unit's short-lived integration branch and
-   worktree from the latest ledger-accepted `master`.
-2. Merge each reviewed implementation-lane result into that integration branch
-   as soon as it is coherent; do not wait for every sibling lane before
-   integrating completed work.
-3. Bring the latest `master` into the integration branch, run the checkpoint's
-   composite review and gates, and merge the accepted landing unit into
-   `master`.
-4. Comment on the owning ticket with the exact `master` landing SHA, focused and
-   composite verification, reviewer convergence, and remaining blockers. Close
-   only satisfied tickets.
-5. Immediately make a ledger-only follow-up commit that:
-   - updates **Resume here**;
-   - updates the checkpoint state below;
-   - appends one receipt row;
-   - records the next available checkpoint and active worktree leases.
-6. Delete the completed landing unit's integration branch/worktree after the
-   ledger follow-up is on `master`.
-7. Do not begin newly unblocked work until that ledger follow-up lands.
-
-The follow-up commit is necessary because a Git commit cannot contain its own
-future SHA. The receipt records the preceding implementation or gate SHA, not
-the ledger-only commit that describes it.
-
-Do not copy ticket acceptance criteria into this file. Link the ticket and
-record only execution state that the issue graph cannot express: checkpoint
-ordering, exact base/landing SHAs, current leases, verification receipts, and
-what became available.
-
 ## Checkpoint states
 
 - `Waiting`: its start prerequisites are not yet satisfied.
@@ -108,68 +75,8 @@ instruction audit neither resumes Cleanroom work nor changes ticket acceptance.
 
 ## Active landing table
 
-This table prevents worktrees from silently drifting or sharing write ownership.
-Clear a row only after its landing is recorded on the ticket or the work is
-explicitly abandoned.
-
 | Checkpoint/unit | Ticket/slice | Owner | Worktree/branch | Base SHA | Write lease | State |
 | --------------- | ------------ | ----- | --------------- | -------- | ----------- | ----- |
-
-## Landing discipline
-
-- Create one short-lived integration branch/worktree for the active landing
-  unit from the latest ledger-accepted green `master`. Use a name such as
-  `integration/cleanroom-sr-04a`.
-- Branch implementation worktrees from that exact landing-unit base, never from
-  another implementation worktree.
-- Use at most three implementation worktrees plus the landing unit's one
-  integration/review worktree.
-- Give every lane one ticket or one independently useful slice and a declared
-  package/file write lease.
-- Merge a coherent lane result into the integration branch as soon as its
-  focused review converges. The integration branch must merge into `master`
-  before its landing unit crosses a second calendar day. If it cannot, stop and
-  redefine smaller production-consumed landing units from current `master`.
-- Before composite review, merge the latest `master` into the integration
-  branch and re-run affected focused checks. Do not perform the final gate on a
-  stale base.
-- Run focused typecheck/tests and applicable focused QNT/MBT gates under the
-  repository lock protocol. Only one worktree runs broad or MBT-heavy gates at
-  a time.
-- Complete RAW traceability where rules change, ubiquitous-language/domain,
-  architecture/connascence, and standards/specification reviewer loops. Fix
-  reasonable findings and repeat until converged.
-- Merge the landing unit into `master` immediately after the composite receipt
-  is green. Later landing units start from that new `master`; still-active lanes
-  for the same unit synchronize through its integration branch before making
-  completion claims.
-- Reserve `pnpm quality:milestone` for `SR-02`, `SR-05`, `SR-14`, `SR-17`, and
-  `SR-19`, plus any earlier checkpoint whose cross-package risk justifies it.
-
-## Serialized write hotspots
-
-Only the landing/review worktree may regenerate shared artifacts after the
-canonical owner lands. Never grant these files to concurrent lanes without a
-current-base write-set audit proving disjoint ownership:
-
-- Surface schema and publication files;
-- package entrypoints and barrel exports;
-- root/package manifests and `pnpm-lock.yaml`;
-- rules-kernel/QNT inventories and generated reports;
-- Character-to-Battle handoff composition;
-- global quality and complexity baselines.
-
-`SR-03` receives the first post-convergence shared-Surface lease. `SR-09` may
-develop in parallel only if its write set is proven disjoint; otherwise it
-starts from the accepted `SR-03` SHA. Publication regeneration and `SR-09`–
-`SR-11` finalization alternate through the landing coordinator.
-
-## Integration and review loop
-
-The integration branch is coordination state, not an alternate product line.
-No subsequent checkpoint branches from it before it lands on `master`. If a
-coordination checkpoint contains more than one same-day master merge, allocate
-lettered landing units and a fresh integration branch for each one.
 
 ## Checkpoint execution notes
 
@@ -180,9 +87,6 @@ lettered landing units and a fresh integration branch for each one.
 - `SR-01` starts from the exact #386 landing. Treat #479/PR #480 as evidence and
   selectively reusable commits. Resolve its quality failure rather than
   bypassing it.
-- If #479 cannot become green in one session, split reconstruction into
-  independently coherent landings; do not create another long-lived aggregate
-  integration line.
 - `SR-02` regenerates Surface publication/reports, reruns Static Mechanics
   Admission diagnostics, audits rules-kernel/QNT inventory and #407/#408, then
   runs the stable quality/reviewer gate on one exact SHA.
@@ -222,8 +126,7 @@ evidence.
 - #29: generator over admitted bindings; deterministic dependency closure and
   artifact; public gate and handwritten-inventory deletion.
 
-Historical #117 work is selective-reuse evidence only. Do not cherry-pick its
-aggregate blindly.
+Historical #117 work is selective-reuse evidence only.
 
 ### `SR-09`–`SR-11`: publication integrity
 
@@ -250,9 +153,6 @@ Surface lease.
   after #56.
 - QNT work may land before #29, but a vertical that derives its completion set
   from the Slice remains open until `SR-08` recalibration.
-- Split large verticals only at executable seams: semantic core consumed by one
-  real path; driver/bridge; production route and decisive observation. Do not
-  retain model-only branches or let lanes edit shared QNT inventories.
 - `SR-14`: regenerate every eligible set from #29, land only necessary
   recalibrations, run #211's dynamic terminal proof lane, close #31, and run the
   stable quality/reviewer gate.
@@ -273,31 +173,8 @@ Surface lease.
 ### `SR-18`–`SR-19`: diagnostic repair and exact readiness
 
 - `SR-18` runs Dirty-Cleanroom Rehearsal against the exact Harness Candidate
-  SHA. Each defect becomes one bounded owner repair that lands directly into
-  `master`; never accumulate repairs on a rehearsal branch. Rehearsal evidence
-  remains diagnostic.
+  SHA. Rehearsal evidence remains diagnostic.
 - `SR-19` selects one immutable `master` SHA and runs #38's complete source gate
   and two-round reviewer loop. Every fix lands normally and restarts the full
   gate on the new SHA. Close #38 only against the final coherent state.
 - Stop before #39.
-
-## Receipt format
-
-Use this exact compact shape in the ledger row and link fuller ticket evidence:
-
-```text
-Checkpoint/unit: SR-__
-Base: <master SHA>
-Accepted: <landed implementation/gate SHA>
-Result: <one concrete executable outcome>
-Verification: <exact focused commands>; <milestone gate when applicable>
-Reviews: RAW <result>; domain <result>; architecture/connascence <result>; standards/spec <result>
-Tickets: <closed/kept-open with links>
-Unlocked: <checkpoint ids>
-```
-
-## Deletion rule
-
-Delete this file in the same change that closes #38 or promotes any still-useful
-operational rule to its true owner. Git and issue history retain completed
-receipts; do not archive this ledger as Cleanroom documentation.

@@ -2,9 +2,9 @@
 status: accepted
 ---
 
-# Pending procedure ownership constraints
+# Battle pending procedures
 
-Every turn-boundary Hole return must supply the canonical execution request.
-Public consumers must project that request rather than infer it from Hole kinds.
-Keep sequence/cohort and continuation facts in the existing runtime checkpoint;
-do not add a second ordinary cursor or a presentation-owned procedure registry.
+[Execution requests](../../packages/battle-runtime/src/battle-state-execution.ts),
+[pending procedures](../../packages/battle-runtime/src/battle-pending-procedure.ts)
+and [frontier projection](../../packages/battle-runtime/src/battle-mechanical-frontier.ts)
+own the current implementation.

@@ -346,6 +346,72 @@ describe("character battle resource projections", () => {
     );
   });
 
+  test("requires a resource class level only when deriving its capacity", () => {
+    const classLevels = classLevelsFor("wizard", 1);
+    const pointPool = unitLibrary.requireUnit("sorcerer_font_of_magic");
+    for (const input of [
+      { unit: pointPool },
+      { unit: pointPool, pointsRemaining: 2 },
+    ]) {
+      expect(admitCharacterBattleResourceInit(input, classLevels)).toEqual(
+        Result.fail(
+          "Character class feature resource requires a sorcerer class level.",
+        ),
+      );
+    }
+    const limited = unitLibrary.requireUnit(fighterIndomitableUnitId);
+    expect(
+      admitCharacterBattleResourceInit({ unit: limited }, classLevels),
+    ).toEqual(
+      Result.fail(
+        "Character class feature resource requires a fighter class level.",
+      ),
+    );
+    const spell = spellRecord("acid_splash");
+    for (const input of [
+      { unit: limited, usesRemaining: 1 },
+      { unit: unitLibrary.requireUnit("barbarian_retaliation") },
+      {
+        unit: spell,
+        spellAccessFreeCast: { spellId: spell.id, count: 1 },
+        usesRemaining: 1,
+      },
+    ]) {
+      expect(
+        Result.isSuccess(admitCharacterBattleResourceInit(input, classLevels)),
+      ).toBe(true);
+    }
+  });
+
+  test("rejects invalid explicit use counts without changing integer capacity policy", () => {
+    const unit = unitLibrary.requireUnit(fighterIndomitableUnitId);
+    const classLevels = classLevelsFor("fighter", 9);
+    for (const usesRemaining of [
+      -1,
+      1.5,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+    ]) {
+      expect(
+        admitCharacterBattleResourceInit({ unit, usesRemaining }, classLevels),
+      ).toEqual(
+        Result.fail(
+          "Use-count character battle resource remaining uses must be a nonnegative integer.",
+        ),
+      );
+    }
+    for (const usesRemaining of [0, 1, 100]) {
+      expect(
+        Result.isSuccess(
+          admitCharacterBattleResourceInit(
+            { unit, usesRemaining },
+            classLevels,
+          ),
+        ),
+      ).toBe(true);
+    }
+  });
+
   test("projects metamagic state from its owned point-pool resource", () => {
     const unit = unitLibrary.requireUnit("sorcerer_font_of_magic");
     const classLevels = classLevelsFor("sorcerer", 5);
@@ -389,6 +455,16 @@ describe("character battle resource projections", () => {
 
   test("does not admit a spell as a character battle resource", () => {
     const spell = spellRecord("acid_splash");
+    expect(
+      admitCharacterBattleResourceInit(
+        { unit: spell },
+        classLevelsFor("wizard", 1),
+      ),
+    ).toEqual(
+      Result.fail(
+        "Character battle resources must be supported resource Units.",
+      ),
+    );
     expect(characterBattleResourceSupportedForUnit(spell)).toBe(false);
     expect(() => characterBattleResourceForUnit(spell)).toThrow(
       "Character battle resources must be supported resource Units.",

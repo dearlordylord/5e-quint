@@ -302,7 +302,8 @@
         "scripts/unit-profile-coverage-report.cjs",
         "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass.",
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [121, 121],
@@ -784,7 +785,8 @@
         "scripts/unit-profile-coverage-report.cjs",
         "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass.",
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [347, 351],
@@ -928,7 +930,8 @@
         "scripts/unit-profile-coverage-report.cjs",
         "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass.",
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [414, 414],
@@ -1098,7 +1101,8 @@
         "scripts/unit-profile-coverage-report.cjs",
         "scripts/unit-profile-coverage-claim-scan.cjs"
       ],
-      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass."
+      "disposition": "Retain normative production replay/admission, supported/deferred boundary, formal/parity, done-state, frontier or source ownership contract in the current section. Static grammar validation is finite evidence; actual action execution, correct semantic source interpretation, all-frontier delivery and future compliance are not established by this source pass.",
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [476, 482],
@@ -1170,5 +1174,53 @@
       }
     ],
     "sourceCompletionLimit": "All original claim groups have a terminal prose disposition or preserved acceptance/history owner. This does not declare feature delivery or establish retention benefit from ABC. Broad independent parents stay OPEN."
+  },
+  "wholeCorpusRetentionPruning": {
+    "policy": "Both preregistered three-replicate two-task cohorts selected C. Source disposition is not empirical text-retention qualification. Delete optional standing engineering guidance; preserve independently accepted product/task authority without claiming efficacy.",
+    "files": [
+      {
+        "path": "plans/unit-profile-coverage/README.md",
+        "beforeSha256": "d9d8c221d1f907de1bcd9f3b5cdb193091e3f54bf837952f90fed638ac032738",
+        "afterSha256": "513e2f6c43307f11606cdc4eb7382b7bec00a3ee2be42282e0ac574eedd4b4c3",
+        "beforeBytes": 18003,
+        "afterBytes": 16107,
+        "deletedBytes": 1896,
+        "sourceLineSpans": [
+          [204, 215],
+          [255, 261],
+          [314, 316],
+          [318, 320]
+        ],
+        "action": "delete-unearned-standing-engineering-guidance",
+        "preserved": "Independent functional task/output acceptance, domain facts and operator/publication authority remain; no runtime implementation or admission predicate retired."
+      }
+    ],
+    "updatedOriginalClaimNodes": ["/claims/63", "/claims/73", "/claims/85"],
+    "runtimeQualification": "No tests, compiler, model, generator, runtime changes or fresh enforcement claim."
+  },
+  "finalNormativeCueSweep": {
+    "policy": "Whole remaining 88-path normative-cue source review; no whole-file product exemption. Delete optional contributor/proof-design/branch-review workflow; preserve actual accepted behavior/evidence contracts and task oracle/legal authority. No efficacy or runtime qualification.",
+    "files": [
+      {
+        "path": "plans/unit-profile-coverage/README.md",
+        "beforeSha256": "223b51ed89df906d339d79d65d2e6d08a08e2ff6fcfce56b9fb8d3645aed080d",
+        "afterSha256": "513e2f6c43307f11606cdc4eb7382b7bec00a3ee2be42282e0ac574eedd4b4c3",
+        "beforeBytes": 16566,
+        "afterBytes": 16107,
+        "deletedBytes": 459,
+        "deletedSourceLines": [59, 60, 61, 142, 143, 144, 155, 156, 157],
+        "deletedSourceLinesAtHead": [
+          59, 60, 61, 142, 143, 144, 155, 156, 157, 203, 205, 206, 207, 208,
+          209, 210, 211, 212, 213, 214, 215, 255, 256, 257, 258, 259, 260, 261,
+          314, 315, 316, 318, 319, 320
+        ]
+      }
+    ],
+    "updatedOriginalClaimNodes": [
+      "/claims/24",
+      "/claims/63",
+      "/claims/73",
+      "/claims/85"
+    ]
   }
 }

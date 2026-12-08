@@ -329,5 +329,27 @@
     },
     "verification": "No checks run; parent integrates prose-only batch.",
     "changes": "Delete unearned four-axis review ritual; retain existing acceptance gates, stable milestone command, lock ownership, operator-only release, release integrity and shared-platform restrictions."
+  },
+  "wholeCorpusRetentionPruning": {
+    "policy": "Both preregistered three-replicate two-task cohorts selected C. Source disposition is not empirical text-retention qualification. Delete optional standing engineering guidance; preserve independently accepted product/task authority without claiming efficacy.",
+    "files": [
+      {
+        "path": "scripts/distribution/README.md",
+        "beforeSha256": "567313f5476f2799606c26464ce8660b05904052160ed73d7a7e940b8bd3375c",
+        "afterSha256": "da039cbd0bb5415ab6b11c44bd5d6e71230841f42fd233f873795cff87750a03",
+        "beforeBytes": 1702,
+        "afterBytes": 1007,
+        "deletedBytes": 695,
+        "sourceLineSpans": [
+          [5, 8],
+          [18, 19],
+          [23, 25]
+        ],
+        "action": "delete-unearned-standing-engineering-guidance",
+        "preserved": "Independent functional task/output acceptance, domain facts and operator/publication authority remain; no runtime implementation or admission predicate retired."
+      }
+    ],
+    "updatedOriginalClaimNodes": [],
+    "runtimeQualification": "No tests, compiler, model, generator, runtime changes or fresh enforcement claim."
   }
 }

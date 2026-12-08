@@ -840,7 +840,8 @@
         "action": "retain-independent-acceptance",
         "owners": ["plans/rules-kernel-coverage/README.md"],
         "qualificationRef": "followupQualification"
-      }
+      },
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [309, 320],
@@ -855,7 +856,8 @@
         "action": "retain-independent-acceptance",
         "owners": ["plans/rules-kernel-coverage/README.md"],
         "qualificationRef": "followupQualification"
-      }
+      },
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [322, 322],
@@ -907,7 +909,8 @@
         "action": "retain-independent-acceptance",
         "owners": ["plans/rules-kernel-coverage/README.md"],
         "qualificationRef": "followupQualification"
-      }
+      },
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [334, 338],
@@ -940,7 +943,8 @@
         "action": "retain-independent-acceptance",
         "owners": ["plans/rules-kernel-coverage/README.md"],
         "qualificationRef": "followupQualification"
-      }
+      },
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [343, 349],
@@ -959,7 +963,8 @@
           "plans/rules-kernel-coverage/README.md#parity-witness-modes"
         ],
         "qualificationRef": "followupQualification"
-      }
+      },
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [351, 354],
@@ -974,7 +979,8 @@
         "action": "retain-independent-acceptance",
         "owners": ["plans/rules-kernel-coverage/README.md"],
         "qualificationRef": "followupQualification"
-      }
+      },
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [356, 359],
@@ -1004,7 +1010,8 @@
         "action": "retain-independent-acceptance",
         "owners": ["plans/rules-kernel-coverage/README.md"],
         "qualificationRef": "followupQualification"
-      }
+      },
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [367, 371],
@@ -1049,7 +1056,8 @@
         "action": "retain-independent-acceptance",
         "owners": ["plans/rules-kernel-coverage/README.md"],
         "qualificationRef": "followupQualification"
-      }
+      },
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [378, 380],
@@ -1064,7 +1072,8 @@
         "action": "retain-independent-acceptance",
         "owners": ["plans/rules-kernel-coverage/README.md"],
         "qualificationRef": "followupQualification"
-      }
+      },
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     }
   ],
   "qualification": {
@@ -1382,6 +1391,64 @@
       "New bindings were read against actual local source headings; broad family anchors are representative and do not prove exhaustive per-owner coverage.",
       "This repair does not prove authoring order, RAW reading by future agents, whole-source instruction benefit, or blinded ablation outcomes.",
       "The original109-kind exclusion is superseded by contextual-source preservation for all203 records. The read-only follow-up suggested82 gameplay/composite,25 mixed, and2 conservative protocol-only candidates; none is exempt from contextual-source presence. These are source-classification suggestions, not proof of direct RAW authority."
+    ]
+  },
+  "wholeCorpusRetentionPruning": {
+    "policy": "Both preregistered three-replicate two-task cohorts selected C. Source disposition is not empirical text-retention qualification. Delete optional standing engineering guidance; preserve independently accepted product/task authority without claiming efficacy.",
+    "files": [
+      {
+        "path": "plans/rules-kernel-coverage/README.md",
+        "beforeSha256": "86770ea1bca0eeaf9ef276f9a132b9513ea4f3657e19e43132f6662759a7cafc",
+        "afterSha256": "bff27909eae9e39dc77fa0e27e3c8d74e18530d8676786b5e40d5850d4ac50c1",
+        "beforeBytes": 13417,
+        "afterBytes": 11281,
+        "deletedBytes": 2136,
+        "sourceLineSpans": [[192, 207]],
+        "action": "delete-unearned-standing-engineering-guidance",
+        "preserved": "Independent functional task/output acceptance, domain facts and operator/publication authority remain; no runtime implementation or admission predicate retired."
+      }
+    ],
+    "updatedOriginalClaimNodes": ["/claims/49"],
+    "runtimeQualification": "No tests, compiler, model, generator, runtime changes or fresh enforcement claim."
+  },
+  "finalNormativeCueSweep": {
+    "policy": "Whole remaining 88-path normative-cue source review; no whole-file product exemption. Delete optional contributor/proof-design/branch-review workflow; preserve actual accepted behavior/evidence contracts and task oracle/legal authority. No efficacy or runtime qualification.",
+    "files": [
+      {
+        "path": "plans/rules-kernel-coverage/README.md",
+        "beforeSha256": "6ac8ea51da66e1224d0dfcfd3beaffc3c64eb0157bf061634878c202c6f715a2",
+        "afterSha256": "bff27909eae9e39dc77fa0e27e3c8d74e18530d8676786b5e40d5850d4ac50c1",
+        "beforeBytes": 12583,
+        "afterBytes": 11281,
+        "deletedBytes": 1302,
+        "deletedSourceLines": [220, 222, 223, 225, 226, 227],
+        "deletedSourceLinesAtHead": [
+          192, 194, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207,
+          211, 212, 213, 221, 222, 224, 225, 226, 227, 228, 233, 234, 235, 236,
+          255, 257, 258, 260, 261, 262
+        ]
+      },
+      {
+        "path": "plans/rules-kernel-coverage/PRD_B_C_COVERAGE_AND_GENERATOR_READINESS.md",
+        "beforeSha256": "d31fc5c2ebc37ec028d3d1cfae9b21fa1fd99a2b05811d2be4a01a892c63c14a",
+        "afterSha256": "2ff37dfa039fc8e267cfdd53ede936f1dd77d247a1198ae057efdcbc25f61799",
+        "beforeBytes": 4019,
+        "afterBytes": 3794,
+        "deletedBytes": 225,
+        "deletedSourceLines": [71, 72, 76, 77],
+        "deletedSourceLinesAtHead": [71, 72, 76, 77, 78]
+      }
+    ],
+    "updatedOriginalClaimNodes": [
+      "/claims/48",
+      "/claims/49",
+      "/claims/52",
+      "/claims/54",
+      "/claims/55",
+      "/claims/56",
+      "/claims/58",
+      "/claims/61",
+      "/claims/62"
     ]
   }
 }

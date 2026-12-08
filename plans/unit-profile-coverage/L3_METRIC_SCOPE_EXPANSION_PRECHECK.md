@@ -1,6 +1,5 @@
 # Inventory support evidence
 
-Keep class/subclass row classification separate from spell-list pressure.
 Catalog admission alone does not establish runtime support: every claimed
 closure needs evidence for its actual owner and supported behavior.
 Truth of all row classifications and evidence, autonomous-control exclusion,

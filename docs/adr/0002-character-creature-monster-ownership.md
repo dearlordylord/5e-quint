@@ -1,6 +1,4 @@
-# Character ownership constraints
+# Character ownership
 
-Quint owns creation and advancement semantics. MCP and app persistence must use
-canonical draft/sheet records; battle projections must not write authored sheet
-facts or become another authored owner. Parity checks must cover reconstruction,
-legality, advancement and sheet-to-battle handoffs.
+[Character Battle projection](../../packages/character-battle-runtime/src/character-sheet-battle-init.ts)
+implements the sheet-to-battle handoff.

@@ -455,7 +455,7 @@
       "concept": "Store durable combat facts and the origin references needed for discovery. Do not store partial ordinary procedures or duplicate derivable state.",
       "dispositionRef": "state",
       "sourceText": "Store durable combat facts and the origin references needed for discovery.\nDo not store partial ordinary procedures or duplicate derivable state.\n",
-      "terminalProseDisposition": "Retain prohibition on partial ordinary procedure/derivable-state storage as a durable-state acceptance constraint; current state types do not globally prohibit every future duplication.",
+      "terminalProseDisposition": "Prune durable-only/non-derivable-state authoring judgment under frozen C. Retain adjacent factual composition/Battle ownership and unsupported-content admission failure contract.",
       "terminalOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-subjects.ts",
@@ -663,7 +663,7 @@
       "concept": "Use deterministic tests for catalog width; bounded MBT for risky composed behavior. Quint authors expected semantics: never generate expected QNT state from TypeScript results. Each MBT witness must:",
       "dispositionRef": "judgment",
       "sourceText": "Use deterministic tests for catalog width; bounded MBT for risky composed\nbehavior. Quint authors expected semantics: never generate expected QNT state\nfrom TypeScript results. Each MBT witness must:\n",
-      "terminalProseDisposition": "Drop deterministic-versus-MBT task-selection advice. Retain independent Quint expected semantics; TypeScript output must not author its own oracle.",
+      "terminalProseDisposition": "Prune expected-state independence and test-selection authoring directions under frozen C; no general oracle-independence enforcement claimed.",
       "terminalOwners": ["packages/battle-runtime/README.md"],
       "sourceDispositionComplete": true
     },
@@ -676,7 +676,7 @@
       "dispositionRef": "witness",
       "qualificationLimit": "Scoped production-damage-driver-qualification.json: one deterministic driver fails when applyScenario bypasses production applyBattleHitPointDamage and passes after byte-identical restoration. No all-driver invocation, duplicate-logic exclusion, full state-space or shared-algebra-wide coverage claim; parent remains OPEN.",
       "sourceText": "- pair a small `*.mbt.qnt` root with a `src/*.mbt.test.ts` driver;\n- import small pure leaves and state fixture bounds;\n- project narrow mechanical facts, not full state or authored records;\n- call production entrypoints and use `WitnessProtocol[h]`.\n",
-      "terminalProseDisposition": "Remove existing structural closure/protocol inventory. Retain explicit fixture bounds, narrow mechanical projections and actual production calls without duplicated reducer logic; broad enforcement remains OPEN.",
+      "terminalProseDisposition": "Prune fixture bounds, mechanical projection and production-entrypoint authoring directions under frozen C. Retain existing witness-closure navigation only; scoped historical qualification remains bounded.",
       "terminalOwners": [
         "scripts/check-mbt-driver-closure.cjs",
         "scripts/check-qnt-inventory.cjs"
@@ -691,7 +691,7 @@
       "concept": "See [the death-save model](battle-runtime-death-saving-throw.mbt.qnt) and [driver](src/death-saving-throw.mbt.test.ts) for a small example. Cite local SRD passages in rules behavior/tests; put ambiguous modeling choices ",
       "dispositionRef": "judgment",
       "sourceText": "See [the death-save model](battle-runtime-death-saving-throw.mbt.qnt) and\n[driver](src/death-saving-throw.mbt.test.ts) for a small example.\nCite local SRD passages in rules behavior/tests; put ambiguous modeling choices\nin [ASSUMPTIONS.md](../../ASSUMPTIONS.md).\n",
-      "terminalProseDisposition": "Drop example selection. Retain local SRD citation and explicit ambiguous-modeling-choice ownership in ASSUMPTIONS.md; source references are not correctness proofs.",
+      "terminalProseDisposition": "Prune example selection, SRD citation and assumption-writing directions under frozen C.",
       "terminalOwners": ["packages/battle-runtime/README.md"],
       "sourceDispositionComplete": true
     },
@@ -1019,5 +1019,22 @@
   "sourceDispositionFollowup": {
     "scope": "Exact source identity and original rows/history preserved; per-claim terminal source decisions do not change historical qualification. Retained universal acceptance is not product completion.",
     "checks": "No tests, builds or model runs for this source disposition pass."
+  },
+  "terminalRuntimeGuidancePruning": {
+    "sourceSha256": "3a56411ecc53f5e07e583189cefebdf81dc1cd46f40a1412c3336637780528f9",
+    "sourceBytes": 1371,
+    "afterSha256": "f82b14b41c69984168a8ce457e33a9d899f19b6d65c9acb084a56d3619391e2a",
+    "afterBytes": 966,
+    "decision": "Frozen A/B/C selects C; prune unearned standing engineering instructions while retaining product behavior, definitions, ownership navigation and publishing authority.",
+    "claims": [
+      {
+        "sourceUtf8Span": [643, 1001],
+        "sourceSha256": "83b3da6e642b3c9903900e77c9a1fd75192746664d0ed93bf77b66bce5265ab8",
+        "sourceText": "MBT witnesses must call production entrypoints without duplicating reducer logic.\nExpected Quint state must be independent of TypeScript results. Declare fixture\nbounds and compare narrow mechanical projections rather than full state or\nauthored records. Cite local SRD passages; record ambiguous modeling choices in\n[ASSUMPTIONS.md](../../ASSUMPTIONS.md).\n\n",
+        "terminalDisposition": "Frozen C prune of future contributor procedure or architectural judgment; no universal enforcement inferred from linked owners.",
+        "replacement": ""
+      }
+    ],
+    "qualification": "Editorial terminal disposition only. Prior source hashes, claims and qualification history preserved. No tests, native runs or generators invoked."
   }
 }

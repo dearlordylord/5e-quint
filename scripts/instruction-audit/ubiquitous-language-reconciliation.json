@@ -771,7 +771,8 @@
         "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
         ".references/srd-5.2.1/rules-glossary.md#simultaneous-effects"
       ],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [56, 56],
@@ -2205,7 +2206,8 @@
         ".references/srd-5.2.1/rules-glossary.md#condition",
         "packages/shared-algebras/src/conditions-algebra.ts"
       ],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [138, 138],
@@ -2554,7 +2556,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts:ActiveOngoingFeatureOccurrence",
         ".references/srd-5.2.1/rules-glossary.md#condition"
       ],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [169, 169],
@@ -2614,7 +2617,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts:ActiveOngoingFeatureOccurrence",
         ".references/srd-5.2.1/rules-glossary.md#condition"
       ],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [174, 174],
@@ -2629,7 +2633,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts:ActiveOngoingFeatureOccurrence",
         ".references/srd-5.2.1/rules-glossary.md#condition"
       ],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [176, 176],
@@ -2659,7 +2664,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts:ActiveOngoingFeatureOccurrence",
         ".references/srd-5.2.1/rules-glossary.md#condition"
       ],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [179, 179],
@@ -2704,7 +2710,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts:ActiveOngoingFeatureOccurrence",
         ".references/srd-5.2.1/rules-glossary.md#condition"
       ],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [182, 182],
@@ -2719,7 +2726,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts:ActiveOngoingFeatureOccurrence",
         ".references/srd-5.2.1/rules-glossary.md#condition"
       ],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [184, 184],
@@ -2764,7 +2772,8 @@
         "packages/battle-runtime/src/battle-state-execution.ts:ActiveOngoingFeatureOccurrence",
         ".references/srd-5.2.1/rules-glossary.md#condition"
       ],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [188, 188],
@@ -3915,7 +3924,8 @@
       "concept": "| **Holding / Wielding** | The SRD-facing concept for what a creature has in hand. Use this language in rules and docs; avoid inventing handedness terms that the SRD does not define | Main hand, off hand, left hand, right hand |",
       "disposition": "Retain original distinct semantic contract verbatim: boundary versus duration, Ready response variants, Knock Out, free-hand/hand occupancy, and table-owned path adjudication are not replaced by a generic link.",
       "owners": [".references/srd-5.2.1/equipment.md#properties"],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [254, 254],
@@ -4243,7 +4253,8 @@
         "packages/battle-runtime/src/active-effect/types.ts",
         ".references/srd-5.2.1/spells.md"
       ],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [271, 271],
@@ -4259,7 +4270,8 @@
         "packages/battle-runtime/src/active-effect/types.ts",
         ".references/srd-5.2.1/spells.md"
       ],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [273, 273],
@@ -6796,7 +6808,8 @@
         ".references/srd-5.2.1/rules-glossary.md#passive-perception",
         ".references/srd-5.2.1/rules-glossary.md#immunity"
       ],
-      "sourceDispositionComplete": true
+      "sourceDispositionComplete": true,
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [433, 433],
@@ -7780,5 +7793,70 @@
     "bytes": 69340,
     "sha256": "ae46bfb91caee2d33a4865d7b04ba36047b93483dbbbaad430bca86a4e5651f1",
     "scope": "Post-format source identity only; no product, runtime or empirical qualification."
+  },
+  "wholeCorpusRetentionPruning": {
+    "policy": "Both preregistered three-replicate two-task cohorts selected C. Source disposition is not empirical text-retention qualification. Delete optional standing engineering guidance; preserve independently accepted product/task authority without claiming efficacy.",
+    "files": [
+      {
+        "path": "UBIQUITOUS_LANGUAGE.md",
+        "beforeSha256": "ae46bfb91caee2d33a4865d7b04ba36047b93483dbbbaad430bca86a4e5651f1",
+        "afterSha256": "f4ae91ffc5452c9f15702a1e603c3571211d74c0400377095dbe117b0e8ee84b",
+        "beforeBytes": 69340,
+        "afterBytes": 67641,
+        "deletedBytes": 1699,
+        "sourceLineSpans": [
+          [59, 59],
+          [154, 154],
+          [182, 183],
+          [298, 299]
+        ],
+        "action": "delete-unearned-standing-engineering-guidance",
+        "preserved": "Independent functional task/output acceptance, domain facts and operator/publication authority remain; no runtime implementation or admission predicate retired."
+      }
+    ],
+    "updatedOriginalClaimNodes": [
+      "/claims/59",
+      "/claims/170",
+      "/claims/199",
+      "/claims/200",
+      "/claims/333",
+      "/claims/334"
+    ],
+    "runtimeQualification": "No tests, compiler, model, generator, runtime changes or fresh enforcement claim."
+  },
+  "finalNormativeCueSweep": {
+    "policy": "Whole remaining 88-path normative-cue source review; no whole-file product exemption. Delete optional contributor/proof-design/branch-review workflow; preserve actual accepted behavior/evidence contracts and task oracle/legal authority. No efficacy or runtime qualification.",
+    "files": [
+      {
+        "path": "UBIQUITOUS_LANGUAGE.md",
+        "beforeSha256": "4988eb51e28f822bee557efdff56fffd0338a42e721e9d7145e402d591f13bd3",
+        "afterSha256": "f4ae91ffc5452c9f15702a1e603c3571211d74c0400377095dbe117b0e8ee84b",
+        "beforeBytes": 68405,
+        "afterBytes": 67641,
+        "deletedBytes": 764,
+        "deletedSourceLines": [
+          183, 186, 187, 192, 267, 303, 304, 305, 306, 407, 408
+        ],
+        "deletedSourceLinesAtHead": [
+          59, 154, 176, 182, 183, 187, 190, 191, 196, 271, 298, 299, 310, 311,
+          312, 313, 414, 415
+        ]
+      }
+    ],
+    "updatedOriginalClaimNodes": [
+      "/claims/170",
+      "/claims/195",
+      "/claims/199",
+      "/claims/200",
+      "/claims/202",
+      "/claims/205",
+      "/claims/206",
+      "/claims/209",
+      "/claims/313",
+      "/claims/333",
+      "/claims/334",
+      "/claims/509",
+      "/claims/59"
+    ]
   }
 }

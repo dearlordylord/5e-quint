@@ -189,28 +189,7 @@ During bootstrap, transitional statuses are allowed so the baseline can be
 audited. After closure, new reducer semantics should enter only as `covered`,
 `boundary-only`, or `unsupported-by-admission`.
 
-## New Feature Flow
-
-New reducer semantics are QNT-first:
-
-1. Read RAW from `.references/srd-5.2.1/` and check `UBIQUITOUS_LANGUAGE.md`.
-2. Add or extend semantic obligation rows.
-3. Add QNT owner/procedure before the runtime change; add a profile mapping
-   when the obligation is Surface-backed.
-4. Add focused random MBT or deterministic QNT replay witness against production
-   TS while TS remains the implementation. Use a profile-scoped `runtime-test`
-   witness only when the profile ledger already records QNT proof ownership and
-   the remaining evidence gap is the deterministic TS reducer path.
-5. Implement the reducer against the modeled shape.
-6. Add deterministic Surface admission/projection evidence when Surface records
-   reach the profile.
-7. Run `pnpm rules-kernel-coverage:check` and the relevant witness test.
-
 ## Parity Witness Modes
-
-The default witness for reducer procedures is focused MBT with random traces.
-Use it for sequencing, holes, reactions, resources, active-effect lifecycle,
-interleavings, and any behavior where branch interaction is the risk.
 
 Deterministic QNT replay is a replay witness, not MBT coverage. It is
 acceptable for fixed projection/scalar checks or tiny finite state-transition
@@ -218,22 +197,8 @@ fixtures where the goal is to compare a known QNT-owned projection against
 production TS. The checker owns `run()`/`stateCheck()` admission. Do not describe
 deterministic replay as narrow, selected, or broad MBT coverage.
 
-An index-gated replay such as `qReplayIndex` is not the general MBT
-architecture. It may be used only when all of these are true:
-
-- the obligation is small enough that the intended cases are explicitly named;
-- the fixture is closed over those named cases and random exploration would add
-  no sequencing or interleaving value;
-- the replay does not stand in for sequencing or interleaving coverage;
-- a future reviewer can tell why focused random MBT would be the wrong tool.
-
 The checker requires the replay witness kind and a non-empty rationale. It cannot
 establish that the rationale is correct or the named cases are sufficient.
-
-Branch rarity is not enough reason to use index-gating. If the case list grows,
-if action ordering matters beyond the fixture, or if the runtime has meaningful
-cross-step choices, promote the witness to focused MBT instead of copying the
-index-gated pattern.
 
 Selected Unit identity replay in `plans/unit-profile-coverage/` is a separate
 content-evidence pattern: it proves concrete Unit ids bind to production
@@ -251,15 +216,6 @@ when the executable semantic claim is a checked registry join, protocol
 vocabulary mapping, or boundary inventory contract rather than a reducer trace.
 They must not be used as a substitute for QNT replay or MBT when runtime state
 transition behavior is the obligation.
-
-## Anti-Explosion Rule
-
-Do not model `Surface record x battle state x character build x target x dice x
-reaction x effect` as one state space.
-
-Model reusable procedure shapes and shallow composition contracts. Surface
-catalog breadth remains deterministic admission/projection coverage. Integrated
-MBT remains selective and high-risk.
 
 Generated Markdown is an on-demand view of the structured records.
 `generated-reports.sha256` retains the exact rendering check, including report

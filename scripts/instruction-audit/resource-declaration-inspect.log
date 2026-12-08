@@ -1,0 +1,33 @@
+
+> @ declarations:diagnose /tmp/dnd-instruction-audit-pr
+> node scripts/raw-swarm/declaration-diagnostics.mjs --inspect .audit/final-resource-declarations-20261208-0145/declarations
+
+{
+  "mode": "inspect",
+  "declarationsDirectory": "/tmp/dnd-instruction-audit-pr/.audit/final-resource-declarations-20261208-0145/declarations",
+  "actual": {
+    "measure": {
+      "files": 425,
+      "bytes": 10288384
+    },
+    "pathLedgerSha256": "44d9b75807efc8d3299b62d3ba43fe7ac4b1f145cc9590294f4aa3a7676dd0af",
+    "contentLedgerSha256": "eba3bade250e4f999a0c7f9ce0b4e2014f2bf4a7d57b58485353a9ed207ab315"
+  },
+  "matchesReview": true,
+  "reviewed": {
+    "comparisonBaseline": {
+      "commit": "993cb0b11152316f8bd7e16693366267bf2ee16d",
+      "files": 530,
+      "bytes": 4667450,
+      "pathLedgerSha256": "fd48241ce438eb0f780a8fc8bfaf0035af6f4d0c686f2590dbe965420794083e"
+    },
+    "measure": {
+      "files": 425,
+      "bytes": 10288384
+    },
+    "pathLedgerSha256": "44d9b75807efc8d3299b62d3ba43fe7ac4b1f145cc9590294f4aa3a7676dd0af",
+    "contentLedgerSha256": "eba3bade250e4f999a0c7f9ce0b4e2014f2bf4a7d57b58485353a9ed207ab315"
+  },
+  "durationMilliseconds": 41.35788300000013
+}
+Declaration diagnostic wall time: 3413 ms

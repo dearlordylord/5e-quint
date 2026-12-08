@@ -18,7 +18,8 @@
           "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [80, 1036],
-          "sourceText": "The engine is QNT-verified via MBT parity and the long-term goal is generating implementations in multiple language targets from one Quint source. A whole-battle Quint model is infeasible because the `creature x turn x effect x hole x fill` cross-product explodes the MBT state space. Therefore the QNT corpus is structured as a forest of small composite slices that `import` shared atomic rule files, each slice with its own bounded MBT trace generator (state minimal, variability pushed into per-action `nondet`/fills). Composition across slices lives at the production reducer (command dispatch) and at one bounded-fixture-world integration MBT that witnesses cross-slice sequencing (never a generation input). Each language-target implementation owns an independent MBT harness against the same Quint source via that language's `quint-connect` equivalent; the Target Language Adapter does not supply that harness, and harnesses do not call each other.\n"
+          "sourceText": "The engine is QNT-verified via MBT parity and the long-term goal is generating implementations in multiple language targets from one Quint source. A whole-battle Quint model is infeasible because the `creature x turn x effect x hole x fill` cross-product explodes the MBT state space. Therefore the QNT corpus is structured as a forest of small composite slices that `import` shared atomic rule files, each slice with its own bounded MBT trace generator (state minimal, variability pushed into per-action `nondet`/fills). Composition across slices lives at the production reducer (command dispatch) and at one bounded-fixture-world integration MBT that witnesses cross-slice sequencing (never a generation input). Each language-target implementation owns an independent MBT harness against the same Quint source via that language's `quint-connect` equivalent; the Target Language Adapter does not supply that harness, and harnesses do not call each other.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [3, 3],
@@ -40,7 +41,8 @@
           "proseDisposition": "condensed-open",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [80, 1036],
-          "sourceText": "The engine is QNT-verified via MBT parity and the long-term goal is generating implementations in multiple language targets from one Quint source. A whole-battle Quint model is infeasible because the `creature x turn x effect x hole x fill` cross-product explodes the MBT state space. Therefore the QNT corpus is structured as a forest of small composite slices that `import` shared atomic rule files, each slice with its own bounded MBT trace generator (state minimal, variability pushed into per-action `nondet`/fills). Composition across slices lives at the production reducer (command dispatch) and at one bounded-fixture-world integration MBT that witnesses cross-slice sequencing (never a generation input). Each language-target implementation owns an independent MBT harness against the same Quint source via that language's `quint-connect` equivalent; the Target Language Adapter does not supply that harness, and harnesses do not call each other.\n"
+          "sourceText": "The engine is QNT-verified via MBT parity and the long-term goal is generating implementations in multiple language targets from one Quint source. A whole-battle Quint model is infeasible because the `creature x turn x effect x hole x fill` cross-product explodes the MBT state space. Therefore the QNT corpus is structured as a forest of small composite slices that `import` shared atomic rule files, each slice with its own bounded MBT trace generator (state minimal, variability pushed into per-action `nondet`/fills). Composition across slices lives at the production reducer (command dispatch) and at one bounded-fixture-world integration MBT that witnesses cross-slice sequencing (never a generation input). Each language-target implementation owns an independent MBT harness against the same Quint source via that language's `quint-connect` equivalent; the Target Language Adapter does not supply that harness, and harnesses do not call each other.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [7, 11],
@@ -106,7 +108,8 @@
           "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [2017, 2602],
-          "sourceText": "This ordering is required to calibrate both sides of the oracle boundary. It\nproves that the QNT projection is implementable, that its adapter mapping is\ncorrect, and that it agrees with the repository's production behavior before a\nfresh language target is blamed for divergence. Without the TS calibration, a\ncleanroom failure cannot distinguish a QNT defect, a harness/bridge defect, and\na target implementation defect. The cleanroom is intended to test portability\nof a known integrated specification, not to become the first place an orphaned\nQNT rule acquires an implementation.\n"
+          "sourceText": "This ordering is required to calibrate both sides of the oracle boundary. It\nproves that the QNT projection is implementable, that its adapter mapping is\ncorrect, and that it agrees with the repository's production behavior before a\nfresh language target is blamed for divergence. Without the TS calibration, a\ncleanroom failure cannot distinguish a QNT defect, a harness/bridge defect, and\na target implementation defect. The cleanroom is intended to test portability\nof a known integrated specification, not to become the first place an orphaned\nQNT rule acquires an implementation.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [31, 37],
@@ -117,7 +120,8 @@
           "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [2603, 3080],
-          "sourceText": "“Exhaustive” applies to active semantic obligations, cleanroom-facing branch\nactions, supported-profile joins, and language-level dispatch. It does not mean\nthat every `.qnt` file needs a production handler: proof-only examples,\ninductive companions, type-vocabulary leaves, and witness protocol leaves are\nclassified separately. It also does not claim\nexhaustive whole-battle state-space coverage; cross-slice integration remains\nthe bounded-fixture tier described below.\n"
+          "sourceText": "“Exhaustive” applies to active semantic obligations, cleanroom-facing branch\nactions, supported-profile joins, and language-level dispatch. It does not mean\nthat every `.qnt` file needs a production handler: proof-only examples,\ninductive companions, type-vocabulary leaves, and witness protocol leaves are\nclassified separately. It also does not claim\nexhaustive whole-battle state-space coverage; cross-slice integration remains\nthe bounded-fixture tier described below.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [41, 43],
@@ -128,7 +132,8 @@
           "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [3104, 3310],
-          "sourceText": "- **Monolithic whole-battle QNT** — rejected because Apalache record-set\n  enumeration becomes infeasible for large records and MBT trace generation\n  slows sharply with broad behavioral import closures.\n"
+          "sourceText": "- **Monolithic whole-battle QNT** — rejected because Apalache record-set\n  enumeration becomes infeasible for large records and MBT trace generation\n  slows sharply with broad behavioral import closures.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [44, 44],
@@ -139,7 +144,8 @@
           "proseDisposition": "condensed-open",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [3310, 3530],
-          "sourceText": "- **Cross-language harness coupling (one harness driving multiple language implementations via FFI)** — rejected; entangles language targets, breaks linear scaling for adding new languages, adds plumbing nobody needs.\n"
+          "sourceText": "- **Cross-language harness coupling (one harness driving multiple language implementations via FFI)** — rejected; entangles language targets, breaks linear scaling for adding new languages, adds plumbing nobody needs.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [48, 48],
@@ -150,7 +156,8 @@
           "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [3548, 3750],
-          "sourceText": "- \"100% QNT coverage\" is exhaustive for atomic + composite + per-Unit-identity tiers and _bounded-fixture_ for cross-slice sequencing; the combinatorial whole-battle space is deliberately out of scope.\n"
+          "sourceText": "- \"100% QNT coverage\" is exhaustive for atomic + composite + per-Unit-identity tiers and _bounded-fixture_ for cross-slice sequencing; the combinatorial whole-battle space is deliberately out of scope.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [49, 51],
@@ -183,7 +190,8 @@
           "proseDisposition": "condensed-open",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [4266, 4402],
-          "sourceText": "- Adding a new language target = that Target owns its harness + per-slice drivers; no QNT changes, no changes to other languages' code.\n"
+          "sourceText": "- Adding a new language target = that Target owns its harness + per-slice drivers; no QNT changes, no changes to other languages' code.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [57, 57],
@@ -216,7 +224,8 @@
           "proseDisposition": "deleted-overstatement-or-code-restatement",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [5554, 5658],
-          "sourceText": "This yields three enforceable rules, consistent with \"state minimal, composition at the reducer\" above:\n"
+          "sourceText": "This yields three enforceable rules, consistent with \"state minimal, composition at the reducer\" above:\n",
+          "terminalProseDisposition": "Delete the prose restatement; retain navigation to existing executable owner scripts/check-mbt-driver-closure.cjs within its previously qualified scope. No expanded enforcement claim. Exact parts: terminalEngineeringPrune.sourceClaims[2]."
         },
         {
           "sourceLines": [63, 63],
@@ -227,7 +236,8 @@
           "proseDisposition": "deleted-overstatement-or-code-restatement",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [5659, 5940],
-          "sourceText": "- **Simulated `*.mbt.qnt` drivers import leaves only** — small pure modules of types/tags and `pure def` facts, never a barrel or a behavioural rule module. Enforced by `scripts/check-mbt-driver-closure.cjs` (transitive import file-count ≤ 8), run in `pnpm quality:milestone`.\n"
+          "sourceText": "- **Simulated `*.mbt.qnt` drivers import leaves only** — small pure modules of types/tags and `pure def` facts, never a barrel or a behavioural rule module. Enforced by `scripts/check-mbt-driver-closure.cjs` (transitive import file-count ≤ 8), run in `pnpm quality:milestone`.\n",
+          "terminalProseDisposition": "Delete the prose restatement; retain navigation to existing executable owner scripts/check-mbt-driver-closure.cjs within its previously qualified scope. No expanded enforcement claim. Exact parts: terminalEngineeringPrune.sourceClaims[2]."
         },
         {
           "sourceLines": [64, 64],
@@ -238,7 +248,8 @@
           "proseDisposition": "deleted-overstatement-or-code-restatement",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [5940, 6174],
-          "sourceText": "- **Type-vocabulary modules stay free of behavioural imports.** A widely-imported type module (e.g. `battle-runtime-model`) must source any type it needs from a leaf shared with the behaviour, never by importing the behaviour itself.\n"
+          "sourceText": "- **Type-vocabulary modules stay free of behavioural imports.** A widely-imported type module (e.g. `battle-runtime-model`) must source any type it needs from a leaf shared with the behaviour, never by importing the behaviour itself.\n",
+          "terminalProseDisposition": "Delete the prose restatement; retain navigation to existing executable owner scripts/check-mbt-driver-closure.cjs within its previously qualified scope. No expanded enforcement claim. Exact parts: terminalEngineeringPrune.sourceClaims[2]."
         },
         {
           "sourceLines": [65, 65],
@@ -249,7 +260,8 @@
           "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [6174, 6580],
-          "sourceText": "- **Prefer literal projection witnesses over computed-oracle drivers.** A deterministic scenario should assert its SRD outcome as literal facts (self-contained, fast). Import the rule reducer to _derive_ the projection only when it genuinely depends on mutable state the reducer computes; never reimplement the rule inside the witness to avoid the import — that duplicates rule logic and weakens parity.\n"
+          "sourceText": "- **Prefer literal projection witnesses over computed-oracle drivers.** A deterministic scenario should assert its SRD outcome as literal facts (self-contained, fast). Import the rule reducer to _derive_ the projection only when it genuinely depends on mutable state the reducer computes; never reimplement the rule inside the witness to avoid the import — that duplicates rule logic and weakens parity.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: no duplicated reducer algorithm to avoid imports; local procedure facts and typed protocol storage imperative. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [69, 69],
@@ -260,7 +272,8 @@
           "proseDisposition": "partly-deleted",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [6641, 7123],
-          "sourceText": "Battle-runtime MBT witnesses use `packages/battle-runtime/battle-runtime-witness-protocol.qnt` for replay protocol state. The leaf defines `WitnessResult`, `WitnessInvalidReason`, and `WitnessProtocol[h]` plus pure helper constructors such as `witnessInit`, `witnessNeedsHoles`, `witnessResolved`, and `witnessInvalid`. Witnesses keep procedure-specific facts in their local state record, while protocol outcome, invalid reason, and open-hole state live in a typed protocol record.\n"
+          "sourceText": "Battle-runtime MBT witnesses use `packages/battle-runtime/battle-runtime-witness-protocol.qnt` for replay protocol state. The leaf defines `WitnessResult`, `WitnessInvalidReason`, and `WitnessProtocol[h]` plus pure helper constructors such as `witnessInit`, `witnessNeedsHoles`, `witnessResolved`, and `witnessInvalid`. Witnesses keep procedure-specific facts in their local state record, while protocol outcome, invalid reason, and open-hole state live in a typed protocol record.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: no duplicated reducer algorithm to avoid imports; local procedure facts and typed protocol storage imperative. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [69, 69],
@@ -271,7 +284,8 @@
           "proseDisposition": "partly-deleted",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [6641, 7123],
-          "sourceText": "Battle-runtime MBT witnesses use `packages/battle-runtime/battle-runtime-witness-protocol.qnt` for replay protocol state. The leaf defines `WitnessResult`, `WitnessInvalidReason`, and `WitnessProtocol[h]` plus pure helper constructors such as `witnessInit`, `witnessNeedsHoles`, `witnessResolved`, and `witnessInvalid`. Witnesses keep procedure-specific facts in their local state record, while protocol outcome, invalid reason, and open-hole state live in a typed protocol record.\n"
+          "sourceText": "Battle-runtime MBT witnesses use `packages/battle-runtime/battle-runtime-witness-protocol.qnt` for replay protocol state. The leaf defines `WitnessResult`, `WitnessInvalidReason`, and `WitnessProtocol[h]` plus pure helper constructors such as `witnessInit`, `witnessNeedsHoles`, `witnessResolved`, and `witnessInvalid`. Witnesses keep procedure-specific facts in their local state record, while protocol outcome, invalid reason, and open-hole state live in a typed protocol record.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: no duplicated reducer algorithm to avoid imports; local procedure facts and typed protocol storage imperative. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [71, 74],
@@ -282,7 +296,8 @@
           "proseDisposition": "deleted-judgment-guidance-under-frozen-C",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [7124, 7428],
-          "sourceText": "The decision rule for Quint picks is:\n\n- use picks for input sampling, such as die results, slot levels, or other table facts whose sampled value is forwarded to the production driver;\n- keep separate actions for different procedure paths, such as discovery, fill, rejection, interrupt, or resume steps.\n"
+          "sourceText": "The decision rule for Quint picks is:\n\n- use picks for input sampling, such as die results, slot levels, or other table facts whose sampled value is forwarded to the production driver;\n- keep separate actions for different procedure paths, such as discovery, fill, rejection, interrupt, or resume steps.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: no duplicated reducer algorithm to avoid imports; local procedure facts and typed protocol storage imperative. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [76, 76],
@@ -294,7 +309,8 @@
           "qualificationLimit": "Mixed original line includes an independent mechanical algorithm-duplication clause. Existing structural import/closure gates do not qualify semantic duplication.",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [7429, 7709],
-          "sourceText": "Literal witnesses still state their expected outcomes in Quint. A conditional literal keyed by a picked value is acceptable because the value travels in the trace; importing a reducer or reimplementing one inside the witness is still reserved for genuine computed-oracle drivers.\n"
+          "sourceText": "Literal witnesses still state their expected outcomes in Quint. A conditional literal keyed by a picked value is acceptable because the value travels in the trace; importing a reducer or reimplementing one inside the witness is still reserved for genuine computed-oracle drivers.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: no duplicated reducer algorithm to avoid imports; local procedure facts and typed protocol storage imperative. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [78, 78],
@@ -305,7 +321,8 @@
           "proseDisposition": "deleted-overstatement-or-code-restatement",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [7710, 7961],
-          "sourceText": "`scripts/check-mbt-driver-closure.cjs`, run by `pnpm quality:milestone`, enforces the import-closure budget and rejects untyped witness replay storage. Scenario branches should be typed local outcome variants or encoded directly in `WitnessProtocol`.\n"
+          "sourceText": "`scripts/check-mbt-driver-closure.cjs`, run by `pnpm quality:milestone`, enforces the import-closure budget and rejects untyped witness replay storage. Scenario branches should be typed local outcome variants or encoded directly in `WitnessProtocol`.\n",
+          "terminalProseDisposition": "Delete the prose restatement; retain navigation to existing executable owner scripts/check-mbt-driver-closure.cjs within its previously qualified scope. No expanded enforcement claim. Exact parts: terminalEngineeringPrune.sourceClaims[2]."
         },
         {
           "sourceLines": [78, 78],
@@ -316,7 +333,8 @@
           "proseDisposition": "partly-deleted",
           "sourceDispositionComplete": true,
           "sourceUtf8Span": [7710, 7961],
-          "sourceText": "`scripts/check-mbt-driver-closure.cjs`, run by `pnpm quality:milestone`, enforces the import-closure budget and rejects untyped witness replay storage. Scenario branches should be typed local outcome variants or encoded directly in `WitnessProtocol`.\n"
+          "sourceText": "`scripts/check-mbt-driver-closure.cjs`, run by `pnpm quality:milestone`, enforces the import-closure budget and rejects untyped witness replay storage. Scenario branches should be typed local outcome variants or encoded directly in `WitnessProtocol`.\n",
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: no duplicated reducer algorithm to avoid imports; local procedure facts and typed protocol storage imperative. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
         },
         {
           "sourceLines": [1, 1],
@@ -327,7 +345,8 @@
           "concept": "# Forest of QNT slices, no single top, sibling Target-owned language harnesses",
           "dispositionRef": "decision",
           "proseDisposition": "Historical section navigation; original heading retired or condensed with owning section. No independent behavior or product acceptance.",
-          "sourceDispositionComplete": true
+          "sourceDispositionComplete": true,
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [5, 5],
@@ -338,7 +357,8 @@
           "concept": "## TypeScript calibration before another language target",
           "dispositionRef": "decision",
           "proseDisposition": "Historical section navigation; original heading retired or condensed with owning section. No independent behavior or product acceptance.",
-          "sourceDispositionComplete": true
+          "sourceDispositionComplete": true,
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [39, 39],
@@ -349,7 +369,8 @@
           "concept": "## Considered options",
           "dispositionRef": "decision",
           "proseDisposition": "Historical section navigation; original heading retired or condensed with owning section. No independent behavior or product acceptance.",
-          "sourceDispositionComplete": true
+          "sourceDispositionComplete": true,
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [46, 46],
@@ -360,7 +381,8 @@
           "concept": "## Consequences",
           "dispositionRef": "decision",
           "proseDisposition": "Historical section navigation; original heading retired or condensed with owning section. No independent behavior or product acceptance.",
-          "sourceDispositionComplete": true
+          "sourceDispositionComplete": true,
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [55, 55],
@@ -371,7 +393,8 @@
           "concept": "## Refinement (2026-05): the dominant per-trace cost is import-closure instantiation",
           "dispositionRef": "decision",
           "proseDisposition": "Historical section navigation; original heading retired or condensed with owning section. No independent behavior or product acceptance.",
-          "sourceDispositionComplete": true
+          "sourceDispositionComplete": true,
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         },
         {
           "sourceLines": [67, 67],
@@ -382,7 +405,8 @@
           "concept": "## Addendum (2026-06-11): typed witness protocol and picks",
           "dispositionRef": "decision",
           "proseDisposition": "Historical section navigation; original heading retired or condensed with owning section. No independent behavior or product acceptance.",
-          "sourceDispositionComplete": true
+          "sourceDispositionComplete": true,
+          "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
         }
       ]
     }
@@ -392,7 +416,8 @@
       "closed": true,
       "qualification": "Judgment-only strategy and interpretive guidance retired under frozen C selection. Original composition/calibration/target constraints remain independently OPEN; no architecture implementation or individual-document efficacy is inferred.",
       "closureScope": "source disposition only; no new execution or universal engineering enforcement",
-      "acceptanceStatus": "OPEN where retained contract requires qualification"
+      "acceptanceStatus": "OPEN where retained contract requires qualification",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
     },
     "calibration": {
       "closed": true,
@@ -410,7 +435,8 @@
       "qualification": "Future-target ownership decision; no hypothetical target infrastructure or new mandatory check introduced.",
       "closureScope": "source disposition only; no new execution or universal engineering enforcement",
       "acceptanceStatus": "OPEN where retained contract requires qualification",
-      "retainedContractOwner": "docs/adr/0001-forest-of-qnt-slices.md"
+      "retainedContractOwner": "docs/adr/0001-forest-of-qnt-slices.md",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: production reducer composition and bounded-fixture test placement; independent language-target parity harness workflow. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[0]."
     },
     "historical": {
       "closed": true,
@@ -428,7 +454,8 @@
       "closed": true,
       "qualification": "Existing code enforces counted budget8, separately validates discounted pure vocabulary leaves, configured runtime-leaf purity, known forbidden import paths and selected storage patterns, with7 grandfathered computed-oracle drivers. Does not prove leaf-only imports for every possible module, arbitrary renamed storage, rule truth or portable readiness.",
       "closureScope": "source disposition only; no new execution or universal engineering enforcement",
-      "acceptanceStatus": "OPEN where retained contract requires qualification"
+      "acceptanceStatus": "OPEN where retained contract requires qualification",
+      "terminalProseDisposition": "Delete the prose restatement; retain navigation to existing executable owner scripts/check-mbt-driver-closure.cjs within its previously qualified scope. No expanded enforcement claim. Exact parts: terminalEngineeringPrune.sourceClaims[2]."
     },
     "protocol": {
       "owners": [
@@ -438,14 +465,16 @@
       "closed": true,
       "qualification": "Vocabulary facts live in QNT. Known storage patterns are rejected, not a complete proof that every witness uses typed protocol state.",
       "closureScope": "source disposition only; no new execution or universal engineering enforcement",
-      "acceptanceStatus": "OPEN where retained contract requires qualification"
+      "acceptanceStatus": "OPEN where retained contract requires qualification",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: no duplicated reducer algorithm to avoid imports; local procedure facts and typed protocol storage imperative. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
     },
     "witness": {
       "closed": true,
       "qualification": "Literal/computed-oracle choice and pick/action policy retired under frozen C. Independent duplicate-rule-algorithm prohibition remains concise and OPEN; no semantic clone detector or all-driver production-call enforcement is inferred.",
       "closureScope": "source disposition only; no new execution or universal engineering enforcement",
       "acceptanceStatus": "OPEN where retained contract requires qualification",
-      "retainedContractOwner": "docs/adr/0001-forest-of-qnt-slices.md"
+      "retainedContractOwner": "docs/adr/0001-forest-of-qnt-slices.md",
+      "terminalProseDisposition": "Delete standing engineering prose under both frozen C decisions: no duplicated reducer algorithm to avoid imports; local procedure facts and typed protocol storage imperative. Existing implementation and scoped executable checks remain unchanged; this deletes no independent product acceptance or publication authority. Exact removed engineering parts: terminalEngineeringPrune.sourceClaims[1]."
     }
   },
   "existingChecks": [
@@ -483,5 +512,41 @@
     "sourceIdentityUnchanged": true,
     "checksRun": [],
     "limit": "Source binding/classification only; historical check results remain historical and independent product/formal/empirical acceptance remains OPEN."
+  },
+  "terminalEngineeringPrune": {
+    "basis": {
+      "decision": "prune-unqualified-standing-engineering-instruction",
+      "basis": [
+        "scripts/instruction-audit/ablation-v2/task-1-scorecard.json",
+        "scripts/instruction-audit/ablation-consumer/task-2-scorecard.json"
+      ],
+      "qualification": "Both frozen bundle decisions select minimal C. No individual-document efficacy or new enforcement claim; accepted product behavior and publication authority are unchanged."
+    },
+    "sourceClaims": [
+      {
+        "dispositionRefs": ["decision", "target"],
+        "removedStandingRules": [
+          "production reducer composition and bounded-fixture test placement",
+          "independent language-target parity harness workflow"
+        ],
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction"
+      },
+      {
+        "dispositionRefs": ["witness", "protocol"],
+        "removedStandingRules": [
+          "no duplicated reducer algorithm to avoid imports",
+          "local procedure facts and typed protocol storage imperative"
+        ],
+        "terminalDisposition": "prune-unqualified-standing-engineering-instruction"
+      },
+      {
+        "dispositionRefs": ["closure"],
+        "removedStandingRules": ["closure/storage gate description"],
+        "terminalDisposition": "existing-qualified-executable-owner",
+        "owner": "scripts/check-mbt-driver-closure.cjs",
+        "qualification": "Only the previously qualified executable scope; no universal semantic enforcement inferred."
+      }
+    ],
+    "history": "Prior fields describe earlier candidate dispositions. These terminal updates supersede retention of the specified standing engineering rules only."
   }
 }

@@ -68,13 +68,10 @@ past evidence; they are not fresh proof that today's subset or semantics meet
 this acceptance criterion.
 
 C stops at reviewed readiness. It neither implements a generator nor replaces
-TS reducers. Only after C should the project consider building and expanding
-an actual Rust generator.
+TS reducers.
 
 ## Limits
 
-Keep MBT focused on reducer behavior and risky composition. Do not enumerate
-Surface catalog breadth across battle states through MBT. UI display payloads,
-labels, descriptions, sort order and provenance strings remain outside QNT.
+UI display payloads, labels, descriptions, sort order and provenance strings remain outside QNT.
 Historical RAW coverage is evidence rather than a required gate. Unrelated RAW
 coverage drift is outside this work unless it blocks kernel closure.

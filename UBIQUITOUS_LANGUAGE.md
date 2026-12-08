@@ -56,7 +56,6 @@ Mechanics: [Advantage/Disadvantage](./.references/srd-5.2.1/playing-the-game.md#
 
 - **Rider** is project vocabulary, not SRD vocabulary, for a secondary rules payload attached to a specific host procedure, trigger, or outcome. A rider is not a standalone action unless RAW makes it one.
 - An **Attack Damage Rider** is a rider whose host is an attack-roll hit or attack damage step, and whose payload adds, replaces, or modifies attack damage. It is optional only when the source rule gives the player a choice.
-- Prefer domain-specific names at implementation boundaries, such as `attackDamageRider`, `saveDamageReplacement`, or `reactionDamageReduction`, rather than using `rider` alone when the host procedure matters.
 - An **Attack Outcome Trigger** identifies an attack event and the attacks a feature applies to.
   The [authored schema](./packages/surface/src/surface/schema-attack-outcome.ts)
   owns its shape; the [shared algebra](./packages/shared-algebras/src/attack-outcome-trigger-algebra.ts)
@@ -151,7 +150,6 @@ Mechanics: [local SRD](./.references/srd-5.2.1/rules-glossary.md#condition).
 
 ### Canonical Condition Consequences
 
-Use one consequence-indexed question per rules surface rather than scattering condition checks inline.
 The [local SRD conditions](./.references/srd-5.2.1/rules-glossary.md#condition)
 own the individual consequences. [Condition state](./packages/shared-algebras/src/conditions-algebra.ts)
 and its [Quint model](./packages/shared-algebras/proofs/conditions-algebra-inductive.qnt)
@@ -173,27 +171,25 @@ own their supported projections. Quint remains the semantic authority for that m
 - The Attack action and attacks made as part of that action are distinct RAW resources: spend an Action to take the Attack action, then spend attacks produced by that action.
 - `replace_attack` means replacing one attack inside the Attack action. It is not a synonym for spending an Action.
 - Casting an action-time spell is a Magic Action, but Magic Action is not synonymous with casting a spell. Surface/reducer code may treat `unit.kind === "spell"` with action casting time as sufficient for Magic Action, but magical features and magic items can also require it.
-- Action Surge grants an extra Action that excludes Magic. Model that as an action resource carrying the authored Surface `ActionRestriction`, not as a separate Magic-action counter. Its once-per-turn limit and use-count spend/restore are creature-scoped reducer state. Shared or scaled use-count pools are separate resource semantics: examples include several options spending the same pool, or a feature whose available uses scale beyond the current fixed-one-use slice.
+- Action Surge grants an extra Action that excludes Magic. Its once-per-turn limit and use-count spend/restore are creature-scoped reducer state. Shared or scaled use-count pools are separate resource semantics: examples include several options spending the same pool, or a feature whose available uses scale beyond the current fixed-one-use slice.
 
 ### Active Ongoing Feature Occurrences
 
 - An **Active Ongoing Feature Occurrence** is engine state saying a source feature has been activated and is currently contributing rules riders until its modeled boundary, duration, or early-end condition removes it.
 - It is not SRD/authored content and it is not provenance. The authored Unit/Surface feature remains the source of static mechanics such as activation trigger, modifiers, resistance, action restrictions, concentration effects, and early-end predicates.
-- Occurrence state should carry only mutable runtime facts, such as the active source key and current expiry. Do not duplicate display names, source mechanics, or derived support labels into the occurrence.
-- Use this term for Rage/Reckless-style active riders. Avoid `stance` unless the SRD source actually uses that term for the rule being modeled.
 
 ### Table Decisions
 
-- A **Table Decision** is an in-game choice or adjudication made outside the reducer by the players, GM, or table-facing session layer. Prefer this term when discussing who chooses a companion command, action, target, route, placement, or similar tactical input.
+- A **Table Decision** is an in-game choice or adjudication made outside the reducer by the players, GM, or table-facing session layer.
 - A reducer may receive a Table Decision through a technical caller payload, hole, fill, or witness, but that transport is not the domain owner of the choice.
 - Whether one creature counts as another creature's ally or enemy for a rule is a contextual, pairwise Table Decision unless RAW fixes that relationship. It is not a durable creature trait or an encounter-wide partition for the reducer to infer or store.
-- Avoid **Encounter Side**, party/opposition roles, and character/opponent roles. Those classifications collapse table-owned relationships into global state and cannot represent relationships that differ by creature, rule, or moment.
-- **Victory**, **winner**, and **winning side** are not Battle Runtime outcomes. Record the concrete combatant, object, procedure, and resource facts that occurred. Whether those facts satisfy a scenario objective or justify ending combat is a Table Decision; it must not introduce an encounter-wide partition or a derived victory state.
+- Encounter-wide classifications cannot represent table-owned relationships that differ by creature, rule, or moment.
+- **Victory**, **winner**, and **winning side** are not Battle Runtime outcomes. Whether those facts satisfy a scenario objective or justify ending combat is a Table Decision; it must not introduce an encounter-wide partition or a derived victory state.
 
 ### Controlled Creatures And Companions
 
 - A **Companion** is the owner-to-creature relationship established by a source rule for a familiar, steed, summoned spirit, or similar creature. It is not a creature category or global battle role; the related creature remains an ordinary combatant represented through a Character Sheet or Stat Block as applicable.
-- **Companion Control** is the RAW command and turn protocol for a controlled creature: who can command it, what command cost applies, when it takes turns, what default behavior RAW fixes, and which mechanical resources or links are consumed. Avoid phrases such as companion AI, game AI, or autonomous tactical control.
+- **Companion Control** is the RAW command and turn protocol for a controlled creature: who can command it, what command cost applies, when it takes turns, what default behavior RAW fixes, and which mechanical resources or links are consumed.
 - **Companion Execution** is the runtime resolution of a table-selected companion act after any required holes/fills and table-supplied witnesses are available. The runtime may validate legality and apply consequences; it does not choose the act, target, route, placement, or command content.
 
 ## Turn Structure
@@ -252,23 +248,23 @@ Mechanics: [local SRD](./.references/srd-5.2.1/playing-the-game.md#movement-and-
 
 Mechanics: [local SRD](./.references/srd-5.2.1/equipment.md#properties). [Mastery Properties](./.references/srd-5.2.1/equipment.md#mastery-properties) and [Armor](./.references/srd-5.2.1/equipment.md#armor) own their procedures.
 
-| Term                   | Definition                                                                                                                                                 | Aliases to avoid                                                          |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| **Weapon Property**    | A weapon trait defining special mechanics, distinct from a Mastery Property                                                                                | Weapon tag, weapon trait                                                  |
-| **Two-Handed**         | A weapon property meaning the weapon requires two hands when you attack with it                                                                            | Two-hand mode, main-hand only                                             |
-| **Versatile**          | A weapon property allowing use with one or two hands; its alternate damage is for a two-handed melee attack                                                | Flexible weapon mode                                                      |
-| **Mastery Property**   | A weapon-specific technique unlocked by a feature; distinct from ordinary Weapon Properties and the Weapon Mastery class feature                           | Weapon mastery (ambiguous — could mean the class feature or the property) |
-| **Weapon Mastery**     | A class feature unlocking Mastery Properties for selected proficient weapons; choices and reselection follow the class rule                                | —                                                                         |
-| **Cleave**             | A Mastery Property offering an additional melee attack against another creature                                                                            | —                                                                         |
-| **Graze**              | A Mastery Property offering damage when an attack misses                                                                                                   | —                                                                         |
-| **Nick**               | A Mastery Property moving the Light property's extra attack into the Attack action                                                                         | —                                                                         |
-| **Push**               | A Mastery Property offering displacement on a hit                                                                                                          | —                                                                         |
-| **Sap**                | A Mastery Property affecting the target's next Attack Roll                                                                                                 | —                                                                         |
-| **Slow**               | A Mastery Property reducing the target's Speed after a damaging hit                                                                                        | —                                                                         |
-| **Topple**             | A Mastery Property offering a saving throw against becoming Prone                                                                                          | —                                                                         |
-| **Vex**                | A Mastery Property benefiting the attacker's next Attack Roll against the damaged creature                                                                 | —                                                                         |
-| **Donning/Doffing**    | Putting on or removing armor                                                                                                                               | —                                                                         |
-| **Holding / Wielding** | The SRD-facing concept for what a creature has in hand. Use this language in rules and docs; avoid inventing handedness terms that the SRD does not define | Main hand, off hand, left hand, right hand                                |
+| Term                   | Definition                                                                                                                       | Aliases to avoid                                                          |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Weapon Property**    | A weapon trait defining special mechanics, distinct from a Mastery Property                                                      | Weapon tag, weapon trait                                                  |
+| **Two-Handed**         | A weapon property meaning the weapon requires two hands when you attack with it                                                  | Two-hand mode, main-hand only                                             |
+| **Versatile**          | A weapon property allowing use with one or two hands; its alternate damage is for a two-handed melee attack                      | Flexible weapon mode                                                      |
+| **Mastery Property**   | A weapon-specific technique unlocked by a feature; distinct from ordinary Weapon Properties and the Weapon Mastery class feature | Weapon mastery (ambiguous — could mean the class feature or the property) |
+| **Weapon Mastery**     | A class feature unlocking Mastery Properties for selected proficient weapons; choices and reselection follow the class rule      | —                                                                         |
+| **Cleave**             | A Mastery Property offering an additional melee attack against another creature                                                  | —                                                                         |
+| **Graze**              | A Mastery Property offering damage when an attack misses                                                                         | —                                                                         |
+| **Nick**               | A Mastery Property moving the Light property's extra attack into the Attack action                                               | —                                                                         |
+| **Push**               | A Mastery Property offering displacement on a hit                                                                                | —                                                                         |
+| **Sap**                | A Mastery Property affecting the target's next Attack Roll                                                                       | —                                                                         |
+| **Slow**               | A Mastery Property reducing the target's Speed after a damaging hit                                                              | —                                                                         |
+| **Topple**             | A Mastery Property offering a saving throw against becoming Prone                                                                | —                                                                         |
+| **Vex**                | A Mastery Property benefiting the attacker's next Attack Roll against the damaged creature                                       | —                                                                         |
+| **Donning/Doffing**    | Putting on or removing armor                                                                                                     | —                                                                         |
+| **Holding / Wielding** | The SRD-facing concept for what a creature has in hand.                                                                          | Main hand, off hand, left hand, right hand                                |
 
 ## Spellcasting
 
@@ -295,9 +291,6 @@ Mechanics: [Spells](./.references/srd-5.2.1/spells.md), [Concentration](./.refer
 
 ### Spell Ownership Terms
 
-Use the narrower term whenever the distinction matters. Avoid using `spell`
-alone for multiple different ownership layers in the same discussion.
-
 | Term                 | Definition                                                                                  | Aliases to avoid                                   |
 | -------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | **Spell Definition** | Static authored spell rules and mechanical facts                                            | Spell (too broad)                                  |
@@ -307,10 +300,7 @@ alone for multiple different ownership layers in the same discussion.
 
 ### Hand Occupancy Terminology
 
-Use **free hand**, **holding**, **wielding a Shield**, **Two-Handed**, and
-**Versatile** in rules-facing language. Avoid **main hand**, **off hand**,
-**left hand**, and **right hand** as domain terms; technical slot names do not
-add handedness rules. See [Equipment](#equipment) for the property distinctions.
+Technical slot names do not add handedness rules. See [Equipment](#equipment) for the property distinctions.
 
 ## Resting
 
@@ -411,5 +401,5 @@ Battle initialization/state terms belong to the
 ## Flagged ambiguities
 
 - "Disadvantage on Passive Perception" refers to the underlying Wisdom (Perception) check, not a general Passive Check roll type.
-- **Stunned**, **Paralyzed**, **Unconscious**, and **Incapacitated** are distinct conditions; do not use Stunned for incapacitation generally.
-- Name the target of **Immunity**: a Damage Type or a Condition.
+- **Stunned**, **Paralyzed**, **Unconscious**, and **Incapacitated** are distinct conditions.
+- **Immunity** has a Damage Type or Condition target.

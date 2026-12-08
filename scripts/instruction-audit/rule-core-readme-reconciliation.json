@@ -4294,7 +4294,7 @@
       "qualificationLimit": "Scoped production-damage-driver-qualification.json: one deterministic driver fails when applyScenario bypasses production applyBattleHitPointDamage and passes after byte-identical restoration. No all-driver invocation, duplicate-logic exclusion, full state-space or shared-algebra-wide coverage claim; parent remains OPEN.",
       "closed": false,
       "sourceText": "- Runtime drivers must call production reducers/procedure modules, not\n  duplicate reducer logic in test code.\n",
-      "terminalProseDisposition": "Retain the distinct Runtime drivers must call production reducers/procedure modules, not duplicate reducer logic in test code. contract concisely in the owning README; independent engineering/qualification remains OPEN.",
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source.",
       "sourceDispositionComplete": true
     },
     {
@@ -4315,7 +4315,7 @@
       "qualificationLimit": "Observable-only projection/derived-state restriction remains a broader witness contract; existing forbidden-field checks are finite children, not universal enforcement.",
       "closed": false,
       "sourceText": "- Projections should compare only QCORE-observable facts: scalar resources,\n  holes, flags, and one discriminated last outcome. Derivable facts are\n  projected, not stored as independent MBT variables. Full battle snapshots,\n  authored Surface records, and catalog breadth are outside these lanes.\n",
-      "terminalProseDisposition": "Retain the distinct Projections should compare only QCORE-observable facts: scalar resources, holes, flags, and one discriminated last outcome. Derivable facts are projected, not stored as independent MBT variables. Full battle snapshots, authored Surface records, and catalog breadth are outside these lanes. contract concisely in the owning README; independent engineering/qualification remains OPEN.",
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source.",
       "sourceDispositionComplete": true
     },
     {
@@ -5216,7 +5216,8 @@
         "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
         "packages/battle-runtime/src/stat-block-attack-resolution.mbt.test.ts"
       ],
-      "remaining": "Scoped production-damage-driver-qualification.json: one deterministic driver fails when applyScenario bypasses production applyBattleHitPointDamage and passes after byte-identical restoration. No all-driver invocation, duplicate-logic exclusion, full state-space or shared-algebra-wide coverage claim; parent remains OPEN."
+      "remaining": "Scoped production-damage-driver-qualification.json: one deterministic driver fails when applyScenario bypasses production applyBattleHitPointDamage and passes after byte-identical restoration. No all-driver invocation, duplicate-logic exclusion, full state-space or shared-algebra-wide coverage claim; parent remains OPEN.",
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "status": "OPEN",
@@ -5230,7 +5231,8 @@
         "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
         "packages/battle-runtime/src/stat-block-attack-resolution.mbt.test.ts"
       ],
-      "remaining": "Observable-only projection/derived-state restriction remains a broader witness contract; existing forbidden-field checks are finite children, not universal enforcement."
+      "remaining": "Observable-only projection/derived-state restriction remains a broader witness contract; existing forbidden-field checks are finite children, not universal enforcement.",
+      "terminalProseDisposition": "Deleted standing engineering guidance under both frozen C selections; no individual-text retention benefit qualified. Independent functional task and acceptance contracts, if any in this mixed source group, remain in their owning source."
     },
     {
       "status": "OPEN",
@@ -5260,5 +5262,31 @@
   "sourceDispositionFollowup": {
     "scope": "Per-claim terminal decisions and heading bindings added; original rows/history/closed flags preserved. README retains unresolved caller precondition after rejected assertion-only candidate. Existing positive-HP driver mutation receipt remains finite only.",
     "checks": "No tests, builds or model runs."
+  },
+  "wholeCorpusRetentionPruning": {
+    "policy": "Both preregistered three-replicate two-task cohorts selected C. Source disposition is not empirical text-retention qualification. Delete optional standing engineering guidance; preserve independently accepted product/task authority without claiming efficacy.",
+    "files": [
+      {
+        "path": "packages/shared-algebras/proofs/rule-core/README.md",
+        "beforeSha256": "55d1233553100a95d6aec0d4fa56ea1c99eb82b076329a29faf4e936729cb82b",
+        "afterSha256": "b3451b769c0fa351f75d7a9e12a17647a50d2b699c618e6aabf07a6a4fa145c4",
+        "beforeBytes": 1179,
+        "afterBytes": 676,
+        "deletedBytes": 503,
+        "sourceLineSpans": [
+          [6, 6],
+          [17, 25]
+        ],
+        "action": "delete-unearned-standing-engineering-guidance",
+        "preserved": "Independent functional task/output acceptance, domain facts and operator/publication authority remain; no runtime implementation or admission predicate retired."
+      }
+    ],
+    "updatedOriginalClaimNodes": [
+      "/claims/196",
+      "/claims/197",
+      "/independentProductObligations/5",
+      "/independentProductObligations/6"
+    ],
+    "runtimeQualification": "No tests, compiler, model, generator, runtime changes or fresh enforcement claim."
   }
 }

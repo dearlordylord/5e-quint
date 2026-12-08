@@ -124,7 +124,8 @@
       "classification": "mechanically-enforceable",
       "concept": "Keep the architecture split into two verification layers.",
       "owners": ["prd/01_UNIT_PROFILE_PARITY_MBT.md"],
-      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit.",
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [38, 40],
@@ -280,7 +281,8 @@
       "classification": "mechanically-enforceable",
       "concept": "- The Unit profile checker is the fast gate for matrix shape, owner claims, profile references, collection boundaries, expression gates, and generated reports. - Deterministic runtime tests should cover broad U",
       "owners": ["prd/01_UNIT_PROFILE_PARITY_MBT.md"],
-      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit."
+      "disposition": "Retain distinct acceptance/architectural judgment in this current document. This is its normative owner, not evidence of complete implementation, runtime behavior, RAW fidelity or empirical text benefit.",
+      "terminalProseDisposition": "Deleted optional standing contributor/proof-design/orchestration instruction in final frozen-C normative-cue pruning. Mixed groups retain only independently accepted task/behavior requirements, factual definitions and claim limits. No empirical retention benefit claimed."
     },
     {
       "sourceLines": [162, 162],
@@ -389,5 +391,25 @@
       }
     ],
     "sourceCompletionLimit": "All original claim groups have a terminal prose disposition or preserved acceptance/history owner. This does not declare feature delivery or establish retention benefit from ABC. Broad independent parents stay OPEN."
+  },
+  "finalNormativeCueSweep": {
+    "policy": "Whole remaining 88-path normative-cue source review; no whole-file product exemption. Delete optional contributor/proof-design/branch-review workflow; preserve actual accepted behavior/evidence contracts and task oracle/legal authority. No efficacy or runtime qualification.",
+    "files": [
+      {
+        "path": "prd/01_UNIT_PROFILE_PARITY_MBT.md",
+        "beforeSha256": "3095a6bf1ce52cca1d5c58d845d391f7c14a4a7a24cd32e8845b1115dfb63109",
+        "afterSha256": "7ee5d30cc43ddc40fa5d29e0ac062485c836dfbc889125c5dc3b8d16dbfaba05",
+        "beforeBytes": 5826,
+        "afterBytes": 4834,
+        "deletedBytes": 992,
+        "deletedSourceLines": [
+          31, 69, 70, 71, 77, 78, 79, 91, 92, 93, 94, 95, 96, 97, 98
+        ],
+        "deletedSourceLinesAtHead": [
+          31, 69, 70, 71, 77, 78, 79, 91, 92, 93, 94, 95, 96, 97, 98
+        ]
+      }
+    ],
+    "updatedOriginalClaimNodes": ["/claims/11", "/claims/28"]
   }
 }

@@ -70,11 +70,6 @@ for rolling back valid continuation progress.
   their QNT owners. Existing Quint remains the Command semantics authority;
   change it only if it models the affected snapshot boundary, without adding
   formal state merely to mirror TypeScript structure.
-- Run focused tests first, then the repository's public typecheck, test and
-  quality commands under the shared verification lock policy. After significant
-  changes, repeat RAW traceability, ubiquitous-language/domain modeling,
-  architecture/connascence and standards/spec review until convergence; fix
-  reasonable findings or reject them with concrete evidence.
 
 ## Scope and authority
 

@@ -179,5 +179,50 @@
     "logSha256": "dea5e0154f7a31ac724fdd520c4f1280f65da164b3792b4f22ba1fe723460688",
     "scope": "New existing-gate assertions now require README presence and exact built-text equality in both real SDK/MCP archives; same full packed-consumer qualification passed.",
     "cost": "Two additional tar extractions per existing two-package qualification; no new CI stage."
+  },
+  "terminalRuntimeGuidancePruning": {
+    "sourceSha256": "a9d776643e106fabef40c93bfba6ec75d50a1c3d439baf18174c56c85312b76e",
+    "sourceBytes": 5075,
+    "afterSha256": "640fb2605848174dc1de4c1ad52263db4441d430278a5fd0e601e0dcd3340099",
+    "afterBytes": 4606,
+    "decision": "Frozen A/B/C selects C; prune unearned standing engineering instructions while retaining product behavior, definitions, ownership navigation and publishing authority.",
+    "claims": [
+      {
+        "sourceUtf8Span": [2274, 2304],
+        "sourceSha256": "d7563dae11c7c4a1536f5e137cfd0428036de712b408725452229a2221a12108",
+        "sourceText": "## Boundaries requiring review",
+        "terminalDisposition": "Frozen C prune of future contributor procedure or architectural judgment; no universal enforcement inferred from linked owners.",
+        "replacement": "## Boundaries"
+      },
+      {
+        "sourceUtf8Span": [2306, 2499],
+        "sourceSha256": "3d6494d79ccdb38cde741fd340a093fac935f788c4a850ceebdf5c70db015733",
+        "sourceText": "[Composition](src/composition-root.ts) shares Surface catalogs and runtime owners;\nMCP must not grow private catalogs, support lists, rules tables, projection\nhelpers or parallel runtime state.",
+        "terminalDisposition": "Frozen C prune of future contributor procedure or architectural judgment; no universal enforcement inferred from linked owners.",
+        "replacement": "[Composition](src/composition-root.ts) shares Surface catalogs and runtime owners."
+      },
+      {
+        "sourceUtf8Span": [2686, 2928],
+        "sourceSha256": "464ec310941eeb7e23cbbde248cf58a3dc05024a1cc5daf85e4631088785beaf",
+        "sourceText": "[Codecs and projections](src/play-session-model-facing-schema.ts) own result\nshapes. Do not introduce parallel result models or persist derived capacities as\nindependent state. Current codecs do not constrain every future architecture change.",
+        "terminalDisposition": "Frozen C prune of future contributor procedure or architectural judgment; no universal enforcement inferred from linked owners.",
+        "replacement": "[Codecs and projections](src/play-session-model-facing-schema.ts) own result\nshapes."
+      },
+      {
+        "sourceUtf8Span": [2930, 3055],
+        "sourceSha256": "66b194b799085b0e2d4e8210bcca3ff2cf457a6ef7c480e84ddae00481c0b444",
+        "sourceText": "[Operation accounting](scripts/operation-accounting.ts) is opt-in; generated reports must\nnot become committed configuration.",
+        "terminalDisposition": "Frozen C prune of future contributor procedure or architectural judgment; no universal enforcement inferred from linked owners.",
+        "replacement": "[Operation accounting](scripts/operation-accounting.ts) is opt-in."
+      },
+      {
+        "sourceUtf8Span": [3271, 3395],
+        "sourceSha256": "b0b6cba16acb2fb5b865dd1da2659e59e0192c58739343071b2a68835c2b21cb",
+        "sourceText": "Continuation-schema narrowing needs that evidence. New execution pathways need\narchitecture review of the audited families. ",
+        "terminalDisposition": "Frozen C prune of future contributor procedure or architectural judgment; no universal enforcement inferred from linked owners.",
+        "replacement": ""
+      }
+    ],
+    "qualification": "Editorial terminal disposition only. Prior source hashes, claims and qualification history preserved. No tests, native runs or generators invoked."
   }
 }
