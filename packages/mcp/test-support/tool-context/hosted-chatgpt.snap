@@ -1,4 +1,4 @@
-{"toolCount":140,"totalBytes":232621,"definitionCount":144,"responseBytes":232655}
+{"toolCount":140,"totalBytes":232386,"definitionCount":143,"responseBytes":232420}
 {"name":"activate_held_magic_item","totalBytes":1295,"inputBytes":651,"outputBytes":0,"descriptionBytes":353,"definitionCount":0,"sha256":"cde5fd0044a75089cd97e376720bb7cecfb4292a543095dab3953be74a957709"}
 {"name":"add_combatant","totalBytes":3018,"inputBytes":2635,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"a22f4013a3a226e20c5580f4e3b92194eb7ea59dee13ecf7ba21bd46c7ce2ed2"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -15,7 +15,7 @@
 {"name":"begin_flurry","totalBytes":1288,"inputBytes":651,"outputBytes":0,"descriptionBytes":370,"definitionCount":0,"sha256":"7692ad6ffc7357ad4ed95f2da19117c5343510cdc651c1ebbbbd4be53ae45d3b"}
 {"name":"cancel_battle_action","totalBytes":1086,"inputBytes":480,"outputBytes":0,"descriptionBytes":258,"definitionCount":0,"sha256":"4e57221438ffaeccd6b8ed144131980a9961e6264f69fe623a9ab41c8c5404d9"}
 {"name":"cast_find_familiar_ritual","totalBytes":4342,"inputBytes":3876,"outputBytes":0,"descriptionBytes":173,"definitionCount":4,"sha256":"9933760793207b814662ae24dc3b627b0ea0ad81f0743dad2c5d4d87f68fd106"}
-{"name":"cast_spell","totalBytes":2382,"inputBytes":1756,"outputBytes":0,"descriptionBytes":363,"definitionCount":3,"sha256":"97e1187aff4a46b3d8728e109b80a4c42004c64aee7b2d54604ebb88930c6b9a"}
+{"name":"cast_spell","totalBytes":2147,"inputBytes":1521,"outputBytes":0,"descriptionBytes":363,"definitionCount":2,"sha256":"76557076f1d32d3b689e031b7e5d9cdfe25e37e592449de847bf462d92453e4a"}
 {"name":"cast_spell_through_companion","totalBytes":1325,"inputBytes":651,"outputBytes":0,"descriptionBytes":375,"definitionCount":0,"sha256":"1ba3ba19715686b0ca37ad4623e93c9fb84bf2d220b99fa7f5dfb0d3a363fb71"}
 {"name":"change_transformation","totalBytes":1295,"inputBytes":651,"outputBytes":0,"descriptionBytes":359,"definitionCount":0,"sha256":"54f4371573935c103328c2990ff6736e2d4ff68c79a43cc5f19879fdadc061a3"}
 {"name":"change_weapon_grip","totalBytes":1354,"inputBytes":651,"outputBytes":0,"descriptionBytes":424,"definitionCount":0,"sha256":"791f477a7fe813b324f7baf4294b37b7d18995c5043108f3f1a327715d2d2e88"}
