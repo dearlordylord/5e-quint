@@ -2276,7 +2276,7 @@
       "limit": "No claim about all unknown fields in typed internals, arbitrary forged values or every hole-matching helper. Parent owns compiler/runtime qualification."
     },
     "additionalPrivateSignatureNarrowings": {
-      "status": "Five implemented signature-only finite repairs; compiler and broader combined-candidate qualification pending. Runtime bodies, String coercions, callers and type predicates unchanged.",
+      "status": "Five finite signature narrowings implemented. First declaration qualification failed TS2724 on the BattleHoleId import source; parent corrected the import to the existing battle-state-execution export. Targeted declaration repeat is running; no compiler pass or broader candidate qualification claimed.",
       "files": [
         {
           "file": "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
@@ -2295,7 +2295,8 @@
               "after": "  holes: readonly { readonly holeId: BattleHoleId }[],"
             }
           ],
-          "afterSha256": "fb1b3244d68a5fa5e7469aa846434061903503fb3a06ea98471af7ae61ceddb8"
+          "afterSha256": "fb1b3244d68a5fa5e7469aa846434061903503fb3a06ea98471af7ae61ceddb8",
+          "sourceAfterSha256": "0fa9e655b8473b9ceb3dff2a90c9bc67232937f62fc92ac66b28e300778fd7f3"
         },
         {
           "file": "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts",
@@ -2310,7 +2311,8 @@
               "after": "  holes: readonly { readonly holeId: BattleHoleId }[],"
             }
           ],
-          "afterSha256": "2e34566d8a499c5e5a2b868bad2b17cf52aeb9b81a3aa9005c94fecc14866641"
+          "afterSha256": "2e34566d8a499c5e5a2b868bad2b17cf52aeb9b81a3aa9005c94fecc14866641",
+          "sourceAfterSha256": "2e34566d8a499c5e5a2b868bad2b17cf52aeb9b81a3aa9005c94fecc14866641"
         },
         {
           "file": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts",
@@ -2325,7 +2327,8 @@
               "after": "function isDamageType(value: SaveGateDamageEffect[\"damageType\"]): value is DamageType {"
             }
           ],
-          "afterSha256": "186d8f6306e1ec28eaaa153431f0197e94378fde7617663866acde101cf16f3f"
+          "afterSha256": "186d8f6306e1ec28eaaa153431f0197e94378fde7617663866acde101cf16f3f",
+          "sourceAfterSha256": "186d8f6306e1ec28eaaa153431f0197e94378fde7617663866acde101cf16f3f"
         },
         {
           "file": "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/marked-damage-rider.ts",
@@ -2336,7 +2339,8 @@
               "after": "  matches: (operation: OngoingEffectOperation) => boolean,"
             }
           ],
-          "afterSha256": "1a020ede16ba530b1d2d4abdc3f1d301bf457825ae67da878815152db8fae966"
+          "afterSha256": "1a020ede16ba530b1d2d4abdc3f1d301bf457825ae67da878815152db8fae966",
+          "sourceAfterSha256": "1a020ede16ba530b1d2d4abdc3f1d301bf457825ae67da878815152db8fae966"
         }
       ],
       "callTypesAndRepairs": [
@@ -2464,7 +2468,55 @@
           "Read-only during benchmark freeze: no source edits, tests, compiler programs or spawned agents."
         ]
       },
-      "formatting": "pnpm exec prettier --write over the four owned source files only; no tests/compiler/generator/staging/commit."
+      "formatting": "pnpm exec prettier --write over the four owned source files only; no tests/compiler/generator/staging/commit.",
+      "correctionQualification": {
+        "failedDeclarationAttempt": {
+          "result": "FAIL",
+          "durationSeconds": 185.96,
+          "diagnostic": "TS2724: BattleHoleId imported from ../identity.ts, which does not export it.",
+          "file": "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
+          "source": "Parent integration report; initial five-narrowing commit 054888e23."
+        },
+        "implementedCorrection": {
+          "by": "parent integrator",
+          "change": "Import type BattleHoleId in existing ../battle-state-execution.ts block; retain CombatantId import from ../identity.ts.",
+          "sourceAfterSha256": "0fa9e655b8473b9ceb3dff2a90c9bc67232937f62fc92ac66b28e300778fd7f3",
+          "history": "Original afterSha256/signatureEdits retained as historical initial edit; sourceAfterSha256 records corrected current file."
+        },
+        "currentQualification": {
+          "result": "PENDING",
+          "scope": "One targeted declaration repeat, parent job 5306; no full compiler repeat.",
+          "verificationOwner": "Existing declaration compiler catches invalid export imports; no new prose rule or duplicate lint introduced."
+        },
+        "limits": "No tests/compiler/source edit/staging performed by receipt updater; passing qualification is not inferred from source correction."
+      },
+      "finalDeclarationQualification": {
+        "mode": "strict native declaration emission",
+        "sourceMergeCommit": "054888e23",
+        "subsequentSourceChange": "Corrected only BattleHoleId import owner in spells-resolve-chained.ts before this emit",
+        "result": "Compilation succeeded; CLI exit1 because pending review manifest did not match actual generated bytes",
+        "actual": {
+          "measure": {
+            "files": 425,
+            "bytes": 10288459
+          },
+          "pathLedgerSha256": "44d9b75807efc8d3299b62d3ba43fe7ac4b1f145cc9590294f4aa3a7676dd0af",
+          "contentLedgerSha256": "892ca38891f0f65e67ef41f8d6cd46ec4d701fc44883d0f3a977ef2761a69bf4"
+        },
+        "cache": "miss",
+        "emitDurationMilliseconds": 257027.18108,
+        "wallMilliseconds": 261402,
+        "logSha256": "ab5a166b5a93ad7d3ef3a22a8e88912b5df1bd9ad041331e30fef2c5483f6dfd",
+        "limits": "Includes production declaration cohort; not full test-source typecheck or final integration CI. Previous14-package receipt remains scoped to0a975e539.",
+        "manifestInspection": {
+          "result": "PASSexit0",
+          "matchesReview": true,
+          "wallMilliseconds": 4741,
+          "inspectionBodyMilliseconds": 125.159532,
+          "logSha256": "04ffa56ab3e19e753760803353f4c93ebab952e64e69bfe4bf3fff2f5f792ad1",
+          "scope": "Checks actual previously emitted files against updated manifest; no compiler rerun."
+        }
+      }
     }
   },
   "combinedTypedQualification": {
@@ -2495,5 +2547,19 @@
     },
     "inputsStable": true,
     "limits": "One exact committed candidate; subsequent Markdown, audit evidence and CJS locator-check changes have separate focused qualification. This does not qualify arbitrary future semantic claims."
+  },
+  "master73Integration": {
+    "baseCommit": "73d7acf98eec024d841f7f9f86c1e8f6a64f95b5",
+    "preIntegration": "e7e5ca02def8b2eb7776a1f64fc42f8b17416206",
+    "mergeCommit": "054888e23",
+    "history": "Published audit and frozen study provenance retained through merge; attempted flattening rebase aborted, no rewrite published.",
+    "resolution": "Preserved new hit-order runtime/RAW contracts and evidence; retained deletion of four generated table projections and source-derived architecture narration.",
+    "regeneration": {
+      "kernel": "PASS219obligations including203covered context-source checks",
+      "unitProfiles": "PASS498Units/302profiles",
+      "spellLifecycleProvenance": "Regenerated after registry commit, no bypass."
+    },
+    "partialBenchmark": "Stopped old9a/e7comparison; incomplete sample excluded. Baseline refreshed to73 with identical lock/native modules.",
+    "qualification": "Strict declaration emission and exact manifest inspection PASS; current production cohort qualified. Final CI and paired current-master check costs remain pending."
   }
 }

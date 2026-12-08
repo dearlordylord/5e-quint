@@ -406,5 +406,161 @@
   "qualification": {
     "method": "Read complete current release notes and original claim groups. Distinguish historical API migration information for package users from instructions governing repository agents. Existing distribution owner remains authoritative for release procedure.",
     "limits": "No current runtime, RAW fidelity, migration execution, compatibility reader, publication or per-file empirical utility claim. Frozen C decisions remove standing guidance; they do not establish that deleting consumer release-history data improves implementation tasks. Final whole-goal retention/reporting remains open."
+  },
+  "incrementalMaster73Reconciliation": {
+    "upstreamCommit": "73d7acf98",
+    "mergedSourceCommit": "054888e23",
+    "scope": "Incremental merge delta only. Original frozen inventories, treatment manifests, source identities, classifications and empirical scores remain historical and unchanged. No whole old corpus re-audit.",
+    "currentSource": {
+      "path": "distribution/CHANGELOG.md",
+      "bytes": 37651,
+      "sha256": "afb31c4b597ea5244499a463a2dce56d8be8c4f77454e1f15a7999d795ee359d"
+    },
+    "claims": [
+      {
+        "id": "master73-release-incapacitation",
+        "path": "distribution/CHANGELOG.md",
+        "currentLines": [19, 24],
+        "currentUtf8Span": [772, 1169],
+        "currentSpanSha256": "fef7a425dfce2fd418e9f5ffd2799a90e4adc6d638f8d1f79857313ecf87569b",
+        "classification": "restates-code",
+        "meaning": "Historical release behavior: established hit continues; delayed spell casting rechecks attacker ability/resources.",
+        "disposition": "Retained release/migration history, not standing agent instructions; code owners remain authoritative.",
+        "owners": [
+          {
+            "path": "packages/battle-runtime/src/hit-order-caster-incapacitation.test.ts",
+            "sha256": "900c5964558c6fa9355ec2f418e552a12c80b5634fd11749a1349f368549bfbf"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/attack-hit-bonus-action-spell-caster.ts",
+            "sha256": "d5fe67163f828d6a36b3d8e62e1e2fc27f51c278ae764d95f5a1b144d27645ab"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
+            "sha256": "9d27f7395a6b24f68ed8b5324cc1d0f12b783d0c8c763f1397357b69bb9c2719"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-state-execution.ts",
+            "sha256": "6e31a6a907c94bce6a032d5d06cb4e39f84ef76e9db00fc4d1f9c82e0ef815fb"
+          }
+        ]
+      },
+      {
+        "id": "master73-release-ensnaring",
+        "path": "distribution/CHANGELOG.md",
+        "currentLines": [26, 44],
+        "currentUtf8Span": [1170, 2513],
+        "currentSpanSha256": "cb947dfba8bc625a25648cf2c73d0202de6c36c0ce18e2218d33c83128785aff",
+        "classification": "restates-code",
+        "meaning": "Historical API/protocol change: Ensnaring Strike as ordered hit use; replaced interrupt selection, window/save sequence, postdamage resume and single Bonus Action.",
+        "disposition": "Retained versioned product compatibility history; not duplicated coding policy.",
+        "owners": [
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/attack-hit-bonus-action-spell-caster.ts",
+            "sha256": "d5fe67163f828d6a36b3d8e62e1e2fc27f51c278ae764d95f5a1b144d27645ab"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/attack-hit-damage-spells.ts",
+            "sha256": "e4afa97a18985dd1a027d0178cef49bc3f100f20dc8d3e80654662c3858a9dd2"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/attack-hit-effect-spells.ts",
+            "sha256": "a2758a79515172dd101032303a2093debfeea6479cdb1cdb9dedbdc14932246d"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-runtime-hit-order-reaction-windows.test.ts",
+            "sha256": "72748e8d627b03998f2ee4512b3952c6b8f2da9d8b681844ce68a73328bc4188"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/spell-cast-interrupt-frame.ts",
+            "sha256": "6baae075156e0e06d60a6117981a5eb4887a49d27ab9b597b3b926253dec1485"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
+            "sha256": "9d27f7395a6b24f68ed8b5324cc1d0f12b783d0c8c763f1397357b69bb9c2719"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-state-execution.ts",
+            "sha256": "6e31a6a907c94bce6a032d5d06cb4e39f84ef76e9db00fc4d1f9c82e0ef815fb"
+          }
+        ]
+      },
+      {
+        "id": "master73-release-smites",
+        "path": "distribution/CHANGELOG.md",
+        "currentLines": [46, 67],
+        "currentUtf8Span": [2514, 4198],
+        "currentSpanSha256": "e8d9e00802774ec6268204b2673070705ea6fdc020e876925ee25e71b2f1b01c",
+        "classification": "restates-code",
+        "meaning": "Historical API/protocol change: smite damage use casting/reaction facts, spellCastUse resume, countered continuation and restoration rejection.",
+        "disposition": "Retained versioned compatibility/restoration history; no new runtime behavior introduced by this reconciliation.",
+        "owners": [
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/attack-hit-bonus-action-spell-caster.ts",
+            "sha256": "d5fe67163f828d6a36b3d8e62e1e2fc27f51c278ae764d95f5a1b144d27645ab"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/attack-hit-damage-spells.ts",
+            "sha256": "e4afa97a18985dd1a027d0178cef49bc3f100f20dc8d3e80654662c3858a9dd2"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/attack-hit-effect-spells.ts",
+            "sha256": "a2758a79515172dd101032303a2093debfeea6479cdb1cdb9dedbdc14932246d"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
+            "sha256": "9d27f7395a6b24f68ed8b5324cc1d0f12b783d0c8c763f1397357b69bb9c2719"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-state-execution.ts",
+            "sha256": "6e31a6a907c94bce6a032d5d06cb4e39f84ef76e9db00fc4d1f9c82e0ef815fb"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/attack-hit-spell-cast-countered.ts",
+            "sha256": "9d2f0ee9f9cb88747a6d3712def1d72bf42ac9b3f5b426e445481953f21ca452"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-runtime-transaction.ts",
+            "sha256": "3bc60becb66f6a30cbc419e5a9f72ca54ea53c5bad0e7eb5b28771cfa05b1d89"
+          }
+        ]
+      },
+      {
+        "id": "master73-release-save-window",
+        "path": "distribution/CHANGELOG.md",
+        "currentLines": [69, 84],
+        "currentUtf8Span": [4199, 5397],
+        "currentSpanSha256": "bf1140745137712a74e732bd75d6f5922e98d7959fbb0ae41e896a0de33f2c84",
+        "classification": "restates-code",
+        "meaning": "Historical API/protocol change: failed-save reactions from hit uses; saved hit-order progress, resume and unsupported Reaction/follow-up window frontier.",
+        "disposition": "Retained historical capability/frontier explanation; not optional standing contributor advice.",
+        "owners": [
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts",
+            "sha256": "9d27f7395a6b24f68ed8b5324cc1d0f12b783d0c8c763f1397357b69bb9c2719"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-state-execution.ts",
+            "sha256": "6e31a6a907c94bce6a032d5d06cb4e39f84ef76e9db00fc4d1f9c82e0ef815fb"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-runtime-hit-order-reaction-windows.test.ts",
+            "sha256": "72748e8d627b03998f2ee4512b3952c6b8f2da9d8b681844ce68a73328bc4188"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-reducer/spell-cast-interrupt-frame.ts",
+            "sha256": "6baae075156e0e06d60a6117981a5eb4887a49d27ab9b597b3b926253dec1485"
+          },
+          {
+            "path": "packages/battle-runtime/src/battle-runtime-transaction.ts",
+            "sha256": "3bc60becb66f6a30cbc419e5a9f72ca54ea53c5bad0e7eb5b28771cfa05b1d89"
+          }
+        ]
+      }
+    ],
+    "newOptionalStandingCodingInstructions": 0,
+    "classificationLimit": "Domain decisions/acceptance contracts and versioned compatibility history are not failed optional coding guidance. Source owner links identify current implementations/witnesses; inspection does not execute them or prove all semantic subclaims.",
+    "verification": "Read-only source/owner inspection; only this existing receipt appended. No tests, compiler runs, lints, staging or agents.",
+    "lineAccounting": "Current span ranges deliberately include adjoining unchanged context where required to identify a complete semantic claim. Literal git diff from e7e5ca02d is 61 added/19 removed ASSUMPTIONS lines and 68 added/0 removed changelog lines; no invented 76-line corpus total."
   }
 }

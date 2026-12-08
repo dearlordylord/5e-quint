@@ -28,6 +28,7 @@ import {
   type BattleCreatureState,
   type BattleDamageRelationshipDecisions,
   type BattleFill,
+  type BattleHoleId,
   type BattleResolutionResult,
   type BattleState,
   type BattleSpellCastReactionFact,
@@ -47,7 +48,7 @@ import { spellInvocationCastLevel } from "./spells-effective-level.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
-import type { BattleHoleId, CombatantId } from "../identity.ts";
+import type { CombatantId } from "../identity.ts";
 import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
