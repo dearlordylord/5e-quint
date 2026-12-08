@@ -188,74 +188,96 @@ image_archive="${image_archives[0]}"
   exit 65
 }
 
-previous_image="$(
-  ssh "root@$dokku_host" \
-    docker image inspect --format '{{.Id}}' "dokku/$dokku_app:latest"
-)"
+rollback_image="dnd-oracle:$previous_release"
+previous_runtime="$(ssh "root@$dokku_host" docker image inspect "dokku/$dokku_app:latest" |
+  jq -Sc '.[0] | {rootfs: .RootFS, configuration: (.Config | del(.Labels))}')"
+rollback_runtime="$(ssh "root@$dokku_host" docker image inspect "$rollback_image" |
+  jq -Sc '.[0] | {rootfs: .RootFS, configuration: (.Config | del(.Labels))}')"
+[[ "$previous_runtime" == "$rollback_runtime" ]] || {
+  echo "$dokku_app original release image differs from the serving runtime" >&2
+  exit 65
+}
+previous_image="$(ssh "root@$dokku_host" docker image inspect --format '{{.Id}}' "$rollback_image")"
 [[ "$previous_image" =~ ^sha256:[0-9a-f]{64}$ ]] || {
   echo "$dokku_app has no immutable image available for rollback" >&2
   exit 65
 }
-rollback_image="dnd-oracle-rollback-$dokku_app:$previous_release"
 rollback_archive="/var/tmp/dnd-oracle-rollback-$dokku_app-$previous_release.tar"
-ssh "root@$dokku_host" \
-  docker image tag \
-  "dokku/$dokku_app:latest" \
-  "$rollback_image"
-[[ "$(ssh "root@$dokku_host" docker image inspect --format '{{.Id}}' "$rollback_image")" == "$previous_image" ]] || {
-  echo "$dokku_app rollback tag does not identify the serving image" >&2
-  exit 65
-}
 ssh "root@$dokku_host" docker image save --output "$rollback_archive" "$rollback_image"
 ssh "root@$dokku_host" test -s "$rollback_archive" || {
   echo "$dokku_app rollback archive is empty" >&2
   exit 65
 }
-ssh "dokku@$dokku_host" config:set --no-restart "$dokku_app" "DND_MCP_RELEASE=$release" >/dev/null
+ssh -C "root@$dokku_host" docker image load < "$image_archive"
+ssh "root@$dokku_host" bash -s -- "$dokku_app" "$release" <<'PREFLIGHT'
+set -euo pipefail
+app="$1"
+release="$2"
+command -v sqlite3 >/dev/null
+command -v timeout >/dev/null
+scratch="$(mktemp -d /var/tmp/dnd-oracle-preflight.XXXXXXXX)"
+container="${scratch##*/}"
+cleanup() {
+  docker rm -f "$container" >/dev/null 2>&1 || true
+  rm -rf -- "$scratch"
+}
+trap cleanup EXIT
+sqlite3 "/var/lib/dokku/data/storage/$app/play-sessions.sqlite" ".backup '$scratch/play-sessions.sqlite'"
+chmod 600 "$scratch/play-sessions.sqlite"
+chown -R 1000:1000 "$scratch"
+timeout 120s docker run --rm --name "$container" --network none \
+  --cpus 1 --memory 1g --memory-swap 1g --pids-limit 128 \
+  --mount "type=bind,src=$scratch,dst=/preflight" \
+  --entrypoint node "dnd-oracle:$release" --import tsx --input-type module -e '
+import { Result } from "effect";
+import { createMcpApplicationServices } from "./src/composition-root.ts";
+import { openSqlitePlaySessionRepository } from "./src/sqlite-play-session-repository.ts";
+const repository = openSqlitePlaySessionRepository("/preflight/play-sessions.sqlite", createMcpApplicationServices());
+if (Result.isFailure(repository)) {
+  console.error("Target image cannot restore retained Play Sessions; deployment refused.");
+  process.exitCode = 1;
+} else {
+  repository.success.close();
+  console.log("Target image restores retained Play Sessions.");
+}'
+PREFLIGHT
 
-if ! ssh "dokku@$dokku_host" \
-  git:load-image \
-  "$dokku_app" \
-  "dnd-oracle:$release" \
-  "5e Quint deployment" \
-  "deployment@localhost" < "$image_archive"; then
+rollback_release() {
   if [[ "$migration_conversion" == true ]]; then
     ssh "dokku@$dokku_host" ps:stop "$dokku_app"
     echo "Converted database preserved and admission closed; recovery requires ad hoc investigation" >&2
-    exit 1
+    return 1
   fi
-  echo "Dokku image release failed; restoring $previous_release" >&2
+  echo "Dokku release or HTTPS smoke failed; restoring $previous_release" >&2
   ssh "dokku@$dokku_host" config:set --no-restart "$dokku_app" "DND_MCP_RELEASE=$previous_release" >/dev/null
   ssh "root@$dokku_host" docker image load --input "$rollback_archive" >/dev/null
   [[ "$(ssh "root@$dokku_host" docker image inspect --format '{{.Id}}' "$rollback_image")" == "$previous_image" ]] || {
-    echo "$dokku_app restored rollback image differs from the preceding serving image" >&2
-    exit 65
+    echo "$dokku_app restored rollback image differs from the preceding runtime" >&2
+    return 65
   }
-  ssh "dokku@$dokku_host" \
-    git:from-image \
-    "$dokku_app" \
-    "$rollback_image" \
-    "5e Quint rollback" \
-    "deployment@localhost" >/dev/null
-  ssh "root@$dokku_host" docker image rm "$rollback_image" >/dev/null 2>&1 || true
-  ssh "root@$dokku_host" rm -f -- "$rollback_archive"
+  ssh "dokku@$dokku_host" git:from-image "$dokku_app" "$rollback_image" \
+    "5e Quint rollback" "deployment@localhost" >/dev/null
+}
+
+ssh "dokku@$dokku_host" config:set --no-restart "$dokku_app" "DND_MCP_RELEASE=$release" >/dev/null
+
+if ! ssh "dokku@$dokku_host" git:from-image "$dokku_app" "dnd-oracle:$release" \
+  "5e Quint deployment" "deployment@localhost"; then
+  rollback_release
   exit 1
 fi
 
-ssh "root@$dokku_host" docker image rm "$rollback_image" >/dev/null 2>&1 || true
-ssh "root@$dokku_host" rm -f -- "$rollback_archive"
-
-if [[ "$migration_conversion" == true ]]; then
-  trap 'ssh "dokku@$dokku_host" ps:stop "$dokku_app"' ERR
-fi
-DND_MCP_PUBLISHER_NAME="$publisher_name" \
+if ! DND_MCP_PUBLISHER_NAME="$publisher_name" \
   DND_MCP_PUBLICATION_MODE="$publication_mode" \
   DND_OPENAI_APPS_CHALLENGE="$openai_apps_challenge" \
-  "$directory/smoke-origin.sh" "$public_origin" "$release" "$configured_environment"
+  "$directory/smoke-origin.sh" "$public_origin" "$release" "$configured_environment"; then
+  rollback_release
+  exit 1
+fi
 
+ssh "root@$dokku_host" rm -f -- "$rollback_archive"
 echo "Dokku $deployment_environment deployment passed for $release at $public_origin."
 
 if [[ "$migration_conversion" == true ]]; then
   ssh "root@$dokku_host" rm -- "$migration_barrier"
-  trap - ERR
 fi

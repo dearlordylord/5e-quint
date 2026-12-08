@@ -22,6 +22,15 @@ const repositoryRoot = resolve(
 const operationsDirectory = join(repositoryRoot, "operations/public-mcp");
 
 describe("public MCP deployment operations", () => {
+  test("qualifies retained storage and rolls back failed Dokku releases", () => {
+    const result = spawnSync(
+      process.execPath,
+      ["--test", join(operationsDirectory, "deploy-dokku.test.mjs")],
+      { encoding: "utf8", timeout: 15_000 },
+    );
+    expect(result.status, result.stdout + result.stderr).toBe(0);
+  }, 20_000);
+
   test("builds the production image off-host and prevents memory overlap", () => {
     const dockerfile = readFileSync(
       join(operationsDirectory, "Dockerfile"),
@@ -48,10 +57,9 @@ describe("public MCP deployment operations", () => {
     expect(deployDokku).toContain("--checks-disabled-list");
     expect(deployDokku).toContain("minimum_available_memory_kib");
     expect(deployDokku).toContain("minimum_available_swap_kib");
-    expect(deployDokku).toContain("git:load-image");
+    expect(deployDokku).toContain("git:from-image");
     expect(deployDokku).toContain("rollback_image");
     expect(deployDokku).toContain("rollback_archive");
-    expect(deployDokku).toContain("docker image tag");
     expect(deployDokku).toContain("docker image save");
     expect(deployDokku).toContain("docker image load");
     expect(deployDokku).toContain("dokku_not_deployed_report");
