@@ -1,5 +1,9 @@
 # D&D 5e Rules SDK
 
+The SDK runs SRD 5.2.1 character creation, progression, Character Sheet operations,
+and battles within the linked support matrix. Callers supply player decisions,
+roll results, and Table facts through discovered choices and inputs.
+
 [Architecture](ARCHITECTURE.md) · [Context map](CONTEXT-MAP.md) · [Checked level support](plans/unit-profile-coverage/level1-10-full-support.json)
 
 ## Use it

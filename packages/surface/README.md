@@ -22,3 +22,14 @@ traces, catalogs, and manifests are derived from those public sources.
 The [archived study](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/packages/surface/README.md#coverage-resource-study-591)
 records two rejected optimizations and their measurement limits. It is historical
 evidence, not the current package cost or a standing profiling task.
+
+## Independent publication evidence
+
+Portable cases join [separately authored expectations](portable-cases/srd-surface-independent-expectations.json)
+to production observations. The generator checks case, schema, and dependency
+digests before using the expectations. Generating expected results from the same
+production walk would remove that independence.
+
+The [publication-delta verifier](src/surface/publication-delta-verifier.test.ts)
+compares a pinned historical certificate and snapshot for diagnosis. It is an
+opt-in historical comparison, not current content admission.

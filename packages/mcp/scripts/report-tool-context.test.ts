@@ -215,12 +215,41 @@ test("CI reports all surfaces, distinguishes absent baseline snapshots and rejec
       expect(report).toContain("### localProcess/regular");
       expect(report).toContain("### localProcess/chatgpt");
     }
-    writeFileSync(
-      event,
-      JSON.stringify({ before: "9a7ddef51bec9d502a076c1db23f93e74f33eaa9" }),
-    );
+    execFileSync("git", ["init", "--object-format=sha1", "-q", directory]);
+    execFileSync("git", [
+      "-C",
+      directory,
+      "-c",
+      "user.name=fixture",
+      "-c",
+      "user.email=fixture@example.test",
+      "-c",
+      "commit.gpgsign=false",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "commit",
+      "--allow-empty",
+      "-qm",
+      "empty baseline fixture",
+    ]);
+    const baseline = execFileSync(
+      "git",
+      ["-C", directory, "rev-parse", "HEAD"],
+      {
+        encoding: "utf8",
+      },
+    ).trim();
+    const isolatedOptions = {
+      ...options,
+      env: {
+        ...options.env,
+        GIT_DIR: resolve(directory, ".git"),
+        GIT_WORK_TREE: directory,
+      },
+    };
+    writeFileSync(event, JSON.stringify({ before: baseline }));
     writeFileSync(summary, "");
-    execFileSync(process.execPath, command, options);
+    execFileSync(process.execPath, command, isolatedOptions);
     const missingBaselineReport = readFileSync(summary, "utf8");
     expect(missingBaselineReport.match(/No baseline snapshot/gu)).toHaveLength(
       4,
@@ -228,7 +257,9 @@ test("CI reports all surfaces, distinguishes absent baseline snapshots and rejec
     expect(missingBaselineReport.match(/No delta measured/gu)).toHaveLength(4);
     expect(missingBaselineReport).not.toContain("→");
     writeFileSync(event, JSON.stringify({ before: "0".repeat(40) }));
-    expect(() => execFileSync(process.execPath, command, options)).toThrow();
+    expect(() =>
+      execFileSync(process.execPath, command, isolatedOptions),
+    ).toThrow();
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

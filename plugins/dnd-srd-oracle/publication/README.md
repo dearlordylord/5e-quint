@@ -30,7 +30,13 @@ owns release, package and observation binding. Their
    [`prepare-package.mjs`](prepare-package.mjs) and the pre-upload publication
    attestation. Keep the generated directory unchanged.
 4. Install that directory in the portal draft. Configure OAuth using the generated
-   `portal-submission.json`, scan tools, and exercise its installed review cases.
+   `portal-submission.json`. In the MCP tab's advanced OAuth settings, set
+   **Default scope override** to `play-sessions`, **Always requested scopes** to
+   `openid email`, and **OIDC enabled** to on. The generated metadata records the
+   combined scopes; it does not configure these separate portal fields.
+   Reconnect after saving, confirm the authorization request includes
+   `openid`, `email`, and `play-sessions`, scan tools again, and exercise the
+   installed review cases. The received request can include additional scopes.
    Keep installed observations distinct from static evaluation and deployment
    authorization evidence. Confirm authenticated reviewer access and the review
    recording through the [operations runbook](../../../operations/public-mcp/README.md#review-connection-check).

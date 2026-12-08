@@ -1,16 +1,26 @@
-# Forest of QNT slices, no single top, sibling Target-owned language harnesses
+# Focused Quint slices and target-owned parity harnesses
 
-## TypeScript calibration before another language target
+A whole-battle model multiplies combinations of creatures, turns, effects, and
+inputs. Small Quint slices import shared atomic rules. The production reducer
+composes their behavior. A bounded integration fixture exercises their
+sequencing without becoming the generator input. Broad transitive imports also
+made historical trace generation expensive; the
+[closure gate](../../scripts/check-mbt-driver-closure.cjs) owns the current import
+budget and exceptions.
 
-Portable input admission requires a production TypeScript calibration: semantic
-obligations join QNT owners, runtime owners and executable parity witnesses;
-cleanroom-facing branches replay through TypeScript; supported Surface profiles
-and selected authored Units join calibrated obligations; command dispatch is
-exhaustive. Parsing, proof or trace emission alone does not establish readiness.
-These are admission requirements, not a claim that every join is implemented.
-Proof-only, vocabulary and witness-protocol leaves have distinct roles.
+Each language target owns its parity harness against the same Quint source. A
+shared FFI harness would couple target implementations. Production TypeScript
+calibration comes first so a later mismatch can be investigated without
+conflating a specification error, a bridge error, and a target implementation
+error.
 
-## Executable owners
+Portable input admission requires semantic obligations joined to Quint owners,
+runtime owners, and executable parity witnesses. Cleanroom-facing branches
+replay through TypeScript; supported Surface profiles and selected authored
+Units join calibrated obligations, and command dispatch is exhaustive. Parsing,
+proof, or trace emission alone does not establish readiness. These are admission
+requirements, not a claim that every join is implemented. Proof-only, vocabulary,
+and witness-protocol leaves have distinct roles.
 
-[Typed witness protocol](../../packages/battle-runtime/battle-runtime-witness-protocol.qnt)
-and [closure/storage gate](../../scripts/check-mbt-driver-closure.cjs).
+The [typed witness protocol](../../packages/battle-runtime/battle-runtime-witness-protocol.qnt)
+owns the current witness representation.

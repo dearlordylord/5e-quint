@@ -34,5 +34,14 @@ the whole candidate before promotion into this public worktree. Any source or re
 base change requires renewed approval. Repository approval is separate from a
 package release, deployment or product launch.
 
+Promotion uses a clean public worktree at the reviewed public revision, changes
+only approved source and derived paths, and reruns public checks before handoff
+for push. Review approval does not itself perform or authorize a package release.
+
 Current scope is the unchanged SRD corpus plus one separately owned Mushroom
 Corpus. General multi-theme ownership and intersections remain deferred.
+
+The earlier multi-theme design proposed referencing a public record from its
+original owning corpus, with publication review deciding whether changed
+mechanics require a separate record. This records the deferred design rationale;
+it does not expand the current one-corpus scope.

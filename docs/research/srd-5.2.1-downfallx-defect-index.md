@@ -8,6 +8,11 @@ current upstream state. Local corrections do not imply upstream changes. Pony,
 Giant Octopus and the retired PDF-generated candidate are separate comparisons,
 not Downfallx findings.
 
+The [four-version extraction study](https://github.com/dearlordylord/5e-quint/blob/73d7acf98eec024d841f7f9f86c1e8f6a64f95b5/docs/research/srd-5.2.1-downfallx-comparison.md)
+explains why the former generator was retired despite improving its own quality
+metric. Its comparative results and metric limitations are historical evidence,
+not a current corpus fidelity certificate.
+
 [The verifier](../../scripts/srd521/verify.mjs) and
 [table-layout evaluator](../../scripts/srd521/table-layout.mjs) own current
 Telekinesis text admission, selected PDF/text assertions and recognized HTML
