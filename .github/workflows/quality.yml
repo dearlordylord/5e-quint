@@ -23,6 +23,9 @@ jobs:
     env:
       GOMEMLIMIT: 8GiB
       GOGC: "75"
+      DND_VERIFICATION_LOCK_ACQUISITION_TIMEOUT_MS: "60000"
+      DND_VERIFICATION_EXECUTION_TIMEOUT_MS: "4200000"
+      DND_VERIFICATION_STAGE_TIMEOUT_MS: "900000"
 
     steps:
       - name: Check out repository
@@ -60,8 +63,19 @@ jobs:
           with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm srd:verify
 
       - name: Run workspace quality gate
+        id: milestone
         # The typecheck and coverage jobs below run those checks in parallel.
-        run: pnpm quality:milestone --defer coverage,typecheck
+        run: |
+          set -o pipefail
+          pnpm quality:milestone --defer coverage,typecheck 2>&1 | tee "$RUNNER_TEMP/workspace-quality.log"
+
+      - name: Preserve workspace quality diagnostics
+        if: ${{ always() && steps.milestone.outcome != 'skipped' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: workspace-quality-diagnostics
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/workspace-quality.log
 
       - name: Report MCP tool context changes
         run: pnpm --filter @dnd/mcp exec node scripts/report-tool-context-changes.ts

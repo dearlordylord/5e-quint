@@ -1321,7 +1321,7 @@ function selfTest() {
   );
   const milestoneRuns = [
     ...qualityWorkflow.matchAll(
-      /^\s*run: pnpm quality:milestone --defer (\S+)\s*$/gm,
+      /^\s*(?:run: )?pnpm quality:milestone --defer ([\w,-]+)(?:\s|$)/gm,
     ),
   ];
   assert.equal(
