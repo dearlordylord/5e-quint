@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 const fs = require("node:fs");
+const { createHash } = require("node:crypto");
 const path = require("node:path");
 const prettier = require("prettier");
 const { validateRawCoverageOwnerClaims } = require("./raw-coverage-check.cjs");
@@ -1056,6 +1057,25 @@ function assertCurrent(filePath, expected) {
   }
 }
 
+function reportDigest(report) {
+  return `${createHash("sha256").update(report).digest("hex")}\n`;
+}
+
+function writeArtifacts(directory, inventory, report) {
+  fs.mkdirSync(directory, { recursive: true });
+  fs.writeFileSync(path.join(directory, "inventory.json"), inventory);
+  fs.writeFileSync(path.join(directory, "REPORT.sha256"), reportDigest(report));
+  const rendered = path.join(directory, "REPORT.md");
+  if (fs.existsSync(rendered)) fs.writeFileSync(rendered, report);
+}
+
+function assertArtifacts(directory, inventory, report) {
+  assertCurrent(path.join(directory, "inventory.json"), inventory);
+  assertCurrent(path.join(directory, "REPORT.sha256"), reportDigest(report));
+  const rendered = path.join(directory, "REPORT.md");
+  if (fs.existsSync(rendered)) assertCurrent(rendered, report);
+}
+
 async function formatArtifact(contents, filePath) {
   const configuration = await prettier.resolveConfig(filePath);
   return prettier.format(contents, { ...configuration, filepath: filePath });
@@ -1428,18 +1448,47 @@ async function runSelfTest() {
     renderReport(realReconciliation),
     reportPath,
   );
-  assertCurrent(inventoryPath, expectedInventory);
-  assertCurrent(reportPath, expectedReport);
+  assertArtifacts(outputDirectory, expectedInventory, expectedReport);
 
   const staleFixtureDirectory = fs.mkdtempSync(
     path.join(root, ".stat-block-reconciliation-self-test-"),
   );
   try {
-    const stalePath = path.join(staleFixtureDirectory, "inventory.json");
-    fs.writeFileSync(stalePath, "{}\n");
+    const fixtureInventory = path.join(staleFixtureDirectory, "inventory.json");
+    const fixtureDigest = path.join(staleFixtureDirectory, "REPORT.sha256");
+    const fixtureReport = path.join(staleFixtureDirectory, "REPORT.md");
+    const check = () =>
+      assertArtifacts(staleFixtureDirectory, expectedInventory, expectedReport);
+    writeArtifacts(staleFixtureDirectory, expectedInventory, expectedReport);
+    if (
+      JSON.stringify(fs.readdirSync(staleFixtureDirectory).sort()) !==
+      JSON.stringify(["REPORT.sha256", "inventory.json"])
+    ) {
+      fail(
+        "Default writer must retain JSON and exact report digest without Markdown.",
+      );
+    }
+    check();
+    fs.writeFileSync(fixtureInventory, "{}\n");
+    assertThrowsWith("stale inventory", check, "is stale");
+    fs.writeFileSync(fixtureInventory, expectedInventory);
+    fs.unlinkSync(fixtureDigest);
+    assertThrowsWith("missing report digest", check, "is stale");
+    fs.writeFileSync(fixtureDigest, "stale\n");
+    assertThrowsWith("stale report digest", check, "is stale");
+    fs.writeFileSync(fixtureDigest, reportDigest(expectedReport));
+    fs.writeFileSync(fixtureReport, "stale\n");
+    assertThrowsWith("stale optional Markdown", check, "is stale");
+    writeArtifacts(staleFixtureDirectory, expectedInventory, expectedReport);
+    check();
     assertThrowsWith(
-      "stale artifact bytes",
-      () => assertCurrent(stalePath, expectedInventory),
+      "changed rendered bytes",
+      () =>
+        assertArtifacts(
+          staleFixtureDirectory,
+          expectedInventory,
+          expectedReport + "changed",
+        ),
       "is stale",
     );
   } finally {
@@ -1461,13 +1510,14 @@ async function main() {
     inventoryPath,
   );
   const report = await formatArtifact(renderReport(reconciliation), reportPath);
+  if (process.argv.includes("--render-report")) {
+    process.stdout.write(report);
+    return;
+  }
   if (write) {
-    fs.mkdirSync(outputDirectory, { recursive: true });
-    fs.writeFileSync(inventoryPath, inventory);
-    fs.writeFileSync(reportPath, report);
+    writeArtifacts(outputDirectory, inventory, report);
   } else {
-    assertCurrent(inventoryPath, inventory);
-    assertCurrent(reportPath, report);
+    assertArtifacts(outputDirectory, inventory, report);
   }
   console.log(
     `Stat Block execution reconciliation current: ${reconciliation.assignments.length} rows across ${reconciliation.families.length} families.`,

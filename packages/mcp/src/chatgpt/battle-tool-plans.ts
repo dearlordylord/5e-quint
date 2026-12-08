@@ -74,8 +74,6 @@ export const CHATGPT_BATTLE_TOOLS = {
   },
   end_battle: {
     family: "battleLifecycle",
-    description:
-      "Retain the existing end_battle operation and its current input contract.",
   },
   end_turn: {
     family: "battleActions",
@@ -145,8 +143,6 @@ export const CHATGPT_BATTLE_TOOLS = {
   },
   read_battle_state: {
     family: "battleReads",
-    description:
-      "Retain the existing read_battle_state operation and its current input contract.",
   },
   ready_action: {
     family: "battleActions",
@@ -239,8 +235,6 @@ export const CHATGPT_BATTLE_TOOLS = {
   },
   select_stat_block: {
     family: "battleLifecycle",
-    description:
-      "Retain the existing select_stat_block operation and its current input contract.",
   },
   shake_awake: {
     family: "battleActions",
@@ -258,8 +252,6 @@ export const CHATGPT_BATTLE_TOOLS = {
   },
   start_battle: {
     family: "battleLifecycle",
-    description:
-      "Retain the existing start_battle operation and its current input contract.",
   },
   start_turn: {
     family: "battleActions",

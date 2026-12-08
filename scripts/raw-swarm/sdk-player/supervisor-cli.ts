@@ -444,12 +444,7 @@ function retainScenarioBattlefield(
 ): ScenarioBattleResolutionResult {
   return Match.value(result).pipe(
     byResolutionTag("resolved", (resolved) => {
-      const updated = scenarioSessionWithBattleResult(
-        session,
-        resolved.session,
-        resolved.objectDamages,
-        resolved.movements,
-      );
+      const updated = scenarioSessionWithBattleResult(session, resolved);
       return Result.isFailure(updated)
         ? {
             tag: "scenarioSessionConflict" as const,
@@ -459,10 +454,7 @@ function retainScenarioBattlefield(
         : { ...resolved, session: updated.success };
     }),
     byResolutionTag("needsHoles", (needsHoles) => {
-      const updated = scenarioSessionWithBattleResult(
-        session,
-        needsHoles.session,
-      );
+      const updated = scenarioSessionWithBattleResult(session, needsHoles);
       return Result.isFailure(updated)
         ? {
             tag: "scenarioSessionConflict" as const,
@@ -497,8 +489,8 @@ function retainScenarioBattlefield(
     byResolutionTag("invalid", (invalid) => {
       const updated =
         cancelInvalidMovement && session.movementResolution.kind !== "idle"
-          ? scenarioSessionAfterRejectedMovement(session, invalid.session)
-          : scenarioSessionWithBattleResult(session, invalid.session);
+          ? scenarioSessionAfterRejectedMovement(session, invalid)
+          : scenarioSessionWithBattleResult(session, invalid);
       return Result.isFailure(updated)
         ? {
             tag: "scenarioSessionConflict" as const,

@@ -2112,16 +2112,15 @@ _Large Beast, Unaligned_
 <table>
   <thead>
     <tr>
-      <th></th>
+      <th colspan="2"></th>
       <th>MOD</th>
       <th>SAVE</th>
-      <th></th>
+      <th colspan="2"></th>
       <th>MOD</th>
       <th>SAVE</th>
-      <th></th>
+      <th colspan="2"></th>
       <th>MOD</th>
       <th>SAVE</th>
-      <th colspan="3"></th>
     </tr>
   </thead>
   <tbody>

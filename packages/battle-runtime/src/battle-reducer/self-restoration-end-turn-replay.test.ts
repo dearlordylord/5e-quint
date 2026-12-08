@@ -318,19 +318,20 @@ test.each(["saveFirst", "electionFirst"] as const)(
       },
     ]);
     const afterSave = answer(reopened, monkTurn, roll);
-    let final: BattleRuntimeSession;
-    if (saveFirst) {
-      const electionPending = pending(afterSave);
-      final = settled(
-        answer(
-          electionPending,
-          monkTurn,
-          removeCharm(hole(electionPending, "selfRestorationChoice")),
-        ),
-      );
-    } else {
-      final = settled(afterSave);
-    }
+    const final = ((): BattleRuntimeSession => {
+      if (saveFirst) {
+        const electionPending = pending(afterSave);
+        return settled(
+          answer(
+            electionPending,
+            monkTurn,
+            removeCharm(hole(electionPending, "selfRestorationChoice")),
+          ),
+        );
+      } else {
+        return settled(afterSave);
+      }
+    })();
     const target = requireCombatant(final.state, spellTargetId);
     expect(hasCondition(combatantConditions(target), "charmed")).toBe(false);
     expect(hasCondition(combatantConditions(target), "paralyzed")).toBe(

@@ -7,9 +7,7 @@ import { exactCoverage } from "./operation-accounting-compiler.ts";
 type ExposureTable = Readonly<
   Record<string, Readonly<Record<string, ChatGptExposure>>>
 >;
-type ToolPlans = Readonly<
-  Record<string, { readonly family: string; readonly description: string }>
->;
+type ToolPlans = Readonly<Record<string, { readonly family: string }>>;
 type Accounts = Readonly<
   Record<string, Readonly<Record<string, OperationAccount>>>
 >;
@@ -19,6 +17,7 @@ export function checkChatGptToolPlan(input: {
   readonly domains: ReadonlyMap<string, readonly string[]>;
   readonly exposure: ExposureTable;
   readonly tools: ToolPlans;
+  readonly definitions: readonly import("../src/tool-definition-contract.ts").ProtocolToolDefinition[];
   readonly accounts: Accounts;
 }) {
   const issues = [
@@ -164,8 +163,12 @@ export function checkChatGptToolPlan(input: {
   }
   for (const [family, operations] of input.domains)
     for (const operation of operations) visit({ family, operation }, new Set());
-  for (const [name, tool] of Object.entries(input.tools)) {
-    if (!tool.description.trim())
+  const definitions = new Map(
+    input.definitions.map((definition) => [definition.name, definition]),
+  );
+  for (const name of Object.keys(input.tools)) {
+    const definition = definitions.get(name);
+    if (definition === undefined || !definition.description.trim())
       issues.push(`ChatGPT tool ${name}: missing operation description`);
     if (!selectedBy.has(name))
       issues.push(
@@ -176,11 +179,18 @@ export function checkChatGptToolPlan(input: {
     issues,
     tools: Object.entries(input.tools)
       .sort(([a], [b]) => a.localeCompare(b, "en"))
-      .map(([name, tool]) => ({
-        name,
-        ...tool,
-        selections: (selectedBy.get(name) ?? []).sort(),
-      })),
+      .flatMap(([name, tool]) => {
+        const definition = definitions.get(name);
+        if (definition === undefined) return [];
+        return [
+          {
+            name,
+            family: tool.family,
+            description: definition.description,
+            selections: (selectedBy.get(name) ?? []).sort(),
+          },
+        ];
+      }),
   };
 }
 

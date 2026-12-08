@@ -10,8 +10,9 @@
       "evidence": "The tracer uses canonical Goblin Warrior and Skeleton stat blocks without Character Sheets."
     },
     "spatialRequirement": {
-      "tag": "geometryAssisted",
-      "evidence": "The tracer's fixed arena and placements use the geometry-derived scenario boundary."
+      "tag": "outsideExperimentEnvelope",
+      "resolution": "tableAuthored",
+      "evidence": "The source explicitly chooses theater of the mind; both initial relations are Table-authored at60feet."
     }
   }
 }

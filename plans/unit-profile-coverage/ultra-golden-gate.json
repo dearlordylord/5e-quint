@@ -1,36 +1,31 @@
 {
   "blockedScopeIds": [],
   "definition": {
-    "aggregateRule": "Ultra-golden passes only when every required layer passes for every scoped level report. The checker deliberately does not publish a blended ultra-golden percentage.",
     "layers": [
       {
-        "criterion": "The strict level-support claim has no open strict rows, selected-identity blockers, SRD-authored product-readiness blockers, or strict final-support blockers; diagnostic product-readiness rows do not block unless promoted into that blocker set.",
         "id": "support-completeness",
         "label": "Support completeness"
       },
       {
-        "criterion": "Every scoped reducer-semantic obligation is covered, and every scoped semantic-core QNT owner is generation-subset-clean with no run-block blocker.",
         "id": "qnt-generator-readiness",
         "label": "QNT/generator readiness"
       },
       {
-        "criterion": "Every scoped reducer-semantic obligation has at least one rules-kernel parity witness.",
         "id": "mbt-parity-evidence",
         "label": "MBT/parity evidence"
       },
       {
-        "criterion": "Every scoped user-facing MCP flow has checker-owned scenario evidence backed by the MCP scenario evidence command.",
         "id": "mcp-scenario-evidence",
         "label": "MCP scenario evidence"
       }
     ],
-    "witnessKinds": {
-      "contract-test": "Focused contract test evidence for checked registry joins, protocol vocabulary mappings, or boundary inventories where the executable obligation is the join itself rather than a reducer trace.",
-      "deterministic-qnt-replay": "Closed-case QNT replay evidence for fixed projections, scalar checks, or tiny named fixtures; not random MBT coverage.",
-      "focused-mbt": "Random-trace QNT/MBT parity evidence for reducer sequencing, holes, resources, active effects, reactions, or interleavings.",
-      "mcp-scenario": "Package-local MCP acceptance scenario evidence for user-facing tool and workflow flows.",
-      "runtime-test": "Focused runtime test evidence for a profile-scoped reducer or projection path that already has profile-level QNT proof ownership or declared semantic-core QNT ownership."
-    }
+    "witnessKinds": [
+      "contract-test",
+      "deterministic-qnt-replay",
+      "focused-mbt",
+      "mcp-scenario",
+      "runtime-test"
+    ]
   },
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "scopes": [
@@ -2841,10 +2836,7 @@
   ],
   "selectedIdentityEvidenceAudit": {
     "criteria": {
-      "evidenceTag": "selected-identity-replay",
-      "mcpScenarioJoin": "A selected-identity replay evidence row is joined to MCP when at least one required MCP flow inferred from its scoped supported profile has scenario evidence.",
-      "parityWitnessJoin": "A selected-identity replay evidence row is joined to parity evidence when the same Unit has a checked parity witness for a scoped supported Unit profile.",
-      "rowPolicy": "Rows list scoped supported Units whose selected-identity replay evidence exists but has neither a Unit-scoped parity witness join nor an MCP scenario-evidence flow join."
+      "evidenceTag": "selected-identity-replay"
     },
     "scopes": [
       {

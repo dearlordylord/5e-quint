@@ -702,7 +702,6 @@ type MbtHole =
   | "StatBlockRechargeRoll"
   | "LevitateAltitudeChange"
   | "LevitateInitialRise";
-type MbtLastResult = "init" | "needsHoles" | "resolved" | "invalid";
 type MbtLastInvalidReason = "" | "invalidFill" | "staleSubject" | "wrongActor";
 type SpellTargetSubject =
   | Extract<BattleSubject, { readonly tag: "actionSpell" }>
@@ -814,31 +813,31 @@ type MbtProjection = {
   readonly multiattackDispatchesAvailable: number;
   readonly sneakAttackUsedThisTurn: boolean;
   readonly holes: readonly MbtHole[];
-  readonly lastResult: MbtLastResult;
+  readonly lastResult: MbtWitnessLastResult;
   readonly lastInvalidReason: MbtLastInvalidReason;
 };
 type WeaponAttackOrderingProjection = {
   readonly stage: WeaponAttackOrderingStage;
   readonly holes: readonly WeaponAttackOrderingHole[];
-  readonly lastResult: MbtLastResult;
+  readonly lastResult: MbtWitnessLastResult;
   readonly orderingError: WeaponAttackOrderingError;
 };
 type SaveGatedSpellOrderingProjection = {
   readonly stage: SaveGatedSpellOrderingStage;
   readonly holes: readonly SaveGatedSpellOrderingHole[];
-  readonly lastResult: MbtLastResult;
+  readonly lastResult: MbtWitnessLastResult;
   readonly orderingError: SaveGatedSpellOrderingError;
 };
 type SpellAttackOrderingProjection = {
   readonly stage: SpellAttackOrderingStage;
   readonly holes: readonly SpellAttackOrderingHole[];
-  readonly lastResult: MbtLastResult;
+  readonly lastResult: MbtWitnessLastResult;
   readonly orderingError: SpellAttackOrderingError;
 };
 type HitPointRestorationOrderingProjection = {
   readonly stage: HitPointRestorationOrderingStage;
   readonly holes: readonly HitPointRestorationOrderingHole[];
-  readonly lastResult: MbtLastResult;
+  readonly lastResult: MbtWitnessLastResult;
   readonly orderingError: HitPointRestorationOrderingError;
   readonly spellTargetHp: number;
   readonly spellTargetZeroHpLifecycleCleared: boolean;
@@ -858,7 +857,7 @@ type DeathSavingThrowProjection = {
   readonly targetDeathSuccesses: number;
   readonly targetDeathFailures: number;
   readonly holes: readonly DeathSavingThrowMbtHole[];
-  readonly lastResult: MbtLastResult;
+  readonly lastResult: MbtWitnessLastResult;
   readonly lastInvalidReason: MbtLastInvalidReason;
 };
 type ConcentrationBreakTeardownScenario =
@@ -1467,7 +1466,7 @@ type CommandOrderingProjection = {
   readonly stage: CommandOrderingStage;
   readonly holes: readonly CommandOrderingHole[];
   readonly tableFactFrontierOpen: boolean;
-  readonly lastResult: MbtLastResult;
+  readonly lastResult: MbtWitnessLastResult;
   readonly orderingError: CommandOrderingError;
   readonly pendingCommandOption: CommandOrderingPendingOption;
   readonly targetProne: boolean;
@@ -1508,7 +1507,7 @@ type ReducerSpineContractProjection = {
   readonly subject: ReducerSpineContractSubject;
   readonly currentActor: ReducerSpineContractActor;
   readonly holes: readonly ReducerSpineContractHole[];
-  readonly lastResult: MbtLastResult;
+  readonly lastResult: MbtWitnessLastResult;
   readonly lastInvalidReason: MbtLastInvalidReason;
   readonly actionAvailable: boolean;
   readonly bonusActionAvailable: boolean;
@@ -1525,7 +1524,7 @@ export type ExtraAttackMbtProjection = {
   readonly actionAvailable: boolean;
   readonly extraAttackSlotsAvailable: number;
   readonly movementSpentFeet: number;
-  readonly lastResult: MbtLastResult;
+  readonly lastResult: MbtWitnessLastResult;
   readonly lastInvalidReason: MbtLastInvalidReason;
 };
 
@@ -1534,7 +1533,7 @@ export type AdrenalineRushMbtProjection = {
   readonly bonusActionAvailable: boolean;
   readonly dashBonusFeet: number;
   readonly featureUsesRemaining: number;
-  readonly lastResult: MbtLastResult;
+  readonly lastResult: MbtWitnessLastResult;
   readonly lastInvalidReason: MbtLastInvalidReason;
 };
 type ReducerRoutedAdrenalineRushProjection = AdrenalineRushMbtProjection & {
@@ -1556,7 +1555,7 @@ export type RogueSteadyAimMbtProjection = {
   readonly nextAttackAdvantageActive: boolean;
   readonly speedZeroActive: boolean;
   readonly attackRollMode: "normal" | "advantage";
-  readonly lastResult: MbtLastResult;
+  readonly lastResult: MbtWitnessLastResult;
   readonly lastInvalidReason: MbtLastInvalidReason;
 };
 
@@ -1565,7 +1564,7 @@ type ScalarBuffMbtProjection = {
   readonly goblinSpeed: number;
   readonly actionAvailable: boolean;
   readonly holes: readonly MbtHole[];
-  readonly lastResult: MbtLastResult;
+  readonly lastResult: MbtWitnessLastResult;
   readonly lastInvalidReason: MbtLastInvalidReason;
 };
 type ReducerRoutedScalarBuffProjection = Omit<
@@ -19481,7 +19480,7 @@ function reducerSpineContractSpellSlotUseFromRuntime(
   return "none";
 }
 
-function mbtLastResult(raw: unknown): MbtLastResult {
+function mbtLastResult(raw: unknown): MbtWitnessLastResult {
   if (
     raw === "init" ||
     raw === "needsHoles" ||

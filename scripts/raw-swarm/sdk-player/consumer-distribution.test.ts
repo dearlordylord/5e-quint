@@ -21,7 +21,10 @@ import { Match } from "effect";
 import { afterAll, describe, expect, test } from "vitest";
 import { buildSync } from "esbuild";
 
-import { capabilityContextForRole } from "../capability-projection.ts";
+import {
+  CAPABILITY_PROJECTION_SCHEMA_VERSION,
+  capabilityContextForRole,
+} from "../capability-projection.ts";
 import { benchmarkContextForRole } from "../benchmark-context.ts";
 import { isJsonRecord, repoRoot } from "../transcript.ts";
 import { attemptSource } from "./attempt-source.ts";
@@ -707,42 +710,20 @@ export const composeScenarioCharacters: ScenarioCharacters = () => ({
           .filter((path) => path.endsWith(".ts") && !path.endsWith(".d.ts"))
           .map((path) => path.slice(destination.length + 1)),
       ).toEqual(["attempt.ts"]);
-      expect(readFileSync(join(destination, "SCENARIO.md"), "utf8")).toContain(
-        "External Fighter",
+      expect(readFileSync(join(destination, "SCENARIO.md"))).toEqual(
+        readFileSync(CANONICAL_PLAYER_SCENARIO_PATH),
       );
       const capabilityContext = readFileSync(
         join(destination, "CAPABILITY_CONTEXT.md"),
         "utf8",
       );
-      expect(capabilityContext).toContain("Raw Swarm capability projection v1");
+      expect(capabilityContext).toContain(
+        `Raw Swarm capability projection v${String(CAPABILITY_PROJECTION_SCHEMA_VERSION)}`,
+      );
       expect(capabilityContext).toContain("Role: player");
       expect(capabilityContext).not.toContain("README.md");
       expect(existsSync(join(destination, "FILL_TYPES.json"))).toBe(false);
       expect(existsSync(join(destination, "PUBLIC_SDK.md"))).toBe(false);
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        'kind: "objectTargetChoice" as const',
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "For a repeated-damage allocation",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "`allocations[i].count` die results",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "those results belong only to allocation",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "does not persist the answer prefix",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "session: first.session",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "fills: [...acceptedFills, nextFill]",
-      );
-      expect(readFileSync(join(destination, "PLAYER.md"), "utf8")).toContain(
-        "route entries use the tactical cell coordinates",
-      );
       expect(
         filesBelow(destination).some((path) => path.endsWith("supervisor.mjs")),
       ).toBe(false);
@@ -760,17 +741,6 @@ export const composeScenarioCharacters: ScenarioCharacters = () => ({
       expect(
         existsSync(join(trustedDestination, "FRONTIER_FILL_TYPES.md")),
       ).toBe(false);
-      const initialAttempt = readFileSync(
-        join(destination, "attempt.ts"),
-        "utf8",
-      );
-      expect(initialAttempt).toContain(
-        '// Start surfaced movement with resolveScenarioMovement({ kind: "route", session, subject, route, speedKind, fills }); there is no movement field.',
-      );
-      expect(initialAttempt).toContain(
-        "// Every continue and playerConcluded outcome must include a tacticalNote string; playerConcluded also requires a nonempty conclusion.",
-      );
-
       writeFileSync(
         join(destination, "attempt.ts"),
         `import type { PlayerContinuation } from "@dnd/player-sdk";

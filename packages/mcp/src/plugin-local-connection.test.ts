@@ -35,9 +35,8 @@ const LocalMcpConfigSchema = Schema.Struct({
   }),
 });
 
-const InstalledPluginManifestSchema = Schema.Struct({
+const PublicationManifestSchema = Schema.Struct({
   name: Schema.Literal("dnd-srd-oracle"),
-  skills: Schema.String,
   interface: Schema.Struct({
     displayName: Schema.Literal("5.5e SRD Oracle"),
   }),
@@ -45,12 +44,15 @@ const InstalledPluginManifestSchema = Schema.Struct({
 });
 
 describe("local 5.5e SRD Oracle plugin evaluation seams", () => {
-  test("keeps the installed Skill package separate from the source MCP seam", () => {
+  test("keeps publication metadata separate from the source MCP connection", () => {
     const manifest = decodeJsonFile(
-      InstalledPluginManifestSchema,
+      PublicationManifestSchema,
       pluginManifestPath,
     );
 
+    expect(
+      JSON.parse(readFileSync(pluginManifestPath, "utf8")),
+    ).not.toHaveProperty("skills");
     expect(manifest.mcpServers).toBeUndefined();
     expect(existsSync(resolve(pluginRoot, ".mcp.json"))).toBe(false);
     expect(localMcpConfigPath.startsWith(`${pluginRoot}/`)).toBe(false);
@@ -90,7 +92,9 @@ async function exerciseLocalMcp(
   client: Client,
   transport: StdioClientTransport,
 ): Promise<void> {
-  await client.connect(transport);
+  await client.connect(transport, {
+    timeout: LOCAL_PLUGIN_WORKFLOW_DEADLINE_MS,
+  });
   const toolNames = (await client.listTools()).tools.map(({ name }) => name);
   expect(toolNames).toContain("create_play_session");
   expect(toolNames).toContain("list_catalog_units");

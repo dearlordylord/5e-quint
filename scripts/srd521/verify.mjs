@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { evaluateHtmlTableLayout } from "./table-layout.mjs";
 
 const pdfSource = JSON.parse(
   readFileSync("scripts/srd521/pdf-source.json", "utf8"),
@@ -43,10 +44,19 @@ const markdownFiles = readdirSync(corpusRoot)
   .filter((name) => name.endsWith(".md"))
   .filter((name) => !["README.md", "attribution.md"].includes(name))
   .sort();
+const markdownSources = markdownFiles.map((name) => ({
+  sourcePath: join(corpusRoot, name),
+  contents: readFileSync(join(corpusRoot, name), "utf8"),
+}));
+const tableResults = markdownSources.map(evaluateHtmlTableLayout);
+const tableIssues = tableResults.flatMap(({ issues }) => issues);
+if (tableIssues.length > 0) {
+  throw new Error(
+    `SRD HTML table layout errors: ${JSON.stringify(tableIssues)}`,
+  );
+}
 const corpusText = normalize(
-  markdownFiles
-    .map((name) => readFileSync(join(corpusRoot, name), "utf8"))
-    .join("\n"),
+  markdownSources.map(({ contents }) => contents).join("\n"),
 );
 
 const assertions = [
@@ -114,6 +124,16 @@ console.log(
       normalizedCorpusWords: corpusWords.length,
       fiveGramPdfCoverage: Number(coverage.toFixed(6)),
       assertions: assertions.length,
+      htmlTableChecks: {
+        abilityTables: tableResults.reduce(
+          (count, result) => count + result.abilityTables,
+          0,
+        ),
+        rectangularTables: tableResults.reduce(
+          (count, result) => count + result.rectangularTables,
+          0,
+        ),
+      },
     },
     null,
     2,

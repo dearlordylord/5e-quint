@@ -3,7 +3,6 @@ const path = require("node:path");
 const {
   mcpScenarioWitnessKind,
   ultraGoldenWitnessKinds,
-  witnessKindDescriptions,
 } = require("./unit-profile-coverage-config.cjs");
 
 const passStatus = "pass";
@@ -41,26 +40,18 @@ const layerDefinitions = [
   {
     id: layerId.supportCompleteness,
     label: "Support completeness",
-    criterion:
-      "The strict level-support claim has no open strict rows, selected-identity blockers, SRD-authored product-readiness blockers, or strict final-support blockers; diagnostic product-readiness rows do not block unless promoted into that blocker set.",
   },
   {
     id: layerId.qntGeneratorReadiness,
     label: "QNT/generator readiness",
-    criterion:
-      "Every scoped reducer-semantic obligation is covered, and every scoped semantic-core QNT owner is generation-subset-clean with no run-block blocker.",
   },
   {
     id: layerId.mbtParityEvidence,
     label: "MBT/parity evidence",
-    criterion:
-      "Every scoped reducer-semantic obligation has at least one rules-kernel parity witness.",
   },
   {
     id: layerId.mcpScenarioEvidence,
     label: "MCP scenario evidence",
-    criterion:
-      "Every scoped user-facing MCP flow has checker-owned scenario evidence backed by the MCP scenario evidence command.",
   },
 ];
 
@@ -1340,12 +1331,6 @@ function buildSelectedIdentityEvidenceAudit({
   return stable({
     criteria: {
       evidenceTag: selectedIdentityReplayEvidenceTag,
-      parityWitnessJoin:
-        "A selected-identity replay evidence row is joined to parity evidence when the same Unit has a checked parity witness for a scoped supported Unit profile.",
-      mcpScenarioJoin:
-        "A selected-identity replay evidence row is joined to MCP when at least one required MCP flow inferred from its scoped supported profile has scenario evidence.",
-      rowPolicy:
-        "Rows list scoped supported Units whose selected-identity replay evidence exists but has neither a Unit-scoped parity witness join nor an MCP scenario-evidence flow join.",
     },
     scopes: ultraGoldenScopeFields.map(({ reportField, scopeId }) =>
       buildSelectedIdentityEvidenceAuditScope({
@@ -1468,14 +1453,8 @@ function buildUltraGoldenGate({
       unitMatrix: "plans/unit-profile-coverage/unit-matrix.json",
     },
     definition: {
-      aggregateRule:
-        "Ultra-golden passes only when every required layer passes for every scoped level report. The checker deliberately does not publish a blended ultra-golden percentage.",
       layers: layerDefinitions,
-      witnessKinds: Object.fromEntries(
-        Array.from(ultraGoldenWitnessKinds)
-          .sort()
-          .map((kind) => [kind, witnessKindDescriptions[kind]]),
-      ),
+      witnessKinds: Array.from(ultraGoldenWitnessKinds).sort(),
     },
     status: blockedScopes.length === 0 ? passStatus : blockedStatus,
     blockedScopeIds: blockedScopes.map((scope) => scope.scopeId),
@@ -1502,15 +1481,12 @@ function renderLayerRow(scope, layer) {
 
 function renderDefinitionRows() {
   return layerDefinitions.map(
-    (definition) =>
-      `| ${definition.id} | ${definition.label} | ${md(definition.criterion)} |`,
+    (definition) => `| ${definition.id} | ${definition.label} |`,
   );
 }
 
 function renderWitnessKindRows(gate) {
-  return Object.entries(gate.definition.witnessKinds).map(
-    ([kind, description]) => `| ${kind} | ${md(description)} |`,
-  );
+  return gate.definition.witnessKinds.map((kind) => `| ${kind} |`);
 }
 
 function renderScopeSummaryRow(scope) {
@@ -1686,8 +1662,6 @@ function renderLevel12UltraGoldenSummary({
     "",
     `Ultra-golden status: **${scope.status}** (${scope.layerResult.completeLayers}/${scope.layerResult.totalLayers} required layers complete).`,
     "",
-    "This summary is layer-by-layer. It deliberately does not publish a blended ultra-golden percentage; a pass in support completeness, MBT/parity, or MCP scenario evidence cannot satisfy a blocked QNT/generator readiness layer.",
-    "",
     "## Layer Snapshot",
     "",
     "| Layer | Status | Evidence | Blocking issue |",
@@ -1738,8 +1712,6 @@ function renderLevel12UltraGoldenSummary({
     `| Selected identity readiness | ${renderCoverageMetric(level12FullSupport.selectedIdentityReadiness.metrics)} | ${level12FullSupport.dispositionGate.selectedIdentityBlockerCount} |`,
     `| SRD authored product readiness | ${renderCoverageMetric(level12FullSupport.srdAuthoredProductReadiness.metrics)} | ${level12FullSupport.dispositionGate.authoredReadinessBlockerCount} |`,
     "",
-    "Diagnostic product readiness remains a separate lower-layer accounting view. It can be below 100% while the Unit-profile disposition gate passes when the strict, selected-identity, and SRD-authored blocker counts are all zero. This pass does not claim complete default-SDK execution.",
-    "",
     "| Diagnostic product-readiness status | Rows |",
     "| --- | ---: |",
     ...renderCountRows(productRowsByStatus),
@@ -1756,8 +1728,6 @@ function renderLevel12UltraGoldenSummary({
     `| Unique covered obligations | ${renderCoverageMetric(level12ParityWitnessJoin.metrics.uniqueCoveredObligations)} |`,
     `| Unique QNT-owned obligations | ${renderCoverageMetric(level12ParityWitnessJoin.metrics.uniqueQntOwnedObligations)} |`,
     `| Unique parity-witnessed obligations | ${renderCoverageMetric(level12ParityWitnessJoin.metrics.uniqueParityWitnessedObligations)} |`,
-    "",
-    "Generator readiness passes when every scoped semantic-core obligation is generation-subset-clean and has no blocker or follow-up rows. It does not require a generator implementation or committed generated Rust.",
     "",
     "| Generator readiness status | Blocking rows |",
     "| --- | ---: |",
@@ -1792,20 +1762,16 @@ function renderUltraGoldenGate(gate) {
     "",
     `Ultra-golden gate: **${gate.status}**.`,
     "",
-    "The aggregate rule is conjunctive: every scope must pass every layer. The checker deliberately does not publish a blended ultra-golden percentage, because a 100% value in one layer does not complete another layer.",
-    "",
     "## Layer Definition",
     "",
-    "| Layer | Label | Criterion |",
-    "| --- | --- | --- |",
+    "| Layer | Label |",
+    "| --- | --- |",
     ...renderDefinitionRows(),
     "",
     "## Witness Kind Vocabulary",
     "",
-    "The metric distinguishes reducer parity witnesses from MCP scenario evidence by checked witness kind. Rules-kernel parity rows may use `focused-mbt`, `deterministic-qnt-replay`, `runtime-test`, or `contract-test`; MCP scenario rows must use `mcp-scenario`.",
-    "",
-    "| Witness kind | Meaning |",
-    "| --- | --- |",
+    "| Witness kind |",
+    "| --- |",
     ...renderWitnessKindRows(gate),
     "",
     "## Scope Summary",
@@ -1824,23 +1790,17 @@ function renderUltraGoldenGate(gate) {
     "",
     "## MCP Scenario Evidence",
     "",
-    "MCP scenario evidence is an explicit required layer. Its manifest records required user-facing flows separately from support-profile claims, and the MCP scenario evidence command checks that admitted evidence stays tied to executable MCP scenario tests.",
-    "",
     "| Scope | Flow | Status | Witness kind | Scenario evidence | Follow-up task |",
     "| --- | --- | --- | --- | --- | --- |",
     ...gate.scopes.flatMap(renderMcpScenarioEvidenceRows),
     "",
     "## MCP Level-Scope Audit Decisions",
     "",
-    "Scope audit decisions are checker-owned conclusions from the MCP scenario evidence manifest. When existing executable scenarios are insufficient for a scoped flow, the required follow-up inputs stay with the missing evidence row instead of being inferred from selected-identity or support-profile coverage.",
-    "",
     "| Scope | Decision | Existing evidence reused | Missing flows | Follow-up task | Required scenario inputs |",
     "| --- | --- | --- | --- | --- | --- |",
     ...gate.scopes.map(renderMcpAuditDecisionRow),
     "",
     "## Selected Identity Evidence Join Audit",
-    "",
-    "Selected-identity replay is Unit identity wiring evidence. This audit keeps it separate from the ultra-golden parity witness and MCP layers by listing scoped supported Units whose selected-identity replay evidence has neither a Unit-scoped parity witness join nor inferred MCP flow scenario evidence.",
     "",
     "| Scope | Selected-identity evidence rows | Joined through parity witness or MCP | Missing join rows |",
     "| --- | ---: | ---: | ---: |",

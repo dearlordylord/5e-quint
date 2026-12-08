@@ -33,7 +33,7 @@ const ALLOWLIST_PATH_RULES = [
   {
     reason: "catalog-boundary",
     pattern:
-      /^packages\/surface\/src\/surface\/(?:unit-catalog|stat-block-catalog|schema-nonspell|types)\.ts$/,
+      /^packages\/surface\/src\/surface\/(?:unit-catalog|stat-block-catalog|schema-nonspell)\.ts$/,
   },
   {
     reason: "composition-selection-boundary",
@@ -2838,7 +2838,7 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
 );
 
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "4bb6629dd7f84cf8160b63de2ab8e8de009fdcd5627522250a219acca0d06b5e",
+  sha256: "7e2df7043a357301215ef8bda864b4240fd85034e1997d822920c9bc8442a6d9",
   siteCount: 1771,
   violationCount: 1909,
 };
@@ -6605,6 +6605,31 @@ function runSelfTest() {
     addAuthoredIdentityLiteral(selfTestLiterals, literal);
   }
   const authoredAlternation = buildAuthoredAlternation(selfTestLiterals);
+
+  const surfaceTypesPath = "packages/surface/src/surface/types.ts";
+  assert.equal(classifyPath(surfaceTypesPath, ALLOWLIST_PATH_RULES), null);
+  const surfaceSupportPredicate = `
+    function supportedGrants(unit, profile) {
+      return unit.name === profile.unitName &&
+        unit.provenance.section === profile.provenanceSection;
+    }
+  `;
+  for (const exported of [
+    `export ${surfaceSupportPredicate}`,
+    `${surfaceSupportPredicate}\nexport { supportedGrants as readAuthoredFacts };`,
+  ]) {
+    assert.equal(
+      findViolationsForFile(
+        surfaceTypesPath,
+        exported,
+        authoredAlternation,
+        new Set(),
+        new Map(),
+      ).length,
+      2,
+      "Surface structural readers must reject the former authored-identity support predicate, including aliased exports.",
+    );
+  }
 
   const productionBranch = [
     "export function productionSpellDispatch(invocation) {",

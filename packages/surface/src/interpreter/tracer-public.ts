@@ -85,13 +85,13 @@ function traceUnitDraft(unit: UnitRecord): TraceDraft {
       return traceWeaponUnit(unit);
     case "weapon_template":
       return traceWeaponTemplateUnit(unit);
-    /* v8 ignore start -- @preserve -- UnitRecord is a decoded tagged union exhausted above */
-    default: {
-      const _exhaustive: never = unit;
-      throw new Error(`unhandled unit kind: ${String(_exhaustive)}`);
-    }
-    /* v8 ignore stop -- @preserve */
   }
+  /* v8 ignore start -- @preserve -- UnitRecord is a decoded tagged union exhausted above */
+  {
+    const _exhaustive: never = unit;
+    throw new Error(`unhandled unit kind: ${String(_exhaustive)}`);
+  }
+  /* v8 ignore stop -- @preserve */
 }
 
 export function traceStatBlock(

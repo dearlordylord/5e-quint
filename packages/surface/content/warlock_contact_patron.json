@@ -12,6 +12,10 @@
         "spellId": "contact_other_plane"
       },
       {
+        "casterSavingThrow": {
+          "outcome": "automatic_success",
+          "scope": "patron_contact"
+        },
         "count": 1,
         "kind": "grant_spell_free_casts",
         "resetCadence": "long_rest",

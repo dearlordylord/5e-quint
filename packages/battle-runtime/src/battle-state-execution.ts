@@ -9494,11 +9494,12 @@ export type BattleOrdinaryHoleFrontier<
   Holes extends ReadonlyNonEmptyArray<BattleOrdinaryHole> =
     ReadonlyNonEmptyArray<BattleOrdinaryHole>,
   Subject extends BattleSubject = BattleSubject,
+  Procedure extends BattlePendingProcedure = BattlePendingProcedure,
 > = {
   readonly kind: "holes";
   readonly replaySubject: Subject;
   readonly holes: Holes;
-  readonly pendingProcedure: BattlePendingProcedure;
+  readonly pendingProcedure: Procedure;
 };
 
 export type BattleInputFrontier =
@@ -9550,11 +9551,12 @@ export type BattleOrdinaryNeedsHolesResult<
   Holes extends ReadonlyNonEmptyArray<BattleOrdinaryHole> =
     ReadonlyNonEmptyArray<BattleOrdinaryHole>,
   Subject extends BattleSubject = BattleSubject,
+  Procedure extends BattlePendingProcedure = BattlePendingProcedure,
 > = Omit<
   Extract<BattleResolutionResult, { readonly tag: "needsHoles" }>,
   "frontier"
 > & {
-  readonly frontier: BattleOrdinaryHoleFrontier<Holes, Subject>;
+  readonly frontier: BattleOrdinaryHoleFrontier<Holes, Subject, Procedure>;
 };
 
 /** A procedure outcome that cannot request additional execution input. */

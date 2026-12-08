@@ -77,7 +77,7 @@ const selectedCases = source.submissionReviewCaseIds.map((id) => {
 });
 
 await mkdir(outputDirectory, { recursive: true });
-for (const relativePath of [".codex-plugin", "assets", "skills"]) {
+for (const relativePath of [".codex-plugin", "assets"]) {
   await cp(
     join(pluginDirectory, relativePath),
     join(outputDirectory, relativePath),
@@ -86,10 +86,6 @@ for (const relativePath of [".codex-plugin", "assets", "skills"]) {
     },
   );
 }
-await cp(
-  join(publicationDirectory, "PACKAGE-README.md"),
-  join(outputDirectory, "README.md"),
-);
 for (const legalFile of ["LICENSE", "NOTICE"]) {
   await cp(
     join(repositoryDirectory, legalFile),
@@ -105,6 +101,12 @@ const endpoints = Object.fromEntries(
     privacy: source.listing.privacyPath,
     terms: source.listing.termsPath,
   }).map(([name, path]) => [name, sameOriginEndpoint(path, origin)]),
+);
+await writeFile(
+  join(outputDirectory, "README.md"),
+  `# ${manifest.interface.displayName}\n\n${manifest.description}\n\n${(
+    await readFile(join(publicationDirectory, "PACKAGE-README.md"), "utf8")
+  ).trim()}\n\n[Website](${endpoints.website}) · [Support](${endpoints.support})\n`,
 );
 const preparedManifest = {
   ...manifest,
@@ -666,7 +668,6 @@ function decodePluginManifest(value) {
     "repository",
     "license",
     "keywords",
-    "skills",
     "interface",
   ]);
   const author = exactStringRecord(manifest.author, "manifest.author", [
@@ -713,15 +714,7 @@ function decodePluginManifest(value) {
         ),
       ),
       "manifest string fields",
-      [
-        "name",
-        "version",
-        "description",
-        "homepage",
-        "repository",
-        "license",
-        "skills",
-      ],
+      ["name", "version", "description", "homepage", "repository", "license"],
     ),
     author,
     keywords: stringArray(manifest.keywords, "manifest.keywords"),

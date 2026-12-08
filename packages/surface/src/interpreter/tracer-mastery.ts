@@ -349,13 +349,13 @@ export function traceOnHitRiderEffect(
       traceRiderExpiry(e.expiresOn, speedId, nodes, edges, ids);
       return;
     }
-    /* v8 ignore start -- @preserve -- OnHitRiderEffect is a decoded tagged union exhausted above */
-    default: {
-      const _: never = e;
-      throw new Error(`unhandled on-hit rider effect: ${String(_)}`);
-    }
-    /* v8 ignore stop -- @preserve */
   }
+  /* v8 ignore start -- @preserve -- OnHitRiderEffect is a decoded tagged union exhausted above */
+  {
+    const _: never = e;
+    throw new Error(`unhandled on-hit rider effect: ${String(_)}`);
+  }
+  /* v8 ignore stop -- @preserve */
 }
 
 export function traceSaveGateResult(
@@ -382,13 +382,13 @@ export function traceSaveGateResult(
       edges.push({ from: eId, to: targetId, relation: "attaches_to" });
       return;
     }
-    /* v8 ignore start -- @preserve -- SaveGateRiderResult is a decoded tagged union exhausted above */
-    default: {
-      const _: never = r;
-      throw new Error(`unhandled save gate result: ${String(_)}`);
-    }
-    /* v8 ignore stop -- @preserve */
   }
+  /* v8 ignore start -- @preserve -- SaveGateRiderResult is a decoded tagged union exhausted above */
+  {
+    const _: never = r;
+    throw new Error(`unhandled save gate result: ${String(_)}`);
+  }
+  /* v8 ignore stop -- @preserve */
 }
 
 export function traceRiderExpiry(
@@ -399,45 +399,45 @@ export function traceRiderExpiry(
   ids: IdGen,
 ): void {
   const winId = ids("win");
-  switch (x.kind) {
-    case "target_uses_or_turn_start":
+  Match.value(x).pipe(
+    Match.when({ kind: "target_uses_or_turn_start" }, () => {
       nodes.push({
         id: winId,
         category: "window",
         atomKind: "turn_start_window",
         label: "turn_start_window\n(attacker, OR target uses rolled-on)",
       });
-      break;
-    case "end_of_next_turn":
+    }),
+    Match.when({ kind: "end_of_next_turn" }, () => {
       nodes.push({
         id: winId,
         category: "window",
         atomKind: "turn_end_window",
         label: "turn_end_window\n(attacker's next turn)",
       });
-      break;
-    case "caster_turn_start":
+    }),
+    Match.when({ kind: "caster_turn_start" }, () => {
       nodes.push({
         id: winId,
         category: "window",
         atomKind: "turn_start_window",
         label: "turn_start_window\n(caster's next turn)",
       });
-      break;
-    case "start_of_attacker_next_turn":
+    }),
+    Match.when({ kind: "start_of_attacker_next_turn" }, () => {
       nodes.push({
         id: winId,
         category: "window",
         atomKind: "turn_start_window",
         label: "turn_start_window\n(attacker's next turn)",
       });
-      break;
+    }),
     /* v8 ignore start -- @preserve -- RiderExpiry is a decoded tagged union exhausted above */
-    default: {
-      const _: never = x;
+    Match.orElse((unhandled) => {
+      const _: never = unhandled;
       throw new Error(`unhandled rider expiry: ${String(_)}`);
-    }
+    }),
     /* v8 ignore stop -- @preserve */
-  }
+  );
   edges.push({ from: effId, to: winId, relation: "persists_until" });
 }

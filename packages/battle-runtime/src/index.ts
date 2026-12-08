@@ -260,7 +260,7 @@ export {
   characterBattleResourceMaxPoints,
   characterBattleResourceIsPointPool,
   characterBattleResourceIsUseCount,
-  classFeatureSpellFreeCastProfileForResource,
+  classFeatureSpellFreeCastGrantsForResource,
   characterResourceIsSpellAccessFreeCastForSpell,
   effectiveCharacterBattleCantrips,
   effectiveCharacterBattlePreparedSpells,

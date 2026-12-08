@@ -1,223 +1,122 @@
 # Public MCP operations
 
-This directory owns the provider-neutral production boundary selected by
-[ADR 0008](../../docs/adr/0008-public-mcp-runs-in-a-provider-neutral-node-container.md).
-It runs the canonical Node 22 OCI image behind Caddy on any conventional Linux
-container host. It has no Hetzner, Cloudflare, or other provider API dependency.
-
-Staging and production must use different Compose project names, host names,
-absolute state directories, TLS state volumes, environment files, and image
-release records. `verify-config.sh` enforces the named environment suffixes and
-immutable image digest before Compose reads the deployment.
+Use separate staging and production host names, TLS state volumes and environment
+files. [Configuration admission](verify-config.sh) owns environment suffixes,
+required values and immutable image references.
 
 ## Deploy and smoke
 
-Copy the matching `.env.example` outside Git, replace every placeholder, and
-restrict it to the operator (`root:root`, mode `0600`). Create the selected
-state directory independently, mode `0700`, and make it writable by container
-UID 1000. Configure one host Caddy 2.10.2 with
-`import /etc/caddy/conf.d/*.caddy`; staging and production then use distinct
-loopback ports while sharing only this TLS ingress process. Build and publish
-the image from the repository root, recording the
-digest rather than a mutable tag:
+Keep filled environment files outside Git, owned by `root:root` with mode `0600`.
+Create each state directory independently with mode `0700`, writable by container
+UID 1000. The host Caddy configuration must import `/etc/caddy/conf.d/*.caddy`;
+[ingress deployment](deploy-ingress.sh) owns its required version and route checks.
+Staging and production share only this ingress process.
 
-```sh
-docker build --build-arg DND_MCP_RELEASE=COMMIT \
-  -f operations/public-mcp/Dockerfile -t registry.example/dnd-oracle:COMMIT .
-docker push registry.example/dnd-oracle:COMMIT
-operations/public-mcp/deploy.sh /etc/dnd-oracle/production.env
-```
+[The image](Dockerfile), [Compose](compose.yaml), and
+[image workflow](../../.github/workflows/public-mcp-image.yml) own build/runtime
+configuration. [Deploy](deploy.sh), [configuration admission](verify-config.sh),
+and [HTTPS smoke](smoke-origin.sh) own the digest, release, discovery, challenge,
+publisher-page and transport checks. Use their usage and diagnostics rather than
+copying their flags or request matrix here.
 
-The release is baked into the image and `/version`; Compose cannot replace it,
-so the smoke detects an image/release mismatch. The deploy verifies
-configuration, installs and reloads the environment-specific Caddy route, pulls
-the exact digest, waits for container health, checks the release, same-origin
-OAuth discovery/JWKS, optional exact OpenAI challenge token, anonymous catalog
-discovery, and the hosted stateful OAuth challenge through HTTPS `/mcp`. In staging it also executes
-credential-free vault creation, DCR, S256 PKCE, consent, token exchange,
-isolated principals, and authenticated save/list/delete against that deployed
-process. Production smoke does not create durable synthetic vaults or OAuth
-clients. The official OpenAI
-submission contract requires the challenge response to contain only the token
-([OpenAI submission documentation](https://developers.openai.com/plugins/deploy/submission#domain-verification));
-the application exposes it at `/.well-known/openai-apps-challenge` only when
-`DND_OPENAI_APPS_CHALLENGE` is configured.
+Use the same operator data-handling facts in deployment configuration, candidate
+evidence and publication attestation. Changing them changes the reviewed privacy
+page and requires a new candidate. Publication requires the verified publisher
+identity; the development placeholder is not that identity. Local checks cannot
+establish that declared hosting recipients or retention periods are true.
 
-The same origin serves the provider-neutral publisher site at `/`, `/support`,
-`/privacy`, and `/terms`, plus the OpenAI review recording at
-`/plugin-demo.mp4`. Keeping those assets beside `/mcp` makes the verified
-publisher origin, public policy, and runtime release one deployment. The smoke
-checks all four pages and the recording, and requires `/version` to report the exact
-`DND_MCP_PUBLISHER_NAME` configured for those pages. In publication mode that
-name must be the verified publisher identity, not the development placeholder.
-Their response Content Security Policy permits no script, style, image, font,
-frame, form, or network source.
+The [HTTP boundary](../../packages/mcp/src/public-http-routes.ts) and
+[publisher site](../../packages/mcp/src/public-publisher-site.ts) own routes,
+readiness, publisher responses and security headers. [Compose](compose.yaml)
+owns the isolated application database mounts and same-process authorization
+configuration. Keep authorization in the same Node process and persisted application state;
+ingress and hosting adapters do not supply a separate identity provider.
 
-The privacy page renders the deployed operator facts from
-`DND_MCP_HOSTING_RECIPIENTS`, `DND_MCP_STDERR_RETENTION`,
-`DND_MCP_INGRESS_ACCESS_LOG_RETENTION`, `DND_MCP_BUDGET_MONITORING`, and (when enabled)
-`DND_MCP_BUDGET_ALERT_RECIPIENT`. Use the same values when generating candidate
-evidence and in the publication attestation; changing one changes the reviewed
-privacy-page hash and requires a new candidate.
-
-The readiness response is available at both `/health` and `/ping`. They return
-the same bounded service status; `/ping` supports hosting providers whose health
-probe path is fixed.
-
-The same Node process also serves the saved-session authorization server at
-`/api/auth`. `DND_MCP_PUBLIC_ORIGIN` is derived from `DND_MCP_DOMAIN`; it is the
-single source for the OAuth issuer, MCP audience, protected-resource metadata,
-and JWKS URL. Each environment persists Play Sessions and authorization state
-in separate SQLite files within its isolated state mount and requires its own
-`DND_SAVED_SESSION_AUTHORIZATION_SECRET`. There is no Auth0 account, external
-identity provider, Cloudflare runtime, proxy process, or second MCP process in
-the deployment contract.
-
-For development through a tunnel, run the normal HTTP entrypoint locally and
-set `DND_MCP_PUBLIC_ORIGIN` to the tunnel's stable HTTPS origin. Forward that
-origin to the configured local port without rewriting paths. This exercises the
-same `/mcp`, `/api/auth`, discovery, JWKS, and publisher routes as Dokku; only
-the ingress transport differs.
+For a development tunnel, use the ordinary HTTP entrypoint with the tunnel's
+stable HTTPS origin and forward paths unchanged. The whole application,
+including sibling authorization/discovery paths, must reach that same process.
 
 ## Glama evaluation
 
-The repository-level [`glama.json`](../../glama.json) associates the Glama
-directory record with its maintainer. It does not select an executable or define
-the hosted session boundary. Claim the repository record again after changing
-`glama.json`; claiming and deploying are separate Glama actions. In the Glama
-server Admin Dockerfile configuration, select
-`operations/public-mcp/Dockerfile` with the repository root as its build
-context. Do not select the repository-root `Dockerfile`: that image serves the
-web application, not MCP. Expose port `8787` and run the image's existing
-command (`node --import tsx src/public-index.ts`).
+[`glama.json`](../../glama.json) identifies the directory maintainer; claiming
+that record and deploying a server are separate actions. Claim it again after
+changing the record. Select [the MCP Dockerfile](Dockerfile) with the repository
+root as build context, rather than the root web-application Dockerfile or a stdio
+proxy. Its Node version, native HTTP command, port and build argument are the
+executable configuration. A bootable development fallback is not a traceable
+production release: check `/version` and deployment evidence against the commit.
 
-Production builds pass the exact 40-character Git commit as the
-`DND_MCP_RELEASE` build argument. The image defaults that argument to
-`development` so Glama's GitHub/Docker build path still starts if its Admin form
-does not expose build arguments; for a traceable private evaluation, set
-`DND_MCP_RELEASE` to the same commit as a runtime environment variable as well.
-That Glama image is not a production release until its `/version` value and
-deployment evidence have been checked against the commit.
+Use [`glama.env.example`](glama.env.example) for value shapes and database paths.
+Enter values in Glama's encrypted environment editor, generate secrets outside
+the repository, and keep filled configuration out of Git. Persist both SQLite
+databases and the authorization secret; any host-bound volume must be writable
+by the image's non-root user.
 
-Glama's Admin form can either consume the Dockerfile or infer a build. If it
-asks for explicit values, use Node `22.19.0`, the repository root as context,
-port `8787`, and this command (as a JSON argument array):
+Keep the first deployment private. Start with anonymous catalog calls; exercise
+synthetic Play Sessions only after same-origin application OAuth is reachable.
+A Gateway connection-profile URL is not automatically the application's public
+origin. The external origin must route `/mcp`, `/api/auth`, discovery documents,
+saved-session pages and JWKS to the same application and persisted state. Do not
+split the routes between the Glama volume and the existing Dokku application.
 
-```json
-["node", "--import", "tsx", "src/public-index.ts"]
-```
+The [staging smoke](../../packages/mcp/src/staging-http-smoke.ts) supports a
+private Gateway token through `DND_MCP_STAGING_GATEWAY_TOKEN`; supply it without
+storing it in the repository. Gateway access is distinct from the application's
+`play-sessions` credential. This smoke does not replace same-origin OAuth proof.
 
-Do not select a stdio wrapper or `mcp-proxy`: this service's native HTTP entry
-point owns `/mcp`, `/api/auth`, the discovery documents, and the publisher
-pages required by the application's OAuth flow.
+Public adoption remains conditional on all six live checks; none is established
+by local health, rejection-log or ownership tests:
 
-Keep the first deployment private. Use anonymous catalog calls first; exercise
-synthetic Play Sessions only after the application's OAuth flow is reachable
-through the same external origin. Mount Glama's persistent volume and configure
-both application databases within it:
+1. Glama reaches `/ping` and reports the deployment healthy.
+2. One external origin reaches `/mcp`, protected-resource and authorization-server
+   discovery, login/consent pages, token and registration endpoints, and JWKS.
+3. Catalog calls remain anonymous; application OAuth challenges and bearer tokens
+   reach the application correctly for stateful calls.
+4. Restarts retain both SQLite databases and the authorization secret.
+5. Glama disables or field-redacts JSON-RPC payload capture so gateway logs retain
+   no bearer tokens, Play Session ids or private game state. If it cannot, keep
+   the public service on its provider-neutral container ingress.
+6. Two unrelated Glama accounts complete application OAuth and use independent
+   Play Sessions concurrently; neither can read, resume, save, list or delete the
+   other's session.
 
-```text
-DND_PLAY_SESSION_DATABASE_PATH=/data/play-sessions.sqlite
-DND_SAVED_SESSION_AUTHORIZATION_DATABASE_PATH=/data/saved-session-authorization.sqlite
-```
-
-Configure `DND_MCP_ENVIRONMENT=staging`, the publisher and operator-data fields
-(`DND_MCP_HOSTING_RECIPIENTS`, `DND_MCP_STDERR_RETENTION`,
-`DND_MCP_INGRESS_ACCESS_LOG_RETENTION`, and `DND_MCP_BUDGET_MONITORING`), a
-stable `DND_SAVED_SESSION_AUTHORIZATION_SECRET`, a metrics token, and the
-canonical `DND_MCP_PUBLIC_ORIGIN`. That origin is usable only when it exposes `/mcp`,
-`/api/auth`, `/.well-known/*`, the saved-session pages, and JWKS as one external
-application. The fixed Glama readiness probe may use `/ping`.
-
-The complete non-secret/value-shape template is
-[`glama.env.example`](glama.env.example). Enter its values in Glama's encrypted
-environment editor rather than uploading the file; generate the authorization
-secret and metrics token outside the repository. The image creates `/data` for
-the non-root `node` user; if the Glama volume is configured as a host bind,
-ensure that mount is writable by UID 1000.
-
-Keep the deployment private while validating it. The Gateway URL is a
-connection-profile URL, not automatically the application's public origin;
-set `DND_MCP_PUBLIC_ORIGIN` only to an HTTPS origin that really routes all of
-the sibling OAuth and discovery paths above. A Gateway that forwards only
-`/mcp` can support neither the application's OAuth flow nor a ChatGPT-equivalent
-stateful Play Session. Do not point it at the existing Dokku origin unless the
-same origin is deliberately routing `/mcp` and `/api/auth` to this Glama
-volume; splitting those routes would split authorization from the SQLite state.
-
-For a private Gateway smoke, pass the connection-profile token without storing
-it in the repository:
-
-```sh
-DND_MCP_STAGING_URL=https://glama.ai/endpoints/PROFILE/mcp \
-DND_MCP_STAGING_GATEWAY_TOKEN=replace-with-profile-token \
-  pnpm --filter @dnd/mcp verify:staging
-```
-
-The smoke intentionally verifies that a Glama access token is not accepted as
-the application's `play-sessions` bearer. It does not replace the separate
-same-origin OAuth test required before stateful use.
-
-Do not make the Glama deployment public while its Gateway retains complete MCP
-arguments or results. Those payloads contain private
-Play Session data that this service's observability contract excludes. A public
-candidate also needs the anonymous-boundary and saved-session authorization
-smokes, restart recovery, and isolation between two unrelated Glama accounts.
-The investigation and exact evidence still required are recorded in
-[`docs/research/glama-mcp-hosting-and-session-model.md`](../../docs/research/glama-mcp-hosting-and-session-model.md).
+A public candidate also needs the anonymous-boundary and saved-session
+authorization smokes. Keep it private until these conditions pass; this runbook
+neither authorizes a deployment nor claims Glama meets them. [Historical provider
+observations](https://github.com/dearlordylord/5e-quint/blob/825f142319b5972375807c3b5f3657555c2f3432/docs/research/glama-mcp-hosting-and-session-model.md)
+remain dated evidence.
 
 ## Current Dokku host
 
-The current host uses two isolated Dokku applications. `dnd-oracle-staging`
-serves <https://dnd-oracle-staging.apps.loskutoff.com> for ordinary deployment
-and development checks. `dnd-oracle` serves the production origin at
-<https://dnd-oracle.apps.loskutoff.com> only after its publication prerequisites
-pass. Each application has its own host storage directory mounted at the
-container's canonical `/var/lib/dnd-oracle` path. Both use the same Node
-container boundary through `operations/public-mcp/Dockerfile`; Dokku is a
-deployment adapter, not an application dependency.
+[The environment owner](dokku-environment.sh) maps the staging and production
+applications, origins and isolated host mounts. Use staging for ordinary checks;
+production remains subject to publication prerequisites. Dokku is a deployment
+adapter for the same Node container, not an application dependency.
 
-Deploy a checked-out `master` release from the repository root with:
+Repository-root entrypoints are:
 
 ```sh
 pnpm deploy:mcp:dokku-staging
 pnpm deploy:mcp:dokku-production
-```
-
-Prepare or repair the current memory-constrained Dokku host once with:
-
-```sh
 pnpm configure:mcp:dokku-memory
 ```
 
-This idempotently provisions a 2 GiB `/swapfile` with low swappiness, disables
-zero-downtime overlap only for the staging and production Oracle web processes,
-and clears legacy application-Dockerfile overrides so Dokku can release the
-already-built image. It does not stop unrelated applications.
+[Deployment](deploy-dokku.sh) owns clean/published-master admission, host resource
+checks, off-host image delivery and smoke. [Memory setup](configure-dokku-memory-safety.sh)
+changes host swap and the Oracle applications' deployment settings. The bounded
+host deliberately accepts a brief maintenance gap instead of overlapping Oracle
+web processes; this is not a zero-downtime deployment contract.
 
-The commands trigger `.github/workflows/public-mcp-image.yml` for the exact
-release, wait for its production-only OCI image artifact, and stream that
-already-built image into the dedicated Dokku application. Hetzner never runs
-dependency resolution, TypeScript checks, or the workspace Docker build. The
-commands refuse to deploy unless the host has at least 512 MiB available RAM,
-1 GiB free swap, and Dokku is configured to stop the old Oracle web process
-before starting the replacement. This intentionally trades a brief maintenance
-gap for bounded memory on the current 4 GiB host; zero-downtime overlap is not a
-supported deployment mode there.
+The operator needs GitHub CLI access for workflow artifacts, `dokku` SSH access
+for application operations, and `root` SSH access for memory preflight and
+immutable rollback image lookup, with an accepted SSH key and trusted host key.
+Production may run with publication mode disabled while portal identity/domain
+verification is prepared; that is not publication-readiness evidence.
 
-After release, the commands require live HTTPS health, release and publisher
-pages, anonymous catalog discovery, and hosted stateful denial to pass. They ignore untracked
-files but refuse uncommitted tracked changes or a branch other than `master`.
-Production may deploy with publication mode disabled so the portal can scan and
-connect to the real origin before identity and domain verification are complete.
-When publication mode is enabled, deployment additionally refuses to proceed
-until the publisher is no longer the development placeholder and the OpenAI
-domain challenge is configured. The operator needs GitHub CLI access to trigger and download workflow artifacts,
-`dokku` SSH access for application operations, and `root` SSH access only for
-the memory preflight and immutable rollback image lookup.
-
-After a production deployment, create the non-secret live-deployment evidence
-consumed by the plugin package builder:
+Generate candidate evidence from the clean reviewed checkout before deployment.
+Historical installed-ChatGPT evidence is not a candidate prerequisite. After
+production deployment, use [publication verification](verify-dokku-publication.sh)
+to create the non-secret attestation consumed by the package builder:
 
 ```sh
 pnpm verify:mcp:dokku-publication \
@@ -225,150 +124,95 @@ pnpm verify:mcp:dokku-publication \
   .artifacts/dnd-srd-oracle/submission-candidate.json
 ```
 
-Generate candidate evidence from the clean reviewed checkout before deployment.
-Historical installed-ChatGPT evidence is not a candidate prerequisite. The
-verifier checks that candidate fingerprint, the exact challenge response,
-protected-resource metadata,
-authorization-server discovery, PKCE S256 and client registration support,
-JWKS, release/publisher identity, public pages, and anonymous boundary before writing
-the attestation. It never writes the challenge, tokens, or OAuth credentials.
-The operator needs an SSH key accepted by `dokku@49.13.172.86` and a trusted
-host key. Metrics and publication credentials remain server configuration and
-must not be copied into Git.
+The verifier owns candidate/live identity, discovery and publication checks.
+Metrics and publication credentials remain server configuration, never Git data.
 
 ## Review connection check
 
-Use the exact `/mcp` URL entered in the portal. Before resubmission, run the
-complete authorization and authenticated MCP witness against that origin:
+Before resubmission, run the complete authorization/authenticated MCP witness
+against the exact `/mcp` URL entered in the portal. The package entrypoint is
+`pnpm --filter @dnd/mcp smoke:saved-session-authorization`, with that URL supplied
+as `DND_MCP_SAVED_SESSION_URL`.
 
-```sh
-DND_MCP_SAVED_SESSION_URL=https://dnd-oracle.apps.loskutoff.com/mcp \
-  pnpm --filter @dnd/mcp smoke:saved-session-authorization
-```
+This explicit witness creates synthetic OAuth clients and two authorization
+vaults on the target. It deletes its saved Play Session, but authorization records
+remain subject to ordinary capacity and retention policy. Use it for publication
+readiness rather than frequent uptime monitoring; routine production deployment
+smoke avoids creating those records.
 
-This explicit review check creates synthetic OAuth clients and two synthetic
-authorization vaults on the target; it deletes its saved Play Session, but authorization
-records remain subject to the ordinary capacity and retention policy. Run it
-for publication readiness, not as a frequent production uptime probe. Routine
-production deployment smoke continues to avoid creating those records.
+Then verify the actual portal connection after a fresh sign-in and tool scan.
+The synthetic client does not prove the portal client has the same settings.
+[Publication handoff](../../plugins/dnd-srd-oracle/publication/README.md) owns the
+portal scope field and required attestation.
 
-The witness tests both rejection of resource-only scope at user-info and
-successful client sign-in, signed ID token, user-info, and authenticated MCP
-operations using the canonical ChatGPT scopes. Then verify the actual portal
-connection after a fresh sign-in and scan tools: the witness's synthetic client
-does not prove the portal client has the same settings. The
-[publication handoff](../../plugins/dnd-srd-oracle/publication/README.md) owns
-the portal scope field and its required attestation.
-
-During investigation, correlate redacted ingress timestamps, route, status,
-and requested scope names with the rejection time. Do not publish raw OAuth
-URLs, authorization codes, state, cookies, tokens, or client identifiers.
-Health, token issuance, and anonymous catalog discovery can all succeed while a
-client's user-info request fails.
+Correlate redacted ingress timestamps, route, status and requested scope names
+with a rejection. Never publish raw OAuth URLs, authorization codes, state,
+cookies, tokens or client identifiers. Health, token issuance and anonymous
+catalog discovery can succeed while the client's user-info request fails.
 
 ## External connectivity monitoring
 
-`.github/workflows/public-mcp-connectivity.yml` runs the dependency-free Node
-probe every 15 minutes from a GitHub-hosted runner and supports manual dispatch.
-GitHub activates scheduled runs once the workflow is on the default branch;
-schedules may be delayed. Failed runs appear in Actions and use the operator's
-GitHub Actions notification preferences. No separate email credentials are
-required. It is not an uptime guarantee or an automatically staffed alert.
+[The workflow](../../.github/workflows/public-mcp-connectivity.yml),
+[probe](check-connectivity.mjs) and [failure-detection tests](check-connectivity.test.mjs)
+own scheduling, manual invocation, request validation and resource limits.
+GitHub activates schedules on the default branch and may delay runs. Failures
+use the operator's Actions notification preferences; there is no uptime guarantee
+or staffed alert.
 
-```sh
-node operations/public-mcp/check-connectivity.mjs https://dnd-oracle.apps.loskutoff.com
-node --test operations/public-mcp/check-connectivity.test.mjs
-```
-
-The probe verifies HTTPS health/release, protected-resource metadata, both
-authorization and OIDC discovery including required identity scopes, JWKS,
-MCP initialization, tool discovery, and one read-only catalog call. It rejects
-redirects, non-JSON responses, JSON-RPC and tool errors inside HTTP 200, and
-responses over 2 MB. Requests time out after 15 seconds. Evidence contains
-only the public origin, release, check names, and time; failures never print
-response bodies. It creates no clients, vaults, or Play Sessions.
-
-The scheduled probe does not sign in or inspect portal configuration. Use the
-review connection witness above for token exchange and saved-session behavior,
-and use redacted ingress observations to confirm the actual client's scopes.
+The read-only probe creates no clients, vaults or Play Sessions and does not sign
+in or inspect portal configuration. Use the review witness for token exchange
+and saved-session behavior, and redacted ingress observations for actual client
+scopes.
 
 ## Rollback
 
-`deploy.sh` atomically promotes one release-history file only after the
-candidate and its monitoring schedule pass smoke, and retains the preceding
-immutable image, release, and storage format in that history. Roll back application code without
-copying or relabeling Play Session state:
+[Deploy](deploy.sh) and [rollback](rollback.sh) own release-history promotion,
+immutable images, monitor restoration, format admission and smoke. Roll back
+application code without copying or relabeling Play Session state. Before
+invocation, establish that the previous release can read the current stored
+representation: matching format numbers alone do not establish compatibility.
+Never replace a current database with an older backup merely to roll back code.
 
-```sh
-operations/public-mcp/rollback.sh /etc/dnd-oracle/production.env
-```
-
-Automatic rollback refuses a different storage format and runs a health
-check and the deployment smoke. Confirm the previous release can read the
-current representation before invoking rollback. Format 1 alone cannot
-establish compatibility between releases. Never replace a current database
-with an older backup merely to roll back application code.
-
-The serving code uses Play Session format 1. Before releasing a change to the
-stored representation, inventory the production database in read-only mode.
-Delete a session only when its ownership is verified as the operator's and
-the operator has authorized removal. Convert player or unattributed sessions
+Before changing the stored representation, inventory the production database in
+read-only mode. Delete a session only after verifying operator ownership and
+obtaining the operator's authorization. Convert player or unattributed sessions
 offline using the exact source release and a verified target replay. Preserve
-the original choices and refuse conversion when evidence is incomplete. Stop
-writers and verify the converted database before reopening admission. The
-[historical format-five kit](migrations/README.md) applies only when both
-checkouts match its original conversion. A format-1 target requires the
-release-specific manual conversion described above.
+original choices; refuse conversion when evidence is incomplete. Stop writers
+and verify the converted database before reopening admission. The
+[historical conversion kit](migrations/README.md) applies only to its original
+source/target checkouts; other releases require release-specific manual conversion.
 
 ## Observe and respond
 
-The process emits one redacted JSON span per request with a generated trace and
-span id, bounded route, canonical tool name when known, HTTP status, outcome,
-duration, release, and environment. It never records request arguments,
-response content, bearer tokens, Play Session ids, principal ids,
-or challenge tokens. The Compose adapter uses Caddy JSON access logs; the
-production Dokku adapter uses Nginx access logs verified during publication.
-`/metrics` requires the
-constant-time-compared bearer token and exposes bounded request/outcome/tool
-counters plus duration, process CPU, RSS, and uptime. Collect host filesystem
-usage and ingress/egress byte counters beside these process metrics; do not copy
-application session facts into the telemetry system.
+[Request observations and metrics](../../packages/mcp/src/public-service-operations.ts)
+and their [tests](../../packages/mcp/src/public-service-operations.test.ts) own the
+bounded application log fields, credential comparison and process metrics.
+[Compose ingress](Caddyfile) and the live Dokku Nginx configuration are separate
+hosting observation surfaces; verify their actual redaction during publication.
+Collect host filesystem usage and ingress/egress counters alongside process
+metrics. Do not copy session facts into telemetry or retain MCP arguments,
+response bodies, bearer tokens, Play Session ids, principal ids or challenge
+tokens in hosting logs.
 
-For an incident, first record `/version`, the failing trace id, health, container
-restart count, CPU/RSS, state-volume free space, SQLite size, ingress bandwidth,
-and the bounded error outcome. Roll back when the failure follows a release and
-the prior image can read the current storage format. Preserve the database and
-redacted logs; never paste session bodies or credentials into an incident.
+For an incident, record `/version`, the failing trace id, health, restart count,
+CPU/RSS, state-volume free space, SQLite size, ingress bandwidth and the bounded
+error outcome. Roll back a release-related failure only if its prior image can
+read current storage. Preserve the database and redacted logs; never paste session
+bodies or credentials into the incident.
 
 ## Budget alert
 
-After a candidate passes smoke, `deploy.sh` installs the versioned budget
-scripts and environment file beneath a deployment-unique, environment-specific
-release path,
-atomically advances only that environment's operations symlink, installs the
-checked-in environment-specific systemd unit/timer, reloads systemd, and enables
-that timer. If installation fails, deployment restores both the serving image and
-the environment's monitor symlink to the recorded last-known-good release. The
-timer runs `collect-budget-measurement.mjs` every five minutes. It
-accumulates process request/CPU counters across restarts, peak container memory,
-state-directory bytes, container ingress+egress bytes, and the configured fixed
-monthly host cost into a calendar-month record. `budget-monitor.sh` validates
-that record against the policy and delivers a redacted JSON email through the
-host's standard `sendmail` interface. The deployment contract test exercises
-the idempotent installation paths without requiring a live systemd host.
-Deploy and rollback hold the same environment-scoped operation lock for their
-complete transaction, so two operators cannot race the history or monitor
-pointer. After history promotion, deploy removes the exact operations snapshot
-that fell outside the current-and-previous rollback window, including its stale
-credential copy. A post-commit cleanup failure emits an explicit warning without
-misreporting the already-committed deployment as failed; correct the directory
-permissions and remove only the warned retired path.
+[Deployment](deploy.sh), [rollback](rollback.sh), [monitor installation](install-budget-monitor.sh),
+[timer](dnd-oracle-budget@.timer), [collector](collect-budget-measurement.mjs) and
+[alert runner](budget-monitor.sh) own release transactions, locks, scheduling,
+measurements and deduplicated delivery. If post-commit cleanup warns, correct the
+directory permissions and remove only the warned retired path; the deployment
+has already committed.
 
-The checked-in thresholds are initial caps, not provider prices. Replace them
-with measured capacity and the actual fixed-host invoice before production.
-Set `DND_MCP_PUBLICATION_MODE=enabled` only with the exact challenge and
-verified publisher name; validation then fails closed if either publication
-boundary is missing. Saved-session authorization is required in both modes.
-DNS/TLS deployment, live
-smokes, storage snapshots, the recipient, and alert delivery require operator
-access and cannot be evidenced from this checkout.
+Policy thresholds are initial caps, not provider prices. Replace them with
+measured capacity and the actual fixed-host invoice before production. Enable
+publication only with the exact domain challenge and verified publisher name;
+configuration presence alone is not live identity verification. Saved-session
+authorization remains required in either mode. DNS/TLS deployment, live smokes,
+storage snapshots, the recipient and alert delivery need operator access and
+cannot be evidenced from this checkout.

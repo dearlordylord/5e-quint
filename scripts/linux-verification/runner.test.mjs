@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readFileSync,
   readlinkSync,
+  readdirSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -14,7 +15,11 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { containerArguments, snapshotInput } from "./run.mjs";
+import {
+  containerArguments,
+  snapshotInput,
+  runContainerVerification,
+} from "./run.mjs";
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "dnd-linux-input-"));
@@ -148,6 +153,43 @@ test("container plan shares only coordination files and own outputs writable", (
   assert.equal(args.at(-2), "sha256:immutable");
 });
 
+test("container resource caps have bounded defaults and preserve explicit overrides", () => {
+  for (const { overrides, cpus, memory } of [
+    { overrides: {}, cpus: "2", memory: "8g" },
+    { overrides: { cpus: "1.5" }, cpus: "1.5", memory: "8g" },
+    { overrides: { memory: "512m" }, cpus: "2", memory: "512m" },
+    {
+      overrides: { cpus: "3", memory: "4g" },
+      cpus: "3",
+      memory: "4g",
+    },
+  ]) {
+    const args = containerArguments({
+      name: "dnd-verify-fixture",
+      job: "fixture",
+      image: "sha256:immutable",
+      source: "/job/source",
+      common: "/repo/.git",
+      output: "/job/outputs",
+      store: "dnd-verification-store-fixture",
+      ...overrides,
+    });
+    for (const [flag, expected] of [
+      ["--cpus", cpus],
+      ["--memory", memory],
+      ["--memory-swap", memory],
+      ["--pids-limit", "512"],
+    ]) {
+      assert.equal(
+        args.filter((argument) => argument === flag).length,
+        1,
+        `${flag} must occur exactly once`,
+      );
+      assert.equal(args[args.indexOf(flag) + 1], expected, flag);
+    }
+  }
+});
+
 test("invalid resource bounds fail without a Docker operation", () => {
   assert.throws(
     () => containerArguments({ memory: "unlimited", cpus: "0" }),
@@ -195,6 +237,61 @@ test("macOS launchers pass the actual parent identity before Node starts", (t) =
     assert.equal(
       Number(observed.args[observed.args.indexOf("--owner-pid") + 1]),
       observed.parent,
+    );
+  }
+});
+
+test("image build preserves emergency exit 137 before a container exists", async (t) => {
+  const root = fixture(t);
+  const bin = mkdtempSync(join(tmpdir(), "dnd-build-exit-"));
+  t.after(() => rmSync(bin, { recursive: true, force: true }));
+  mkdirSync(join(root, "packages/surface"), { recursive: true });
+  writeFileSync(
+    join(root, "packages/surface/dhall-json-toolchain.json"),
+    "{}\n",
+  );
+  writeFileSync(
+    join(root, ".gitignore"),
+    ".scratch/\n.audit/\nnode_modules/\n",
+  );
+  const priorPath = process.env.PATH;
+  const priorImage = process.env.DND_LINUX_VERIFICATION_IMAGE;
+  process.env.PATH = bin + ":" + priorPath;
+  delete process.env.DND_LINUX_VERIFICATION_IMAGE;
+  t.after(() => {
+    process.env.PATH = priorPath;
+    if (priorImage === undefined)
+      delete process.env.DND_LINUX_VERIFICATION_IMAGE;
+    else process.env.DND_LINUX_VERIFICATION_IMAGE = priorImage;
+  });
+  for (const termination of ["exit 137", "kill -KILL $$"]) {
+    writeFileSync(
+      join(bin, "docker"),
+      `#!/bin/sh
+case "$1" in
+  info) echo fixture ;;
+  image) exit 1 ;;
+  build) ${termination} ;;
+  *) exit 99 ;;
+esac
+`,
+      { mode: 0o755 },
+    );
+    const result = await runContainerVerification(["node", "unused.js"], {
+      cwd: root,
+      ownerPid: process.ppid,
+    });
+    assert.equal(result, 137, termination);
+    const evidence = join(root, ".audit/linux-verification");
+    const jobs = readdirSync(evidence);
+    const latest = jobs.map((job) =>
+      JSON.parse(readFileSync(join(evidence, job, "result.json"), "utf8")),
+    );
+    assert(latest.every((job) => job.exitCode === 137));
+    assert(
+      latest.every((job) =>
+        /image build failed \(137\)/u.test(job.bootstrapError),
+      ),
     );
   }
 });

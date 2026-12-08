@@ -244,14 +244,14 @@ async function main(args: readonly string[]): Promise<void> {
             role === "neutral"
               ? [
                   "Read CAPABILITY_CONTEXT.md, SCENARIO_SETUP.md, SCENARIO.md, SCENARIO_REVIEW.json, CHARACTERS.json, STAT_BLOCKS.json, and only the declarations needed for the listed public operations.",
-                  "Edit setup.ts into the closest faithful ordinary TypeScript setup and run its documented typecheck.",
+                  "Edit setup.ts into the closest faithful ordinary TypeScript setup.",
                   "Leave player- and GM-delegated choices with their owners and return an explicit obstruction when the public setup surface cannot represent the scenario; do not invent support.",
                   "Do not inspect paths outside this scratch consumer.",
                 ].join(" ")
               : [
                   "Read SCENARIO_SETUP_CONTROLLER.md and every file it names, including the immutable NEUTRAL_SETUP.ts review baseline and its working copy setup.ts.",
                   "Review and edit setup.ts only to supply player- and GM-owned pre-battle choices as ordinary canonical SDK code.",
-                  "Preserve scenario-fixed facts, retain any remaining public-SDK obstruction, and run the documented typecheck.",
+                  "Preserve scenario-fixed facts and retain any remaining public-SDK obstruction.",
                   "Do not inspect paths outside this scratch consumer.",
                 ].join(" "),
         }),

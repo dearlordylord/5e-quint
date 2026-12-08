@@ -2,10 +2,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE
 // UNIT-PROFILE-COVERAGE: runtime-owner table-caller.marked-creature-defenses
-// Spell-condition effect helpers shared between M (damage_apply) and
-// P (spells_holes_fills). Cycle #19 in REFACTOR_MAP.md — both clusters need
-// these small helpers; hoisting them here keeps M↔P unidirectional. Mechanical
-// extraction — no behavior change.
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CREATURE_TYPE_PROTECTION_AND_CONDITION_PREVENTION
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CONDITION_REMOVAL_AND_PROTECTION
 

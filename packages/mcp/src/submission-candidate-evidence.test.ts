@@ -1,29 +1,14 @@
 import { submissionBattleRepresentativeResults } from "../test-support/cross-boundary-battle.ts";
-import { readFileSync } from "node:fs";
 
 import { describe, expect, test } from "vitest";
 
 import evaluationInventoryJson from "../../../plugins/dnd-srd-oracle/evals/evaluation-inventory.json" with { type: "json" };
-import forwardTestResultsJson from "../../../plugins/dnd-srd-oracle/evals/forward-test-results.json" with { type: "json" };
 import submissionSourceJson from "../../../plugins/dnd-srd-oracle/publication/submission-source.json" with { type: "json" };
 import {
   buildSubmissionCandidateEvidence,
-  validateLocalSkillEvaluationBinding,
+  sha256,
   validateSubmissionReviewCaseSelection,
 } from "./submission-candidate-evidence.ts";
-
-const skillSource = {
-  files: [
-    "skills/dnd-srd-oracle/SKILL.md",
-    "skills/dnd-srd-oracle/agents/openai.yaml",
-  ].map((path) => ({
-    path,
-    content: readFileSync(
-      new URL(`../../../plugins/dnd-srd-oracle/${path}`, import.meta.url),
-      "utf8",
-    ),
-  })),
-};
 
 describe("submission candidate evidence", () => {
   test("collects candidate Battle evidence through named attacks and Reaction decisions", async () => {
@@ -62,54 +47,42 @@ describe("submission candidate evidence", () => {
     expect(first.fingerprint).toBe(second.fingerprint);
     expect(first.components).toEqual(second.components);
     expect(first.generatedAt).not.toBe(second.generatedAt);
-    expect(first.localSkillEvaluationStatus).toBe("passed");
-    expect(first.components).toHaveProperty("skillSource");
-    expect(first.components).toHaveProperty("submissionCaseInventory");
-    expect(first.components).not.toHaveProperty("installedEvaluation");
-  });
-
-  test("rejects local Skill results for changed source, prompts, or failed outcomes", () => {
-    const current = {
-      evidence: forwardTestResultsJson,
-      skillActivationInventory: evaluationInventoryJson.skillActivation,
-      skillSource,
-    };
-    expect(() => validateLocalSkillEvaluationBinding(current)).not.toThrow();
-    expect(() =>
-      validateLocalSkillEvaluationBinding({
-        ...current,
-        skillSource: {
-          files: [
-            ...skillSource.files,
-            { path: "changed", content: "changed" },
-          ],
-        },
+    expect(first.schema).toBe("dnd.srd-oracle.submission-candidate.v3");
+    expect(Object.keys(first.components).sort()).toEqual([
+      "behaviorResults",
+      "privacy",
+      "publicMcpContract",
+      "reviewPolicy",
+      "submissionCaseInventory",
+      "terms",
+    ]);
+    expect(first.fingerprint).toBe(
+      sha256({
+        release: first.release,
+        publisherName: first.publisherName,
+        components: first.components,
       }),
-    ).toThrow("does not bind");
-
-    const changedInventory = structuredClone(
-      evaluationInventoryJson.skillActivation,
     );
-    const firstInventoryCase = changedInventory[0];
-    if (firstInventoryCase === undefined) throw new Error("Missing test case.");
-    firstInventoryCase.prompt = `${firstInventoryCase.prompt} changed`;
-    expect(() =>
-      validateLocalSkillEvaluationBinding({
-        ...current,
-        skillActivationInventory: changedInventory,
-      }),
-    ).toThrow("does not bind");
-
-    const failedEvidence = structuredClone(forwardTestResultsJson);
-    const firstEvidenceCase = failedEvidence.cases[0];
-    if (firstEvidenceCase === undefined) throw new Error("Missing test case.");
-    firstEvidenceCase.outcome = "missedExpectation";
-    expect(() =>
-      validateLocalSkillEvaluationBinding({
-        ...current,
-        evidence: failedEvidence,
-      }),
-    ).toThrow("Invalid local Skill evaluation");
+    const selectedCases = submissionSourceJson.submissionReviewCaseIds.map(
+      (id) => {
+        const entry = evaluationInventoryJson.submissionReview.find(
+          (item) => item.id === id,
+        );
+        if (entry === undefined) throw new Error("Missing submission case.");
+        return entry;
+      },
+    );
+    expect(first.components.submissionCaseInventory).toBe(
+      sha256(selectedCases),
+    );
+    expect(first.components.submissionCaseInventory).not.toBe(
+      sha256(
+        selectedCases.map((entry, index) =>
+          index === 0 ? { ...entry, prompt: `${entry.prompt} changed` } : entry,
+        ),
+      ),
+    );
+    expect(first.components).not.toHaveProperty("installedEvaluation");
   });
 
   test("requires exactly five positive and three negative unique submission cases", () => {

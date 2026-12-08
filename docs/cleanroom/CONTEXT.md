@@ -65,7 +65,7 @@ The role in which Target SDK tests query a source-free distribution of the main 
 _Avoid_: Reference SDK, separate Oracle implementation, Target dependency, source-code handoff
 
 **Oracle Case**:
-The self-contained, schema-decoded input to one Opaque Oracle evaluation, containing ordered Character Creation fills, fresh-sheet input, Battle-entry facts, and ordered Battle Act attempts with Runtime Hole fills. It carries no transport correlation, cumulative replay state, or retained Oracle session identity; the exact case is the reproducibility artifact.
+The self-contained input to one Opaque Oracle evaluation, shaped by [OracleCaseSchema](../../packages/opaque-oracle/src/oracle-case-trace-schema.ts). It carries no transport correlation, cumulative replay state, or retained Oracle session identity; the exact case is the reproducibility artifact.
 _Avoid_: Oracle session, transport-specific test case
 
 **Oracle Evaluation Batch**:

@@ -9,9 +9,7 @@ const PositiveIntegerSchema = Schema.Number.pipe(
 const DieSizeSchema = PositiveIntegerSchema.pipe(
   Schema.check(Schema.isLessThanOrEqualTo(MAX_DIE_SIZE)),
 );
-const DieRollResultSchema = PositiveIntegerSchema.annotate({
-  description: "A visible raw face in the inclusive range 1..dieSize.",
-});
+const DieRollResultSchema = PositiveIntegerSchema;
 const DiceRollGroupOutputBaseSchema = Schema.Struct({
   dieSize: DieSizeSchema,
   results: Schema.NonEmptyArray(DieRollResultSchema),
@@ -50,10 +48,7 @@ export const DiceRollGroupOutputSchema = DiceRollGroupOutputBaseSchema.pipe(
       },
     ),
   ),
-).annotate({
-  description:
-    "One ordered dice group and its visible raw faces. The result count is the number of returned faces, so no duplicate count can disagree with it.",
-});
+);
 
 export const RollDiceOutputSchema = Schema.Struct({
   groups: Schema.NonEmptyArray(DiceRollGroupOutputSchema),

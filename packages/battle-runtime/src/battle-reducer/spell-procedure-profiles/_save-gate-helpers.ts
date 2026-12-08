@@ -2869,7 +2869,10 @@ function conditionImmunitySelectionMatches(
 }
 
 function isAreaConditionImmunity(
-  condition: unknown,
+  condition: Extract<
+    SaveGateFailureEffect,
+    { readonly kind: "grant_condition_immunity" }
+  >["condition"],
 ): condition is AreaConditionImmunity {
   return AREA_CONDITION_IMMUNITIES.some((candidate) => candidate === condition);
 }
@@ -5352,10 +5355,12 @@ function saveGateDamageSuccessIsSupported(
   );
 }
 
-function isDamageType(value: unknown): value is DamageType {
+function isDamageType(
+  value: SaveGateDamageEffect["damageType"],
+): value is DamageType {
   return (
     typeof value === "string" &&
-    DAMAGE_TYPES.includes(value as (typeof DAMAGE_TYPES)[number])
+    DAMAGE_TYPES.some((damageType) => damageType === value)
   );
 }
 

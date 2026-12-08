@@ -11,6 +11,10 @@ permissions:
   contents: read
   actions: read
 
+concurrency:
+  group: quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   quality:
     name: Resource-bounded workspace quality
@@ -19,6 +23,9 @@ jobs:
     env:
       GOMEMLIMIT: 8GiB
       GOGC: "75"
+      DND_VERIFICATION_LOCK_ACQUISITION_TIMEOUT_MS: "60000"
+      DND_VERIFICATION_EXECUTION_TIMEOUT_MS: "4200000"
+      DND_VERIFICATION_STAGE_TIMEOUT_MS: "900000"
 
     steps:
       - name: Check out repository
@@ -29,9 +36,51 @@ jobs:
       - name: Set up the workspace
         uses: ./.github/actions/setup-workspace
 
+      - name: Verify changed SRD corpus against its pinned PDF
+        env:
+          SRD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -n "${SRD_BASE:-}" ] && ! [[ "$SRD_BASE" =~ ^0+$ ]]; then
+            pdf_path="$(node -p "JSON.parse(require('node:fs').readFileSync('scripts/srd521/pdf-source.json', 'utf8')).path")"
+            status=0
+            git diff --quiet "$SRD_BASE...HEAD" -- \
+              .references/srd-5.2.1 "$pdf_path" \
+              scripts/srd521 package.json pnpm-lock.yaml \
+              scripts/resource-lock-owner.sh scripts/with-broad-workspace-lock.sh \
+              .github/workflows/quality.yml .github/actions/setup-workspace || status=$?
+            case "$status" in
+              0) echo "SRD verification inputs unchanged"; exit 0 ;;
+              1) ;;
+              *) exit "$status" ;;
+            esac
+          fi
+          if ! command -v pdfinfo >/dev/null || ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y poppler-utils
+          fi
+          . scripts/resource-lock-owner.sh
+          with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm srd:verify
+
       - name: Run workspace quality gate
+        id: milestone
+        timeout-minutes: 75
         # The typecheck and coverage jobs below run those checks in parallel.
-        run: pnpm quality:milestone --defer coverage,typecheck
+        run: |
+          set -o pipefail
+          pnpm quality:milestone --defer coverage,typecheck 2>&1 | tee "$RUNNER_TEMP/workspace-quality.log"
+
+      - name: Preserve workspace quality diagnostics
+        if: ${{ always() && steps.milestone.outcome != 'skipped' }}
+        timeout-minutes: 5
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: workspace-quality-diagnostics
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/workspace-quality.log
+
+      - name: Report MCP tool context changes
+        run: pnpm --filter @dnd/mcp exec node scripts/report-tool-context-changes.ts
 
       - name: Verify packed SDK and MCP consumers
         run: pnpm check:distribution

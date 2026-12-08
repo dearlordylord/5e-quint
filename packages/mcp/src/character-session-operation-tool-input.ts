@@ -373,7 +373,7 @@ export const ApplyCharacterSessionOperationArgsSchema = Schema.Struct({
   }),
   operation: CharacterSessionOperationArgsSchema.annotate({
     description:
-      "Choose exactly one kind and provide that variant's fields. Use setEquipmentLoadout for equipment, advanceClassLevel for advancement, findFamiliarRitual for Wizard spellbook casting, the form or companion kinds for other retained selections, healing or rest kinds for recovery, passCalendarTime for elapsed-time recovery, and resource kinds to spend or convert uses. For an interrupted Long Rest, submit every interruption segment and the final completion together with strictly increasing cumulativeRestedTicks; no intermediate rest is retained. All referenced characters must belong to this Play Session and be available outside Battle.",
+      "For an interrupted Long Rest, submit every interruption segment and the final completion together with strictly increasing cumulativeRestedTicks; no intermediate rest is retained. All referenced characters must belong to this Play Session and be available outside Battle.",
   }),
 });
 

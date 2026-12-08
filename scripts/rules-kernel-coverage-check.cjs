@@ -4,6 +4,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const ts = require("typescript");
 const {
+  createGeneratedMarkdownSnapshots,
+} = require("./generated-markdown-snapshots.cjs");
+const {
   battleFrontierClassifications,
   battleFrontierSubjects,
   coveragePaths,
@@ -2027,12 +2030,128 @@ function validateQntOwnerRole(row, index, rootPath, expectedQntOwnerPaths) {
   return issues;
 }
 
-function validateCoveredEvidence(rootPath, obligation, markerIndex) {
+function normalizedRawLabel(value) {
+  return value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/<[^>]*>/g, "")
+    .replace(/[_*`’']/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+function rawSourceIndex(contents) {
+  const labels = new Set();
+  const addLabel = (label) => {
+    const normalized = normalizedRawLabel(label);
+    if (normalized.length > 0) labels.add(normalized);
+  };
+  let fenced = false;
+  for (const line of contents.split("\n")) {
+    const body = line.replace(/^\s*(?:>\s*)+/, "");
+    if (/^\s*(```|~~~)/.test(body)) {
+      fenced = !fenced;
+      continue;
+    }
+    if (fenced) continue;
+    const label =
+      body.match(/^#{1,6}\s+(.+?)\s*#*$/)?.[1] ??
+      body
+        .match(/^\s*(?:\*\*([^*]+)\*\*|_([^_]+)_)/)
+        ?.slice(1)
+        .find(Boolean);
+    if (label !== undefined) addLabel(label);
+    for (const cell of line.matchAll(/<th\b[^>]*>(.*?)<\/th>/g)) {
+      addLabel(cell[1]);
+    }
+  }
+  return {
+    labels,
+    lineCount:
+      contents.length === 0
+        ? 0
+        : contents.split("\n").length - (contents.endsWith("\n") ? 1 : 0),
+  };
+}
+
+function localRawLocatorIssue(rootPath, evidence, sourceCache) {
+  if (
+    typeof evidence !== "string" ||
+    !evidence.startsWith(".references/srd-5.2.1/")
+  )
+    return undefined;
+  const [sourcePath] = evidence.split("#", 1);
+  if (!/^\.references\/srd-5\.2\.1\/[^/]+\.md$/.test(sourcePath))
+    return "invalid source path";
+  if (!sourceCache.has(sourcePath)) {
+    const absolutePath = path.join(rootPath, sourcePath);
+    sourceCache.set(
+      sourcePath,
+      fs.statSync(absolutePath, { throwIfNoEntry: false })?.isFile()
+        ? rawSourceIndex(fs.readFileSync(absolutePath, "utf8"))
+        : null,
+    );
+  }
+  const source = sourceCache.get(sourcePath);
+  if (source === null) return "source file does not exist";
+  const separator = evidence.indexOf("#");
+  if (separator === -1) return undefined;
+  let fragment;
+  try {
+    fragment = decodeURIComponent(evidence.slice(separator + 1));
+  } catch {
+    return "malformed fragment encoding";
+  }
+  const lines = fragment.match(/^L(\d+)(?:-L?(\d+))?$/);
+  if (lines !== null) {
+    const first = Number(lines[1]);
+    const last = Number(lines[2] ?? lines[1]);
+    return first >= 1 && last >= first && last <= source.lineCount
+      ? undefined
+      : `line fragment exceeds source bounds (${source.lineCount} lines)`;
+  }
+  const label = normalizedRawLabel(fragment);
+  return label.length > 0 && source.labels.has(label)
+    ? undefined
+    : "fragment does not identify an existing heading or labeled passage";
+}
+
+function validateCoveredEvidence(
+  rootPath,
+  obligation,
+  markerIndex,
+  rawSources,
+) {
   const issues = [];
   const qntOwners = obligation.qntOwners ?? [];
   const bridgeOwners = obligation.bridgeOwners ?? [];
   const runtimeOwners = obligation.runtimeOwners ?? [];
   const parityWitnesses = obligation.parityWitnesses ?? [];
+  const hasLocalRawSource = (obligation.surfaceEvidence ?? []).some(
+    (evidence) => {
+      if (typeof evidence !== "string") return false;
+      const sourcePath = evidence.split("#", 1)[0];
+      return (
+        /^\.references\/srd-5\.2\.1\/[^/]+\.md$/.test(sourcePath) &&
+        fs
+          .statSync(path.join(rootPath, sourcePath), { throwIfNoEntry: false })
+          ?.isFile()
+      );
+    },
+  );
+  if (!hasLocalRawSource) {
+    issues.push(
+      `${obligation.id} is covered but has no existing local SRD 5.2.1 context source in surfaceEvidence.`,
+    );
+  }
+  for (const evidence of obligation.surfaceEvidence ?? []) {
+    const issue = localRawLocatorIssue(rootPath, evidence, rawSources);
+    if (issue !== undefined) {
+      issues.push(
+        `${obligation.id} has invalid local RAW locator ${evidence}: ${issue}.`,
+      );
+    }
+  }
   if (qntOwners.length === 0)
     issues.push(`${obligation.id} is covered but has no qntOwners.`);
   if (runtimeOwners.length === 0)
@@ -2512,16 +2631,6 @@ function buildMatrix(rootPath, registryExemptions = qntRegistryExemptions) {
   );
   return {
     summary: buildSummary(obligations),
-    derivedFields: {
-      "obligations[].profiles":
-        "Derived from profileObligations by obligation id, except BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS unit-feature profiles are reported under unitFeatureProfileOwnerRows so the broad obligation does not claim profile-scoped QNT ownership.",
-      "qntOwnerRoles[].obligationIds":
-        "Derived from obligations[].qntOwners; qnt-owner-roles.jsonl rows classify ownerPath only, including assessed generator-readiness semanticCore/proofOnly paths.",
-      "qntOwnerRoles[].profileScopes":
-        "Report projection derived from profile-obligations.jsonl, obligations[].qntOwners, and plans/unit-profile-coverage/profiles.jsonl qntOwners for unit-feature profiles mapped to BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS.",
-      "qntRegistry[]":
-        "Derived from packages/**/*.qnt excluding .mbt.qnt drivers and *-tests.qnt files, qnt-owner-roles.jsonl, and checker-owned qntRegistryExemptions.",
-    },
     battleHoleFrontierSummary: buildBattleFrontierSummary(battleHoleFrontier),
     obligations: obligations.map((obligation) =>
       stable({
@@ -2580,10 +2689,6 @@ function renderReport(matrix, issues) {
   lines.push("");
   lines.push(
     "Generated from `plans/rules-kernel-coverage/obligations.jsonl`, `battle-hole-frontier.jsonl`, `profile-obligations.jsonl`, `qnt-owner-roles.jsonl`, `generator-readiness.jsonl`, `kernel-ir-boundaries.jsonl`, and `KERNEL-COVERAGE` source markers.",
-  );
-  lines.push("");
-  lines.push(
-    "Generated detail; do not edit or read wholesale. Start with `plans/rules-kernel-coverage/README.md` and this report's Summary, then inspect only the relevant obligations.",
   );
   lines.push("");
   lines.push("## Summary");
@@ -2679,10 +2784,6 @@ function renderReport(matrix, issues) {
   lines.push("");
   lines.push("## QNT Registry");
   lines.push("");
-  lines.push(
-    "Rows here inventory `packages/**/*.qnt` files excluding `.mbt.qnt` drivers and `*-tests.qnt` files. Each row must be role-rowed or checker-exempt.",
-  );
-  lines.push("");
   if ((matrix.qntRegistry ?? []).length === 0) {
     lines.push("No package QNT files found.");
   } else {
@@ -2700,10 +2801,6 @@ function renderReport(matrix, issues) {
   }
   lines.push("");
   lines.push("## Unit Feature Profile QNT Owners");
-  lines.push("");
-  lines.push(
-    "Rows here are derived from `plans/unit-profile-coverage/profiles.jsonl` for profiles mapped to `BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS`. They report profile-scoped QNT owner evidence so the broad procedure obligation does not credit unrelated unit-feature profiles.",
-  );
   lines.push("");
   if ((matrix.unitFeatureProfileOwnerRows ?? []).length === 0) {
     lines.push("No unit-feature profile QNT owners recorded.");
@@ -2738,10 +2835,6 @@ function renderReport(matrix, issues) {
   lines.push("");
   lines.push("### Generator Readiness Backlog");
   lines.push("");
-  lines.push(
-    "Rows here are derived from covered obligations with semantic-core QNT owners whose generator-readiness row is either omitted or still `not-assessed`.",
-  );
-  lines.push("");
   if (matrix.generatorReadinessBacklog.length === 0) {
     lines.push("No missing or not-assessed generator-readiness rows.");
   } else {
@@ -2764,10 +2857,6 @@ function renderReport(matrix, issues) {
   }
   lines.push("");
   lines.push("### Semantic-Core Run Block Findings");
-  lines.push("");
-  lines.push(
-    `Rows here are derived from semantic-core QNT owners that still contain Quint \`run\` blocks. Assessed readiness rows must split those tests out or classify the generator blocker as \`${semanticCoreRunBlockBlocker}\`.`,
-  );
   lines.push("");
   if (matrix.semanticCoreRunBlockFindings.length === 0) {
     lines.push("No semantic-core QNT owners contain run blocks.");
@@ -3156,6 +3245,7 @@ function buildKernelCoverage({
     }
   }
 
+  const rawSources = new Map();
   for (const obligation of obligations) {
     if (Object.prototype.hasOwnProperty.call(obligation, "profiles")) {
       const derived = derivedProfilesByObligation.get(obligation.id) ?? [];
@@ -3168,7 +3258,12 @@ function buildKernelCoverage({
     );
     if (coveredStatuses.has(obligation.status)) {
       issues.push(
-        ...validateCoveredEvidence(rootPath, obligation, markerIndex),
+        ...validateCoveredEvidence(
+          rootPath,
+          obligation,
+          markerIndex,
+          rawSources,
+        ),
         ...validateRuntimeTestWitnessProfiles(
           obligation,
           derivedProfilesByObligation.get(obligation.id) ?? [],
@@ -3208,6 +3303,19 @@ async function main() {
     process.exitCode = 1;
     return;
   }
+  const markdown = createGeneratedMarkdownSnapshots({
+    root,
+    receiptPath: path.join(
+      path.dirname(paths.report),
+      "generated-reports.sha256",
+    ),
+    write,
+    render: process.argv.includes("--render-reports"),
+  });
+  markdown.record(
+    paths.report,
+    await formatGeneratedOutput(paths.report, result.report),
+  );
   const outputIssues = [
     ...compareOrWrite(
       root,
@@ -3218,12 +3326,7 @@ async function main() {
         `${JSON.stringify(result.matrix, null, 2)}\n`,
       ),
     ),
-    ...compareOrWrite(
-      root,
-      write,
-      paths.report,
-      await formatGeneratedOutput(paths.report, result.report),
-    ),
+    ...markdown.finish(),
   ];
   if (outputIssues.length > 0) {
     for (const issue of outputIssues) {

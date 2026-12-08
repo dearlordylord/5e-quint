@@ -706,6 +706,18 @@ describe("level 5 SDK tracer bullets", () => {
         ),
       ],
     });
+    const ownership =
+      session.context.characters.get(actorId)?.resourceOwnership;
+    expect(
+      ownership?.filter(
+        (resource) => resource.unit.id === "fighter_second_wind",
+      ),
+    ).toHaveLength(1);
+    expect(
+      ownership?.some(
+        (resource) => resource.unit.id === "fighter_tactical_shift",
+      ),
+    ).toBe(false);
     const act = discoverBattleActs(session).find(
       (candidate) =>
         candidate.subject.tag === "unitFeature" &&

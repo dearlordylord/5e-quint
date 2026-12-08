@@ -434,9 +434,8 @@ function itemMechanicsPaths(kind: unknown): readonly string[] {
     case "shield_template":
     case "weapon_template":
       return ["variants[].magic.mechanics"];
-    default:
-      return [];
   }
+  return [];
 }
 
 function invalidChargePoolRecordPaths(

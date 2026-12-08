@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scenarioId": "goblin-warrior-skeleton-tracer",
   "title": "Goblin Warrior and Skeleton tracer",
-  "purpose": "Exercise the minimal direct-SDK battle path with two canonical stat blocks on an open grid.",
+  "purpose": "Trace a battle between two canonical Stat Blocks through the public SDK.",
   "authoredSource": {
     "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md",
     "byteLength": 1204,
@@ -15,7 +15,7 @@
   },
   "stageFacts": {
     "path": "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.md.stage-facts.json",
-    "byteLength": 599,
-    "sha256": "7dc6eaf01a6cf4235ddf509519fb07ccc4bb54f66410c4543bb35a718f0af393"
+    "byteLength": 664,
+    "sha256": "e3e6a1bd6cb0d047c8a7e11ba97b928533c5115379be2c81da2ca06e1b5b7004"
   }
 }

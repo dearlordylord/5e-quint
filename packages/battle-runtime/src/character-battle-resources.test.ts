@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, expectTypeOf, test } from "vitest";
 import { Result } from "effect";
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 
@@ -9,10 +9,13 @@ import {
   type CharacterBattleMetamagicInit,
   characterBattleMetamagicState,
   characterBattleResourceForUnit,
+  admitCharacterBattleResourceForUnit,
   characterBattleResourceMaxPoints,
   characterBattleResourceMaxUses,
   characterBattleResourceSupportedForUnit,
   characterResourceState,
+  admitCharacterBattleResourceInit,
+  type CharacterBattleResourceAdmissionInput,
   characterSpellcastingState,
   effectiveCharacterBattleCantrips,
   effectiveCharacterBattlePreparedSpells,
@@ -228,8 +231,9 @@ describe("character battle resource projections", () => {
       }),
     ).toBeUndefined();
     const unlimited = characterResourceState(
-      { unit: unlimitedUnit },
-      levels,
+      Result.getOrThrow(
+        admitCharacterBattleResourceInit({ unit: unlimitedUnit }, levels),
+      ),
       resourcePoolRefFor("unlimited"),
     );
     expect(characterBattleResourceIsUnlimited(unlimited)).toBe(true);
@@ -248,13 +252,21 @@ describe("character battle resource projections", () => {
       }),
     ).toBeUndefined();
     const points = characterResourceState(
-      { unit: pointPoolUnit },
-      sorcererLevels,
+      Result.getOrThrow(
+        admitCharacterBattleResourceInit(
+          { unit: pointPoolUnit },
+          sorcererLevels,
+        ),
+      ),
       resourcePoolRefFor("point-pool"),
     );
     const explicitlySpent = characterResourceState(
-      { unit: pointPoolUnit, pointsRemaining: 2 },
-      sorcererLevels,
+      Result.getOrThrow(
+        admitCharacterBattleResourceInit(
+          { unit: pointPoolUnit, pointsRemaining: 2 },
+          sorcererLevels,
+        ),
+      ),
       resourcePoolRefFor("point-pool-explicit"),
     );
     expect(characterBattleResourceIsPointPool(points)).toBe(true);
@@ -267,6 +279,138 @@ describe("character battle resource projections", () => {
     }
     expect(points.pointsRemaining).toBe(resourceCount(5));
     expect(explicitlySpent.pointsRemaining).toBe(resourceCount(2));
+  });
+
+  test("constructs resource state only from admitted input and its class levels", () => {
+    expectTypeOf<CharacterBattleResourceAdmissionInput>().not.toMatchTypeOf<
+      Parameters<typeof characterResourceState>[0]
+    >();
+    expectTypeOf<{
+      readonly input: CharacterBattleResourceAdmissionInput;
+      readonly classLevels: CharacterBattleClassLevels;
+    }>().not.toMatchTypeOf<Parameters<typeof characterResourceState>[0]>();
+
+    const unit = unitLibrary.requireUnit("sorcerer_font_of_magic");
+    const classLevels = classLevelsFor("sorcerer", 5);
+    const admitted = Result.getOrThrow(
+      admitCharacterBattleResourceInit({ unit }, classLevels),
+    );
+    const replacedInput = { ...admitted, input: { unit, pointsRemaining: 6 } };
+    const replacedClassLevels = {
+      ...admitted,
+      classLevels: classLevelsFor("sorcerer", 1),
+    };
+    expectTypeOf(replacedInput).not.toMatchTypeOf<
+      Parameters<typeof characterResourceState>[0]
+    >();
+    expectTypeOf(replacedClassLevels).not.toMatchTypeOf<
+      Parameters<typeof characterResourceState>[0]
+    >();
+    const mutableInput = { unit, pointsRemaining: 2 };
+    const admittedMutableInput = Result.getOrThrow(
+      admitCharacterBattleResourceInit(mutableInput, classLevels),
+    );
+    mutableInput.pointsRemaining = -1;
+    const retained = characterResourceState(
+      admittedMutableInput,
+      resourcePoolRefFor("admitted-before-mutation"),
+    );
+    expect(
+      characterBattleResourceIsPointPool(retained) && retained.pointsRemaining,
+    ).toBe(resourceCount(2));
+    for (const pointsRemaining of [-1, 1.5, 6]) {
+      expect(
+        Result.isFailure(
+          admitCharacterBattleResourceInit(
+            { unit, pointsRemaining },
+            classLevels,
+          ),
+        ),
+      ).toBe(true);
+    }
+    expect(
+      admitCharacterBattleResourceInit(
+        { unit: bardicInspirationUnit() },
+        classLevelsFor("bard", 1),
+      ),
+    ).toEqual(
+      Result.fail(
+        "Ability-modifier resource cap requires the projected ability modifier.",
+      ),
+    );
+    expect(
+      admitCharacterBattleResourceInit({ unit, usesRemaining: 1 }, classLevels),
+    ).toEqual(
+      Result.fail(
+        "Point-pool character battle resources must not carry use-count state.",
+      ),
+    );
+  });
+
+  test("requires a resource class level only when deriving its capacity", () => {
+    const classLevels = classLevelsFor("wizard", 1);
+    const pointPool = unitLibrary.requireUnit("sorcerer_font_of_magic");
+    for (const input of [
+      { unit: pointPool },
+      { unit: pointPool, pointsRemaining: 2 },
+    ]) {
+      expect(admitCharacterBattleResourceInit(input, classLevels)).toEqual(
+        Result.fail(
+          "Character class feature resource requires a sorcerer class level.",
+        ),
+      );
+    }
+    const limited = unitLibrary.requireUnit(fighterIndomitableUnitId);
+    expect(
+      admitCharacterBattleResourceInit({ unit: limited }, classLevels),
+    ).toEqual(
+      Result.fail(
+        "Character class feature resource requires a fighter class level.",
+      ),
+    );
+    const spell = spellRecord("acid_splash");
+    for (const input of [
+      { unit: limited, usesRemaining: 1 },
+      { unit: unitLibrary.requireUnit("barbarian_retaliation") },
+      {
+        unit: spell,
+        spellAccessFreeCast: { spellId: spell.id, count: 1 },
+        usesRemaining: 1,
+      },
+    ]) {
+      expect(
+        Result.isSuccess(admitCharacterBattleResourceInit(input, classLevels)),
+      ).toBe(true);
+    }
+  });
+
+  test("rejects invalid explicit use counts without changing integer capacity policy", () => {
+    const unit = unitLibrary.requireUnit(fighterIndomitableUnitId);
+    const classLevels = classLevelsFor("fighter", 9);
+    for (const usesRemaining of [
+      -1,
+      1.5,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+    ]) {
+      expect(
+        admitCharacterBattleResourceInit({ unit, usesRemaining }, classLevels),
+      ).toEqual(
+        Result.fail(
+          "Use-count character battle resource remaining uses must be a nonnegative integer.",
+        ),
+      );
+    }
+    for (const usesRemaining of [0, 1, 100]) {
+      expect(
+        Result.isSuccess(
+          admitCharacterBattleResourceInit(
+            { unit, usesRemaining },
+            classLevels,
+          ),
+        ),
+      ).toBe(true);
+    }
   });
 
   test("projects metamagic state from its owned point-pool resource", () => {
@@ -286,8 +430,9 @@ describe("character battle resource projections", () => {
     };
 
     const resource = characterResourceState(
-      { unit },
-      classLevels,
+      Result.getOrThrow(
+        admitCharacterBattleResourceInit({ unit }, classLevels),
+      ),
       resourcePoolRef,
     );
     expect(
@@ -309,8 +454,51 @@ describe("character battle resource projections", () => {
     });
   });
 
+  test("resource admission projects supported mechanics only once", () => {
+    const unit = unitLibrary.requireUnit(authoredUnitId("fighter_second_wind"));
+    if (unit.kind !== "class_feature") {
+      throw new Error("Expected a class feature resource fixture.");
+    }
+    let reads = 0;
+    const observed = {
+      ...unit,
+      get mechanics() {
+        reads += 1;
+        return unit.mechanics;
+      },
+    };
+    const expected = characterBattleResourceForUnit(observed);
+    const singleProjectionReads = reads;
+    reads = 0;
+
+    expect(admitCharacterBattleResourceForUnit(observed)).toEqual({
+      tag: "battleResource",
+      executionFacts: expected,
+    });
+    expect(singleProjectionReads).toBeGreaterThan(0);
+    expect(reads).toBe(singleProjectionReads);
+  });
+
+  test("resource admission reports unsupported Units without throwing", () => {
+    expect(
+      admitCharacterBattleResourceForUnit(spellRecord("acid_splash")),
+    ).toEqual({
+      tag: "notBattleOwned",
+    });
+  });
+
   test("does not admit a spell as a character battle resource", () => {
     const spell = spellRecord("acid_splash");
+    expect(
+      admitCharacterBattleResourceInit(
+        { unit: spell },
+        classLevelsFor("wizard", 1),
+      ),
+    ).toEqual(
+      Result.fail(
+        "Character battle resources must be supported resource Units.",
+      ),
+    );
     expect(characterBattleResourceSupportedForUnit(spell)).toBe(false);
     expect(() => characterBattleResourceForUnit(spell)).toThrow(
       "Character battle resources must be supported resource Units.",

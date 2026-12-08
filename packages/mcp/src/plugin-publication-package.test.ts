@@ -188,7 +188,22 @@ describe("public plugin publication package", () => {
     const manifest = JSON.parse(
       await readFile(join(output, ".codex-plugin/plugin.json"), "utf8"),
     );
+    const packagedReadme = await readFile(join(output, "README.md"), "utf8");
+    expect(packagedReadme).toContain(`# ${manifest.interface.displayName}`);
+    expect(packagedReadme).toContain(manifest.description);
+    expect(packagedReadme).toContain(
+      `[Website](${manifest.interface.websiteURL})`,
+    );
     expect(manifest.author.name).toBe("Verified Publisher");
+    expect(manifest).not.toHaveProperty("skills");
+    for (const retiredSkillFile of [
+      "skills/dnd-srd-oracle/SKILL.md",
+      "skills/dnd-srd-oracle/agents/openai.yaml",
+    ]) {
+      await expect(
+        readFile(join(output, retiredSkillFile), "utf8"),
+      ).rejects.toThrow("ENOENT");
+    }
     expect(manifest.mcpServers).toBeUndefined();
     expect(manifest.apps).toBeUndefined();
     await expect(readFile(join(output, ".app.json"), "utf8")).rejects.toThrow(
@@ -219,6 +234,9 @@ describe("public plugin publication package", () => {
     });
     expect(submission.listing.supportURL).toBe(
       "https://oracle.publisher.dev/support",
+    );
+    expect(packagedReadme).toContain(
+      `[Support](${submission.listing.supportURL})`,
     );
     expect(submission.mcp.serverURL).toBe("https://oracle.publisher.dev/mcp");
     expect(submission.mcp.oauthScopes).toBe("openid email play-sessions");

@@ -11,6 +11,8 @@ import { characterSpellProcedure } from "./character-execution-admission.ts";
 import {
   characterBattleResourceInitFromAdmissionInput,
   unitIsSupportedClassFeatureSpellFreeCastResource,
+  classFeatureSpellFreeCastGrantsForUnit,
+  characterBattleResourceForUnit,
 } from "./character-battle-resources.ts";
 import type {
   BattleRuntimeSession,
@@ -387,6 +389,64 @@ describe("battle runtime: Favored Enemy", () => {
       unitIsSupportedClassFeatureSpellFreeCastResource(mismatchedFreeCast),
     ).toBe(false);
     expect(characterBattleResourceSupportedForUnit(mismatchedFreeCast)).toBe(
+      false,
+    );
+  });
+
+  test("free-cast resource admission consumes authored counts and rejects ambiguous resources", () => {
+    const feature = unitLibrary.requireUnit("ranger_favored_enemy");
+    if (
+      feature.kind !== "class_feature" ||
+      feature.mechanics.family !== "passive"
+    ) {
+      throw new Error("Expected passive free-cast resource fixture");
+    }
+    const renamed = {
+      ...feature,
+      id: parseUnitId("synthetic_prepared_free_cast"),
+      name: "Synthetic Prepared Free Cast",
+      provenance: {
+        kind: "synthetic-test" as const,
+        section: "Synthetic/Prepared Free Cast",
+      },
+      mechanics: {
+        ...feature.mechanics,
+        grants: feature.mechanics.grants.map((grant) =>
+          grant.kind === "grant_spell_free_casts"
+            ? { ...grant, count: 7 }
+            : grant,
+        ),
+      },
+    };
+    expect(
+      classFeatureSpellFreeCastGrantsForUnit(renamed)?.freeCastGrant.count,
+    ).toBe(7);
+    expect(characterBattleResourceForUnit(renamed)).toMatchObject({
+      kind: "use_count",
+      cap: { kind: "threshold_tiers", axis: "class", base: 7 },
+    });
+    const duplicateGrants = {
+      ...feature,
+      mechanics: {
+        ...feature.mechanics,
+        grants: [...feature.mechanics.grants, ...feature.mechanics.grants],
+      },
+    };
+    expect(
+      unitIsSupportedClassFeatureSpellFreeCastResource(duplicateGrants),
+    ).toBe(false);
+    const shortRest = {
+      ...feature,
+      mechanics: {
+        ...feature.mechanics,
+        grants: feature.mechanics.grants.map((grant) =>
+          grant.kind === "grant_spell_free_casts"
+            ? { ...grant, resetCadence: "short_or_long_rest" as const }
+            : grant,
+        ),
+      },
+    };
+    expect(unitIsSupportedClassFeatureSpellFreeCastResource(shortRest)).toBe(
       false,
     );
   });

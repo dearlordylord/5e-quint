@@ -2923,7 +2923,19 @@ function invalidTransactionWithRetryOwner(
       resolution.envelope.frontier.replaySubject,
     )
   ) {
-    return transactionInvalidResult(resolution, input.transaction);
+    return transactionInvalidResult(
+      input.transaction === null
+        ? resolution
+        : {
+            ...resolution,
+            ...invalidTransactionRetryResolution(
+              input.session,
+              input.transaction,
+              resolution,
+            ),
+          },
+      input.transaction,
+    );
   }
   if (input.transaction !== null && acceptedOperation.fills.length === 0) {
     return transactionInvalidResult(

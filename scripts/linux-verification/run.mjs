@@ -362,8 +362,11 @@ export async function runContainerVerification(
         runner,
       ]);
       if (build.code !== 0)
-        throw new Error(
-          `Verification image build failed (${build.code}); see ${stderr}`,
+        throw Object.assign(
+          new Error(
+            `Verification image build failed (${build.code}); see ${stderr}`,
+          ),
+          { exitCode: build.code },
         );
     }
     const image = dockerJson([

@@ -23,13 +23,9 @@ import {
   type PublicMcpPublisherName,
 } from "./public-service-operations.ts";
 import {
-  evaluationInventory,
-  forwardTestResultsJson,
   normalizeResult,
   selectedSubmissionReviewCases,
   sha256,
-  skillSource,
-  validateLocalSkillEvaluationBinding,
 } from "./submission-candidate-static.ts";
 import { decodeSubmissionReviewPolicy } from "./submission-gate-policy.ts";
 import { inspectSubmissionResult } from "./submission-result-inspector.ts";
@@ -39,13 +35,12 @@ export {
   canonicalJson,
   selectedSubmissionReviewCaseIdentities,
   sha256,
-  validateLocalSkillEvaluationBinding,
   validateSubmissionReviewCaseSelection,
 } from "./submission-candidate-static.ts";
 export type { SubmissionReviewCaseIdentity } from "./submission-candidate-static.ts";
 
 export type SubmissionCandidateEvidence = {
-  readonly schema: "dnd.srd-oracle.submission-candidate.v2";
+  readonly schema: "dnd.srd-oracle.submission-candidate.v3";
   readonly release: string;
   readonly publisherName: string;
   readonly fingerprint: string;
@@ -55,11 +50,8 @@ export type SubmissionCandidateEvidence = {
     readonly terms: string;
     readonly reviewPolicy: string;
     readonly behaviorResults: string;
-    readonly skillSource: string;
-    readonly localSkillEvaluation: string;
     readonly submissionCaseInventory: string;
   };
-  readonly localSkillEvaluationStatus: "passed";
   readonly generatedAt: string;
 };
 
@@ -80,30 +72,24 @@ export async function buildSubmissionCandidateEvidence(input: {
   );
   const terms = await requiredPage("/terms", publisher);
   const submissionCases = selectedSubmissionReviewCases();
-  validateLocalSkillEvaluation();
   const components = {
     publicMcpContract: sha256(observed.contract),
     privacy: sha256(privacy),
     terms: sha256(terms),
     reviewPolicy: sha256(reviewPolicyJson),
     behaviorResults: sha256(observed.behaviorResults),
-    skillSource: sha256(skillSource),
-    localSkillEvaluation: sha256(forwardTestResultsJson),
     submissionCaseInventory: sha256(submissionCases),
   } as const;
-  const localSkillEvaluationStatus = "passed" as const;
   return {
-    schema: "dnd.srd-oracle.submission-candidate.v2",
+    schema: "dnd.srd-oracle.submission-candidate.v3",
     release: input.release,
     publisherName: publisher,
     fingerprint: sha256({
       release: input.release,
       publisherName: publisher,
       components,
-      localSkillEvaluationStatus,
     }),
     components,
-    localSkillEvaluationStatus,
     generatedAt: input.generatedAt,
   };
 }
@@ -298,14 +284,6 @@ async function requiredPage(
   if (response === undefined)
     throw new Error(`Missing publisher page: ${path}`);
   return response.text();
-}
-
-function validateLocalSkillEvaluation(): void {
-  validateLocalSkillEvaluationBinding({
-    evidence: forwardTestResultsJson,
-    skillActivationInventory: evaluationInventory.skillActivation,
-    skillSource,
-  });
 }
 
 function candidateRequestIdentity() {

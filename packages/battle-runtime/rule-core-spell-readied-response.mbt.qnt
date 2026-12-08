@@ -11,7 +11,7 @@ module ruleCoreSpellReadiedResponseMbt {
   // RAW:
   // - .references/srd-5.2.1/rules-glossary.md#Ready [Action].
   // - UBIQUITOUS_LANGUAGE.md: Readied Spell Response.
-  // - packages/shared-algebras/proofs/rule-core/README.md#qcore10.
+  // Procedure owner: packages/shared-algebras/proofs/rule-core/spell-procedure-profiles.qnt.
 
   var qActionAvailable: bool
   var qBonusActionAvailable: bool

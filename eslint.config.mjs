@@ -2,7 +2,12 @@ import js from "@eslint/js";
 import globals from "globals";
 import prettierConfig from "eslint-config-prettier";
 import tseslint from "typescript-eslint";
+import sharedFixedValues from "./scripts/eslint-rules/shared-fixed-values.mjs";
+import workspaceImportDirection from "./scripts/eslint-rules/workspace-import-direction.mjs";
+import switchDefaults from "./scripts/eslint-rules/switch-defaults.mjs";
+import conditionalAssignment from "./scripts/eslint-rules/conditional-assignment.mjs";
 import explicitCallResults from "./scripts/eslint-rules/explicit-call-results.mjs";
+import assertedMembership from "./scripts/eslint-rules/asserted-membership.mjs";
 
 import appConfig from "./packages/app/eslint.config.mjs";
 import mcpConfig from "./packages/mcp/eslint.config.mjs";
@@ -10,6 +15,17 @@ import surfaceConfig from "./packages/surface/eslint.config.mjs";
 
 const TYPESCRIPT_FILES = ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"];
 const JAVASCRIPT_FILES = ["**/*.js", "**/*.mjs", "**/*.cjs"];
+
+const dnd = {
+  rules: {
+    ...explicitCallResults.rules,
+    "asserted-membership": assertedMembership,
+    "conditional-assignment": conditionalAssignment,
+    "shared-fixed-values": sharedFixedValues,
+    "switch-defaults": switchDefaults,
+    "workspace-import-direction": workspaceImportDirection,
+  },
+};
 
 const doubleAssertionSelector = {
   selector: "TSAsExpression > TSAsExpression",
@@ -37,6 +53,10 @@ export default [
       "**/coverage/**",
       "**/*.gen.*",
       ".output/**",
+      ".audit/**",
+      ".artifacts/**",
+      ".scratch/**",
+      ".agents/skills/**",
       ".quint-cache/**",
       ".references/**",
       "scripts/raw-swarm/out/**",
@@ -68,7 +88,12 @@ export default [
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    plugins: { dnd },
     rules: {
+      "dnd/asserted-membership": "error",
+      "dnd/conditional-assignment": "error",
+      "dnd/shared-fixed-values": "error",
+      "dnd/switch-defaults": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
         { ignoreRestSiblings: true },
@@ -79,6 +104,11 @@ export default [
   ...scopedConfig(appConfig, "packages/app"),
   ...scopedConfig(mcpConfig, "packages/mcp"),
   ...scopedConfig(surfaceConfig, "packages/surface"),
+  {
+    files: ["packages/**/*.{ts,tsx,mts,cts,js,mjs,cjs}"],
+    plugins: { dnd },
+    rules: { "dnd/workspace-import-direction": "error" },
+  },
   {
     files: ["packages/{mcp,surface}/**/*.{ts,tsx,mts,cts,js,mjs,cjs}"],
     linterOptions: {
@@ -103,7 +133,6 @@ export default [
       "packages/battle-runtime/src/battle-reducer/willing-target-save-gate.ts",
     ],
     languageOptions: { parserOptions: { projectService: true } },
-    plugins: { dnd: explicitCallResults },
     rules: { "dnd/explicit-call-results": "error" },
   },
   {

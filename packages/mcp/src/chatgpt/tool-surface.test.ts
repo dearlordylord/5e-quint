@@ -1,3 +1,7 @@
+import {
+  expectToolContext,
+  captureToolList,
+} from "../../test-support/tool-context.ts";
 import { classLevel } from "@dnd/shared/types";
 import { REACTION_ROLL_OR_DAMAGE_REDUCTION_SUPPORT_PROFILE } from "../../../battle-runtime/src/unit-feature-support.ts";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
@@ -1003,7 +1007,9 @@ describe("ChatGPT tool surface", () => {
     try {
       await host.server.connect(serverTransport);
       await client.connect(clientTransport);
-      const tools = (await client.listTools()).tools.map((tool) => tool.name);
+      const capture = await captureToolList(client, clientTransport);
+      await expectToolContext(capture, "localProcess", "chatgpt");
+      const tools = capture.result.tools.map((tool) => tool.name);
       expect(tools).toContain("attack");
       expect(tools).toContain("cast_spell");
       expect(tools).not.toContain("resolve_battle_act");

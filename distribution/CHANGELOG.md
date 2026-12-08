@@ -2,6 +2,20 @@
 
 ## 0.2.0 — unreleased
 
+- MCP tool guidance omits repeated schema and validation instructions while
+  retaining task, ownership and discovery guidance. Accepted arguments and
+  runtime behavior remain unchanged.
+
+- SDK package documentation derives installation requirements, exports and import
+  examples from the package manifest and executable packed-consumer example.
+  MCP client setup derives its package argument and Node requirement from the
+  manifest; documentation links the executable encounter instead of duplicating
+  its numeric results in a dialogue.
+
+- MCP argument errors now report independent invalid fields and array entries
+  together, including malformed creation fills. Error codes and accepted input
+  schemas remain unchanged.
+
 - A hit's order continues after a Reaction incapacitates its attacker, so
   the damage of the established hit can still be resolved. Starting a smite
   or Ensnaring Strike later in that order checks the attacker's ability to

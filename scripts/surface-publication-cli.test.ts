@@ -149,6 +149,18 @@ function encodedPair(pair: SurfacePublicationArtifacts) {
   };
 }
 
+function expectPair(
+  actual: ReturnType<typeof readPair>,
+  expected: ReturnType<typeof readPair>,
+) {
+  for (const member of ["aggregate", "schema"] as const) {
+    expect(
+      actual[member] === expected[member],
+      `${member} differs (base64 lengths: actual ${actual[member].length}, expected ${expected[member].length})`,
+    ).toBe(true);
+  }
+}
+
 function seedPair(parent: string, pair: SurfacePublicationArtifacts) {
   const store = makeSurfacePublicationStore({
     parent,
@@ -176,7 +188,8 @@ it.skipIf(process.platform !== "linux")(
       ).result;
       expect(generated.code, generated.stderr).toBe(0);
       expect(generated.signal, generated.stderr).toBeNull();
-      expect(readPair(await run("read", parent))).toEqual(
+      expectPair(
+        readPair(await run("read", parent)),
         encodedPair(checkedInPair()),
       );
     } finally {
@@ -202,7 +215,7 @@ it.skipIf(process.platform !== "linux")(
         kind: "stalePublication",
         members: ["aggregate", "schema"],
       });
-      expect(readPair(await run("read", alias))).toEqual(old);
+      expectPair(readPair(await run("read", alias)), old);
 
       const flock = execFileSync("which", ["flock"], {
         encoding: "utf8",
@@ -272,7 +285,15 @@ it.skipIf(process.platform !== "linux")(
         expect(writerResult.code, writerResult.stderr).toBe(0);
         const readResult = await reader.result;
         if (readResult.code === 0) {
-          expect([old, expected]).toContainEqual(readPair(readResult.stdout));
+          const observed = readPair(readResult.stdout);
+          expect(
+            [old, expected].some(
+              (pair) =>
+                pair.aggregate === observed.aggregate &&
+                pair.schema === observed.schema,
+            ),
+            "Reader must return exactly the old or new publication pair",
+          ).toBe(true);
         } else {
           expect(readResult.code, readResult.stderr).toBe(1);
           expect(readResult.stdout).toBe("");
@@ -286,7 +307,7 @@ it.skipIf(process.platform !== "linux")(
         if (!holder.stdin.writableEnded) holder.stdin.end();
         await holderExited;
       }
-      expect(readPair(await run("read", alias))).toEqual(expected);
+      expectPair(readPair(await run("read", alias)), expected);
     } finally {
       rmSync(temporary, { recursive: true, force: true });
     }
@@ -331,7 +352,7 @@ it.skipIf(process.platform !== "linux")(
           "publication",
         ].sort(),
       );
-      expect(readPair(await run("read", alias))).toEqual(expected);
+      expectPair(readPair(await run("read", alias)), expected);
 
       symlinkSync("foreign", join(parent, staging));
       await expectCheckFailure(parent, {

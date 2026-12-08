@@ -148,6 +148,12 @@ describe("Surface activated-ability tracing", () => {
     expect(nodes.some((node) => node.label.includes("after pool empty"))).toBe(
       true,
     );
-    expect(edges).toHaveLength(6);
+    expect(edges).toEqual(
+      nodes.map((node) => ({
+        from: traceNodeId("resource"),
+        to: node.id,
+        relation: "persists_until",
+      })),
+    );
   });
 });

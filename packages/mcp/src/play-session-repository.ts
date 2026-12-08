@@ -4,6 +4,7 @@ import { Result, Schema } from "effect";
 import { type PlaySessionCommand, type PlaySessionId } from "./play-session.ts";
 import { parseContinuationGraph } from "./play-session-continuation-codec.ts";
 import { PlaySessionCommandArchive } from "./play-session-command-archive.ts";
+import { RECOVERABLE_PLAY_SESSION_FORMAT_VERSION } from "./play-session-storage-format.ts";
 import type { ContinuationGraph } from "./continuation-graph.ts";
 import {
   DICE_RANDOM_SOURCE,
@@ -20,7 +21,8 @@ import {
   type StoredPlaySessionTenure,
 } from "./play-session-access.ts";
 
-export const RECOVERABLE_PLAY_SESSION_FORMAT_VERSION = 1 as const;
+export { RECOVERABLE_PLAY_SESSION_FORMAT_VERSION } from "./play-session-storage-format.ts";
+
 const StoredDiceSeedSchema = Schema.String.pipe(
   Schema.check(jsonSchemaPattern(/^[0-9a-f]{32}$/u)),
 );

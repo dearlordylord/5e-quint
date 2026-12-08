@@ -28,6 +28,7 @@ import {
   type BattleCreatureState,
   type BattleDamageRelationshipDecisions,
   type BattleFill,
+  type BattleHoleId,
   type BattleResolutionResult,
   type BattleState,
   type BattleSpellCastReactionFact,
@@ -190,9 +191,9 @@ export type ChainedSpellFillSet =
     }
   | { readonly tag: "invalid"; readonly message: string };
 
-function matchingHoleIdFills<F extends { readonly holeId: unknown }>(
+function matchingHoleIdFills<F extends { readonly holeId: BattleHoleId }>(
   fills: readonly F[],
-  holes: readonly { readonly holeId: unknown }[],
+  holes: readonly { readonly holeId: BattleHoleId }[],
 ): readonly F[] {
   const holeIds = new Set(holes.map((hole) => String(hole.holeId)));
   return fills.filter((fill) => holeIds.has(String(fill.holeId)));

@@ -10,19 +10,12 @@ and its SRD 5.2.1 basis or gap.
 Concentration only when the caster has Hit Points above 0 and can take the
 required action.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
-"Incapacitated [Condition]" says that an Incapacitated creature cannot take an
-Action, Bonus Action, or Reaction, and "Concentration" says that Incapacitated
-or Dead ends Concentration. `.references/srd-5.2.1/spells.md`,
-"Casting Time" specifies whether the applicable spell requires a Magic Action,
-Bonus Action, Reaction, or longer casting time.
-`.references/srd-5.2.1/playing-the-game.md`, "Dropping to 0 Hit Points" and
-"Falling Unconscious" establish
-that reaching 0 Hit Points makes a creature Unconscious and subject to the
-Death Saving Throw lifecycle.
-The SRD does not state separately that a spell slot cannot be spent when the
-caster cannot take the required action. The model applies that consequence to
-slot expenditure and starting Concentration.
+**Rules basis / gap:** SRD 5.2.1 `rules-glossary.md`, Incapacitated and
+Concentration; `spells.md`, Casting Time; and `playing-the-game.md`, Dropping to
+0 Hit Points/Falling Unconscious, supply action, Concentration and zero-HP rules.
+The SRD does not separately prohibit spending a slot when the required action
+cannot be taken. This model extends those restrictions to slot expenditure and
+starting Concentration.
 
 ## A2: Turn completion is a timing boundary
 
@@ -66,7 +59,7 @@ weapon, so its thrown ranged attack can make or follow the extra attack.
 ## A17: Standing from Prone requires a nonzero movement expenditure
 
 **Assumption:** Standing from Prone is unavailable when half the creature's
-Speed, rounded down, is zero; the attempt is a no-op in that case.
+Speed, rounded down, is zero.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Prone" says
 to spend movement equal to half Speed, rounded down, and separately says that
@@ -117,9 +110,8 @@ combat sequence.
 ## A43: Scalar reductions on mixed damage are allocated proportionally
 
 **Assumption:** A scalar reduction applied to a mixed-damage roll is allocated
-proportionally among the pre-adjustment damage entries. Largest-remainder
-allocation resolves integer remainders, ties preserve authored entry order,
-and the allocated total is capped at total damage.
+proportionally among the pre-adjustment damage entries using largest-remainder
+allocation.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Damage
 Types" defines typed damage. `.references/srd-5.2.1/playing-the-game.md`,
@@ -138,20 +130,13 @@ between completed attacks, and turn completion remain available; unrelated
 actions, Bonus Actions, spells, features, and unrelated reaction or Legendary
 Action subjects are not part of that continuation.
 
-**Rules basis / gap:** `.references/srd-5.2.1/monsters.md`,
-"Multiattack" says that the listed attacks and additional abilities are part of
-the Attack action. `.references/srd-5.2.1/rules-glossary.md`, "Attack [Action]"
-allows movement between multiple attacks. Its "Prone" entry identifies
-righting yourself by spending half your Speed as a movement option, so Standing
-from Prone retains that permission when enough movement remains.
-`.references/srd-5.2.1/playing-the-game.md`, "Dropping Prone," permits voluntarily
-becoming Prone on the creature's turn without an action or any Speed expenditure;
-the continuation preserves that permission between fully resolved attacks.
-Meanwhile,
-`.references/srd-5.2.1/playing-the-game.md`, "Bonus Actions" leaves the timing
-of an available Bonus Action to the creature unless specified. The SRD does
-not define a replay or interleaving protocol for a partially resolved named
-Multiattack, so the continuation boundary is explicit model policy.
+**Rules basis / gap:** SRD 5.2.1 `monsters.md`, Multiattack, makes its listed
+attacks and abilities part of the Attack action. `rules-glossary.md`, Attack and
+Prone, and `playing-the-game.md`, Dropping Prone, supply between-attack movement,
+standing and voluntary prone rules; Bonus Actions normally leaves their timing
+to the creature. The SRD supplies no replay/interleaving protocol for a partially
+resolved named Multiattack. The narrower continuation above is explicit model
+policy, not a general RAW prohibition on Bonus Actions.
 
 ## A46: An owner's Long Rest does not restore a surviving retained companion
 
@@ -214,7 +199,7 @@ explicit model choice for that gap.
 **Assumption:** A Strength-based Stat Block attack with multiple damage types
 still triggers Frenzy. When its authored base damage components contain more
 than one distinct damage type, the table chooses the extra Frenzy dice's type
-from exactly those distinct types. A single distinct type is automatic.
+from exactly those distinct types.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 3:
 Frenzy" applies extra damage to the first target hit with a Strength-based
@@ -257,10 +242,7 @@ Prone.
 
 **Assumption:** Graze's restriction fixes the attacker's outgoing damage at the
 attack ability modifier, with a minimum of 0. The target then applies Immunity,
-Resistance, and Vulnerability normally. With a +3 attack ability modifier and
-Vulnerability to the weapon's damage type, the target takes 6 Graze damage.
-Damage bonuses, extra dice, and attack riders do not increase the outgoing
-Graze amount.
+Resistance, and Vulnerability normally.
 
 **Rules basis / gap:** `.references/srd-5.2.1/equipment.md`, "Graze," permits
 increasing its damage only by increasing the ability modifier.
@@ -272,22 +254,16 @@ Vulnerability to double the damage taken by the target.
 
 ## A55: Different reroll sources may apply sequentially to the same die
 
-**Assumption:** A die rerolled by one source may be rerolled again by a
-different source, provided each source's triggering conditions, timing,
-resource costs, and usage limits are satisfied. "Must use the new roll"
-prevents choosing the previous result; it does not prevent another eligible
-source from replacing the new result. This does not grant additional uses of
-the same source.
+**Assumption:** Different eligible sources may reroll the same die sequentially.
+“Must use the new roll” forbids choosing the previous result, not another
+eligible source replacing it. Each source retains its own limits.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
-"Heroic Inspiration," permits rerolling any die immediately after rolling it
-and requires using the new roll. `.references/srd-5.2.1/character-origins.md`,
-"Halfling," uses the same requirement for Luck. Neither passage explicitly
-addresses a subsequent reroll by a different source. The model permits that
-sequence rather than imposing a shared one-reroll limit across sources.
-`.references/srd-5.2.1/playing-the-game.md`, "Interactions with Rerolls,"
-still limits each reroll with Advantage or Disadvantage to one chosen die,
-not both.
+**Rules basis / gap:** [Heroic Inspiration](.references/srd-5.2.1/rules-glossary.md#heroic-inspiration)
+requires “you must use the new roll”; [Halfling Luck](.references/srd-5.2.1/character-origins.md#halfling)
+uses the same requirement. Neither settles a subsequent reroll by another source.
+
+[Source sequencing and repeat rejection](packages/battle-runtime/src/battle-reducer/d20-test-decision-sequence.ts) ·
+[Sequential public-check witness](packages/battle-runtime/src/heroic-inspiration-d20-tests.test.ts).
 
 ## A57: A thrown weapon is not held with two hands for its damage
 
@@ -319,20 +295,15 @@ reach to the table: it offers the pickup of a fallen weapon wherever the weapon
 lies, and the caller takes it only when the table rules the creature can reach
 it.
 
-**Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Your
-Turn," lets a creature "interact with one object or feature of the environment
-for free, during either your move or action," and requires the Utilize action
-for a second object. `.references/srd-5.2.1/rules-glossary.md`, "Ready
-[Action]," lets a creature choose "the action you will take in response to
-that trigger, or ... to move up to your Speed," with the example "I'll pull
-the lever that opens it." `.references/srd-5.2.1/rules-glossary.md`,
-"Incapacitated," says "You can't take any action, Bonus Action, or Reaction,"
-and `.references/srd-5.2.1/spells.md`, "Command," says that under Halt the
-target "doesn't move and takes no action." The SRD doesn't say whether a
-creature that can't act may still interact during its move, or whether a
-Reaction, including readied movement, comes with a free interaction. The model
-ties the free interaction to a turn the creature can act on, and lets a
-readied interaction take only the action Ready held.
+**Rules basis / gap:** SRD 5.2.1 `playing-the-game.md`, Your Turn, permits one
+free object interaction during a move or action and charges Utilize for another.
+`rules-glossary.md`, Ready, permits holding an action (including its lever
+example) or movement; Incapacitated and `spells.md`, Command/Halt, restrict acting.
+The SRD does not say whether an unable-to-act creature may interact while moving,
+or whether a Reaction/readied move grants a free interaction. The model ties
+free interaction to an own turn on which the creature can act and makes a
+readied interaction consume only its held action. Reach and exceptional off-turn
+interaction remain Table Decisions.
 
 ## A63: A weapon change after an attack comes before the next attack
 
@@ -348,8 +319,7 @@ a Grapple grabs with, or leave one after it, and it ends the window of the
 attack before it. Other attacks, such as an off-hand attack with a Bonus
 Action, or a Grapple or Shove with a Flurry of Blows Unarmed Strike, carry no
 change and leave a change still left as it was. Preparing Ready grants no
-change before its trigger, so the Grapple or Shove that Ready holds carries
-none. Any change still left at the end of the turn is also gone.
+weapon change; its held Grapple or Shove subject has no preparation-time change. Any change still left at the end of the turn is also gone.
 
 A readied Attack is the Attack action taken with a Reaction when its trigger
 occurs, so its one attack gets the one change too, on another creature's turn.
@@ -364,38 +334,20 @@ preselected equip after it; a resisted Grapple leaves that hand free. Where a we
 dropped after the attack lands is asked when the attack is released. Preparing Ready grants no change, and no other Reaction attack, such
 as an Opportunity Attack, carries one.
 
-Equipping draws a carried weapon, or picks up one lying on the ground, into
-one hand slot of the character's loadout: the main hand or the off hand. The
-slot's own weapon prefers its loadout grip, using one hand if the other hand is occupied. Another weapon takes the
-slot once the slot's weapon, if any, is out of hand; that weapon then leaves
-the loadout, still carried or lying where it fell. In the main hand a
-Two-Handed weapon takes a two-handed grip when both hands are free, otherwise
-it is held in one hand. Any other weapon takes a one-handed grip. A65's grip
-change can then change this holding grip; attacking with a Two-Handed weapon
-still requires two hands. The hands the slot gives the
-weapon must be empty. Unequipping either sheathes or stows a
-held weapon, which Battle treats the same, or drops it. A dropped weapon lands
-where the table places it, and stays on the ground for its owner to pick up
-again. As with A60, whether the creature can reach a fallen weapon is the
-table's call.
+[Weapon custody and slot/grip admission](packages/battle-runtime/src/battle-reducer/owned-weapon-custody.ts)
+implements equipment changes; [attack change windows](packages/battle-runtime/src/battle-reducer/attack-weapon-change.ts)
+and [readied release](packages/battle-runtime/src/battle-reducer/readied-attack-weapon-change.ts)
+own their sequencing. A60 retains the table's reachability decision.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Attack
-[Action]," Equipping and Unequipping Weapons, says "You can either equip or
-unequip one weapon when you make an attack as part of this action. You do so
-either before or after the attack." It also says "Equipping a weapon includes
-drawing it from a sheath or picking it up. Unequipping a weapon includes
-sheathing, stowing, or dropping it." "Unarmed Strike" calls an Unarmed Strike
-"a melee attack" whose options include Grapple and Shove, and a Grapple is
-"possible only if ... you have a hand free to grab it." "Ready [Action]" lets
-the creature choose "the action you will take in response to that trigger" and
-"take your Reaction right after the trigger finishes"; an Opportunity Attack is
-"one melee attack" with the Reaction, not the Attack action. The SRD doesn't say
-how long after the attack the change may wait, when a readied attack's change
-after it is chosen, or where a dropped weapon lands. The change belongs to the
-Attack action, so the model ends the window at the action's next attack, which
-keeps each change to one attack, and asks the table where the weapon lands. A
-readied attack's Reaction ends with the attack, so its change after the attack
-is chosen with the release.
+**Rules basis / gap:** SRD 5.2.1 `rules-glossary.md`, Attack/Equipping and
+Unequipping Weapons, grants a weapon change before or after each attack of that
+action; Unarmed Strike includes Grapple/Shove and requires a free grappling hand.
+Ready holds an action, while Opportunity Attack is one Reaction attack rather
+than the Attack action. The SRD does not bound how long an after-attack change
+may wait, choose a readied after-change's commitment point, or locate dropped
+weapons. The model closes the window at the next attack of that action, commits
+a readied after-change with release because its Reaction ends with the attack,
+and asks the table where a dropped weapon lands.
 
 **Temporary implementation restriction (not a rules assumption):** Battle
 brings into the battle only owned weapons it can execute; one it can't stays
@@ -493,8 +445,7 @@ by pushing or pulling against a fixed object or surface within reach ..., which
 allows it to move as if it were climbing." Each rule names the only movement
 the creature has, and the SRD doesn't say how they combine. The model applies
 both limits, and no movement is both crawling and climbing, so every path is
-refused while righting itself stays available. The QNT owner is
-`moveLevitatedTargetWithWitness` in `battle-runtime-levitate-creature.qnt`.
+refused while righting itself stays available.
 
 ## A62: A Jump spends its fixed movement whatever its path crosses
 
@@ -510,8 +461,7 @@ spend rather than a cost per foot. `.references/srd-5.2.1/rules-glossary.md`,
 Dexterity (Acrobatics) check, so a jump doesn't pay Difficult Terrain's extra
 foot for each foot it passes over. The SRD doesn't say whether a surcharge for
 each foot moved, such as Gust of Wind's, changes the fixed spend. The model
-treats every such surcharge alike and leaves the spend at 10 feet. The QNT
-owner is `battle-runtime-jump-movement.qnt`, which admits only that spend.
+treats every such surcharge alike and leaves the spend at 10 feet.
 
 ## A66: Cover adds after an AC floor
 
@@ -525,106 +475,67 @@ target has an Armor Class of 17 if its AC is lower than that." `.references/srd-
 bonus to AC". The SRD doesn't say whether the floor compares the creature's AC
 with or without the cover of one attack. Cover belongs to the attack's
 geometry, not the creature, so the model adds it to the creature's AC after
-the floor: a Barkskin creature with AC 12 behind Half Cover has AC 19 against
-that attack.
+the floor.
 
 ## A67: A d20 minimum applies to the d20 that stands
 
-**Assumption:** A feature that lets a creature treat a low d20 as a higher
-face, such as Reliable Talent, applies to whichever d20 stands once every
-reroll is done: the original roll, the d20 Advantage or Disadvantage selects,
-or a reroll's new d20. The creature decides once whether to use it on the
-roll, and the decision holds for the d20 that stands. A reroll's total keeps
-the modifiers of a total that counted the minimum.
+**Assumption:** Choose a d20 minimum once per check; it applies to the selected
+d20 after every reroll.
 
-**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Reliable Talent":
-"Whenever you make an ability check that uses one of your skill or tool
-proficiencies, you can treat a d20 roll of 9 or lower as a 10."
-`.references/srd-5.2.1/playing-the-game.md`, "D20 Tests," adds modifiers to
-the d20 before comparing the total, and "Interactions with Rerolls" and A55
-let a reroll replace the d20. The SRD doesn't say whether the minimum applies
-before or after a reroll. A rerolled d20 is still the d20 roll of the check,
-so the model applies the minimum to the d20 that stands. The QNT owner is
-`unit-feature-d20-test-die-minimum-core.qnt`.
+**Rules basis / gap:** [Reliable Talent](.references/srd-5.2.1/classes.md#level-7-reliable-talent)
+says “you can treat a d20 roll of 9 or lower as a 10.” The SRD does not order
+this minimum against rerolls; this interpretation applies it to the final die.
+
+[Counted die and modifier preservation](packages/battle-runtime/src/battle-reducer/d20-test-roll-reroll.ts) ·
+[Minimum/reroll/added-dice composition](packages/battle-runtime/src/d20-minimum-added-dice-composition.test.ts).
 
 ## A68: Dice added to a failed D20 Test come after its rerolls
 
-**Assumption:** A D20 Test's rerolls are decided before any die is added to
-it. Once every reroll source has decided, a source that adds a die to a failed
-test may add it to the roll that stands, in the order the roller chooses,
-while the test still fails. Every added die counts before the test is judged,
-so a cost that depends on the result (Tactical Mind's use of Second Wind)
-follows the result with all the dice added.
+**Assumption:** Resolve rerolls before added dice. The roller chooses the order
+of eligible added dice; result-dependent refunds use the final result with all
+added dice.
 
-**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Bardic
-Inspiration": "when the creature fails a D20 Test, the creature can roll the
-Bardic Inspiration die and add the number rolled to the d20". "Tactical Mind":
-"When you fail an ability check, you can expend a use of your Second Wind ...
-roll 1d10 and add the number rolled to the ability check ... If the check
-still fails, this use of Second Wind isn't expended." Both answer a failure,
-and a reroll replaces the d20 that an added die would add to, so the SRD
-doesn't say what an added die does to a later reroll. The model takes the
-rerolls first. The SRD also doesn't say whether Tactical Mind's "still fails"
-reads the check before or after another added die; the model judges the check
-once with every added die.
+**Rules basis / gap:** [Bardic Inspiration](.references/srd-5.2.1/classes.md#level-1-bardic-inspiration)
+answers “when the creature fails a D20 Test”; [Tactical Mind](.references/srd-5.2.1/classes.md#level-2-tactical-mind)
+says “If the check still fails, this use of Second Wind isn't expended.” Neither
+orders these decisions against rerolls or another added die.
+
+[Ordering guard](packages/battle-runtime/src/battle-reducer/d20-test-after-roll-decisions.ts) ·
+[Final-result spend](packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts) ·
+[Ordering and refund witnesses](packages/battle-runtime/src/failed-test-added-dice.test.ts).
 
 ## A69: A bonus to a Death Saving Throw counts toward 10 after the d20's 1 or 20
 
-**Assumption:** A Death Saving Throw rerolled with a bonus (Indomitable) adds
-the bonus to the new d20, and the total succeeds at 10 or higher. A 1 or a 20
-on the d20 decides first, whatever the bonus: a 1 is two failures and a 20
-regains 1 Hit Point. A later reroll of that d20 by another source replaces only
-the d20 and keeps the bonus, as a reroll keeps a save's other modifiers. A die
-added to a failed Death Saving Throw (Bardic Inspiration, after its rerolls as
-A68 sets) is a bonus the same way: it counts toward 10, and it can't change a 1
-or a 20. So is a roll modifier effect that reaches saving throws (Bless's 1d4,
-Bane's minus 1d4), which the creature adds from the start and a reroll keeps.
+**Assumption:** Bonuses count toward the Death Saving Throw's success total,
+but a natural 1 or 20 decides first. A later reroll replaces only the die and
+retains bonuses.
 
-**Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Death
-Saving Throws": "Roll 1d20. If the roll is 10 or higher, you succeed" and "When
-you roll a 1 on the d20 for a Death Saving Throw, you suffer two failures. If
-you roll a 20 on the d20, you regain 1 Hit Point." `.references/srd-5.2.1/classes.md`,
-"Indomitable": "If you fail a saving throw, you can reroll it with a bonus equal
-to your Fighter level." The core rule adds nothing to the d20, so it doesn't
-say whether "the roll" that must reach 10 includes a bonus; the model counts
-the bonus, since the feature grants it to this saving throw. The 1 and the 20
-are read from the d20 ("on the d20"), so a bonus doesn't change them. The SRD
-doesn't say whether a reroll of the d20 by another source keeps a bonus
-Indomitable added; the model keeps it, since the reroll replaces the die and
-not the saving throw's modifiers. Bardic Inspiration adds "the number rolled to
-the d20", which the model reads the same way as any bonus: it adds to the roll's
-total, and the d20 still shows its face. `.references/srd-5.2.1/spells.md`,
-"Bless": "the target adds 1d4 to the attack roll or save", and "Bane": "must
-subtract 1d4 from the attack roll or save"; the model reads them the same way.
+**Rules basis / gap:** [Death Saving Throws](.references/srd-5.2.1/playing-the-game.md#death-saving-throws)
+says “If the roll is 10 or higher, you succeed” and separately names “on the d20”
+for 1 and 20. [Indomitable](.references/srd-5.2.1/classes.md#level-9-indomitable)
+grants “a bonus equal to your Fighter level.” The base rule does not say how a
+bonus enters this otherwise bare roll, or whether a subsequent source keeps it.
+
+[Natural-face precedence and bonus-preserving operations](packages/shared-algebras/src/death-saves-algebra.ts) ·
+[Production Death Save/reroll witnesses](packages/battle-runtime/src/failed-saving-throw-reroll.test.ts) ·
+[Added-die witnesses](packages/battle-runtime/src/failed-test-added-dice.test.ts).
 
 ## A70: A die added to a missed attack roll or failed ability check answers the result as it stands
 
-**Assumption:** A die added to an attack roll that misses (Bardic Inspiration,
-after the roll's rerolls as A68 sets) is offered while the roll misses the
-target's Armor Class as it stands, including after a Reaction raises that Armor
-Class (Shield) or lowers the roll (Cutting Words) and so turns a hit into a
-miss. The die adds to the roll's total and the d20 keeps its face, so the die
-can't make a Critical Hit, and a 1 on the d20 still misses. In the same way, a
-die added to an ability check that fails (Bardic Inspiration, Tactical Mind) is
-offered while the check fails as it stands, including after Cutting Words
-lowers a success into a failure, and the check is judged once more with the
-die.
+**Assumption:** Failure for an added-die offer is the result after Reactions:
+Shield or Cutting Words may turn a success into a failure that the roller can
+answer with an eligible die.
 
-**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Bardic
-Inspiration": "Once within the next hour when the creature fails a D20 Test,
-the creature can roll the Bardic Inspiration die and add the number rolled to
-the d20, potentially turning the failure into a success." `.references/srd-5.2.1/playing-the-game.md`,
-"Rolling 20 or 1": a 20 on the d20 "hits regardless of any modifiers or the
-target's AC. This is called a Critical Hit", and a 1 "misses regardless of any
-modifiers or the target's AC". `.references/srd-5.2.1/spells.md`, "Shield":
-"you gain a +5 bonus to AC, including against the triggering attack". The SRD
-doesn't say when an attack roll has failed if a Reaction to the hit changes
-the result; the model reads the failure from the result that stands, so the
-attacker may answer the Reaction's miss with the die. Cutting Words on an
-ability check ("subtract the number rolled from the creature's roll,
-potentially turning the success into a failure") leaves the same gap, and the
-model reads it the same way. It reads "add the number rolled to the d20" as A69
-does: the number adds to the total, and the d20 still shows its face.
+**Rules basis / gap:** [Bardic Inspiration](.references/srd-5.2.1/classes.md#level-1-bardic-inspiration)
+answers “when the creature fails a D20 Test”; [Shield](.references/srd-5.2.1/spells.md#shield)
+applies “including against the triggering attack”, and
+[Cutting Words](.references/srd-5.2.1/classes.md#level-3-cutting-words) can turn
+a success into failure. The SRD does not explicitly locate the added-die offer
+against that changed result.
+
+[Offer-window guard](packages/battle-runtime/src/battle-reducer/d20-test-added-die.ts) ·
+[Attack/Reaction and natural-face witnesses](packages/battle-runtime/src/attack-roll-added-dice.test.ts) ·
+[Ability-check/Reaction witness](packages/battle-runtime/src/ability-check-cutting-words.test.ts).
 
 ## A72: Damage that Temporary Hit Points absorb at 0 Hit Points
 
@@ -658,32 +569,28 @@ actor dead, the engine passes the rest of that turn and advances to the next
 living participant. When no participant is alive, the order stays where it is,
 no turn action is offered, and the table decides when the battle ends.
 
-**Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Take
-Turns": "Each participant in the battle takes a turn in Initiative order. When
-everyone involved in the combat has had a turn, the round ends. Repeat this
-step until the fighting stops." "Initiative Order": "The Initiative order
-remains the same from round to round." `.references/srd-5.2.1/rules-glossary.md`,
-"Object": "An object is a nonliving, distinct thing", and "Dead" describes a
-dead creature returning to life. The SRD doesn't say whether a dead creature
-is still a participant that takes turns, or who stops the fighting when
-nobody is left alive.
+**Rules basis / gap:** SRD 5.2.1 `playing-the-game.md`, Take Turns and
+Initiative Order, retains participant order across rounds; `rules-glossary.md`,
+Dead, allows returning to life, while Object describes nonliving things. These
+sources do not settle whether a dead creature remains a turn-taking participant
+or who ends combat when nobody is alive. The policy above preserves its place
+and expiry boundaries without offering decisions, and leaves ending combat to
+the table.
 
 ## A75: Careful Spell's automatic success overrides a condition's automatic failure
 
-**Assumption:** A creature that Careful Spell protects succeeds on its saving
-throw against the spell even when a condition (Paralyzed, Petrified, Stunned or
-Unconscious) would make it fail a Strength or Dexterity save automatically. The
-save needs no roll: its outcome is a success.
+**Assumption:** Careful Spell's automatic success takes precedence over a
+condition's automatic Strength or Dexterity Saving Throw failure.
 
-**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Careful Spell": "A
-chosen creature automatically succeeds on its saving throw against the spell".
-`.references/srd-5.2.1/rules-glossary.md`, "Unconscious" (and "Paralyzed",
-"Petrified", "Stunned"): "You automatically fail Strength and Dexterity saving
-throws." `.references/srd-5.2.1/playing-the-game.md`, "Exceptions Supersede
-General Rules": "When an exception and a general rule disagree, the exception
-wins." The SRD doesn't say which of two automatic outcomes wins. The model
-reads the condition as the general rule and Careful Spell, a class feature
-aimed at the chosen creatures and this one spell, as its exception.
+**Rules basis / gap:** [Careful Spell](.references/srd-5.2.1/classes.md#careful-spell)
+says “A chosen creature automatically succeeds on its saving throw against the spell”.
+[Paralyzed](.references/srd-5.2.1/rules-glossary.md#paralyzed-condition), Petrified,
+Stunned and Unconscious say “You automatically fail Strength and Dexterity saving throws.”
+The SRD does not order these automatic outcomes; the chosen reading treats
+this spell-specific protection as the exception.
+
+[Automatic-success precedence](packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts) ·
+[Protected/unprotected Unconscious-target witness](packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts).
 
 ## A76: A size an ongoing feature sets comes before a spell's size change
 
@@ -695,18 +602,13 @@ Form is Huge, and a reduced one is Medium. When the feature ends, the spell's
 change applies to the creature's own size again. The question whether the
 creature's space is big enough asks about the size it would end up with.
 
-**Rules basis / gap:** `.references/srd-5.2.1/character-origins.md`, Goliath,
-"Large Form": "you can change your size to Large as a Bonus Action if you're in
-a big enough space." `.references/srd-5.2.1/spells.md`, "Enlarge/Reduce":
-"The target's size increases by one category—from Medium to Large, for
-example", and "The target's size decreases by one category—from Medium to
-Small, for example." Large Form names a size; Enlarge/Reduce changes the size
-the target has. The SRD doesn't say which applies first when both are active.
-Reading the spell as a change to whatever size the creature has keeps both
-effects: applying Large Form last would cancel the spell. The runtime owner is
-`combatantSizeWithSizeSetting` in `druid-wild-shape.ts`, which both the size
-the table is asked about and the size applied come from, and the QNT owner is
-`ongoing-feature-size-change-core.qnt:effectiveSize`.
+**Rules basis / gap:** SRD 5.2.1 `character-origins.md`, Goliath/Large Form,
+sets Size to Large in sufficient space; `spells.md`, Enlarge/Reduce, changes
+Size by a category. The SRD does not order them. Applying the relative change
+after the set size preserves both effects; applying the setter last would
+cancel the spell. [Runtime size composition](packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts)
+and [formal size composition](packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt)
+own the projection.
 
 ## A77: A Wild Shape form ends a species trait's ongoing feature
 
@@ -716,39 +618,28 @@ with all of its effects: its size, Speed bonus and Advantage. The trait can't
 be started while the creature is in a form. An ongoing feature that a class
 feature started, such as Rage, is unaffected.
 
-**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, Wild Shape, "Game
-Statistics": "Your game statistics are replaced by the Beast's stat block, but
-you retain your creature type; Hit Points; Hit Point Dice; Intelligence,
-Wisdom, and Charisma scores; class features; languages; and feats." Species
-traits aren't on that list, so the form doesn't have them. The SRD doesn't say
-what happens to a trait's effect that is already running when the form is
-taken. Reading it as ended, rather than paused, means the effect doesn't come
-back when the form ends, since the creature no longer had the trait while the
-effect would have run. The runtime owner is `ongoingFeatureSetAsideByWildShape`
-in `creature-state-queries.ts`, read through the ongoing feature profile's
-`wildShapeRetention`.
+**Rules basis / gap:** SRD 5.2.1 `classes.md`, Wild Shape/Game Statistics,
+lists retained statistics, class features, languages and feats, but not species
+traits. It does not settle an already-running species trait effect. The model
+ends rather than pauses it, so reversion does not restore that effect; class
+features remain retained. [Ongoing-feature retention](packages/battle-runtime/src/battle-reducer/creature-state-queries.ts)
+owns the runtime projection.
 
 ## A78: A feature die on any ability check or saving throw is asked with the other added dice
 
-**Assumption:** A feature that adds its die to an ability check or a saving
-throw after the roll is seen (Dark One's Own Luck) is offered on any such
-roll, one that succeeds too, while the roller has a use left. It is asked
-once the roll's rerolls are decided, alongside the dice added to a failed
-D20 Test (A68), in the order the roller chooses, and it is asked again on the
-roll another die leaves until the roller adds it or declines that roll. A
-Death Saving Throw is a saving throw, so the die is offered on a rolled one
-and counts toward 10 as A69 sets. The use is spent when the die is added,
-whether or not the test then succeeds.
+**Assumption:** A feature die usable after seeing a roll, such as Dark One's Own
+Luck, is offered after rerolls alongside the other added dice. Another added
+die changes the roll on which an unused source may decide again.
 
-**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Dark One's Own
-Luck": "When you make an ability check or a saving throw, you can use this
-feature to add 1d10 to your roll. You can do so after seeing the roll but
-before any of the roll's effects occur." and "you can use it no more than
-once per roll". The feature isn't limited to a failed roll. The SRD doesn't
-say whether the roller may wait to see rerolls or other added dice before
-using it; the model asks once the rerolls are decided, with the other added
-dice. Unlike Tactical Mind, the feature says nothing about a use that fails,
-so the use is spent either way.
+**Rules basis / gap:** [Dark One's Own Luck](.references/srd-5.2.1/classes.md#level-6-dark-ones-own-luck)
+permits use “after seeing the roll but before any of the roll's effects occur”
+and “no more than once per roll.” It does not order this choice against rerolls
+or other added dice; the reading follows A68's sequence.
+
+[Offer windows and source reuse](packages/battle-runtime/src/battle-reducer/d20-test-added-die.ts) ·
+[Sequential source decisions](packages/battle-runtime/src/battle-reducer/d20-test-decision-sequence.ts) ·
+[Use spending](packages/battle-runtime/src/battle-reducer/d20-test-feature-die.ts) ·
+[Successful/failed checks, saves and Death Saves](packages/battle-runtime/src/failed-test-added-dice.test.ts).
 
 ## A79: One casting of a spell applies at a time, and potency is the average
 
@@ -785,14 +676,12 @@ no battle procedure gives or removes a level. A Character Sheet at level 6 is
 refused at the battle handoff, since its death of Exhaustion has no lifecycle
 state for the battle to start from.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
-"Exhaustion [Condition]": "When you make a D20 Test, the roll is reduced by 2
-times your Exhaustion level." "You die if your Exhaustion level is 6."
-"Passive Perception": "A creature's Passive Perception equals 10 plus the
-creature's Wisdom (Perception) check bonus. If the creature has Advantage on
-such checks, increase the score by 5." The SRD says what Advantage does to
-the score but not whether a penalty to the roll changes it, and doesn't say
-how a creature dead of Exhaustion enters a battle.
+**Rules basis / gap:** SRD 5.2.1 `rules-glossary.md`, Exhaustion, penalizes
+the D20 Test roll and makes level 6 fatal. Passive Perception is a score derived
+from the check bonus with an explicit Advantage adjustment. The SRD does not
+say whether a roll penalty changes that score or how death from Exhaustion
+enters battle. The model therefore leaves the score unchanged and refuses the
+unsupported lethal handoff; it introduces no battle exhaustion-change procedure.
 
 ## A81: A numeric spell effect is as potent as the size of its change
 
@@ -834,23 +723,24 @@ affects it again when the Immunity ends if nothing has ended the condition in
 the meantime. A condition the creature is immune to when it would be applied
 is never applied.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Immunity":
-"If you have Immunity to a damage type or a condition, it doesn't affect you in
-any way." The SRD doesn't say whether gaining Immunity ends a condition the
-creature already has. "Condition" says that "various rules define how to end a
-condition", and Immunity isn't one of them, so the model keeps the condition
-and only stops it affecting the creature.
+**Rules basis / gap:** SRD 5.2.1 `rules-glossary.md`, Immunity, says an immune
+condition has no effect, but does not say gaining Immunity ends an existing
+condition. Condition delegates ending to specific rules. The model suppresses
+its effects without ending it; application-time immunity still prevents
+application.
 
 ## A84: Cutting Words can target the Bard's own successful ability check
 
-The Bard can spend the Reaction on their own successful ability check when
-they can see themselves. A blinded Bard cannot. An observer using Cutting
-Words still needs to see the roller within 60 feet.
+**Assumption:** Cutting Words may target the Bard's own successful Ability Check.
 
-The feature describes distracting and confusing “others”, then gives its
-trigger as “a creature that you can see within 60 feet of yourself”. We use
-the trigger to determine who qualifies. The Bard is a creature within that
-distance of themselves. [SRD 5.2.1, Cutting Words](.references/srd-5.2.1/classes.md#level-3-cutting-words)
+**Rules basis / gap:** The feature describes distracting and confusing “others”,
+then gives the trigger as “a creature that you can see within 60 feet of yourself”.
+The Bard is a creature within that distance of themselves; this reading uses
+the trigger to determine eligibility.
+[SRD 5.2.1, Cutting Words](.references/srd-5.2.1/classes.md#level-3-cutting-words).
+
+[Visibility/range eligibility](packages/battle-runtime/src/battle-reducer/reaction-modifiers.ts) ·
+[Sighted, Blinded, self and observer witnesses](packages/battle-runtime/src/ability-check-cutting-words.test.ts).
 
 ## A85: A Concentration spell whose effects have all ended ends the caster's Concentration
 
@@ -859,19 +749,16 @@ ended on every creature, for example when each target of Sleep, Hypnotic
 Pattern or Hideous Laughter has been woken, shaken or has saved, the caster's
 Concentration on that spell ends too.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
-"Concentration", lists what breaks Concentration (another Concentration effect,
-damage, Incapacitated or Dead) and says the creator "can end Concentration at
-any time", but doesn't say what happens to Concentration on a spell that no
-longer affects anything. The model ends it, since nothing is left for the
-caster to concentrate on.
+**Rules basis / gap:** SRD 5.2.1 `rules-glossary.md`, Concentration, gives
+break conditions and voluntary ending, but does not settle a spell with no
+remaining effects. The model ends Concentration because nothing remains to
+concentrate on.
 
 ## A86: Mixed damage after a failed Deflect Attacks redirect save is a Table Decision
 
 **Assumption:** When the original hit dealt multiple damage types and the
 redirect target fails its saving throw, the table chooses the redirected
 damage type from the original hit's distinct, positive damage components.
-A hit that dealt a single type uses that type automatically.
 
 **Rules basis / gap:** SRD 5.2.1, `classes.md`, Level 3 Deflect Attacks
 requires the redirected damage to be the same type dealt by the attack
@@ -891,15 +778,6 @@ first damage's Reaction, provided the chosen creature is still in play when
 the secondary damage can be applied.
 
 ## A88: The turn's creature orders the uses at an attack's Outcome Point, and each is decided when its turn comes
-
-**Assumption:** When two or more Triggered Uses are offered at one Outcome
-Point of an attack (for example Remarkable Athlete, Stunning Strike and
-Punch and Grab at a Critical Hit), the player or GM whose creature's turn it is orders them, also when
-the attack is made on that turn by another creature, such as an Opportunity
-Attack. Each use's owner then decides whether to take it only when its turn
-in that order comes, after the uses before it have been resolved in full,
-and knowing their results. The uses offered are the ones whose triggers fired
-at the point; a use's body acts on the battle as the uses before it left it.
 
 At a weapon attack's hit, the attack's damage is one of the things that happen
 at the same time, so it is ordered with the uses: a hit with one offered use
@@ -926,58 +804,37 @@ order. An extra attack whose owner is dead by its turn is skipped; the
 creature it attacks is chosen when its turn comes. Slow, whose trigger needs
 the damage dealt, comes after the whole set.
 
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
-"Simultaneous Effects": "If two or more things happen at the same time on a
-turn, the person at the game table—player or GM—whose turn it is decides the
-order in which those things happen." The rule doesn't say whether the owners
-of optional uses commit to them before the order is played out or as each
-comes up. The model asks each when its turn comes, so a player chooses with
-what they know at that moment. The hit's effects ("If you hit a creature
-... you can push the creature") and the attack's damage both happen when the
-attack hits, and the rule doesn't say whether the damage is among the things
-ordered. The model orders it with them, and adds Brutal Strike's extra die
-("the target takes an extra 1d10 damage of the same type dealt by the
-weapon", `.references/srd-5.2.1/classes.md`, "Level 9: Brutal Strike") to the
-damage roll rather than ordering it apart. Sneak Attack ("you can deal an extra
-1d6 damage to one creature you hit", `.references/srd-5.2.1/classes.md`,
-"Level 1: Sneak Attack") and Savage Attacker ("you can roll the weapon's damage
-dice twice and use either roll against the target", `.references/srd-5.2.1/feats.md`,
-"Savage Attacker") change the damage roll itself, so the model takes them as
-part of the damage too, each a choice its owner makes when the damage's turn
-comes. Divine Smite is cast with a "Bonus Action, which you take immediately
-after hitting a target" and "The target takes an extra 2d8 Radiant damage from
-the attack" (`.references/srd-5.2.1/spells.md`, "Divine Smite"; Searing Smite
-and Shining Smite alike): its damage is the attack's, so the model casts it
-with the damage like the other uses that join it. Ensnaring Strike is cast with
-a "Bonus Action, which you take immediately after hitting a creature with a
-weapon", and "As you hit the target, grasping vines appear on it, and it makes
-a Strength saving throw" (`.references/srd-5.2.1/spells.md`, "Ensnaring
-Strike"): it adds no damage and acts on the creature hit, so the model orders
-it with the hit's effects. The turn has one Bonus Action, so a second spell
-cast with it can't be cast at the same hit. Cleave ("If you hit a creature
-with a melee attack roll using this weapon, you can make a melee attack roll
-with the weapon against a second creature", `.references/srd-5.2.1/equipment.md`,
-"Cleave") and Horde Breaker ("when you make an attack with a weapon, you can
-make another attack with the same weapon against a different creature",
-`.references/srd-5.2.1/classes.md`, "Horde Breaker") give another attack,
-Cleave when the first attack hits and Horde Breaker when it is made, and
-neither says where that attack falls among the hit's other effects, so it is
-ordered with them. Simultaneous Effects would also let the table put it
-before the damage; the model doesn't. The first attack's damage is dealt
-before another attack is made, so an order putting the extra attack before the
-damage is refused. The rules don't say what becomes
-of a use ordered after the damage when the damage kills its target or owner.
-A dead creature "has no Hit Points" (`.references/srd-5.2.1/rules-glossary.md`,
-"Dead"), and a dead owner can't choose, so the model skips the use rather than
-offering a choice that acts on a corpse.
+**Rules basis / gap:** [Simultaneous Effects](.references/srd-5.2.1/rules-glossary.md#simultaneous-effects)
+lets the person whose turn it is order things happening at the same time.
+It does not say when optional uses are committed, whether the attack's damage
+joins the order, or where Cleave and Horde Breaker's extra attacks fall. This
+model asks each owner when its use comes up and orders damage with hit effects.
+Brutal Strike, Sneak Attack, Colossus Slayer and Savage Attacker modify that
+damage roll rather than becoming separate ordered things.
+
+Divine Smite, Searing Smite and Shining Smite add damage from the attack
+([local spell rules](.references/srd-5.2.1/spells.md)), so their Bonus Action
+casting is decided with the damage roll. Ensnaring Strike instead acts on the
+creature hit without adding damage and is ordered with the other hit effects.
+One Bonus Action permits at most one such spell at the hit. These are the
+spell-casting cases of the same ordering decision, not a separate order.
+
+[Cleave](.references/srd-5.2.1/equipment.md#mastery-properties) and
+[Horde Breaker](.references/srd-5.2.1/classes.md#level-3-hunters-prey)
+grant another attack. Although Simultaneous Effects would allow ordering one
+before the first attack's damage, this model requires the first damage before
+another attack. The SRD does not settle a pending use whose target or owner
+dies. [Dead](.references/srd-5.2.1/rules-glossary.md#dead) says the creature has
+no Hit Points; this model skips such uses rather than offering a corpse choice.
+The quoted feature mechanics are owned by local `classes.md` (Brutal Strike,
+Sneak Attack, Colossus Slayer, Horde Breaker), `feats.md` (Savage Attacker),
+and `equipment.md` (Cleave); their effects remain unchanged here.
+
+[Triggered-use sequencing](packages/battle-runtime/src/battle-reducer/triggered-use-stage.ts) ·
+[Damage-roll uses](packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts) ·
+[Existing order witnesses](packages/battle-runtime/src/battle-runtime-triggered-use-order.test.ts).
 
 ## A89: Punch and Grab out of reach after an earlier use's move is spent without a grapple
-
-**Assumption:** When a use ordered before Punch and Grab at a hit (A88) moves
-or pushes the attacker or the target, and the table's fresh facts no longer
-put the target within the grappler's reach, the Grapple option can't grapple:
-no saving throw is made and the target isn't Grappled, but the once-per-turn
-benefit is spent, since the attacker chose to use it.
 
 **Rules basis / gap:** `.references/srd-5.2.1/feats.md`, Punch and Grab: "you
 can use both the Damage and the Grapple option. You can use this benefit only

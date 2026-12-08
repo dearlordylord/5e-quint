@@ -3,7 +3,7 @@ import { Result, Schema } from "effect";
 import {
   selectedSubmissionReviewCaseIdentities,
   sha256,
-} from "./submission-candidate-evidence.ts";
+} from "./submission-candidate-static.ts";
 import {
   DeploymentAttestationSchema,
   PublicationAttestationSchema,
@@ -141,7 +141,6 @@ function candidateIntegrityIssues(
     release: candidate.release,
     publisherName: candidate.publisherName,
     components: candidate.components,
-    localSkillEvaluationStatus: candidate.localSkillEvaluationStatus,
   });
   return expectedFingerprint === candidate.fingerprint
     ? []

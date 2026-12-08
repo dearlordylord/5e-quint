@@ -60,10 +60,16 @@ function checkAccounting(): void {
   const decisions: Readonly<
     Record<string, Readonly<Record<string, OperationAccount>>>
   > = OPERATION_ACCOUNTING;
+  const chatGptHosted = buildAdvertisedToolDefinitions(
+    chatGptExecutionToolDefinitions,
+    "hosted",
+    "chatgpt",
+  );
   const chatGptPlan = checkChatGptToolPlan({
     domains,
     exposure: chatGptExposure,
     tools: CHATGPT_TOOL_PLAN,
+    definitions: chatGptHosted,
     accounts: decisions,
   });
   issues.push(...chatGptPlan.issues);
@@ -129,11 +135,6 @@ function checkAccounting(): void {
       }),
     };
   });
-  const chatGptHosted = buildAdvertisedToolDefinitions(
-    chatGptExecutionToolDefinitions,
-    "hosted",
-    "chatgpt",
-  );
   issues.push(
     ...checkImplementedChatGptTools(
       CHATGPT_TOOL_PLAN,

@@ -32,10 +32,40 @@ function writeFile(filePath, text) {
 }
 
 function runSelfTest() {
+  require("./generated-markdown-snapshots.test.cjs").runSelfTest();
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "rules-kernel-coverage-"));
+  const rawLocator = ".references/srd-5.2.1/spells.md#Sanctuary";
+  writeFile(
+    path.join(root, ".references", "srd-5.2.1", "spells.md"),
+    [
+      "#### Sanctuary",
+      "A warded target requires a Wisdom saving throw.",
+      "#### Cure Wounds",
+      "_Hit Points._ A labeled source paragraph.",
+      "**Fixed Hit Points by Class**",
+      "<table><tr><th></th><th>Melee or Ranged</th></tr></table>",
+      "A passing mention of Moonbeam is not a source label.",
+      "> **Unseen Attackers and Targets**",
+      "```",
+      "#### Pretend Source",
+      "```",
+      "> ```",
+      "> #### Quoted Pretend",
+      "> ```",
+      "",
+    ].join("\n"),
+  );
   writeFile(
     path.join(root, ".ralph", "ignored.md"),
     "# KERNEL-COVERAGE: qnt-owner IGNORED-RALPH-ARTIFACT\n",
+  );
+  writeFile(
+    path.join(root, ".references", "srd-5.2.1", "character-creation.md"),
+    "### Step 5: Character Creation Details\n",
+  );
+  writeFile(
+    path.join(root, ".references", "srd-5.2.1", "classes.md"),
+    "#### Level 4: Ability Score Improvement\nYou gain this feature again at Fighter level 6.\n",
   );
   writeFile(
     path.join(root, "plans", "unit-profile-coverage", "profiles.jsonl"),
@@ -59,6 +89,7 @@ function runSelfTest() {
         runtime: "battle",
         kind: "state-transition",
         status: "covered",
+        surfaceEvidence: [rawLocator],
         qntOwners: [
           "sample.qnt",
           "sample-inductive.qnt",
@@ -334,6 +365,100 @@ function runSelfTest() {
 
   const result = buildKernelCoverage({ root });
   assert.deepEqual(result.issues, []);
+  const rawObligationsPath = path.join(
+    root,
+    "plans",
+    "rules-kernel-coverage",
+    "obligations.jsonl",
+  );
+  const initialRawObligations = fs.readFileSync(rawObligationsPath, "utf8");
+  const rawObligations = initialRawObligations
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  rawObligations[0].kind = "profile-procedure";
+  rawObligations[0].surfaceEvidence = [rawLocator];
+  const writeRawObligations = () =>
+    writeFile(
+      rawObligationsPath,
+      rawObligations.map((record) => JSON.stringify(record)).join("\n") + "\n",
+    );
+  writeRawObligations();
+  assert.deepEqual(buildKernelCoverage({ root }).issues, []);
+  for (const fragment of [
+    "Cure%20Wounds",
+    "cure-wounds",
+    "Hit Points",
+    "Fixed Hit Points by Class",
+    "Melee or Ranged",
+    "Unseen Attackers and Targets",
+    "L1",
+    "L1-L2",
+  ]) {
+    rawObligations[0].surfaceEvidence = [
+      `.references/srd-5.2.1/spells.md#${fragment}`,
+    ];
+    writeRawObligations();
+    assert.deepEqual(buildKernelCoverage({ root }).issues, [], fragment);
+  }
+  for (const fragment of [
+    "No Such Heading",
+    "Moonbeam",
+    "Pretend Source",
+    "Quoted Pretend",
+    "",
+    "!!!",
+    "L0",
+    "L99",
+    "%zz",
+  ]) {
+    const invalidLocator = `.references/srd-5.2.1/spells.md#${fragment}`;
+    rawObligations[0].surfaceEvidence = [rawLocator, invalidLocator];
+    writeRawObligations();
+    assert.ok(
+      buildKernelCoverage({ root }).issues.some((issue) =>
+        issue.includes(`invalid local RAW locator ${invalidLocator}`),
+      ),
+      `An existing valid source must not hide an invalid fragment: ${fragment}`,
+    );
+  }
+  for (const invalidLocator of [
+    ".references/srd-5.2.1/character-creation.md#Step 5: Fill in Details",
+    ".references/srd-5.2.1/classes.md#Level 6: Ability Score Improvement",
+  ]) {
+    rawObligations[0].surfaceEvidence = [rawLocator, invalidLocator];
+    writeRawObligations();
+    assert.ok(
+      buildKernelCoverage({ root }).issues.some((issue) =>
+        issue.includes(`invalid local RAW locator ${invalidLocator}`),
+      ),
+      "Stale real-world locators must not be rescued by a valid source",
+    );
+  }
+  rawObligations[0].surfaceEvidence = [];
+  writeRawObligations();
+  const missingRawIssue =
+    "BATTLE.SAMPLE is covered but has no existing local SRD 5.2.1 context source in surfaceEvidence.";
+  assert.ok(buildKernelCoverage({ root }).issues.includes(missingRawIssue));
+  rawObligations[0].surfaceEvidence = [
+    ".references/srd-5.2.1/missing.md#Sanctuary",
+  ];
+  writeRawObligations();
+  assert.ok(buildKernelCoverage({ root }).issues.includes(missingRawIssue));
+  fs.mkdirSync(path.join(root, ".references", "srd-5.2.1", "directory.md"));
+  rawObligations[0].surfaceEvidence = [
+    ".references/srd-5.2.1/directory.md#Sanctuary",
+  ];
+  writeRawObligations();
+  assert.ok(buildKernelCoverage({ root }).issues.includes(missingRawIssue));
+  rawObligations[0].kind = "boundary-protocol";
+  rawObligations[0].surfaceEvidence = [rawLocator];
+  writeRawObligations();
+  assert.deepEqual(buildKernelCoverage({ root }).issues, []);
+  rawObligations[0].surfaceEvidence = [];
+  writeRawObligations();
+  assert.ok(buildKernelCoverage({ root }).issues.includes(missingRawIssue));
+  writeFile(rawObligationsPath, initialRawObligations);
   assert.equal(result.matrix.summary.byStatus.covered, 1);
   assert.equal(result.matrix.summary.byStatus["boundary-only"], 1);
   assert.equal(result.matrix.qntOwnerRoles.length, 6);
@@ -1271,6 +1396,7 @@ function runSelfTest() {
         runtime: "battle",
         kind: "state-transition",
         status: "covered",
+        surfaceEvidence: [rawLocator],
         qntOwners: ["multi.qnt"],
         runtimeOwners: ["multi.ts"],
         parityWitnesses: [
@@ -1895,6 +2021,7 @@ function runSelfTest() {
         runtime: "battle",
         kind: "state-transition",
         status: "covered",
+        surfaceEvidence: [rawLocator],
         profiles: [],
         qntOwners: ["sample.qnt"],
         runtimeOwners: ["sample.ts"],
@@ -2010,6 +2137,7 @@ function runSelfTest() {
       runtime: "battle",
       kind: "state-transition",
       status: "covered",
+      surfaceEvidence: [rawLocator],
       qntOwners: ["sample.qnt"],
       runtimeOwners: ["sample.ts"],
       parityWitnesses: [

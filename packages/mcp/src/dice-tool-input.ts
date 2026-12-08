@@ -19,19 +19,9 @@ export const MAX_TOTAL_DICE = 10_000;
 export const MAX_DICE_GROUPS_PER_CALL = MAX_TOTAL_DICE;
 const DiceCountSchema = PositiveIntegerSchema.pipe(
   Schema.check(Schema.isLessThanOrEqualTo(MAX_DICE_PER_GROUP)),
-).pipe(
-  Schema.annotate({
-    description:
-      "Number of dice in this group; it must be a positive integer no greater than 1000 (an MCP work budget).",
-  }),
 );
 const DieSizeSchema = PositiveIntegerSchema.pipe(
   Schema.check(Schema.isLessThanOrEqualTo(MAX_DIE_SIZE)),
-).pipe(
-  Schema.annotate({
-    description:
-      "Number of faces on each die; it must be a positive integer no greater than 100.",
-  }),
 );
 
 export const DiceRollGroupSchema = Schema.Struct({
@@ -39,8 +29,7 @@ export const DiceRollGroupSchema = Schema.Struct({
   dieSize: DieSizeSchema,
 }).pipe(
   Schema.annotate({
-    description:
-      "One structured dice group. Groups are rolled in the order supplied.",
+    description: "Groups are rolled in the order supplied.",
   }),
 );
 
@@ -48,11 +37,7 @@ export const RollDiceArgsSchema = Schema.Struct({
   groups: Schema.NonEmptyArray(DiceRollGroupSchema).pipe(
     Schema.check(Schema.isMaxLength(MAX_DICE_GROUPS_PER_CALL)),
   ),
-}).pipe(
-  Schema.annotate({
-    description: `An ordered, non-empty list of independent structured dice groups (at most ${MAX_DICE_GROUPS_PER_CALL} groups per call).`,
-  }),
-);
+});
 
 export const rollDiceInputSchema = mcpObjectJsonSchema(RollDiceArgsSchema);
 

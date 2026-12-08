@@ -2,12 +2,28 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const {
+  createGeneratedMarkdownSnapshots,
+} = require("./generated-markdown-snapshots.cjs");
 
 const { readJson, toRepoPath } = require("./unit-profile-coverage-io.cjs");
 const {
   battleReadinessClosureKind,
 } = require("./unit-profile-coverage-config.cjs");
 const { stable } = require("./unit-profile-coverage-report.cjs");
+
+const { parseMarkdownSpells } = require("./srd521-spell-markdown-audit.cjs");
+const {
+  spellNameFromPressureRow,
+} = require("./level1-7-mining-audit-report.cjs");
+
+const {
+  srdClassNames,
+  classFeatureTableRow,
+  featureTableNames,
+  spellListEntries,
+  classSpellLevelIsReachableByCharacterLevel,
+} = require("./srd-unit-inventory.cjs");
 
 const root = process.env.SDK_RAW_INTEGRATION_ROOT ?? process.cwd();
 const write = process.argv.includes("--write");
@@ -142,9 +158,6 @@ const levelFiveClassTableSummaryClosure = Object.freeze({
   source: "sdk-class-table-summary-closure",
   taskId: "L5FULL-CLOSE-01-LEVEL5-CLASS-TABLES",
   closureKind: "sdk-scope-table-only-closure",
-  audit: "plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md",
-  reason:
-    "The level-5 class table row is a table summary. The progression delta audit maps Proficiency Bonus, Spell Access, Spell Slot, Pact Slot, Weapon Mastery, and feature-resource deltas to existing generic owners, while feature grants and spell pressure remain separate source rows.",
 });
 
 const seededSdkScenarioRows = [
@@ -5043,7 +5056,52 @@ function isLevelFiveClassTableSummaryRow(row) {
   return row.levelBand === "level-5" && row.rowKind === "class-table-summary";
 }
 
-function levelFiveClassTableSummaryRecordedClosureEvidence(row, disposition) {
+const levelFiveProgressionObligationGroups = {
+  proficiency: ["SHEET.ABILITY_CHECK.PROFICIENCY_BONUS"],
+  handoff: [
+    "CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION",
+    "CHARACTER.BATTLE.HANDOFF.SETTLEMENT",
+    "CHARACTER.BATTLE.HANDOFF.IDENTITY_CONFLICTS",
+  ],
+  spellcasting: [
+    "SHEET.SPELL_SLOTS.TABLE_DERIVATION",
+    "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
+    "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+  ],
+  invocations: ["CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE"],
+  pactMagic: ["CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION"],
+  weaponMastery: [
+    "CREATION.WEAPON_MASTERY.CHOICE_FINALIZATION",
+    "CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT",
+    "SHEET.WEAPON_MASTERY.RESELECTION",
+    "SHEET.WEAPON_MASTERY.CLASS_LEVEL_RESELECTION",
+  ],
+  featureResources: [
+    "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
+    "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+  ],
+  spellbook: ["CREATION.WIZARD_SPELLBOOK_LEARNING.CHOICE_FINALIZATION"],
+};
+const levelFiveClassProgressionGroups = {
+  Barbarian: ["weaponMastery", "featureResources"],
+  Bard: ["spellcasting", "featureResources"],
+  Cleric: ["spellcasting", "featureResources"],
+  Druid: ["spellcasting", "featureResources"],
+  Fighter: ["weaponMastery", "featureResources"],
+  Monk: ["featureResources"],
+  Paladin: ["spellcasting", "weaponMastery", "featureResources"],
+  Ranger: ["spellcasting", "weaponMastery", "featureResources"],
+  Rogue: ["weaponMastery"],
+  Sorcerer: ["spellcasting", "featureResources"],
+  Warlock: ["invocations", "pactMagic"],
+  Wizard: ["spellcasting", "spellbook"],
+};
+
+function levelFiveClassTableSummaryRecordedClosureEvidence(
+  row,
+  disposition,
+  progressionObligations,
+) {
   if (disposition !== explicitClosureRecordedDisposition) return undefined;
   if (
     !isLevelFiveClassTableSummaryRow(row) ||
@@ -5053,7 +5111,26 @@ function levelFiveClassTableSummaryRecordedClosureEvidence(row, disposition) {
       `Internal invariant failed: ${explicitClosureRecordedDisposition} must be restricted to non-runtime level-5 class-table summary rows.`,
     );
   }
-  return levelFiveClassTableSummaryClosure;
+  const groups = levelFiveClassProgressionGroups[row.className];
+  if (groups === undefined)
+    throw new Error(
+      `Missing level-5 progression owner mapping: ${row.className}`,
+    );
+  const obligationIds = uniqueSorted(
+    ["proficiency", "handoff", ...groups].flatMap(
+      (group) => levelFiveProgressionObligationGroups[group],
+    ),
+  );
+  for (const id of obligationIds) {
+    if (!progressionObligations.has(id))
+      throw new Error(`Missing progression obligation: ${id}`);
+  }
+  return {
+    ...levelFiveClassTableSummaryClosure,
+    className: row.className,
+    rawSources: [sourceRef(row.source)],
+    obligationIds,
+  };
 }
 
 function profileOwnerBoundary(profileId) {
@@ -5272,7 +5349,18 @@ function levelReportFrontier(report) {
     kind: row.kind,
     status: row.status,
     claimTag: row.claimTag,
-    sourceRows: row.sourceRows ?? [],
+    sourceRows: (row.sourceRows ?? []).map((sourceRow) => ({
+      battleReadinessStatus: sourceRow.battleReadinessStatus,
+      catalogAdmissionState: sourceRow.catalogAdmissionState,
+      category: sourceRow.category,
+      concept: sourceRow.concept,
+      finalDisposition: sourceRow.finalDisposition,
+      id: sourceRow.id,
+      levelBand: sourceRow.levelBand,
+      rowKind: sourceRow.rowKind,
+      source: sourceRow.source,
+      unitProfileDisposition: sourceRow.unitProfileDisposition,
+    })),
     reason: row.reason,
   }));
 }
@@ -5480,65 +5568,6 @@ function scenarioGroupDisplayId(row) {
   return scenarioGroupParts(row).map(slug).join(":");
 }
 
-function scenarioSuggestion(group) {
-  if (group.lane === "seed-present") {
-    return "Keep the existing tracer as the SDK regression and add row-specific assertions only if RAW review finds a gap.";
-  }
-  if (group.lane === "build-sheet-sdk") {
-    return "Finalize the character build/sheet for this class slice and assert RAW-facing class, proficiency, selection, or derived sheet facts at the build/sheet owner.";
-  }
-  if (group.lane === "build-battle-sdk") {
-    return "Finalize build and equipment/mastery choices, project to battle, and assert AC, attack, damage, or mastery facts that a user reaches through the SDK path.";
-  }
-  if (group.lane === "sheet-spell-access-sdk") {
-    return "Create the sheet through class or subclass spell access and assert known/prepared/list/slot facts; leave spell effects to the spell-unit scenario groups.";
-  }
-  if (group.lane === "feature-owner-review") {
-    return "Resolve the feature's real owner boundary from focused evidence before implementation: build/sheet for persistent facts and resources, or character-battle plus battle resolution only when the feature is battle-executable.";
-  }
-  if (group.lane === "character-creation-sdk") {
-    return "Finalize the build through character creation and assert the SRD-facing selected feature, option, proficiency, or retained Unit refs without claiming sheet or battle execution.";
-  }
-  if (group.lane === "character-sheet-sdk") {
-    return "Create the sheet through the build path and assert the SRD-facing resource, rest, recovery, derived stat, or persistent sheet projection at the sheet owner.";
-  }
-  if (group.lane === "multi-owner-feature-sdk") {
-    return "Split the SDK coverage by profile owner: assert build/sheet facts at their owner, then add battle projection/resolution only for the executable profile facts.";
-  }
-  if (group.lane === "battle-feature-sdk") {
-    return "Build or sheet the class at the required level, project to battle, discover/resolve the feature act or trigger, and assert RAW-facing effects and resources.";
-  }
-  if (group.lane === "battle-spell-sdk") {
-    return "Create a level-appropriate caster for each listed access row or pair one spell execution with explicit class-access assertions, cast through battle discovery/resolution, and assert RAW-facing effects and resources.";
-  }
-  if (group.lane === "spell-effect-owner-review") {
-    return "Resolve the missing or unfamiliar spell closure evidence before implementation; do not infer table-only or future-owner status from prose alone.";
-  }
-  if (group.lane === "table-only-closure") {
-    return "Add or retain an explicit SDK-scope closure assertion tied to the local RAW anchor and recorded table-only closure evidence.";
-  }
-  if (group.lane === "sheet-build-closure") {
-    return "Review lower-owner evidence and either add a build/sheet SDK assertion for user-reachable state or retain an explicit closure with the local RAW anchor.";
-  }
-  if (group.lane === "explicit-closure") {
-    if (
-      group.sdkInventoryDispositions.includes(
-        explicitClosureRecordedDisposition,
-      )
-    ) {
-      return "Keep the recorded SDK-scope table-only closure tied to L5_PROGRESSION_DELTA_AUDIT.md and the local class table row.";
-    }
-    return "Keep this generated non-runtime class-table closure tied to the local class table row.";
-  }
-  if (group.lane === "future-owner-before-sdk") {
-    return "Do not write a skipped SDK test; complete or split the owning runtime/spec work first, then add the SDK scenario.";
-  }
-  if (group.lane === "owner-review") {
-    return "Existing owner evidence is present but SDK coverage is not settled; either write the SDK scenario or document why lower-owner evidence is the durable closure.";
-  }
-  return "Review this group before implementation; the generator could not assign a narrower scenario lane.";
-}
-
 function buildScenarioGroups(rows) {
   const groupedRows = rows.reduce((groups, row) => {
     const key = scenarioGroupRawKey(row);
@@ -5586,6 +5615,9 @@ function buildScenarioGroups(rows) {
         rawSources: uniqueSorted(
           groupRows.flatMap((row) => [
             sourceRef(row.source),
+            ...(row.spellDescriptionSource === undefined
+              ? []
+              : [sourceRef(row.spellDescriptionSource)]),
             ...(row.existingSdkScenario?.rawSources ?? []),
           ]),
         ),
@@ -5596,15 +5628,15 @@ function buildScenarioGroups(rows) {
           concept: row.concept,
           candidateUnitId: row.candidateUnitId,
           source: row.source,
+          ...(row.spellDescriptionSource === undefined
+            ? {}
+            : { spellDescriptionSource: row.spellDescriptionSource }),
           sdkInventoryDisposition: row.sdkInventoryDisposition,
           proposedOwnerBoundary: row.proposedOwnerBoundary,
           ownerBoundaryStatus: row.ownerBoundaryStatus,
         })),
       };
-      return {
-        ...group,
-        suggestedScenario: scenarioSuggestion(group),
-      };
+      return group;
     })
     .sort((left, right) => left.groupId.localeCompare(right.groupId));
 }
@@ -5785,6 +5817,93 @@ function surfaceClassSpellAccessCoversRow(row) {
   );
 }
 
+function assertLevelFiveSpellAccessPaths(rows, classLines) {
+  const expected = new Set(
+    srdClassNames.flatMap((className) =>
+      classSpellLevelIsReachableByCharacterLevel(classLines, className, 3, 5)
+        ? spellListEntries(classLines, className, 3).map((spell) =>
+            JSON.stringify([className, spell.name]),
+          )
+        : [],
+    ),
+  );
+  const actual = rows
+    .filter(
+      (row) =>
+        row.rowKind === "spell-unit-pressure" &&
+        row.levelBand === "spell-level-3",
+    )
+    .map((row) =>
+      JSON.stringify([row.className, spellNameFromPressureRow(row)]),
+    );
+  assertSourceDenominator({
+    label: "Level-5 SRD spell access paths",
+    expected,
+    actual,
+  });
+}
+
+function assertSourceDenominator({ label, expected, actual }) {
+  const actualSet = new Set(actual);
+  const missing = [...expected].filter((key) => !actualSet.has(key));
+  const unexpected = [...actualSet].filter((key) => !expected.has(key));
+  const duplicates = actual.length - actualSet.size;
+  if (
+    expected.size === 0 ||
+    missing.length > 0 ||
+    unexpected.length > 0 ||
+    duplicates > 0
+  ) {
+    throw new Error(
+      `${label} differ: missing ${JSON.stringify(missing)}, unexpected ${JSON.stringify(unexpected)}, duplicate paths ${duplicates}; expected ${expected.size}.`,
+    );
+  }
+}
+
+function assertLevelFiveCharacterRows(rows, classLines) {
+  const expected = new Set(
+    srdClassNames.flatMap((className) => {
+      const table = classFeatureTableRow(classLines, className, 5);
+      if (table === undefined)
+        throw new Error(`Missing level-5 class table: ${className}`);
+      return [
+        JSON.stringify([
+          className,
+          "class-table-summary",
+          `${className} level 5 feature table row`,
+        ]),
+        ...featureTableNames(table).map((feature) =>
+          JSON.stringify([
+            className,
+            "class-feature-grant",
+            `${className} ${feature}`,
+          ]),
+        ),
+      ];
+    }),
+  );
+  const actual = rows
+    .filter((row) => row.levelBand === "level-5")
+    .map((row) => JSON.stringify([row.className, row.rowKind, row.concept]));
+  assertSourceDenominator({
+    label: "Level-5 SRD character rows",
+    expected,
+    actual,
+  });
+}
+
+function assertSeedOwnerBoundaries(rows) {
+  const premature = rows.filter(
+    (row) =>
+      row.existingSdkScenario !== undefined &&
+      row.proposedOwnerBoundary === "future-runtime-owner-before-sdk",
+  );
+  if (premature.length > 0)
+    throw new Error(
+      `SDK seeds require an existing owner: ${premature.map((row) => row.rowId).join(", ")}`,
+    );
+}
+
 function assertSurfaceClassSpellAccessCoversMinedRows(rows) {
   const missing = rows
     .filter((row) => row.rowKind === "spell-unit-pressure")
@@ -5897,7 +6016,10 @@ function sdkInventoryDisposition(row, proposedOwnerBoundary) {
   return "inventory-review-needed";
 }
 
-function projectMiningRow(row, ownerEvidence) {
+function projectMiningRow(
+  row,
+  { ownerEvidence, spellDescriptions, progressionObligations },
+) {
   const seedScenario = seededSdkScenarioByRowId.get(row.rowId);
   const ownerBoundary = normalizeOwnerBoundaryResult(
     ownerBoundaryForMiningRow(row, ownerEvidence),
@@ -5907,6 +6029,7 @@ function projectMiningRow(row, ownerEvidence) {
   const recordedClosure = levelFiveClassTableSummaryRecordedClosureEvidence(
     row,
     disposition,
+    progressionObligations,
   );
   const ownerBoundaryEvidence =
     recordedClosure ?? ownerBoundary.ownerBoundaryEvidence;
@@ -5920,6 +6043,14 @@ function projectMiningRow(row, ownerEvidence) {
     concept: row.concept,
     candidateUnitId: row.candidateUnitId,
     source: row.source,
+    ...(row.rowKind === "spell-unit-pressure"
+      ? {
+          spellDescriptionSource: spellDescriptionSource(
+            row,
+            spellDescriptions,
+          ),
+        }
+      : {}),
     supportSnapshot: row.supportSnapshot,
     finalDisposition: row.supportSnapshot.finalDisposition,
     proposedOwnerBoundary,
@@ -5938,14 +6069,30 @@ function projectMiningRow(row, ownerEvidence) {
       : {
           existingSdkScenario: seedScenario,
         }),
-    nextAction:
-      recordedClosure === undefined
-        ? row.nextAction
-        : "SDK-scope table-only closure is recorded by L5_PROGRESSION_DELTA_AUDIT.md; no runtime work or duplicate class progression state.",
   };
 }
 
+function spellDescriptionSource(row, descriptions) {
+  const name = spellNameFromPressureRow(row);
+  const matches = descriptions.filter((spell) => spell.name === name);
+  if (matches.length !== 1) {
+    throw new Error(
+      `${row.rowId}: expected one SRD spell heading for ${name}; found ${matches.length}`,
+    );
+  }
+  const spell = matches[0];
+  return { path: spell.file, lineStart: spell.line, lineEnd: spell.line };
+}
+
 function buildInventory() {
+  const spellDescriptions = parseMarkdownSpells(
+    path.join(root, ".references/srd-5.2.1/spells.md"),
+  );
+  const progressionObligations = new Set(
+    readJsonl(
+      path.join(root, "plans/rules-kernel-coverage/obligations.jsonl"),
+    ).map((entry) => entry.id),
+  );
   const levelReports = levelReportInputs.map(levelReportSummary);
   const miningAudit = readJson(paths.miningAudit);
   const ownerEvidence = {
@@ -5966,11 +6113,23 @@ function buildInventory() {
   );
   const miningRows = miningAudit.rows
     .filter((row) => levelOneFiveBands.has(row.levelBand))
-    .map((row) => projectMiningRow(row, ownerEvidence))
+    .map((row) =>
+      projectMiningRow(row, {
+        ownerEvidence,
+        spellDescriptions,
+        progressionObligations,
+      }),
+    )
     .sort((left, right) => left.rowId.localeCompare(right.rowId));
   assertLocalRawSources(miningRows);
+  assertSeedOwnerBoundaries(miningRows);
   assertSeedScenarios(seedScenarioSources, miningRows);
   assertSurfaceClassSpellAccessCoversMinedRows(miningRows);
+  const classLines = fs
+    .readFileSync(path.join(root, ".references/srd-5.2.1/classes.md"), "utf8")
+    .split(/\r?\n/);
+  assertLevelFiveSpellAccessPaths(miningRows, classLines);
+  assertLevelFiveCharacterRows(miningRows, classLines);
   const levelOneFourRows = miningRows.filter(
     (row) => row.levelBand !== "level-5" && row.levelBand !== "spell-level-3",
   );
@@ -5994,7 +6153,7 @@ function buildInventory() {
   );
 
   return stable({
-    schemaVersion: 4,
+    schemaVersion: 5,
     generatedBy: "scripts/sdk-raw-integration-inventory.cjs",
     sourceArtifacts: {
       plan: toRepoPath(root, paths.plan),
@@ -6025,10 +6184,6 @@ function buildInventory() {
     scope: {
       title: "Level 1-5 SDK RAW Integration Inventory",
       levelBands: Array.from(levelOneFiveBands),
-      purpose:
-        "Seed and track deterministic SDK integration tests against local SRD RAW for character levels 1 through 5.",
-      grain:
-        "Level 1-4 source artifacts are cumulative unique-unit full-support reports. Level 5 and spell-level-3 use mined source rows so completion can target exact RAW anchors.",
     },
     metrics: {
       cumulativeReports: Object.fromEntries(
@@ -6146,7 +6301,6 @@ function renderLevel5Rows(rows) {
       row.ownerBoundaryStatus,
       row.sdkInventoryDisposition,
       row.existingSdkScenario?.label ?? "",
-      row.nextAction,
     ];
     return `| ${cells.map(md).join(" | ")} |`;
   });
@@ -6162,7 +6316,6 @@ function renderScenarioGroupRows(groups) {
       group.classNames.join(", "),
       group.candidateUnitIds.map((unitId) => `\`${unitId}\``).join(", "),
       group.sampleConcepts.join("<br>"),
-      group.suggestedScenario,
     ];
     return `| ${cells.map(md).join(" | ")} |`;
   });
@@ -6175,12 +6328,6 @@ function renderInventory(inventory) {
     "# Level 1-5 SDK RAW Inventory",
     "",
     "Generated by `scripts/sdk-raw-integration-inventory.cjs`.",
-    "",
-    "This inventory is the first executable artifact for",
-    "`plans/LEVEL1_5_SDK_RAW_INTEGRATION_TEST_PLAN.md`. It intentionally",
-    "keeps generated report facts separate from SDK integration dispositions:",
-    "the generated reports say what already has owner evidence; this inventory",
-    "says what still needs SDK-level scenarios or explicit SDK-scope closure.",
     "",
     "## Metrics",
     "",
@@ -6267,45 +6414,15 @@ function renderInventory(inventory) {
     "",
     "## Level 5 Scenario Groups",
     "",
-    "| Task | Lane | Rows | Bands | Classes | Units | Sample concepts | Suggested scenario |",
-    "| --- | --- | ---: | --- | --- | --- | --- | --- |",
+    "| Task | Lane | Rows | Bands | Classes | Units | Sample concepts |",
+    "| --- | --- | ---: | --- | --- | --- | --- |",
     ...renderScenarioGroupRows(level5ScenarioGroups),
     "",
     "## Level 5 and Spell-Level-3 Completion Rows",
     "",
-    "| Band | Concept | Unit | RAW source | Generated disposition | Battle readiness | Proposed owner boundary | Owner boundary status | SDK disposition | Existing SDK scenario | Next action |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| Band | Concept | Unit | RAW source | Generated disposition | Battle readiness | Proposed owner boundary | Owner boundary status | SDK disposition | Existing SDK scenario |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...renderLevel5Rows(level5Rows),
-    "",
-    "## Notes",
-    "",
-    "- The JSON inventory contains every projected level 1-5 row. The Markdown",
-    "  report summarizes all rows and expands level-5 rows/groups for the next",
-    "  implementation slice.",
-    "- Scenario groups are implementation planning groups, not coverage evidence.",
-    "  A row is not covered until a deterministic SDK test or explicit closure",
-    "  asserts its RAW-facing obligation.",
-    "- `explicit-closure-recorded` means the level-5 class-table summary row has",
-    "  recorded SDK-scope table-only closure evidence from",
-    "  `plans/unit-profile-coverage/L5_PROGRESSION_DELTA_AUDIT.md`; no SDK",
-    "  scenario or runtime state is expected for the summary row itself.",
-    "  `explicit-closure-needed` remains the unresolved generated disposition",
-    "  for non-runtime rows without a task-recorded SDK closure.",
-    "- Supported class-feature owner boundaries are classified from",
-    "  `unit-claims.jsonl` profile ids and unit-level owner-evidence rows.",
-    "  `multi-owner-sdk-split` means the SDK scenario must assert each profile at",
-    "  its real owner instead of pretending the feature has one owner. Unsupported",
-    "  class-feature rows use exact row owner evidence when present; otherwise",
-    "  closure rows are classified only by typed closure kind.",
-    "- `table-only-closure` means a spell row has recorded social/knowledge,",
-    "  table/perception, or exploration closure evidence that is table-owned",
-    "  rather than SDK-executable.",
-    "  `spell-effect-owner-review` means the row lacks recorded closure evidence",
-    "  or has a recorded closure kind that is not typed enough to split",
-    "  future-owner from table-only closure.",
-    "- `seed-scenario-present` means one of the tracked SDK seed scenario files",
-    "  exercises the SDK path for that Unit, not that every row for that Unit is",
-    "  exhaustively complete.",
     "",
   ].join("\n")}`;
 }
@@ -6319,10 +6436,28 @@ async function checkOrWriteGeneratedArtifacts() {
   ]);
 
   writeSdkRawArtifact(paths.json, json);
-  writeSdkRawArtifact(paths.report, report);
+  const markdown = createGeneratedMarkdownSnapshots({
+    root,
+    receiptPath: path.join(outputDir, "generated-reports.sha256"),
+    write,
+    render: process.argv.includes("--render-reports"),
+  });
+  markdown.record(paths.report, report);
+  const reportIssues = markdown.finish();
+  if (reportIssues.length > 0) throw new Error(reportIssues.join("\n"));
 }
 
-checkOrWriteGeneratedArtifacts().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  checkOrWriteGeneratedArtifacts().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = {
+  assertLevelFiveSpellAccessPaths,
+  assertLevelFiveCharacterRows,
+  assertSeedOwnerBoundaries,
+  spellDescriptionSource,
+  levelFiveClassTableSummaryRecordedClosureEvidence,
+};

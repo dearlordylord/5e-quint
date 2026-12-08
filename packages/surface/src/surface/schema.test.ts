@@ -1,3 +1,4 @@
+import { UnitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -45,11 +46,9 @@ import {
   surfaceSchemaRolesEqual,
 } from "./schema.ts";
 import {
-  favoredEnemyHuntersMarkFreeCastGrantsForUnit,
-  isSupportedClassFeatureSpellFreeCastResourceTag,
+  classFeaturePreparedSpellFreeCastGrants,
   spellHasTopLevelCastingTime,
   spellHasTopLevelRitualTag,
-  supportedClassFeatureSpellFreeCastGrantsForUnit,
   topLevelSpellCastingTime,
   type SpellRecord,
   type UnitRecord,
@@ -148,79 +147,59 @@ describe("SRD Surface publication schema", () => {
     expect(spellHasTopLevelRitualTag(plantGrowth)).toBe(false);
   });
 
-  test("reads supported class-feature free-cast grants from their retained facts", () => {
+  test("reads matching prepared and free-cast grants without runtime support policy", () => {
     const favoredEnemy = requireSrdUnit(
       (unit) => unit.id === "ranger_favored_enemy",
       "Ranger Favored Enemy feature",
-    );
-    const paladinsSmite = requireSrdUnit(
-      (unit) => unit.id === "paladin_paladins_smite",
-      "Paladin's Smite feature",
     );
     const fighterClass = requireSrdUnit(
       (unit) => unit.id === "class_fighter",
       "Fighter class",
     );
-    const dangerSense = requireSrdUnit(
-      (unit) => unit.id === "barbarian_danger_sense",
-      "Barbarian Danger Sense feature",
+    expect(classFeaturePreparedSpellFreeCastGrants(favoredEnemy)).toMatchObject(
+      [
+        {
+          preparedSpellGrant: {
+            kind: "grant_spell_access",
+            spellId: "hunters_mark",
+          },
+          freeCastGrant: {
+            kind: "grant_spell_free_casts",
+            spellId: "hunters_mark",
+            count: 2,
+          },
+        },
+      ],
     );
+    expect(classFeaturePreparedSpellFreeCastGrants(fighterClass)).toEqual([]);
     expect(
-      isSupportedClassFeatureSpellFreeCastResourceTag(
-        "favoredEnemyHuntersMarkFreeCasts",
-      ),
-    ).toBe(true);
-    expect(isSupportedClassFeatureSpellFreeCastResourceTag("unknown")).toBe(
-      false,
-    );
-    expect(isSupportedClassFeatureSpellFreeCastResourceTag(1)).toBe(false);
-    expect(
-      favoredEnemyHuntersMarkFreeCastGrantsForUnit(favoredEnemy),
-    ).toMatchObject({
-      preparedSpellGrant: {
-        kind: "grant_spell_access",
-        spellId: "hunters_mark",
-      },
-      freeCastGrant: {
-        kind: "grant_spell_free_casts",
-        spellId: "hunters_mark",
-      },
-    });
-    expect(
-      favoredEnemyHuntersMarkFreeCastGrantsForUnit(paladinsSmite),
-    ).toBeNull();
-    expect(
-      supportedClassFeatureSpellFreeCastGrantsForUnit(fighterClass),
-    ).toBeNull();
-    expect(
-      supportedClassFeatureSpellFreeCastGrantsForUnit(dangerSense),
-    ).toBeNull();
-    expect(
-      supportedClassFeatureSpellFreeCastGrantsForUnit({
-        ...dangerSense,
+      classFeaturePreparedSpellFreeCastGrants({
+        ...favoredEnemy,
+        id: UnitId.make("synthetic_prepared_free_cast"),
+        name: "Synthetic Prepared Free Cast",
         provenance: {
           kind: "synthetic-test",
-          section: "Synthetic Tests/Unsupported Free Cast Profile",
+          section: "Synthetic/Prepared Free Cast",
         },
       }),
-    ).toBeNull();
+    ).toEqual(classFeaturePreparedSpellFreeCastGrants(favoredEnemy));
     if (
       favoredEnemy.kind !== "class_feature" ||
       favoredEnemy.mechanics.family !== "passive"
     ) {
-      throw new Error("Favored Enemy support-profile fixture changed shape");
+      throw new Error("Favored Enemy reader fixture changed shape");
     }
     expect(
-      supportedClassFeatureSpellFreeCastGrantsForUnit({
+      classFeaturePreparedSpellFreeCastGrants({
         ...favoredEnemy,
         mechanics: {
           ...favoredEnemy.mechanics,
           grants: favoredEnemy.mechanics.grants.filter(
-            (grant) => grant.kind !== "grant_spell_free_casts",
+            (grant) => grant.kind !== "grant_spell_access",
           ),
         },
       }),
-    ).toBeNull();
+    ).toEqual([]);
   });
 
   test("reads Magic Initiate spell-access facts and rejects unrelated canonical Units", () => {

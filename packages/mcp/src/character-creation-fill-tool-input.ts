@@ -39,7 +39,7 @@ const ChoiceCreationFillArgsSchema = Schema.Struct({
   optionIds: Schema.Array(Schema.String).pipe(
     Schema.annotate({
       description:
-        "Choice option ids from the matching holes[].options[].optionId. Respect the hole cardinality returned by discovery.",
+        "Choice option ids from the matching holes[].options[].optionId.",
     }),
   ),
 });
@@ -101,7 +101,7 @@ const AbilityScoreCreationFillArgsSchema = Schema.Struct({
 });
 
 const progressionClassPathDescription =
-  "One entry per character level. Level 1 is a class Unit id. For later levels, use a class Unit id for fixed HP or an object with classUnitId and hitPointRule (tag rolledHigherLevelGain and hitDieResult). Follow the hole's capabilities and the chosen class's hitPointDie.";
+  "One entry per character level, in level order. Level 1 is a class Unit id; for later levels, use a class Unit id for fixed HP or a rolled HP entry. Follow the hole's capabilities and the chosen class's hitPointDie.";
 const ProgressionCreationFillArgsSchema = Schema.Struct({
   kind: Schema.Literal("progression"),
   holeId: Schema.String.pipe(
@@ -135,7 +135,7 @@ export const FillCreationHolesArgsSchema = Schema.Struct({
   fills: Schema.Array(CreationFillArgsSchema).pipe(
     Schema.annotate({
       description:
-        "Atomic batch of current creation-hole fills. Follow creationInputs[].fillSchema from discovery or the prior response and preserve kind and holeId.",
+        "Current creation-hole fills from creationInputs[].fillSchema in discovery or the prior response.",
     }),
   ),
 });
@@ -205,7 +205,7 @@ export function creationInputGuidance(holes: readonly CreationHole[]) {
       holeId: hole.holeId,
       fillSchema,
       instructions:
-        "Submit one complete fill matching fillSchema in apply_character_creation_choices.fills. Preserve kind and holeId; use the current draft revision as expectedRevision.",
+        "Submit this fill through apply_character_creation_choices.fills using the current draft revision as expectedRevision.",
     };
   });
 }

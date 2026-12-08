@@ -485,6 +485,54 @@ describe("Mushroom Surface publication", () => {
     );
   });
 
+  it("rejects an authored identity shared by Mushroom record families", () => {
+    const collections = fixtureCollections();
+    const unit = collections.unitCollection.units[0];
+    const block = collections.statBlockCollection.statBlocks[0];
+    const collision = {
+      ...collections,
+      statBlockCollection: {
+        ...collections.statBlockCollection,
+        statBlocks: [{ ...block, id: unit.id }],
+      },
+    };
+    const decoded = decodeMushroomCollections(collision);
+    expect(Result.isFailure(decoded)).toBe(true);
+    if (Result.isFailure(decoded)) {
+      expect(String(decoded.failure)).toContain(unit.id);
+      expect(String(decoded.failure)).toMatch(/Unit.*Stat Block/);
+    }
+
+    const separate = decodeMushroomCollections({
+      ...collision,
+      unitCollection: { ...collections.unitCollection, units: [] },
+    });
+    expect(Result.isSuccess(separate)).toBe(true);
+    if (Result.isSuccess(separate)) {
+      const encoded = encodeMushroomCollections({
+        ...collections,
+        statBlockCollection: separate.success.statBlockCollection,
+      });
+      expect(Result.isFailure(encoded)).toBe(true);
+      if (Result.isFailure(encoded)) {
+        expect(String(encoded.failure)).toContain(unit.id);
+        expect(String(encoded.failure)).toMatch(/Unit.*Stat Block/);
+      }
+    }
+
+    const { id: _unitId, ...unitSource } = unit;
+    const { id: _blockId, ...blockSource } = block;
+    const projected = projectMushroomCollections({
+      units: { [unit.id]: unitSource },
+      statBlocks: { [unit.id]: blockSource },
+    });
+    expect(Result.isFailure(projected)).toBe(true);
+    if (Result.isFailure(projected)) {
+      expect(projected.failure.join("\n")).toContain(unit.id);
+      expect(projected.failure.join("\n")).toMatch(/Unit.*Stat Block/);
+    }
+  });
+
   it("rejects mixed or contradictory provenance and repeat membership in decoded output", () => {
     const collections = fixtureCollections();
     const { unitCollection } = collections;

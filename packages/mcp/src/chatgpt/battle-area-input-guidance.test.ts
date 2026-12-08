@@ -374,10 +374,35 @@ describe("Battle area input guidance", () => {
         }),
       ),
     ).toBe(true);
-    const singleTarget = {
-      ...holeBase,
-      outcomeTargeting: "singleTarget",
-    } as const satisfies BattleSpellSavingThrowOutcomeHole;
-    expect(battleAreaInputInstructions(singleTarget)).toEqual([]);
+    for (const outcomeTargeting of ["singleTarget", "targetList"] as const) {
+      const hole = {
+        ...holeBase,
+        outcomeTargeting,
+      } satisfies BattleSpellSavingThrowOutcomeHole;
+      expect(battleAreaInputInstructions(hole)).toEqual([]);
+      const [input] = battleInputGuidance(hole);
+      if (input === undefined)
+        throw new Error("Expected non-area fill guidance.");
+      const validate = createDraft2020JsonSchemaValidator().getValidator(
+        requireJsonSchema(input.fillSchema, "Non-area save fill"),
+      );
+      const fill = {
+        kind: "savingThrowOutcome",
+        holeId: hole.holeId,
+        value: {
+          outcomes: [
+            {
+              targetId: "synthetic-area-target",
+              succeeded: false,
+              d20TestRoll: { tag: "single", naturalD20: 6 },
+            },
+          ],
+        },
+      };
+      expect(validate(fill).valid).toBe(true);
+      expect(
+        validate({ ...fill, value: { ...fill.value, area: areaBase } }).valid,
+      ).toBe(false);
+    }
   });
 });

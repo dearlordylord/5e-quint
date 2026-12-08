@@ -1,0 +1,1 @@
+export const RECOVERABLE_PLAY_SESSION_FORMAT_VERSION = 1 as const;

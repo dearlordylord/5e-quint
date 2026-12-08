@@ -1,47 +1,5 @@
-# Plans
+# Coverage registries
 
-Plans are working documents. They do not override the owning specification,
-architecture, domain glossary, executable coverage registry, or issue tracker.
+[Rules kernel](rules-kernel-coverage/matrix.json) · [Unit profiles](unit-profile-coverage/profiles.jsonl) · [Historical RAW evidence](raw-coverage/)
 
-## Finding Current Work
-
-- Active product requirements live in the configured issue tracker and accepted
-  specifications linked from those issues.
-- `plans/rules-kernel-coverage/` and `plans/unit-profile-coverage/` own their
-  executable registries and generated reports. `plans/raw-coverage/` preserves
-  historical SRD review and owner evidence.
-- Research documents provide evidence for a decision; they are not the decision
-  owner unless `CONTEXT-MAP.md` explicitly says otherwise.
-
-A filename containing `CURRENT`, `ACTIVE`, `PLAN`, or `RALPH` is not evidence
-that a document is active. Follow the owner links above before loading a large
-plan.
-
-Completed, superseded, or abandoned one-off plans and delivery artifacts should
-be deleted after their accepted facts have been promoted to the owning document
-or executable registry. Git history is the archive; do not retain historical
-copies in the working tree.
-
-## Working-Tree Admission
-
-A plan or delivery Markdown file belongs in the working tree only while at
-least one of these is true:
-
-- an open issue links it as the accepted specification;
-- it is an executable registry contract or generated report owned by one of
-  the coverage directories above;
-- it records unresolved research needed by a named decision owner.
-
-Delete implementation plans, closure audits, recursive planning reviews,
-completed migration notes, and accepted one-off inventories in the same change
-that promotes their durable facts. Task ids may remain in executable evidence;
-they do not require a Markdown biography.
-
-Reviewer-loop results are delivery evidence, not durable domain documentation.
-Keep the required verification procedure in the active specification while
-work is open. After convergence, retain only findings that changed an owning
-document, executable registry, test, or implementation; commit and issue
-history preserve the review transcript.
-
-The retired repository-local Ralph harness has no active plan format or task
-index. See the [archival note](../docs/tooling/ralph/README.md).
+[Checks](../package.json) · [Issues](../docs/agents/issue-tracker.md)

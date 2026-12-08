@@ -4,7 +4,12 @@ import {
   unitId as authoredUnitId,
 } from "@dnd/shared/game-facts";
 import { deathSaveCount } from "@dnd/shared/types";
-import { finalizeCharacterDraft } from "@dnd/character-creation-runtime";
+import {
+  finalizeCharacterDraft,
+  unitChoiceSourceUnitId,
+} from "@dnd/character-creation-runtime";
+import { restoreCharacterDevelopment } from "@dnd/character-creation-runtime/consumer-protocol";
+import { Option } from "effect";
 import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
   completeSupportedProgressionDraft,
@@ -137,6 +142,73 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
       ),
     ).toBe(sheet);
   });
+
+  test.each([1, 2] as const)(
+    "capped healing clears Knocked Out only when HP increases below maximum %s",
+    (effectiveMaximum) => {
+      const base = requireSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("character:synthetic-capped-healing"),
+          build,
+          currentHp: Hp(1),
+          tempHp: Hp(3),
+          unitLibrary,
+        }),
+      );
+      const normalMaximum = requireSuccess(
+        characterSheetNormalHitPointMaximum({ sheet: base, unitLibrary }),
+      );
+      const sheet = requireSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: base.characterId,
+          build,
+          currentHp: Hp(1),
+          positiveHpUnconscious: { tag: "knockedOut" },
+          tempHp: Hp(3),
+          hitPointMaximumReduction: Hp(normalMaximum - effectiveMaximum),
+          unitLibrary,
+        }),
+      );
+      expect(sheet.hitPoints).toEqual({ tag: "knockedOut", tempHp: Hp(3) });
+      expect(characterSheetHitPointMaximum(sheet)).toBe(effectiveMaximum);
+      if (effectiveMaximum === 1) {
+        const rejected = recoverCharacterSheetHitPoints({
+          sheet,
+          unitLibrary,
+          healing: Hp(1),
+          overflow: {
+            tag: "rejectAboveMaximum",
+            message: "Synthetic healing exceeds the maximum.",
+          },
+          deadCharacterMessage: "Synthetic healing cannot revive.",
+        });
+        expect(rejected).toEqual(
+          Result.fail({
+            tag: "characterSheetIssue",
+            message: "Synthetic healing exceeds the maximum.",
+          }),
+        );
+      }
+      const healed = requireSuccess(
+        recoverCharacterSheetHitPoints({
+          sheet,
+          unitLibrary,
+          healing: Hp(1),
+          overflow: { tag: "capAtMaximum" },
+          deadCharacterMessage: "Synthetic healing cannot revive.",
+        }),
+      );
+      if (effectiveMaximum === 1) {
+        expect(healed).toBe(sheet);
+      } else {
+        expect(healed.hitPoints).toEqual({
+          tag: "positive",
+          currentHp: Hp(2),
+          tempHp: Hp(3),
+        });
+      }
+    },
+  );
 
   test("retains nondefault stored sheet state", () => {
     const saved = saveCharacter("character:synthetic-retained-state");
@@ -543,6 +615,74 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
       );
     },
   );
+
+  test("rejects a language choice attributed to a valid feature that does not grant it", () => {
+    const saved = saveCharacter(
+      "character:language-source-correlation",
+      buildFor("rogue", 1),
+    );
+    expect(parseCharacterSheet(saved, unitLibrary)).toMatchObject({
+      _tag: "Success",
+    });
+    const replacementSource = requireSuccess(
+      unitChoiceSourceUnitId("fighter_second_wind"),
+    );
+    expect(
+      Option.getOrUndefined(unitLibrary.getUnit(replacementSource)),
+    ).toMatchObject({ kind: "class_feature" });
+    const { build: retainedBuild } = saved.sheet;
+    const { creation } = retainedBuild.development;
+    const choices = creation.choices.map((choice) =>
+      choice.source.tag === "unitChoice" &&
+      choice.source.unitId === authoredUnitId("rogue_thieves_cant")
+        ? { ...choice, source: { ...choice.source, unitId: replacementSource } }
+        : choice,
+    );
+    expect(
+      choices.filter(
+        (choice) =>
+          choice.source.tag === "unitChoice" &&
+          choice.source.unitId === replacementSource,
+      ),
+    ).toHaveLength(1);
+    const corruptedCreation = { ...creation, choices };
+    expect(
+      restoreCharacterDevelopment({
+        development: {
+          ...retainedBuild.development,
+          creation: corruptedCreation,
+        },
+        unitLibrary,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { tag: "invalidCreationChoices" },
+    });
+    expect(
+      parseCharacterSheet(
+        {
+          ...saved,
+          sheet: {
+            ...saved.sheet,
+            build: {
+              ...retainedBuild,
+              development: {
+                ...retainedBuild.development,
+                creation: corruptedCreation,
+              },
+            },
+          },
+        },
+        unitLibrary,
+      ),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "invalidCharacterSheetDevelopment",
+        cause: { tag: "invalidCreationChoices" },
+      },
+    });
+  });
 
   test("creates fresh sheets without merging class-feature languages into origin languages", () => {
     const sheet = requireSuccess(

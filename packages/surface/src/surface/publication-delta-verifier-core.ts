@@ -2503,40 +2503,56 @@ function schemaGraphPairObservation(
               ? 4
               : 5,
   );
+  const nodeIndex = (schema: SchemaDocument, value: JsonValue): number =>
+    indexes.get(schema)!.get(resolvePureLocalReference(schema, value))!;
+  const signatureForColors = nodes.map(({ schema, value }) => {
+    if (Array.isArray(value)) {
+      const children = value.map((child) => nodeIndex(schema, child));
+      return (current: readonly number[]): string =>
+        `array:${children.map((index) => current[index]).join(",")}`;
+    }
+    if (!isJsonObject(value)) {
+      const signature = `scalar:${JSON.stringify(value)}`;
+      return (): string => signature;
+    }
+    const fields = Object.entries(value)
+      .filter(([key]) => key !== "$defs")
+      .sort(([left], [right]) => compareCodePointStrings(left, right))
+      .map(([key, child]) => {
+        if (key === "anyOf" && Array.isArray(child)) {
+          const members: JsonValue[] = [];
+          const append = (member: JsonValue): void => {
+            const resolved = resolvePureLocalReference(schema, member);
+            if (
+              isJsonObject(resolved) &&
+              Object.keys(resolved).length === 1 &&
+              Array.isArray(resolved.anyOf)
+            )
+              resolved.anyOf.forEach(append);
+            else members.push(member);
+          };
+          child.forEach(append);
+          const children = members.map((member) => nodeIndex(schema, member));
+          return (current: readonly number[]): string =>
+            `${key}:[${[...new Set(children.map((index) => current[index]!))].sort((a, b) => a - b).join(",")}]`;
+        }
+        if (
+          (key === "required" || key === "enum" || key === "type") &&
+          Array.isArray(child)
+        ) {
+          const children = child.map((member) => nodeIndex(schema, member));
+          return (current: readonly number[]): string =>
+            `${key}:[${[...new Set(children.map((index) => current[index]!))].sort((a, b) => a - b).join(",")}]`;
+        }
+        const index = nodeIndex(schema, child);
+        return (current: readonly number[]): string =>
+          `${key}:${current[index]}`;
+      });
+    return (current: readonly number[]): string =>
+      `object:{${fields.map((field) => field(current)).join(",")}}`;
+  });
   for (let iteration = 0; iteration <= nodes.length; iteration += 1) {
-    const signatures = nodes.map(({ schema, value }) => {
-      if (Array.isArray(value))
-        return `array:${value.map((child) => childColor(schema, child, colors)).join(",")}`;
-      if (!isJsonObject(value)) return `scalar:${JSON.stringify(value)}`;
-      const entries = Object.entries(value)
-        .filter(([key]) => key !== "$defs")
-        .sort(([left], [right]) => compareCodePointStrings(left, right))
-        .map(([key, child]) => {
-          if (key === "anyOf" && Array.isArray(child)) {
-            const members: JsonValue[] = [];
-            const append = (member: JsonValue): void => {
-              const resolved = resolvePureLocalReference(schema, member);
-              if (
-                isJsonObject(resolved) &&
-                Object.keys(resolved).length === 1 &&
-                Array.isArray(resolved.anyOf)
-              )
-                resolved.anyOf.forEach(append);
-              else members.push(member);
-            };
-            child.forEach(append);
-            return `${key}:[${[...new Set(members.map((member) => childColor(schema, member, colors)))].sort((a, b) => a - b).join(",")}]`;
-          }
-          if (
-            (key === "required" || key === "enum" || key === "type") &&
-            Array.isArray(child)
-          ) {
-            return `${key}:[${[...new Set(child.map((member) => childColor(schema, member, colors)))].sort((a, b) => a - b).join(",")}]`;
-          }
-          return `${key}:${childColor(schema, child, colors)}`;
-        });
-      return `object:{${entries.join(",")}}`;
-    });
+    const signatures = signatureForColors.map((signature) => signature(colors));
     const ordered = [...new Set(signatures)].sort(compareCodePointStrings);
     const colorBySignature = new Map(
       ordered.map((signature, index) => [signature, index]),

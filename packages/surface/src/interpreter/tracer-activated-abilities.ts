@@ -1,3 +1,4 @@
+import { Match } from "effect";
 import type {
   ActivatedAbilityMechanics,
   ActivationResource,
@@ -325,13 +326,13 @@ export function traceActivationCost(
       edges.push({ from: procId, to: id, relation: "consumes" });
       return;
     }
-    /* v8 ignore start -- @preserve -- ActivationCost is a decoded tagged union exhausted above; another tag is malformed */
-    default: {
-      const _exhaustive: never = c;
-      throw new Error(`unhandled activation cost: ${String(_exhaustive)}`);
-    }
-    /* v8 ignore stop -- @preserve */
   }
+  /* v8 ignore start -- @preserve -- ActivationCost is a decoded tagged union exhausted above; another tag is malformed */
+  {
+    const _exhaustive: never = c;
+    throw new Error(`unhandled activation cost: ${String(_exhaustive)}`);
+  }
+  /* v8 ignore stop -- @preserve */
 }
 
 export function describeStandardActionCost(action: StandardActionKind): string {
@@ -422,13 +423,13 @@ export function describeUseCountCap(cap: UseCountResource["cap"]): string {
       return `max = ${cap.ability.toUpperCase()} modifier${cap.minimum === undefined ? "" : ` (minimum ${cap.minimum})`}`;
     case "unlimited":
       return "unlimited";
-    /* v8 ignore start -- @preserve -- the decoded use-count cap union is exhausted above */
-    default: {
-      const _: never = cap;
-      throw new Error(`unhandled use count cap: ${String(_)}`);
-    }
-    /* v8 ignore stop -- @preserve */
   }
+  /* v8 ignore start -- @preserve -- the decoded use-count cap union is exhausted above */
+  {
+    const _: never = cap;
+    throw new Error(`unhandled use count cap: ${String(_)}`);
+  }
+  /* v8 ignore stop -- @preserve */
 }
 
 export function describeWeaponMasteryEligibility(
@@ -452,13 +453,13 @@ export function describeClassWeaponProficiency(
       return `${proficiency.category} weapons with ${proficiency.anyOfProperties.join(
         " or ",
       )}`;
-    /* v8 ignore start -- @preserve -- ToolProficiencyGrant is a decoded tagged union exhausted above */
-    default: {
-      const _exhaustive: never = proficiency;
-      return _exhaustive;
-    }
-    /* v8 ignore stop -- @preserve */
   }
+  /* v8 ignore start -- @preserve -- ToolProficiencyGrant is a decoded tagged union exhausted above */
+  {
+    const _exhaustive: never = proficiency;
+    return _exhaustive;
+  }
+  /* v8 ignore stop -- @preserve */
 }
 
 export function traceResetCadence(
@@ -474,27 +475,29 @@ export function traceResetCadence(
   // `dawn` is the magic-item idiom — emitted as a `duration_window`
   // since it is not a SRD Rest.
   type RestEntry = { kind: "short" | "long"; refillLabel: string };
-  let rests: ReadonlyArray<RestEntry> = [];
-  switch (c.kind) {
-    case "short_or_long_rest":
-      rests = [
+  const rests = Match.value(c).pipe(
+    Match.when({ kind: "short_or_long_rest" }, (): ReadonlyArray<RestEntry> => {
+      return [
         { kind: "short", refillLabel: "refill all" },
         { kind: "long", refillLabel: "refill all" },
       ];
-      break;
-    case "short_rest":
-      rests = [{ kind: "short", refillLabel: "refill all" }];
-      break;
-    case "long_rest":
-      rests = [{ kind: "long", refillLabel: "refill all" }];
-      break;
-    case "partial_short_full_long":
-      rests = [
-        { kind: "short", refillLabel: `refill ${c.shortRestRefill}` },
-        { kind: "long", refillLabel: "refill all" },
-      ];
-      break;
-    case "dawn": {
+    }),
+    Match.when({ kind: "short_rest" }, (): ReadonlyArray<RestEntry> => {
+      return [{ kind: "short", refillLabel: "refill all" }];
+    }),
+    Match.when({ kind: "long_rest" }, (): ReadonlyArray<RestEntry> => {
+      return [{ kind: "long", refillLabel: "refill all" }];
+    }),
+    Match.when(
+      { kind: "partial_short_full_long" },
+      (c): ReadonlyArray<RestEntry> => {
+        return [
+          { kind: "short", refillLabel: `refill ${c.shortRestRefill}` },
+          { kind: "long", refillLabel: "refill all" },
+        ];
+      },
+    ),
+    Match.when({ kind: "dawn" }, (c): ReadonlyArray<RestEntry> => {
       const did = ids("dawn");
       const refill =
         c.regain == null
@@ -507,9 +510,9 @@ export function traceResetCadence(
         label: `duration_window\ndaily at dawn (${refill})`,
       });
       edges.push({ from: resId, to: did, relation: "persists_until" });
-      return;
-    }
-    case "century": {
+      return [];
+    }),
+    Match.when({ kind: "century" }, (): ReadonlyArray<RestEntry> => {
       const cid = ids("century");
       nodes.push({
         id: cid,
@@ -518,9 +521,9 @@ export function traceResetCadence(
         label: "duration_window\ncentury cooldown (refill all)\nafter spend",
       });
       edges.push({ from: resId, to: cid, relation: "persists_until" });
-      return;
-    }
-    case "elapsed_days": {
+      return [];
+    }),
+    Match.when({ kind: "elapsed_days" }, (c): ReadonlyArray<RestEntry> => {
       const did = ids("days");
       const refill =
         c.regain == null
@@ -537,9 +540,9 @@ export function traceResetCadence(
           `${trigger}`,
       });
       edges.push({ from: resId, to: did, relation: "persists_until" });
-      return;
-    }
-    case "elapsed_hours": {
+      return [];
+    }),
+    Match.when({ kind: "elapsed_hours" }, (c): ReadonlyArray<RestEntry> => {
       const hid = ids("hours");
       const refill =
         c.regain == null
@@ -552,21 +555,21 @@ export function traceResetCadence(
         label: `duration_window\n${formatElapsedHours(c.hours)} cooldown (${refill})`,
       });
       edges.push({ from: resId, to: hid, relation: "persists_until" });
-      return;
-    }
-    case "never": {
+      return [];
+    }),
+    Match.when({ kind: "never" }, (): ReadonlyArray<RestEntry> => {
       // Pool never refills. No rest/window node — the resource is
       // exhausted permanently once depleted. Pair with
       // ItemDestructionPolicy.permanent_on_empty for item lifecycle.
-      return;
-    }
+      return [];
+    }),
     /* v8 ignore start -- @preserve -- ResetCadence is a decoded tagged union exhausted above */
-    default: {
-      const _: never = c;
+    Match.orElse((unhandled) => {
+      const _: never = unhandled;
       throw new Error(`unhandled reset cadence: ${String(_)}`);
-    }
+    }),
     /* v8 ignore stop -- @preserve */
-  }
+  );
   for (const r of rests) {
     const rid = ids("rest");
     nodes.push({
