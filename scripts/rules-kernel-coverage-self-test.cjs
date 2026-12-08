@@ -37,11 +37,35 @@ function runSelfTest() {
   const rawLocator = ".references/srd-5.2.1/spells.md#Sanctuary";
   writeFile(
     path.join(root, ".references", "srd-5.2.1", "spells.md"),
-    "#### Sanctuary\nA warded target requires a Wisdom saving throw.\n",
+    [
+      "#### Sanctuary",
+      "A warded target requires a Wisdom saving throw.",
+      "#### Cure Wounds",
+      "_Hit Points._ A labeled source paragraph.",
+      "**Fixed Hit Points by Class**",
+      "<table><tr><th></th><th>Melee or Ranged</th></tr></table>",
+      "A passing mention of Moonbeam is not a source label.",
+      "> **Unseen Attackers and Targets**",
+      "```",
+      "#### Pretend Source",
+      "```",
+      "> ```",
+      "> #### Quoted Pretend",
+      "> ```",
+      "",
+    ].join("\n"),
   );
   writeFile(
     path.join(root, ".ralph", "ignored.md"),
     "# KERNEL-COVERAGE: qnt-owner IGNORED-RALPH-ARTIFACT\n",
+  );
+  writeFile(
+    path.join(root, ".references", "srd-5.2.1", "character-creation.md"),
+    "### Step 5: Character Creation Details\n",
+  );
+  writeFile(
+    path.join(root, ".references", "srd-5.2.1", "classes.md"),
+    "#### Level 4: Ability Score Improvement\nYou gain this feature again at Fighter level 6.\n",
   );
   writeFile(
     path.join(root, "plans", "unit-profile-coverage", "profiles.jsonl"),
@@ -361,6 +385,56 @@ function runSelfTest() {
     );
   writeRawObligations();
   assert.deepEqual(buildKernelCoverage({ root }).issues, []);
+  for (const fragment of [
+    "Cure%20Wounds",
+    "cure-wounds",
+    "Hit Points",
+    "Fixed Hit Points by Class",
+    "Melee or Ranged",
+    "Unseen Attackers and Targets",
+    "L1",
+    "L1-L2",
+  ]) {
+    rawObligations[0].surfaceEvidence = [
+      `.references/srd-5.2.1/spells.md#${fragment}`,
+    ];
+    writeRawObligations();
+    assert.deepEqual(buildKernelCoverage({ root }).issues, [], fragment);
+  }
+  for (const fragment of [
+    "No Such Heading",
+    "Moonbeam",
+    "Pretend Source",
+    "Quoted Pretend",
+    "",
+    "!!!",
+    "L0",
+    "L99",
+    "%zz",
+  ]) {
+    const invalidLocator = `.references/srd-5.2.1/spells.md#${fragment}`;
+    rawObligations[0].surfaceEvidence = [rawLocator, invalidLocator];
+    writeRawObligations();
+    assert.ok(
+      buildKernelCoverage({ root }).issues.some((issue) =>
+        issue.includes(`invalid local RAW locator ${invalidLocator}`),
+      ),
+      `An existing valid source must not hide an invalid fragment: ${fragment}`,
+    );
+  }
+  for (const invalidLocator of [
+    ".references/srd-5.2.1/character-creation.md#Step 5: Fill in Details",
+    ".references/srd-5.2.1/classes.md#Level 6: Ability Score Improvement",
+  ]) {
+    rawObligations[0].surfaceEvidence = [rawLocator, invalidLocator];
+    writeRawObligations();
+    assert.ok(
+      buildKernelCoverage({ root }).issues.some((issue) =>
+        issue.includes(`invalid local RAW locator ${invalidLocator}`),
+      ),
+      "Stale real-world locators must not be rescued by a valid source",
+    );
+  }
   rawObligations[0].surfaceEvidence = [];
   writeRawObligations();
   const missingRawIssue =
