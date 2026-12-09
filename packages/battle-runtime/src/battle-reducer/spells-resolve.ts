@@ -130,7 +130,10 @@ import {
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
 } from "./damage-apply.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
-import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
+import {
+  resolveDamageRelationshipApplication,
+  isEnemyZeroHitPointTemporaryHitPointChoice,
+} from "./damage-relationship-decisions.ts";
 import {
   activeMarkedDamageRiders,
   applyAvailableSpellDamageReduction,
@@ -1916,6 +1919,12 @@ export function resolveSpellAttackDamageAct(
     return resolveSpellActInternal(cast, executionRegistry, options);
   }
   const answers = cast.fills.filter(belongsToMarkedSecondaryDamage);
+  const relationships = cast.fills.filter(
+    (fill) =>
+      fill.kind === "damageRelationshipDecisions" ||
+      isEnemyZeroHitPointTemporaryHitPointChoice(fill),
+  );
+  const consumedRelationships = new Set<BattleFill["holeId"]>();
   let reachedDamage = false;
   const result = resolveSpellActInternal(cast, executionRegistry, {
     ...options,
@@ -1924,9 +1933,13 @@ export function resolveSpellAttackDamageAct(
       const resolved = settleAttributedCreatureDamage(
         application,
         { kind: "attackDamage", damageRollId },
-        answers,
+        [...answers, ...relationships],
         "afterPrimaryReaction",
       );
+      if (resolved.tag === "settled") {
+        for (const fill of resolved.consumedRelationships ?? [])
+          consumedRelationships.add(fill.holeId);
+      }
       return resolved.tag === "settled" && resolved.consumed !== answers.length
         ? {
             tag: "invalid",
@@ -1935,6 +1948,16 @@ export function resolveSpellAttackDamageAct(
         : resolved;
     },
   });
+  if (
+    result.tag === "resolved" &&
+    relationships.some((fill) => !consumedRelationships.has(fill.holeId))
+  ) {
+    return invalidResult(
+      cast.state,
+      "invalidFill",
+      "Damage relationship or Blessing receipt fill requires its emitted spell damage occurrence.",
+    );
+  }
   return answers.length > 0 && !reachedDamage
     ? invalidResult(
         cast.state,
@@ -3642,7 +3665,8 @@ function resolveSpellActInternal(
         ? {
             tag: "settled",
             state: damage.state,
-            consumed: damage.consumedFills.length,
+            consumed: 0,
+            consumedRelationships: damage.consumedFills,
           }
         : damage;
   }

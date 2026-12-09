@@ -75,7 +75,10 @@ import {
   sourceDamageRollPenaltyRollForDamageRoll,
 } from "./damage-helpers.ts";
 import { concentrationSavingThrowHole } from "./damage-apply.ts";
-import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
+import {
+  resolveDamageRelationshipApplication,
+  isEnemyZeroHitPointTemporaryHitPointChoice,
+} from "./damage-relationship-decisions.ts";
 import {
   saveGatedConditionDamageOccurrenceKeyForHole,
   saveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
@@ -251,6 +254,11 @@ export function resolveSpellAttackSequenceAct(input: {
     if (resolved.sequenceStopped) break;
   }
   const unusedExtraFill = [
+    ...input.input.fills.filter(
+      (fill) =>
+        fill.kind === "damageRelationshipDecisions" ||
+        isEnemyZeroHitPointTemporaryHitPointChoice(fill),
+    ),
     ...input.fillSet.sourceDamageRollPenaltyRolls,
     ...input.fillSet.spellDamageReductionRolls,
     ...input.fillSet.concentrationSavingThrows,
@@ -1219,6 +1227,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   }
   const damaged = damage?.state ?? postAttackHitUsesState;
   const usedExtraFillHoleIds = [
+    ...(damage?.consumedFills ?? []).map((fill) => fill.holeId),
     ...(sourceDamageRollPenaltyRoll === undefined
       ? []
       : [sourceDamageRollPenaltyRoll.holeId]),

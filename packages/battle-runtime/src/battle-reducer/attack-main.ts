@@ -1333,7 +1333,8 @@ export function resolveSelectedAttackProcedure<
       return {
         tag: "settled",
         state: finishAttackDamageApplication(damage, resolved.state),
-        consumed: resolved.consumedFills.length,
+        consumed: 0,
+        consumedRelationships: resolved.consumedFills,
       };
     },
   );

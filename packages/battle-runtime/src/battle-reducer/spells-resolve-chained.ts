@@ -68,6 +68,7 @@ import {
   DamageRelationshipDecisionsByHole,
   resolveDamageRelationshipApplication,
   isEnemyZeroHitPointTemporaryHitPointChoice,
+  isEnemyZeroHitPointTemporaryHitPointChoice,
 } from "./damage-relationship-decisions.ts";
 import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import {
@@ -282,6 +283,12 @@ export function resolveChainedSpellAttackDamageAct(input: {
   let replayState = input.input.state;
   let targeted: readonly CombatantId[] = [];
   const afterDamageEvents: BattleAfterDamageEvent[] = [];
+  const consumedRelationships = new Set<BattleFill["holeId"]>();
+  const relationships = input.input.fills.filter(
+    (fill) =>
+      fill.kind === "damageRelationshipDecisions" ||
+      isEnemyZeroHitPointTemporaryHitPointChoice(fill),
+  );
   const concentrationHoles: BattleConcentrationSavingThrowHole[] = [];
   const stagedConditionDamageRepeatSaveHoleIds = new Set<string>();
   const damageDispositionHoles: BattleAttackDamageDispositionHole[] = [];
@@ -694,6 +701,15 @@ export function resolveChainedSpellAttackDamageAct(input: {
         );
       }
       /* v8 ignore stop -- @preserve */
+      if (
+        relationships.some((fill) => !consumedRelationships.has(fill.holeId))
+      ) {
+        return invalidResult(
+          input.input.state,
+          "invalidFill",
+          "Damage relationship or Blessing receipt fill requires its emitted chain damage occurrence.",
+        );
+      }
       return resolveCompletedChainedSpell({
         input,
         state: replayState,
@@ -961,6 +977,8 @@ export function resolveChainedSpellAttackDamageAct(input: {
       return needsHolesResult(replayState, input.input.subject, damage.holes);
     if (damage.tag === "invalid")
       return invalidResult(input.input.state, "invalidFill", damage.message);
+    for (const fill of damage.consumedFills)
+      consumedRelationships.add(fill.holeId);
     replayState = damage.state;
     afterDamageEvents.push({
       damageSourceId: input.actorId,
@@ -1008,6 +1026,15 @@ export function resolveChainedSpellAttackDamageAct(input: {
         );
       }
       /* v8 ignore stop -- @preserve */
+      if (
+        relationships.some((fill) => !consumedRelationships.has(fill.holeId))
+      ) {
+        return invalidResult(
+          input.input.state,
+          "invalidFill",
+          "Damage relationship or Blessing receipt fill requires its emitted chain damage occurrence.",
+        );
+      }
       return resolveCompletedChainedSpell({
         input,
         state: replayState,
