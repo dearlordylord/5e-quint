@@ -66,7 +66,8 @@ import {
 import { validateUniqueAttackSightFacts } from "./attack-fill-set.ts";
 import {
   DamageRelationshipDecisionsByHole,
-  damageRelationshipDecisionFillCheck,
+  resolveDamageRelationshipApplication,
+  isEnemyZeroHitPointTemporaryHitPointChoice,
 } from "./damage-relationship-decisions.ts";
 import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import {
@@ -281,6 +282,12 @@ export function resolveChainedSpellAttackDamageAct(input: {
   let replayState = input.input.state;
   let targeted: readonly CombatantId[] = [];
   const afterDamageEvents: BattleAfterDamageEvent[] = [];
+  const consumedRelationships = new Set<BattleFill["holeId"]>();
+  const relationships = input.input.fills.filter(
+    (fill) =>
+      fill.kind === "damageRelationshipDecisions" ||
+      isEnemyZeroHitPointTemporaryHitPointChoice(fill),
+  );
   const concentrationHoles: BattleConcentrationSavingThrowHole[] = [];
   const stagedConditionDamageRepeatSaveHoleIds = new Set<string>();
   const damageDispositionHoles: BattleAttackDamageDispositionHole[] = [];
@@ -695,6 +702,8 @@ export function resolveChainedSpellAttackDamageAct(input: {
       /* v8 ignore stop -- @preserve */
       return resolveCompletedChainedSpell({
         input,
+        relationships,
+        consumedRelationships,
         state: replayState,
         afterDamageEvents,
       });
@@ -932,41 +941,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
       fillSet.damageDispositions,
       target.combatantId,
     );
-    const relationshipCheck = damageRelationshipDecisionFillCheck({
-      state: replayState,
-      damageEventHoleId: step.damageRoll.holeId,
-      damageSourceId: input.actorId,
-      targets:
-        damageAmount <= 0
-          ? []
-          : [
-              {
-                targetId: target.combatantId,
-                damageAmount: toDamageAmount(damageAmount),
-                damageDisposition,
-              },
-            ],
-      spatialFacts: step.target.spatialFacts,
-      decisionsByRelationshipHole: fillSet.damageRelationshipDecisions,
-    });
-    if (relationshipCheck.tag === "needsHoles") {
-      return needsHolesResult(
-        replayState,
-        input.input.subject,
-        relationshipCheck.holes,
-      );
-    }
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (relationshipCheck.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.input.state,
-        "invalidFill",
-        relationshipCheck.message,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    replayState = applyChainedSpellDamage(
+    const application = chainedSpellDamageApplication(
       replayState,
       target,
       damageAmount,
@@ -983,12 +958,20 @@ export function resolveChainedSpellAttackDamageAct(input: {
         },
         damageSourceId: input.actorId,
         spatialFacts: step.target.spatialFacts,
-        ...optionalProperty(
-          "relationshipDecisions",
-          relationshipCheck.decisions,
-        ),
       },
     );
+    const damage = resolveDamageRelationshipApplication({
+      application,
+      damageEventHoleId: step.damageRoll.holeId,
+      fills: input.input.fills,
+    });
+    if (damage.tag === "needsHoles")
+      return needsHolesResult(replayState, input.input.subject, damage.holes);
+    if (damage.tag === "invalid")
+      return invalidResult(input.input.state, "invalidFill", damage.message);
+    for (const fill of damage.consumedFills)
+      consumedRelationships.add(fill.holeId);
+    replayState = damage.state;
     afterDamageEvents.push({
       damageSourceId: input.actorId,
       damagedId: target.combatantId,
@@ -1037,6 +1020,8 @@ export function resolveChainedSpellAttackDamageAct(input: {
       /* v8 ignore stop -- @preserve */
       return resolveCompletedChainedSpell({
         input,
+        relationships,
+        consumedRelationships,
         state: replayState,
         afterDamageEvents,
       });
@@ -1053,6 +1038,8 @@ export function resolveChainedSpellAttackDamageAct(input: {
 }
 
 export function resolveCompletedChainedSpell(input: {
+  readonly relationships: readonly BattleFill[];
+  readonly consumedRelationships: ReadonlySet<BattleFill["holeId"]>;
   readonly input: {
     readonly input:
       | ActionSpellBattleResolutionInput
@@ -1069,6 +1056,17 @@ export function resolveCompletedChainedSpell(input: {
   readonly state: BattleState;
   readonly afterDamageEvents: readonly BattleAfterDamageEvent[];
 }): BattleResolutionResult {
+  if (
+    input.relationships.some(
+      (fill) => !input.consumedRelationships.has(fill.holeId),
+    )
+  ) {
+    return invalidResult(
+      input.input.input.state,
+      "invalidFill",
+      "Damage relationship or Blessing receipt fill requires its emitted chain damage occurrence.",
+    );
+  }
   if (input.input.spendsCastResources === false) {
     return openAfterDamageSequenceInterruptWindow({
       state: input.state,
@@ -1150,10 +1148,12 @@ export function chainedSpellFillSet(
   let reactionSpellTargetFacts: readonly SpellCastReactionFact[] = [];
   let reactionSpellTargetFactsFilled = false;
 
-  for (const fill of fills) {
-    if (fill.kind === "damageRelationshipDecisions") {
-      continue;
-    }
+  const ordinaryFills = fills.filter(
+    (fill) =>
+      fill.kind !== "damageRelationshipDecisions" &&
+      !isEnemyZeroHitPointTemporaryHitPointChoice(fill),
+  );
+  for (const fill of ordinaryFills) {
     if (fill.kind === "turnConstraintSomaticSpellFailureOutcome") {
       continue;
     }
@@ -1612,7 +1612,25 @@ export function applyChainedSpellDamage(
   critical: boolean,
   context: ChainedSpellDamageContext,
 ): BattleState {
-  return applyBattleHitPointDamage({
+  return applyBattleHitPointDamage(
+    chainedSpellDamageApplication(
+      state,
+      target,
+      damageAmount,
+      critical,
+      context,
+    ),
+  );
+}
+
+function chainedSpellDamageApplication(
+  state: BattleState,
+  target: BattleCreatureState,
+  damageAmount: number,
+  critical: boolean,
+  context: ChainedSpellDamageContext,
+): Parameters<typeof applyBattleHitPointDamage>[0] {
+  return {
     state,
     target,
     damageAmount,
@@ -1626,5 +1644,5 @@ export function applyChainedSpellDamage(
       context.linkedDefenseResistanceDamageShareConcentrationSavingThrows,
     saveGatedConditionDamageRepeatSave:
       context.saveGatedConditionDamageRepeatSave,
-  });
+  };
 }

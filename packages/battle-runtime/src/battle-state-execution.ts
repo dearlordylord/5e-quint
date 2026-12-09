@@ -883,6 +883,10 @@ export type BattleAttackDamageInterruptionContinuationFacts = {
   readonly damageDisposition: BattleAttackDamageDisposition;
   readonly attackDamageRiders: readonly AttackDamageRider[];
   readonly relationshipDecisions?: BattleDamageRelationshipDecisions;
+  readonly damageRelationships?: {
+    readonly damageEventHoleId: BattleHoleId;
+    readonly fills: readonly BattleFill[];
+  };
   readonly weaponDamageDiceRollChoice?: WeaponDamageDiceRollChoiceFill;
   readonly cunningStrike?: BattleCunningStrikeDamageContinuation;
 };
@@ -1705,7 +1709,7 @@ export type BattleInterruptFrame =
   | BattleReplayContinuationFrame
   | BattleAttackDamageContinuationConcentrationFrame
   | BattleAttackDamageContinuationRepeatSaveFrame
-  | BattleAttackDamageContinuationMarkedSecondaryFrame
+  | BattleAttackDamageContinuationConsequencesFrame
   | BattleAttackDamageContinuationCunningStrikeFrame
   | BattleMarkedSecondaryAfterPrimaryFrame
   | BattlePrimaryAttackFollowUpFrame
@@ -1798,7 +1802,9 @@ export type BattleAttackDamageContinuationRepeatSaveFrame = {
   readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
   readonly handledInterruptTrigger: BattleInterruptTrigger;
 };
-export type BattleAttackDamageContinuationMarkedSecondaryFrame = {
+// Keep the retained checkpoint tag compatible; this frame owns both marked
+// secondary damage and damage relationship/Temporary HP receipt answers.
+export type BattleAttackDamageContinuationConsequencesFrame = {
   readonly kind: "attackDamageContinuationMarkedSecondary";
   readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
   readonly acceptedFills: readonly BattleFill[];
@@ -2695,7 +2701,7 @@ export type BattleDamageRelationshipQuestion =
   BattleDamageRelationshipQuestionFacts & {
     readonly questionId: BattleDamageRelationshipQuestionId;
   };
-export type BattleDamageRelationshipDecision =
+export type BattleDamageRelationshipDecisionFacts =
   | (Extract<
       BattleDamageRelationshipQuestionFacts,
       { readonly kind: "targetDamagedByCasterOrAlly" }
@@ -2704,6 +2710,25 @@ export type BattleDamageRelationshipDecision =
       BattleDamageRelationshipQuestionFacts,
       { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
     > & { readonly targetIsEnemy: boolean });
+export type BattleDamageRelationshipDecision =
+  | Extract<
+      BattleDamageRelationshipDecisionFacts,
+      { readonly kind: "targetDamagedByCasterOrAlly" }
+    >
+  | (Extract<
+      BattleDamageRelationshipDecisionFacts,
+      { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
+    > &
+      (
+        | { readonly targetIsEnemy: false }
+        | {
+            readonly targetIsEnemy: true;
+            readonly temporaryHitPointReceipt: {
+              readonly tag: "settled";
+              readonly choice: BattleTemporaryHitPointChoice;
+            };
+          }
+      ));
 export type BattleDamageRelationshipDecisions = readonly [
   BattleDamageRelationshipDecision,
   ...BattleDamageRelationshipDecision[],

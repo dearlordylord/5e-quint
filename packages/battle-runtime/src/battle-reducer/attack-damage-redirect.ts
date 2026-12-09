@@ -8,7 +8,6 @@ import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
   DamageAmount,
   type DamageType,
-  damageAmount as toDamageAmount,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 
@@ -26,12 +25,13 @@ import { CombatantId } from "../identity.ts";
 import { combatantCanSee } from "./creature-state-leaves.ts";
 
 import {
-  applyAttackDamageAmount,
+  attackHitPointDamageApplication,
+  finishAttackDamageApplication,
   resolveSaveGatedConditionDamageRepeatSave,
 } from "./damage-apply.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
-  damageRelationshipDecisionFillCheck,
+  resolveDamageRelationshipApplication,
   type DamageRelationshipDecisionsByHole,
 } from "./damage-relationship-decisions.ts";
 
@@ -480,20 +480,11 @@ export function resolveAttackDamageReductionZeroDamageRedirectAfterReduction(inp
     offer.redirect,
   );
   if (selection.tag === "saved") {
-    const relationshipDecision = input.damageRelationshipDecisions.check(
-      ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
-      null,
-    );
-    if (relationshipDecision.tag === "invalid") {
-      return relationshipDecision;
-    }
-    if (relationshipDecision.tag === "needsHoles") {
-      return {
-        tag: "needsHoles",
-        state: resourceSpent,
-        holes: relationshipDecision.holes,
-      };
-    }
+    const issue =
+      input.damageRelationshipDecisions.unexpectedFillForAbsentEvent(
+        ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
+      );
+    if (issue !== null) return { tag: "invalid", message: issue };
     return { tag: "ok", state: resourceSpent, damageRepeatSaveHoleIds: [] };
   }
   return resolveFailedAttackDamageReductionRedirect({
@@ -598,33 +589,6 @@ function resolveFailedAttackDamageReductionRedirect(input: {
       ],
     },
   );
-  const relationshipDecision = damageRelationshipDecisionFillCheck({
-    state: resourceSpent,
-    damageEventHoleId:
-      ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
-    damageSourceId: offer.reactorId,
-    targets:
-      Number(redirectedDamage) > 0
-        ? [
-            {
-              targetId: selection.targetId,
-              damageAmount: toDamageAmount(Number(redirectedDamage)),
-            },
-          ]
-        : [],
-    spatialFacts: input.input.redirectTarget?.spatialFacts ?? [],
-    decisionsByRelationshipHole: input.input.damageRelationshipDecisions,
-  });
-  if (relationshipDecision.tag === "invalid") {
-    return relationshipDecision;
-  }
-  if (relationshipDecision.tag === "needsHoles") {
-    return {
-      tag: "needsHoles",
-      state: resourceSpent,
-      holes: relationshipDecision.holes,
-    };
-  }
   return applyAcceptedAttackDamageReductionRedirect({
     state: resourceSpent,
     target: redirectTarget,
@@ -632,8 +596,15 @@ function resolveFailedAttackDamageReductionRedirect(input: {
     damage: redirectedDamage,
     damageSourceId: offer.reactorId,
     fills: input.input.saveGatedConditionWithRepeatDamageRepeatSaves,
-    redirectTargetFill: input.input.redirectTarget,
-    relationshipDecision,
+    spatialFacts: input.input.redirectTarget?.spatialFacts ?? [],
+    relationshipFills: [
+      ...input.input.damageRelationshipDecisions.relationshipFills(
+        ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
+      ),
+      ...input.input.damageRelationshipDecisions.receiptFills(
+        ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
+      ),
+    ],
   });
 }
 
@@ -647,13 +618,10 @@ function applyAcceptedAttackDamageReductionRedirect(input: {
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
   >[];
-  readonly redirectTargetFill:
-    | Extract<BattleFill, { readonly kind: "targetChoice" }>
-    | undefined;
-  readonly relationshipDecision: Extract<
-    ReturnType<typeof damageRelationshipDecisionFillCheck>,
-    { readonly tag: "ok" }
+  readonly spatialFacts: NonNullable<
+    Extract<BattleFill, { readonly kind: "targetChoice" }>["spatialFacts"]
   >;
+  readonly relationshipFills: readonly BattleFill[];
 }): ReturnType<
   typeof resolveAttackDamageReductionZeroDamageRedirectAfterReduction
 > {
@@ -677,21 +645,37 @@ function applyAcceptedAttackDamageReductionRedirect(input: {
       holes: damageRepeatSave.missingHoles,
     };
   }
+  const attackDamage: Parameters<typeof attackHitPointDamageApplication>[0] = {
+    state: input.state,
+    attackerId: input.damageSourceId,
+    targetId: input.targetId,
+    damageAmount: input.damage,
+    deathFailuresAtZeroHp: 1,
+    damageDisposition: { kind: "ordinaryDamage" },
+    attackDamageRiders: [],
+    saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
+    spatialFacts: input.spatialFacts,
+  };
+  const application = attackHitPointDamageApplication(attackDamage);
+  const damage =
+    application === undefined
+      ? { tag: "ok" as const, state: input.state, consumedFills: [] }
+      : resolveDamageRelationshipApplication({
+          application,
+          damageEventHoleId:
+            ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
+          fills: input.relationshipFills,
+        });
+  if (damage.tag === "invalid") return damage;
+  if (damage.tag === "needsHoles")
+    return { tag: "needsHoles", state: input.state, holes: damage.holes };
   return {
     tag: "ok",
     damageRepeatSaveHoleIds: damageRepeatSave.holes.map((hole) => hole.holeId),
-    state: applyAttackDamageAmount({
-      state: input.state,
-      attackerId: input.damageSourceId,
-      targetId: input.targetId,
-      damageAmount: input.damage,
-      deathFailuresAtZeroHp: 1,
-      damageDisposition: { kind: "ordinaryDamage" },
-      attackDamageRiders: [],
-      saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
-      spatialFacts: input.redirectTargetFill?.spatialFacts ?? [],
-      relationshipDecisions: input.relationshipDecision.decisions,
-    }),
+    state:
+      application === undefined
+        ? input.state
+        : finishAttackDamageApplication(attackDamage, damage.state),
   };
 }
 

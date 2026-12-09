@@ -3,7 +3,7 @@
 import { Hp, type MovementFeet } from "@dnd/shared/types";
 import type {
   BattleCreatureState,
-  BattleDamageRelationshipDecision,
+  BattleDamageRelationshipDecisionFacts,
   BattleState,
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
@@ -15,6 +15,7 @@ import { scoreModifier } from "./domain-helpers.ts";
 export type EnemyZeroHitPointTemporaryHitPointsAward = {
   readonly beneficiaryId: CombatantId;
   readonly temporaryHitPoints: Hp;
+  readonly procedureRef: BattleProcedureExecutionRef;
 };
 
 type CharacterBattleCreatureState = BattleCreatureState & {
@@ -30,7 +31,7 @@ export function enemyZeroHitPointTemporaryHitPointsAwards(input: {
   readonly targetId: CombatantId;
   readonly targetReducedToZeroHitPoints: boolean;
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
-  readonly relationshipDecisions: readonly BattleDamageRelationshipDecision[];
+  readonly relationshipDecisions: readonly BattleDamageRelationshipDecisionFacts[];
 }): readonly EnemyZeroHitPointTemporaryHitPointsAward[] {
   if (
     input.damageSourceId === undefined ||
@@ -56,7 +57,7 @@ export function enemyZeroHitPointTemporaryHitPointsAwards(input: {
     }
     awards.push({
       beneficiaryId: beneficiary.combatantId,
-      temporaryHitPoints: awarded,
+      ...awarded,
     });
   }
 
@@ -74,23 +75,26 @@ function enemyZeroHitPointTemporaryHitPointsAward(
   damageSourceId: CombatantId,
   targetId: CombatantId,
   spatialFacts: readonly BattleTargetSpatialFact[],
-  relationshipDecisions: readonly BattleDamageRelationshipDecision[],
-): Hp | null {
-  let highestAward: Hp | null = null;
+  relationshipDecisions: readonly BattleDamageRelationshipDecisionFacts[],
+): Omit<EnemyZeroHitPointTemporaryHitPointsAward, "beneficiaryId"> | null {
+  let highestAward: Omit<
+    EnemyZeroHitPointTemporaryHitPointsAward,
+    "beneficiaryId"
+  > | null = null;
   for (const procedure of enemyZeroHitPointTemporaryHitPointsProcedures(
     beneficiary,
   )) {
     const { execution, procedureRef } = procedure;
+    const decision = relationshipDecisions.find(
+      (decision) =>
+        decision.kind === "enemyZeroHitPointTemporaryHitPoints" &&
+        decision.beneficiaryId === beneficiary.combatantId &&
+        decision.targetId === targetId &&
+        decision.procedureRef === procedureRef &&
+        decision.targetIsEnemy,
+    );
     if (
-      procedureRef === undefined ||
-      !relationshipDecisions.some(
-        (decision) =>
-          decision.kind === "enemyZeroHitPointTemporaryHitPoints" &&
-          decision.beneficiaryId === beneficiary.combatantId &&
-          decision.targetId === targetId &&
-          decision.procedureRef === procedureRef &&
-          decision.targetIsEnemy,
-      ) ||
+      decision?.kind !== "enemyZeroHitPointTemporaryHitPoints" ||
       !enemyZeroHitPointTemporaryHitPointsTriggerApplies({
         procedureRef,
         beneficiaryId: beneficiary.combatantId,
@@ -113,8 +117,12 @@ function enemyZeroHitPointTemporaryHitPointsAward(
           ),
       ),
     );
-    highestAward =
-      highestAward === null || award > highestAward ? award : highestAward;
+    if (highestAward === null || award > highestAward.temporaryHitPoints) {
+      highestAward = {
+        temporaryHitPoints: award,
+        procedureRef,
+      };
+    }
   }
   return highestAward;
 }

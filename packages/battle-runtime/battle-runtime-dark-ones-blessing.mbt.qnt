@@ -7,9 +7,11 @@ module battleRuntimeDarkOnesBlessingMbt {
   import battleRuntimeWitnessProtocol.* from "./battle-runtime-witness-protocol"
   import unitFeatureDarkOnesBlessingCore.* from "../shared-algebras/proofs/rule-core/unit-feature-dark-ones-blessing-core"
 
+  import hitPointDamage.chooseTemporaryHitPointPool from "../shared-algebras/proofs/rule-core/hit-point-damage"
+
   type WitnessHole = | DarkOnesBlessing
 
-  type DarkOnesBlessingScenarioOutcome = | Init | SelfKill | NearbyOtherKill | OutOfRangeRejected | NonEnemyRejected | MinimumTemporaryHitPoints | TemporaryHitPointReplacement
+  type DarkOnesBlessingScenarioOutcome = | Init | SelfKill | NearbyOtherKill | OutOfRangeRejected | NonEnemyRejected | MinimumTemporaryHitPoints | TemporaryHitPointReplacement | GainLowerTemporaryHitPoints
 
 
   type WitnessState = {
@@ -85,9 +87,16 @@ module battleRuntimeDarkOnesBlessingMbt {
 
   action doTemporaryHitPointReplacement = all {
     qScenarioOutcome == Init,
-    recordProjection(8, 0, TemporaryHitPointReplacement,
+    recordProjection(chooseTemporaryHitPointPool(8, witnessedTemporaryHitPoints, false), 0, TemporaryHitPointReplacement,
     witnessResolved(DarkOnesBlessing),
   ),
+  }
+
+  action doGainLowerTemporaryHitPoints = all {
+    qScenarioOutcome == Init,
+    recordProjection(chooseTemporaryHitPointPool(8, witnessedTemporaryHitPoints, true), 0, GainLowerTemporaryHitPoints,
+      witnessResolved(DarkOnesBlessing),
+    ),
   }
 
   action step = any {
@@ -97,5 +106,6 @@ module battleRuntimeDarkOnesBlessingMbt {
     doRejectNonEnemyKill,
     doMinimumTemporaryHitPoints,
     doTemporaryHitPointReplacement,
+    doGainLowerTemporaryHitPoints,
   }
 }

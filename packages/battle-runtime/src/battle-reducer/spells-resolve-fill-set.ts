@@ -67,7 +67,11 @@ import {
 import { validateUniqueAttackSightFacts } from "./attack-fill-set.ts";
 import { isSaveGatedConditionWithRepeatDamageRepeatSaveFill } from "./staged-condition-repeat-save.ts";
 
-import { DamageRelationshipDecisionsByHole } from "./damage-relationship-decisions.ts";
+import {
+  isEnemyZeroHitPointTemporaryHitPointChoice,
+  DamageRelationshipDecisionsByHole,
+  isDamageRelationshipAnswer,
+} from "./damage-relationship-decisions.ts";
 import {
   isDuplicateHitInterceptionDuplicateRollFill,
   duplicateHitInterceptionRollHoleId,
@@ -374,6 +378,15 @@ export type SpellFillSet =
     }
   | { readonly tag: "invalid"; readonly message: string };
 
+function targetSpatialFactsFromFill(
+  fill: Pick<
+    Extract<BattleFill, { readonly kind: "targetChoice" }>,
+    "spatialFacts"
+  >,
+): readonly BattleTargetSpatialFact[] {
+  return fill.spatialFacts ?? [];
+}
+
 function partitionSpellTemporaryHitPointChoices(
   fills: readonly BattleFill[],
   invocation: RuntimeSpellProcedure,
@@ -396,7 +409,10 @@ function partitionSpellTemporaryHitPointChoices(
     { readonly kind: "temporaryHitPointChoice" }
   >[] = [];
   for (const fill of fills) {
-    if (fill.kind === "temporaryHitPointChoice")
+    if (
+      fill.kind === "temporaryHitPointChoice" &&
+      !isEnemyZeroHitPointTemporaryHitPointChoice(fill)
+    )
       temporaryHitPointChoices.push(fill);
     else ordinaryFills.push(fill);
   }
@@ -568,7 +584,7 @@ export function spellFillSet(
     });
     if (isSpatialQualificationIssue(enemyProximity)) return enemyProximity;
 
-    if (fill.kind === "damageRelationshipDecisions") {
+    if (isDamageRelationshipAnswer(fill)) {
       continue;
     }
     if (fill.kind === "turnConstraintSomaticSpellFailureOutcome") {
@@ -616,7 +632,7 @@ export function spellFillSet(
       }
       /* v8 ignore stop -- @preserve */
       targetId = fill.value;
-      targetSpatialFacts = fill.spatialFacts ?? [];
+      targetSpatialFacts = targetSpatialFactsFromFill(fill);
       targetEnemyProximity = enemyProximity;
       targetRelationshipFacts = parsed?.fill.relationshipFacts ?? [];
       const sightFactValidation = attackSightFactValidation(targetSpatialFacts);
@@ -1281,6 +1297,10 @@ export function spellFillSet(
       }
       /* v8 ignore stop -- @preserve */
       savingThrowOutcomes = effectiveSavingThrowOutcomeFill.value;
+      targetSpatialFacts = [
+        ...targetSpatialFacts,
+        ...targetSpatialFactsFromFill(fill),
+      ];
       const parsedRelationshipFacts = parseSavingThrowRelationshipFacts(
         fill.relationshipFacts ?? [],
         actorId,

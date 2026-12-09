@@ -1,3 +1,4 @@
+import { spellDamageApplication } from "./spells-damage-fills.ts";
 import { fromNullishOr } from "effect/Array";
 import { Match, Result } from "effect";
 import { armorClassBehindCover } from "@dnd/shared-algebras/cover-algebra";
@@ -74,7 +75,10 @@ import {
   sourceDamageRollPenaltyRollForDamageRoll,
 } from "./damage-helpers.ts";
 import { concentrationSavingThrowHole } from "./damage-apply.ts";
-import { damageRelationshipDecisionFillCheck } from "./damage-relationship-decisions.ts";
+import {
+  resolveDamageRelationshipApplication,
+  isEnemyZeroHitPointTemporaryHitPointChoice,
+} from "./damage-relationship-decisions.ts";
 import {
   saveGatedConditionDamageOccurrenceKeyForHole,
   saveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
@@ -99,7 +103,6 @@ import { spellAttackKindForRedirect } from "../procedure-execution/spell-attack-
 import { spellAttackOutcomeFacts } from "./statblock-attacks.ts";
 import { spellAttackSequencePartName } from "./spells-execution-facts.ts";
 import {
-  applySpellDamage,
   spellAttackSequencePartAttackRollHole,
   spellAttackSequencePartAttackRollHoleId,
   spellAttackSequencePartDamageHole,
@@ -251,6 +254,11 @@ export function resolveSpellAttackSequenceAct(input: {
     if (resolved.sequenceStopped) break;
   }
   const unusedExtraFill = [
+    ...input.input.fills.filter(
+      (fill) =>
+        fill.kind === "damageRelationshipDecisions" ||
+        isEnemyZeroHitPointTemporaryHitPointChoice(fill),
+    ),
     ...input.fillSet.sourceDamageRollPenaltyRolls,
     ...input.fillSet.spellDamageReductionRolls,
     ...input.fillSet.concentrationSavingThrows,
@@ -1173,43 +1181,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     relevantDamageDispositionFills,
     target.combatantId,
   );
-  const relationshipCheck = damageRelationshipDecisionFillCheck({
-    state: postAttackHitUsesState,
-    damageEventHoleId: input.partFill.damageRoll.holeId,
-    damageSourceId: input.actorId,
-    targets:
-      spellDamageAmount <= 0
-        ? []
-        : [
-            {
-              targetId: target.combatantId,
-              damageAmount: toDamageAmount(spellDamageAmount),
-              damageDisposition,
-            },
-          ],
-    spatialFacts: input.target.spatialFacts,
-    decisionsByRelationshipHole: input.fillSet.damageRelationshipDecisions,
-  });
-  if (relationshipCheck.tag === "needsHoles") {
-    return retainPendingAfterRoll(
-      needsHolesResult(
-        postAttackHitUsesState,
-        input.input.subject,
-        relationshipCheck.holes,
-      ),
-    );
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (relationshipCheck.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      relationshipCheck.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const damaged = applySpellDamage(
+  const application = spellDamageApplication(
     postAttackHitUsesState,
     target.combatantId,
     input.invocation,
@@ -1231,10 +1203,31 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       },
       damageSourceId: input.actorId,
       spatialFacts: input.target.spatialFacts,
-      ...optionalProperty("relationshipDecisions", relationshipCheck.decisions),
     },
   );
+  const damage =
+    application === undefined
+      ? { tag: "ok" as const, state: postAttackHitUsesState, consumedFills: [] }
+      : resolveDamageRelationshipApplication({
+          application,
+          damageEventHoleId: input.partFill.damageRoll.holeId,
+          fills: input.input.fills,
+        });
+  if (damage.tag === "needsHoles") {
+    return retainPendingAfterRoll(
+      needsHolesResult(
+        postAttackHitUsesState,
+        input.input.subject,
+        damage.holes,
+      ),
+    );
+  }
+  if (damage.tag === "invalid") {
+    return invalidResult(input.input.state, "invalidFill", damage.message);
+  }
+  const damaged = damage.state;
   const usedExtraFillHoleIds = [
+    ...damage.consumedFills.map((fill) => fill.holeId),
     ...(sourceDamageRollPenaltyRoll === undefined
       ? []
       : [sourceDamageRollPenaltyRoll.holeId]),

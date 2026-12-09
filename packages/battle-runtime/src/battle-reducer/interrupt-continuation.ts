@@ -19,6 +19,10 @@ import {
   deferredMarkedDamageAnswerOffset,
   settleAttributedAttackDamage,
 } from "./marked-secondary-damage.ts";
+import {
+  resolveDamageRelationshipApplication,
+  damageRelationshipFillBelongsToEvent,
+} from "./damage-relationship-decisions.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { stateForSubjectContinuation } from "./subject-continuation-phase.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
@@ -60,6 +64,8 @@ import {
 } from "./attack-damage-events.ts";
 import {
   applyAttackDamageAmount,
+  attackHitPointDamageApplication,
+  finishAttackDamageApplication,
   concentrationSavingThrowHole,
   damageLifecycleConcentrationSavingThrowHoles,
   resolveSaveGatedConditionDamageRepeatSave,
@@ -272,7 +278,7 @@ export function supportsMarkedAttackDamageContinuation(
 }
 
 function resumeAttackDamageInterruptedProcedure(input: {
-  readonly markedDamageFills?: readonly BattleFill[];
+  readonly damageConsequenceFills?: readonly BattleFill[];
   readonly state: BattleState;
   readonly continuation: Extract<
     BattleInterruptedProcedure,
@@ -361,9 +367,53 @@ function resumeAttackDamageInterruptedProcedure(input: {
     linkedDefenseResistanceDamageShareConcentrationSavingThrows:
       continuationConcentrationSavingThrows,
     spatialFacts: attackDamageContinuationTargetSpatialFacts(continuation),
-    relationshipDecisions: continuation.continuation.relationshipDecisions,
   };
   return settleResumedAttackDamage(input, application);
+}
+
+function settleUnmarkedResumedAttackDamage(
+  application: Parameters<typeof applyAttackDamageAmount>[0],
+  event: Parameters<
+    typeof resolveDamageRelationshipApplication
+  >[0]["damageEventHoleId"],
+  fills: readonly BattleFill[],
+): ReturnType<typeof settleAttributedAttackDamage> {
+  const damage = attackHitPointDamageApplication(application);
+  if (damage === undefined)
+    return {
+      tag: "invalid",
+      message: "The damaged attack target has left the Battle.",
+    };
+  const related = resolveDamageRelationshipApplication({
+    application: damage,
+    damageEventHoleId: event,
+    fills,
+  });
+  return related.tag === "ok"
+    ? {
+        tag: "settled",
+        state: finishAttackDamageApplication(application, related.state),
+        consumed: 0,
+        consumedRelationships: related.consumedFills,
+      }
+    : related;
+}
+
+function resumedDamageConsequenceAnswers(
+  input: Parameters<typeof resumeAttackDamageInterruptedProcedure>[0],
+) {
+  const pending = input.continuation.continuation.damageRelationships;
+  const event =
+    pending?.damageEventHoleId ??
+    holeId("battle:resumed-primary-attack-damage");
+  const fills =
+    input.damageConsequenceFills ??
+    (pending?.fills ?? []).filter(
+      (fill) =>
+        belongsToMarkedSecondaryDamage(fill) ||
+        damageRelationshipFillBelongsToEvent(fill, event),
+    );
+  return { event, fills };
 }
 
 function settleResumedAttackDamage(
@@ -377,14 +427,10 @@ function settleResumedAttackDamage(
     state,
     continuation,
   );
-  const fills = input.markedDamageFills ?? [];
+  const { event, fills } = resumedDamageConsequenceAnswers(input);
   const damage = supportsMarkedDamage
-    ? settleAttributedAttackDamage(
-        application,
-        holeId("battle:resumed-primary-attack-damage"),
-        fills,
-      )
-    : { tag: "settled" as const, state: applyAttackDamageAmount(application) };
+    ? settleAttributedAttackDamage(application, event, fills)
+    : settleUnmarkedResumedAttackDamage(application, event, fills);
   if (damage.tag === "invalid")
     return invalidResult(state, "invalidFill", damage.message);
   if (damage.tag === "needsHoles") {
@@ -569,7 +615,7 @@ export class InterruptContinuationExecution {
     });
   }
 
-  resumeMarkedSecondary(input: {
+  resumeDamageConsequences(input: {
     readonly state: BattleState;
     readonly frame: Extract<
       BattleInterruptFrame,
@@ -578,17 +624,26 @@ export class InterruptContinuationExecution {
     readonly fills: readonly BattleFill[];
   }): BattleResolutionResult {
     const { frame } = input;
+    const event =
+      frame.continuation.continuation.damageRelationships?.damageEventHoleId ??
+      holeId("battle:resumed-primary-attack-damage");
     if (
-      !supportsMarkedAttackDamageContinuation(
-        input.state,
-        frame.continuation,
-      ) ||
-      input.fills.some((fill) => !belongsToMarkedSecondaryDamage(fill))
+      input.fills.some(
+        (fill) =>
+          !(
+            damageRelationshipFillBelongsToEvent(fill, event) ||
+            (supportsMarkedAttackDamageContinuation(
+              input.state,
+              frame.continuation,
+            ) &&
+              belongsToMarkedSecondaryDamage(fill))
+          ),
+      )
     )
       return invalidResult(
         input.state,
         "invalidFill",
-        "Only marked damage answers belong to this committed attack.",
+        "Only the committed attack's damage consequence answers belong to this continuation.",
       );
     const accumulated = frame.acceptedFills.every((accepted, index) => {
       const submitted = input.fills[index];
@@ -610,7 +665,7 @@ export class InterruptContinuationExecution {
       continuation: frame.continuation,
       handledInterruptTrigger: frame.handledInterruptTrigger,
       attackResolvers: this.attackResolvers,
-      markedDamageFills: fills,
+      damageConsequenceFills: fills,
     });
     return result.tag === "invalid"
       ? invalidResult(input.state, result.reason, result.message)
@@ -742,7 +797,7 @@ export function resolveActiveInterruptContinuation(input: {
     byInterruptFrameKind("attackDamageContinuationMarkedSecondary", (frame) =>
       activeContinuationResult(
         sameBattleSubject(input.subject, frame.continuation.participant)
-          ? input.execution.resumeMarkedSecondary({
+          ? input.execution.resumeDamageConsequences({
               state: input.state,
               frame,
               fills: input.fills,

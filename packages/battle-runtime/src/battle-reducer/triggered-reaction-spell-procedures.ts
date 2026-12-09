@@ -1,3 +1,4 @@
+import { spellDamageApplication } from "./spells-damage-fills.ts";
 import { spellFillSetTargetSelection } from "./spells-resolve-fill-set.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { damageAmount as toDamageAmount } from "@dnd/shared/types";
@@ -39,7 +40,7 @@ import {
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
 } from "./damage-helpers.ts";
-import { damageRelationshipDecisionHole } from "./damage-relationship-decisions.ts";
+import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 import {
   maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
@@ -57,7 +58,6 @@ import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation
 import { expendSpellSlot } from "./spell-effects.ts";
 import { spellFillSet } from "./spells-resolve-fill-set.ts";
 import {
-  applySpellDamage,
   damageAmountByTypeAfterSaveDamageResult,
   saveGateDamageResultForOutcome,
   spellDamageByTypeForTarget,
@@ -725,43 +725,12 @@ export function resolveTriggeredReactionSaveGatedDamage(
     fillSet.damageDispositions,
     input.frame.damageSourceId,
   );
-  const relationshipCheck = fillSet.damageRelationshipDecisions.check(
-    fillSet.damageRoll.holeId,
-    damageAmount <= 0
-      ? null
-      : damageRelationshipDecisionHole({
-          state: input.state,
-          damageEventHoleId: fillSet.damageRoll.holeId,
-          damageSourceId: input.subject.reactorId,
-          targets: [
-            {
-              targetId: input.frame.damageSourceId,
-              damageAmount: toDamageAmount(damageAmount),
-              damageDisposition,
-            },
-          ],
-          spatialFacts: fillSet.targetSpatialFacts,
-        }),
-  );
-  if (relationshipCheck.tag === "needsHoles") {
-    return needsHolesResult(
-      input.state,
-      input.subject,
-      relationshipCheck.holes,
-    );
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (relationshipCheck.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", relationshipCheck.message);
-  }
-  /* v8 ignore stop -- @preserve */
   const castingState = stateAfterSpellCastDeclared({
     state: input.state,
     casterId: input.subject.reactorId,
     invocation: input.invocation,
   });
-  const damaged = applySpellDamage(
+  const application = spellDamageApplication(
     castingState,
     input.frame.damageSourceId,
     input.invocation,
@@ -783,9 +752,23 @@ export function resolveTriggeredReactionSaveGatedDamage(
       },
       damageSourceId: input.subject.reactorId,
       spatialFacts: fillSet.targetSpatialFacts,
-      ...optionalProperty("relationshipDecisions", relationshipCheck.decisions),
     },
   );
+  const damage =
+    application === undefined
+      ? { tag: "ok" as const, state: castingState, consumedFills: [] }
+      : resolveDamageRelationshipApplication({
+          application,
+          damageEventHoleId: fillSet.damageRoll.holeId,
+          fills: input.fills,
+        });
+  if (damage.tag === "needsHoles") {
+    return needsHolesResult(input.state, input.subject, damage.holes);
+  }
+  if (damage.tag === "invalid") {
+    return invalidResult(input.state, "invalidFill", damage.message);
+  }
+  const damaged = damage.state;
   const slotted = expendSpellSlot(
     damaged,
     input.subject.reactorId,
