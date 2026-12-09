@@ -233,6 +233,44 @@ function guardedCommandSpawn(root, wrapperName, command, args, env) {
   return child;
 }
 
+async function assertResourceBudgets(root, temporaryRoot) {
+  for (const [name, overrides, expected] of [
+    [
+      "default",
+      { GOMEMLIMIT: undefined, GOMAXPROCS: undefined, NODE_OPTIONS: undefined },
+      { memory: "3GiB", processors: "2", node: "--max-old-space-size=3072" },
+    ],
+    [
+      "explicit",
+      {
+        GOMEMLIMIT: "5GiB",
+        GOMAXPROCS: "3",
+        NODE_OPTIONS: "--max-old-space-size=4096",
+      },
+      { memory: "5GiB", processors: "3", node: "--max-old-space-size=4096" },
+    ],
+  ]) {
+    const resultPath = path.join(temporaryRoot, `resource-budget-${name}.json`);
+    const child = guardedCommandSpawn(
+      root,
+      "with-broad-workspace-lock.sh",
+      process.execPath,
+      [
+        "-e",
+        'require("node:fs").writeFileSync(process.argv[1], JSON.stringify({ memory: process.env.GOMEMLIMIT, processors: process.env.GOMAXPROCS, node: process.env.NODE_OPTIONS, priority: require("node:os").getPriority() }))',
+        resultPath,
+      ],
+      overrides,
+    );
+    assert.equal(await waitForExit(child, `${name} resource budget`), 0);
+    const { priority, ...budget } = JSON.parse(
+      readFileSync(resultPath, "utf8"),
+    );
+    assert.deepEqual(budget, expected);
+    assert.equal(priority, Math.min(19, require("node:os").getPriority() + 10));
+  }
+}
+
 function independentFixtureEnvironment(overrides) {
   const environment = { ...process.env };
   for (const key of resourceLockEnvironmentKeys) delete environment[key];
@@ -434,6 +472,7 @@ async function runSelfTest() {
     );
 
     assertNestedLocksAreRejected(root, temporaryRoot);
+    await assertResourceBudgets(root, temporaryRoot);
 
     for (const variable of resourceLockEnvironmentKeys.filter((key) =>
       key.startsWith("DND_VERIFICATION_"),
