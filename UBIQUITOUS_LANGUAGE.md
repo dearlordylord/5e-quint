@@ -32,6 +32,10 @@ Mechanics: [D20 Tests](./.references/srd-5.2.1/playing-the-game.md#d20-tests), [
 | **Initiative**         | Determines combat turn order                                                                                       | Init                                                                                       |
 | **Heroic Inspiration** | A player-character resource for an immediate die reroll                                                            | Inspiration (the 2014 name)                                                                |
 
+**Roll visibility** identifies the audience at the table that sees a roll result.
+It does not imply a creature's in-world knowledge. Name a rule-specific audience
+explicitly when a rule limits who can see the result.
+
 ## Advantage and Disadvantage
 
 Mechanics: [Advantage/Disadvantage](./.references/srd-5.2.1/playing-the-game.md#advantagedisadvantage).
