@@ -1651,34 +1651,15 @@ function resolveReactionAttackDamageTransaction(input: {
     reducedDamageEventAfterSpellReduction,
   );
 
-  const damageDispositionHole = attackDamageDispositionHole({
+  const dispositionCheck = reactionAttackDamageDispositionCheck({
+    resolutionInput,
+    fillSet,
+    preConsumptionState,
     attack,
-    attackerId: subject.reactorId,
     target: spellReduction.target,
     damageAmount: reducedDamageAmount,
   });
-  const damageDispositionValidation = damageDispositionFillValidation({
-    hole: damageDispositionHole,
-    filled: fillSet.damageDispositionFilled,
-    value: fillSet.damageDisposition,
-  });
-
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (damageDispositionValidation !== null) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      resolutionInput.state,
-      "invalidFill",
-      damageDispositionValidation,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  if (damageDispositionHole !== null && !fillSet.damageDispositionFilled) {
-    return needsHolesResult(preConsumptionState, resolutionInput.subject, [
-      damageDispositionHole,
-    ]);
-  }
+  if (dispositionCheck !== null) return dispositionCheck;
 
   const damageEventHoleId = Match.value(path).pipe(
     byReactionAttackDamagePathKind("fixed", () => ATTACK_ROLL_HOLE_ID),
@@ -1851,22 +1832,22 @@ function resolveReactionAttackDamageTransaction(input: {
   const application = attackHitPointDamageApplication(attackDamage);
   const damage =
     application === undefined
-      ? undefined
+      ? { tag: "ok" as const, state: spellReducedState, consumedFills: [] }
       : resolveDamageRelationshipApplication({
           application,
           damageEventHoleId,
           fills: resolutionInput.fills,
         });
-  if (damage?.tag === "needsHoles")
+  if (damage.tag === "needsHoles")
     return needsHolesResult(
       preConsumptionState,
       resolutionInput.subject,
       damage.holes,
     );
-  if (damage?.tag === "invalid")
+  if (damage.tag === "invalid")
     return invalidResult(resolutionInput.state, "invalidFill", damage.message);
   const damagedState =
-    damage === undefined
+    application === undefined
       ? spellReducedState
       : finishAttackDamageApplication(attackDamage, damage.state);
 
@@ -1939,6 +1920,49 @@ function resolveReactionAttackDamageTransaction(input: {
     },
     damageDealtUses.shovePushes,
   );
+}
+
+function reactionAttackDamageDispositionCheck(
+  input: Pick<
+    Parameters<typeof resolveReactionAttackDamageTransaction>[0],
+    "resolutionInput" | "fillSet" | "preConsumptionState" | "attack" | "target"
+  > & {
+    readonly damageAmount: Parameters<
+      typeof attackDamageDispositionHole
+    >[0]["damageAmount"];
+  },
+): BattleResolutionResult | null {
+  const { resolutionInput, fillSet, preConsumptionState, attack } = input;
+  const damageDispositionHole = attackDamageDispositionHole({
+    attack,
+    attackerId: resolutionInput.subject.reactorId,
+    target: input.target,
+    damageAmount: input.damageAmount,
+  });
+  const damageDispositionValidation = damageDispositionFillValidation({
+    hole: damageDispositionHole,
+    filled: fillSet.damageDispositionFilled,
+    value: fillSet.damageDisposition,
+  });
+
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (damageDispositionValidation !== null) {
+    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+    return invalidResult(
+      resolutionInput.state,
+      "invalidFill",
+      damageDispositionValidation,
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+
+  if (damageDispositionHole !== null && !fillSet.damageDispositionFilled) {
+    return needsHolesResult(preConsumptionState, resolutionInput.subject, [
+      damageDispositionHole,
+    ]);
+  }
+
+  return null;
 }
 
 type ReactionAttackWorkAfterDamageInput = Parameters<

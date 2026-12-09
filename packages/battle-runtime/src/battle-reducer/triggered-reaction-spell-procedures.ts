@@ -756,19 +756,19 @@ export function resolveTriggeredReactionSaveGatedDamage(
   );
   const damage =
     application === undefined
-      ? undefined
+      ? { tag: "ok" as const, state: castingState, consumedFills: [] }
       : resolveDamageRelationshipApplication({
           application,
           damageEventHoleId: fillSet.damageRoll.holeId,
           fills: input.fills,
         });
-  if (damage?.tag === "needsHoles") {
+  if (damage.tag === "needsHoles") {
     return needsHolesResult(input.state, input.subject, damage.holes);
   }
-  if (damage?.tag === "invalid") {
+  if (damage.tag === "invalid") {
     return invalidResult(input.state, "invalidFill", damage.message);
   }
-  const damaged = damage?.state ?? castingState;
+  const damaged = damage.state;
   const slotted = expendSpellSlot(
     damaged,
     input.subject.reactorId,

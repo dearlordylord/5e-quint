@@ -700,17 +700,10 @@ export function resolveChainedSpellAttackDamageAct(input: {
         );
       }
       /* v8 ignore stop -- @preserve */
-      if (
-        relationships.some((fill) => !consumedRelationships.has(fill.holeId))
-      ) {
-        return invalidResult(
-          input.input.state,
-          "invalidFill",
-          "Damage relationship or Blessing receipt fill requires its emitted chain damage occurrence.",
-        );
-      }
       return resolveCompletedChainedSpell({
         input,
+        relationships,
+        consumedRelationships,
         state: replayState,
         afterDamageEvents,
       });
@@ -1025,17 +1018,10 @@ export function resolveChainedSpellAttackDamageAct(input: {
         );
       }
       /* v8 ignore stop -- @preserve */
-      if (
-        relationships.some((fill) => !consumedRelationships.has(fill.holeId))
-      ) {
-        return invalidResult(
-          input.input.state,
-          "invalidFill",
-          "Damage relationship or Blessing receipt fill requires its emitted chain damage occurrence.",
-        );
-      }
       return resolveCompletedChainedSpell({
         input,
+        relationships,
+        consumedRelationships,
         state: replayState,
         afterDamageEvents,
       });
@@ -1052,6 +1038,8 @@ export function resolveChainedSpellAttackDamageAct(input: {
 }
 
 export function resolveCompletedChainedSpell(input: {
+  readonly relationships: readonly BattleFill[];
+  readonly consumedRelationships: ReadonlySet<BattleFill["holeId"]>;
   readonly input: {
     readonly input:
       | ActionSpellBattleResolutionInput
@@ -1068,6 +1056,17 @@ export function resolveCompletedChainedSpell(input: {
   readonly state: BattleState;
   readonly afterDamageEvents: readonly BattleAfterDamageEvent[];
 }): BattleResolutionResult {
+  if (
+    input.relationships.some(
+      (fill) => !input.consumedRelationships.has(fill.holeId),
+    )
+  ) {
+    return invalidResult(
+      input.input.input.state,
+      "invalidFill",
+      "Damage relationship or Blessing receipt fill requires its emitted chain damage occurrence.",
+    );
+  }
   if (input.input.spendsCastResources === false) {
     return openAfterDamageSequenceInterruptWindow({
       state: input.state,
@@ -1149,13 +1148,12 @@ export function chainedSpellFillSet(
   let reactionSpellTargetFacts: readonly SpellCastReactionFact[] = [];
   let reactionSpellTargetFactsFilled = false;
 
-  for (const fill of fills) {
-    if (
-      fill.kind === "damageRelationshipDecisions" ||
-      isEnemyZeroHitPointTemporaryHitPointChoice(fill)
-    ) {
-      continue;
-    }
+  const ordinaryFills = fills.filter(
+    (fill) =>
+      fill.kind !== "damageRelationshipDecisions" &&
+      !isEnemyZeroHitPointTemporaryHitPointChoice(fill),
+  );
+  for (const fill of ordinaryFills) {
     if (fill.kind === "turnConstraintSomaticSpellFailureOutcome") {
       continue;
     }

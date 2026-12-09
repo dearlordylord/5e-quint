@@ -1207,13 +1207,13 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   );
   const damage =
     application === undefined
-      ? undefined
+      ? { tag: "ok" as const, state: postAttackHitUsesState, consumedFills: [] }
       : resolveDamageRelationshipApplication({
           application,
           damageEventHoleId: input.partFill.damageRoll.holeId,
           fills: input.input.fills,
         });
-  if (damage?.tag === "needsHoles") {
+  if (damage.tag === "needsHoles") {
     return retainPendingAfterRoll(
       needsHolesResult(
         postAttackHitUsesState,
@@ -1222,12 +1222,12 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       ),
     );
   }
-  if (damage?.tag === "invalid") {
+  if (damage.tag === "invalid") {
     return invalidResult(input.input.state, "invalidFill", damage.message);
   }
-  const damaged = damage?.state ?? postAttackHitUsesState;
+  const damaged = damage.state;
   const usedExtraFillHoleIds = [
-    ...(damage?.consumedFills ?? []).map((fill) => fill.holeId),
+    ...damage.consumedFills.map((fill) => fill.holeId),
     ...(sourceDamageRollPenaltyRoll === undefined
       ? []
       : [sourceDamageRollPenaltyRoll.holeId]),

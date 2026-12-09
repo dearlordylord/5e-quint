@@ -596,7 +596,7 @@ function resolveFailedAttackDamageReductionRedirect(input: {
     damage: redirectedDamage,
     damageSourceId: offer.reactorId,
     fills: input.input.saveGatedConditionWithRepeatDamageRepeatSaves,
-    redirectTargetFill: input.input.redirectTarget,
+    spatialFacts: input.input.redirectTarget?.spatialFacts ?? [],
     relationshipFills: [
       ...input.input.damageRelationshipDecisions.relationshipFills(
         ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
@@ -618,9 +618,9 @@ function applyAcceptedAttackDamageReductionRedirect(input: {
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
   >[];
-  readonly redirectTargetFill:
-    | Extract<BattleFill, { readonly kind: "targetChoice" }>
-    | undefined;
+  readonly spatialFacts: NonNullable<
+    Extract<BattleFill, { readonly kind: "targetChoice" }>["spatialFacts"]
+  >;
   readonly relationshipFills: readonly BattleFill[];
 }): ReturnType<
   typeof resolveAttackDamageReductionZeroDamageRedirectAfterReduction
@@ -654,26 +654,26 @@ function applyAcceptedAttackDamageReductionRedirect(input: {
     damageDisposition: { kind: "ordinaryDamage" },
     attackDamageRiders: [],
     saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
-    spatialFacts: input.redirectTargetFill?.spatialFacts ?? [],
+    spatialFacts: input.spatialFacts,
   };
   const application = attackHitPointDamageApplication(attackDamage);
   const damage =
     application === undefined
-      ? undefined
+      ? { tag: "ok" as const, state: input.state, consumedFills: [] }
       : resolveDamageRelationshipApplication({
           application,
           damageEventHoleId:
             ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
           fills: input.relationshipFills,
         });
-  if (damage?.tag === "invalid") return damage;
-  if (damage?.tag === "needsHoles")
+  if (damage.tag === "invalid") return damage;
+  if (damage.tag === "needsHoles")
     return { tag: "needsHoles", state: input.state, holes: damage.holes };
   return {
     tag: "ok",
     damageRepeatSaveHoleIds: damageRepeatSave.holes.map((hole) => hole.holeId),
     state:
-      damage === undefined
+      application === undefined
         ? input.state
         : finishAttackDamageApplication(attackDamage, damage.state),
   };
