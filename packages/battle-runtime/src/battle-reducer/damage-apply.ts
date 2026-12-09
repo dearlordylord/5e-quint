@@ -78,6 +78,7 @@ import {
   type BattleFill,
   type BattleHoleId,
   type BattleDamageRelationshipDecision,
+  type BattleDamageRelationshipDecisionFacts,
   type BattleDamageRelationshipDecisions,
   type BattleReadiedSpell,
   type BattleStatBlockRechargeRollHole,
@@ -501,18 +502,29 @@ export type BattleHitPointDamageApplication = {
 export function applyBattleHitPointDamage(
   input: BattleHitPointDamageApplication,
 ): BattleState {
-  return finishBattleHitPointDamage(input, prepareBattleHitPointDamage(input));
+  return finishBattleHitPointDamage(
+    prepareBattleHitPointDamage(input),
+    input.relationshipDecisions,
+  );
 }
 
 // Receipt planning uses this same lifecycle boundary as actual damage. Keep the
 // immediate HP result because subsequent lifecycle cleanup can promote a target.
+export type BattleHitPointDamageFactsApplication = Omit<
+  BattleHitPointDamageApplication,
+  "relationshipDecisions"
+> & {
+  readonly relationshipDecisions?: readonly BattleDamageRelationshipDecisionFacts[];
+};
+
 export type PreparedBattleHitPointDamage = {
+  readonly application: BattleHitPointDamageFactsApplication;
   readonly state: BattleState;
   readonly targetHpAfterDamage: Hp;
 };
 
 export function prepareBattleHitPointDamage(
-  input: BattleHitPointDamageApplication,
+  input: BattleHitPointDamageFactsApplication,
 ): PreparedBattleHitPointDamage {
   const damaged = applyHpDamage(input.target, input.damageAmount, {
     deathFailuresAtZeroHp: input.deathFailuresAtZeroHp,
@@ -578,15 +590,22 @@ export function prepareBattleHitPointDamage(
         )
       : afterShakeEndedConditions;
   return {
+    application: input,
     state: afterSaveGatedConditionWithRepeat,
     targetHpAfterDamage: damaged.hp,
   };
 }
 
 export function finishBattleHitPointDamage(
-  input: BattleHitPointDamageApplication,
   prepared: PreparedBattleHitPointDamage,
+  relationshipDecisions: BattleDamageRelationshipDecisions | undefined,
 ): BattleState {
+  const { relationshipDecisions: _facts, ...application } =
+    prepared.application;
+  const input: BattleHitPointDamageApplication = {
+    ...application,
+    ...optionalProperty("relationshipDecisions", relationshipDecisions),
+  };
   const beforeAwards = prepared.state;
   const targetId = input.target.combatantId;
   const afterEnemyZeroHitPointTemporaryHitPoints =
@@ -648,9 +667,22 @@ function applyEnemyZeroHitPointTemporaryHitPointsAwards(input: {
     if (beneficiary === undefined) {
       continue;
     }
+    const decision = input.relationshipDecisions.find(
+      (decision) =>
+        decision.kind === "enemyZeroHitPointTemporaryHitPoints" &&
+        decision.targetIsEnemy &&
+        decision.targetId === input.targetId &&
+        decision.beneficiaryId === award.beneficiaryId &&
+        decision.procedureRef === award.procedureRef,
+    );
+    if (
+      decision?.kind !== "enemyZeroHitPointTemporaryHitPoints" ||
+      !decision.targetIsEnemy
+    )
+      continue;
     combatants = new Map(combatants).set(
       award.beneficiaryId,
-      award.receipt === "keepExisting"
+      decision.temporaryHitPointReceipt.choice === "keepExisting"
         ? beneficiary
         : { ...beneficiary, tempHp: award.temporaryHitPoints },
     );
@@ -1188,7 +1220,7 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
   state: BattleState,
   damageSourceId: CombatantId,
   targetId: CombatantId,
-  relationshipDecisions: readonly BattleDamageRelationshipDecision[],
+  relationshipDecisions: readonly BattleDamageRelationshipDecisionFacts[],
 ): BattleState {
   const target = state.combatants.get(targetId);
   if (target === undefined) {

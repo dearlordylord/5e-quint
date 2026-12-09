@@ -883,6 +883,10 @@ export type BattleAttackDamageInterruptionContinuationFacts = {
   readonly damageDisposition: BattleAttackDamageDisposition;
   readonly attackDamageRiders: readonly AttackDamageRider[];
   readonly relationshipDecisions?: BattleDamageRelationshipDecisions;
+  readonly damageRelationships?: {
+    readonly damageEventHoleId: BattleHoleId;
+    readonly fills: readonly BattleFill[];
+  };
   readonly weaponDamageDiceRollChoice?: WeaponDamageDiceRollChoiceFill;
   readonly cunningStrike?: BattleCunningStrikeDamageContinuation;
 };
@@ -2712,12 +2716,17 @@ export type BattleDamageRelationshipDecision =
   | (Extract<
       BattleDamageRelationshipDecisionFacts,
       { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
-    > & {
-      readonly temporaryHitPointReceipt: {
-        readonly tag: "settled";
-        readonly choice: BattleTemporaryHitPointChoice;
-      };
-    });
+    > &
+      (
+        | { readonly targetIsEnemy: false }
+        | {
+            readonly targetIsEnemy: true;
+            readonly temporaryHitPointReceipt: {
+              readonly tag: "settled";
+              readonly choice: BattleTemporaryHitPointChoice;
+            };
+          }
+      ));
 export type BattleDamageRelationshipDecisions = readonly [
   BattleDamageRelationshipDecision,
   ...BattleDamageRelationshipDecision[],

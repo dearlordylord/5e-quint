@@ -3,10 +3,9 @@
 import { Hp, type MovementFeet } from "@dnd/shared/types";
 import type {
   BattleCreatureState,
-  BattleDamageRelationshipDecision,
+  BattleDamageRelationshipDecisionFacts,
   BattleState,
   BattleTargetSpatialFact,
-  BattleTemporaryHitPointChoice,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { CharacterBattleClassLevel } from "../character-class-level.ts";
@@ -17,7 +16,6 @@ export type EnemyZeroHitPointTemporaryHitPointsAward = {
   readonly beneficiaryId: CombatantId;
   readonly temporaryHitPoints: Hp;
   readonly procedureRef: BattleProcedureExecutionRef;
-  readonly receipt: BattleTemporaryHitPointChoice;
 };
 
 type CharacterBattleCreatureState = BattleCreatureState & {
@@ -33,7 +31,7 @@ export function enemyZeroHitPointTemporaryHitPointsAwards(input: {
   readonly targetId: CombatantId;
   readonly targetReducedToZeroHitPoints: boolean;
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
-  readonly relationshipDecisions: readonly BattleDamageRelationshipDecision[];
+  readonly relationshipDecisions: readonly BattleDamageRelationshipDecisionFacts[];
 }): readonly EnemyZeroHitPointTemporaryHitPointsAward[] {
   if (
     input.damageSourceId === undefined ||
@@ -77,7 +75,7 @@ function enemyZeroHitPointTemporaryHitPointsAward(
   damageSourceId: CombatantId,
   targetId: CombatantId,
   spatialFacts: readonly BattleTargetSpatialFact[],
-  relationshipDecisions: readonly BattleDamageRelationshipDecision[],
+  relationshipDecisions: readonly BattleDamageRelationshipDecisionFacts[],
 ): Omit<EnemyZeroHitPointTemporaryHitPointsAward, "beneficiaryId"> | null {
   let highestAward: Omit<
     EnemyZeroHitPointTemporaryHitPointsAward,
@@ -123,7 +121,6 @@ function enemyZeroHitPointTemporaryHitPointsAward(
       highestAward = {
         temporaryHitPoints: award,
         procedureRef,
-        receipt: decision.temporaryHitPointReceipt.choice,
       };
     }
   }

@@ -45,8 +45,8 @@ import type {
 } from "./battle-state-execution.ts";
 import { applyPreparedSlotSpellDamage } from "./battle-reducer/spells-damage-fills.ts";
 import {
-  DamageRelationshipDecisionsByHole,
-  damageRelationshipDecisionFillCheck,
+  resolveDamageRelationshipApplication,
+  type DamageRelationshipApplicationResolution,
 } from "./battle-reducer/damage-relationship-decisions.ts";
 import { damageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 import { applyChainedSpellDamage } from "./battle-reducer/spells-resolve-chained.ts";
@@ -95,21 +95,38 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
         darkOnesBlessingRangeFactForState(state, allyId, targetId),
       );
       const fills: BattleFill[] = [];
-      const resolve = () => {
-        const parsed = DamageRelationshipDecisionsByHole.parse({
-          fills,
-          damageEventHoleIds: new Set([event]),
-          owner: "a Spell",
-        });
-        if (parsed.tag !== "ok") throw new Error(parsed.message);
-        return damageRelationshipDecisionFillCheck({
+      const resolve = (): DamageRelationshipApplicationResolution => {
+        let current = state;
+        let result: DamageRelationshipApplicationResolution = {
+          tag: "ok",
           state,
-          damageEventHoleId: event,
-          damageSourceId: allyId,
-          targets,
-          spatialFacts,
-          decisionsByRelationshipHole: parsed.decisionsByRelationshipHole,
-        });
+          decisions: undefined,
+          consumedFills: [],
+        };
+        for (const { targetId, damageAmount } of targets) {
+          const target = current.combatants.get(targetId);
+          if (target === undefined) throw new Error("Expected target.");
+          result = resolveDamageRelationshipApplication({
+            application: {
+              state: current,
+              target,
+              damageAmount,
+              deathFailuresAtZeroHp: 1,
+              damageSourceId: allyId,
+              spatialFacts,
+              saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+            },
+            damageEventHoleId: event,
+            fills,
+            scope: {
+              kind: "targets",
+              targetIds: targets.map(({ targetId }) => targetId),
+            },
+          });
+          if (result.tag !== "ok") return result;
+          current = result.state;
+        }
+        return result;
       };
       const relationship = resolve();
       if (
@@ -118,7 +135,7 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
       )
         throw new Error("Expected enemy attestation.");
       const question = relationship.holes[0];
-      expect(question.questions).toHaveLength(2);
+      expect(question.questions).toHaveLength(1);
       fills.push({
         kind: "damageRelationshipDecisions",
         holeId: question.holeId,
@@ -141,6 +158,21 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
         holeId: first.holes[0].holeId,
         value: firstChoice,
       });
+      const nextRelationship = resolve();
+      if (
+        nextRelationship.tag !== "needsHoles" ||
+        nextRelationship.holes[0].kind !== "damageRelationshipDecisions"
+      )
+        throw new Error("Expected next target relationship.");
+      const nextQuestion = nextRelationship.holes[0];
+      expect(nextQuestion.holeId).not.toBe(question.holeId);
+      fills.push({
+        kind: "damageRelationshipDecisions",
+        holeId: nextQuestion.holeId,
+        answers: [
+          { questionId: nextQuestion.questions[0].questionId, answer: true },
+        ],
+      });
       const second = resolve();
       if (
         second.tag !== "needsHoles" ||
@@ -159,21 +191,7 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
       const accepted = resolve();
       if (accepted.tag !== "ok" || accepted.decisions === undefined)
         throw new Error("Expected admitted receipts.");
-      const decisions = accepted.decisions;
-      const result = targets.reduce((state, { targetId }) => {
-        const target = state.combatants.get(targetId);
-        if (target === undefined) throw new Error("Expected target.");
-        return applyBattleHitPointDamage({
-          state,
-          target,
-          damageAmount: 5,
-          deathFailuresAtZeroHp: 1,
-          damageSourceId: allyId,
-          spatialFacts,
-          relationshipDecisions: decisions,
-          saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
-        });
-      }, state);
+      const result = accepted.state;
       expect(tempHp(result, warlockId)).toBe(expected);
       expect(
         targets.map(({ targetId }) => result.combatants.get(targetId)?.hp),
