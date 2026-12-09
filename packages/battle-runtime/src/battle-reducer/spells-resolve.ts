@@ -3646,22 +3646,21 @@ function resolveSpellActInternal(
           critical,
           damageContext,
         );
-  let applied: ReturnType<typeof settleAttributedCreatureDamage>;
-  if (settleMarkedDamage !== undefined && application !== undefined) {
-    applied = settleMarkedDamage(
-      { ...application, damageSourceId: subject.actorId },
-      damageRoll.holeId,
-    );
-  } else if (application === undefined) {
-    applied = { tag: "settled", state: spellDamageBaseState, consumed: 0 };
-  } else {
-    const damage = resolveDamageRelationshipApplication({
-      application,
-      damageEventHoleId: damageRoll.holeId,
-      fills: input.fills,
-    });
-    applied =
-      damage.tag === "ok"
+  const applied = ((): ReturnType<typeof settleAttributedCreatureDamage> => {
+    if (settleMarkedDamage !== undefined && application !== undefined) {
+      return settleMarkedDamage(
+        { ...application, damageSourceId: subject.actorId },
+        damageRoll.holeId,
+      );
+    } else if (application === undefined) {
+      return { tag: "settled", state: spellDamageBaseState, consumed: 0 };
+    } else {
+      const damage = resolveDamageRelationshipApplication({
+        application,
+        damageEventHoleId: damageRoll.holeId,
+        fills: input.fills,
+      });
+      return damage.tag === "ok"
         ? {
             tag: "settled",
             state: damage.state,
@@ -3669,7 +3668,8 @@ function resolveSpellActInternal(
             consumedRelationships: damage.consumedFills,
           }
         : damage;
-  }
+    }
+  })();
   if (applied.tag === "invalid")
     return invalidResult(input.state, "invalidFill", applied.message);
   if (applied.tag === "needsHoles")

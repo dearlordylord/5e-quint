@@ -20,10 +20,7 @@ import { thrownWeaponLandingIssue } from "./thrown-weapon-attack.ts";
 
 import { optionalProperty } from "../optional-property.ts";
 import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
-import {
-  damageAmount as toDamageAmount,
-  type ReadonlyNonEmptyArray,
-} from "@dnd/shared/types";
+import { type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import {

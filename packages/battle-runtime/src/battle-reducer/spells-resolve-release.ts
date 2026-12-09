@@ -14,7 +14,6 @@ import {
   spendAction,
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import { damageAmount as toDamageAmount } from "@dnd/shared/types";
 import {
   attackRollHits,
   attackRollResultIsValid,

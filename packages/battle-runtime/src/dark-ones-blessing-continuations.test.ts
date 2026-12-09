@@ -59,7 +59,10 @@ if (blessingProfile === null || blessingProfile === "unsupported") {
 const blessingRef = { unit: blessing, supportProfiles: [blessingProfile] };
 
 function warlock(hordeBreaker = false) {
-  const classLevels = [
+  const classLevels: [
+    { className: "warlock"; level: ReturnType<typeof classLevel> },
+    ...{ className: "ranger"; level: ReturnType<typeof classLevel> }[],
+  ] = [
     { className: "warlock" as const, level: classLevel(3) },
     ...(hordeBreaker
       ? [{ className: "ranger" as const, level: classLevel(3) }]
@@ -179,6 +182,8 @@ describe("Dark One's Blessing damage continuations", () => {
       pendingConcentration,
       "concentrationSavingThrow",
     );
+    if (pendingConcentration.tag !== "needsHoles")
+      throw new Error("Expected pending continuation holes.");
     const afterConcentration = resolveBattleSubject({
       state: pendingConcentration.state,
       subject,
@@ -194,11 +199,15 @@ describe("Dark One's Blessing damage continuations", () => {
       afterConcentration,
       "damageRelationshipDecisions",
     );
+    if (afterConcentration.tag !== "needsHoles")
+      throw new Error("Expected pending continuation holes.");
     const receiptPending = resolveBattleSubject({
       state: afterConcentration.state,
       subject,
       fills: [enemyAnswer(relationship)],
     });
+    if (receiptPending.tag !== "needsHoles")
+      throw new Error("Expected pending continuation holes.");
     const receipt = requireHole(receiptPending, "temporaryHitPointChoice");
     expect(receipt).toMatchObject({
       recipientId: fighterId,
@@ -273,6 +282,8 @@ describe("Dark One's Blessing damage continuations", () => {
         attackDamageDispositionFill(disposition, { kind: "ordinaryDamage" }),
       ],
     });
+    if (pending.tag !== "needsHoles")
+      throw new Error("Expected pending continuation holes.");
     const interrupt = requireHole(pending, "interruptDecision");
     const frontier = battleFrontierInterruptDecisionForState(pending.state);
     if (frontier === null)

@@ -8,7 +8,6 @@ import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
   DamageAmount,
   type DamageType,
-  damageAmount as toDamageAmount,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 
