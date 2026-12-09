@@ -2695,7 +2695,7 @@ export type BattleDamageRelationshipQuestion =
   BattleDamageRelationshipQuestionFacts & {
     readonly questionId: BattleDamageRelationshipQuestionId;
   };
-export type BattleDamageRelationshipDecision =
+export type BattleDamageRelationshipDecisionFacts =
   | (Extract<
       BattleDamageRelationshipQuestionFacts,
       { readonly kind: "targetDamagedByCasterOrAlly" }
@@ -2704,6 +2704,20 @@ export type BattleDamageRelationshipDecision =
       BattleDamageRelationshipQuestionFacts,
       { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
     > & { readonly targetIsEnemy: boolean });
+export type BattleDamageRelationshipDecision =
+  | Extract<
+      BattleDamageRelationshipDecisionFacts,
+      { readonly kind: "targetDamagedByCasterOrAlly" }
+    >
+  | (Extract<
+      BattleDamageRelationshipDecisionFacts,
+      { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
+    > & {
+      readonly temporaryHitPointReceipt: {
+        readonly tag: "settled";
+        readonly choice: BattleTemporaryHitPointChoice;
+      };
+    });
 export type BattleDamageRelationshipDecisions = readonly [
   BattleDamageRelationshipDecision,
   ...BattleDamageRelationshipDecision[],

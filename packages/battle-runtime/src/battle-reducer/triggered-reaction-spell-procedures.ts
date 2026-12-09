@@ -39,7 +39,7 @@ import {
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
 } from "./damage-helpers.ts";
-import { damageRelationshipDecisionHole } from "./damage-relationship-decisions.ts";
+import { damageRelationshipDecisionFillCheck } from "./damage-relationship-decisions.ts";
 import {
   maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
@@ -725,24 +725,23 @@ export function resolveTriggeredReactionSaveGatedDamage(
     fillSet.damageDispositions,
     input.frame.damageSourceId,
   );
-  const relationshipCheck = fillSet.damageRelationshipDecisions.check(
-    fillSet.damageRoll.holeId,
-    damageAmount <= 0
-      ? null
-      : damageRelationshipDecisionHole({
-          state: input.state,
-          damageEventHoleId: fillSet.damageRoll.holeId,
-          damageSourceId: input.subject.reactorId,
-          targets: [
+  const relationshipCheck = damageRelationshipDecisionFillCheck({
+    state: input.state,
+    damageEventHoleId: fillSet.damageRoll.holeId,
+    damageSourceId: input.subject.reactorId,
+    targets:
+      damageAmount <= 0
+        ? []
+        : [
             {
               targetId: input.frame.damageSourceId,
               damageAmount: toDamageAmount(damageAmount),
               damageDisposition,
             },
           ],
-          spatialFacts: fillSet.targetSpatialFacts,
-        }),
-  );
+    spatialFacts: fillSet.targetSpatialFacts,
+    decisionsByRelationshipHole: fillSet.damageRelationshipDecisions,
+  });
   if (relationshipCheck.tag === "needsHoles") {
     return needsHolesResult(
       input.state,

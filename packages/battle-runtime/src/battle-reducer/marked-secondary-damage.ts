@@ -55,6 +55,7 @@ import {
 } from "./damage-helpers.ts";
 import {
   damageRelationshipDecisionHole,
+  damageRelationshipDecisionFillCheck,
   DamageRelationshipDecisionsByHole,
 } from "./damage-relationship-decisions.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
@@ -1041,18 +1042,37 @@ function readSecondaryDamageRelationship(
   if (relationship !== null) {
     const answer = answers.read(relationship);
     if (answer.tag !== "answered") return answer;
-    const parsed = DamageRelationshipDecisionsByHole.parse({
-      fills: [answer.fill],
-      damageEventHoleIds: new Set([hit.damageRollId]),
-      owner: "a damage feature",
-    });
-    if (parsed.tag !== "ok") return parsed;
-    const checked = parsed.decisionsByRelationshipHole.check(
-      hit.damageRollId,
-      relationship,
-    );
-    if (checked.tag !== "ok") return checked;
-    relationshipDecisions = checked.decisions;
+    const fills: BattleFill[] = [answer.fill];
+    for (;;) {
+      const parsed = DamageRelationshipDecisionsByHole.parse({
+        fills,
+        damageEventHoleIds: new Set([hit.damageRollId]),
+        owner: "a damage feature",
+      });
+      if (parsed.tag !== "ok") return parsed;
+      const checked = damageRelationshipDecisionFillCheck({
+        state,
+        damageEventHoleId: hit.damageRollId,
+        damageSourceId: hit.ownerId,
+        targets: [
+          {
+            targetId: hit.target.combatantId,
+            damageAmount: amount,
+            damageDisposition,
+          },
+        ],
+        spatialFacts,
+        decisionsByRelationshipHole: parsed.decisionsByRelationshipHole,
+      });
+      if (checked.tag === "invalid") return checked;
+      if (checked.tag === "ok") {
+        relationshipDecisions = checked.decisions;
+        break;
+      }
+      const receipt = answers.read(checked.holes[0]);
+      if (receipt.tag !== "answered") return receipt;
+      fills.push(receipt.fill);
+    }
   }
   return { tag: "ok", relationshipDecisions };
 }

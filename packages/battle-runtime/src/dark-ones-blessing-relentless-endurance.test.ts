@@ -277,11 +277,40 @@ describe("Dark One's Blessing and Relentless Endurance damage occurrence", () =>
       });
       expect(session.state.combatants.get(targetId)?.hp).toBe(scenario.hp);
       expect(session.state.combatants.get(attackerId)?.tempHp).toBe(8);
-      fills.push({
+      const receiptFill: BattleFill = {
         kind: "temporaryHitPointChoice",
         holeId: receipt.holeId,
         value: scenario.award === 6 ? "replaceWithGranted" : "keepExisting",
-      });
+      };
+      expect(
+        resolveBattleSubject({
+          state: session.state,
+          subject,
+          fills: [...fills, receiptFill, receiptFill],
+        }),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      const deniedRelationship = fills.map(
+        (fill): BattleFill =>
+          fill.kind === "damageRelationshipDecisions"
+            ? {
+                ...fill,
+                answers: [
+                  { ...fill.answers[0], answer: false },
+                  ...fill.answers
+                    .slice(1)
+                    .map((answer) => ({ ...answer, answer: false })),
+                ],
+              }
+            : fill,
+      );
+      expect(
+        resolveBattleSubject({
+          state: session.state,
+          subject,
+          fills: [...deniedRelationship, receiptFill],
+        }),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      fills.push(receiptFill);
     }
     const result = resolve();
     expect(
@@ -290,6 +319,8 @@ describe("Dark One's Blessing and Relentless Endurance damage occurrence", () =>
     ).toBe("resolved");
     if (result.tag !== "resolved")
       throw new Error("Expected completed attack damage.");
+    expect(result.state.currentTurnResources.actionResources).toHaveLength(0);
+    expect(resolve()).toEqual(result);
     expect(result.state.combatants.get(targetId)?.hp).toBe(scenario.nextHp);
     expect(result.state.combatants.get(attackerId)?.tempHp).toBe(
       scenario.award,

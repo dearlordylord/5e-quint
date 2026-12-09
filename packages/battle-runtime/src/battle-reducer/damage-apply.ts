@@ -481,7 +481,7 @@ function battleCreatureStateAfterHitPointIncrease(
   );
 }
 
-export function applyBattleHitPointDamage(input: {
+export type BattleHitPointDamageApplication = {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
   readonly damageAmount: number;
@@ -496,7 +496,24 @@ export function applyBattleHitPointDamage(input: {
   readonly spatialFacts?: readonly BattleTargetSpatialFact[];
   readonly relationshipDecisions?: BattleDamageRelationshipDecisions;
   readonly suppressLinkedDefenseResistanceDamageShareDamageShare?: true;
-}): BattleState {
+};
+
+export function applyBattleHitPointDamage(
+  input: BattleHitPointDamageApplication,
+): BattleState {
+  return finishBattleHitPointDamage(input, prepareBattleHitPointDamage(input));
+}
+
+// Receipt planning uses this same lifecycle boundary as actual damage. Keep the
+// immediate HP result because subsequent lifecycle cleanup can promote a target.
+export type PreparedBattleHitPointDamage = {
+  readonly state: BattleState;
+  readonly targetHpAfterDamage: Hp;
+};
+
+export function prepareBattleHitPointDamage(
+  input: BattleHitPointDamageApplication,
+): PreparedBattleHitPointDamage {
   const damaged = applyHpDamage(input.target, input.damageAmount, {
     deathFailuresAtZeroHp: input.deathFailuresAtZeroHp,
     ...optionalProperty("damageDisposition", input.damageDisposition),
@@ -560,10 +577,22 @@ export function applyBattleHitPointDamage(input: {
           input.saveGatedConditionDamageRepeatSave.occurrenceKey,
         )
       : afterShakeEndedConditions;
+  return {
+    state: afterSaveGatedConditionWithRepeat,
+    targetHpAfterDamage: damaged.hp,
+  };
+}
+
+export function finishBattleHitPointDamage(
+  input: BattleHitPointDamageApplication,
+  prepared: PreparedBattleHitPointDamage,
+): BattleState {
+  const beforeAwards = prepared.state;
+  const targetId = input.target.combatantId;
   const afterEnemyZeroHitPointTemporaryHitPoints =
     input.damageAmount > 0
       ? applyEnemyZeroHitPointTemporaryHitPointsAwards({
-          state: afterSaveGatedConditionWithRepeat,
+          state: beforeAwards,
           damageSourceId: input.damageSourceId,
           targetId,
           targetReducedToZeroHitPoints: damageReducesTargetToZeroHitPoints({
@@ -574,13 +603,13 @@ export function applyBattleHitPointDamage(input: {
           spatialFacts: input.spatialFacts ?? [],
           relationshipDecisions: input.relationshipDecisions ?? [],
         })
-      : afterSaveGatedConditionWithRepeat;
+      : beforeAwards;
   const afterFamiliar =
     applySpawnedCompanionZeroHitPointDisappearanceAfterDamage({
       state: afterEnemyZeroHitPointTemporaryHitPoints,
       targetId,
       priorHp: input.target.hp,
-      nextHp: damaged.hp,
+      nextHp: prepared.targetHpAfterDamage,
     });
   const afterLinkedDefenseResistanceDamageShareDamageShare =
     input.damageAmount > 0 &&
@@ -621,7 +650,9 @@ function applyEnemyZeroHitPointTemporaryHitPointsAwards(input: {
     }
     combatants = new Map(combatants).set(
       award.beneficiaryId,
-      applyTemporaryHitPoints(beneficiary, award.temporaryHitPoints),
+      award.receipt === "keepExisting"
+        ? beneficiary
+        : { ...beneficiary, tempHp: award.temporaryHitPoints },
     );
   }
   return combatants === input.state.combatants

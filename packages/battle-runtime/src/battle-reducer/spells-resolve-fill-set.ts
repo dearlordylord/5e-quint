@@ -67,7 +67,10 @@ import {
 import { validateUniqueAttackSightFacts } from "./attack-fill-set.ts";
 import { isSaveGatedConditionWithRepeatDamageRepeatSaveFill } from "./staged-condition-repeat-save.ts";
 
-import { DamageRelationshipDecisionsByHole } from "./damage-relationship-decisions.ts";
+import {
+  isEnemyZeroHitPointTemporaryHitPointChoice,
+  DamageRelationshipDecisionsByHole,
+} from "./damage-relationship-decisions.ts";
 import {
   isDuplicateHitInterceptionDuplicateRollFill,
   duplicateHitInterceptionRollHoleId,
@@ -396,7 +399,10 @@ function partitionSpellTemporaryHitPointChoices(
     { readonly kind: "temporaryHitPointChoice" }
   >[] = [];
   for (const fill of fills) {
-    if (fill.kind === "temporaryHitPointChoice")
+    if (
+      fill.kind === "temporaryHitPointChoice" &&
+      !isEnemyZeroHitPointTemporaryHitPointChoice(fill)
+    )
       temporaryHitPointChoices.push(fill);
     else ordinaryFills.push(fill);
   }
@@ -568,7 +574,10 @@ export function spellFillSet(
     });
     if (isSpatialQualificationIssue(enemyProximity)) return enemyProximity;
 
-    if (fill.kind === "damageRelationshipDecisions") {
+    if (
+      fill.kind === "damageRelationshipDecisions" ||
+      isEnemyZeroHitPointTemporaryHitPointChoice(fill)
+    ) {
       continue;
     }
     if (fill.kind === "turnConstraintSomaticSpellFailureOutcome") {

@@ -67,6 +67,7 @@ import { validateUniqueAttackSightFacts } from "./attack-fill-set.ts";
 import {
   DamageRelationshipDecisionsByHole,
   damageRelationshipDecisionFillCheck,
+  isEnemyZeroHitPointTemporaryHitPointChoice,
 } from "./damage-relationship-decisions.ts";
 import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import {
@@ -1151,7 +1152,10 @@ export function chainedSpellFillSet(
   let reactionSpellTargetFactsFilled = false;
 
   for (const fill of fills) {
-    if (fill.kind === "damageRelationshipDecisions") {
+    if (
+      fill.kind === "damageRelationshipDecisions" ||
+      isEnemyZeroHitPointTemporaryHitPointChoice(fill)
+    ) {
       continue;
     }
     if (fill.kind === "turnConstraintSomaticSpellFailureOutcome") {

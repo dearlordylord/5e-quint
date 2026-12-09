@@ -1,7 +1,7 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.enemy-zero-hit-point-temporary-hit-points
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-02 warlock_dark_ones_blessing
-// UNIT-IDENTITY-REPLAY: L3PUTB-02 warlock_dark_ones_blessing doSelfKill doNearbyOtherKill doRejectOutOfRangeOtherKill doRejectNonEnemyKill doMinimumTemporaryHitPoints doTemporaryHitPointReplacement
+// UNIT-IDENTITY-REPLAY: L3PUTB-02 warlock_dark_ones_blessing doSelfKill doNearbyOtherKill doRejectOutOfRangeOtherKill doRejectNonEnemyKill doMinimumTemporaryHitPoints doTemporaryHitPointReplacement doGainLowerTemporaryHitPoints
 import { classLevel, Hp, movementFeet } from "@dnd/shared/types";
 
 import {
@@ -39,7 +39,8 @@ type DarkOnesBlessingLastResult =
   | "outOfRangeRejected"
   | "nonEnemyRejected"
   | "minimumTemporaryHitPoints"
-  | "temporaryHitPointReplacement";
+  | "temporaryHitPointReplacement"
+  | "gainLowerTemporaryHitPoints";
 
 const DARK_ONES_BLESSING_SCENARIO_OUTCOME_BY_TAG = {
   Init: "init",
@@ -49,6 +50,7 @@ const DARK_ONES_BLESSING_SCENARIO_OUTCOME_BY_TAG = {
   NonEnemyRejected: "nonEnemyRejected",
   MinimumTemporaryHitPoints: "minimumTemporaryHitPoints",
   TemporaryHitPointReplacement: "temporaryHitPointReplacement",
+  GainLowerTemporaryHitPoints: "gainLowerTemporaryHitPoints",
 } as const;
 
 type DarkOnesBlessingProjection = {
@@ -176,9 +178,26 @@ defineSelectedIdentityReplayAndQntReplay({
                 warlockCha: 16,
                 warlockLevel: 3,
                 warlockTempHp: 8,
+                receipt: "keepExisting",
               }),
               enemyId,
               "temporaryHitPointReplacement",
+            ),
+        },
+        {
+          actionName: "doGainLowerTemporaryHitPoints",
+          discover: () =>
+            projectBattleState(
+              damageEnemyToZero({
+                damageSourceId: warlockId,
+                targetId: enemyId,
+                warlockCha: 16,
+                warlockLevel: 3,
+                warlockTempHp: 8,
+                receipt: "replaceWithGranted",
+              }),
+              enemyId,
+              "gainLowerTemporaryHitPoints",
             ),
         },
       ],
@@ -216,6 +235,7 @@ function damageEnemyToZero(input: {
   readonly warlockLevel: number;
   readonly warlockTempHp?: number;
   readonly targetIsEnemy?: boolean;
+  readonly receipt?: "keepExisting" | "replaceWithGranted";
   readonly spatialRelationships?: readonly {
     readonly damageSourceId: CombatantId;
     readonly targetId: CombatantId;
@@ -244,7 +264,13 @@ function damageEnemyToZero(input: {
       ? {}
       : {
           relationshipDecisions: [
-            darkOnesBlessingEnemyDecision(state, input.targetId),
+            {
+              ...darkOnesBlessingEnemyDecision(state, input.targetId),
+              temporaryHitPointReceipt: {
+                tag: "settled",
+                choice: input.receipt ?? "replaceWithGranted",
+              },
+            },
           ],
         }),
   });
@@ -316,13 +342,17 @@ function darkOnesBlessingRangeFact(
 function darkOnesBlessingEnemyDecision(
   state: BattleState,
   targetId: CombatantId,
-): BattleDamageRelationshipDecision {
+): Extract<
+  BattleDamageRelationshipDecision,
+  { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
+> {
   return {
     kind: "enemyZeroHitPointTemporaryHitPoints",
     beneficiaryId: warlockId,
     targetId,
     procedureRef: darkOnesBlessingProcedureRef(state),
     targetIsEnemy: true,
+    temporaryHitPointReceipt: { tag: "settled", choice: "replaceWithGranted" },
   };
 }
 
