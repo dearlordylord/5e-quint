@@ -1,4 +1,3 @@
-import { fromNullishOr } from "effect/Array";
 import type { SpellSaveTargetSelection } from "./saving-throw-cover.ts";
 import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spell-created-held-object
@@ -379,6 +378,15 @@ export type SpellFillSet =
     }
   | { readonly tag: "invalid"; readonly message: string };
 
+function targetSpatialFactsFromFill(
+  fill: Pick<
+    Extract<BattleFill, { readonly kind: "targetChoice" }>,
+    "spatialFacts"
+  >,
+): readonly BattleTargetSpatialFact[] {
+  return fill.spatialFacts ?? [];
+}
+
 function partitionSpellTemporaryHitPointChoices(
   fills: readonly BattleFill[],
   invocation: RuntimeSpellProcedure,
@@ -624,7 +632,7 @@ export function spellFillSet(
       }
       /* v8 ignore stop -- @preserve */
       targetId = fill.value;
-      targetSpatialFacts = fill.spatialFacts ?? [];
+      targetSpatialFacts = targetSpatialFactsFromFill(fill);
       targetEnemyProximity = enemyProximity;
       targetRelationshipFacts = parsed?.fill.relationshipFacts ?? [];
       const sightFactValidation = attackSightFactValidation(targetSpatialFacts);
@@ -1291,7 +1299,7 @@ export function spellFillSet(
       savingThrowOutcomes = effectiveSavingThrowOutcomeFill.value;
       targetSpatialFacts = [
         ...targetSpatialFacts,
-        ...fromNullishOr(fill.spatialFacts),
+        ...targetSpatialFactsFromFill(fill),
       ];
       const parsedRelationshipFacts = parseSavingThrowRelationshipFacts(
         fill.relationshipFacts ?? [],
