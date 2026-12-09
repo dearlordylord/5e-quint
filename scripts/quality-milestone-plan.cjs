@@ -17,6 +17,7 @@ const PRE_BUILD_CHECKS = Object.freeze([
   check("workspace-quality-inventory", ["check:workspace-quality-inventory"]),
   check("markdown-links", ["check:markdown-links"]),
   check("script-contracts", ["check:script-contracts"]),
+  check("instruction-audit-self-test", ["check:instruction-audit:self-test"]),
   check("mbt-driver-closure", ["check:mbt-driver-closure"]),
   check("qnt-proof-closure", ["check:qnt-proof-closure"]),
   check("qnt-proof-timing-report", ["check:qnt-proof-timing-report"]),
