@@ -329,181 +329,186 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
     },
   );
 
-  test("ordinary Attack damage emits and consumes an event-scoped enemy decision", () => {
-    const session = darkOnesBlessingSession({
-      warlockCha: 16,
-      warlockLevel: 3,
-    });
-    const state = session.state;
-    const act = discoverBattleActs(session).find(
-      (candidate) =>
-        candidate.subject.tag === "action" &&
-        candidate.subject.action === "attack",
-    );
-    if (act?.subject.tag !== "action" || act.subject.action !== "attack") {
-      throw new Error("Expected an ordinary Attack act.");
-    }
-    const target = findHole(act.initialHoles, "targetChoice");
-    const targetChoice = targetFill(target, enemyId);
-    const awaitingAttackRoll = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [targetChoice],
-    });
-    const attackRoll = findHole(
-      awaitingAttackRoll.tag === "needsHoles"
-        ? battleResolutionHolesForTest(awaitingAttackRoll)
-        : [],
-      "attackRoll",
-    );
-    const attack = attackRollFill(attackRoll, {
-      total: 20,
-      naturalD20: 15,
-    });
-    expect(
-      resolveBattleSubject({
-        state,
-        subject: act.subject,
-        fills: [
-          targetChoice,
-          attackRollFill(attackRoll, { total: 1, naturalD20: 2 }),
-          {
-            kind: "damageRelationshipDecisions",
-            holeId: holeId(`${String(attackRoll.holeId)}:relationships`),
-            answers: [
-              {
-                questionId: damageRelationshipQuestionId(["orphan"]),
-                answer: true,
-              },
-            ],
-          },
-        ],
-      }),
-    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
-    const awaitingDamage = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [targetChoice, attack],
-    });
-    const damage = findHole(
-      awaitingDamage.tag === "needsHoles"
-        ? battleResolutionHolesForTest(awaitingDamage)
-        : [],
-      "rolledDice",
-    );
-    expect(
-      resolveBattleSubject({
-        state,
-        subject: act.subject,
-        fills: [targetChoice, attack, damageRollFill(damage, 1)],
-      }),
-    ).toMatchObject({ tag: "resolved" });
-    const damageFill = damageRollFill(damage, 8);
-    const awaitingDisposition = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [targetChoice, attack, damageFill],
-    });
-    const disposition = findHole(
-      awaitingDisposition.tag === "needsHoles"
-        ? battleResolutionHolesForTest(awaitingDisposition)
-        : [],
-      "attackDamageDisposition",
-    );
-    const dispositionFill = {
-      kind: "attackDamageDisposition",
-      holeId: disposition.holeId,
-      value: { kind: "ordinaryDamage" },
-    } as const;
-    const awaitingRelationship = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [targetChoice, attack, damageFill, dispositionFill],
-    });
-    if (awaitingRelationship.tag !== "needsHoles") {
-      throw new Error(
-        `Expected Attack relationship holes, received ${awaitingRelationship.tag}${
-          awaitingRelationship.tag === "invalid"
-            ? `: ${awaitingRelationship.message}`
-            : ""
-        }.`,
+  test.each(["event", "target"] as const)(
+    "ordinary Attack rejects absent %s relationship answers and settles hit decisions",
+    (address) => {
+      const session = darkOnesBlessingSession({
+        warlockCha: 16,
+        warlockLevel: 3,
+      });
+      const state = session.state;
+      const act = discoverBattleActs(session).find(
+        (candidate) =>
+          candidate.subject.tag === "action" &&
+          candidate.subject.action === "attack",
       );
-    }
-    const relationship = findHole(
-      battleResolutionHolesForTest(awaitingRelationship),
-      "damageRelationshipDecisions",
-    );
-    if (relationship.kind !== "damageRelationshipDecisions") {
-      throw new Error("Expected a damage relationship hole.");
-    }
-    assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
-      snapshot: awaitingRelationship.snapshot,
-      subject: act.subject,
-      holes: battleResolutionHolesForTest(awaitingRelationship),
-    });
-    expect(relationship).toMatchObject({
-      damageEventHoleId: damage.holeId,
-      damageSourceId: warlockId,
-      questions: [
-        {
-          kind: "enemyZeroHitPointTemporaryHitPoints",
-          beneficiaryId: warlockId,
-          targetId: enemyId,
-          procedureRef: darkOnesBlessingRangeFactForState(
-            state,
-            warlockId,
-            enemyId,
-          ).sourceProcedureRef,
-        },
-      ],
-    });
-    expect(relationship).not.toHaveProperty("targetIds");
-    const relationshipAnswer = {
-      questionId: relationship.questions[0].questionId,
-      answer: true,
-    } as const;
-
-    expect(
-      resolveBattleSubject({
+      if (act?.subject.tag !== "action" || act.subject.action !== "attack") {
+        throw new Error("Expected an ordinary Attack act.");
+      }
+      const target = findHole(act.initialHoles, "targetChoice");
+      const targetChoice = targetFill(target, enemyId);
+      const awaitingAttackRoll = resolveBattleSubject({
         state,
         subject: act.subject,
-        fills: [
-          targetChoice,
-          attack,
-          damageFill,
-          dispositionFill,
-          {
-            kind: "damageRelationshipDecisions",
-            holeId: relationship.holeId,
-            answers: [relationshipAnswer],
-          },
-          {
-            kind: "damageRelationshipDecisions",
-            holeId: holeId(`${String(attack.holeId)}:relationships`),
-            answers: [relationshipAnswer],
-          },
-        ],
-      }),
-    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
-
-    expect(
-      resolveBattleSubject({
+        fills: [targetChoice],
+      });
+      const attackRoll = findHole(
+        awaitingAttackRoll.tag === "needsHoles"
+          ? battleResolutionHolesForTest(awaitingAttackRoll)
+          : [],
+        "attackRoll",
+      );
+      const attack = attackRollFill(attackRoll, {
+        total: 20,
+        naturalD20: 15,
+      });
+      expect(
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [
+            targetChoice,
+            attackRollFill(attackRoll, { total: 1, naturalD20: 2 }),
+            {
+              kind: "damageRelationshipDecisions",
+              holeId: holeId(
+                `${String(attackRoll.holeId)}:relationships${address === "target" ? `:${JSON.stringify(enemyId)}` : ""}`,
+              ),
+              answers: [
+                {
+                  questionId: damageRelationshipQuestionId(["orphan"]),
+                  answer: true,
+                },
+              ],
+            },
+          ],
+        }),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      const awaitingDamage = resolveBattleSubject({
         state,
         subject: act.subject,
-        fills: [
-          targetChoice,
-          attack,
-          damageFill,
-          dispositionFill,
+        fills: [targetChoice, attack],
+      });
+      const damage = findHole(
+        awaitingDamage.tag === "needsHoles"
+          ? battleResolutionHolesForTest(awaitingDamage)
+          : [],
+        "rolledDice",
+      );
+      expect(
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [targetChoice, attack, damageRollFill(damage, 1)],
+        }),
+      ).toMatchObject({ tag: "resolved" });
+      const damageFill = damageRollFill(damage, 8);
+      const awaitingDisposition = resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [targetChoice, attack, damageFill],
+      });
+      const disposition = findHole(
+        awaitingDisposition.tag === "needsHoles"
+          ? battleResolutionHolesForTest(awaitingDisposition)
+          : [],
+        "attackDamageDisposition",
+      );
+      const dispositionFill = {
+        kind: "attackDamageDisposition",
+        holeId: disposition.holeId,
+        value: { kind: "ordinaryDamage" },
+      } as const;
+      const awaitingRelationship = resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [targetChoice, attack, damageFill, dispositionFill],
+      });
+      if (awaitingRelationship.tag !== "needsHoles") {
+        throw new Error(
+          `Expected Attack relationship holes, received ${awaitingRelationship.tag}${
+            awaitingRelationship.tag === "invalid"
+              ? `: ${awaitingRelationship.message}`
+              : ""
+          }.`,
+        );
+      }
+      const relationship = findHole(
+        battleResolutionHolesForTest(awaitingRelationship),
+        "damageRelationshipDecisions",
+      );
+      if (relationship.kind !== "damageRelationshipDecisions") {
+        throw new Error("Expected a damage relationship hole.");
+      }
+      assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
+        snapshot: awaitingRelationship.snapshot,
+        subject: act.subject,
+        holes: battleResolutionHolesForTest(awaitingRelationship),
+      });
+      expect(relationship).toMatchObject({
+        damageEventHoleId: damage.holeId,
+        damageSourceId: warlockId,
+        questions: [
           {
-            kind: "damageRelationshipDecisions",
-            holeId: relationship.holeId,
-            answers: [relationshipAnswer],
+            kind: "enemyZeroHitPointTemporaryHitPoints",
+            beneficiaryId: warlockId,
+            targetId: enemyId,
+            procedureRef: darkOnesBlessingRangeFactForState(
+              state,
+              warlockId,
+              enemyId,
+            ).sourceProcedureRef,
           },
         ],
-      }),
-    ).toMatchObject({ tag: "resolved" });
-  });
+      });
+      expect(relationship).not.toHaveProperty("targetIds");
+      const relationshipAnswer = {
+        questionId: relationship.questions[0].questionId,
+        answer: true,
+      } as const;
+
+      expect(
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [
+            targetChoice,
+            attack,
+            damageFill,
+            dispositionFill,
+            {
+              kind: "damageRelationshipDecisions",
+              holeId: relationship.holeId,
+              answers: [relationshipAnswer],
+            },
+            {
+              kind: "damageRelationshipDecisions",
+              holeId: holeId(`${String(attack.holeId)}:relationships`),
+              answers: [relationshipAnswer],
+            },
+          ],
+        }),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+
+      expect(
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [
+            targetChoice,
+            attack,
+            damageFill,
+            dispositionFill,
+            {
+              kind: "damageRelationshipDecisions",
+              holeId: relationship.holeId,
+              answers: [relationshipAnswer],
+            },
+          ],
+        }),
+      ).toMatchObject({ tag: "resolved" });
+    },
+  );
 
   test.each([
     { initial: 0, choice: null, final: 6 },
