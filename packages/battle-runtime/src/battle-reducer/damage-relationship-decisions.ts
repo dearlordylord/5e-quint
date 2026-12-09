@@ -22,10 +22,12 @@ import type { CombatantId } from "../identity.ts";
 import {
   enemyZeroHitPointTemporaryHitPointsProcedures,
   enemyZeroHitPointTemporaryHitPointsTriggerApplies,
-  enemyZeroHitPointTransitionOccurs,
 } from "./enemy-zero-hit-point-temporary-hit-points.ts";
 import { damageRelationshipQuestionId } from "./damage-relationship-question-id.ts";
-import { applyHpDamage } from "./damage-apply.ts";
+import {
+  applyHpDamage,
+  damageReducesTargetToZeroHitPoints,
+} from "./damage-apply.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
 
 export type DamageRelationshipDecisionParseResult =
@@ -158,9 +160,10 @@ export function damageRelationshipDecisionHole(input: {
       ...optionalProperty("damageDisposition", application.damageDisposition),
     });
     if (
-      enemyZeroHitPointTransitionOccurs({
-        priorHitPoints: priorTarget.hp,
-        nextHitPoints: damagedTarget.hp,
+      damageReducesTargetToZeroHitPoints({
+        target: priorTarget,
+        damageAmount: application.damageAmount,
+        damageDisposition: application.damageDisposition,
       })
     ) {
       zeroHitPointTransitionTargets.add(application.targetId);

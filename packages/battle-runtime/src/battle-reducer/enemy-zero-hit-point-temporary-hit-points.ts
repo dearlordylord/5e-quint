@@ -28,17 +28,13 @@ export function enemyZeroHitPointTemporaryHitPointsAwards(input: {
   readonly state: BattleState;
   readonly damageSourceId: CombatantId | undefined;
   readonly targetId: CombatantId;
-  readonly priorTarget: BattleCreatureState;
-  readonly damagedTarget: BattleCreatureState;
+  readonly targetReducedToZeroHitPoints: boolean;
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
   readonly relationshipDecisions: readonly BattleDamageRelationshipDecision[];
 }): readonly EnemyZeroHitPointTemporaryHitPointsAward[] {
   if (
     input.damageSourceId === undefined ||
-    !enemyZeroHitPointTransitionOccurs({
-      priorHitPoints: input.priorTarget.hp,
-      nextHitPoints: input.damagedTarget.hp,
-    })
+    !input.targetReducedToZeroHitPoints
   ) {
     return [];
   }
@@ -65,13 +61,6 @@ export function enemyZeroHitPointTemporaryHitPointsAwards(input: {
   }
 
   return awards;
-}
-
-export function enemyZeroHitPointTransitionOccurs(input: {
-  readonly priorHitPoints: Hp;
-  readonly nextHitPoints: Hp;
-}): boolean {
-  return input.priorHitPoints > 0 && input.nextHitPoints === 0;
 }
 
 function isCharacterBattleCreatureState(

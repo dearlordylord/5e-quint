@@ -566,8 +566,11 @@ export function applyBattleHitPointDamage(input: {
           state: afterSaveGatedConditionWithRepeat,
           damageSourceId: input.damageSourceId,
           targetId,
-          priorTarget: input.target,
-          damagedTarget: damaged,
+          targetReducedToZeroHitPoints: damageReducesTargetToZeroHitPoints({
+            target: input.target,
+            damageAmount: input.damageAmount,
+            damageDisposition: input.damageDisposition,
+          }),
           spatialFacts: input.spatialFacts ?? [],
           relationshipDecisions: input.relationshipDecisions ?? [],
         })
@@ -602,8 +605,7 @@ function applyEnemyZeroHitPointTemporaryHitPointsAwards(input: {
   readonly state: BattleState;
   readonly damageSourceId: CombatantId | undefined;
   readonly targetId: CombatantId;
-  readonly priorTarget: BattleCreatureState;
-  readonly damagedTarget: BattleCreatureState;
+  readonly targetReducedToZeroHitPoints: boolean;
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
   readonly relationshipDecisions: readonly BattleDamageRelationshipDecision[];
 }): BattleState {
@@ -1325,6 +1327,24 @@ function damageMeetsHitPointMaximumDeathTest(input: {
   return (
     input.hpDamage > 0 &&
     input.hpDamage - input.currentHp >= input.hitPointMaximum
+  );
+}
+
+export function damageReducesTargetToZeroHitPoints(input: {
+  readonly target: BattleCreatureState;
+  readonly damageAmount: number;
+  readonly damageDisposition?: BattleAttackDamageDisposition | undefined;
+}): boolean {
+  const projection = hpDamageProjection(input.target, input.damageAmount);
+  // Composition choice in https://github.com/dearlordylord/5e-quint/issues/739:
+  // observe the original lethal occurrence after
+  // Temporary HP absorption, before Relentless Endurance replaces the final HP.
+  // Knock Out instead leaves 1 HP without a zero-HP occurrence.
+  return (
+    !zeroHpLifecycleIsTerminal(input.target) &&
+    input.damageDisposition?.kind !== "knockOut" &&
+    projection.currentHp > 0 &&
+    projection.nextHp === 0
   );
 }
 
