@@ -18,7 +18,7 @@ import {
 import {
   DamageRelationshipDecisionsByHole,
   damageRelationshipDecisionHole,
-  damageRelationshipDecisionFillCheck,
+  resolveDamageRelationshipApplication,
 } from "./battle-reducer/damage-relationship-decisions.ts";
 import { damageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 
@@ -158,14 +158,21 @@ describe("damage relationship decision protocol", () => {
         },
       ],
     });
+    const damageTarget = relationshipState.combatants.get(goblinId);
+    if (damageTarget === undefined)
+      throw new Error("Expected relationship damage target.");
     expect(
-      damageRelationshipDecisionFillCheck({
-        state: relationshipState,
+      resolveDamageRelationshipApplication({
+        application: {
+          state: relationshipState,
+          target: damageTarget,
+          damageAmount: damageAmount(1),
+          deathFailuresAtZeroHp: 1,
+          damageSourceId: combatantId("synthetic-ally-damager"),
+          saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+        },
         damageEventHoleId,
-        damageSourceId: combatantId("synthetic-ally-damager"),
-        targets: [{ targetId: goblinId, damageAmount: damageAmount(1) }],
-        spatialFacts: [],
-        decisionsByRelationshipHole: parsed.decisionsByRelationshipHole,
+        fills: parsed.decisionsByRelationshipHole.receivedFills(),
       }),
     ).toMatchObject({ tag: "ok" });
 

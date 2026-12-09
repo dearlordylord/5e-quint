@@ -344,7 +344,10 @@ function darkOnesBlessingEnemyDecision(
   targetId: CombatantId,
 ): Extract<
   BattleDamageRelationshipDecision,
-  { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
+  {
+    readonly kind: "enemyZeroHitPointTemporaryHitPoints";
+    readonly targetIsEnemy: true;
+  }
 > {
   return {
     kind: "enemyZeroHitPointTemporaryHitPoints",

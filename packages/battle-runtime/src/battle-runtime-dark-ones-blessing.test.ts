@@ -21,6 +21,7 @@ import {
   characterSeed,
   combatantId,
   damageRollFill,
+  damageRollFillWithGroups,
   discoverBattleActs,
   findHole,
   startBattleSessionRight,
@@ -75,6 +76,134 @@ const unit = unitLibrary.requireUnit(unitId);
 const supportProfile = requireDarkOnesBlessingSupportProfile();
 
 describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
+  test.each(["keepExisting", "replaceWithGranted"] as const)(
+    "Burning Hands derives later zero-HP occurrence after %s receipt",
+    (choice) => {
+      const session = darkOnesBlessingSession({
+        warlockCha: 16,
+        warlockLevel: 3,
+        warlockTempHp: 8,
+        warlockHp: 3,
+        secondWarlock: true,
+        allyBurningHands: true,
+      });
+      const state = session.state;
+      const act = spellAct({ session, spellId: "burning_hands", slotLevel: 1 });
+      const save = findHole(act.initialHoles, "savingThrowOutcome");
+      const base = savingThrowOutcomeFill(save, [
+        { targetId: enemyId, succeeded: false, withoutRoll: true },
+        { targetId: warlockId, succeeded: false, withoutRoll: true },
+      ]);
+      const fills: BattleFill[] = [
+        {
+          ...base,
+          value: {
+            ...base.value,
+            area: {
+              originAnchorId: allyId,
+              affectedTargetIds: [enemyId, warlockId],
+            },
+          },
+          spatialFacts: [
+            darkOnesBlessingRangeFactForState(state, allyId, enemyId),
+            darkOnesBlessingRangeFactForState(
+              state,
+              allyId,
+              warlockId,
+              secondWarlockId,
+            ),
+          ],
+        },
+      ];
+      const replay = () =>
+        resolveBattleSubject({ state, subject: act.subject, fills });
+      const damagePending = replay();
+      const damage = findHole(
+        damagePending.tag === "needsHoles"
+          ? battleResolutionHolesForTest(damagePending)
+          : [],
+        "rolledDice",
+      );
+      fills.push(damageRollFillWithGroups(damage, [[3, 3, 3]]));
+      const firstPending = replay();
+      expect(firstPending).toMatchObject({ tag: "needsHoles" });
+      const first = findHole(
+        firstPending.tag === "needsHoles"
+          ? battleResolutionHolesForTest(firstPending)
+          : [],
+        "damageRelationshipDecisions",
+      );
+      expect(first.questions.map((question) => question.targetId)).toEqual([
+        enemyId,
+      ]);
+      fills.push({
+        kind: "damageRelationshipDecisions",
+        holeId: first.holeId,
+        answers: [
+          { questionId: first.questions[0].questionId, answer: true },
+          ...first.questions.slice(1).map((question) => ({
+            questionId: question.questionId,
+            answer: true,
+          })),
+        ],
+      });
+      const receiptPending = replay();
+      const receipt = findHole(
+        receiptPending.tag === "needsHoles"
+          ? battleResolutionHolesForTest(receiptPending)
+          : [],
+        "temporaryHitPointChoice",
+      );
+      expect(receipt).toMatchObject({
+        recipientId: warlockId,
+        existingTemporaryHitPoints: 8,
+        grantedTemporaryHitPoints: 6,
+      });
+      expect(tempHp(state, warlockId)).toBe(8);
+      fills.push({
+        kind: "temporaryHitPointChoice",
+        holeId: receipt.holeId,
+        value: choice,
+      });
+      let result = replay();
+      if (choice === "replaceWithGranted") {
+        const later = findHole(
+          result.tag === "needsHoles"
+            ? battleResolutionHolesForTest(result)
+            : [],
+          "damageRelationshipDecisions",
+        );
+        expect(later.questions.map((question) => question.targetId)).toEqual([
+          warlockId,
+        ]);
+        fills.push({
+          kind: "damageRelationshipDecisions",
+          holeId: later.holeId,
+          answers: [
+            { questionId: later.questions[0].questionId, answer: true },
+            ...later.questions.slice(1).map((question) => ({
+              questionId: question.questionId,
+              answer: true,
+            })),
+          ],
+        });
+        result = replay();
+      }
+      expect(result.tag).toBe("resolved");
+      if (result.tag !== "resolved")
+        throw new Error("Expected ordered Burning Hands damage settlement.");
+      expect(result.state.combatants.get(warlockId)?.hp).toBe(
+        choice === "keepExisting" ? 2 : 0,
+      );
+      expect(tempHp(result.state, secondWarlockId)).toBe(
+        choice === "keepExisting" ? 0 : 6,
+      );
+      expect(result.state.currentTurnResources.actionResources).toHaveLength(0);
+      expect(replay()).toEqual(result);
+      expect(state.combatants.get(warlockId)?.hp).toBe(3);
+    },
+  );
+
   test.each([
     ["keepExisting", "replaceWithGranted", 6],
     ["replaceWithGranted", "keepExisting", 6],
@@ -740,6 +869,8 @@ function darkOnesBlessingSession(input: {
   readonly warlockLevel: number;
   readonly warlockTempHp?: number;
   readonly secondWarlock?: true;
+  readonly warlockHp?: number;
+  readonly allyBurningHands?: true;
   readonly preparedSpells?: readonly ReturnType<typeof spellRecord>[];
 }): BattleRuntimeSession {
   return startBattleSessionRight({
@@ -778,6 +909,9 @@ function darkOnesBlessingSession(input: {
                 },
               },
         tempHp: input.warlockTempHp ?? 0,
+        ...(input.warlockHp === undefined
+          ? {}
+          : { currentHp: input.warlockHp }),
       }),
       ...(input.secondWarlock === true
         ? [
@@ -812,7 +946,14 @@ function darkOnesBlessingSession(input: {
       characterSeed({
         combatantId: allyId,
         displayName: "Ally",
-        initiative: 15,
+        initiative: input.allyBurningHands ? 25 : 15,
+        spellcasting: input.allyBurningHands
+          ? wizardSpellcasting({
+              cantrips: [],
+              preparedSpells: [spellRecord("burning_hands")],
+              spellSlots: [{ spellLevel: 1, count: 1 }],
+            })
+          : undefined,
       }),
       statBlockCreatureInit({
         combatantId: enemyId,
@@ -876,7 +1017,10 @@ function darkOnesBlessingEnemyDecision(
   beneficiaryId: CombatantId = warlockId,
 ): Extract<
   BattleDamageRelationshipDecision,
-  { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
+  {
+    readonly kind: "enemyZeroHitPointTemporaryHitPoints";
+    readonly targetIsEnemy: true;
+  }
 > {
   const state = darkOnesBlessingBattle({ warlockCha: 16, warlockLevel: 3 });
   const beneficiary = state.combatants.get(beneficiaryId);

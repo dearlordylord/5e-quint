@@ -1709,7 +1709,7 @@ export type BattleInterruptFrame =
   | BattleReplayContinuationFrame
   | BattleAttackDamageContinuationConcentrationFrame
   | BattleAttackDamageContinuationRepeatSaveFrame
-  | BattleAttackDamageContinuationMarkedSecondaryFrame
+  | BattleAttackDamageContinuationConsequencesFrame
   | BattleAttackDamageContinuationCunningStrikeFrame
   | BattleMarkedSecondaryAfterPrimaryFrame
   | BattlePrimaryAttackFollowUpFrame
@@ -1802,7 +1802,9 @@ export type BattleAttackDamageContinuationRepeatSaveFrame = {
   readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
   readonly handledInterruptTrigger: BattleInterruptTrigger;
 };
-export type BattleAttackDamageContinuationMarkedSecondaryFrame = {
+// Keep the retained checkpoint tag compatible; this frame owns both marked
+// secondary damage and damage relationship/Temporary HP receipt answers.
+export type BattleAttackDamageContinuationConsequencesFrame = {
   readonly kind: "attackDamageContinuationMarkedSecondary";
   readonly continuation: BattleAttackDamageContinuationWithoutConcentration;
   readonly acceptedFills: readonly BattleFill[];

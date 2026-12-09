@@ -32,7 +32,6 @@ import {
   type CombatantId,
 } from "../identity.ts";
 import { battleResubmittedFillKeepsAcceptedFill } from "./battle-fill-equality.ts";
-import { optionalProperty } from "../optional-property.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import {
   type AttackDamageApplication,
@@ -54,9 +53,9 @@ import {
   damageAmountByTypeAfterTargetAdjustments,
 } from "./damage-helpers.ts";
 import {
-  damageRelationshipDecisionHole,
-  damageRelationshipDecisionFillCheck,
-  DamageRelationshipDecisionsByHole,
+  resolveDamageRelationshipApplication,
+  damageRelationshipFillBelongsToEvent,
+  isEnemyZeroHitPointTemporaryHitPointChoice,
 } from "./damage-relationship-decisions.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
@@ -207,7 +206,7 @@ type MarkedSecondaryDamageSelection =
   | { readonly tag: "pass" }
   | {
       readonly tag: "needsHoles";
-      readonly holes: readonly [BattleOrdinaryHole];
+      readonly holes: readonly [BattleOrdinaryHole, ...BattleOrdinaryHole[]];
     }
   | { readonly tag: "invalid"; readonly message: string }
   | {
@@ -445,12 +444,13 @@ type AttributedDamageResult =
       readonly tag: "settled";
       readonly state: BattleState;
       readonly consumed: number;
+      readonly consumedRelationships?: readonly BattleFill[];
       readonly secondaryDamageEvent?: BattleAfterDamageEvent;
       readonly deferredMarkedSecondary?: BattleDeferredMarkedSecondaryDamage;
     }
   | {
       readonly tag: "needsHoles";
-      readonly holes: readonly [BattleOrdinaryHole];
+      readonly holes: readonly [BattleOrdinaryHole, ...BattleOrdinaryHole[]];
     }
   | { readonly tag: "invalid"; readonly message: string };
 
@@ -498,33 +498,50 @@ export function settleAttributedCreatureDamage(
   timing: "immediate" | "afterPrimaryReaction" = "immediate",
 ): AttributedDamageResult {
   const offer = markedSecondaryDamageOffer(primary);
+  const prepared =
+    offer === undefined
+      ? {
+          primary,
+          occurrence:
+            typeof occurrence === "string"
+              ? occurrence
+              : occurrence.damageRollId,
+        }
+      : prepareMarkedDamageOccurrence(primary, offer.owner, occurrence);
+  const event =
+    typeof occurrence === "string" ? occurrence : occurrence.damageRollId;
+  const related = resolveDamageRelationshipApplication({
+    application: prepared.primary,
+    damageEventHoleId: event,
+    fills,
+  });
+  if (related.tag !== "ok") return related;
+  const consumedRelationships = related.consumedFills;
+  const state = related.state;
   if (offer === undefined)
-    return {
-      tag: "settled",
-      state: applyBattleHitPointDamage(primary),
-      consumed: 0,
-    };
-  const prepared = prepareMarkedDamageOccurrence(
-    primary,
-    offer.owner,
-    occurrence,
-  );
-  const state = applyBattleHitPointDamage(prepared.primary);
+    return { tag: "settled", state, consumed: 0, consumedRelationships };
+  const markedFills = fills.filter(belongsToMarkedSecondaryDamage);
   const selection = selectMarkedSecondaryDamage({
     stateAfterPrimary: state,
     offer,
     occurrence: prepared.occurrence,
-    fills,
+    fills: markedFills,
   });
   if (selection.tag === "pass")
-    return { tag: "settled", state, consumed: fills.length };
+    return {
+      tag: "settled",
+      state,
+      consumed: markedFills.length,
+      consumedRelationships,
+    };
   if (selection.tag !== "damage") return selection;
   const spatialFacts = primary.spatialFacts ?? [];
   if (timing === "afterPrimaryReaction") {
     return {
       tag: "settled",
       state,
-      consumed: fills.length,
+      consumed: markedFills.length,
+      consumedRelationships,
       deferredMarkedSecondary: {
         featureRef: selection.featureRef,
         ownerId: selection.ownerId,
@@ -540,7 +557,7 @@ export function settleAttributedCreatureDamage(
   }
   const secondary = settleMarkedSecondaryHit(state, selection, spatialFacts);
   return secondary.tag === "settled"
-    ? { ...secondary, consumed: fills.length }
+    ? { ...secondary, consumed: markedFills.length, consumedRelationships }
     : secondary;
 }
 
@@ -586,6 +603,14 @@ export function withMarkedAttackDamage<
   resolve: (input: Input, settle: SettleAttackDamage) => BattleResolutionResult,
 ): BattleResolutionResult {
   const featureFills = input.fills.filter(belongsToMarkedSecondaryDamage);
+  const relatedFills = input.fills.filter(
+    (fill) =>
+      !belongsToMarkedSecondaryDamage(fill) &&
+      (fill.kind === "damageRelationshipDecisions" ||
+        isEnemyZeroHitPointTemporaryHitPointChoice(fill)),
+  );
+  const consumedRelationships = new Set<BattleFill>();
+  const relationshipEvents = new Set<BattleHoleId>();
   let reachedDamage = false;
   const primary =
     featureFills.length === 0
@@ -598,8 +623,30 @@ export function withMarkedAttackDamage<
         };
   const result = resolve(primary, (damage, rollId) => {
     reachedDamage = true;
-    return settleAttributedAttackDamage(damage, rollId, featureFills);
+    relationshipEvents.add(rollId);
+    const settled = settleAttributedAttackDamage(damage, rollId, [
+      ...featureFills,
+      ...relatedFills,
+    ]);
+    if (settled.tag === "settled")
+      for (const fill of settled.consumedRelationships ?? [])
+        consumedRelationships.add(fill);
+    return settled;
   });
+  if (
+    result.tag === "resolved" &&
+    relatedFills.some(
+      (fill) =>
+        [...relationshipEvents].some((event) =>
+          damageRelationshipFillBelongsToEvent(fill, event),
+        ) && !consumedRelationships.has(fill),
+    )
+  )
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Damage relationship answers require their completed damage occurrence.",
+    );
   return featureFills.length > 0 && !reachedDamage
     ? invalidResult(
         input.state,
@@ -627,7 +674,8 @@ export function settleAttributedAttackDamage(
     "afterPrimaryReaction",
   );
   if (applied.tag !== "settled") return applied;
-  if (applied.consumed !== fills.length) return invalidLifecycleAnswer();
+  if (applied.consumed !== fills.filter(belongsToMarkedSecondaryDamage).length)
+    return invalidLifecycleAnswer();
   return {
     ...applied,
     state: finishAttackDamageApplication(input, applied.state),
@@ -868,26 +916,11 @@ function settleMarkedSecondaryHit(
   const disposition = readSecondaryDamageDisposition(answers, hit, application);
   if (disposition.tag !== "ok") return disposition;
   const { damageDisposition } = disposition;
+  const direct = concentrationSavingThrowHole(reduced.target, amount);
   const relationship = readSecondaryDamageRelationship(
     answers,
-    hit,
-    application,
-    spatialFacts,
-    damageDisposition,
-  );
-  if (relationship.tag !== "ok") return relationship;
-  const { relationshipDecisions } = relationship;
-  if (!answers.complete) return invalidLifecycleAnswer();
-  const direct = concentrationSavingThrowHole(reduced.target, amount);
-  return {
-    tag: "settled",
-    secondaryDamageEvent: {
-      damageSourceId: hit.ownerId,
-      damagedId: hit.target.combatantId,
-      damageAmount: amount,
-      reactionSpellTargetFacts: hit.reactionSpellTargetFacts,
-    },
-    state: applyBattleHitPointDamage({
+    hit.damageRollId,
+    {
       ...application,
       state: spendMarkedSecondaryDamage(state, hit.featureRef),
       damageSourceId: hit.ownerId,
@@ -900,8 +933,19 @@ function settleMarkedSecondaryHit(
       linkedDefenseResistanceDamageShareConcentrationSavingThrows:
         concentrationFills,
       spatialFacts,
-      ...optionalProperty("relationshipDecisions", relationshipDecisions),
-    }),
+    },
+  );
+  if (relationship.tag !== "ok") return relationship;
+  if (!answers.complete) return invalidLifecycleAnswer();
+  return {
+    tag: "settled",
+    secondaryDamageEvent: {
+      damageSourceId: hit.ownerId,
+      damagedId: hit.target.combatantId,
+      damageAmount: amount,
+      reactionSpellTargetFacts: hit.reactionSpellTargetFacts,
+    },
+    state: relationship.state,
   };
 }
 
@@ -1014,67 +1058,24 @@ function readSecondaryDamageDisposition(
 
 function readSecondaryDamageRelationship(
   answers: SecondaryDamageAnswers,
-  hit: SecondaryHit,
-  application: SecondaryDamageApplication,
-  spatialFacts: NonNullable<PrimaryDamage["spatialFacts"]>,
-  damageDisposition: PrimaryDamage["damageDisposition"],
+  event: BattleHoleId,
+  application: PrimaryDamage,
 ):
   | PendingSecondaryDamage
-  | {
-      readonly tag: "ok";
-      readonly relationshipDecisions: PrimaryDamage["relationshipDecisions"];
-    } {
-  const { state, damageAmount: amount } = application;
-  const relationship = damageRelationshipDecisionHole({
-    state,
-    damageEventHoleId: hit.damageRollId,
-    damageSourceId: hit.ownerId,
-    targets: [
-      {
-        targetId: hit.target.combatantId,
-        damageAmount: amount,
-        damageDisposition,
-      },
-    ],
-    spatialFacts,
-  });
-  let relationshipDecisions: PrimaryDamage["relationshipDecisions"];
-  if (relationship !== null) {
-    const answer = answers.read(relationship);
+  | { readonly tag: "ok"; readonly state: BattleState } {
+  const fills: BattleFill[] = [];
+  for (;;) {
+    const related = resolveDamageRelationshipApplication({
+      application,
+      damageEventHoleId: event,
+      fills,
+    });
+    if (related.tag === "invalid") return related;
+    if (related.tag === "ok") return { tag: "ok", state: related.state };
+    const answer = answers.read(related.holes[0]);
     if (answer.tag !== "answered") return answer;
-    const fills: BattleFill[] = [answer.fill];
-    for (;;) {
-      const parsed = DamageRelationshipDecisionsByHole.parse({
-        fills,
-        damageEventHoleIds: new Set([hit.damageRollId]),
-        owner: "a damage feature",
-      });
-      if (parsed.tag !== "ok") return parsed;
-      const checked = damageRelationshipDecisionFillCheck({
-        state,
-        damageEventHoleId: hit.damageRollId,
-        damageSourceId: hit.ownerId,
-        targets: [
-          {
-            targetId: hit.target.combatantId,
-            damageAmount: amount,
-            damageDisposition,
-          },
-        ],
-        spatialFacts,
-        decisionsByRelationshipHole: parsed.decisionsByRelationshipHole,
-      });
-      if (checked.tag === "invalid") return checked;
-      if (checked.tag === "ok") {
-        relationshipDecisions = checked.decisions;
-        break;
-      }
-      const receipt = answers.read(checked.holes[0]);
-      if (receipt.tag !== "answered") return receipt;
-      fills.push(receipt.fill);
-    }
+    fills.push(answer.fill);
   }
-  return { tag: "ok", relationshipDecisions };
 }
 
 function invalidLifecycleAnswer(): {

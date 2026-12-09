@@ -1290,6 +1290,10 @@ export function spellFillSet(
       }
       /* v8 ignore stop -- @preserve */
       savingThrowOutcomes = effectiveSavingThrowOutcomeFill.value;
+      targetSpatialFacts = [
+        ...targetSpatialFacts,
+        ...(fill.spatialFacts ?? []),
+      ];
       const parsedRelationshipFacts = parseSavingThrowRelationshipFacts(
         fill.relationshipFacts ?? [],
         actorId,

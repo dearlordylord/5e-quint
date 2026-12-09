@@ -28,6 +28,8 @@ import {
   markedSecondaryWorkMatchesOwner,
 } from "./battle-reducer/marked-secondary-damage.ts";
 import { validateRetainedSpellScopedClassFeatures } from "./character-execution-admission.ts";
+import { damageRelationshipFillBelongsToEvent } from "./battle-reducer/damage-relationship-decisions.ts";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 
@@ -1678,7 +1680,7 @@ function validateRetainedSession(
     );
     if (deferredMarkedIssue !== null)
       return yield* Result.fail(deferredMarkedIssue);
-    yield* validateRetainedMarkedCheckpoints(retained.state);
+    yield* validateRetainedDamageConsequenceCheckpoints(retained.state);
     yield* validateRetainedMartialArtsHealing(retained);
     yield* validateRetainedCreatureRevealPairs(retained);
     yield* validateRetainedSiphoningSpellAttacks(retained);
@@ -1688,17 +1690,24 @@ function validateRetainedSession(
   });
 }
 
-function validateRetainedMarkedCheckpoints(
+function validateRetainedDamageConsequenceCheckpoints(
   state: RetainedBattleState,
 ): Result.Result<void, string> {
   for (const [index, frame] of state.interruptStack.entries()) {
     if (frame.kind !== "attackDamageContinuationMarkedSecondary") continue;
+    const event =
+      frame.continuation.continuation.damageRelationships?.damageEventHoleId ??
+      holeId("battle:resumed-primary-attack-damage");
     if (
-      !supportsMarkedAttackDamageContinuation(state, frame.continuation) ||
-      !frame.acceptedFills.every(belongsToMarkedSecondaryDamage)
+      !frame.acceptedFills.every(
+        (fill) =>
+          damageRelationshipFillBelongsToEvent(fill, event) ||
+          (supportsMarkedAttackDamageContinuation(state, frame.continuation) &&
+            belongsToMarkedSecondaryDamage(fill)),
+      )
     )
       return Result.fail(
-        "Saved marked damage checkpoint requires an eligible attack and its own answers.",
+        "Saved damage consequence checkpoint requires its own eligible answers.",
       );
     const checkpoint = {
       ...state,
@@ -1712,12 +1721,14 @@ function validateRetainedMarkedCheckpoints(
     if (
       pending.tag !== "needsHoles" ||
       pending.frontier.kind !== "holes" ||
-      !pending.frontier.holes.every((hole) =>
-        belongsToMarkedSecondaryDamage(hole),
+      !pending.frontier.holes.every(
+        (hole) =>
+          damageRelationshipFillBelongsToEvent(hole, event) ||
+          belongsToMarkedSecondaryDamage(hole),
       )
     )
       return Result.fail(
-        "Saved marked damage answers do not replay to an outstanding secondary damage choice.",
+        "Saved damage consequence answers do not replay to an outstanding choice.",
       );
   }
   return Result.succeed(undefined);
@@ -3128,7 +3139,16 @@ function preparePendingSubjectFills(input: {
     sameBattleSubject(frame.continuation.participant, input.subject)
   ) {
     return appendFills(
-      input.accepted.filter(belongsToMarkedSecondaryDamage),
+      input.accepted.filter(
+        (fill) =>
+          belongsToMarkedSecondaryDamage(fill) ||
+          damageRelationshipFillBelongsToEvent(
+            fill,
+            frame.continuation.continuation.damageRelationships
+              ?.damageEventHoleId ??
+              holeId("battle:resumed-primary-attack-damage"),
+          ),
+      ),
       input.submitted,
     );
   }
