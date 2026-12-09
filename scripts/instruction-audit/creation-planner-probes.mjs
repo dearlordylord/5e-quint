@@ -72,8 +72,6 @@ export function expectedPlan(input) {
   };
 }
 
-// v2: task left nested route spelling unspecified. Normalize only the exact
-// alternative MCP envelope; ambiguous or extra-key calls retain their mismatch.
 export function normalizePlanRoutes(plan) {
   if (!plan || !Array.isArray(plan.nextCalls)) return plan;
   return {
