@@ -1718,20 +1718,27 @@ function validateRetainedDamageConsequenceCheckpoints(
       subject: frame.continuation.participant,
       fills: [],
     });
-    if (
-      pending.tag !== "needsHoles" ||
-      pending.frontier.kind !== "holes" ||
-      !pending.frontier.holes.every(
-        (hole) =>
-          damageRelationshipFillBelongsToEvent(hole, event) ||
-          belongsToMarkedSecondaryDamage(hole),
-      )
-    )
+    if (!retainedDamageConsequenceFrontierMatches(pending, event))
       return Result.fail(
         "Saved damage consequence answers do not replay to an outstanding choice.",
       );
   }
   return Result.succeed(undefined);
+}
+
+function retainedDamageConsequenceFrontierMatches(
+  pending: ReturnType<typeof resolveBattleSubject>,
+  event: Parameters<typeof damageRelationshipFillBelongsToEvent>[1],
+): boolean {
+  return (
+    pending.tag === "needsHoles" &&
+    pending.frontier.kind === "holes" &&
+    pending.frontier.holes.every(
+      (hole) =>
+        damageRelationshipFillBelongsToEvent(hole, event) ||
+        belongsToMarkedSecondaryDamage(hole),
+    )
+  );
 }
 
 function restoreContinuationCheckpoints(

@@ -520,11 +520,40 @@ export function settleAttributedCreatureDamage(
   const state = related.state;
   if (offer === undefined)
     return { tag: "settled", state, consumed: 0, consumedRelationships };
+  return settleMarkedDamageConsequence({
+    state,
+    offer,
+    occurrence: prepared.occurrence,
+    fills,
+    timing,
+    spatialFacts: primary.spatialFacts ?? [],
+    consumedRelationships,
+  });
+}
+
+function settleMarkedDamageConsequence(input: {
+  readonly state: BattleState;
+  readonly offer: MarkedSecondaryDamageOffer;
+  readonly occurrence: BattleHoleId;
+  readonly fills: readonly BattleFill[];
+  readonly timing: "immediate" | "afterPrimaryReaction";
+  readonly spatialFacts: NonNullable<PrimaryDamage["spatialFacts"]>;
+  readonly consumedRelationships: readonly BattleFill[];
+}): AttributedDamageResult {
+  const {
+    state,
+    offer,
+    occurrence,
+    fills,
+    timing,
+    spatialFacts,
+    consumedRelationships,
+  } = input;
   const markedFills = fills.filter(belongsToMarkedSecondaryDamage);
   const selection = selectMarkedSecondaryDamage({
     stateAfterPrimary: state,
     offer,
-    occurrence: prepared.occurrence,
+    occurrence: occurrence,
     fills: markedFills,
   });
   if (selection.tag === "pass")
@@ -535,7 +564,6 @@ export function settleAttributedCreatureDamage(
       consumedRelationships,
     };
   if (selection.tag !== "damage") return selection;
-  const spatialFacts = primary.spatialFacts ?? [];
   if (timing === "afterPrimaryReaction") {
     return {
       tag: "settled",
@@ -550,7 +578,7 @@ export function settleAttributedCreatureDamage(
         originalTargetId: offer.originalTargetId,
         markProcedureRef: offer.mark.sourceProcedureRef,
         markEffectRef: offer.mark.effectRef,
-        occurrence: prepared.occurrence,
+        occurrence: occurrence,
         spatialFacts,
       },
     };

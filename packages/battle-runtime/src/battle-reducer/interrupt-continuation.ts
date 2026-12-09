@@ -399,6 +399,23 @@ function settleUnmarkedResumedAttackDamage(
     : related;
 }
 
+function resumedDamageConsequenceAnswers(
+  input: Parameters<typeof resumeAttackDamageInterruptedProcedure>[0],
+) {
+  const pending = input.continuation.continuation.damageRelationships;
+  const event =
+    pending?.damageEventHoleId ??
+    holeId("battle:resumed-primary-attack-damage");
+  const fills =
+    input.damageConsequenceFills ??
+    (pending?.fills ?? []).filter(
+      (fill) =>
+        belongsToMarkedSecondaryDamage(fill) ||
+        damageRelationshipFillBelongsToEvent(fill, event),
+    );
+  return { event, fills };
+}
+
 function settleResumedAttackDamage(
   input: Parameters<typeof resumeAttackDamageInterruptedProcedure>[0],
   application: Parameters<typeof applyAttackDamageAmount>[0],
@@ -410,17 +427,7 @@ function settleResumedAttackDamage(
     state,
     continuation,
   );
-  const pending = continuation.continuation.damageRelationships;
-  const event =
-    pending?.damageEventHoleId ??
-    holeId("battle:resumed-primary-attack-damage");
-  const fills =
-    input.damageConsequenceFills ??
-    (pending?.fills ?? []).filter(
-      (fill) =>
-        belongsToMarkedSecondaryDamage(fill) ||
-        damageRelationshipFillBelongsToEvent(fill, event),
-    );
+  const { event, fills } = resumedDamageConsequenceAnswers(input);
   const damage = supportsMarkedDamage
     ? settleAttributedAttackDamage(application, event, fills)
     : settleUnmarkedResumedAttackDamage(application, event, fills);

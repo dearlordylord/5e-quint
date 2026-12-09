@@ -66,8 +66,8 @@ import {
 } from "./damage-apply.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
-  resolveDamageRelationshipApplication,
-  damageRelationshipFillBelongsToEvent,
+  resolveDamageRelationshipSequence,
+  pendingDamageRelationshipResult,
 } from "./damage-relationship-decisions.ts";
 import { deduplicateBattleHolesById } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -2044,40 +2044,39 @@ export function resolveSaveGateDamageSpellAct(input: {
     /* v8 ignore stop -- @preserve */
     return target;
   };
-  let damaged = stateAfterCastConcentrationBreak;
-  const consumedRelationships = new Set<BattleHoleId>();
-  for (const resolvedDamage of resolvedTargetDamages) {
-    const state = damaged;
-    const targetId = resolvedDamage.target.combatantId;
-    const currentTarget = requireResolvedDamageTarget(state, targetId);
-    const concentrationLifecycleHoles =
-      damageLifecycleConcentrationSavingThrowHoles({
-        state,
-        target: currentTarget,
-        damageAmount: resolvedDamage.damageAmount,
-      });
-    const concentrationLifecycleFills = fillsMatchingHoleIds(
-      input.fillSet.concentrationSavingThrows,
-      concentrationLifecycleHoles,
-    );
-    const saveGatedConditionWithRepeatLifecycleHoles =
-      damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
-        state,
-        target: currentTarget,
-        damageAmount: resolvedDamage.damageAmount,
-        damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHoleTarget(
-          {
-            holeId: damageRoll.holeId,
-            targetId,
-          },
-        ),
-      });
-    const saveGatedConditionWithRepeatLifecycleFills = fillsMatchingHoleIds(
-      input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-      saveGatedConditionWithRepeatLifecycleHoles,
-    );
-    const relationship = resolveDamageRelationshipApplication({
-      application: resolvedSpellDamageApplication(
+  const related = resolveDamageRelationshipSequence({
+    state: stateAfterCastConcentrationBreak,
+    items: resolvedTargetDamages,
+    application: (state, resolvedDamage) => {
+      const targetId = resolvedDamage.target.combatantId;
+      const currentTarget = requireResolvedDamageTarget(state, targetId);
+      const concentrationLifecycleHoles =
+        damageLifecycleConcentrationSavingThrowHoles({
+          state,
+          target: currentTarget,
+          damageAmount: resolvedDamage.damageAmount,
+        });
+      const concentrationLifecycleFills = fillsMatchingHoleIds(
+        input.fillSet.concentrationSavingThrows,
+        concentrationLifecycleHoles,
+      );
+      const saveGatedConditionWithRepeatLifecycleHoles =
+        damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
+          state,
+          target: currentTarget,
+          damageAmount: resolvedDamage.damageAmount,
+          damageOccurrenceKey:
+            saveGatedConditionDamageOccurrenceKeyForHoleTarget({
+              holeId: damageRoll.holeId,
+              targetId,
+            }),
+        });
+      const saveGatedConditionWithRepeatLifecycleFills = fillsMatchingHoleIds(
+        input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
+        saveGatedConditionWithRepeatLifecycleHoles,
+      );
+
+      return resolvedSpellDamageApplication(
         state,
         {
           targetId,
@@ -2102,49 +2101,22 @@ export function resolveSaveGateDamageSpellAct(input: {
           damageSourceId: input.actorId,
           spatialFacts: input.fillSet.targetSpatialFacts,
         },
-      ),
-      damageEventHoleId: damageRoll.holeId,
-      fills: input.fillSet.damageRelationshipDecisions.receivedFills(),
-      scope: {
-        kind: "targets",
-        targetIds: resolvedTargetDamages.map(
-          ({ target }) => target.combatantId,
-        ),
-      },
+      );
+    },
+    damageEventHoleId: damageRoll.holeId,
+    fills: input.fillSet.damageRelationshipDecisions.receivedFills(),
+    scope: {
+      kind: "targets",
+      targetIds: resolvedTargetDamages.map(({ target }) => target.combatantId),
+    },
+  });
+  if (related.tag !== "ok")
+    return pendingDamageRelationshipResult(related, {
+      errorState: input.input.state,
+      awaitState: input.input.state,
+      subject: input.input.subject,
     });
-    if (relationship.tag === "needsHoles")
-      return needsHolesResult(
-        input.input.state,
-        input.input.subject,
-        relationship.holes,
-      );
-    if (relationship.tag === "invalid")
-      return invalidResult(
-        input.input.state,
-        "invalidFill",
-        relationship.message,
-      );
-    for (const fill of relationship.consumedFills) {
-      const _consumed: typeof consumedRelationships = consumedRelationships.add(
-        fill.holeId,
-      );
-    }
-    damaged = relationship.state;
-  }
-  if (
-    input.fillSet.damageRelationshipDecisions
-      .receivedFills()
-      .some(
-        (fill) =>
-          damageRelationshipFillBelongsToEvent(fill, damageRoll.holeId) &&
-          !consumedRelationships.has(fill.holeId),
-      )
-  )
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "Damage relationship answers require a completed damage occurrence.",
-    );
+  const damaged = related.state;
   const effected = applyFailedSaveSpellActiveEffects(
     damaged,
     input.actorId,

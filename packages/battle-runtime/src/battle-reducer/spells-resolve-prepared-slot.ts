@@ -41,8 +41,8 @@ import {
 } from "./damage-apply.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
-  resolveDamageRelationshipApplication,
-  damageRelationshipFillBelongsToEvent,
+  resolveDamageRelationshipSequence,
+  pendingDamageRelationshipResult,
 } from "./damage-relationship-decisions.ts";
 import {
   addDamageAmountForType,
@@ -622,53 +622,49 @@ export function resolvePreparedSlotSpellAct(input: {
           input.input.state,
           input.actorId,
         );
-  let damaged = spellEffectState;
-  const consumedRelationships = new Set<BattleHoleId>();
-  for (const [
-    allocationIndex,
-    allocation,
-  ] of targetAllocation.allocations.entries()) {
-    const state = damaged;
-    const target = state.combatants.get(allocation.targetId);
-    /* v8 ignore start -- @preserve -- Validated allocation IDs are unique current members; an earlier damage application can remove only its own zero-HP familiar, never a distinct later allocation target. */
-    if (target === undefined) {
-      continue;
-    }
-    /* v8 ignore stop -- @preserve */
-    const damageAmount =
-      damageAmountByAllocationIndex.get(allocationIndex) ?? 0;
-    const concentrationSave = concentrationSavingThrowHole(
-      target,
-      damageAmount,
-    );
-    const concentrationLifecycleHoles =
-      damageLifecycleConcentrationSavingThrowHoles({
-        state,
+  const related = resolveDamageRelationshipSequence({
+    state: spellEffectState,
+    items: targetAllocation.allocations,
+    application: (state, allocation, allocationIndex) => {
+      const target = state.combatants.get(allocation.targetId);
+      /* v8 ignore start -- @preserve -- Validated allocation IDs are unique current members; an earlier damage application can remove only its own zero-HP familiar, never a distinct later allocation target. */
+      if (target === undefined) {
+        return undefined;
+      }
+      /* v8 ignore stop -- @preserve */
+      const damageAmount =
+        damageAmountByAllocationIndex.get(allocationIndex) ?? 0;
+      const concentrationSave = concentrationSavingThrowHole(
         target,
         damageAmount,
-      });
-    const concentrationLifecycleFills = fillsMatchingHoleIds(
-      input.fillSet.concentrationSavingThrows,
-      concentrationLifecycleHoles,
-    );
-    const stagedConditionLifecycleHoles =
-      damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
-        state,
-        target,
-        damageAmount,
-        damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHoleTarget(
-          {
-            holeId: damageRoll.holeId,
-            targetId: target.combatantId,
-          },
-        ),
-      });
-    const stagedConditionLifecycleFills = fillsMatchingHoleIds(
-      input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-      stagedConditionLifecycleHoles,
-    );
-    const relationship = resolveDamageRelationshipApplication({
-      application: resolvedSpellDamageApplication(
+      );
+      const concentrationLifecycleHoles =
+        damageLifecycleConcentrationSavingThrowHoles({
+          state,
+          target,
+          damageAmount,
+        });
+      const concentrationLifecycleFills = fillsMatchingHoleIds(
+        input.fillSet.concentrationSavingThrows,
+        concentrationLifecycleHoles,
+      );
+      const stagedConditionLifecycleHoles =
+        damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
+          state,
+          target,
+          damageAmount,
+          damageOccurrenceKey:
+            saveGatedConditionDamageOccurrenceKeyForHoleTarget({
+              holeId: damageRoll.holeId,
+              targetId: target.combatantId,
+            }),
+        });
+      const stagedConditionLifecycleFills = fillsMatchingHoleIds(
+        input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
+        stagedConditionLifecycleHoles,
+      );
+
+      return resolvedSpellDamageApplication(
         state,
         {
           targetId: allocation.targetId,
@@ -702,45 +698,22 @@ export function resolvePreparedSlotSpellAct(input: {
           damageSourceId: input.actorId,
           spatialFacts: input.fillSet.targetSpatialFacts,
         },
-      ),
-      damageEventHoleId: damageRoll.holeId,
-      fills: input.fillSet.damageRelationshipDecisions.receivedFills(),
-      scope: {
-        kind: "targets",
-        targetIds: targetAllocation.allocations.map(({ targetId }) => targetId),
-      },
+      );
+    },
+    damageEventHoleId: damageRoll.holeId,
+    fills: input.fillSet.damageRelationshipDecisions.receivedFills(),
+    scope: {
+      kind: "targets",
+      targetIds: targetAllocation.allocations.map(({ targetId }) => targetId),
+    },
+  });
+  if (related.tag !== "ok")
+    return pendingDamageRelationshipResult(related, {
+      errorState: input.input.state,
+      awaitState: input.input.state,
+      subject: input.input.subject,
     });
-    if (relationship.tag === "needsHoles")
-      return needsHolesResult(
-        input.input.state,
-        input.input.subject,
-        relationship.holes,
-      );
-    if (relationship.tag === "invalid")
-      return invalidResult(
-        input.input.state,
-        "invalidFill",
-        relationship.message,
-      );
-    for (const fill of relationship.consumedFills) {
-      consumedRelationships.add(fill.holeId);
-    }
-    damaged = relationship.state;
-  }
-  if (
-    input.fillSet.damageRelationshipDecisions
-      .receivedFills()
-      .some(
-        (fill) =>
-          damageRelationshipFillBelongsToEvent(fill, damageRoll.holeId) &&
-          !consumedRelationships.has(fill.holeId),
-      )
-  )
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      "Damage relationship answers require a completed damage occurrence.",
-    );
+  const damaged = related.state;
   if (input.spendsCastResources === false) {
     return {
       tag: "resolved",

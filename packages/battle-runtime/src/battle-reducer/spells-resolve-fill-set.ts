@@ -1,3 +1,4 @@
+import { fromNullishOr } from "effect/Array";
 import type { SpellSaveTargetSelection } from "./saving-throw-cover.ts";
 import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spell-created-held-object
@@ -70,6 +71,7 @@ import { isSaveGatedConditionWithRepeatDamageRepeatSaveFill } from "./staged-con
 import {
   isEnemyZeroHitPointTemporaryHitPointChoice,
   DamageRelationshipDecisionsByHole,
+  isDamageRelationshipAnswer,
 } from "./damage-relationship-decisions.ts";
 import {
   isDuplicateHitInterceptionDuplicateRollFill,
@@ -574,10 +576,7 @@ export function spellFillSet(
     });
     if (isSpatialQualificationIssue(enemyProximity)) return enemyProximity;
 
-    if (
-      fill.kind === "damageRelationshipDecisions" ||
-      isEnemyZeroHitPointTemporaryHitPointChoice(fill)
-    ) {
+    if (isDamageRelationshipAnswer(fill)) {
       continue;
     }
     if (fill.kind === "turnConstraintSomaticSpellFailureOutcome") {
@@ -1292,7 +1291,7 @@ export function spellFillSet(
       savingThrowOutcomes = effectiveSavingThrowOutcomeFill.value;
       targetSpatialFacts = [
         ...targetSpatialFacts,
-        ...(fill.spatialFacts ?? []),
+        ...fromNullishOr(fill.spatialFacts),
       ];
       const parsedRelationshipFacts = parseSavingThrowRelationshipFacts(
         fill.relationshipFacts ?? [],

@@ -1,3 +1,6 @@
+import type { BattleSubject } from "../battle-subjects.ts";
+import { needsHolesResult } from "./needs-holes-result.ts";
+import { invalidResult } from "./result-helpers.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import {
@@ -37,6 +40,7 @@ import {
   prepareBattleHitPointDamage,
   finishBattleHitPointDamage,
   type BattleHitPointDamageApplication,
+  type PreparedBattleHitPointDamage,
   damageReducesTargetToZeroHitPoints,
 } from "./damage-apply.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
@@ -309,6 +313,13 @@ export type DamageRelationshipApplicationResolution =
       readonly consumedFills: readonly BattleFill[];
     };
 
+export function isDamageRelationshipAnswer(fill: BattleFill): boolean {
+  return (
+    fill.kind === "damageRelationshipDecisions" ||
+    isEnemyZeroHitPointTemporaryHitPointChoice(fill)
+  );
+}
+
 export function damageRelationshipFillBelongsToEvent(
   fill: { readonly kind: string; readonly holeId: BattleHoleId },
   event: BattleHoleId,
@@ -322,7 +333,7 @@ export function damageRelationshipFillBelongsToEvent(
   );
 }
 
-export function resolveDamageRelationshipApplication(input: {
+type DamageRelationshipApplicationInput = {
   readonly application: BattleHitPointDamageApplication;
   readonly damageEventHoleId: BattleHoleId;
   readonly fills: readonly BattleFill[];
@@ -330,36 +341,46 @@ export function resolveDamageRelationshipApplication(input: {
     readonly kind: "targets";
     readonly targetIds: readonly CombatantId[];
   };
-}): DamageRelationshipApplicationResolution {
+};
+
+type ReceiptAdmission =
+  | Exclude<DamageRelationshipDecisionFillCheck, { readonly tag: "ok" }>
+  | {
+      readonly tag: "ok";
+      readonly decisions: BattleDamageRelationshipDecisions | undefined;
+    };
+
+function parseDamageOccurrenceAnswers(
+  input: DamageRelationshipApplicationInput,
+) {
   const { application, damageEventHoleId } = input;
   const targetId = application.target.combatantId;
   const targetIds = input.scope?.targetIds ?? [targetId];
   const eventFills = input.fills.filter((fill) =>
     damageRelationshipFillBelongsToEvent(fill, damageEventHoleId),
   );
-  const keyForTarget = (targetId: CombatantId) =>
+  const keyForTarget = (id: CombatantId) =>
     input.scope === undefined
       ? relationshipHoleId(damageEventHoleId)
       : holeId(
-          `${relationshipHoleId(damageEventHoleId)}:${JSON.stringify(targetId)}`,
+          `${relationshipHoleId(damageEventHoleId)}:${JSON.stringify(id)}`,
         );
   if (
     eventFills.some((fill) =>
       fill.kind === "damageRelationshipDecisions"
-        ? !targetIds.some((targetId) => fill.holeId === keyForTarget(targetId))
-        : !targetIds.some((targetId) =>
+        ? !targetIds.some((id) => fill.holeId === keyForTarget(id))
+        : !targetIds.some((id) =>
             String(fill.holeId).startsWith(
-              receiptTargetPrefix(damageEventHoleId, targetId),
+              receiptTargetPrefix(damageEventHoleId, id),
             ),
           ),
     )
-  ) {
+  )
     return {
       tag: "invalid",
       message:
         "Damage relationship and receipt addresses must match the actual damage occurrence targets.",
-    };
-  }
+    } as const;
   const key = keyForTarget(targetId);
   const fills = eventFills.filter((fill) =>
     fill.kind === "damageRelationshipDecisions"
@@ -373,29 +394,20 @@ export function resolveDamageRelationshipApplication(input: {
     damageEventHoleIds: new Set([damageEventHoleId]),
     owner: "a damage feature",
   });
-  if (parsed.tag !== "ok") return parsed;
-  const damageSourceId = application.damageSourceId;
-  if (damageSourceId === undefined) {
-    return fills.length > 0
-      ? {
-          tag: "invalid",
-          message: "Damage relationships require an attributed damage source.",
-        }
-      : {
-          tag: "ok",
-          state: finishBattleHitPointDamage(
-            prepareBattleHitPointDamage(application),
-            undefined,
-          ),
-          decisions: undefined,
-          consumedFills: [],
-        };
-  }
+  return parsed.tag === "ok" ? { ...parsed, key, fills } : parsed;
+}
+
+function currentDamageOccurrenceRelationshipHole(
+  application: BattleHitPointDamageApplication,
+  damageEventHoleId: BattleHoleId,
+  key: BattleHoleId,
+  damageSourceId: CombatantId,
+) {
   const targets =
     application.damageAmount > 0
       ? [
           {
-            targetId,
+            targetId: application.target.combatantId,
             damageAmount: toDamageAmount(application.damageAmount),
             damageDisposition: application.damageDisposition,
           },
@@ -408,120 +420,288 @@ export function resolveDamageRelationshipApplication(input: {
     targets,
     spatialFacts: application.spatialFacts ?? [],
   });
-  const hole =
-    discovered === null
-      ? null
-      : {
-          ...discovered,
-          holeId: key,
-          holeInstanceKey: holeInstanceKey(String(key)),
-        };
-  const relationship = parsed.decisionsByRelationshipHole.check(
-    damageEventHoleId,
-    hole,
-    key,
-  );
-  if (relationship.tag !== "ok") return relationship;
-  const facts = relationship.decisions;
-  const { relationshipDecisions: _priorDecisions, ...readyApplication } =
-    application;
-  const prepared = prepareBattleHitPointDamage({
-    ...readyApplication,
-    ...optionalProperty("relationshipDecisions", facts),
-  });
+  return discovered === null
+    ? null
+    : {
+        ...discovered,
+        holeId: key,
+        holeInstanceKey: holeInstanceKey(String(key)),
+      };
+}
+
+function resolveUnattributedDamage(
+  application: BattleHitPointDamageApplication,
+  fills: readonly BattleFill[],
+): DamageRelationshipApplicationResolution {
+  if (fills.length > 0)
+    return {
+      tag: "invalid",
+      message: "Damage relationships require an attributed damage source.",
+    };
+  return {
+    tag: "ok",
+    state: finishBattleHitPointDamage(
+      prepareBattleHitPointDamage(application),
+      undefined,
+    ),
+    decisions: undefined,
+    consumedFills: [],
+  };
+}
+
+function admittedNonAwardRelationships(
+  facts: readonly BattleDamageRelationshipDecisionFacts[],
+): BattleDamageRelationshipDecision[] {
   const admitted: BattleDamageRelationshipDecision[] = [];
-  for (const decision of facts ?? []) {
+  for (const decision of facts) {
     if (decision.kind === "targetDamagedByCasterOrAlly")
       admitted.push(decision);
     else if (!decision.targetIsEnemy)
       admitted.push({ ...decision, targetIsEnemy: false });
   }
-  const answeredReceipts = new Set<BattleHoleId>();
-  const awards = enemyZeroHitPointTemporaryHitPointsAwards({
+  return admitted;
+}
+
+function hasUnansweredReceipt(
+  fills: readonly BattleFill[],
+  answered: ReadonlySet<BattleHoleId>,
+): boolean {
+  return fills.some(
+    (fill) =>
+      fill.kind === "temporaryHitPointChoice" && !answered.has(fill.holeId),
+  );
+}
+
+type TemporaryHitPointAward = ReturnType<
+  typeof enemyZeroHitPointTemporaryHitPointsAwards
+>[number];
+
+function temporaryHitPointReceiptHole(input: {
+  readonly event: BattleHoleId;
+  readonly targetId: CombatantId;
+  readonly award: TemporaryHitPointAward;
+  readonly beneficiary: BattleCreatureState;
+}): BattleTemporaryHitPointChoiceHole {
+  const { event, targetId, award, beneficiary } = input;
+  const key =
+    receiptTargetPrefix(event, targetId) +
+    JSON.stringify([award.beneficiaryId, award.procedureRef]);
+  return {
+    kind: "temporaryHitPointChoice",
+    holeId: holeId(key),
+    holeInstanceKey: holeInstanceKey(key),
+    label: "Choose which Temporary Hit Points to keep",
+    sourceCombatantId: award.beneficiaryId,
+    sourceProcedureRef: award.procedureRef,
+    recipientId: award.beneficiaryId,
+    existingTemporaryHitPoints: beneficiary.tempHp,
+    grantedTemporaryHitPoints: award.temporaryHitPoints,
+  };
+}
+
+function admitTemporaryHitPointReceipt(
+  input: Parameters<typeof temporaryHitPointReceiptHole>[0] & {
+    readonly fills: readonly BattleFill[];
+    readonly answered: ReadonlySet<BattleHoleId>;
+  },
+):
+  | Exclude<ReceiptAdmission, { readonly tag: "ok" }>
+  | {
+      readonly tag: "ok";
+      readonly choice: BattleTemporaryHitPointChoiceFill["value"];
+      readonly consumed: readonly BattleHoleId[];
+    } {
+  if (input.beneficiary.tempHp <= 0)
+    return { tag: "ok", choice: "replaceWithGranted", consumed: [] };
+  const hole = temporaryHitPointReceiptHole(input);
+  const fill = input.fills.find(
+    (fill) =>
+      fill.kind === "temporaryHitPointChoice" && fill.holeId === hole.holeId,
+  );
+  if (fill?.kind === "temporaryHitPointChoice")
+    return { tag: "ok", choice: fill.value, consumed: [fill.holeId] };
+  if (hasUnansweredReceipt(input.fills, input.answered))
+    return {
+      tag: "invalid",
+      message:
+        "Blessing receipt must match the emitted recipient and procedure.",
+    };
+  return { tag: "needsHoles", holes: [hole] };
+}
+
+function preparedTemporaryHitPointAwards(
+  prepared: PreparedBattleHitPointDamage,
+  damageSourceId: CombatantId,
+  facts: readonly BattleDamageRelationshipDecisionFacts[],
+) {
+  const { application } = prepared;
+  return enemyZeroHitPointTemporaryHitPointsAwards({
     state: prepared.state,
     damageSourceId,
-    targetId,
+    targetId: application.target.combatantId,
     targetReducedToZeroHitPoints: damageReducesTargetToZeroHitPoints({
       target: application.target,
       damageAmount: application.damageAmount,
       damageDisposition: application.damageDisposition,
     }),
     spatialFacts: application.spatialFacts ?? [],
-    relationshipDecisions: facts ?? [],
+    relationshipDecisions: facts,
   });
-  for (const award of awards) {
+}
+
+function admitPreparedDamageReceipts(input: {
+  readonly prepared: PreparedBattleHitPointDamage;
+  readonly event: BattleHoleId;
+  readonly damageSourceId: CombatantId;
+  readonly facts: readonly BattleDamageRelationshipDecisionFacts[];
+  readonly fills: readonly BattleFill[];
+}): ReceiptAdmission {
+  const { prepared, event, damageSourceId, facts, fills } = input;
+  const admitted = admittedNonAwardRelationships(facts);
+  const answered = new Set<BattleHoleId>();
+  const targetId = prepared.application.target.combatantId;
+  for (const award of preparedTemporaryHitPointAwards(
+    prepared,
+    damageSourceId,
+    facts,
+  )) {
     const beneficiary = prepared.state.combatants.get(award.beneficiaryId);
     if (beneficiary === undefined) continue;
-    let choice: BattleTemporaryHitPointChoiceFill["value"] =
-      "replaceWithGranted";
-    if (beneficiary.tempHp > 0) {
-      const receiptKey =
-        receiptTargetPrefix(damageEventHoleId, targetId) +
-        JSON.stringify([award.beneficiaryId, award.procedureRef]);
-      const receiptHole: BattleTemporaryHitPointChoiceHole = {
-        kind: "temporaryHitPointChoice",
-        holeId: holeId(receiptKey),
-        holeInstanceKey: holeInstanceKey(receiptKey),
-        label: "Choose which Temporary Hit Points to keep",
-        sourceCombatantId: award.beneficiaryId,
-        sourceProcedureRef: award.procedureRef,
-        recipientId: award.beneficiaryId,
-        existingTemporaryHitPoints: beneficiary.tempHp,
-        grantedTemporaryHitPoints: award.temporaryHitPoints,
-      };
-      const fill = fills.find(
-        (fill) =>
-          fill.kind === "temporaryHitPointChoice" &&
-          fill.holeId === receiptHole.holeId,
-      );
-      if (fill?.kind !== "temporaryHitPointChoice") {
-        if (
-          fills.some(
-            (fill) =>
-              fill.kind === "temporaryHitPointChoice" &&
-              !answeredReceipts.has(fill.holeId),
-          )
-        ) {
-          return {
-            tag: "invalid",
-            message:
-              "Blessing receipt must match the emitted recipient and procedure.",
-          };
-        }
-        return { tag: "needsHoles", holes: [receiptHole] };
-      }
-      choice = fill.value;
-      answeredReceipts.add(fill.holeId);
-    }
+    const receipt = admitTemporaryHitPointReceipt({
+      event,
+      targetId,
+      award,
+      beneficiary,
+      fills,
+      answered,
+    });
+    if (receipt.tag !== "ok") return receipt;
+    for (const id of receipt.consumed) answered.add(id);
     admitted.push({
       kind: "enemyZeroHitPointTemporaryHitPoints",
       targetId,
       beneficiaryId: award.beneficiaryId,
       procedureRef: award.procedureRef,
       targetIsEnemy: true,
-      temporaryHitPointReceipt: { tag: "settled", choice },
+      temporaryHitPointReceipt: { tag: "settled", choice: receipt.choice },
     });
   }
-  if (
-    fills.some(
-      (fill) =>
-        fill.kind === "temporaryHitPointChoice" &&
-        !answeredReceipts.has(fill.holeId),
-    )
-  ) {
+  if (hasUnansweredReceipt(fills, answered))
     return {
       tag: "invalid",
       message: "Blessing receipt requires its emitted award.",
     };
-  }
   const first = admitted[0];
-  const decisions: BattleDamageRelationshipDecisions | undefined =
-    first === undefined ? undefined : [first, ...admitted.slice(1)];
   return {
     tag: "ok",
-    state: finishBattleHitPointDamage(prepared, decisions),
-    decisions,
-    consumedFills: fills,
+    decisions: first === undefined ? undefined : [first, ...admitted.slice(1)],
+  };
+}
+
+export function resolveDamageRelationshipApplication(
+  input: DamageRelationshipApplicationInput,
+): DamageRelationshipApplicationResolution {
+  const { application, damageEventHoleId } = input;
+  const parsed = parseDamageOccurrenceAnswers(input);
+  if (parsed.tag !== "ok") return parsed;
+  const damageSourceId = application.damageSourceId;
+  if (damageSourceId === undefined)
+    return resolveUnattributedDamage(application, parsed.fills);
+  const relationship = parsed.decisionsByRelationshipHole.check(
+    damageEventHoleId,
+    currentDamageOccurrenceRelationshipHole(
+      application,
+      damageEventHoleId,
+      parsed.key,
+      damageSourceId,
+    ),
+    parsed.key,
+  );
+  if (relationship.tag !== "ok") return relationship;
+  const { relationshipDecisions: _priorDecisions, ...readyApplication } =
+    application;
+  const prepared = prepareBattleHitPointDamage({
+    ...readyApplication,
+    ...optionalProperty("relationshipDecisions", relationship.decisions),
+  });
+  const receipt = admitPreparedDamageReceipts({
+    prepared,
+    event: damageEventHoleId,
+    damageSourceId,
+    facts: relationship.decisions ?? [],
+    fills: parsed.fills,
+  });
+  if (receipt.tag !== "ok") return receipt;
+  return {
+    tag: "ok",
+    state: finishBattleHitPointDamage(prepared, receipt.decisions),
+    decisions: receipt.decisions,
+    consumedFills: parsed.fills,
+  };
+}
+
+export function pendingDamageRelationshipResult(
+  pending: Exclude<
+    DamageRelationshipApplicationResolution,
+    { readonly tag: "ok" }
+  >,
+  input: {
+    readonly errorState: BattleState;
+    readonly awaitState: BattleState;
+    readonly subject: BattleSubject;
+  },
+) {
+  return pending.tag === "invalid"
+    ? invalidResult(input.errorState, "invalidFill", pending.message)
+    : needsHolesResult(input.awaitState, input.subject, pending.holes);
+}
+
+export function resolveDamageRelationshipSequence<Item>(input: {
+  readonly state: BattleState;
+  readonly items: readonly Item[];
+  readonly application: (
+    state: BattleState,
+    item: Item,
+    index: number,
+  ) => BattleHitPointDamageApplication | undefined;
+  readonly damageEventHoleId: BattleHoleId;
+  readonly fills: readonly BattleFill[];
+  readonly scope: DamageRelationshipApplicationInput["scope"];
+}): DamageRelationshipApplicationResolution {
+  let state = input.state;
+  const consumed = new Set<BattleHoleId>();
+  for (const [index, item] of input.items.entries()) {
+    const application = input.application(state, item, index);
+    if (application === undefined) continue;
+    const resolved = resolveDamageRelationshipApplication({
+      application,
+      damageEventHoleId: input.damageEventHoleId,
+      fills: input.fills,
+      ...optionalProperty("scope", input.scope),
+    });
+    if (resolved.tag !== "ok") return resolved;
+    resolved.consumedFills.forEach((fill) => {
+      consumed.add(fill.holeId);
+    });
+    state = resolved.state;
+  }
+  if (
+    input.fills.some(
+      (fill) =>
+        damageRelationshipFillBelongsToEvent(fill, input.damageEventHoleId) &&
+        !consumed.has(fill.holeId),
+    )
+  )
+    return {
+      tag: "invalid",
+      message:
+        "Damage relationship answers require a completed damage occurrence.",
+    };
+  return {
+    tag: "ok",
+    state,
+    decisions: undefined,
+    consumedFills: input.fills.filter((fill) => consumed.has(fill.holeId)),
   };
 }
 

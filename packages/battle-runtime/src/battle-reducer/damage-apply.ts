@@ -555,22 +555,10 @@ export function prepareBattleHitPointDamage(
           priorCombatant: input.target,
         })
       : afterMarkDrop;
-  const afterCasterOrAllyDamageEscapes =
-    input.damageAmount > 0 && input.damageSourceId !== undefined
-      ? removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
-          afterConcentration,
-          input.damageSourceId,
-          targetId,
-          input.relationshipDecisions ?? [],
-        )
-      : afterConcentration;
-  const afterTargetActionEarlyEnd =
-    input.damageAmount > 0 && input.damageSourceId !== undefined
-      ? battleStateAfterTargetActionEarlyEndForActor(
-          afterCasterOrAllyDamageEscapes,
-          input.damageSourceId,
-        )
-      : afterCasterOrAllyDamageEscapes;
+  const afterTargetActionEarlyEnd = damageAttributedConditionEscapes(
+    afterConcentration,
+    input,
+  );
   const afterShakeEndedConditions =
     input.damageAmount > 0
       ? removeShakeEndedConditionEffectsFromTarget(
@@ -594,6 +582,24 @@ export function prepareBattleHitPointDamage(
     state: afterSaveGatedConditionWithRepeat,
     targetHpAfterDamage: damaged.hp,
   };
+}
+
+function damageAttributedConditionEscapes(
+  state: BattleState,
+  input: BattleHitPointDamageFactsApplication,
+): BattleState {
+  if (!(input.damageAmount > 0) || input.damageSourceId === undefined)
+    return state;
+  const escaped = removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
+    state,
+    input.damageSourceId,
+    input.target.combatantId,
+    input.relationshipDecisions ?? [],
+  );
+  return battleStateAfterTargetActionEarlyEndForActor(
+    escaped,
+    input.damageSourceId,
+  );
 }
 
 export function finishBattleHitPointDamage(
@@ -667,19 +673,12 @@ function applyEnemyZeroHitPointTemporaryHitPointsAwards(input: {
     if (beneficiary === undefined) {
       continue;
     }
-    const decision = input.relationshipDecisions.find(
-      (decision) =>
-        decision.kind === "enemyZeroHitPointTemporaryHitPoints" &&
-        decision.targetIsEnemy &&
-        decision.targetId === input.targetId &&
-        decision.beneficiaryId === award.beneficiaryId &&
-        decision.procedureRef === award.procedureRef,
+    const decision = admittedTemporaryHitPointAwardReceipt(
+      input.relationshipDecisions,
+      award,
+      input.targetId,
     );
-    if (
-      decision?.kind !== "enemyZeroHitPointTemporaryHitPoints" ||
-      !decision.targetIsEnemy
-    )
-      continue;
+    if (decision === undefined) continue;
     combatants = new Map(combatants).set(
       award.beneficiaryId,
       decision.temporaryHitPointReceipt.choice === "keepExisting"
@@ -690,6 +689,29 @@ function applyEnemyZeroHitPointTemporaryHitPointsAwards(input: {
   return combatants === input.state.combatants
     ? input.state
     : { ...input.state, combatants };
+}
+
+function admittedTemporaryHitPointAwardReceipt(
+  decisions: readonly BattleDamageRelationshipDecision[],
+  award: ReturnType<typeof enemyZeroHitPointTemporaryHitPointsAwards>[number],
+  targetId: CombatantId,
+) {
+  return decisions.find(
+    (
+      decision,
+    ): decision is Extract<
+      BattleDamageRelationshipDecision,
+      {
+        readonly kind: "enemyZeroHitPointTemporaryHitPoints";
+        readonly targetIsEnemy: true;
+      }
+    > =>
+      decision.kind === "enemyZeroHitPointTemporaryHitPoints" &&
+      decision.targetIsEnemy &&
+      decision.targetId === targetId &&
+      decision.beneficiaryId === award.beneficiaryId &&
+      decision.procedureRef === award.procedureRef,
+  );
 }
 
 export function damageLifecycleConcentrationSavingThrowHoles(input: {
