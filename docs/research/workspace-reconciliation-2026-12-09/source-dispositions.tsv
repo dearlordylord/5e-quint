@@ -1,0 +1,109 @@
+path	local_state	disposition
+.claude/review-rules.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+ARCHITECTURE.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+CLAUDE.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+UBIQUITOUS_LANGUAGE.md	tracked	Recovered missing local intent on current master
+battle/DOMAIN.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+docs/agents/QNT-MBT.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+docs/agents/domain.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+docs/agents/issue-tracker.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+docs/agents/level-20-orchestrator-guide.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+docs/agents/level-20-workflow-preparation.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+docs/agents/verification.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+docs/research/level-20-mining-automation.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+docs/research/quint-usage-retrospective.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+docs/research/workflow-churn-audit.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+eslint.config.mjs	tracked	Already integrated or superseded upstream; preserve newer implementation
+package.json	tracked	Recovered missing local intent on current master
+packages/battle-runtime/ARCHITECTURE_GRAPH.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/battle-runtime/README.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/battle-runtime/src/battle-reducer/REFACTOR_MAP.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/battle-runtime/src/battle-reducer/damage-apply.ts	tracked	Recovered issue 739 implementation and attack witnesses
+packages/battle-runtime/src/battle-reducer/damage-relationship-decisions.ts	tracked	Recovered issue 739 implementation and attack witnesses
+packages/battle-runtime/src/battle-reducer/enemy-zero-hit-point-temporary-hit-points.ts	tracked	Recovered issue 739 implementation and attack witnesses
+packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/directional-persistent-area.ts	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/battle-runtime/src/sanctuary-targeting-interdiction.test.ts	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/character-battle-runtime/src/level5-sdk-tracer-bullets.test.ts	tracked	Recovered missing local intent on current master
+packages/character-creation-runtime/EXPLANATORY_TIME_DIAGRAM.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/character-creation-runtime/README.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/character-sheet-runtime/README.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/mcp/README.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/mcp/src/mcp-protocol.test.ts	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/mcp/src/saved-session-authorization/README.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/shared-algebras/proofs/rule-core/README.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/shared-algebras/proofs/rule-core/hit-point-recovery-inductive.qnt	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/shared-algebras/proofs/rule-core/reactions-continuations-concentration-inductive.qnt	tracked	Already integrated or superseded upstream; preserve newer implementation
+packages/surface/src/surface/publication-delta-verifier-core.ts	tracked	Already integrated or superseded upstream; preserve newer implementation
+plans/DESIGN_C4a_spawned_companion.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+plans/RESEARCH_summons_and_polymorph.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+plans/WILD_SHAPE_SENSE_LANGUAGE_PROJECTION_PLAN.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+plans/unit-profile-coverage/LEVEL1_8_BASELINE_2026-07-07.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+plans/unit-profile-coverage/README.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+plugins/dnd-srd-oracle/evals/LOCAL-AGENT-HANDOFF.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+plugins/dnd-srd-oracle/evals/forward-test-results.json	tracked	Already integrated or superseded upstream; preserve newer implementation
+plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+pnpm-lock.yaml	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/distribution/README.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/eslint-rules/README.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/linux-verification/Dockerfile	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/linux-verification/README.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/linux-verification/integration.mjs	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/linux-verification/run.mjs	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/linux-verification/runner.test.mjs	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/qnt-proof-harness.ts	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/quality-milestone-plan.cjs	tracked	Recovered missing local intent on current master
+scripts/raw-swarm/MCP_FEEDBACK_CAMPAIGN.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/raw-swarm/OPERATIONS.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/raw-swarm/README.md	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/raw-swarm/runner-boundaries.test.ts	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/raw-swarm/sdk-player-execution.ts	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/raw-swarm/sdk-player/scenario-session.ts	tracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/with-resource-lock.sh	tracked	Recovered missing local intent on current master
+scripts/workspace-quality-harness.mjs	tracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/prepare-pr-review/agents/openai.yaml	untracked	Deliberately retired upstream; preserve upstream retirement
+.agents/skills/state-machine-workflow/.github/workflows/check.yml	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/.gitignore	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/LICENSE	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/agents/openai.yaml	untracked	Deliberately retired upstream; preserve upstream retirement
+.agents/skills/state-machine-workflow/docs/live-view.png	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/examples/accept.json	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/examples/check-fail.json	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/examples/check-pass.json	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/examples/recheck.json	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/examples/review-evidence.txt	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/examples/review.json	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/package.json	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/pnpm-lock.yaml	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/run.mjs	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/scripts/cli.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/scripts/machine.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/scripts/migrate.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/scripts/migration.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/scripts/schema.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/scripts/store.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/scripts/viewer.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/scripts/watch.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/test/migration.test.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/test/task-machine-watch.test.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/test/task-machine.test.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+.agents/skills/state-machine-workflow/tsconfig.json	untracked	Already integrated or superseded upstream; preserve newer implementation
+.hapsland.jsonc	untracked	Same configuration values upstream; local whitespace only
+.hapsland/rules/custom/preserve-failure-meaning.jsonc	untracked	Deliberately retired upstream; preserve upstream retirement
+packages/battle-runtime/src/dark-ones-blessing-relentless-endurance.test.ts	untracked	Recovered issue 739 implementation and attack witnesses
+packages/surface/src/surface/marked-damage-secondary-target.test.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+plans/PLAY_SESSION_MIGRATION_SPEC.md	untracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/eslint-rules/conditional-assignment.mjs	untracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/eslint-rules/conditional-assignment.test.mjs	untracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/eslint-rules/workspace-scope.test.mjs	untracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/instruction-audit/creation-planner-probes.mjs	untracked	Recovered missing local intent on current master
+scripts/instruction-audit/creation-planner-probes.test.mjs	untracked	Recovered missing local intent on current master
+scripts/instruction-audit/inventory.mjs	untracked	Recovered missing local intent on current master
+scripts/instruction-audit/inventory.test.mjs	untracked	Recovered missing local intent on current master
+scripts/instruction-audit/probes.mjs	untracked	Recovered missing local intent on current master
+scripts/instruction-audit/probes.test.mjs	untracked	Recovered missing local intent on current master
+scripts/raw-swarm/sdk-player/supervisor-initialization.ts	untracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/srd521/passage.mjs	untracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/srd521/passage.test.mjs	untracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/workspace-private-manifests.mjs	untracked	Already integrated or superseded upstream; preserve newer implementation
+scripts/workspace-private-manifests.test.mjs	untracked	Already integrated or superseded upstream; preserve newer implementation
