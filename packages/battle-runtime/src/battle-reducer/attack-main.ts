@@ -144,14 +144,15 @@ import {
 } from "./creature-state-execution.ts";
 
 import {
-  applyAttackDamageAmount,
+  attackHitPointDamageApplication,
+  finishAttackDamageApplication,
   concentrationSavingThrowHole,
   damageLifecycleConcentrationSavingThrowFillCheck,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
   recordAttackDamageUnitsUsed,
 } from "./damage-apply.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
-import { damageRelationshipDecisionFillCheck } from "./damage-relationship-decisions.ts";
+import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 
 import {
   activeMarkedDamageRiders,
@@ -339,6 +340,7 @@ import type {
   AttackDamageRider,
   BattleCreatureState,
   BattleFill,
+  BattleAttackDamageInterruptionContinuationFacts,
   BattleRolledDiceFill,
   BattleHoleId,
   BattleInterruptedProcedure,
@@ -1318,11 +1320,22 @@ export function resolveSelectedAttackProcedure<
     input,
     selectedAttack,
     spendSelectedAttackProcedure,
-    (damage) => ({
-      tag: "settled",
-      state: applyAttackDamageAmount(damage),
-      consumed: 0,
-    }),
+    (damage, damageEventHoleId) => {
+      const application = attackHitPointDamageApplication(damage);
+      if (application === undefined)
+        return { tag: "settled", state: damage.state, consumed: 0 };
+      const resolved = resolveDamageRelationshipApplication({
+        application,
+        damageEventHoleId,
+        fills: input.fills,
+      });
+      if (resolved.tag !== "ok") return resolved;
+      return {
+        tag: "settled",
+        state: finishAttackDamageApplication(damage, resolved.state),
+        consumed: resolved.consumedFills.length,
+      };
+    },
   );
 }
 
@@ -2938,40 +2951,6 @@ function resolveSelectedAttackBeforeDamage<
     }
     const primaryConcentrationSavingThrows =
       primaryAttackConcentrationSavingThrows(input.fills);
-    const relationshipCheck = damageRelationshipDecisionFillCheck({
-      state: sapRedirectState,
-      damageEventHoleId: ATTACK_ROLL_HOLE_ID,
-      damageSourceId: attackerId,
-      targets:
-        Number(reducedFixedDamageAmount) <= 0
-          ? []
-          : [
-              {
-                targetId: target.combatantId,
-                damageAmount: toDamageAmount(Number(reducedFixedDamageAmount)),
-                damageDisposition: fillSet.damageDisposition,
-              },
-            ],
-      spatialFacts: fillSet.targetSpatialFacts,
-      decisionsByRelationshipHole: fillSet.damageRelationshipDecisions,
-    });
-    if (relationshipCheck.tag === "needsHoles") {
-      return needsHolesResult(
-        sapRedirectState,
-        input.subject,
-        relationshipCheck.holes,
-      );
-    }
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (relationshipCheck.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        relationshipCheck.message,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
     const concentrationSave = concentrationSavingThrowHole(
       spellReduction.target,
       reducedFixedDamageAmount,
@@ -3024,10 +3003,10 @@ function resolveSelectedAttackBeforeDamage<
                 brutalStrikeChosen: brutalStrikeSelected,
                 targetSpatialFacts: fillSet.targetSpatialFacts,
               }),
-              ...optionalProperty(
-                "relationshipDecisions",
-                relationshipCheck.decisions,
-              ),
+              damageRelationships: {
+                damageEventHoleId: ATTACK_ROLL_HOLE_ID,
+                fills: input.fills,
+              },
             },
           }),
           concentrationSave: pendingConcentrationSave,
@@ -3087,7 +3066,6 @@ function resolveSelectedAttackBeforeDamage<
         linkedDefenseResistanceDamageShareConcentrationSavingThrows:
           primaryConcentrationSavingThrows,
         spatialFacts: fillSet.targetSpatialFacts,
-        relationshipDecisions: relationshipCheck.decisions,
       },
       ATTACK_ROLL_HOLE_ID,
     );
@@ -3468,40 +3446,6 @@ function resolveSelectedAttackBeforeDamage<
     }
     const primaryConcentrationSavingThrows =
       primaryAttackConcentrationSavingThrows(input.fills);
-    const relationshipCheck = damageRelationshipDecisionFillCheck({
-      state: sapRedirectState,
-      damageEventHoleId: fillSet.damageRoll.holeId,
-      damageSourceId: attackerId,
-      targets:
-        Number(reducedDamageAmount) <= 0
-          ? []
-          : [
-              {
-                targetId: target.combatantId,
-                damageAmount: toDamageAmount(Number(reducedDamageAmount)),
-                damageDisposition: fillSet.damageDisposition,
-              },
-            ],
-      spatialFacts: fillSet.targetSpatialFacts,
-      decisionsByRelationshipHole: fillSet.damageRelationshipDecisions,
-    });
-    if (relationshipCheck.tag === "needsHoles") {
-      return needsHolesResult(
-        sapRedirectState,
-        input.subject,
-        relationshipCheck.holes,
-      );
-    }
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (relationshipCheck.tag === "invalid") {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        relationshipCheck.message,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
     const attackDamageReactionWindow = maybeOpenInterruptWindow(
       sapRedirectState,
       {
@@ -3530,10 +3474,10 @@ function resolveSelectedAttackBeforeDamage<
               brutalStrikeChosen: brutalStrikeSelected,
               targetSpatialFacts: fillSet.targetSpatialFacts,
             }),
-            ...optionalProperty(
-              "relationshipDecisions",
-              relationshipCheck.decisions,
-            ),
+            damageRelationships: {
+              damageEventHoleId: fillSet.damageRoll.holeId,
+              fills: input.fills,
+            },
             ...(selectedDamageDiceChoice === null
               ? {}
               : { weaponDamageDiceRollChoice: selectedDamageDiceChoice }),
@@ -3616,10 +3560,10 @@ function resolveSelectedAttackBeforeDamage<
                 brutalStrikeChosen: brutalStrikeSelected,
                 targetSpatialFacts: fillSet.targetSpatialFacts,
               }),
-              ...optionalProperty(
-                "relationshipDecisions",
-                relationshipCheck.decisions,
-              ),
+              damageRelationships: {
+                damageEventHoleId: fillSet.damageRoll.holeId,
+                fills: input.fills,
+              },
               ...(selectedDamageDiceChoice === null
                 ? {}
                 : { weaponDamageDiceRollChoice: selectedDamageDiceChoice }),
@@ -3689,7 +3633,6 @@ function resolveSelectedAttackBeforeDamage<
         linkedDefenseResistanceDamageShareConcentrationSavingThrows:
           primaryConcentrationSavingThrows,
         spatialFacts: fillSet.targetSpatialFacts,
-        relationshipDecisions: relationshipCheck.decisions,
       },
       fillSet.damageRoll.holeId,
     );
@@ -6028,7 +5971,9 @@ type AdditionalWeaponAttackDamageInput = {
   readonly damageDisposition: BattleAttackDamageDisposition;
   readonly concentrationSavingThrows: ParsedAttackFillSet["concentrationSavingThrows"];
   readonly saveGatedConditionWithRepeatDamageRepeatSaves: ParsedAttackFillSet["saveGatedConditionWithRepeatDamageRepeatSaves"];
-  readonly relationshipDecisions: ParsedAttackFillSet["damageRelationshipDecisions"];
+  readonly damageRelationships: NonNullable<
+    BattleAttackDamageInterruptionContinuationFacts["damageRelationships"]
+  >;
   readonly attackDamageRiders: readonly AttackDamageRider[];
   readonly critical: boolean;
   readonly hordeBreakerHit?: BattleHordeBreakerHit;
@@ -6097,46 +6042,6 @@ function resolveAdditionalWeaponAttackDamage(
       input.damageDispositionHole,
     ]);
   }
-  const damageAmount = attackDamageEventAmountForTarget(
-    input.state,
-    input.target,
-    input.damageSource.event,
-  );
-  const relationshipCheck = damageRelationshipDecisionFillCheck({
-    state: input.state,
-    damageEventHoleId: additionalWeaponAttackDamageSourceHoleId(
-      input.damageSource,
-    ),
-    damageSourceId: input.subject.actorId,
-    targets:
-      Number(damageAmount) <= 0
-        ? []
-        : [
-            {
-              targetId: input.target.combatantId,
-              damageAmount: toDamageAmount(Number(damageAmount)),
-              damageDisposition: input.damageDisposition,
-            },
-          ],
-    spatialFacts: input.targetSpatialFacts,
-    decisionsByRelationshipHole: input.relationshipDecisions,
-  });
-  if (relationshipCheck.tag === "needsHoles") {
-    return needsHolesResult(
-      input.state,
-      input.subject,
-      relationshipCheck.holes,
-    );
-  }
-  /* v8 ignore start -- @preserve -- Malformed fill: relationship decisions must answer only holes derived from this additional-attack damage event. */
-  if (relationshipCheck.tag === "invalid") {
-    return invalidResult(
-      input.invalidFillState,
-      "invalidFill",
-      relationshipCheck.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
   const usedState = recordAdditionalWeaponAttackUsed(
     input.state,
     input.subject.actorId,
@@ -6166,7 +6071,7 @@ function resolveAdditionalWeaponAttackDamage(
         input.saveGatedConditionWithRepeatDamageRepeatSaves,
       damageDisposition: input.damageDisposition,
       attackDamageRiders: input.attackDamageRiders,
-      ...optionalProperty("relationshipDecisions", relationshipCheck.decisions),
+      damageRelationships: input.damageRelationships,
     },
   });
   const attackDamageReactionWindow = maybeOpenInterruptWindow(
@@ -7079,7 +6984,12 @@ function resolveFollowUpAttackDamageDealt(
     concentrationSavingThrows: input.fillSet.concentrationSavingThrows,
     saveGatedConditionWithRepeatDamageRepeatSaves:
       input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-    relationshipDecisions: input.fillSet.damageRelationshipDecisions,
+    damageRelationships: {
+      damageEventHoleId: additionalWeaponAttackDamageSourceHoleId(
+        stage.damageSource,
+      ),
+      fills: input.fills,
+    },
     attackDamageRiders: stage.attackDamageRiders,
     critical: stage.critical,
     ...optionalProperty(
