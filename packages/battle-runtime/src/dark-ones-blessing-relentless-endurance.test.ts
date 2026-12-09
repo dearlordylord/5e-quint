@@ -62,6 +62,18 @@ describe("Dark One's Blessing and Relentless Endurance damage occurrence", () =>
       occurs: true,
     },
     {
+      name: "can replace higher Temporary HP with the lower new award",
+      hp: 3,
+      maxHp: 12,
+      tempHp: 2,
+      damage: 8,
+      disposition: "zeroHitPointReplacement",
+      priorAward: 8,
+      nextHp: 1,
+      award: 6,
+      occurs: true,
+    },
+    {
       name: "awards for overkill that cannot be replaced",
       hp: 3,
       maxHp: 3,
@@ -247,6 +259,28 @@ describe("Dark One's Blessing and Relentless Endurance damage occurrence", () =>
         answers: [
           { questionId: relationship.questions[0].questionId, answer: true },
         ],
+      });
+    }
+    if (scenario.priorAward > 0 && scenario.occurs) {
+      const awaitingReceipt = resolve();
+      expect(awaitingReceipt.tag).toBe("needsHoles");
+      const receipt = findHole(
+        awaitingReceipt.tag === "needsHoles"
+          ? battleResolutionHolesForTest(awaitingReceipt)
+          : [],
+        "temporaryHitPointChoice",
+      );
+      expect(receipt).toMatchObject({
+        recipientId: attackerId,
+        existingTemporaryHitPoints: 8,
+        grantedTemporaryHitPoints: 6,
+      });
+      expect(session.state.combatants.get(targetId)?.hp).toBe(scenario.hp);
+      expect(session.state.combatants.get(attackerId)?.tempHp).toBe(8);
+      fills.push({
+        kind: "temporaryHitPointChoice",
+        holeId: receipt.holeId,
+        value: scenario.award === 6 ? "replaceWithGranted" : "keepExisting",
       });
     }
     const result = resolve();
