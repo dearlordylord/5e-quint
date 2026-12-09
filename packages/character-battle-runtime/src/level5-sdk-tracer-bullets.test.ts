@@ -1,4 +1,5 @@
 import type { FixtureBuild } from "./sdk-integration.test-support.ts";
+import { createHash } from "node:crypto";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bonus-action-healing-movement-rider
 import {
   HEROIC_INSPIRATION_AVAILABLE,
@@ -25,6 +26,8 @@ import {
   discoverBattleActCandidates,
   endTurn,
   resolveBattleInterrupt,
+  resolveBattleRuntimeInterrupt,
+  resolveBattleRuntimeSubject,
   resolveBattleSubject,
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
@@ -1326,36 +1329,7 @@ describe("level 5 SDK tracer bullets", () => {
   test("Rogue Uncanny Dodge projects through sheet handoff and halves visible attack-roll damage", () => {
     const scimitarDamageDieRoll = 6;
     const expectedUncannyDodgeDamage = 4;
-    const session = battleSessionFromSheets({
-      battleIdText: "battle:l5-tracer-uncanny-dodge",
-      characters: [
-        characterSheet({
-          characterIdText: "character:l5-tracer-uncanny-dodge",
-          build: levelFiveMartialBuild({
-            classUnitId: authoredUnitId("class_rogue"),
-            weaponUnitId: syntheticFinesseWeaponUnitId,
-            abilityScores: {
-              str: 10,
-              dex: 16,
-              con: 14,
-              int: 10,
-              wis: 10,
-              cha: 10,
-            },
-          }),
-          unitLibrary: syntheticFinesseWeaponUnitLibrary,
-          combatantId: rogueId,
-          initiative: 10,
-        }),
-      ],
-      monsters: [
-        monsterBattleInput(
-          monsterId,
-          20,
-          srdStatBlock(authoredStatBlockId("stat_block_goblin_warrior")),
-        ),
-      ],
-    });
+    const session = uncannyDodgeBattle();
     const state = session.state;
 
     expect(
@@ -1446,6 +1420,19 @@ describe("level 5 SDK tracer bullets", () => {
     expect(rogue.hp).toBe(Hp(Number(beforeHp) - expectedUncannyDodgeDamage));
     expect(rogue.reactionAvailable).toBe(false);
     expect(battleFrontierInterruptDecisionForState(resolved.state)).toBeNull();
+  });
+
+  test("Battle SDK replays seeded attack and Reaction decisions from a fresh battle", () => {
+    const outcomes = [0, 2, 3, 5, 6, 9].map((seed) => {
+      const first = simulateUncannyDodge(seed);
+      expect(simulateUncannyDodge(seed), `seed ${seed}`).toEqual(first);
+      return first;
+    });
+
+    expect(new Set(outcomes.map(({ usedReaction }) => usedReaction))).toEqual(
+      new Set([true, false]),
+    );
+    expect(new Set(outcomes.map(({ damageDie }) => damageDie)).size).toBe(6);
   });
 
   test("Haste casts from a level-5 spellcaster sheet and projects speed, AC, Dexterity save, action, slot, and lethargy behavior", () => {
@@ -4353,6 +4340,154 @@ function counterspellDecision(
       fills,
     },
   };
+}
+
+function uncannyDodgeBattle() {
+  return battleSessionFromSheets({
+    battleIdText: "battle:l5-tracer-uncanny-dodge",
+    characters: [
+      characterSheet({
+        characterIdText: "character:l5-tracer-uncanny-dodge",
+        build: levelFiveMartialBuild({
+          classUnitId: authoredUnitId("class_rogue"),
+          weaponUnitId: syntheticFinesseWeaponUnitId,
+          abilityScores: {
+            str: 10,
+            dex: 16,
+            con: 14,
+            int: 10,
+            wis: 10,
+            cha: 10,
+          },
+        }),
+        unitLibrary: syntheticFinesseWeaponUnitLibrary,
+        combatantId: rogueId,
+        initiative: 10,
+      }),
+    ],
+    monsters: [
+      monsterBattleInput(
+        monsterId,
+        20,
+        srdStatBlock(authoredStatBlockId("stat_block_goblin_warrior")),
+      ),
+    ],
+  });
+}
+
+function simulateUncannyDodge(seed: number) {
+  const random = createHash("sha256").update(String(seed)).digest();
+  const naturalD20 = 15 + (random.readUInt32LE(0) % 5);
+  const usedReaction = random.readUInt32LE(4) % 2 === 0;
+  const damageDie = 1 + (random.readUInt32LE(8) % 6);
+  const initial = uncannyDodgeBattle();
+  const before = requireCharacterCombatant(initial.state, rogueId).hp;
+  const subject = attackSubject(initial, monsterId, "Scimitar");
+  const trace: unknown[] = [];
+  let session = initial;
+
+  function record(
+    command: object,
+    result: ReturnType<typeof resolveBattleRuntimeSubject>,
+  ) {
+    expect(result.tag, `seed ${seed}`).not.toBe("invalid");
+    const { session: nextSession, ...outcome } = result;
+    session = nextSession;
+    trace.push({ command, outcome, snapshot: snapshotBattle(session.state) });
+    return outcome.envelope.frontier;
+  }
+
+  function submit(fills: readonly BattleFill[]) {
+    return record(
+      { subject, fills },
+      resolveBattleRuntimeSubject({ session, subject, fills }),
+    );
+  }
+
+  const targetFrontier = submit([]);
+  if (targetFrontier.kind !== "holes")
+    throw new Error(`Seed ${seed}: expected target holes.`);
+  const target = attackTargetFill(
+    requireHoleFromList(targetFrontier.holes, "targetChoice"),
+    monsterId,
+    rogueId,
+    subject,
+  );
+  const rollFrontier = submit([target]);
+  if (rollFrontier.kind !== "holes")
+    throw new Error(`Seed ${seed}: expected attack roll holes.`);
+  const roll = attackRollFill(
+    requireHoleFromList(rollFrontier.holes, "attackRoll"),
+    { naturalD20, total: naturalD20 + 5 },
+  );
+  const interrupt = submit([target, roll]);
+  if (interrupt.kind !== "interruptDecision")
+    throw new Error(`Seed ${seed}: expected Reaction frontier.`);
+  const choice = interrupt.choices.find(
+    (candidate) =>
+      candidate.kind === "reactionModifier" &&
+      candidate.modifier.kind === "attackDamageReduction",
+  );
+  if (
+    choice?.kind !== "reactionModifier" ||
+    choice.modifier.kind !== "attackDamageReduction"
+  )
+    throw new Error(`Seed ${seed}: expected a damage reduction Reaction.`);
+  const fill = interruptDecisionFill(
+    interrupt.decisionHole,
+    usedReaction
+      ? {
+          kind: "resolve",
+          responderId: rogueId,
+          choice: {
+            kind: "reactionRollOrDamageReduction",
+            procedureRef: choice.modifier.procedureRef,
+            modifierKind: "attackDamageReduction",
+            fills: [],
+          },
+        }
+      : { kind: "decline", responderId: rogueId },
+  );
+  const damageFrontier = record(
+    { fill },
+    resolveBattleRuntimeInterrupt({ session, fill }),
+  );
+  if (damageFrontier.kind !== "holes")
+    throw new Error(`Seed ${seed}: expected damage holes.`);
+  const damage = requireHoleFromList(damageFrontier.holes, "rolledDice");
+  const damageFills = [
+    target,
+    roll,
+    damageRollFillWithGroups(damage, [[damageDie]]),
+  ];
+  const afterDamage = submit(damageFills);
+  const completed =
+    afterDamage.kind === "holes"
+      ? submit([
+          ...damageFills,
+          {
+            kind: "attackDamageDisposition",
+            holeId: requireHoleFromList(
+              afterDamage.holes,
+              "attackDamageDisposition",
+            ).holeId,
+            value: { kind: "ordinaryDamage" },
+          },
+        ])
+      : afterDamage;
+
+  expect(completed.kind, `seed ${seed}`).toBe("acts");
+  expect(battleFrontierInterruptDecisionForState(session.state)).toBeNull();
+  const rogue = requireCharacterCombatant(session.state, rogueId);
+  const damageTotal = damageDie + 2;
+  expect(rogue.hp).toBe(
+    Hp(
+      Number(before) -
+        (usedReaction ? Math.floor(damageTotal / 2) : damageTotal),
+    ),
+  );
+  expect(rogue.reactionAvailable).toBe(!usedReaction);
+  return { usedReaction, damageDie, trace };
 }
 
 function interruptDecisionFill(
