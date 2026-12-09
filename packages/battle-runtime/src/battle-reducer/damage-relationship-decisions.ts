@@ -640,6 +640,17 @@ export function resolveDamageRelationshipApplication(
   };
 }
 
+type PendingDamageRelationshipHoles = Extract<
+  DamageRelationshipApplicationResolution,
+  { readonly tag: "needsHoles" }
+>["holes"];
+
+type PendingDamageRelationshipResult =
+  | ReturnType<typeof invalidResult>
+  | ReturnType<
+      typeof needsHolesResult<PendingDamageRelationshipHoles, BattleSubject>
+    >;
+
 export function pendingDamageRelationshipResult(
   pending: Exclude<
     DamageRelationshipApplicationResolution,
@@ -650,7 +661,7 @@ export function pendingDamageRelationshipResult(
     readonly awaitState: BattleState;
     readonly subject: BattleSubject;
   },
-) {
+): PendingDamageRelationshipResult {
   return pending.tag === "invalid"
     ? invalidResult(input.errorState, "invalidFill", pending.message)
     : needsHolesResult(input.awaitState, input.subject, pending.holes);
