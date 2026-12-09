@@ -221,7 +221,7 @@ export class DamageRelationshipDecisionsByHole {
   }
 
   unexpectedFillForAbsentEvent(damageEventHoleId: BattleHoleId): string | null {
-    return this.#fills.has(relationshipHoleId(damageEventHoleId)) ||
+    return this.relationshipFills(damageEventHoleId).length > 0 ||
       this.receiptFills(damageEventHoleId).length > 0
       ? "Damage relationship decisions require an emitted relationship hole."
       : null;
