@@ -59,23 +59,25 @@ if (blessingProfile === null || blessingProfile === "unsupported") {
 const blessingRef = { unit: blessing, supportProfiles: [blessingProfile] };
 
 function warlock(hordeBreaker = false) {
+  const classLevels = [
+    { className: "warlock" as const, level: classLevel(3) },
+    ...(hordeBreaker
+      ? [{ className: "ranger" as const, level: classLevel(3) }]
+      : []),
+  ];
   return characterSeed({
     combatantId: fighterId,
     displayName: "Blessing recipient",
     initiative: 20,
-    classLevels: [{ className: "warlock", level: classLevel(3) }],
-    d20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    classLevels,
+    d20Statistics: testCharacterD20Statistics({ cha: 16, dex: 13, wis: 13 }),
     tempHp: 8,
     attack: zeroAbilityWeaponAttack("weapon_longsword"),
     characterUnitRefs: [
       blessingRef,
       ...(hordeBreaker ? [huntersPreyUnitRef("hordeBreaker")] : []),
     ],
-    unitFeatures: [
-      characterBattleFeatureInitForTest(blessing, [
-        { className: "warlock", level: classLevel(3) },
-      ]),
-    ],
+    unitFeatures: [characterBattleFeatureInitForTest(blessing, classLevels)],
   });
 }
 
