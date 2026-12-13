@@ -1,6 +1,8 @@
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { UnitRecord } from "@dnd/surface/surface/types";
+import type { AttackRollResult } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { describe, expect, test } from "vitest";
+import { attackPotentialDamageTypes } from "./battle-reducer/statblock-attacks.ts";
 import {
   attackDamageDispositionFill,
   attackDamageDispositionHoleAfterFills,
@@ -15,6 +17,7 @@ import {
   battleProcedureExecutionRefForSpellHoleForTest,
   characterSeed,
   damageRollFillWithGroups,
+  DieRollResult,
   fighterAttackSubject,
   fighterId,
   goblinId,
@@ -170,9 +173,6 @@ function damageUseDecision(state: BattleState): {
     resolveBattleSubject({ state, subject: hit.subject, fills: hit.fills }),
     "triggeredUseDecision",
   );
-  if (decision.kind !== "triggeredUseDecision") {
-    throw new Error("Expected the rider's decision.");
-  }
   return { hit, decision };
 }
 
@@ -188,10 +188,13 @@ describe("battle runtime: attack damage rider of a chosen damage type", () => {
     ).toContain(ATTACK_DAMAGE_RIDER_SUPPORT_PROFILE);
   });
 
-  test("rejects a choice of one damage type, a repeated type, or a trigger beyond a weapon hit on a creature", () => {
+  test("rejects a choice of one damage type, a repeated type, or a trigger beyond a weapon hit on a creature on its owner's turn", () => {
     for (const record of [
       chosenTypeStrikeRecord({ options: ["radiant"] }),
       chosenTypeStrikeRecord({ options: ["radiant", "radiant"] }),
+      chosenTypeStrikeRecord({
+        filter: { anyOf: [{ attackSource: "weapon", target: "creature" }] },
+      }),
       chosenTypeStrikeRecord({
         filter: { anyOf: [{ attackSource: "weapon" }] },
       }),
@@ -270,6 +273,33 @@ describe("battle runtime: attack damage rider of a chosen damage type", () => {
         used.subject,
       ),
     ).not.toHaveProperty("attackDamageRiders");
+  });
+
+  test("counts every type its owner may choose among the hit's potential damage types", () => {
+    const state = chosenTypeStrikeState();
+    const { decision } = damageUseDecision(state);
+    const fighter = state.combatants.get(fighterId);
+    if (
+      fighter?.origin.kind !== "character" ||
+      fighter.origin.attack === null
+    ) {
+      throw new Error("Expected a character weapon attack.");
+    }
+    const roll: AttackRollResult = {
+      total: 15,
+      d20TestRoll: { tag: "single", naturalD20: DieRollResult(10) },
+    };
+    expect(
+      attackPotentialDamageTypes(fighter.origin.attack, false, roll, [
+        {
+          attackerId: fighterId,
+          procedureRef: decision.useRef,
+          optional: true,
+          damage: { dice: 1, dieSize: 8 },
+          damageTypeOptions: ["necrotic", "radiant"],
+        },
+      ]),
+    ).toEqual(["slashing", "necrotic", "radiant"]);
   });
 
   test("declined, or taken without a damage type, the rider adds nothing", () => {
@@ -403,9 +433,9 @@ describe("battle runtime: attack damage rider of a chosen damage type", () => {
         fills: [...radiant, damageRollFillWithGroups(hordeDamage, [[1], [1]])],
       }),
     );
-    expect(resolved.state.combatants.get(skeletonId)?.hp).toBeLessThan(
-      state.combatants.get(skeletonId)?.hp ?? 0,
-    );
+    // 10 Hit Points, less the Longsword's 1, Strength's 3 and the rider's 1.
+    expect(state.combatants.get(skeletonId)?.hp).toBe(10);
+    expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(5);
     expect(
       resolved.state.currentTurnResources.attackDamageRidersUsedThisTurn,
     ).toEqual([{ attackerId: fighterId, procedureRef: decision.useRef }]);

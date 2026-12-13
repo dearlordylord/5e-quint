@@ -3162,7 +3162,11 @@ const isAttackDamageRiderMechanics = Schema.is(
 const OPTIONAL_ATTACK_DAMAGE_RIDER_ATTACKS = {
   advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage:
     FINESSE_OR_RANGED_WEAPON_HIT_ON_A_CREATURE,
-  anyMatchingHit: [{ attackSource: "weapon", target: "creature" }],
+  // Divine Strike and Primal Strike: "once on each of your turns", so the
+  // trigger must also fire only on its owner's turn.
+  anyMatchingHit: [
+    { attackSource: "weapon", target: "creature", turn: "attackersTurn" },
+  ],
 } as const satisfies Record<
   AttackDamageRiderRollEligibility,
   ReadonlyNonEmptyArray<AttackOutcomeFacets>

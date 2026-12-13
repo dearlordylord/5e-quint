@@ -1155,24 +1155,28 @@ function optionalAttackDamageRiderOffer(
   attackerId: CombatantId,
   attackDamageType: DamageType,
 ): OfferedAttackDamageRider | null {
-  const dice = attackDamageRiderDiceCount(profile, 0);
-  if (dice <= 0) return null;
-  const damage = { dice, dieSize: profile.dice.dieSize };
   return Match.value(profile.damageType).pipe(
     Match.discriminatorsExhaustive("kind")({
-      sameAsAttack: () => ({
-        attackerId,
-        procedureRef,
-        optional: true,
-        damage: { ...damage, damageType: attackDamageType },
-      }),
-      chosenAtHit: ({ options }) => ({
-        attackerId,
-        procedureRef,
-        optional: true as const,
-        damage,
-        damageTypeOptions: options,
-      }),
+      sameAsAttack: (): OfferedAttackDamageRider | null =>
+        attackDamageRiderForProfile(
+          profile,
+          procedureRef,
+          attackerId,
+          attackDamageType,
+          0,
+        ),
+      chosenAtHit: ({ options }): OfferedAttackDamageRider | null => {
+        const dice = attackDamageRiderDiceCount(profile, 0);
+        return dice > 0
+          ? {
+              attackerId,
+              procedureRef,
+              optional: true,
+              damage: { dice, dieSize: profile.dice.dieSize },
+              damageTypeOptions: options,
+            }
+          : null;
+      },
     }),
   );
 }

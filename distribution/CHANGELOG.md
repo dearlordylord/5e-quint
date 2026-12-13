@@ -6,12 +6,14 @@
   may leave out Sneak Attack's roll `eligibility`, and its `damageType` may be
   `{ kind: "choose_one_from", options }` with two or more distinct types.
   Admission requires such a rider's trigger to fire only for a weapon hit on a
-  creature. The hit offers it as a `triggeredUseDecision` hole whose choices
+  creature on its owner's turn. The hit offers it as a `triggeredUseDecision` hole whose choices
   are its damage types and `decline`; the chosen type is the rider's damage
   type. The attack damage rider execution profile gains `damageType`
   (`sameAsAttack` or `chosenAtHit`) and an `anyMatchingHit` eligibility, and a
   hit's saved work after its damage keeps each damage use's offered choices
-  (`damageUses` replaces `damageUseRefs`).
+  (`damageUses` replaces `damageUseRefs`). Saved battles, character
+  executions and continuations that store `damageUseRefs`, or an optional
+  attack damage rider profile without `damageType`, must be migrated by hand.
 
 - MCP tool guidance omits repeated schema and validation instructions while
   retaining task, ownership and discovery guidance. Accepted arguments and

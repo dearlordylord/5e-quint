@@ -191,10 +191,7 @@ function offeredAttackDamageRiderUses(
   return damageRiders
     .filter((rider) => rider.optional)
     .map((rider) => ({
-      useRef: rider.procedureRef,
-      actorId: rider.attackerId,
-      actsOn: [targetId],
-      label: ATTACK_DAMAGE_USE_LABEL,
+      ...offeredAttackDamageUse(rider.procedureRef, rider.attackerId, targetId),
       choices: attackDamageRiderUseChoices(rider),
     }));
 }
