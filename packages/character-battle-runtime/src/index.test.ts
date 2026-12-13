@@ -2409,7 +2409,15 @@ describe("Character Sheet battle handoff", () => {
       "class_cantrip_damage_ability_modifier",
       {
         kind: "classCantripDamageModifier",
-        classCantripDamageModifier: { className: "druid", ability: "wis" },
+        classCantripDamageModifier: {
+          className: "druid",
+          ability: "wis",
+          rangeIncrease: {
+            atClassLevel: 15,
+            minimumRangeFeet: 10,
+            rangeIncreaseFeet: 300,
+          },
+        },
       },
     ],
   ] as const)(

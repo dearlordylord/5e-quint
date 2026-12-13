@@ -2,6 +2,14 @@
 
 ## 0.2.0 — unreleased
 
+- A `class_cantrip_damage_ability_modifier` mechanic may carry an
+  `improvement` of kind `cantrip_range_increase`: from `atClassLevel`, the
+  class's cantrips with a range of at least `minimumRangeFeet` have their range
+  increased by `rangeIncreaseFeet`. Druid Elemental Fury's Potent Spellcasting
+  carries it from Druid level 15 (Improved Elemental Fury: +300 feet for
+  ranges of 10 feet or greater), and Battle admits those cantrips at the
+  increased range.
+
 - SRD Druid Elemental Fury (`druid_elemental_fury`, level 7) is in the Unit
   catalog, with choice key `elemental_fury`: Potent Spellcasting (Wisdom
   modifier added to Druid cantrip damage) or Primal Strike (an optional

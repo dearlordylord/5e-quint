@@ -9,9 +9,12 @@
 --   cause the target to take an extra 1d8 Cold, Fire, Lightning, or Thunder
 --   damage (choose when you hit)."
 --
--- Level 15: Improved Elemental Fury raises Primal Strike to 2d8, carried here
--- by the Druid level table. Its Potent Spellcasting range increase is not
--- modeled yet.
+-- RAW (Classes / Druid / Level 15: Improved Elemental Fury):
+--   "Potent Spellcasting. When you cast a Druid cantrip with a range of 10 feet
+--   or greater, the spell's range increases by 300 feet."
+--   "Primal Strike. The extra damage of your Primal Strike increases to 2d8."
+--
+-- Both improvements are carried by the chosen option from Druid level 15.
 let Mechanics =
       < PrimalStrike :
           { family : Text
@@ -36,7 +39,16 @@ let Mechanics =
               }
           }
       | PotentSpellcasting :
-          { family : Text, cantripSourceClassName : Text, ability : Text }
+          { family : Text
+          , cantripSourceClassName : Text
+          , ability : Text
+          , improvement :
+              { kind : Text
+              , atClassLevel : Natural
+              , minimumRangeFeet : Natural
+              , rangeIncreaseFeet : Natural
+              }
+          }
       >
 
 let primalStrike =
@@ -72,6 +84,12 @@ let potentSpellcasting =
         { family = "class_cantrip_damage_ability_modifier"
         , cantripSourceClassName = "druid"
         , ability = "wis"
+        , improvement =
+          { kind = "cantrip_range_increase"
+          , atClassLevel = 15
+          , minimumRangeFeet = 10
+          , rangeIncreaseFeet = 300
+          }
         }
 
 in  { kind = "class_feature"

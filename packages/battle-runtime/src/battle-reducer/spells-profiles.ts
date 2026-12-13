@@ -42,6 +42,7 @@ import {
 export * from "./spells-profiles-attack-damage.ts";
 
 import { admitPersistentArmorEffectInvocationSpellAccess } from "./spell-procedure-profiles/persistent-armor-effect.ts";
+import { classCantripRangeIncreasedSpell } from "./spell-procedure-profiles/profile.ts";
 import {
   admitRegisteredSpellProcedures,
   admitRegisteredStaticSpellMechanics,
@@ -98,8 +99,11 @@ export function admittedSpellActs(
     return { tag: "admitted", invocations: [], staticMechanics: [] };
   }
 
-  const admittedSpellSources = [...preparedSpells, ...cantrips].map(
-    admittedSpellToAdmissionSource,
+  const admittedSpellSources = [...preparedSpells, ...cantrips].map((spell) =>
+    classCantripRangeIncreasedSpell(
+      admittedSpellToAdmissionSource(spell),
+      admissionContext.actor,
+    ),
   );
   const spellcastingSource = spellcasting.spellcastingSource;
   admittedSpellSources.push(

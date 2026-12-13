@@ -1,7 +1,10 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-slot-healing-caster-recovery
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode unit-feature.ongoing-feature-activation-movement-rider
-import type { AttackRollDefenseSelection as SharedAttackRollDefenseSelection } from "@dnd/shared/game-facts";
+import type {
+  AttackRollDefenseSelection as SharedAttackRollDefenseSelection,
+  CharacterClassLevel,
+} from "@dnd/shared/game-facts";
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bonus-action-healing-movement-rider
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.alternate-action-cost unit-feature.ongoing-feature-fly-speed-grant unit-feature.ongoing-feature-size-change unit-feature.action-surge-resource unit-feature.acrobatic-movement unit-feature.attack-action-area-save-damage-replacement unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-damage-die-floor unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bardic-inspiration-grant unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-delegated-standard-actions unit-feature.bonus-action-ongoing-rage unit-feature.brutal-strike unit-feature.creature-space-movement-permission unit-feature.cunning-strike unit-feature.druid-wild-shape-known-form unit-feature.enemy-zero-hit-point-temporary-hit-points unit-feature.d20-test-feature-die unit-feature.failed-saving-throw-reroll unit-feature.first-attack-roll-reckless-advantage unit-feature.grappler unit-feature.hide-action-obscurement-permission unit-feature.hunters-prey unit-feature.initiative-proficiency-and-swap unit-feature.innate-sorcery-activation unit-feature.light-extra-attack-damage-ability-modifier unit-feature.magic-action-area-save-damage-healing unit-feature.magic-action-healing-pool unit-feature.magic-action-save-gated-condition unit-feature.martial-arts-attack-projection unit-feature.monk-focus-battle-options unit-feature.open-hand-technique unit-feature.paladin-sacred-weapon unit-feature.passive-ability-check-roll-mode unit-feature.passive-armor-class-bonus unit-feature.passive-damage-resistance unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-saving-throw-roll-mode unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.potent-cantrip unit-feature.reaction-roll-or-damage-reduction unit-feature.retaliation-reaction-attack unit-feature.remarkable-athlete unit-feature.rogue-steady-aim unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.spell-slot-healing-modifier unit-feature.stunning-strike unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master unit-feature.zero-hit-point-replacement unit-feature.class-cantrip-damage-modifier
@@ -1127,6 +1130,17 @@ export type BattlePotentCantripSupportProfile = {
 export type ClassCantripDamageModifierProfile = {
   readonly className: ClassName;
   readonly ability: Ability;
+  readonly rangeIncrease?: ClassCantripRangeIncreaseProfile;
+};
+/**
+ * From a class level, the class's cantrips with a range of at least the
+ * minimum have their range increased (SRD 5.2.1 classes.md: Improved Elemental
+ * Fury, Potent Spellcasting).
+ */
+export type ClassCantripRangeIncreaseProfile = {
+  readonly atClassLevel: CharacterClassLevel;
+  readonly minimumRangeFeet: 10;
+  readonly rangeIncreaseFeet: 300;
 };
 export type BattleClassCantripDamageModifierSupportProfile = {
   readonly kind: typeof CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE;
@@ -7442,6 +7456,16 @@ function classCantripDamageModifierProfileForUnit(
         classCantripDamageModifier: {
           className: unit.mechanics.cantripSourceClassName,
           ability: unit.mechanics.ability,
+          ...(unit.mechanics.improvement === undefined
+            ? {}
+            : {
+                rangeIncrease: {
+                  atClassLevel: unit.mechanics.improvement.atClassLevel,
+                  minimumRangeFeet: unit.mechanics.improvement.minimumRangeFeet,
+                  rangeIncreaseFeet:
+                    unit.mechanics.improvement.rangeIncreaseFeet,
+                },
+              }),
         },
       }
     : null;

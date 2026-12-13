@@ -13,7 +13,13 @@
         "mechanics": {
           "ability": "wis",
           "cantripSourceClassName": "druid",
-          "family": "class_cantrip_damage_ability_modifier"
+          "family": "class_cantrip_damage_ability_modifier",
+          "improvement": {
+            "atClassLevel": 15,
+            "kind": "cantrip_range_increase",
+            "minimumRangeFeet": 10,
+            "rangeIncreaseFeet": 300
+          }
         }
       },
       {

@@ -6126,11 +6126,11 @@
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
         "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts"
       ],
-      "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch.",
+      "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch. An optional class-level-gated range increase on the same shape (Improved Elemental Fury) increases the range of those cantrips with at least the minimum point range once, at spell admission, so every procedure that admits the cantrip reads the increased range.",
       "taskRefs": [
         "U581-582"
       ],
-      "title": "Unit feature adds an ability modifier to the damage of one class's cantrips",
+      "title": "Unit feature adds an ability modifier to the damage of one class's cantrips, and may increase their range",
       "verificationOwners": [
         {
           "kind": "qnt-proof",
@@ -6139,6 +6139,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-class-cantrip-damage-modifier.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-elemental-fury-cantrip-range.test.ts"
         },
         {
           "kind": "focused-mbt",
@@ -29810,11 +29814,11 @@
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
             "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts"
           ],
-          "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch.",
+          "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch. An optional class-level-gated range increase on the same shape (Improved Elemental Fury) increases the range of those cantrips with at least the minimum point range once, at spell admission, so every procedure that admits the cantrip reads the increased range.",
           "taskRefs": [
             "U581-582"
           ],
-          "title": "Unit feature adds an ability modifier to the damage of one class's cantrips",
+          "title": "Unit feature adds an ability modifier to the damage of one class's cantrips, and may increase their range",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -29823,6 +29827,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime-class-cantrip-damage-modifier.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-elemental-fury-cantrip-range.test.ts"
             },
             {
               "kind": "focused-mbt",
@@ -30297,7 +30305,7 @@
           "Character finalization and level advancement retain the chosen option as a selected class-feature option on the Elemental Fury Unit ref, so only the chosen option is executable",
           "Battle Unit support swaps in the chosen option's mechanics without authored-identity dispatch",
           "Primal Strike executes as an optional once-per-turn damage rider on the Druid's own turn for a weapon hit or a hit with the attack of the Beast form assumed with Wild Shape, with a hit-time Cold, Fire, Lightning or Thunder damage type choice, 1d8 from Druid level 7 and 2d8 from Druid level 15 (Improved Elemental Fury)",
-          "Potent Spellcasting adds the caster's Wisdom modifier to the primary damage of cantrips cast through Druid spellcasting"
+          "Potent Spellcasting adds the caster's Wisdom modifier to the primary damage of cantrips cast through Druid spellcasting and, from Druid level 15 (Improved Elemental Fury), increases by 300 feet the range of those cantrips with a range of 10 feet or greater"
         ],
         "tag": "supported-profile"
       },
@@ -30379,11 +30387,11 @@
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
             "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts"
           ],
-          "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch.",
+          "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch. An optional class-level-gated range increase on the same shape (Improved Elemental Fury) increases the range of those cantrips with at least the minimum point range once, at spell admission, so every procedure that admits the cantrip reads the increased range.",
           "taskRefs": [
             "U581-582"
           ],
-          "title": "Unit feature adds an ability modifier to the damage of one class's cantrips",
+          "title": "Unit feature adds an ability modifier to the damage of one class's cantrips, and may increase their range",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -30392,6 +30400,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime-class-cantrip-damage-modifier.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-elemental-fury-cantrip-range.test.ts"
             },
             {
               "kind": "focused-mbt",

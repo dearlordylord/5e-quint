@@ -9,6 +9,9 @@ module unitFeatureClassCantripDamageModifierCore {
   //   adds the Wisdom modifier to the damage dealt with any Cleric cantrip.
   // - .references/srd-5.2.1/classes.md:3610: Potent Spellcasting (Druid)
   //   adds the Wisdom modifier to the damage dealt with any Druid cantrip.
+  // - .references/srd-5.2.1/classes.md:3618: Improved Elemental Fury's
+  //   Potent Spellcasting increases by 300 feet the range of a Druid cantrip
+  //   with a range of 10 feet or greater.
   // - UBIQUITOUS_LANGUAGE.md: Spellcasting, Cantrip, Damage, Ability Modifier.
 
   type ClassCantripDamageFacts = {
@@ -26,4 +29,24 @@ module unitFeatureClassCantripDamageModifierCore {
 
   pure def classCantripDamage(facts: ClassCantripDamageFacts): int =
     facts.rolledDamage + classCantripDamageBonus(facts)
+
+  type ClassCantripRangeFacts = {
+    isCantrip: bool,
+    castThroughFeatureClass: bool,
+    classLevel: int,
+    improvementClassLevel: int,
+    minimumRangeFeet: int,
+    rangeIncreaseFeet: int,
+    rangeFeet: int,
+  }
+
+  pure def classCantripRangeIncreaseApplies(facts: ClassCantripRangeFacts): bool =
+    facts.isCantrip and facts.castThroughFeatureClass and
+    facts.classLevel >= facts.improvementClassLevel and
+    facts.rangeFeet >= facts.minimumRangeFeet
+
+  pure def classCantripRangeFeet(facts: ClassCantripRangeFacts): int =
+    if (classCantripRangeIncreaseApplies(facts))
+      facts.rangeFeet + facts.rangeIncreaseFeet
+    else facts.rangeFeet
 }

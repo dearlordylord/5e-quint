@@ -1,4 +1,7 @@
-import { AttackRollDefenseSelectionSchema } from "@dnd/shared/game-facts";
+import {
+  AttackRollDefenseSelectionSchema,
+  CharacterClassLevelSchema,
+} from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { ATTACK_ROLL_MODES } from "@dnd/shared-algebras/runtime-hole-algebra";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
@@ -323,6 +326,13 @@ export const ClassCantripDamageModifierProcedureExecutionSchema = Schema.Struct(
     classCantripDamageModifier: Schema.Struct({
       className: ClassNameSchema,
       ability: AbilitySchema,
+      rangeIncrease: Schema.optionalKey(
+        Schema.Struct({
+          atClassLevel: CharacterClassLevelSchema,
+          minimumRangeFeet: Schema.Literal(10),
+          rangeIncreaseFeet: Schema.Literal(300),
+        }),
+      ),
     }),
   },
 );

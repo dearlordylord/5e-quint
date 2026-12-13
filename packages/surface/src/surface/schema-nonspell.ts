@@ -1243,10 +1243,23 @@ const ShortRestExhaustionReductionMechanicsSchema = Schema.Struct({
  * classes.md: Potent Spellcasting, a Blessed Strikes and Elemental Fury
  * option).
  */
+/**
+ * From a class level, the class's cantrips with a range of 10 feet or greater
+ * have their range increased by 300 feet (SRD 5.2.1 classes.md: Improved
+ * Elemental Fury, Potent Spellcasting).
+ */
+const ClassCantripRangeIncreaseSchema = Schema.Struct({
+  kind: Schema.Literal("cantrip_range_increase"),
+  atClassLevel: CharacterClassLevelSchema,
+  minimumRangeFeet: Schema.Literal(10),
+  rangeIncreaseFeet: Schema.Literal(300),
+});
+
 const classCantripDamageAbilityModifierMechanicsFields = codecFields({
   family: Schema.Literal("class_cantrip_damage_ability_modifier"),
   cantripSourceClassName: ClassNameSchema,
   ability: AbilitySchema,
+  improvement: exactOptional(ClassCantripRangeIncreaseSchema),
 });
 type ClassCantripDamageAbilityModifierMechanicsCodec = Schema.Struct<
   typeof classCantripDamageAbilityModifierMechanicsFields

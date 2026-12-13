@@ -31,10 +31,12 @@ import type { BattleSpellAdmissionSource } from "../../battle-state-execution.ts
 // a new profile is one file; changing how an existing profile behaves opens
 // exactly that file.
 
+import type { ClassName } from "@dnd/shared/game-facts";
 import { Option } from "effect";
-import { attackBonus, type AttackBonus } from "@dnd/shared/types";
+import { attackBonus, DistanceFeet, type AttackBonus } from "@dnd/shared/types";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { spellSlotLevel } from "@dnd/shared/types";
+import { isFixedDistancePointRange } from "@dnd/surface/surface/types";
 import type { SpellLevel } from "@dnd/surface/surface/types";
 import type { SpellSlotLevel } from "@dnd/shared/types";
 import type {
@@ -199,6 +201,79 @@ function classCantripDamageBonus(ctx: CharacterSpellAdmissionContext): number {
             ],
           )
         : bonus,
+    0,
+  );
+}
+
+/**
+ * The spell with its range increased by the caster's features when it is cast
+ * as a cantrip of their class: "When you cast a Druid cantrip with a range of
+ * 10 feet or greater, the spell's range increases by 300 feet" (SRD 5.2.1
+ * classes.md: Improved Elemental Fury). The increased range is the spell's
+ * range for every procedure that admits it.
+ */
+export function classCantripRangeIncreasedSpell<
+  S extends Pick<
+    BattleSpellAdmissionSource,
+    "castingSource" | "mechanics" | "spellDefinitionRuleFacts"
+  >,
+>(spell: S, actor: CharacterSpellAdmissionActor): S {
+  const range = spell.mechanics.range;
+  if (
+    spell.mechanics.level !== 0 ||
+    spell.castingSource.tag !== "classSpellcasting" ||
+    !isFixedDistancePointRange(range)
+  ) {
+    return spell;
+  }
+  const increaseFeet = classCantripRangeIncreaseFeet(
+    actor,
+    spell.castingSource.className,
+    range.feet,
+  );
+  if (increaseFeet === 0) return spell;
+  const mechanics = {
+    ...spell.mechanics,
+    range: {
+      kind: "point" as const,
+      feet: DistanceFeet.make(range.feet + increaseFeet),
+    },
+  };
+  return {
+    ...spell,
+    mechanics,
+    spellDefinitionRuleFacts: {
+      ...spell.spellDefinitionRuleFacts,
+      range: mechanics.range,
+    },
+  };
+}
+
+function classCantripRangeIncreaseFeet(
+  actor: CharacterSpellAdmissionActor,
+  className: ClassName,
+  rangeFeet: number,
+): number {
+  const classLevel =
+    actor.origin.classLevels.find((entry) => entry.className === className)
+      ?.level ?? 0;
+  return characterUnitProcedureBindings(actor.origin.execution).reduce(
+    (increase, { procedure }) => {
+      if (
+        procedure.kind !== "unitFeature" ||
+        procedure.execution.kind !== "classCantripDamageModifier" ||
+        procedure.execution.classCantripDamageModifier.className !== className
+      ) {
+        return increase;
+      }
+      const rangeIncrease =
+        procedure.execution.classCantripDamageModifier.rangeIncrease;
+      return rangeIncrease !== undefined &&
+        classLevel >= rangeIncrease.atClassLevel &&
+        rangeFeet >= rangeIncrease.minimumRangeFeet
+        ? increase + rangeIncrease.rangeIncreaseFeet
+        : increase;
+    },
     0,
   );
 }

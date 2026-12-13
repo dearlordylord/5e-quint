@@ -32,4 +32,25 @@ module unitFeatureClassCantripDamageModifierCoreExamples {
       }) == 8),
     }
   }
+
+  pure val improvedElementalFuryPoisonSpray = {
+    isCantrip: true,
+    castThroughFeatureClass: true,
+    classLevel: 15,
+    improvementClassLevel: 15,
+    minimumRangeFeet: 10,
+    rangeIncreaseFeet: 300,
+    rangeFeet: 30,
+  }
+
+  run test_class_cantrip_range_increase_needs_the_class_level_and_a_range = {
+    all {
+      assert(classCantripRangeFeet(improvedElementalFuryPoisonSpray) == 330),
+      assert(classCantripRangeFeet({ ...improvedElementalFuryPoisonSpray, classLevel: 14 }) == 30),
+      assert(classCantripRangeFeet({ ...improvedElementalFuryPoisonSpray, rangeFeet: 5 }) == 5),
+      assert(classCantripRangeFeet({ ...improvedElementalFuryPoisonSpray, rangeFeet: 10 }) == 310),
+      assert(classCantripRangeFeet({ ...improvedElementalFuryPoisonSpray, castThroughFeatureClass: false }) == 30),
+      assert(classCantripRangeFeet({ ...improvedElementalFuryPoisonSpray, isCantrip: false }) == 30),
+    }
+  }
 }

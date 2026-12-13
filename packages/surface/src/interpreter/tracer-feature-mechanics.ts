@@ -1248,7 +1248,12 @@ function traceClassCantripDamageAbilityModifierMechanics(
     atomKind: "class_cantrip_damage_ability_modifier",
     label:
       `class_cantrip_damage_ability_modifier\n${m.cantripSourceClassName} cantrips\n` +
-      `${m.ability} to damage`,
+      `${m.ability} to damage` +
+      (m.improvement === undefined
+        ? ""
+        : `\nfrom level ${m.improvement.atClassLevel}: range ` +
+          `${m.improvement.minimumRangeFeet}+ ft increased by ` +
+          `${m.improvement.rangeIncreaseFeet} ft`),
   });
   return modifierId;
 }

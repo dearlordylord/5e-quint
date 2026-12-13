@@ -9159,7 +9159,13 @@
                   "mechanics": {
                     "family": "class_cantrip_damage_ability_modifier",
                     "cantripSourceClassName": "druid",
-                    "ability": "wis"
+                    "ability": "wis",
+                    "improvement": {
+                      "kind": "cantrip_range_increase",
+                      "atClassLevel": 15,
+                      "minimumRangeFeet": 10,
+                      "rangeIncreaseFeet": 300
+                    }
                   }
                 },
                 {
