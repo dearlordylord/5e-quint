@@ -16,6 +16,7 @@ function builtCheck(id, args, prerequisites = []) {
 const PRE_BUILD_CHECKS = Object.freeze([
   check("workspace-quality-inventory", ["check:workspace-quality-inventory"]),
   check("markdown-links", ["check:markdown-links"]),
+  check("search-ignore", ["check:search-ignore"]),
   check("script-contracts", ["check:script-contracts"]),
   check("instruction-audit-self-test", ["check:instruction-audit:self-test"]),
   check("mbt-driver-closure", ["check:mbt-driver-closure"]),
