@@ -1,0 +1,10 @@
+# Generated files with lines over 32 KiB. A match prints the whole line, so one
+# hit floods an agent's search output. Search them with `rg -uu` when needed.
+# `pnpm check:search-ignore` keeps this list exact.
+/packages/mcp/src/play-session-continuation-descriptor.gen.ts
+/packages/opaque-oracle/publication/oracle-case.schema.json
+/packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json
+/packages/opaque-oracle/publication/oracle-trace.schema.json
+/packages/surface/portable-cases/srd-surface-cases.json
+/packages/surface/publication/srd-surface.json
+/packages/surface/publication/srd-surface.schema.json
