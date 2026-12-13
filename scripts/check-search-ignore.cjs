@@ -48,7 +48,7 @@ function hasLongLine(bytes) {
 function parseIgnoreEntries(text) {
   const lines = text
     .split("\n")
-    .map((line) => line.trim())
+    .map((line) => line.trimEnd())
     .filter((line) => line.length > 0 && !line.startsWith("#"));
   const literal = /^\/[^*?[\]!\\]+$/;
   return {
@@ -112,7 +112,15 @@ function selfTest() {
     parseIgnoreEntries("# note\n\n/generated/a.json\n/b.gen.ts\n"),
     { paths: ["generated/a.json", "b.gen.ts"], issues: [] },
   );
-  for (const entry of ["generated/a.json", "/generated/*.json", "!/a.json"]) {
+  // gitignore rules keep leading spaces in a pattern, so ripgrep would match
+  // nothing for an indented entry.
+  assert.deepEqual(parseIgnoreEntries("/a.json \r\n  \n").paths, ["a.json"]);
+  for (const entry of [
+    "generated/a.json",
+    "/generated/*.json",
+    "!/a.json",
+    "  /a.json",
+  ]) {
     assert.match(
       parseIgnoreEntries(entry).issues[0],
       /root-anchored file path without globs/,
