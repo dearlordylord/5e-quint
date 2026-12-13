@@ -194,7 +194,7 @@ function main() {
     return;
   }
   process.stdout.write(
-    `${IGNORE_FILE} covers all ${parsed.paths.length} generated files with lines over ${LONG_LINE_BYTES} bytes.\n`,
+    `${IGNORE_FILE} excludes ${parsed.paths.length} tracked files with lines over ${LONG_LINE_BYTES} bytes; ${SEARCHABLE_LONG_LINE_FILES.size} kept searchable.\n`,
   );
 }
 
