@@ -3078,8 +3078,6 @@ export type BattleRogueSteadyAimSupport =
   BattleRogueSteadyAimSupportProfile | null;
 export type BattlePotentCantripSupport =
   BattlePotentCantripSupportProfile | null;
-export type BattleClassCantripDamageModifierSupport =
-  BattleClassCantripDamageModifierSupportProfile | null;
 
 export function battleBonusActionStandardActionSupportForUnit(
   unit: BattleUnitSupportSource,
@@ -4232,9 +4230,9 @@ function battleCantripFeatureSupportForUnit(
   ].filter((profile) => profile !== null);
 }
 
-export function battleClassCantripDamageModifierSupportForUnit(
+function battleClassCantripDamageModifierSupportForUnit(
   unit: AuthoredUnitSource,
-): BattleClassCantripDamageModifierSupport {
+): BattleClassCantripDamageModifierSupportProfile | null {
   const profile = classCantripDamageModifierProfileForUnit(unit);
   return profile === null
     ? null

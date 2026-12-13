@@ -203,9 +203,7 @@ export function cantripDamageExprWithFeatureBonus(
     cantripScaling?.kind === "characterLevel"
       ? cantripScaling.classCantripDamageBonus
       : 0;
-  return bonus === 0
-    ? expr
-    : diceExprWithDelta(expr, { flat: (expr.flat ?? 0) + bonus });
+  return bonus === 0 ? expr : { ...expr, flat: (expr.flat ?? 0) + bonus };
 }
 
 export function diceExprWithDelta(

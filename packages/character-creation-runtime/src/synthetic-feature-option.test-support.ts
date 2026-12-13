@@ -6,10 +6,15 @@ import { Option } from "effect";
 /** The option id of the synthetic on-hit option added to Divine Order. */
 export const SYNTHETIC_STRIKE_OPTION_ID = "synthetic_strike";
 
+/** The option id of the synthetic cantrip damage option added to Divine Order. */
+export const SYNTHETIC_CANTRIP_OPTION_ID = "synthetic_cantrip";
+
 /**
- * A catalog whose Divine Order also offers a synthetic on-hit option: once on
- * each of your turns, a weapon hit on a creature deals 1d8 extra necrotic or
- * radiant damage. Creation retains it on the build and the battle runs it.
+ * A catalog whose Divine Order also offers two synthetic options: an on-hit
+ * option (once on each of your turns, a weapon hit on a creature deals 1d8
+ * extra necrotic or radiant damage) and a cantrip damage option (Cleric
+ * cantrips add the Wisdom modifier to their damage). Creation retains either
+ * on the build and the battle runs it.
  */
 export function syntheticStrikeOptionCatalog(unitLibrary: UnitCatalog) {
   const divineOrderId = authoredUnitId("cleric_divine_order");
@@ -62,6 +67,15 @@ export function syntheticStrikeOptionCatalog(unitLibrary: UnitCatalog) {
                 dice: [{ atLevel: 1, count: 1 }],
               },
             },
+          },
+        },
+        {
+          id: SYNTHETIC_CANTRIP_OPTION_ID,
+          displayName: "Synthetic Cantrip",
+          mechanics: {
+            family: "class_cantrip_damage_ability_modifier",
+            cantripSourceClassName: "cleric",
+            ability: "wis",
           },
         },
       ],

@@ -37,6 +37,7 @@ import {
   SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import {
+  SYNTHETIC_CANTRIP_OPTION_ID,
   SYNTHETIC_STRIKE_OPTION_ID,
   syntheticStrikeOptionCatalog,
 } from "./synthetic-feature-option.test-support.ts";
@@ -1368,23 +1369,25 @@ describe("character finalization boundaries", () => {
         },
       ] as const;
 
-    expect(
-      classFeatureAcquisitionOptionFeatures(
-        selection(SYNTHETIC_STRIKE_OPTION_ID),
-        catalog,
-      ),
-    ).toEqual([
-      {
-        kind: "selectedClassChoice",
-        unitId: divineOrderId,
-        selectedFromUnitId: divineOrderId,
-        selectedFromGrantLevel: 1,
-        selectedOption: {
-          kind: "classFeatureOption",
-          optionId: SYNTHETIC_STRIKE_OPTION_ID,
+    for (const optionId of [
+      SYNTHETIC_STRIKE_OPTION_ID,
+      SYNTHETIC_CANTRIP_OPTION_ID,
+    ]) {
+      expect(
+        classFeatureAcquisitionOptionFeatures(selection(optionId), catalog),
+      ).toEqual([
+        {
+          kind: "selectedClassChoice",
+          unitId: divineOrderId,
+          selectedFromUnitId: divineOrderId,
+          selectedFromGrantLevel: 1,
+          selectedOption: {
+            kind: "classFeatureOption",
+            optionId,
+          },
         },
-      },
-    ]);
+      ]);
+    }
     expect(
       classFeatureAcquisitionOptionFeatures(selection(protector.id), catalog),
     ).toEqual([]);

@@ -1255,7 +1255,6 @@ export const ClassCantripDamageAbilityModifierMechanicsSchema: ClassCantripDamag
   Schema.Struct(classCantripDamageAbilityModifierMechanicsFields);
 
 const classFeatureComponentMechanicsMembers = codecMembers(
-  ClassCantripDamageAbilityModifierMechanicsSchema,
   ShortRestExhaustionReductionMechanicsSchema,
   Schema.suspend(() => PassiveMechanicsSchema).pipe(
     Schema.annotate({ identifier: "PassiveMechanics" }),
@@ -2624,6 +2623,7 @@ const classFeatureMechanicsMembers = codecMembers(
   D20TestDieMinimumMechanicsSchema,
   SavingThrowProficiencyGrantMechanicsSchema,
   PotentCantripMechanicsSchema,
+  ClassCantripDamageAbilityModifierMechanicsSchema,
   PreparedSpellListExpansionMechanicsSchema,
   UseCountResourceRecoveryMechanicsSchema,
   ChosenPreparedSpellAccessMechanicsSchema,
@@ -2642,6 +2642,7 @@ export const ClassFeatureMechanicsSchema: ClassFeatureMechanicsCodec =
 const classGeneralFeatureMechanicsMembers = codecMembers(
   ClassFeatureComponentMechanicsSchema,
   CompositeClassFeatureMechanicsSchema,
+  ClassCantripDamageAbilityModifierMechanicsSchema,
   OngoingFeatureActivationMovementRiderMechanicsSchema,
   ClassFeatureAcquisitionChoiceMechanicsSchema,
   ClassFeatureResourceContainerMechanicsSchema,

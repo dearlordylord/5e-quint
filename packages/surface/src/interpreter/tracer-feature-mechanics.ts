@@ -735,15 +735,6 @@ export function traceClassFeatureMechanics(
               traceSaveDamageReplacementMechanics(value, nodes, ids),
             ),
             Match.when(
-              { family: "class_cantrip_damage_ability_modifier" },
-              (value) =>
-                traceClassCantripDamageAbilityModifierMechanics(
-                  value,
-                  nodes,
-                  ids,
-                ),
-            ),
-            Match.when(
               { family: "reaction_roll_or_damage_reduction" },
               (value) =>
                 traceReactionRollOrDamageReductionMechanics(value, nodes, ids),

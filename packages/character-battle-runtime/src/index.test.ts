@@ -9,6 +9,7 @@ import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spe
 import { battleRuntimeSessionWithState } from "../../battle-runtime/src/battle-runtime-context.ts";
 import { ownedChargedItemFixture } from "../../character-creation-runtime/src/owned-charged-item.test-support.ts";
 import {
+  SYNTHETIC_CANTRIP_OPTION_ID,
   SYNTHETIC_STRIKE_OPTION_ID,
   syntheticStrikeOptionCatalog,
 } from "../../character-creation-runtime/src/synthetic-feature-option.test-support.ts";
@@ -2339,6 +2340,27 @@ describe("Character Sheet battle handoff", () => {
     ).toMatchObject({
       unit: { mechanics: { family: "on_hit_trigger" } },
       supportProfiles: expect.arrayContaining(["attackDamageRider"]),
+    });
+    const cantripProjection = characterBattleSupportProjection(
+      buildChoosing(SYNTHETIC_CANTRIP_OPTION_ID),
+      catalog,
+      [],
+    );
+    if (Result.isFailure(cantripProjection)) {
+      throw new Error("Expected the chosen cantrip option to be admitted.");
+    }
+    expect(
+      cantripProjection.success.unitRefs.find(
+        ({ unit }) => unit.id === divineOrderId,
+      ),
+    ).toMatchObject({
+      unit: { mechanics: { family: "class_cantrip_damage_ability_modifier" } },
+      supportProfiles: expect.arrayContaining([
+        {
+          kind: "classCantripDamageModifier",
+          classCantripDamageModifier: { className: "cleric", ability: "wis" },
+        },
+      ]),
     });
     expect(
       characterBattleSupportProjection(
