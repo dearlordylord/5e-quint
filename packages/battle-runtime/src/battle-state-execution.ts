@@ -3249,6 +3249,23 @@ type DuplicateHitInterceptionSpellInvocationShape = {
 };
 export type DuplicateHitInterceptionSpellInvocation =
   CanonicalAuthoredSpellInvocation<DuplicateHitInterceptionSpellInvocationShape>;
+type SpellDamageZeroHitPointProtectionInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "spellDamageZeroHitPointProtection";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly targeting: SpellTargetListTargeting;
+  readonly activeEffect: BattleSpellActiveEffectTemplate<
+    Extract<
+      BattleActiveEffect,
+      { readonly kind: "spellDamageZeroHitPointProtection" }
+    >
+  >;
+  readonly rangeFeet: MovementFeet;
+};
+export type SpellDamageZeroHitPointProtectionInvocation =
+  CanonicalAuthoredSpellInvocation<SpellDamageZeroHitPointProtectionInvocationShape>;
 type ConditionRemovalProtectionSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4465,6 +4482,7 @@ type SupportedSpellInvocationShape =
   | PerceptionGatedAttackRollDefenseSpellInvocation
   | DuplicateHitInterceptionSpellInvocation
   | ConditionRemovalProtectionSpellInvocation
+  | SpellDamageZeroHitPointProtectionInvocation
   | DirectConditionRemovalSpellInvocation
   | ConditionImmunityAndTurnStartTemporaryHitPointsSpellInvocation
   | SelfTransformationModeSpellInvocation
@@ -4620,6 +4638,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "seeInvisibleObserverSight"
       | "duplicateHitInterception"
       | "conditionRemovalProtection"
+      | "spellDamageZeroHitPointProtection"
       | "chosenDamageResistance"
       | "conditionImmunityAndTurnStartTemporaryHitPoints"
       | "selfTransformationMode"

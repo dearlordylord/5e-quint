@@ -1185,6 +1185,7 @@ function resolvePersistentAreaDispositionStage(input: {
   const { resolution, target } = input.procedure;
   const { effect } = input.procedure.locatedEffect;
   const hole = zeroHitPointReplacementDispositionHole({
+    state: resolution.state,
     damageSourceId: effect.sourceCombatantId,
     target,
     damageAmount: input.adjustedDamage,

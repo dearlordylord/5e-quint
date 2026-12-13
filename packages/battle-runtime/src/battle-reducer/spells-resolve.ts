@@ -1142,6 +1142,17 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      spellDamageZeroHitPointProtection: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       chosenDamageResistance: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -3544,6 +3555,7 @@ function resolveSpellActInternal(
   }
   /* v8 ignore stop -- @preserve */
   const damageDispositionHole = zeroHitPointReplacementDispositionHole({
+    state: spellDamageBaseState,
     damageSourceId: subject.actorId,
     target: spellReduction.target,
     damageAmount: spellDamageAmount,
@@ -3973,6 +3985,7 @@ function spendSpellActResolutionResources(
       linkedDefenseResistanceDamageShare: spendSpellCast,
       creatureTypeProtection: spendSpellCast,
       conditionRemovalProtection: spendSpellCast,
+      spellDamageZeroHitPointProtection: spendSpellCast,
       chosenDamageResistance: spendSpellCast,
       compositeTargetBuffWithAftermath: spendSpellCast,
       directCondition: spendSpellCast,

@@ -497,6 +497,7 @@
     "weapon_war_pick",
     "weapon_battleaxe",
     "weapon_warhammer",
-    "potion_of_healing"
+    "potion_of_healing",
+    "death_ward"
   ]
 }

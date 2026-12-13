@@ -961,7 +961,8 @@ function trackedOngoingSpellEffectKeys(
     ...[...state.combatants.values()].flatMap((combatant) =>
       combatant.activeEffects.flatMap((effect) =>
         effect.kind === "spellObjectContactDamage" ||
-        effect.kind === "spatialMeleeSpellAttackProxy"
+        effect.kind === "spatialMeleeSpellAttackProxy" ||
+        effect.kind === "spellDamageZeroHitPointProtection"
           ? [
               ongoingSpellEffectRefKey(
                 magicSuppressionOngoingSpellEffectRefForActiveEffect(effect),

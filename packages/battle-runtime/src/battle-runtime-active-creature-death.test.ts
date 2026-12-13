@@ -4,8 +4,8 @@ import { expect, test } from "vitest";
 import { zeroHpLifecycleIsTerminal } from "./battle-reducer/creature-state-leaves.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
 import { startBattleOpeningTurn } from "./battle-start.ts";
-import { applyHpDamage } from "./battle-reducer/damage-apply.ts";
 import {
+  applyIsolatedHpDamageForTest,
   attackDamageDispositionFill,
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
@@ -47,10 +47,12 @@ test("a fatal Death Saving Throw advances to the next living actor's start", () 
   const { state: battle } = session;
   const fighter = battle.combatants.get(fighterId);
   if (fighter === undefined) throw new Error("Expected the Fighter.");
-  const atZero = applyHpDamage(fighter, Number(fighter.hp), {
+  const atZero = applyIsolatedHpDamageForTest(fighter, Number(fighter.hp), {
     deathFailuresAtZeroHp: 1,
   });
-  const dying = applyHpDamage(atZero, 1, { deathFailuresAtZeroHp: 2 });
+  const dying = applyIsolatedHpDamageForTest(atZero, 1, {
+    deathFailuresAtZeroHp: 2,
+  });
   const beforeEndTurn = {
     ...battle,
     combatants: new Map(battle.combatants).set(fighterId, dying),

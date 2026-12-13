@@ -473,6 +473,7 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
       entry.damageAmount <= 0
         ? null
         : zeroHitPointReplacementDispositionHole({
+            state: input.state,
             damageSourceId: input.subject.actorId,
             target: entry.targetForHoles,
             damageAmount: entry.damageAmount,
@@ -602,6 +603,7 @@ function applyGrantedAreaSaveDamageEntries(stage: {
       continue;
     }
     const dispositionHole = zeroHitPointReplacementDispositionHole({
+      state: damaged,
       damageSourceId: input.subject.actorId,
       target: spellReduction.target,
       damageAmount,

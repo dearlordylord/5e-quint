@@ -228,3 +228,4 @@
 {"profileId":"unit-feature.spell-slot-healing-caster-recovery","obligationIds":["BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY","SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY"]}
 {"profileId":"unit-feature.ongoing-feature-condition-immunity","obligationIds":["BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY"]}
 {"profileId":"unit-feature.weapon-mastery-vex","obligationIds":["BATTLE.FEATURE.WEAPON_MASTERY_VEX"]}
+{"profileId":"spell.invocation-damage-zero-hit-point-protection","obligationIds":["BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"]}

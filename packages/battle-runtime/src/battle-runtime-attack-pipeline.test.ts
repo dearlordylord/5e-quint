@@ -9,6 +9,7 @@ import * as Schema from "effect/Schema";
 import { describe, expect, test } from "vitest";
 
 import {
+  applyIsolatedHpDamageForTest,
   attackBonus,
   attackDamageDispositionFill,
   battleAbilityModifier,
@@ -77,7 +78,6 @@ import {
   attackExecutionSelectionMatchesOption,
   attackTargetDistanceFeet,
 } from "./battle-reducer/attack-spatial.ts";
-import { applyHpDamage } from "./battle-reducer/damage-apply.ts";
 import {
   attackRollHole,
   attackRollOngoingFeatureActivationProfile,
@@ -178,6 +178,7 @@ describe("battle runtime: attack pipeline boundaries", () => {
     }
 
     const hole = attackDamageDispositionHole({
+      state,
       attack: fighter.origin.attack,
       attackerId: fighterId,
       target: goblin,
@@ -251,28 +252,33 @@ describe("battle runtime: attack pipeline boundaries", () => {
   });
 
   test("zero-hit-point replacement choices suppress positive, zero, massive, and non-character targets", () => {
-    const replacementSession = relentlessEnduranceBattle({ targetHp: 3 });
-    const target = replacementSession.state.combatants.get(spellTargetId);
+    const { state } = relentlessEnduranceBattle({ targetHp: 3 });
+    const target = state.combatants.get(spellTargetId);
     const goblin = fighterVsGoblinBattle().combatants.get(goblinId);
     if (target === undefined || goblin === undefined) {
       throw new Error("Expected the replacement target and goblin fixtures.");
     }
 
-    expect(zeroHitPointReplacementChoices(target, 1)).toEqual([]);
-    expect(zeroHitPointReplacementChoices(target, Number(target.hp))).toEqual([
-      expect.objectContaining({ kind: "zeroHitPointReplacement" }),
-    ]);
-    const zeroHpTarget = applyHpDamage(target, Number(target.hp), {
-      deathFailuresAtZeroHp: 1,
-    });
-    expect(zeroHitPointReplacementChoices(zeroHpTarget, 1)).toEqual([]);
+    expect(zeroHitPointReplacementChoices(state, target, 1)).toEqual([]);
+    expect(
+      zeroHitPointReplacementChoices(state, target, Number(target.hp)),
+    ).toEqual([expect.objectContaining({ kind: "zeroHitPointReplacement" })]);
+    const zeroHpTarget = applyIsolatedHpDamageForTest(
+      target,
+      Number(target.hp),
+      {
+        deathFailuresAtZeroHp: 1,
+      },
+    );
+    expect(zeroHitPointReplacementChoices(state, zeroHpTarget, 1)).toEqual([]);
     expect(
       zeroHitPointReplacementChoices(
+        state,
         target,
         Number(target.hp) + Number(target.maxHp),
       ),
     ).toEqual([]);
-    expect(zeroHitPointReplacementChoices(goblin, 1)).toEqual([]);
+    expect(zeroHitPointReplacementChoices(state, goblin, 1)).toEqual([]);
   });
 
   test("an attack can damage an already-zero target through the death lifecycle", () => {

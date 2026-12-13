@@ -23,8 +23,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 9,
-      "catalog-installed-owner-evidence-present": 51,
-      "catalog-only/dead-for-now": 62,
+      "catalog-installed-owner-evidence-present": 52,
+      "catalog-only/dead-for-now": 61,
       "missing-authored-record": 15,
       "missing-authored-runtime-closed": 8
     },
@@ -41,14 +41,14 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 657,
-      "accepted-no-battle-effect": 451,
+      "accepted": 658,
+      "accepted-no-battle-effect": 450,
       "battle-runtime-required": 27,
       "owner-evidence-required": 26
     },
     "rowsByCatalogAdmission": {
-      "installed": 1014,
-      "not-installed": 147
+      "installed": 1015,
+      "not-installed": 146
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 220,
@@ -63,9 +63,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 661,
+      "catalog-installed-owner-evidence-present": 662,
       "catalog-installed-owner-evidence-required": 1,
-      "catalog-only/dead-for-now": 304,
+      "catalog-only/dead-for-now": 303,
       "class-progression-follow-up-required": 5,
       "missing-authored-record": 27,
       "missing-authored-runtime-closed": 11,
@@ -107,9 +107,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 63,
-      "profile-subset-supported": 138,
+      "profile-subset-supported": 139,
       "supported-profile": 390,
-      "unsupported-profile": 570
+      "unsupported-profile": 569
     }
   },
   "rows": [
@@ -48304,22 +48304,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future zero-hit-point and instant-death replacement active-effect owner",
-          "reason": "A future owner must carry the touched target active effect, intercept the first would-drop-to-0 event before ordinary zero-HP consequences, set HP to 1, end the spell effect, and separately negate one instant-kill-without-damage event. It must reuse the existing HP/death lifecycle owner and avoid a Death Ward-local HP or death ledger.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future instant-death-without-damage lifecycle owner; future nondamage zero-Hit-Point lifecycle owner",
+          "reason": "The runtime has no public nondamage instant-kill application that could consume the ward. Issue #945 tracks that owner.; The promoted damage lifecycle receives resolved damage. It cannot intercept direct nondamage Hit Point reductions. Issue #945 tracks that owner.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "death_ward"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -63783,22 +63783,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future zero-hit-point and instant-death replacement active-effect owner",
-          "reason": "A future owner must carry the touched target active effect, intercept the first would-drop-to-0 event before ordinary zero-HP consequences, set HP to 1, end the spell effect, and separately negate one instant-kill-without-damage event. It must reuse the existing HP/death lifecycle owner and avoid a Death Ward-local HP or death ledger.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future instant-death-without-damage lifecycle owner; future nondamage zero-Hit-Point lifecycle owner",
+          "reason": "The runtime has no public nondamage instant-kill application that could consume the ward. Issue #945 tracks that owner.; The promoted damage lifecycle receives resolved damage. It cannot intercept direct nondamage Hit Point reductions. Issue #945 tracks that owner.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "death_ward"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

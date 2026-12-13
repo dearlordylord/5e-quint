@@ -781,6 +781,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   const attackDamageDispositionHole =
     attackDamageAmount > 0
       ? zeroHitPointReplacementDispositionHole({
+          state: postAttackHitUsesState,
           damageSourceId: input.actorId,
           target,
           damageAmount: attackDamageAmount,
@@ -1115,6 +1116,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
       }
       /* v8 ignore stop -- @preserve */
       return zeroHitPointReplacementDispositionHole({
+        state: damagedByAttack,
         damageSourceId: input.actorId,
         target: burstTarget,
         damageAmount,

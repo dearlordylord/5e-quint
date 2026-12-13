@@ -1668,6 +1668,7 @@ const BattleOngoingSpellIlluminationEmitterRefSchema = Schema.Struct({
 const BattleMagicSuppressionActiveEffectKinds = [
   "spellObjectContactDamage",
   "spatialMeleeSpellAttackProxy",
+  "spellDamageZeroHitPointProtection",
 ] as const;
 const BattleOngoingSpellActiveEffectRefFields = {
   kind: Schema.Literal("spellActiveEffect"),
@@ -5084,6 +5085,7 @@ type BattleFillEncoded =
                   readonly activeEffectKind:
                     | "spellObjectContactDamage"
                     | "spatialMeleeSpellAttackProxy"
+                    | "spellDamageZeroHitPointProtection"
                     | "spellEndTargetState";
                   readonly effectRef: string;
                 }
@@ -5119,6 +5121,7 @@ type BattleFillEncoded =
                     readonly activeEffectKind:
                       | "spellObjectContactDamage"
                       | "spatialMeleeSpellAttackProxy"
+                      | "spellDamageZeroHitPointProtection"
                       | "spellEndTargetState";
                     readonly effectRef: string;
                   }
@@ -5241,7 +5244,8 @@ type BattleFillEncoded =
                     readonly kind: "spellActiveEffect";
                     readonly activeEffectKind:
                       | "spellObjectContactDamage"
-                      | "spatialMeleeSpellAttackProxy";
+                      | "spatialMeleeSpellAttackProxy"
+                      | "spellDamageZeroHitPointProtection";
                     readonly effectRef: string;
                   };
               readonly sourceKind: "ordinarySpell" | "artifact" | "deity";

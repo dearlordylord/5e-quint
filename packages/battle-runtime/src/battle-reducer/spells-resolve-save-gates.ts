@@ -1909,6 +1909,7 @@ export function resolveSaveGateDamageSpellAct(input: {
   const damageDispositionHoles = resolvedTargetDamages.flatMap(
     ({ target, damageAmount }) => {
       const hole = zeroHitPointReplacementDispositionHole({
+        state: stateAfterCastConcentrationBreak,
         damageSourceId: input.actorId,
         target,
         damageAmount,

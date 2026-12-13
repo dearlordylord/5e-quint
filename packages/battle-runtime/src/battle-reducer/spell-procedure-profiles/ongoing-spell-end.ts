@@ -946,7 +946,10 @@ const ONGOING_SPELL_TARGET_CHOICE_HOLE_INSTANCE = holeInstanceKey(
 type TrackedDispellableOngoingSpellActiveEffect = Extract<
   BattleActiveEffect,
   {
-    readonly kind: "spellObjectContactDamage" | "spatialMeleeSpellAttackProxy";
+    readonly kind:
+      | "spellObjectContactDamage"
+      | "spatialMeleeSpellAttackProxy"
+      | "spellDamageZeroHitPointProtection";
   }
 >;
 
@@ -1460,7 +1463,11 @@ function ongoingSpellTargetChoices(
   }
   for (const combatant of state.combatants.values()) {
     for (const effect of combatant.activeEffects) {
-      for (const target of activeEffectOngoingSpellTargets(state, effect)) {
+      for (const target of activeEffectOngoingSpellTargets(
+        state,
+        combatant.combatantId,
+        effect,
+      )) {
         pushUniqueOngoingSpellTarget(choices, target);
       }
     }
@@ -1470,6 +1477,7 @@ function ongoingSpellTargetChoices(
 
 function activeEffectOngoingSpellTargets(
   state: BattleState,
+  ownerId: CombatantId,
   effect: BattleActiveEffect,
 ): readonly BattleOngoingSpellTarget[] {
   if (effect.kind === "magicSuppressionEmanation") {
@@ -1496,9 +1504,11 @@ function activeEffectOngoingSpellTargets(
     kind: "magicalEffect",
     effect: ongoingSpellEffectRefForActiveEffect(effect),
   } satisfies BattleOngoingSpellTarget;
-  return effect.kind === "spellObjectContactDamage"
-    ? [{ kind: "object", objectId: effect.objectId }, targetedEffect]
-    : [targetedEffect];
+  if (effect.kind === "spellObjectContactDamage")
+    return [{ kind: "object", objectId: effect.objectId }, targetedEffect];
+  if (effect.kind === "spellDamageZeroHitPointProtection")
+    return [{ kind: "combatant", combatantId: ownerId }, targetedEffect];
+  return [targetedEffect];
 }
 
 function matchingTrackedOngoingSpellOccurrences(
@@ -1623,10 +1633,24 @@ function matchingTrackedOngoingSpellActiveEffectOccurrence(
       { readonly kind: "activeEffect" }
     >
   | undefined {
-  if (combatant.origin.kind !== "character") return undefined;
-  if (!activeEffectMatchesOngoingSpellTarget(effect, target)) {
+  if (
+    !activeEffectMatchesOngoingSpellTarget(
+      combatant.combatantId,
+      effect,
+      target,
+    )
+  ) {
     return undefined;
   }
+  if (effect.kind === "spellDamageZeroHitPointProtection") {
+    return {
+      kind: "activeEffect",
+      ownerId: combatant.combatantId,
+      effect,
+      sourceSpellLevel: effect.sourceSpellLevel,
+    };
+  }
+  if (combatant.origin.kind !== "character") return undefined;
   if (effect.sourceCombatantId !== combatant.combatantId) return undefined;
   const source = characterRetainedSpellProcedureExecution(
     combatant.origin.execution,
@@ -1649,12 +1673,13 @@ function matchingTrackedOngoingSpellActiveEffectOccurrence(
 }
 
 function activeEffectMatchesOngoingSpellTarget(
+  ownerId: CombatantId,
   effect: BattleActiveEffect,
   target: BattleOngoingSpellTarget,
 ): effect is TrackedDispellableOngoingSpellActiveEffect {
   return (
     isTrackedDispellableOngoingSpellActiveEffect(effect) &&
-    dispellableActiveEffectMatchesOngoingTarget(effect, target)
+    dispellableActiveEffectMatchesOngoingTarget(ownerId, effect, target)
   );
 }
 
@@ -1681,6 +1706,7 @@ function spellLightEmitterMatchesOngoingTarget(
 }
 
 function dispellableActiveEffectMatchesOngoingTarget(
+  ownerId: CombatantId,
   effect: TrackedDispellableOngoingSpellActiveEffect,
   target: BattleOngoingSpellTarget,
 ): boolean {
@@ -1691,7 +1717,10 @@ function dispellableActiveEffectMatchesOngoingTarget(
     );
   }
   if (target.kind === "combatant") {
-    return false;
+    return (
+      effect.kind === "spellDamageZeroHitPointProtection" &&
+      target.combatantId === ownerId
+    );
   }
   return effect.kind === "spellObjectContactDamage"
     ? effect.objectId === target.objectId
@@ -1758,7 +1787,8 @@ function isTrackedDispellableOngoingSpellActiveEffect(
 ): effect is TrackedDispellableOngoingSpellActiveEffect {
   return (
     effect.kind === "spellObjectContactDamage" ||
-    effect.kind === "spatialMeleeSpellAttackProxy"
+    effect.kind === "spatialMeleeSpellAttackProxy" ||
+    effect.kind === "spellDamageZeroHitPointProtection"
   );
 }
 

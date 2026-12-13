@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 567,
-      "numerator": 424,
-      "percent": "74.8%"
+      "numerator": 425,
+      "percent": "75%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 655,
-      "numerator": 497,
-      "percent": "75.9%"
+      "numerator": 498,
+      "percent": "76%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 498
+      "value": 499
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 265,
@@ -143,28 +143,28 @@
       "percent": "95.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 498,
-      "numerator": 498,
+      "denominator": 499,
+      "numerator": 499,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 186,
-      "numerator": 181,
+      "denominator": 187,
+      "numerator": 182,
       "percent": "97.3%"
     },
     "qntProofCoverage": {
-      "denominator": 186,
-      "numerator": 175,
+      "denominator": 187,
+      "numerator": 176,
       "percent": "94.1%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 232,
-      "numerator": 207,
-      "percent": "89.2%"
+      "denominator": 233,
+      "numerator": 208,
+      "percent": "89.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 232,
-      "numerator": 230,
+      "denominator": 233,
+      "numerator": 231,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 186,
-      "numerator": 181,
+      "denominator": 187,
+      "numerator": 182,
       "percent": "97.3%"
     },
     "runtimeParityCoverage": {
-      "denominator": 186,
-      "numerator": 181,
+      "denominator": 187,
+      "numerator": 182,
       "percent": "97.3%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "92.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 425,
+      "denominator": 426,
       "numerator": 265,
-      "percent": "62.4%"
+      "percent": "62.2%"
     }
   },
   "profiles": [
@@ -8885,18 +8885,52 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-and-light-attacks.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-damage-zero-hit-point-protection",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-zero-hit-point-protection.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
+      ],
+      "sourceBoundary": "The timed spell occurrence replaces the first qualifying damage-driven drop to 0 Hit Points. Issue #945 owns nondamage reductions and the instant-kill-without-damage clause.",
+      "taskRefs": [
+        "GH-944"
+      ],
+      "title": "Spell invocation prevents a damage-driven drop to 0 Hit Points",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core-examples.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/death-ward-donor-oracle.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 232,
-        "numerator": 207,
-        "percent": "89.2%"
+        "denominator": 233,
+        "numerator": 208,
+        "percent": "89.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 232,
-        "numerator": 230,
+        "denominator": 233,
+        "numerator": 231,
         "percent": "99.1%"
       }
     },
@@ -12966,6 +13000,22 @@
           "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
           "packages/battle-runtime/battle-runtime-turn-order.qnt",
           "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Spell-owned damage protection prevents a positive-to-zero drop and consumes one occurrence"
+          }
+        ],
+        "profileId": "spell.invocation-damage-zero-hit-point-protection",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt"
         ]
       }
     ],
@@ -25476,6 +25526,22 @@
         "unit-feature.weapon-mastery-vex"
       ],
       "taskId": "GH529-WEAPON-MASTERY-VEX"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The ward core checks the post-Temporary HP threshold, suppression and Knock Out.",
+      "profileIds": [
+        "spell.invocation-damage-zero-hit-point-protection"
+      ],
+      "taskId": "GH-944"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "The focused replay exercises the shared damage owner after native casts and the external oracle cases use public cast and Attack subjects.",
+      "profileIds": [
+        "spell.invocation-damage-zero-hit-point-protection"
+      ],
+      "taskId": "GH-944"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -25522,16 +25588,16 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 232,
-        "installedUnitDenominator": 232,
+        "executableUnitDenominator": 233,
+        "installedUnitDenominator": 233,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 211,
-        "profileSubsetSupportedUnits": 53,
+        "profileFactDenominator": 212,
+        "profileSubsetSupportedUnits": 54,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 149,
+        "selectedIdentityReplayDenominator": 150,
         "selectedIdentityReplayGapUnits": 0,
-        "selectedIdentityReplayWitnessUnits": 149,
+        "selectedIdentityReplayWitnessUnits": 150,
         "supportedProfileUnits": 100,
         "unsupportedOrOtherUnits": 79
       },
@@ -58462,6 +58528,100 @@
       "unitId": "potion_of_healing"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future instant-death-without-damage lifecycle owner",
+              "reason": "The runtime has no public nondamage instant-kill application that could consume the ward. Issue #945 tracks that owner."
+            },
+            "followUpTaskId": "GH-945",
+            "mechanic": "Negate an effect that would kill the target instantly without dealing damage."
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future nondamage zero-Hit-Point lifecycle owner",
+              "reason": "The promoted damage lifecycle receives resolved damage. It cannot intercept direct nondamage Hit Point reductions. Issue #945 tracks that owner."
+            },
+            "followUpTaskId": "GH-945",
+            "mechanic": "Replace a nondamage reduction to zero Hit Points."
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-damage-zero-hit-point-protection"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Magic Action and level-4-or-higher Spell Slot casting to one touched creature, including self.",
+          "Eight-hour target-owned spell occurrence with suppression, timed expiration, and same-spell combining.",
+          "The first damage event that would reduce a positive-HP target to zero after Temporary HP instead leaves 1 HP and consumes the applicable occurrence."
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH-944"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH-944"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-damage-zero-hit-point-protection",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-zero-hit-point-protection.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
+          ],
+          "sourceBoundary": "The timed spell occurrence replaces the first qualifying damage-driven drop to 0 Hit Points. Issue #945 owns nondamage reductions and the instant-kill-without-damage clause.",
+          "taskRefs": [
+            "GH-944"
+          ],
+          "title": "Spell invocation prevents a damage-driven drop to 0 Hit Points",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core-examples.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/death-ward-donor-oracle.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/death_ward.json",
+      "unitId": "death_ward"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -59111,34 +59271,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json",
       "unitId": "conjure_woodland_beings"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future zero-hit-point and instant-death replacement active-effect owner",
-          "reason": "A future owner must carry the touched target active effect, intercept the first would-drop-to-0 event before ordinary zero-HP consequences, set HP to 1, end the spell effect, and separately negate one instant-kill-without-damage event. It must reuse the existing HP/death lifecycle owner and avoid a Death Ward-local HP or death ledger."
-        },
-        "reason": "Death Ward is an SRD level-4 Spell Definition whose local SRD text creates an 8-hour target protection that replaces the first drop to 0 Hit Points with 1 Hit Point or negates an instant-kill effect. No promoted profile is claimed until a zero-HP and instant-death replacement owner consumes spell-owned active effects.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/death_ward.json",
-      "unitId": "death_ward"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

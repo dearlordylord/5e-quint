@@ -355,6 +355,17 @@ export type ConditionImmunityAndTurnStartTemporaryHitPointsSpellProcedureExecuti
     };
   };
 
+export type SpellDamageZeroHitPointProtectionProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly procedure: "spellDamageZeroHitPointProtection";
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly activeEffect: SpellActiveEffectTemplate<"spellDamageZeroHitPointProtection">;
+    readonly rangeFeet: MovementFeet;
+    readonly targeting: SpellTargetListTargeting;
+  };
+
 export type ConditionRemovalProtectionSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -1644,6 +1655,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly compelledNextTurnBehavior: CompelledNextTurnBehaviorSpellProcedureExecution;
   readonly conditionImmunityAndTurnStartTemporaryHitPoints: ConditionImmunityAndTurnStartTemporaryHitPointsSpellProcedureExecution;
   readonly conditionRemovalProtection: ConditionRemovalProtectionSpellProcedureExecution;
+  readonly spellDamageZeroHitPointProtection: SpellDamageZeroHitPointProtectionProcedureExecution;
   readonly spellCastInterruptionReaction: SpellCastInterruptionReactionSpellProcedureExecution;
   readonly creatureSizeDecrease: CreatureSizeDecreaseSpellProcedureExecution;
   readonly creatureSizeIncrease: CreatureSizeIncreaseSpellProcedureExecution;

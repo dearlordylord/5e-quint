@@ -415,6 +415,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "seeInvisibleObserverSight",
   "duplicateHitInterception",
   "conditionRemovalProtection",
+  "spellDamageZeroHitPointProtection",
   "chosenDamageResistance",
   "compositeTargetBuffWithAftermath",
   "directConditionRemoval",

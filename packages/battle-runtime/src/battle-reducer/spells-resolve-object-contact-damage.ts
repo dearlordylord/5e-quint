@@ -808,6 +808,7 @@ function resolveObjectContactDamage(input: {
   const damageDispositionHoles = resolvedDamageTargets.flatMap(
     ({ target, damage }) => {
       const hole = zeroHitPointReplacementDispositionHole({
+        state: input.state,
         damageSourceId: input.actorId,
         target,
         damageAmount: damage,

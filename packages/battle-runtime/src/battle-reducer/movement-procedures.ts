@@ -1306,6 +1306,7 @@ export function resolveMovementEffectsAfterMovement(input: {
     const concentrationFill = concentrationResolution.fill;
 
     const damageDispositionHole = zeroHitPointReplacementDispositionHole({
+      state: nextState,
       damageSourceId: request.effect.sourceCombatantId,
       target,
       damageAmount,

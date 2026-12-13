@@ -1,10 +1,8 @@
+import { applyIsolatedHpDamageForTest } from "../battle-runtime.test-support.ts";
 import { Hp } from "@dnd/shared/types";
 import { expect, test } from "vitest";
 
-import {
-  applyHpDamage,
-  zeroHitPointReplacementCapabilities,
-} from "./damage-apply.ts";
+import { zeroHitPointReplacementCapabilities } from "./damage-apply.ts";
 import { spellTargetId } from "../unit-profile-admission-catalog.test-support.ts";
 import { relentlessEnduranceBattle } from "../unit-profile-admission-feature-fixture.test-support.ts";
 
@@ -19,7 +17,7 @@ test("a valid replacement disposition cannot revive a creature already at 0 Hit 
     throw new Error("Expected an available zero-HP replacement capability.");
   }
 
-  const damaged = applyHpDamage(target, 1, {
+  const damaged = applyIsolatedHpDamageForTest(target, 1, {
     deathFailuresAtZeroHp: 1,
     damageDisposition: {
       kind: "zeroHitPointReplacement",

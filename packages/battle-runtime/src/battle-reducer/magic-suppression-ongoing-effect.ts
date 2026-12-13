@@ -15,7 +15,12 @@ import { Match } from "effect";
 
 type TrackedMagicSuppressionOngoingSpellActiveEffect = Extract<
   BattleActiveEffect,
-  { readonly kind: "spellObjectContactDamage" | "spatialMeleeSpellAttackProxy" }
+  {
+    readonly kind:
+      | "spellObjectContactDamage"
+      | "spatialMeleeSpellAttackProxy"
+      | "spellDamageZeroHitPointProtection";
+  }
 >;
 
 type TrackedOngoingSpellActiveEffect =
@@ -139,7 +144,7 @@ export function isTrackedOngoingSpellLightEmitter<
 }
 
 export function magicSuppressionOngoingSpellEffectKeys(
-  state: BattleState,
+  state: Pick<BattleState, "combatants">,
 ): ReadonlySet<string> {
   return new Set(
     [...state.combatants.values()].flatMap((combatant) =>

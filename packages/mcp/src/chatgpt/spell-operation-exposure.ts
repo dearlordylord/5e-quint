@@ -54,6 +54,10 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "spellOperations",
     "conditionRemovalProtection",
   ),
+  spellDamageZeroHitPointProtection: refineOperations(
+    "spellOperations",
+    "spellDamageZeroHitPointProtection",
+  ),
   controlledVerticalSuspension: refineOperations(
     "spellOperations",
     "controlledVerticalSuspension",
@@ -279,6 +283,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   compositeTargetBuffWithAftermath: tool("cast_spell"),
   conditionImmunityAndTurnStartTemporaryHitPoints: tool("cast_spell"),
   conditionRemovalProtection: tool("cast_spell"),
+  spellDamageZeroHitPointProtection: tool("cast_spell"),
   controlledVerticalSuspension: tool("cast_spell"),
   creatureSizeDecrease: tool("cast_spell"),
   creatureSizeIncrease: tool("cast_spell"),

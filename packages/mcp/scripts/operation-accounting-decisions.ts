@@ -2460,6 +2460,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    spellDamageZeroHitPointProtection: account(
+      "dispatch",
+      "spellDamageZeroHitPointProtection",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     controlledVerticalSuspension: account(
       "dispatch",
       "controlledVerticalSuspension",
@@ -3122,6 +3131,15 @@ export const OPERATION_ACCOUNTING = {
     conditionRemovalProtection: account(
       "operation",
       "cast:conditionRemovalProtection",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    spellDamageZeroHitPointProtection: account(
+      "operation",
+      "cast:spellDamageZeroHitPointProtection",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
