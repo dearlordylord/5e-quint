@@ -89,3 +89,71 @@ jobs:
 
       - name: Run Raw Swarm deterministic lane
         run: pnpm check:raw-swarm-deterministic
+
+  death-ward-declaration-artifact:
+    name: Capture Death Ward declaration evidence
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'ci/death-ward-declaration-artifact'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GOMEMLIMIT: 8GiB
+      GOGC: "75"
+    steps:
+      - name: Check out candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Check candidate source
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD^)" = 72cd36757d5d635e33371566c4f3392473b1e7d2
+          git diff --exit-code HEAD^ HEAD -- . \
+            ':!.github/workflows/raw-swarm-deterministic.yml' \
+            ':!packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-zero-hit-point-protection.ts' \
+            ':!packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts' \
+            ':!packages/opaque-oracle/publication/oracle-case.schema.json' \
+            ':!packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json' \
+            ':!packages/opaque-oracle/publication/oracle-trace.schema.json' \
+            ':!plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json'
+          cat > "$RUNNER_TEMP/candidate-source.sha256" <<'HASHES'
+          ee3f8d5d41024ffa9aae0b3722c71d0079224a34ddf37918545197bc7a248c95  packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-zero-hit-point-protection.ts
+          b69db44df22091e220040612a44da93daa21f6cf76f6595dcf44348c4ea320bd  packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts
+          ef18272bd8775e6ab0cc85fa7a0081dd02d4beef3d2a5201b8fc70dfa68ef9ca  packages/opaque-oracle/publication/oracle-case.schema.json
+          5ebb1533dfd770944323f70225a7a2a6658b0beeb0892fad3fb40689d652246f  packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json
+          d4be5c77659f08f146ed9bf7ae453239c3ce3f9370d051238a79e1d2292188e6  packages/opaque-oracle/publication/oracle-trace.schema.json
+          26c840df7d1ca097b7cc2e1148a2c0256d46508cf5d55a34cb10eecddc96140f  plans/rules-kernel-coverage/spell-lifecycle-owner-manifest.json
+          HASHES
+          sha256sum --check "$RUNNER_TEMP/candidate-source.sha256"
+
+      - name: Set up Node.js and pnpm
+        uses: ./.github/actions/setup-workspace
+        with:
+          node-only: "true"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --strict-peer-dependencies
+
+      - name: Build and archive the declaration bundle
+        shell: bash
+        run: |
+          status=0
+          pnpm declarations:diagnose --out .audit/declarations-candidate || status=$?
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
+          output=.audit/declarations-candidate
+          test -s "$output/declaration-review.json"
+          test -d "$output/declarations"
+          git rev-parse HEAD > "$output/source.txt"
+          cp "$RUNNER_TEMP/candidate-source.sha256" "$output/candidate-source.sha256"
+          printf '%s\n' "$status" > "$output/declaration-diagnostic.exit"
+          tar -C "$output" -czf "$RUNNER_TEMP/declarations-candidate.tar.gz" \
+            candidate-source.sha256 declaration-diagnostic.exit declaration-review.json declarations source.txt
+
+      - name: Upload declaration evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: death-ward-declaration-evidence
+          path: ${{ runner.temp }}/declarations-candidate.tar.gz
+          if-no-files-found: error
+          retention-days: 3

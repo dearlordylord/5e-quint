@@ -1642,14 +1642,25 @@ function matchingTrackedOngoingSpellActiveEffectOccurrence(
   ) {
     return undefined;
   }
-  if (effect.kind === "spellDamageZeroHitPointProtection") {
-    return {
-      kind: "activeEffect",
-      ownerId: combatant.combatantId,
-      effect,
-      sourceSpellLevel: effect.sourceSpellLevel,
-    };
-  }
+  const sourceSpellLevel = trackedActiveEffectSourceSpellLevel(
+    combatant,
+    effect,
+  );
+  if (sourceSpellLevel === undefined) return undefined;
+  return {
+    kind: "activeEffect",
+    ownerId: combatant.combatantId,
+    effect,
+    sourceSpellLevel,
+  };
+}
+
+function trackedActiveEffectSourceSpellLevel(
+  combatant: BattleCreatureState,
+  effect: TrackedDispellableOngoingSpellActiveEffect,
+): BattleSpellEffectLevel | undefined {
+  if (effect.kind === "spellDamageZeroHitPointProtection")
+    return effect.sourceSpellLevel;
   if (combatant.origin.kind !== "character") return undefined;
   if (effect.sourceCombatantId !== combatant.combatantId) return undefined;
   const source = characterRetainedSpellProcedureExecution(
@@ -1664,12 +1675,7 @@ function matchingTrackedOngoingSpellActiveEffectOccurrence(
   ) {
     return undefined;
   }
-  return {
-    kind: "activeEffect",
-    ownerId: combatant.combatantId,
-    effect,
-    sourceSpellLevel: spellInvocationEffectiveSpellLevel(source),
-  };
+  return spellInvocationEffectiveSpellLevel(source);
 }
 
 function activeEffectMatchesOngoingSpellTarget(

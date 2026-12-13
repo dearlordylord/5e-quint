@@ -57,6 +57,7 @@ import {
   spellOngoingOperationUnsupportedFacts,
   spellProcedureNonEmpty,
   spellTouchRangeFeet,
+  type SpellCanonicalDurationValue,
   type SpellMechanicsAdmissionSource,
   type SpellOngoingMechanics,
   type SpellProcedureAdmissionIssue,
@@ -83,12 +84,19 @@ function issue(
   };
 }
 
+function hasVerbalAndSomaticComponents(
+  components: SpellOngoingMechanics["components"],
+): boolean {
+  return (
+    components.v &&
+    components.s &&
+    components.m === false &&
+    !("materialCostGp" in components) &&
+    !("materialConsumed" in components)
+  );
+}
+
 function headerIssues(mechanics: SpellOngoingMechanics): readonly Issue[] {
-  const { components } = mechanics;
-  const attachment = admitSpellTargetAttachment(mechanics.attachment, [
-    "mode",
-    "targetKinds",
-  ]);
   const issues: Issue[] = [];
   if (mechanics.level !== 4)
     issues.push(issue("level", spellMechanicsHeaderPath("level")));
@@ -98,22 +106,33 @@ function headerIssues(mechanics: SpellOngoingMechanics): readonly Issue[] {
     issues.push(issue("castingTime", spellMechanicsHeaderPath("castingTime")));
   if (mechanics.range.kind !== "touch")
     issues.push(issue("range", spellMechanicsHeaderPath("range")));
-  if (
-    !components.v ||
-    !components.s ||
-    components.m !== false ||
-    "materialCostGp" in components ||
-    "materialConsumed" in components
-  ) {
+  if (!hasVerbalAndSomaticComponents(mechanics.components)) {
     issues.push(issue("components", spellMechanicsHeaderPath("components")));
   }
-  if (
-    attachment.tag !== "admitted" ||
-    attachment.attachment.value.selection.mode !== "one" ||
-    (attachment.attachment.value.selection.targetKinds !== undefined &&
-      (attachment.attachment.value.selection.targetKinds.length !== 1 ||
-        attachment.attachment.value.selection.targetKinds[0] !== "creature"))
-  ) {
+  return issues;
+}
+
+function targetsOneCreature(
+  attachment: SpellOngoingMechanics["attachment"],
+): boolean {
+  const result = admitSpellTargetAttachment(attachment, [
+    "mode",
+    "targetKinds",
+  ]);
+  if (result.tag !== "admitted") return false;
+  const { mode, targetKinds } = result.attachment.value.selection;
+  return (
+    mode === "one" &&
+    (targetKinds === undefined ||
+      (targetKinds.length === 1 && targetKinds[0] === "creature"))
+  );
+}
+
+function attachmentAndPhaseIssues(
+  mechanics: SpellOngoingMechanics,
+): readonly Issue[] {
+  const issues: Issue[] = [];
+  if (!targetsOneCreature(mechanics.attachment)) {
     issues.push(issue("attachment", spellOngoingAttachmentPath()));
   }
   if (mechanics.initialPhase !== undefined)
@@ -131,6 +150,23 @@ function headerIssues(mechanics: SpellOngoingMechanics): readonly Issue[] {
   return issues;
 }
 
+function protectionEffectKind(
+  effect: SpellOngoingMechanics["operations"][number]["effect"],
+): "damage" | "instantDeath" | undefined {
+  switch (effect.kind) {
+    case "prevent_drop_to_0_hp":
+      return effect.replacementHp === 1 && effect.consumesEffect === true
+        ? "damage"
+        : undefined;
+    case "negate_instant_death":
+      return effect.consumesEffect === true && !("replacementHp" in effect)
+        ? "instantDeath"
+        : undefined;
+    default:
+      return undefined;
+  }
+}
+
 function operationFacts(mechanics: SpellOngoingMechanics): {
   readonly damageOrdinal: PositiveInteger | undefined;
   readonly instantDeathOrdinal: PositiveInteger | undefined;
@@ -142,7 +178,6 @@ function operationFacts(mechanics: SpellOngoingMechanics): {
   for (const { operation, ordinal } of spellOngoingOperationOccurrences(
     mechanics,
   )) {
-    const { effect } = operation;
     if (
       operation.trigger.kind !== "passive" ||
       spellOngoingOperationUnsupportedFacts(operation).length !== 0
@@ -151,19 +186,10 @@ function operationFacts(mechanics: SpellOngoingMechanics): {
         issue("passiveOperation", spellOngoingOperationPath(ordinal)),
       );
     }
-    if (
-      effect.kind === "prevent_drop_to_0_hp" &&
-      effect.replacementHp === 1 &&
-      effect.consumesEffect === true &&
-      damageOrdinal === undefined
-    ) {
+    const kind = protectionEffectKind(operation.effect);
+    if (kind === "damage" && damageOrdinal === undefined) {
       damageOrdinal = ordinal;
-    } else if (
-      effect.kind === "negate_instant_death" &&
-      effect.consumesEffect === true &&
-      !("replacementHp" in effect) &&
-      instantDeathOrdinal === undefined
-    ) {
+    } else if (kind === "instantDeath" && instantDeathOrdinal === undefined) {
       instantDeathOrdinal = ordinal;
     } else {
       issues.push(
@@ -172,6 +198,17 @@ function operationFacts(mechanics: SpellOngoingMechanics): {
     }
   }
   return { damageOrdinal, instantDeathOrdinal, issues };
+}
+
+function protectionDuration(
+  duration: SpellOngoingMechanics["duration"],
+): SpellCanonicalDurationValue | undefined {
+  return duration.kind === "timed" &&
+    duration.value.unit === "hour" &&
+    duration.value.amount === 8 &&
+    isSpellCanonicalDurationValue(duration.value)
+    ? duration.value
+    : undefined;
 }
 
 type Facts = SpellMechanicsAdmissionSource["spellDefinitionRuleFacts"] & {
@@ -203,15 +240,10 @@ function admitMechanics(
   const { damageOrdinal, instantDeathOrdinal, issues } =
     operationFacts(mechanics);
   const duration = mechanics.duration;
-  const durationValue =
-    duration.kind === "timed" &&
-    duration.value.unit === "hour" &&
-    duration.value.amount === 8 &&
-    isSpellCanonicalDurationValue(duration.value)
-      ? duration.value
-      : undefined;
+  const durationValue = protectionDuration(duration);
   const validationIssues = [
     ...headerIssues(mechanics),
+    ...attachmentAndPhaseIssues(mechanics),
     ...issues,
     ...spellDurationChildCoordinates(duration).map((child) =>
       issue("durationModifier", spellDurationChildPath(child)),
