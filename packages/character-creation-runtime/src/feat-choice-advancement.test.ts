@@ -1,7 +1,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.class-feature-feat-choice
 import { abilityScore, DieRollResult } from "@dnd/shared/types";
 import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
-import { Option, Result } from "effect";
+import { Array as Arr, Option, Result } from "effect";
 import {
   classSpellcastingCreationAtLevel,
   isListPreparedSpellcastingCreation,
@@ -202,7 +202,9 @@ test("new subclass choices use earned source ownership and reject missing, dupli
 function listPreparedClassLevelGain(
   classUnitIdValue: ClassUnitId,
   build: CharacterBuild,
-  gainedChoices: NonNullable<CharacterBuildClassLevelGain["gainedChoices"]>,
+  gainedChoices: readonly NonNullable<
+    CharacterBuildClassLevelGain["gainedChoices"]
+  >[number][],
 ) {
   const record = unitLibrary.requireUnit(classUnitIdValue);
   if (
@@ -242,7 +244,7 @@ function listPreparedClassLevelGain(
       tag: "classLevelGainWithListPreparedSpellcasting",
       classUnitId: classUnitIdValue,
       hitPointRule: base.hitPointRule,
-      gainedChoices,
+      ...(Arr.isReadonlyArrayNonEmpty(gainedChoices) ? { gainedChoices } : {}),
       preparedSpellcasting: { gainedPreparedSpells },
     },
   });
@@ -321,25 +323,32 @@ test("Cleric level 7 gains Blessed Strikes and retains the chosen non-passive op
     _tag: "Failure",
     failure: { code: "invalidClassLevelChoices" },
   });
-  const seven = success(
-    listPreparedClassLevelGain(cleric, six, [
-      {
-        kind: "unitChoice",
-        featureUnitId: unitId("cleric_blessed_strikes"),
-        choiceKey: "blessed_strikes",
-        optionIds: [creationChoiceOptionId("potent_spellcasting")],
-      },
-    ]),
-  );
-  expect(seven.features).toContainEqual({
-    kind: "selectedClassChoice",
-    unitId: unitId("cleric_blessed_strikes"),
-    selectedFromUnitId: unitId("cleric_blessed_strikes"),
-    selectedOption: {
-      kind: "classFeatureOption",
-      optionId: creationChoiceOptionId("potent_spellcasting"),
-    },
+  // The level 7 gain must make the choice.
+  expect(listPreparedClassLevelGain(cleric, six, [])).toMatchObject({
+    _tag: "Failure",
+    failure: { code: "invalidClassLevelChoices" },
   });
+  for (const optionId of ["divine_strike", "potent_spellcasting"]) {
+    const seven = success(
+      listPreparedClassLevelGain(cleric, six, [
+        {
+          kind: "unitChoice",
+          featureUnitId: unitId("cleric_blessed_strikes"),
+          choiceKey: "blessed_strikes",
+          optionIds: [creationChoiceOptionId(optionId)],
+        },
+      ]),
+    );
+    expect(seven.features).toContainEqual({
+      kind: "selectedClassChoice",
+      unitId: unitId("cleric_blessed_strikes"),
+      selectedFromUnitId: unitId("cleric_blessed_strikes"),
+      selectedOption: {
+        kind: "classFeatureOption",
+        optionId: creationChoiceOptionId(optionId),
+      },
+    });
+  }
 });
 
 test("plain list-prepared class gains reject an omitted newly earned spell", () => {

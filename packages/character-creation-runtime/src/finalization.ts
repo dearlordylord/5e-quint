@@ -4927,30 +4927,42 @@ export function classFeatureAcquisitionOptionFeatures(
   unitLibrary: UnitCatalog,
 ): readonly CharacterBuildFeature[] {
   return unitChoices.flatMap((selection): readonly CharacterBuildFeature[] => {
-    const mechanics = classFeatureAcquisitionChoiceMechanicsForSelection(
-      selection,
+    const mechanics = classFeatureAcquisitionChoiceMechanicsForSource(
+      selection.source,
       unitLibrary,
     );
     if (mechanics === undefined) return [];
     const optionIds = new Set(choiceSelectionOptionIds(selection));
     return mechanics.options
-      .filter((option) => optionIds.has(creationChoiceOptionId(option.id)))
-      .flatMap((option): readonly CharacterBuildFeature[] => {
-        const retained = [
-          classFeatureOptionFeature(
-            selection.source,
-            creationChoiceOptionId(option.id),
-          ),
-        ];
-        return Match.value(option.mechanics).pipe(
-          Match.discriminatorsExhaustive("family")({
-            passive: () => [],
-            on_hit_trigger: () => retained,
-            class_cantrip_damage_ability_modifier: () => retained,
-          }),
-        );
-      });
+      .filter(
+        (option) =>
+          optionIds.has(creationChoiceOptionId(option.id)) &&
+          isRetainedClassFeatureAcquisitionOption(option),
+      )
+      .map((option) =>
+        classFeatureOptionFeature(
+          selection.source,
+          creationChoiceOptionId(option.id),
+        ),
+      );
   });
+}
+
+/**
+ * Whether a chosen acquisition option is retained in the build as a selected
+ * class choice: its mechanics (an on-hit trigger or a cantrip damage modifier)
+ * run in battle. A passive option's grants are folded into the build instead.
+ */
+function isRetainedClassFeatureAcquisitionOption(
+  option: ClassFeatureAcquisitionChoiceMechanics["options"][number],
+): boolean {
+  return Match.value(option.mechanics).pipe(
+    Match.discriminatorsExhaustive("family")({
+      passive: () => false,
+      on_hit_trigger: () => true,
+      class_cantrip_damage_ability_modifier: () => true,
+    }),
+  );
 }
 
 function classFeatureOptionFeature(
@@ -4975,8 +4987,8 @@ function finalizedClassFeatureAcquisitionAbilityCheckBonusFeatures(
   const features: CharacterBuildFeature[] = [];
   const issues: CharacterBuildProjectionIssue[] = [];
   for (const selection of unitChoices) {
-    const mechanics = classFeatureAcquisitionChoiceMechanicsForSelection(
-      selection,
+    const mechanics = classFeatureAcquisitionChoiceMechanicsForSource(
+      selection.source,
       unitLibrary,
     );
     if (mechanics === undefined) {
@@ -6308,8 +6320,8 @@ function decodedUnitProficiencySubjects(
     }
 
     if (
-      classFeatureAcquisitionChoiceMechanicsForSelection(
-        selection,
+      classFeatureAcquisitionChoiceMechanicsForSource(
+        selection.source,
         unitLibrary,
       ) !== undefined
     ) {
@@ -6535,16 +6547,6 @@ type ClassFeatureAcquisitionChoiceMechanics = Extract<
   { readonly family: "class_feature_acquisition_choice" }
 >;
 
-function classFeatureAcquisitionChoiceMechanicsForSelection(
-  selection: UnitChoiceSelection,
-  unitLibrary: UnitCatalog,
-): ClassFeatureAcquisitionChoiceMechanics | undefined {
-  return classFeatureAcquisitionChoiceMechanicsForSource(
-    selection.source,
-    unitLibrary,
-  );
-}
-
 /**
  * Whether a choice source is a class feature acquisition choice whose every
  * option is retained in the build as a selected class choice (an on-hit
@@ -6561,7 +6563,7 @@ export function isRetainedClassFeatureAcquisitionChoice(
   );
   return (
     mechanics !== undefined &&
-    mechanics.options.every((option) => option.mechanics.family !== "passive")
+    mechanics.options.every(isRetainedClassFeatureAcquisitionOption)
   );
 }
 
@@ -6593,8 +6595,8 @@ function classFeatureAcquisitionFixedProficiencySubjects(
   selection: UnitChoiceSelection,
   unitLibrary: UnitCatalog,
 ): readonly ParsedProficiencyGrantSubject[] {
-  const mechanics = classFeatureAcquisitionChoiceMechanicsForSelection(
-    selection,
+  const mechanics = classFeatureAcquisitionChoiceMechanicsForSource(
+    selection.source,
     unitLibrary,
   );
   /* v8 ignore start -- @preserve -- The caller invokes this projection only after matching the selection to acquisition-choice mechanics. */

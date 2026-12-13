@@ -8,8 +8,10 @@
   Cleric level 14) or Potent Spellcasting (Wisdom modifier added to Cleric
   cantrip damage). Character creation offers both options, and a class level
   gain now admits a class feature acquisition choice whose options are all
-  retained in the build, so the Cleric level 7 gain must choose one. Builds and
-  drafts of a Cleric at level 7 or above need the new choice.
+  retained in the build, so the Cleric level 7 gain must choose one. Drafts of a
+  Cleric at level 7 or above report the new open choice. A build finalized
+  before this change carries neither option and nothing reports it: rebuild
+  it, or advance it again from level 6, to choose one.
 
 - New class feature mechanics `class_cantrip_damage_ability_modifier`
   (`cantripSourceClassName`, `ability`): add the ability's modifier to the
