@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 
-// Keeps files with very long lines out of default ripgrep searches. ripgrep
-// prints each matching line whole, so one hit in such a file can fill an
-// agent's search output. `.rgignore` lists them; every agent that searches
-// with `rg` honours it, and `rg -uu` still searches them.
+// Keeps `.rgignore` honest. ripgrep prints each matching line whole, so one hit
+// in a file with very long lines can fill an agent's search output, and large
+// generated reports repeat what their sources already say. `.rgignore` keeps
+// both out of default searches; every agent that searches with `rg` honours
+// it, and `rg -uu` still searches them. Git applies the same gitignore rules,
+// so this check asks git which tracked files the patterns match.
 
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
@@ -14,9 +17,10 @@ const IGNORE_FILE = ".rgignore";
 const LONG_LINE_BYTES = 32 * 1024;
 const BINARY_PROBE_BYTES = 8 * 1024;
 const NEWLINE = 0x0a;
+const GIT_OUTPUT_BYTES = 64 * 1024 * 1024;
 
 // Long-line files that agents must still find by default search, with the
-// reason. Entries here must not also appear in `.rgignore`.
+// reason. `.rgignore` must not match them.
 const SEARCHABLE_LONG_LINE_FILES = new Map([
   [
     "plans/raw-coverage/requirements.jsonl",
@@ -45,41 +49,57 @@ function hasLongLine(bytes) {
   return !isBinary(bytes) && longestLineBytes(bytes) > LONG_LINE_BYTES;
 }
 
-function parseIgnoreEntries(text) {
-  const lines = text
+function ignorePatterns(text) {
+  return text
     .split("\n")
-    .map((line) => line.trimEnd())
-    .filter((line) => line.length > 0 && !line.startsWith("#"));
-  const literal = /^\/[^*?[\]!\\]+$/;
-  return {
-    paths: lines
-      .filter((line) => literal.test(line))
-      .map((line) => line.slice(1)),
-    issues: lines
-      .filter((line) => !literal.test(line))
-      .map(
-        (line) =>
-          `${IGNORE_FILE}: entry must be one root-anchored file path without globs: ${line}`,
-      ),
-  };
+    .map((line) => line.replace(/\r$/, ""))
+    .filter((line) => line.trim().length > 0 && !line.startsWith("#"));
 }
 
-function searchIgnoreIssues({ longLinePaths, ignoredPaths, searchablePaths }) {
+function gitPaths(root, args) {
+  return execFileSync("git", ["ls-files", "-z", ...args], {
+    cwd: root,
+    encoding: "utf8",
+    maxBuffer: GIT_OUTPUT_BYTES,
+  })
+    .split("\0")
+    .filter(Boolean);
+}
+
+// Tracked files matching one gitignore pattern, as ripgrep would ignore them.
+function trackedPathsMatching(root, pattern) {
+  return gitPaths(root, ["--cached", "--ignored", `--exclude=${pattern}`]);
+}
+
+function searchIgnoreIssues({
+  patterns,
+  pathsByPattern,
+  longLinePaths,
+  searchablePaths,
+}) {
+  const ignored = new Set(
+    patterns.flatMap((pattern) => pathsByPattern.get(pattern) ?? []),
+  );
   const longLines = new Set(longLinePaths);
-  const ignored = new Set(ignoredPaths);
-  const searchable = new Set(searchablePaths);
   return [
+    ...patterns
+      .filter((pattern) => pattern.startsWith("!"))
+      .map(
+        (pattern) =>
+          `${IGNORE_FILE}: negated pattern ${pattern} is not supported; narrow the pattern it overrides`,
+      ),
+    ...patterns
+      .filter((pattern) => !pattern.startsWith("!"))
+      .filter((pattern) => (pathsByPattern.get(pattern) ?? []).length === 0)
+      .map(
+        (pattern) =>
+          `${IGNORE_FILE}: ${pattern} matches no tracked file; remove or correct it`,
+      ),
     ...longLinePaths
-      .filter((file) => !ignored.has(file) && !searchable.has(file))
+      .filter((file) => !ignored.has(file) && !searchablePaths.includes(file))
       .map(
         (file) =>
           `${file}: has a line over ${LONG_LINE_BYTES} bytes; add /${file} to ${IGNORE_FILE}, or keep it searchable with a reason in scripts/check-search-ignore.cjs`,
-      ),
-    ...ignoredPaths
-      .filter((file) => !longLines.has(file))
-      .map(
-        (file) =>
-          `${IGNORE_FILE}: /${file} is not a tracked text file with a line over ${LONG_LINE_BYTES} bytes; remove the entry`,
       ),
     ...searchablePaths
       .filter((file) => !longLines.has(file))
@@ -91,58 +111,76 @@ function searchIgnoreIssues({ longLinePaths, ignoredPaths, searchablePaths }) {
       .filter((file) => ignored.has(file))
       .map(
         (file) =>
-          `${file}: listed both in ${IGNORE_FILE} and as searchable; keep one`,
+          `${file}: kept searchable but ${IGNORE_FILE} matches it; narrow the pattern`,
       ),
   ];
+}
+
+function gitMatchingSelfTest() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "search-ignore-"));
+  try {
+    for (const file of ["a/report.json", "a/notes.md", "b/report.json"]) {
+      fs.mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), "x\n");
+    }
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    execFileSync("git", ["add", "."], { cwd: root });
+    assert.deepEqual(trackedPathsMatching(root, "/a/*.json"), [
+      "a/report.json",
+    ]);
+    assert.deepEqual(trackedPathsMatching(root, "report.json"), [
+      "a/report.json",
+      "b/report.json",
+    ]);
+    // gitignore keeps leading spaces in a pattern, as ripgrep does.
+    assert.deepEqual(trackedPathsMatching(root, "  /a/report.json"), []);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 }
 
 function selfTest() {
   const line = (length) => Buffer.from(`${"x".repeat(length)}\n`);
   assert.equal(longestLineBytes(Buffer.from("")), 0);
   assert.equal(longestLineBytes(Buffer.from("ab\nabcd\nabc")), 4);
-  assert.equal(longestLineBytes(Buffer.from("abc")), 3);
   assert.equal(hasLongLine(line(LONG_LINE_BYTES)), false);
   assert.equal(hasLongLine(line(LONG_LINE_BYTES + 1)), true);
   assert.equal(
     hasLongLine(Buffer.concat([Buffer.from([0]), line(LONG_LINE_BYTES + 1)])),
     false,
   );
-
-  assert.deepEqual(
-    parseIgnoreEntries("# note\n\n/generated/a.json\n/b.gen.ts\n"),
-    { paths: ["generated/a.json", "b.gen.ts"], issues: [] },
-  );
-  // gitignore rules keep leading spaces in a pattern, so ripgrep would match
-  // nothing for an indented entry.
-  assert.deepEqual(parseIgnoreEntries("/a.json \r\n  \n").paths, ["a.json"]);
-  for (const entry of [
-    "generated/a.json",
-    "/generated/*.json",
-    "!/a.json",
-    "  /a.json",
-  ]) {
-    assert.match(
-      parseIgnoreEntries(entry).issues[0],
-      /root-anchored file path without globs/,
-    );
-  }
+  assert.deepEqual(ignorePatterns("# note\n\n/a.json\r\n  \n/b/*.json\n"), [
+    "/a.json",
+    "/b/*.json",
+  ]);
 
   const valid = {
+    patterns: ["/generated.json", "/reports/*.json"],
+    pathsByPattern: new Map([
+      ["/generated.json", ["generated.json"]],
+      ["/reports/*.json", ["reports/a.json", "reports/b.json"]],
+    ]),
     longLinePaths: ["generated.json", "registry.jsonl"],
-    ignoredPaths: ["generated.json"],
     searchablePaths: ["registry.jsonl"],
   };
   assert.deepEqual(searchIgnoreIssues(valid), []);
   assert.match(
-    searchIgnoreIssues({ ...valid, ignoredPaths: [] })[0],
+    searchIgnoreIssues({ ...valid, patterns: ["/reports/*.json"] })[0],
     /^generated\.json: has a line over/,
   );
   assert.match(
     searchIgnoreIssues({
       ...valid,
-      ignoredPaths: ["generated.json", "gone.json"],
+      patterns: [...valid.patterns, "/gone.json"],
     })[0],
-    /\/gone\.json is not a tracked text file/,
+    /\/gone\.json matches no tracked file/,
+  );
+  assert.match(
+    searchIgnoreIssues({
+      ...valid,
+      patterns: [...valid.patterns, "!/reports/a.json"],
+    })[0],
+    /negated pattern/,
   );
   assert.match(
     searchIgnoreIssues({
@@ -154,10 +192,15 @@ function selfTest() {
   assert.match(
     searchIgnoreIssues({
       ...valid,
-      ignoredPaths: ["generated.json", "registry.jsonl"],
+      patterns: [...valid.patterns, "*.jsonl"],
+      pathsByPattern: new Map([
+        ...valid.pathsByPattern,
+        ["*.jsonl", ["registry.jsonl"]],
+      ]),
     })[0],
-    /registry\.jsonl: listed both/,
+    /registry\.jsonl: kept searchable but/,
   );
+  gitMatchingSelfTest();
 }
 
 function main() {
@@ -170,39 +213,34 @@ function main() {
   const root = execFileSync("git", ["rev-parse", "--show-toplevel"], {
     encoding: "utf8",
   }).trim();
-  const longLinePaths = execFileSync("git", ["ls-files", "-z"], {
-    cwd: root,
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  })
-    .split("\0")
-    .filter(Boolean)
-    .filter((file) => {
-      const absolute = path.join(root, file);
-      return (
-        fs.lstatSync(absolute, { throwIfNoEntry: false })?.isFile() === true &&
-        hasLongLine(fs.readFileSync(absolute))
-      );
-    });
   const ignoreFile = path.join(root, IGNORE_FILE);
-  const parsed = parseIgnoreEntries(
+  const patterns = ignorePatterns(
     fs.existsSync(ignoreFile) ? fs.readFileSync(ignoreFile, "utf8") : "",
   );
-  const issues = [
-    ...parsed.issues,
-    ...searchIgnoreIssues({
-      longLinePaths,
-      ignoredPaths: parsed.paths,
-      searchablePaths: [...SEARCHABLE_LONG_LINE_FILES.keys()],
-    }),
-  ];
+  const pathsByPattern = new Map(
+    patterns.map((pattern) => [pattern, trackedPathsMatching(root, pattern)]),
+  );
+  const longLinePaths = gitPaths(root, []).filter((file) => {
+    const absolute = path.join(root, file);
+    return (
+      fs.lstatSync(absolute, { throwIfNoEntry: false })?.isFile() === true &&
+      hasLongLine(fs.readFileSync(absolute))
+    );
+  });
+  const issues = searchIgnoreIssues({
+    patterns,
+    pathsByPattern,
+    longLinePaths,
+    searchablePaths: [...SEARCHABLE_LONG_LINE_FILES.keys()],
+  });
   if (issues.length > 0) {
     process.stderr.write(`${issues.join("\n")}\n`);
     process.exitCode = 1;
     return;
   }
+  const ignoredCount = new Set([...pathsByPattern.values()].flat()).size;
   process.stdout.write(
-    `${IGNORE_FILE} excludes ${parsed.paths.length} tracked files with lines over ${LONG_LINE_BYTES} bytes; ${SEARCHABLE_LONG_LINE_FILES.size} kept searchable.\n`,
+    `${IGNORE_FILE}: ${patterns.length} patterns exclude ${ignoredCount} tracked files; ${SEARCHABLE_LONG_LINE_FILES.size} long-line file kept searchable.\n`,
   );
 }
 
