@@ -125,8 +125,8 @@ describe("battle runtime: class feature option chosen when the feature was gaine
       CLASS_LEVELS,
       { kind: "classFeatureOption", optionId: "synthetic_strike" },
     );
-    expect(strike.unitRef.unit.mechanics).toMatchObject({
-      family: "on_hit_trigger",
+    expect(strike.unitRef.unit).toMatchObject({
+      mechanics: { family: "on_hit_trigger" },
     });
     expect(strike.unitRef.supportProfiles).toContain(
       ATTACK_DAMAGE_RIDER_SUPPORT_PROFILE,

@@ -12,7 +12,7 @@ import type { AttackRollDefenseSelection as SharedAttackRollDefenseSelection } f
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import { optionalProperty } from "./optional-property.ts";
-import { Match, Option, Result, Schema } from "effect";
+import { Match, Result, Schema } from "effect";
 import { AttackDamageRiderMechanicsSchema } from "@dnd/surface/surface/schema";
 import { sameStringSet } from "./same-string-set.ts";
 import {
@@ -2304,37 +2304,37 @@ export function battleUnitForSelectedFeatureOption<
       `Battle Unit ${unit.id} has no option ${selectedOption.optionId}.`,
     );
   }
-  const battleOwnedOption = Match.value(option.mechanics).pipe(
+  const chosenOptionUnit = Match.value(option.mechanics).pipe(
     Match.discriminatorsExhaustive("family")({
-      passive: () => Option.none<ClassFeatureUnit>(),
-      on_hit_trigger: (mechanics) =>
-        Option.some(chosenOptionUnit(unit, mechanics)),
+      passive: () => null,
+      on_hit_trigger: (mechanics): ClassFeatureUnit => ({ ...unit, mechanics }),
     }),
   );
-  return Result.succeed(
-    Option.getOrElse(battleOwnedOption, (): Unit | ClassFeatureUnit => unit),
-  );
+  return Result.succeed(chosenOptionUnit ?? unit);
 }
 
-function chosenOptionUnit(
-  unit: ClassFeatureAcquisitionChoiceUnit,
-  mechanics: Extract<
-    ClassFeatureAcquisitionChoiceUnit["mechanics"]["options"][number]["mechanics"],
-    { readonly family: "on_hit_trigger" }
-  >,
-): ClassFeatureUnit {
-  return { ...unit, mechanics };
-}
-
-export function battleUnitRefWithSupportProfiles(input: {
+type BattleUnitRefSupportInput<Unit extends BattleUnitSupportSource> = {
   readonly unitRef: {
     readonly unitId: AuthoredUnitSource["id"];
     readonly selectedOption?: BattleUnitSupportProfileSelectedOption;
   };
-  readonly unit: BattleUnitSupportSource;
+  readonly unit: Unit;
   readonly classLevels?: readonly CharacterBattleClassLevelInit[];
   readonly sourceFacts?: BattleUnitSupportProfileSourceFacts;
-}): Result.Result<BattleUnitRef, BattleUnitSupportProfileIssue> {
+};
+
+/**
+ * The Battle Unit ref for an authored Unit. Its `unit` is the one the battle
+ * runs: a chosen on-hit feature option in place of its acquisition choice.
+ */
+export function battleUnitRefWithSupportProfiles<
+  Unit extends BattleUnitSupportSource,
+>(
+  input: BattleUnitRefSupportInput<Unit>,
+): Result.Result<
+  BattleUnitRef & { readonly unit: Unit | ClassFeatureUnit },
+  BattleUnitSupportProfileIssue
+> {
   if (input.unitRef.unitId !== input.unit.id) {
     return battleUnitSupportProfileIssue(
       `Battle Unit ref ${input.unitRef.unitId} does not match Unit ${input.unit.id}.`,
@@ -2345,14 +2345,14 @@ export function battleUnitRefWithSupportProfiles(input: {
     input.unitRef.selectedOption,
   );
   if (Result.isFailure(unit)) return Result.fail(unit.failure);
-  return battleUnitRefWithSupportProfilesForUnit({
-    ...input,
-    unit: unit.success,
-  });
+  return Result.map(
+    battleUnitRefWithSupportProfilesForUnit({ ...input, unit: unit.success }),
+    ({ supportProfiles }) => ({ unit: unit.success, supportProfiles }),
+  );
 }
 
 function battleUnitRefWithSupportProfilesForUnit(
-  input: Parameters<typeof battleUnitRefWithSupportProfiles>[0],
+  input: BattleUnitRefSupportInput<BattleUnitSupportSource>,
 ): Result.Result<BattleUnitRef, BattleUnitSupportProfileIssue> {
   const defenseSupport = battleAttackRollDefenseRefSupport(input);
   if (defenseSupport !== null) return defenseSupport;
@@ -2395,7 +2395,7 @@ function battleUnitRefWithSupportProfilesForUnit(
  * Prey needs one, and a selection needs Hunter's Prey support.
  */
 function retainedHuntersPreySelectionIssue(
-  unitRef: Parameters<typeof battleUnitRefWithSupportProfiles>[0]["unitRef"],
+  unitRef: BattleUnitRefSupportInput<BattleUnitSupportSource>["unitRef"],
   admittedHuntersPrey: SupportedHuntersPreyAdmission,
   huntersPreySupport: BattleHuntersPreySupportProfile | null,
 ): Result.Result<never, BattleUnitSupportProfileIssue> | null {

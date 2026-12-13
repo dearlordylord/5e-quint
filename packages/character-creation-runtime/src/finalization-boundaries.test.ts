@@ -36,6 +36,10 @@ import {
   HUNTERS_PREY_CHOICE_KEY,
   SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
 } from "./phase1-manifest.ts";
+import {
+  SYNTHETIC_STRIKE_OPTION_ID,
+  syntheticStrikeOptionCatalog,
+} from "./synthetic-feature-option.test-support.ts";
 import type {
   AbilityScoreAssignment,
   CharacterBuild,
@@ -1348,71 +1352,9 @@ describe("character finalization boundaries", () => {
   });
 
   test("retains a chosen acquisition option only when the battle runs its mechanics", () => {
-    const divineOrderId = authoredUnitId("cleric_divine_order");
-    const divineOrder = unitLibrary.requireUnit(divineOrderId);
-    if (
-      divineOrder.kind !== "class_feature" ||
-      divineOrder.mechanics.family !== "class_feature_acquisition_choice"
-    ) {
-      throw new Error("Divine Order must be an acquisition choice.");
-    }
+    const { divineOrderId, divineOrder, catalog } =
+      syntheticStrikeOptionCatalog(unitLibrary);
     const [protector] = divineOrder.mechanics.options;
-    const chosenFeature = {
-      ...divineOrder,
-      provenance: {
-        kind: "synthetic-test",
-        section: "synthetic acquisition option retention boundary",
-      },
-      mechanics: {
-        ...divineOrder.mechanics,
-        options: [
-          protector,
-          {
-            id: "synthetic_strike",
-            displayName: "Synthetic Strike",
-            mechanics: {
-              family: "on_hit_trigger",
-              trigger: {
-                kind: "attack_outcome",
-                on: "attack_hit",
-                filter: {
-                  anyOf: [
-                    {
-                      attackSource: "weapon",
-                      target: "creature",
-                      turn: "your_turn",
-                    },
-                  ],
-                },
-              },
-              optional: true,
-              usageLimit: { kind: "once_per_turn" },
-              effect: {
-                kind: "add_attack_damage_dice",
-                damageType: {
-                  kind: "choose_one_from",
-                  options: ["necrotic", "radiant"],
-                },
-                dice: {
-                  kind: "class_level_table",
-                  dieSize: 8,
-                  dice: [{ atLevel: 1, count: 1 }],
-                },
-              },
-            },
-          },
-        ],
-      },
-    } satisfies UnitRecord;
-    const catalog: UnitCatalog = {
-      getUnit: (id) =>
-        id === divineOrderId
-          ? Option.some(chosenFeature)
-          : unitLibrary.getUnit(id),
-      listUnits: () => unitLibrary.listUnits(),
-      requireUnit: (id) =>
-        id === divineOrderId ? chosenFeature : unitLibrary.requireUnit(id),
-    };
     const selection = (optionId: string) =>
       [
         {
@@ -1428,7 +1370,7 @@ describe("character finalization boundaries", () => {
 
     expect(
       classFeatureAcquisitionOptionFeatures(
-        selection("synthetic_strike"),
+        selection(SYNTHETIC_STRIKE_OPTION_ID),
         catalog,
       ),
     ).toEqual([
@@ -1439,7 +1381,7 @@ describe("character finalization boundaries", () => {
         selectedFromGrantLevel: 1,
         selectedOption: {
           kind: "classFeatureOption",
-          optionId: "synthetic_strike",
+          optionId: SYNTHETIC_STRIKE_OPTION_ID,
         },
       },
     ]);

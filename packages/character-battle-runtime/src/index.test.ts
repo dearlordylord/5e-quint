@@ -8,6 +8,10 @@ import {
 import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
 import { battleRuntimeSessionWithState } from "../../battle-runtime/src/battle-runtime-context.ts";
 import { ownedChargedItemFixture } from "../../character-creation-runtime/src/owned-charged-item.test-support.ts";
+import {
+  SYNTHETIC_STRIKE_OPTION_ID,
+  syntheticStrikeOptionCatalog,
+} from "../../character-creation-runtime/src/synthetic-feature-option.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay GH797-MONK-WHOLENESS-OF-BODY monk_wholeness_of_body
 // UNIT-IDENTITY-REPLAY: GH797-MONK-WHOLENESS-OF-BODY monk_wholeness_of_body doUseWholenessOfBody
 import { defineSelectedIdentityReplayWitness } from "../../battle-runtime/src/selected-identity-witness.test-support.ts";
@@ -2304,70 +2308,8 @@ describe("Character Sheet battle handoff", () => {
   });
 
   test("runs a class feature option chosen for its on-hit mechanics, and rejects one its record lacks", () => {
-    const divineOrderId = authoredUnitId("cleric_divine_order");
-    const divineOrder = unitLibrary.requireUnit(divineOrderId);
-    if (
-      divineOrder.kind !== "class_feature" ||
-      divineOrder.mechanics.family !== "class_feature_acquisition_choice"
-    ) {
-      throw new Error("Divine Order must be an acquisition choice.");
-    }
-    const chosenFeature = {
-      ...divineOrder,
-      provenance: {
-        kind: "synthetic-test",
-        section: "synthetic chosen feature option battle admission",
-      },
-      mechanics: {
-        ...divineOrder.mechanics,
-        options: [
-          ...divineOrder.mechanics.options,
-          {
-            id: "synthetic_strike",
-            displayName: "Synthetic Strike",
-            mechanics: {
-              family: "on_hit_trigger",
-              trigger: {
-                kind: "attack_outcome",
-                on: "attack_hit",
-                filter: {
-                  anyOf: [
-                    {
-                      attackSource: "weapon",
-                      target: "creature",
-                      turn: "your_turn",
-                    },
-                  ],
-                },
-              },
-              optional: true,
-              usageLimit: { kind: "once_per_turn" },
-              effect: {
-                kind: "add_attack_damage_dice",
-                damageType: {
-                  kind: "choose_one_from",
-                  options: ["necrotic", "radiant"],
-                },
-                dice: {
-                  kind: "class_level_table",
-                  dieSize: 8,
-                  dice: [{ atLevel: 1, count: 1 }],
-                },
-              },
-            },
-          },
-        ],
-      },
-    } satisfies UnitRecord;
-    const catalog: UnitCatalog = {
-      getUnit: (id) =>
-        id === divineOrderId
-          ? Option.some(chosenFeature)
-          : unitLibrary.getUnit(id),
-      listUnits: () => unitLibrary.listUnits(),
-      requireUnit: (id) =>
-        id === divineOrderId ? chosenFeature : unitLibrary.requireUnit(id),
-    };
+    const { divineOrderId, catalog } =
+      syntheticStrikeOptionCatalog(unitLibrary);
     const buildChoosing = (optionId: string) =>
       ({
         ...build,
@@ -2385,7 +2327,7 @@ describe("Character Sheet battle handoff", () => {
       }) satisfies FixtureBuild;
 
     const projection = characterBattleSupportProjection(
-      buildChoosing("synthetic_strike"),
+      buildChoosing(SYNTHETIC_STRIKE_OPTION_ID),
       catalog,
       [],
     );
