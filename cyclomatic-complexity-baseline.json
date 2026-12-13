@@ -550,7 +550,7 @@
       "module/binding:battleDruidWildCompanionSpellCastSupportForUnit": 10,
       "module/binding:battleRetaliationReactionAttackSupportForUnit": 25,
       "module/binding:battleTacticalMasterReplacementSupportForUnit": 9,
-      "module/binding:battleUnitSupportProfilesForInputWithHuntersPreyAdmission": 84,
+      "module/binding:battleUnitSupportProfilesForInputWithHuntersPreyAdmission": 83,
       "module/binding:bonusActionDashTemporaryHitPointsProfileForUnit": 19,
       "module/binding:breathWeaponDamageAmount": 15,
       "module/binding:enemyZeroHitPointTemporaryHitPointsProfileForUnit": 9,
