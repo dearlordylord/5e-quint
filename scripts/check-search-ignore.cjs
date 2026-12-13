@@ -50,18 +50,28 @@ function hasLongLine(bytes) {
 }
 
 function ignorePatterns(text) {
-  return text
-    .split("\n")
-    .map((line) => line.replace(/\r$/, ""))
-    .filter((line) => line.trim().length > 0 && !line.startsWith("#"));
+  return (
+    text
+      .split("\n")
+      // As gitignore reads a file: drop the CR and unescaped trailing spaces.
+      // Git keeps them in a pattern passed with --exclude.
+      .map((line) => line.replace(/\r$/, "").replace(/(?<!\\) +$/, ""))
+      .filter((line) => line.trim().length > 0 && !line.startsWith("#"))
+  );
 }
 
 function gitPaths(root, args) {
-  return execFileSync("git", ["ls-files", "-z", ...args], {
-    cwd: root,
-    encoding: "utf8",
-    maxBuffer: GIT_OUTPUT_BYTES,
-  })
+  // ripgrep matches case-sensitively; core.ignoreCase is on by default on
+  // macOS and Windows clones.
+  return execFileSync(
+    "git",
+    ["-c", "core.ignoreCase=false", "ls-files", "-z", ...args],
+    {
+      cwd: root,
+      encoding: "utf8",
+      maxBuffer: GIT_OUTPUT_BYTES,
+    },
+  )
     .split("\0")
     .filter(Boolean);
 }
@@ -134,6 +144,9 @@ function gitMatchingSelfTest() {
     ]);
     // gitignore keeps leading spaces in a pattern, as ripgrep does.
     assert.deepEqual(trackedPathsMatching(root, "  /a/report.json"), []);
+    // ripgrep matches case-sensitively, whatever git's core.ignoreCase says.
+    execFileSync("git", ["config", "core.ignoreCase", "true"], { cwd: root });
+    assert.deepEqual(trackedPathsMatching(root, "/A/report.json"), []);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -149,10 +162,10 @@ function selfTest() {
     hasLongLine(Buffer.concat([Buffer.from([0]), line(LONG_LINE_BYTES + 1)])),
     false,
   );
-  assert.deepEqual(ignorePatterns("# note\n\n/a.json\r\n  \n/b/*.json\n"), [
-    "/a.json",
-    "/b/*.json",
-  ]);
+  assert.deepEqual(
+    ignorePatterns("# note\n\n/a.json \r\n  \n/b/*.json\n/c\\ \n"),
+    ["/a.json", "/b/*.json", "/c\\ "],
+  );
 
   const valid = {
     patterns: ["/generated.json", "/reports/*.json"],

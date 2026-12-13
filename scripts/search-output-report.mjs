@@ -11,7 +11,7 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
 // Rule terms an agent searches for while working on a battle rule.
-export const DEFAULT_QUERIES = Object.freeze([
+const DEFAULT_QUERIES = Object.freeze([
   "Uncanny Dodge",
   "hitPoints",
   "Prone",
@@ -48,7 +48,7 @@ export const SEARCH_MODES = Object.freeze([
 function searchOutputBytes(query, modeArgs) {
   const result = spawnSync(
     "rg",
-    ["-n", "--fixed-strings", ...modeArgs, "--", query, "."],
+    ["--no-config", "-n", "--fixed-strings", ...modeArgs, "--", query, "."],
     { stdio: ["ignore", "pipe", "pipe"], maxBuffer: RG_OUTPUT_BYTES },
   );
   // ripgrep exits 1 when nothing matches, which is a measurement of 0 bytes.
@@ -65,6 +65,10 @@ export function reductionPercent(before, after) {
   return before === 0 ? 0 : Math.round(((before - after) * 100) / before);
 }
 
+function markdownCell(text) {
+  return text.replaceAll("|", "\\|").replaceAll("\n", " ");
+}
+
 export function reportTable(rows) {
   const header = [
     "Query",
@@ -73,7 +77,7 @@ export function reportTable(rows) {
     "Cut (clipped)",
   ];
   const lines = rows.map(({ query, bytes }) => [
-    query,
+    markdownCell(query),
     ...SEARCH_MODES.map(({ id }) => bytes[id].toLocaleString("en-US")),
     `${reductionPercent(bytes.without, bytes.with)}%`,
     `${reductionPercent(bytes.withoutClipped, bytes.withClipped)}%`,
@@ -106,7 +110,7 @@ function main() {
     rows.push({ query, bytes });
   }
   process.stdout.write(
-    `Output bytes of \`rg -n --fixed-strings <query> .\`.\n\n${reportTable(rows)}\n`,
+    `Output bytes of \`rg --no-config -n --fixed-strings <query> .\`.\n\n${reportTable(rows)}\n`,
   );
 }
 
