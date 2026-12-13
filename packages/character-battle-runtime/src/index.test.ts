@@ -2303,6 +2303,118 @@ describe("Character Sheet battle handoff", () => {
     });
   });
 
+  test("runs a class feature option chosen for its on-hit mechanics, and rejects one its record lacks", () => {
+    const divineOrderId = authoredUnitId("cleric_divine_order");
+    const divineOrder = unitLibrary.requireUnit(divineOrderId);
+    if (
+      divineOrder.kind !== "class_feature" ||
+      divineOrder.mechanics.family !== "class_feature_acquisition_choice"
+    ) {
+      throw new Error("Divine Order must be an acquisition choice.");
+    }
+    const chosenFeature = {
+      ...divineOrder,
+      provenance: {
+        kind: "synthetic-test",
+        section: "synthetic chosen feature option battle admission",
+      },
+      mechanics: {
+        ...divineOrder.mechanics,
+        options: [
+          ...divineOrder.mechanics.options,
+          {
+            id: "synthetic_strike",
+            displayName: "Synthetic Strike",
+            mechanics: {
+              family: "on_hit_trigger",
+              trigger: {
+                kind: "attack_outcome",
+                on: "attack_hit",
+                filter: {
+                  anyOf: [
+                    {
+                      attackSource: "weapon",
+                      target: "creature",
+                      turn: "your_turn",
+                    },
+                  ],
+                },
+              },
+              optional: true,
+              usageLimit: { kind: "once_per_turn" },
+              effect: {
+                kind: "add_attack_damage_dice",
+                damageType: {
+                  kind: "choose_one_from",
+                  options: ["necrotic", "radiant"],
+                },
+                dice: {
+                  kind: "class_level_table",
+                  dieSize: 8,
+                  dice: [{ atLevel: 1, count: 1 }],
+                },
+              },
+            },
+          },
+        ],
+      },
+    } satisfies UnitRecord;
+    const catalog: UnitCatalog = {
+      getUnit: (id) =>
+        id === divineOrderId
+          ? Option.some(chosenFeature)
+          : unitLibrary.getUnit(id),
+      listUnits: () => unitLibrary.listUnits(),
+      requireUnit: (id) =>
+        id === divineOrderId ? chosenFeature : unitLibrary.requireUnit(id),
+    };
+    const buildChoosing = (optionId: string) =>
+      ({
+        ...build,
+        features: [
+          {
+            kind: "selectedClassChoice",
+            selectedFromUnitId: divineOrderId,
+            unitId: divineOrderId,
+            selectedOption: {
+              kind: "classFeatureOption",
+              optionId: creationChoiceOptionId(optionId),
+            },
+          },
+        ],
+      }) satisfies FixtureBuild;
+
+    const projection = characterBattleSupportProjection(
+      buildChoosing("synthetic_strike"),
+      catalog,
+      [],
+    );
+    if (Result.isFailure(projection)) {
+      throw new Error("Expected the chosen option to be admitted.");
+    }
+    expect(
+      projection.success.unitRefs.find(({ unit }) => unit.id === divineOrderId),
+    ).toMatchObject({
+      unit: { mechanics: { family: "on_hit_trigger" } },
+      supportProfiles: expect.arrayContaining(["attackDamageRider"]),
+    });
+    expect(
+      characterBattleSupportProjection(
+        buildChoosing("synthetic_missing"),
+        catalog,
+        [],
+      ),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: [
+        {
+          message:
+            "Battle Unit cleric_divine_order has no option synthetic_missing.",
+        },
+      ],
+    });
+  });
+
   test("propagates support-profile selection, source-fact, and catalog failures", () => {
     const initBuild = (candidateBuild: FixtureBuild, catalog = unitLibrary) =>
       battleCreatureInitFromCharacterBuild({

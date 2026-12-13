@@ -121,11 +121,13 @@ export function traceClassFeatureMechanics(
           label: `class_feature_acquisition_choice\n${m.choiceKey}\n${m.options.map((option) => option.displayName).join(" | ")}`,
         });
         for (const option of m.options) {
-          const optionId = tracePassiveMechanics(
-            option.mechanics,
-            nodes,
-            edges,
-            ids,
+          const optionId = Match.value(option.mechanics).pipe(
+            Match.discriminatorsExhaustive("family")({
+              passive: (value) =>
+                tracePassiveMechanics(value, nodes, edges, ids),
+              on_hit_trigger: (value) =>
+                traceOnHitTriggerMechanics(value, nodes, edges, ids),
+            }),
           );
           edges.push({ from: choiceId, to: optionId, relation: option.id });
         }

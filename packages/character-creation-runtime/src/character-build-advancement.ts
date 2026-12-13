@@ -56,6 +56,7 @@ import {
   classSpellListPreparedSpellLevel,
   type ClassSpellListName,
 } from "@dnd/surface/surface/unit-catalog-core";
+import { classFeatureAcquisitionOptionPassiveGrants } from "@dnd/surface/surface/types";
 import type {
   ClassSpellcastingCreation,
   ClassFeatureRecord,
@@ -3896,29 +3897,31 @@ function fightingStyleCantripFeatureChoiceForClass(input: {
     const mechanics = projection.value.facts.mechanics;
 
     const cantripGrants = mechanics.options.flatMap((option) =>
-      option.mechanics.grants.flatMap((optionGrant) => {
-        if (
-          optionGrant.kind !== "grant_spell_access_choice" ||
-          optionGrant.mode !== "known" ||
-          optionGrant.spellLevel !== FIGHTING_STYLE_CANTRIP_SPELL_LEVEL ||
-          optionGrant.replacement?.trigger !== "class_level_gain" ||
-          optionGrant.replacement.replacementCount !==
-            FIGHTING_STYLE_CANTRIP_REPLACEMENT_COUNT ||
-          !isClassSpellListName(input.unitLibrary, optionGrant.spellList)
-        ) {
-          return [];
-        }
+      classFeatureAcquisitionOptionPassiveGrants(option).flatMap(
+        (optionGrant) => {
+          if (
+            optionGrant.kind !== "grant_spell_access_choice" ||
+            optionGrant.mode !== "known" ||
+            optionGrant.spellLevel !== FIGHTING_STYLE_CANTRIP_SPELL_LEVEL ||
+            optionGrant.replacement?.trigger !== "class_level_gain" ||
+            optionGrant.replacement.replacementCount !==
+              FIGHTING_STYLE_CANTRIP_REPLACEMENT_COUNT ||
+            !isClassSpellListName(input.unitLibrary, optionGrant.spellList)
+          ) {
+            return [];
+          }
 
-        const supportedGrant: SupportedFightingStyleCantripGrant = {
-          ...optionGrant,
-          replacement: {
-            trigger: optionGrant.replacement.trigger,
-            replacementCount: FIGHTING_STYLE_CANTRIP_REPLACEMENT_COUNT,
-          },
-          spellList: optionGrant.spellList,
-        };
-        return [supportedGrant];
-      }),
+          const supportedGrant: SupportedFightingStyleCantripGrant = {
+            ...optionGrant,
+            replacement: {
+              trigger: optionGrant.replacement.trigger,
+              replacementCount: FIGHTING_STYLE_CANTRIP_REPLACEMENT_COUNT,
+            },
+            spellList: optionGrant.spellList,
+          };
+          return [supportedGrant];
+        },
+      ),
     );
     return cantripGrants.map((optionGrant) => ({
       featureUnitId: feature.value.id,

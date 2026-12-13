@@ -377,7 +377,9 @@ import {
 
 import {
   battleCunningStrikeSupportForUnit,
+  battleUnitForSelectedFeatureOption,
   battleUnitRefWithSupportProfiles,
+  type BattleUnitSupportProfileSelectedOption,
   type BattleUnitSupportProfileSourceFacts,
 } from "./unit-feature-support.ts";
 export { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
@@ -5881,21 +5883,29 @@ export function sneakAttackFeature(input?: {
 export function syntheticClassFeatureForTest(
   unit: Extract<UnitRecord, { readonly kind: "class_feature" }>,
   classLevels: Parameters<typeof parseCharacterBattleClassLevels>[0],
+  selectedOption?: BattleUnitSupportProfileSelectedOption,
 ): {
   readonly feature: CharacterBattleFeatureInit;
   readonly unitRef: BattleUnitRef;
 } {
   const unitRef = battleUnitRefWithSupportProfiles({
-    unitRef: { unitId: unit.id },
+    unitRef: {
+      unitId: unit.id,
+      ...(selectedOption === undefined ? {} : { selectedOption }),
+    },
     unit,
     classLevels,
   });
   if (Result.isFailure(unitRef)) {
     throw new Error(unitRef.failure.message);
   }
+  const battleUnit = battleUnitForSelectedFeatureOption(unit, selectedOption);
+  if (Result.isFailure(battleUnit)) {
+    throw new Error(battleUnit.failure.message);
+  }
   return {
     feature: characterBattleFeatureInitForTest(
-      unit,
+      battleUnit.success,
       parseCharacterBattleClassLevelsRight(classLevels),
     ),
     unitRef: unitRef.success,

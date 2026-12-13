@@ -2,6 +2,15 @@
 
 ## 0.2.0 — unreleased
 
+- A `class_feature_acquisition_choice` option's `mechanics` may be an
+  `on_hit_trigger` as well as `passive`. A character build retains such a
+  chosen option as a `selectedClassChoice` of the feature itself, with
+  `selectedOption: { kind: "classFeatureOption", optionId }`; a passive option
+  is folded into the build as before and retains nothing. Battle admission
+  runs the chosen on-hit option in place of the choice, and rejects an option
+  id its record does not have. `classFeatureAcquisitionOptionPassiveGrants`
+  reads an option's passive grants.
+
 - An optional attack damage rider (`on_hit_trigger` with class level dice)
   may leave out Sneak Attack's roll `eligibility`, and its `damageType` may be
   `{ kind: "choose_one_from", options }` with two or more distinct types.

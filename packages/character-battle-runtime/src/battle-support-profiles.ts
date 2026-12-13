@@ -1,6 +1,7 @@
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
   admitCharacterBattleResourceForUnit,
+  battleUnitForSelectedFeatureOption,
   battleUnitRefWithSupportProfiles,
   TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
   type CharacterBattleCreatureInit,
@@ -293,7 +294,16 @@ function withBattleSupportProfiles(
       `Unknown Character Build Unit for battle initialization: ${unitRef.unitId}.`,
     );
   }
-  const resourceAdmission = characterBattleResourceAdmission(unitOption.value);
+  const battleUnit = battleUnitForSelectedFeatureOption(
+    unitOption.value,
+    unitRef.selectedOption,
+  );
+  if (Result.isFailure(battleUnit)) {
+    return battleSupportProfileIssue(battleUnit.failure.message);
+  }
+  const resourceAdmission = characterBattleResourceAdmission(
+    battleUnit.success,
+  );
   if (Result.isFailure(resourceAdmission)) {
     return Result.fail(resourceAdmission.failure);
   }
@@ -308,7 +318,7 @@ function withBattleSupportProfiles(
     : Result.succeed({
         battleUnitRef: {
           ...battleUnitRef.success,
-          unit: unitOption.value,
+          unit: battleUnit.success,
         },
         battleResourceAdmission: resourceAdmission.success,
       });

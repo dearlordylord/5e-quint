@@ -699,6 +699,20 @@ const FeatureChoiceSelectionRepeatabilitySchema = Schema.Union([
   }),
 ]);
 
+/**
+ * What a chosen class feature option does: passive grants the character build
+ * folds in, or an on-hit trigger the battle runs (SRD 5.2.1 classes.md:
+ * Blessed Strikes, Elemental Fury).
+ */
+const ClassFeatureAcquisitionOptionMechanicsSchema = Schema.Union([
+  Schema.suspend(() => PassiveMechanicsSchema).pipe(
+    Schema.annotate({ identifier: "PassiveMechanics" }),
+  ),
+  Schema.suspend(() => OnHitTriggerMechanicsSchema).pipe(
+    Schema.annotate({ identifier: "OnHitTriggerMechanics" }),
+  ),
+]);
+
 const classFeatureAcquisitionChoiceMechanicsFields = codecFields({
   family: Schema.Literal("class_feature_acquisition_choice"),
   choiceKey: surfaceProtocol(NonEmptyStringSchema, "choiceKey"),
@@ -707,9 +721,7 @@ const classFeatureAcquisitionChoiceMechanicsFields = codecFields({
     Schema.Struct({
       id: surfaceIdentity(NonEmptyStringSchema, "id"),
       displayName: surfaceIdentity(NonEmptyStringSchema, "displayName"),
-      mechanics: Schema.suspend(() => PassiveMechanicsSchema).pipe(
-        Schema.annotate({ identifier: "PassiveMechanics" }),
-      ),
+      mechanics: ClassFeatureAcquisitionOptionMechanicsSchema,
     }),
   ),
 });

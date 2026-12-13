@@ -234,6 +234,9 @@ export type CreationChoiceOptionId = string &
 const CreationChoiceOptionId = Brand.nominal<CreationChoiceOptionId>();
 export const creationChoiceOptionId: (value: string) => CreationChoiceOptionId =
   CreationChoiceOptionId;
+export const CreationChoiceOptionIdSchema = Schema.String.pipe(
+  Schema.brand("CreationChoiceOptionId"),
+);
 
 export type ChoiceCount = number & Brand.Brand<"ChoiceCount">;
 const ChoiceCount = Brand.nominal<ChoiceCount>();
@@ -903,6 +906,13 @@ export const UnitRefSelectedOptionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("attackRollDefense"),
     selection: AttackRollDefenseSelectionSchema,
+  }),
+  // The option chosen when a class feature with an acquisition choice was
+  // gained, retained by its authored id for the battle to resolve against the
+  // same record.
+  Schema.Struct({
+    kind: Schema.Literal("classFeatureOption"),
+    optionId: CreationChoiceOptionIdSchema,
   }),
 ]);
 export type UnitRefSelectedOption = Schema.Schema.Type<

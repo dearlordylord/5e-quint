@@ -1,4 +1,4 @@
-import { Array as Arr, Order, Schema } from "effect";
+import { Array as Arr, Match, Order, Schema } from "effect";
 import type { ReadonlyNonEmptyArray, SpellSlotLevel } from "@dnd/shared/types";
 import {
   CREATURE_TYPES as SHARED_CREATURE_TYPES,
@@ -14,7 +14,11 @@ import {
 } from "./schema-base.ts";
 import * as SurfaceSchema from "./schema.ts";
 import type { StatBlockRecord } from "./stat-block-types.ts";
-import type { FeatMechanics, UnitRecord } from "./schema-nonspell.ts";
+import type {
+  ClassFeatureAcquisitionChoiceMechanics,
+  FeatMechanics,
+  UnitRecord,
+} from "./schema-nonspell.ts";
 
 export type { SrdSurface, SrdUnitRecord } from "./srd-surface-types.ts";
 export type { SrdProvenance } from "./srd-provenance.ts";
@@ -1282,6 +1286,29 @@ export type SpeciesLineageChoiceMechanics =
 export type SpeciesLineageAbilitySpellAccessMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.SpeciesLineageAbilitySpellAccessMechanicsSchema
 >;
+/** One option of a class feature acquisition choice (Divine Order, Blessed Strikes). */
+export type ClassFeatureAcquisitionOption =
+  ClassFeatureAcquisitionChoiceMechanics["options"][number];
+
+/**
+ * The passive grants a chosen class feature option gives the character build.
+ * An option whose mechanics run in battle, such as an on-hit trigger, gives
+ * none.
+ */
+export function classFeatureAcquisitionOptionPassiveGrants(
+  option: ClassFeatureAcquisitionOption,
+): Extract<
+  ClassFeatureAcquisitionOption["mechanics"],
+  { readonly family: "passive" }
+>["grants"] {
+  return Match.value(option.mechanics).pipe(
+    Match.discriminatorsExhaustive("family")({
+      passive: ({ grants }) => grants,
+      on_hit_trigger: () => [],
+    }),
+  );
+}
+
 /** One option of a species lineage choice trait. */
 export type SpeciesLineageOption =
   SpeciesLineageChoiceMechanics["options"][number];

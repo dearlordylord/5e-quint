@@ -52,7 +52,10 @@ import {
   d20TestFeatureDieOwnUse,
   shortRestExhaustionActivation,
 } from "@dnd/surface/surface/mechanics-admission";
-import { SKILLS } from "@dnd/surface/surface/types";
+import {
+  classFeatureAcquisitionOptionPassiveGrants,
+  SKILLS,
+} from "@dnd/surface/surface/types";
 import type {
   Ability,
   ArmorTrainingCategory,
@@ -2449,6 +2452,10 @@ function characterBuildMechanics(
   const buildFeatures: readonly CharacterBuildFeature[] = [
     ...finalizedClassChoiceFeaturesForSupportedChoices(
       input.supportedSelections.unitChoices,
+    ),
+    ...classFeatureAcquisitionOptionFeatures(
+      input.supportedSelections.unitChoices,
+      input.unitLibrary,
     ),
     ...bonusFeatures.success,
   ];
@@ -4908,6 +4915,56 @@ function selectedSorcererMetamagicOptionFeatures(input: {
   });
 }
 
+/**
+ * The option chosen for a class feature acquisition choice whose mechanics the
+ * build cannot fold in (an on-hit trigger), retained as a selected class
+ * choice so that they reach the battle. A passive option's grants are folded
+ * into the build where it is finalized, and nothing more is retained.
+ */
+export function classFeatureAcquisitionOptionFeatures(
+  unitChoices: readonly UnitChoiceSelection[],
+  unitLibrary: UnitCatalog,
+): readonly CharacterBuildFeature[] {
+  return unitChoices.flatMap((selection): readonly CharacterBuildFeature[] => {
+    const mechanics = classFeatureAcquisitionChoiceMechanicsForSelection(
+      selection,
+      unitLibrary,
+    );
+    if (mechanics === undefined) return [];
+    const optionIds = new Set(choiceSelectionOptionIds(selection));
+    return mechanics.options
+      .filter((option) => optionIds.has(creationChoiceOptionId(option.id)))
+      .flatMap((option) =>
+        Match.value(option.mechanics).pipe(
+          Match.discriminatorsExhaustive("family")({
+            passive: (): readonly CharacterBuildFeature[] => [],
+            on_hit_trigger: (): readonly CharacterBuildFeature[] => [
+              classFeatureOptionFeature(
+                selection.source,
+                creationChoiceOptionId(option.id),
+              ),
+            ],
+          }),
+        ),
+      );
+  });
+}
+
+function classFeatureOptionFeature(
+  source: UnitChoiceSelection["source"],
+  optionId: CreationChoiceOptionId,
+): CharacterBuildFeature {
+  return {
+    kind: "selectedClassChoice",
+    unitId: source.unitId,
+    selectedFromUnitId: source.unitId,
+    ...(source.grantLevel === undefined
+      ? {}
+      : { selectedFromGrantLevel: source.grantLevel }),
+    selectedOption: { kind: "classFeatureOption", optionId },
+  };
+}
+
 function finalizedClassFeatureAcquisitionAbilityCheckBonusFeatures(
   unitChoices: readonly UnitChoiceSelection[],
   unitLibrary: UnitCatalog,
@@ -4929,7 +4986,7 @@ function finalizedClassFeatureAcquisitionAbilityCheckBonusFeatures(
         continue;
       }
 
-      for (const grant of option.mechanics.grants) {
+      for (const grant of classFeatureAcquisitionOptionPassiveGrants(option)) {
         if (grant.kind !== "modify_roll_numeric") {
           continue;
         }
@@ -6516,7 +6573,7 @@ function classFeatureAcquisitionFixedProficiencySubjects(
   return mechanics.options
     .filter((option) => optionIds.has(creationChoiceOptionId(option.id)))
     .flatMap((option) =>
-      option.mechanics.grants.flatMap((grant) =>
+      classFeatureAcquisitionOptionPassiveGrants(option).flatMap((grant) =>
         grant.kind === "grant_proficiency"
           ? fixedProficiencySubjects(grant.proficiency)
           : [],

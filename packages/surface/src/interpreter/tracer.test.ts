@@ -1382,6 +1382,48 @@ describe("Surface trace interpreter", () => {
     ).toContain("type chosen from necrotic | radiant");
   });
 
+  test("traces an acquisition choice option whose mechanics are an on-hit rider", () => {
+    const trace = traceUnit(
+      decodeUnitRecordSync({
+        id: "synthetic_chosen_feature",
+        kind: "class_feature",
+        name: "Synthetic Chosen Feature",
+        className: "cleric",
+        acquiredAtLevel: 7,
+        provenance: {
+          kind: "synthetic-test",
+          section: "Synthetic Tests/Chosen Feature Option",
+        },
+        mechanics: {
+          family: "class_feature_acquisition_choice",
+          choiceKey: "synthetic_chosen_feature",
+          timing: "class_feature_acquisition",
+          options: [
+            {
+              id: "synthetic_strike",
+              displayName: "Synthetic Strike",
+              mechanics: rogueSneakAttackInput.mechanics,
+            },
+            {
+              id: "synthetic_study",
+              displayName: "Synthetic Study",
+              mechanics: { family: "passive", grants: [] },
+            },
+          ],
+        },
+      }),
+    );
+    expect(trace.edges).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ relation: "synthetic_strike" }),
+        expect.objectContaining({ relation: "synthetic_study" }),
+      ]),
+    );
+    expect(
+      trace.nodes.find((node) => node.atomKind === "damage")?.label,
+    ).toContain("same_as_attack");
+  });
+
   test("traces transfer mechanics retained inside a mark attachment hole", () => {
     const trace = traceUnit(decodeUnitRecordSync(huntersMarkInput));
 

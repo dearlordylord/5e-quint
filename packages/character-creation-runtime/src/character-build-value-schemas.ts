@@ -23,9 +23,7 @@ import {
   type CharacterEquipmentItemSlot,
 } from "./types.ts";
 
-export const CreationChoiceOptionIdSchema = Schema.String.pipe(
-  Schema.brand("CreationChoiceOptionId"),
-);
+export { CreationChoiceOptionIdSchema } from "./types.ts";
 export const PositiveIntegerSchema = Schema.Number.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
   Schema.brand("PositiveInteger"),
