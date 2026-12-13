@@ -12,6 +12,7 @@ import {
   CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
   CLASS_FEATURE_LANGUAGE_CHOICE_KEY,
   CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
+  BLESSED_STRIKES_CHOICE_KEY,
   DIVINE_ORDER_CHOICE_KEY,
   CLASS_CANTRIP_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
@@ -362,6 +363,10 @@ export const CHARACTER_CREATION_SUPPORT_PROFILE = {
     [PRIMAL_ORDER_CHOICE_KEY]: [
       creationChoiceOptionId("magician"),
       creationChoiceOptionId("warden"),
+    ],
+    [BLESSED_STRIKES_CHOICE_KEY]: [
+      creationChoiceOptionId("divine_strike"),
+      creationChoiceOptionId("potent_spellcasting"),
     ],
     [PALADIN_FIGHTING_STYLE_CHOICE_KEY]: [
       creationChoiceOptionId("fighting_style_feat"),

@@ -171,6 +171,7 @@ export const UNIT_CHOICE_KEYS = [
   "species_origin_feat_proficiency_choice",
   "divine_order",
   "primal_order",
+  "blessed_strikes",
   "paladin_fighting_style",
   "ranger_fighting_style",
   "hunters_prey",

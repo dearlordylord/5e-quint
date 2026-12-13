@@ -27,7 +27,9 @@ import {
   abilityModifier,
   characterBuildFeatureUnitIds,
   characterBuildProficiencies,
+  classFeatureAcquisitionOptionFeatures,
   finalizedClassChoiceFeaturesForSupportedChoices,
+  isRetainedClassFeatureAcquisitionChoice,
 } from "./finalization.ts";
 // KERNEL-COVERAGE: runtime-owner CREATION.ADVANCEMENT.CLASS_FEATURE_REPLACEMENT CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE CREATION.WEAPON_MASTERY.CLASS_LEVEL_ADVANCEMENT
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.class-feature-advancement-replacement
@@ -4989,13 +4991,7 @@ function applyNewClassLevelChoices(input: {
         ownedToolProficiencies: proficiencies.success.tools,
       }),
     )
-    .filter(
-      (hole) =>
-        hole.source.tag === "unitChoice" &&
-        (hole.source.choiceKey === CLASS_FEATURE_PROFICIENCY_CHOICE_KEY ||
-          hole.source.choiceKey === "attack_roll_defense_choice" ||
-          hole.source.choiceKey === "hunters_prey"),
-    );
+    .filter((hole) => isLevelUpClassFeatureChoiceHole(hole, input.unitLibrary));
   for (const hole of holes) {
     const applied = applyHole(hole);
     if (Result.isFailure(applied)) return Result.fail(applied.failure);
@@ -5015,12 +5011,26 @@ function applyNewClassLevelChoices(input: {
     features: [
       ...input.build.features,
       ...finalizedClassChoiceFeaturesForSupportedChoices(choices),
+      ...classFeatureAcquisitionOptionFeatures(choices, input.unitLibrary),
     ],
     proficiencyChoices: [
       ...input.build.proficiencyChoices,
       ...gainedProficiencies.success,
     ],
   });
+}
+
+function isLevelUpClassFeatureChoiceHole(
+  hole: ChoiceCreationHole,
+  unitLibrary: UnitCatalog,
+): boolean {
+  return (
+    hole.source.tag === "unitChoice" &&
+    (hole.source.choiceKey === CLASS_FEATURE_PROFICIENCY_CHOICE_KEY ||
+      hole.source.choiceKey === "attack_roll_defense_choice" ||
+      hole.source.choiceKey === "hunters_prey" ||
+      isRetainedClassFeatureAcquisitionChoice(hole.source, unitLibrary))
+  );
 }
 
 type ClassLevelFeatGain = Extract<

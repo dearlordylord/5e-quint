@@ -6539,7 +6539,37 @@ function classFeatureAcquisitionChoiceMechanicsForSelection(
   selection: UnitChoiceSelection,
   unitLibrary: UnitCatalog,
 ): ClassFeatureAcquisitionChoiceMechanics | undefined {
-  const feature = unitLibrary.getUnit(selection.source.unitId);
+  return classFeatureAcquisitionChoiceMechanicsForSource(
+    selection.source,
+    unitLibrary,
+  );
+}
+
+/**
+ * Whether a choice source is a class feature acquisition choice whose every
+ * option is retained in the build as a selected class choice (an on-hit
+ * trigger or a cantrip damage modifier), rather than folded in as passive
+ * grants. Such a choice can be gained on a class level-up as it stands.
+ */
+export function isRetainedClassFeatureAcquisitionChoice(
+  source: Pick<UnitChoiceSelection["source"], "unitId" | "choiceKey">,
+  unitLibrary: UnitCatalog,
+): boolean {
+  const mechanics = classFeatureAcquisitionChoiceMechanicsForSource(
+    source,
+    unitLibrary,
+  );
+  return (
+    mechanics !== undefined &&
+    mechanics.options.every((option) => option.mechanics.family !== "passive")
+  );
+}
+
+function classFeatureAcquisitionChoiceMechanicsForSource(
+  source: Pick<UnitChoiceSelection["source"], "unitId" | "choiceKey">,
+  unitLibrary: UnitCatalog,
+): ClassFeatureAcquisitionChoiceMechanics | undefined {
+  const feature = unitLibrary.getUnit(source.unitId);
   if (Option.isNone(feature)) {
     return undefined;
   }
@@ -6554,7 +6584,7 @@ function classFeatureAcquisitionChoiceMechanicsForSelection(
   const mechanics = projection.value.facts.mechanics;
   const featureChoiceKey = unitChoiceKey(mechanics.choiceKey);
   return Result.isSuccess(featureChoiceKey) &&
-    featureChoiceKey.success === selection.source.choiceKey
+    featureChoiceKey.success === source.choiceKey
     ? mechanics
     : undefined;
 }

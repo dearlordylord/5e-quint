@@ -42,14 +42,14 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 660,
-      "accepted-no-battle-effect": 462,
+      "accepted": 661,
+      "accepted-no-battle-effect": 461,
       "battle-runtime-required": 27,
       "owner-evidence-required": 36
     },
     "rowsByCatalogAdmission": {
-      "installed": 1029,
-      "not-installed": 156
+      "installed": 1030,
+      "not-installed": 155
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 232,
@@ -64,9 +64,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 664,
+      "catalog-installed-owner-evidence-present": 665,
       "catalog-installed-owner-evidence-required": 1,
-      "catalog-only/dead-for-now": 303,
+      "catalog-only/dead-for-now": 302,
       "class-progression-follow-up-required": 15,
       "missing-authored-record": 27,
       "missing-authored-runtime-closed": 11,
@@ -110,8 +110,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 73,
       "profile-subset-supported": 139,
-      "supported-profile": 392,
-      "unsupported-profile": 581
+      "supported-profile": 393,
+      "unsupported-profile": 580
     }
   },
   "rows": [
@@ -18339,26 +18339,24 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/cleric_blessed_strikes.json",
+          "state": "authored-record-present",
+          "unitId": "cleric_blessed_strikes"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future Blessed Strikes selected-option owner plus unit-feature weapon-hit damage rider and cantrip damage ability-modifier owners",
-          "reason": "A future owner must represent the character's Blessed Strikes option choice as a durable selected feature fact, admit Divine Strike through a generic optional once-per-turn weapon-hit damage rider with caller-chosen Necrotic or Radiant damage, and admit Potent Spellcasting through a generic Cleric-cantrip damage ability-modifier owner. The closure must not store both options as simultaneously executable, collapse the option into inert metadata, copy selected cantrip or weapon damage state, or dispatch on Cleric, Blessed Strikes, Divine Strike, Potent Spellcasting, spell names, or class names in reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "cleric_blessed_strikes"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

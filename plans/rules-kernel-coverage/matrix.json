@@ -612,6 +612,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-preserve-life-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-open-hand-technique-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-remarkable-athlete-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rogue-steady-aim-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-stunning-strike-core.qnt",
@@ -11605,6 +11606,10 @@
       "profileId": "unit-feature.potent-cantrip"
     },
     {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.class-cantrip-damage-modifier"
+    },
+    {
       "obligationIds": [
         "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
@@ -14104,6 +14109,24 @@
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core-examples.qnt is proof/example evidence for the shared rule-core facts of unit-feature.potent-cantrip.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt carries shared rule-core facts for unit-feature.class-cantrip-damage-modifier without importing authored Unit catalog rows or battle-runtime reducers.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.class-cantrip-damage-modifier"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core-examples.qnt is proof/example evidence for the shared rule-core facts of unit-feature.class-cantrip-damage-modifier.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -18580,6 +18603,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-cunning-strike-core-examples.qnt",
       "role": "proof-only"
     },
@@ -19084,6 +19117,16 @@
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
           "ownerPath": "packages/battle-runtime/battle-runtime-feature-bridge.qnt",
           "role": "bridge"
+        }
+      ]
+    },
+    {
+      "profileId": "unit-feature.class-cantrip-damage-modifier",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt",
+          "role": "semantic-core"
         }
       ]
     },
@@ -19998,6 +20041,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-preserve-life-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-open-hand-technique-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-remarkable-athlete-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rogue-steady-aim-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-stunning-strike-core-examples.qnt",
@@ -20036,6 +20080,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-preserve-life-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-open-hand-technique-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-remarkable-athlete-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rogue-steady-aim-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-stunning-strike-core.qnt",
@@ -25460,6 +25505,7 @@
     "unit-feature.bonus-action-healing-movement-rider",
     "unit-feature.bonus-action-ongoing-rage",
     "unit-feature.brutal-strike",
+    "unit-feature.class-cantrip-damage-modifier",
     "unit-feature.combat-turn-start-heroic-inspiration",
     "unit-feature.creature-space-movement-permission",
     "unit-feature.cunning-strike",

@@ -19,6 +19,7 @@ import {
   creationChoiceOptionId,
   type CharacterBuild,
   type CharacterBuildClassLevelGain,
+  type ClassUnitId,
 } from "./index.ts";
 import { CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY } from "./phase1-manifest.ts";
 import {
@@ -198,6 +199,55 @@ test("new subclass choices use earned source ownership and reject missing, dupli
     });
 });
 
+function listPreparedClassLevelGain(
+  classUnitIdValue: ClassUnitId,
+  build: CharacterBuild,
+  gainedChoices: NonNullable<CharacterBuildClassLevelGain["gainedChoices"]>,
+) {
+  const record = unitLibrary.requireUnit(classUnitIdValue);
+  if (
+    record.kind !== "class" ||
+    !("spellcasting" in record) ||
+    record.spellcasting === undefined ||
+    !isListPreparedSpellcastingCreation(record.spellcasting)
+  )
+    throw new Error("List-prepared casting");
+  const level = classLevelForUnit(build.progression, classUnitIdValue);
+  const current = classSpellcastingCreationAtLevel(record.spellcasting, level),
+    next = classSpellcastingCreationAtLevel(record.spellcasting, level + 1);
+  const source = build.spellcasting?.sources[0];
+  if (
+    current === undefined ||
+    next === undefined ||
+    !isListPreparedSpellcastingCreation(current) ||
+    !isListPreparedSpellcastingCreation(next) ||
+    source === undefined
+  )
+    throw new Error("List-prepared rows");
+  const highest = Math.max(
+    ...next.spellSlotProjection.slots.map((slot) => slot.spellLevel),
+  );
+  const gainedPreparedSpells = next.preparedAccess.spells
+    .filter(
+      (spell) =>
+        spell.spellLevel <= highest &&
+        !source.preparedSpells.includes(spell.spellId),
+    )
+    .slice(0, next.preparedAccess.choose - current.preparedAccess.choose)
+    .map((spell) => spell.spellId);
+  return advanceCharacterBuildClassLevel({
+    build,
+    unitLibrary,
+    levelGain: {
+      tag: "classLevelGainWithListPreparedSpellcasting",
+      classUnitId: classUnitIdValue,
+      hitPointRule: base.hitPointRule,
+      gainedChoices,
+      preparedSpellcasting: { gainedPreparedSpells },
+    },
+  });
+}
+
 test("new Hunter subclass and defensive choices advance through their source-owned unit choices", () => {
   const rangerClass = success(
     classUnitIdFromUnitId({ unitLibrary, classUnitId: unitId("class_ranger") }),
@@ -205,53 +255,7 @@ test("new Hunter subclass and defensive choices advance through their source-own
   const gain = (
     build: CharacterBuild,
     gainedChoices: NonNullable<CharacterBuildClassLevelGain["gainedChoices"]>,
-  ) => {
-    const record = unitLibrary.requireUnit(rangerClass);
-    if (
-      record.kind !== "class" ||
-      !("spellcasting" in record) ||
-      record.spellcasting === undefined ||
-      !isListPreparedSpellcastingCreation(record.spellcasting)
-    )
-      throw new Error("Ranger casting");
-    const level = classLevelForUnit(build.progression, rangerClass);
-    const current = classSpellcastingCreationAtLevel(
-        record.spellcasting,
-        level,
-      ),
-      next = classSpellcastingCreationAtLevel(record.spellcasting, level + 1);
-    const source = build.spellcasting?.sources[0];
-    if (
-      current === undefined ||
-      next === undefined ||
-      !isListPreparedSpellcastingCreation(current) ||
-      !isListPreparedSpellcastingCreation(next) ||
-      source === undefined
-    )
-      throw new Error("Ranger rows");
-    const highest = Math.max(
-      ...next.spellSlotProjection.slots.map((slot) => slot.spellLevel),
-    );
-    const gainedPreparedSpells = next.preparedAccess.spells
-      .filter(
-        (spell) =>
-          spell.spellLevel <= highest &&
-          !source.preparedSpells.includes(spell.spellId),
-      )
-      .slice(0, next.preparedAccess.choose - current.preparedAccess.choose)
-      .map((spell) => spell.spellId);
-    return advanceCharacterBuildClassLevel({
-      build,
-      unitLibrary,
-      levelGain: {
-        tag: "classLevelGainWithListPreparedSpellcasting",
-        classUnitId: rangerClass,
-        hitPointRule: base.hitPointRule,
-        gainedChoices,
-        preparedSpellcasting: { gainedPreparedSpells },
-      },
-    });
-  };
+  ) => listPreparedClassLevelGain(rangerClass, build, gainedChoices);
   const three = success(
     gain(buildFor("ranger", 2), [
       {
@@ -295,6 +299,45 @@ test("new Hunter subclass and defensive choices advance through their source-own
     selectedOption: {
       kind: "attackRollDefense",
       selection: "opportunityAttackDisadvantage",
+    },
+  });
+});
+
+test("Cleric level 7 gains Blessed Strikes and retains the chosen non-passive option", () => {
+  const cleric = success(
+    classUnitIdFromUnitId({ unitLibrary, classUnitId: unitId("class_cleric") }),
+  );
+  const six = buildFor("cleric", 6);
+  expect(
+    listPreparedClassLevelGain(cleric, six, [
+      {
+        kind: "unitChoice",
+        featureUnitId: unitId("cleric_blessed_strikes"),
+        choiceKey: "blessed_strikes",
+        optionIds: [creationChoiceOptionId("colossus_slayer")],
+      },
+    ]),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { code: "invalidClassLevelChoices" },
+  });
+  const seven = success(
+    listPreparedClassLevelGain(cleric, six, [
+      {
+        kind: "unitChoice",
+        featureUnitId: unitId("cleric_blessed_strikes"),
+        choiceKey: "blessed_strikes",
+        optionIds: [creationChoiceOptionId("potent_spellcasting")],
+      },
+    ]),
+  );
+  expect(seven.features).toContainEqual({
+    kind: "selectedClassChoice",
+    unitId: unitId("cleric_blessed_strikes"),
+    selectedFromUnitId: unitId("cleric_blessed_strikes"),
+    selectedOption: {
+      kind: "classFeatureOption",
+      optionId: creationChoiceOptionId("potent_spellcasting"),
     },
   });
 });

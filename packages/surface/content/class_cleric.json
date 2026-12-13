@@ -22,6 +22,10 @@
       "unitId": "cleric_ability_score_improvement_l4"
     },
     {
+      "level": 7,
+      "unitId": "cleric_blessed_strikes"
+    },
+    {
       "level": 8,
       "unitId": "cleric_ability_score_improvement_l4"
     },
@@ -59,7 +63,7 @@
   },
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "classes.md:1747-1782; classes.md#Becoming a Cleric …; classes.md#Cleric Class Features; classes.md#Cleric Subclass: Life Domain; classes.md#Cleric Spell List"
+    "section": "classes.md:1747-1782; classes.md#Becoming a Cleric \u2026; classes.md#Cleric Class Features; classes.md#Cleric Subclass: Life Domain; classes.md#Cleric Spell List"
   },
   "savingThrowProficiencies": [
     "wis",

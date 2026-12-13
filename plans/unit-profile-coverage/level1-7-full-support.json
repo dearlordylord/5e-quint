@@ -7967,7 +7967,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 197,
+      "count": 198,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -8007,6 +8007,7 @@
         "chromatic_orb",
         "cleric_ability_score_improvement_l4",
         "cleric_blessed_healer",
+        "cleric_blessed_strikes",
         "cleric_channel_divinity",
         "cleric_disciple_of_life",
         "cleric_divine_order",
@@ -8337,24 +8338,24 @@
       "numerator": 930,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 536,
-        "accepted-no-battle-effect": 394
+        "accepted": 537,
+        "accepted-no-battle-effect": 393
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 135,
-      "numerator": 123,
-      "percent": "91.1%"
+      "denominator": 136,
+      "numerator": 124,
+      "percent": "91.2%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 135,
-      "numerator": 135,
+      "denominator": 136,
+      "numerator": 136,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 195,
+      "denominator": 196,
       "numerator": 156,
-      "percent": "80%"
+      "percent": "79.6%"
     },
     "strictFinalSupport": {
       "denominator": 340,
@@ -8362,13 +8363,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 315,
-      "numerator": 197,
-      "percent": "62.5%"
+      "denominator": 316,
+      "numerator": 198,
+      "percent": "62.7%"
     },
     "strictTargetClosure": {
-      "denominator": 315,
-      "numerator": 315,
+      "denominator": 316,
+      "numerator": 316,
       "percent": "100%"
     }
   },
@@ -8480,47 +8481,6 @@
           }
         ],
         "unitId": "black_tentacles"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Blessed Strikes selected-option owner plus unit-feature weapon-hit damage rider and cantrip damage ability-modifier owners",
-              "reason": "A future owner must represent the character's Blessed Strikes option choice as a durable selected feature fact, admit Divine Strike through a generic optional once-per-turn weapon-hit damage rider with caller-chosen Necrotic or Radiant damage, and admit Potent Spellcasting through a generic Cleric-cantrip damage ability-modifier owner. The closure must not store both options as simultaneously executable, collapse the option into inert metadata, copy selected cantrip or weapon damage state, or dispatch on Cleric, Blessed Strikes, Divine Strike, Potent Spellcasting, spell names, or class names in reducers.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Cleric Blessed Strikes",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-7",
-            "rowId": "srd521:classes:level-7:class-feature-grant:cleric_blessed_strikes",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-7 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Cleric Blessed Strikes",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-7:class-feature-grant:cleric_blessed_strikes",
-            "levelBand": "level-7",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 2246,
-              "lineStart": 2239,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "cleric_blessed_strikes"
       },
       {
         "inventoryAccounting": [
@@ -13230,9 +13190,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 195,
+        "denominator": 196,
         "numerator": 156,
-        "percent": "80%"
+        "percent": "79.6%"
       }
     },
     "units": [
@@ -14285,6 +14245,59 @@
           }
         ],
         "unitId": "cleric_blessed_healer"
+      },
+      {
+        "joinStatus": "mapped-open",
+        "profiles": [
+          {
+            "joinStatus": "mapped-open",
+            "obligations": [
+              {
+                "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
+                "runtime": "character-creation",
+                "status": "covered",
+                "title": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior"
+              }
+            ],
+            "profileId": "character-creation.class-feature-option-projection",
+            "profileKind": "character-creation",
+            "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.attack-damage-rider",
+            "profileKind": "persistent-effect",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+              "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.class-cantrip-damage-modifier",
+            "profileKind": "battle-procedure",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+            ]
+          }
+        ],
+        "unitId": "cleric_blessed_strikes"
       },
       {
         "joinStatus": "mapped-open",
@@ -18984,18 +18997,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 224,
-      "numerator": 224,
+      "denominator": 225,
+      "numerator": 225,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 23,
-      "witness-present": 201
+      "witness-present": 202
     },
     "rowsByStatus": {
       "not-applicable": 23,
       "not-required": 91,
-      "witness-present": 201
+      "witness-present": 202
     }
   },
   "sourceArtifacts": {
@@ -19588,8 +19601,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 7",
         "metrics": {
-          "denominator": 83,
-          "numerator": 83,
+          "denominator": 84,
+          "numerator": 84,
           "percent": "100%"
         },
         "rows": [
@@ -19763,6 +19776,15 @@
             "sourceRecordPath": "packages/surface/content/cleric_ability_score_improvement_l4.json",
             "status": "installed",
             "unitId": "cleric_ability_score_improvement_l4"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_cleric",
+            "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/cleric_blessed_strikes.json",
+            "status": "installed",
+            "unitId": "cleric_blessed_strikes"
           },
           {
             "kind": "class_feature",
@@ -20342,7 +20364,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 83
+          "installed": 84
         }
       },
       {
@@ -20638,8 +20660,8 @@
       }
     ],
     "metrics": {
-      "denominator": 159,
-      "numerator": 159,
+      "denominator": 160,
+      "numerator": 160,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -20649,7 +20671,7 @@
     "candidateUnitIdsBeforeExclusions": 353,
     "groupsByClaimTag": {
       "profile-subset-supported": 27,
-      "supported-profile": 197,
+      "supported-profile": 198,
       "unsupported-profile": 91
     },
     "groupsByStatus": {
@@ -20659,9 +20681,9 @@
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 38,
       "closed-runtime-detached-table-adjudication": 62,
-      "supported-profile": 197
+      "supported-profile": 198
     },
     "nonSupportedFrontier": 118,
-    "strictDenominator": 315
+    "strictDenominator": 316
   }
 }

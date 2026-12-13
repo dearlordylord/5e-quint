@@ -47,6 +47,7 @@ import { attackActionOptionsForActor } from "../../battle-runtime/src/battle-red
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-SENSE-LANGUAGE-PROJECTION druid_wild_shape
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-BEAST-SPELLS-CASTING druid_wild_shape
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L3-FOLLOWUP-HALFLING-BRAVE-RUNTIME species_halfling_brave
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection U581-582 cleric_blessed_strikes
 import {
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
@@ -2378,6 +2379,52 @@ describe("Character Sheet battle handoff", () => {
       ],
     });
   });
+
+  test.each([
+    ["divine_strike", "on_hit_trigger", "attackDamageRider"],
+    [
+      "potent_spellcasting",
+      "class_cantrip_damage_ability_modifier",
+      {
+        kind: "classCantripDamageModifier",
+        classCantripDamageModifier: { className: "cleric", ability: "wis" },
+      },
+    ],
+  ] as const)(
+    "admits the SRD Blessed Strikes option %s with its own mechanics",
+    (optionId, family, supportProfile) => {
+      const blessedStrikesId = authoredUnitId("cleric_blessed_strikes");
+      const projection = characterBattleSupportProjection(
+        {
+          ...build,
+          features: [
+            {
+              kind: "selectedClassChoice",
+              selectedFromUnitId: blessedStrikesId,
+              unitId: blessedStrikesId,
+              selectedOption: {
+                kind: "classFeatureOption",
+                optionId: creationChoiceOptionId(optionId),
+              },
+            },
+          ],
+        } satisfies FixtureBuild,
+        unitLibrary,
+        [],
+      );
+      if (Result.isFailure(projection)) {
+        throw new Error("Expected the chosen option to be admitted.");
+      }
+      expect(
+        projection.success.unitRefs.find(
+          ({ unit }) => unit.id === blessedStrikesId,
+        ),
+      ).toMatchObject({
+        unit: { mechanics: { family } },
+        supportProfiles: expect.arrayContaining([supportProfile]),
+      });
+    },
+  );
 
   test("propagates support-profile selection, source-fact, and catalog failures", () => {
     const initBuild = (candidateBuild: FixtureBuild, catalog = unitLibrary) =>

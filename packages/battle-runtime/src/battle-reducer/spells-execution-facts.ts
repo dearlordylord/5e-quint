@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.class-cantrip-damage-modifier
 export function spellAttackSequencePartName(): "attack" {
   return "attack";
 }

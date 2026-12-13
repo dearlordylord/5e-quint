@@ -31,12 +31,12 @@
       "spell-level": 561
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 532,
-      "accepted-no-battle-effect": 371
+      "accepted": 533,
+      "accepted-no-battle-effect": 370
     },
     "rowsByCatalogAdmission": {
-      "installed": 810,
-      "not-installed": 93
+      "installed": 811,
+      "not-installed": 92
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 172,
@@ -50,8 +50,8 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 536,
-      "catalog-only/dead-for-now": 272,
+      "catalog-installed-owner-evidence-present": 537,
+      "catalog-only/dead-for-now": 271,
       "missing-authored-runtime-closed": 11,
       "non-runtime": 84
     },
@@ -86,8 +86,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
       "profile-subset-supported": 58,
-      "supported-profile": 344,
-      "unsupported-profile": 490
+      "supported-profile": 345,
+      "unsupported-profile": 489
     }
   },
   "rows": [
@@ -14270,26 +14270,24 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/cleric_blessed_strikes.json",
+          "state": "authored-record-present",
+          "unitId": "cleric_blessed_strikes"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future Blessed Strikes selected-option owner plus unit-feature weapon-hit damage rider and cantrip damage ability-modifier owners",
-          "reason": "A future owner must represent the character's Blessed Strikes option choice as a durable selected feature fact, admit Divine Strike through a generic optional once-per-turn weapon-hit damage rider with caller-chosen Necrotic or Radiant damage, and admit Potent Spellcasting through a generic Cleric-cantrip damage ability-modifier owner. The closure must not store both options as simultaneously executable, collapse the option into inert metadata, copy selected cantrip or weapon damage state, or dispatch on Cleric, Blessed Strikes, Divine Strike, Potent Spellcasting, spell names, or class names in reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "cleric_blessed_strikes"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
