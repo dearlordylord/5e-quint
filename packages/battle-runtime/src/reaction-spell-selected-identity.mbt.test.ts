@@ -851,7 +851,7 @@ function startMagicMissileWithCounterspell(input: {
         holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
         spatialFacts: [
           {
-            kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+            kind: "spellCasterWithinReactionRange",
             reactorId,
             casterId: triggerCreatureId,
             sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -864,6 +864,7 @@ function startMagicMissileWithCounterspell(input: {
               ),
             ),
             rangeFeet: movementFeet(60),
+            reactorCanSeeCaster: true,
           },
         ],
       },

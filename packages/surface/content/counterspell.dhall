@@ -1,6 +1,7 @@
 -- Counterspell — SRD 5.2.1 Spell, Level 3, Abjuration.
 -- Family: triggered_reaction (unified §C1 — phases shape).
--- Trigger: creature_casts_spell with any V/S/M component within 60 ft.
+-- Trigger: a creature you can see casts a spell with any V/S/M component
+-- within 60 ft ("when you see a creature within 60 feet of yourself casting").
 -- Phase: save_gate (Con); onFail negates the triggering spell.
 --
 -- Counterspell's cast is itself a spell (S-component), so another
@@ -27,6 +28,7 @@ let counterspell =
                   { kind = "creature_casts_spell"
                   , spellId = None Text
                   , components = Some [ "V", "S", "M" ]
+                  , requiresVisibleCaster = True
                   }
               }
           , range = { kind = "point", feet = 60 }

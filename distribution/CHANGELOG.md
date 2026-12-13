@@ -2,6 +2,16 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: the host fact `spellCastInterruptionTriggerCasterVisibleWithinRange`
+  is replaced by `spellCasterWithinReactionRange`: the caster is within the
+  range of the reactor's spell-cast Reaction (`sourceProcedureRef`,
+  `rangeFeet`), with `reactorCanSeeCaster`. A spell-cast interruption Reaction
+  now reads from its record whether the caster must be seen: Counterspell's
+  trigger says `requiresVisibleCaster`, so it is offered only when the reactor
+  can see the caster. A spell-cast interruption invocation carries
+  `triggerRequiresVisibleCaster`; saved battles and Play Session continuations
+  that hold such an invocation or the old fact must be migrated by hand.
+
 - Breaking: the host facts `retaliationDamagerWithinFiveFeet` and
   `reactionSpellDamagerVisibleWithinRange` are replaced by one
   `damageSourceWithinReactionRange` fact: the damage source is within the

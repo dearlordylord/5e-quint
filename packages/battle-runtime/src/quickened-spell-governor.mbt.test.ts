@@ -1815,14 +1815,14 @@ type CounterspellTriggerFact = Extract<
     BattleFill,
     { readonly kind: "targetSpatialFacts" }
   >["spatialFacts"][number],
-  { readonly kind: "spellCastInterruptionTriggerCasterVisibleWithinRange" }
+  { readonly kind: "spellCasterWithinReactionRange" }
 >;
 
 function spellCastInterruptionReactionTriggerFact(
   session: BattleRuntimeSession,
 ): CounterspellTriggerFact {
   return {
-    kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+    kind: "spellCasterWithinReactionRange",
     reactorId: fighterId,
     casterId: wizardId,
     sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -1835,6 +1835,7 @@ function spellCastInterruptionReactionTriggerFact(
       ),
     ),
     rangeFeet: movementFeet(60),
+    reactorCanSeeCaster: true,
   };
 }
 

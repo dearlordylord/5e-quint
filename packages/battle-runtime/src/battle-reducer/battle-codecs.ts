@@ -1281,13 +1281,12 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     rangeFeet: MovementFeet,
   }),
   Schema.Struct({
-    kind: Schema.Literal(
-      "spellCastInterruptionTriggerCasterVisibleWithinRange",
-    ),
+    kind: Schema.Literal("spellCasterWithinReactionRange"),
     reactorId: CombatantId,
     casterId: CombatantId,
     sourceProcedureRef: BattleProcedureExecutionRef,
     rangeFeet: MovementFeet,
+    reactorCanSeeCaster: Schema.Boolean,
   }),
   Schema.Struct({
     kind: Schema.Literal("grappleTargetWithinReach"),

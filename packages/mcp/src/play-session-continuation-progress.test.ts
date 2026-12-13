@@ -1033,11 +1033,12 @@ describe("MCP continuation progress", () => {
                 holeId: factsHole.holeId,
                 spatialFacts: [
                   {
-                    kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+                    kind: "spellCasterWithinReactionRange",
                     reactorId: "counter-caster",
                     casterId: "shield-caster",
                     sourceProcedureRef: counterSource.procedureRef,
                     rangeFeet: 60,
+                    reactorCanSeeCaster: true,
                   },
                 ],
               },

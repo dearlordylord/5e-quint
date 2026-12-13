@@ -248,11 +248,12 @@ export function spellCastInterruptionReactionReactionSpellMatchesTrigger(
     ) &&
     frame.reactionSpellTargetFacts.some(
       (fact) =>
-        fact.kind === "spellCastInterruptionTriggerCasterVisibleWithinRange" &&
+        fact.kind === "spellCasterWithinReactionRange" &&
         fact.reactorId === reactorId &&
         fact.casterId === frame.casterId &&
         fact.sourceProcedureRef === invocation.sourceProcedureRef &&
-        fact.rangeFeet === invocation.rangeFeet,
+        fact.rangeFeet === invocation.rangeFeet &&
+        (fact.reactorCanSeeCaster || !invocation.triggerRequiresVisibleCaster),
     )
   );
 }
@@ -382,8 +383,7 @@ function spellCastTriggerReactors(
       ...frame.targetIds,
       ...frame.reactionSpellTargetFacts.flatMap(
         (fact): readonly CombatantId[] =>
-          fact.kind ===
-            "spellCastInterruptionTriggerCasterVisibleWithinRange" &&
+          fact.kind === "spellCasterWithinReactionRange" &&
           fact.casterId === frame.casterId
             ? [fact.reactorId]
             : [],

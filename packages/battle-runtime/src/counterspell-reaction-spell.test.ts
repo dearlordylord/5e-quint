@@ -141,6 +141,38 @@ describe("Counterspell Reaction spell", () => {
     });
   });
 
+  test("offers Counterspell only when the reactor can see the caster, as its record's trigger says", () => {
+    const session = battleWithCounterspell();
+    const start = (reactorCanSeeCaster: boolean) =>
+      startMagicMissile({
+        session,
+        state: session.state,
+        slotLevel: 1,
+        targetId: spellCastInterruptionReactionerId,
+        spellCastInterruptionReactionFacts: [
+          {
+            ...spellCastInterruptionReactionTriggerFact({
+              session,
+              reactorId: spellCastInterruptionReactionerId,
+              casterId,
+            }),
+            reactorCanSeeCaster,
+          },
+        ],
+      });
+
+    expect(start(true)).toMatchObject({
+      tag: "needsHoles",
+      frontier: {
+        kind: "interruptDecision",
+        decisionHole: { trigger: "spellCast" },
+      },
+    });
+    expect(start(false)).not.toMatchObject({
+      frontier: { kind: "interruptDecision" },
+    });
+  });
+
   test("ends a lower-level spell on a failed Constitution save without expending the triggering slot", () => {
     const session = battleWithCounterspell();
     const state = session.state;
@@ -2004,7 +2036,7 @@ type CounterspellTriggerFact = Extract<
     BattleFill,
     { readonly kind: "targetSpatialFacts" }
   >["spatialFacts"][number],
-  { readonly kind: "spellCastInterruptionTriggerCasterVisibleWithinRange" }
+  { readonly kind: "spellCasterWithinReactionRange" }
 >;
 
 function spellCastInterruptionReactionTriggerFact(input: {
@@ -2016,7 +2048,7 @@ function spellCastInterruptionReactionTriggerFact(input: {
   >[2];
 }): CounterspellTriggerFact {
   return {
-    kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+    kind: "spellCasterWithinReactionRange",
     reactorId: input.reactorId,
     casterId: input.casterId,
     sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -2030,6 +2062,7 @@ function spellCastInterruptionReactionTriggerFact(input: {
         ),
     ),
     rangeFeet: movementFeet(60),
+    reactorCanSeeCaster: true,
   };
 }
 

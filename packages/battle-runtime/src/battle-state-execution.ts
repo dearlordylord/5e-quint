@@ -2569,11 +2569,18 @@ export type BattleTargetSpatialFact =
       readonly rangeFeet: MovementFeet;
     }
   | {
-      readonly kind: "spellCastInterruptionTriggerCasterVisibleWithinRange";
+      /**
+       * The table's report that a spell's caster is within the range of the
+       * reactor's spell-cast Reaction (sourceProcedureRef), and whether the
+       * reactor can see it. The Reaction's trigger decides whether sight is
+       * required.
+       */
+      readonly kind: "spellCasterWithinReactionRange";
       readonly reactorId: CombatantId;
       readonly casterId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly rangeFeet: MovementFeet;
+      readonly reactorCanSeeCaster: boolean;
     }
   | {
       readonly kind: "grappleTargetWithinReach";
@@ -2686,7 +2693,7 @@ export type BattleSavingThrowRelationshipFactRequest = {
 };
 export type BattleSpellCastReactionFact = Extract<
   BattleTargetSpatialFact,
-  { readonly kind: "spellCastInterruptionTriggerCasterVisibleWithinRange" }
+  { readonly kind: "spellCasterWithinReactionRange" }
 >;
 export type BattleDamageRelationshipQuestionFacts =
   | {
@@ -4538,6 +4545,7 @@ type SupportedSpellInvocationShape =
       readonly procedure: "spellCastInterruptionReaction";
       readonly spell: BattleSpellExecutionSource;
       readonly triggerComponents: readonly SpellComponent[];
+      readonly triggerRequiresVisibleCaster: boolean;
       readonly ability: Extract<Ability, "con">;
       readonly dc: DcSource;
       readonly targeting: Extract<

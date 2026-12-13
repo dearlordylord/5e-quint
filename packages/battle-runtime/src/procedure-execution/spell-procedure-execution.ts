@@ -397,6 +397,7 @@ export type SpellCastInterruptionReactionSpellProcedureExecution =
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
     readonly triggerComponents: readonly SpellComponent[];
+    readonly triggerRequiresVisibleCaster: boolean;
     readonly targeting: { readonly kind: "singleCombatant" };
   };
 
