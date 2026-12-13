@@ -1094,9 +1094,8 @@ type OptionalAttackDamageRiderProfile = Exclude<
 >;
 
 /**
- * The weapon attack an optional rider's extra damage joins: its trigger fires
- * only for a weapon hit (admission), here for this one, and the roll meets
- * its requirement. Null when the rider does not apply.
+ * Whether an optional rider applies to this hit: its trigger fires for this
+ * attack on a creature, and the roll meets its requirement.
  */
 function optionalAttackDamageRiderAttackMatches(input: {
   readonly state: BattleState;

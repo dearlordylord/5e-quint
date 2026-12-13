@@ -6,6 +6,7 @@ import {
   attackOutcomeFactsForAttack,
   ATTACK_ACTION_GRANT,
   CREATURE_ATTACK_TARGET,
+  eligibleAttackDamageRiders,
 } from "./battle-reducer/statblock-attacks.ts";
 import {
   fighterAttackSubject,
@@ -15,6 +16,7 @@ import {
 import type { BattleState } from "./battle-runtime.test-support.ts";
 import {
   assumeRidingHorseForm,
+  attackHitFills,
   currentHp,
   primalStrikeDruidBattle,
   primalStrikeHit,
@@ -70,6 +72,49 @@ function sameTypeStrikeRecord(anyOf: readonly unknown[]) {
       },
     },
   });
+}
+
+type HitRoll = Parameters<typeof eligibleAttackDamageRiders>[5];
+
+/** The attack roll of a hit on the Goblin Warrior by the attack subject. */
+function hitRoll(
+  state: BattleState,
+  subject: Parameters<typeof attackHitFills>[1],
+): HitRoll {
+  const roll = attackHitFills(state, subject).find(
+    (fill) => fill.kind === "attackRoll",
+  );
+  if (roll?.kind !== "attackRoll") {
+    throw new Error("Expected an attack roll fill.");
+  }
+  return roll.value;
+}
+
+/**
+ * The optional riders offered on a hit, with the roll of the given attack
+ * subject, by the Druid's first attack option of the given kind.
+ */
+function offeredRiders(
+  state: BattleState,
+  attackKind: "weapon" | "statBlockAttack" | "unarmedStrike",
+  attackRoll: HitRoll,
+) {
+  const attack = attackActionOptionsForActor(state, fighterId).find(
+    (option) => option.kind === attackKind,
+  );
+  if (attack === undefined) {
+    throw new Error(`Expected a ${attackKind} attack option.`);
+  }
+  return eligibleAttackDamageRiders(
+    state,
+    fighterId,
+    goblinId,
+    attack,
+    ATTACK_ACTION_GRANT,
+    attackRoll,
+    [],
+    { tag: "notApplicable" },
+  );
 }
 
 const WEAPON_HIT_ON_YOUR_TURN = {
@@ -128,5 +173,35 @@ describe("battle runtime: Primal Strike on a Wild Shape form's attack", () => {
         ]),
       ),
     ).toBe("unsupported");
+  });
+
+  test("adds 2d8 of the chosen type from Druid level 15", () => {
+    const state = primalStrikeDruidBattle([
+      { className: "druid", level: 15 },
+    ]).state;
+    // Longsword: 1d8 + 3 rolled as 1, and Primal Strike's 2d8 Fire as 1 + 1.
+    const resolved = primalStrikeHit(
+      state,
+      fighterAttackSubject(state),
+      "fire",
+      [[1], [1, 1]],
+    );
+    expect(GOBLIN_HP - currentHp(resolved, goblinId)).toBe(6);
+  });
+
+  test("is offered once a turn", () => {
+    const formState = assumeRidingHorseForm(primalStrikeDruidBattle());
+    const subject = wildShapeFormAttackSubject(formState);
+    const roll = hitRoll(formState, subject);
+    expect(offeredRiders(formState, "statBlockAttack", roll)).toHaveLength(1);
+    const afterStrike = primalStrikeHit(formState, subject, "fire", [[2], [4]]);
+    expect(offeredRiders(afterStrike, "statBlockAttack", roll)).toEqual([]);
+  });
+
+  test("is not offered on an Unarmed Strike", () => {
+    const state = primalStrikeDruidBattle().state;
+    const roll = hitRoll(state, fighterAttackSubject(state));
+    expect(offeredRiders(state, "weapon", roll)).toHaveLength(1);
+    expect(offeredRiders(state, "unarmedStrike", roll)).toEqual([]);
   });
 });

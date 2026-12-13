@@ -44,30 +44,36 @@ type AttackSubject = Extract<
 /** The SRD Elemental Fury record with one of its options chosen. */
 export function chosenElementalFury(
   optionId: "potent_spellcasting" | "primal_strike",
+  classLevels: Parameters<
+    typeof syntheticClassFeatureForTest
+  >[1] = ELEMENTAL_FURY_CLASS_LEVELS,
 ) {
   const elementalFury = unitLibrary.requireUnit("druid_elemental_fury");
   if (elementalFury.kind !== "class_feature") {
     throw new Error("Expected Elemental Fury to be a class feature.");
   }
-  return syntheticClassFeatureForTest(
-    elementalFury,
-    ELEMENTAL_FURY_CLASS_LEVELS,
-    { kind: "classFeatureOption", optionId },
-  );
+  return syntheticClassFeatureForTest(elementalFury, classLevels, {
+    kind: "classFeatureOption",
+    optionId,
+  });
 }
 
 /**
- * A Druid who chose Primal Strike, holding a longsword and knowing the Riding
- * Horse form, against a Goblin Warrior (AC 15, 10 HP).
+ * A Druid (level 7 unless given) who chose Primal Strike, holding a longsword
+ * and knowing the Riding Horse form, against a Goblin Warrior (AC 15, 10 HP).
  */
-export function primalStrikeDruidBattle() {
-  const strike = chosenElementalFury("primal_strike");
+export function primalStrikeDruidBattle(
+  classLevels: Parameters<
+    typeof chosenElementalFury
+  >[1] = ELEMENTAL_FURY_CLASS_LEVELS,
+) {
+  const strike = chosenElementalFury("primal_strike", classLevels);
   return startBattleSessionRight({
     battleId: battleId("elemental-fury-primal-strike"),
     combatants: [
       characterSeed({
         initiative: 20,
-        classLevels: ELEMENTAL_FURY_CLASS_LEVELS,
+        classLevels,
         resources: [{ unit: unitLibrary.requireUnit("druid_wild_shape") }],
         druidWildShapeAvailableForms: [
           assertStatBlockForTest(

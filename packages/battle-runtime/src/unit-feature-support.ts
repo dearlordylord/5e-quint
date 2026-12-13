@@ -3288,8 +3288,9 @@ const isAttackDamageRiderMechanics = Schema.is(
  * The attacks an optional attack damage rider's trigger may name, by its roll
  * requirement. Sneak Attack deals its damage to "one creature you hit" when
  * "the attack uses a Finesse or a Ranged weapon"; a rider with no roll
- * requirement (Divine Strike) adds to the damage of a weapon hit on a
- * creature.
+ * requirement adds to the damage of a hit on a creature on its owner's turn,
+ * with a weapon (Divine Strike) or with a Wild Shape form's attack (Primal
+ * Strike).
  */
 const OPTIONAL_ATTACK_DAMAGE_RIDER_ATTACKS = {
   advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage:
