@@ -44,6 +44,7 @@
     "check:cleanroom-provenance": "node scripts/check-cleanroom-provenance.cjs",
     "check:markdown-links": "node scripts/check-markdown-links.cjs --self-test && node scripts/check-markdown-links.cjs",
     "check:search-ignore": "node scripts/check-search-ignore.cjs --self-test && node scripts/check-search-ignore.cjs",
+    "report:search-output": "node scripts/search-output-report.mjs",
     "check:surface-publication-typecheck": "tsc -p scripts/surface-publication.tsconfig.json --noEmit --singleThreaded",
     "check:surface-publication-self-test": ". scripts/resource-lock-owner.sh && with_resource_lock_owner scripts/with-broad-workspace-lock.sh pnpm run check:surface-publication-self-test:body",
     "check:surface-publication-self-test:body": "scripts/assert-resource-lock.sh broad && pnpm exec vitest run scripts/surface-publication-cli.test.ts scripts/check-surface-content-json-sync.test.ts scripts/srd-unit-aggregate.test.ts scripts/srd-stat-block-aggregate.test.ts scripts/srd521-stat-block-parity.test.ts scripts/check-srd-stat-block-aggregate.test.ts scripts/check-srd-stat-block-catalog.test.ts --pool=threads --maxWorkers=1",
@@ -123,7 +124,7 @@
     "wayfinder:frontier": "node scripts/wayfinder-frontier.mjs",
     "check:eslint-rules:self-test": "node --test scripts/eslint-rules/*.test.mjs",
     "check:instruction-audit:self-test": "node --test scripts/instruction-audit/*.test.mjs scripts/srd521/passage.test.mjs",
-    "check:script-contracts": "node --test scripts/review-report.test.mjs scripts/wayfinder-frontier.test.mjs scripts/qa/classification.test.mjs scripts/semantic-review/traits-review-summary.test.mjs scripts/sdk-raw-integration-*.test.mjs scripts/srd521/*.test.mjs operations/public-mcp/migrations/prepare.test.mjs scripts/plugin-local-tunnel.test.mjs",
+    "check:script-contracts": "node --test scripts/review-report.test.mjs scripts/wayfinder-frontier.test.mjs scripts/qa/classification.test.mjs scripts/semantic-review/traits-review-summary.test.mjs scripts/sdk-raw-integration-*.test.mjs scripts/srd521/*.test.mjs operations/public-mcp/migrations/prepare.test.mjs scripts/plugin-local-tunnel.test.mjs scripts/search-output-report.test.mjs",
     "preinstall": "node scripts/package-manager-policy.mjs",
     "review:report": "node scripts/review-report.mjs"
   },
