@@ -64,6 +64,8 @@ import {
 import { weaponChangeInitialHoles } from "./attack-weapon-change.ts";
 import { interruptDecisionHole, snapshotBattle } from "./battle-snapshot.ts";
 import { interruptChoiceResponderId } from "../battle-state-execution.ts";
+import type { CharacterProcedureBinding } from "../character-execution-vocabulary.ts";
+import { damageTakenReactionTriggerMatches } from "./damage-taken-reaction-trigger-match.ts";
 export {
   battleSnapshotProjection,
   battleTurnSnapshot,
@@ -1058,11 +1060,7 @@ export function retaliationReactionAttackChoices(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
 ): readonly BattleInterruptProcedureChoice[] {
-  if (
-    frame.trigger !== "afterDamage" ||
-    Number(frame.damageAmount) <= 0 ||
-    frame.damageSourceId === frame.damagedId
-  ) {
+  if (frame.trigger !== "afterDamage") {
     return [];
   }
   const reactorId = frame.damagedId;
@@ -1070,20 +1068,9 @@ export function retaliationReactionAttackChoices(
   if (
     reactor?.origin.kind !== "character" ||
     !combatantCanTakeReactions(reactor) ||
-    !retaliationDamageSourceWithinFiveFeet(frame, reactorId)
-  ) {
-    return [];
-  }
-  if (
-    !reactor.origin.execution.procedureBindings.some((binding) => {
-      const procedure = binding.procedure;
-      return (
-        (procedure.kind === "unitFeature" ||
-          procedure.kind === "unitSupportProfile") &&
-        typeof procedure.execution === "object" &&
-        procedure.execution.kind === "retaliationReactionAttack"
-      );
-    })
+    !reactor.origin.execution.procedureBindings.some((binding) =>
+      retaliationBindingTriggered(binding, reactorId, frame),
+    )
   ) {
     return [];
   }
@@ -1105,17 +1092,24 @@ export function retaliationReactionAttackChoices(
   }));
 }
 
-function retaliationDamageSourceWithinFiveFeet(
-  frame: Extract<
-    BattleInterruptCheckpointInput,
-    { readonly trigger: "afterDamage" }
-  >,
+function retaliationBindingTriggered(
+  binding: CharacterProcedureBinding,
   reactorId: CombatantId,
+  frame: BattleInterruptCheckpointInput,
 ): boolean {
-  return frame.reactionSpellTargetFacts.some(
-    (fact) =>
-      fact.kind === "retaliationDamagerWithinFiveFeet" &&
-      fact.damagedId === reactorId &&
-      fact.damageSourceId === frame.damageSourceId,
+  const procedure = binding.procedure;
+  return (
+    (procedure.kind === "unitFeature" ||
+      procedure.kind === "unitSupportProfile") &&
+    typeof procedure.execution === "object" &&
+    procedure.execution.kind === "retaliationReactionAttack" &&
+    damageTakenReactionTriggerMatches(
+      {
+        trigger: procedure.execution.retaliation.trigger,
+        reactorId,
+        sourceProcedureRef: binding.procedureRef,
+      },
+      frame,
+    )
   );
 }

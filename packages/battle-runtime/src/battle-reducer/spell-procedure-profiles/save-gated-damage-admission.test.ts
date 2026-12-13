@@ -94,7 +94,14 @@ describe("save-gated damage static admission", () => {
     expect(result.tag).toBe("supported");
     if (result.tag !== "supported") return;
     expect(result.admitted.facts).toMatchObject({
-      castingTime: { kind: "reaction" },
+      castingTime: {
+        kind: "reaction",
+        trigger: {
+          kind: "takesDamageFromCreature",
+          rangeFeet: 60,
+          requiresVisibleSource: true,
+        },
+      },
       level: 1,
       ability: "dex",
       dc: { kind: "caster_spell_save_dc" },

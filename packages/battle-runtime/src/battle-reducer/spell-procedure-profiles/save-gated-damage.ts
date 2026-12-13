@@ -1,4 +1,5 @@
 import type { AdmittedSpellFacts } from "./profile.ts";
+import { DamageTakenReactionTriggerSchema } from "../../damage-taken-reaction-trigger.ts";
 import { NO_SAVE_METAMAGIC_SELECTIONS } from "../spells-damage-fills.ts";
 import {
   cantripSpellInvocationScalingFacts,
@@ -299,6 +300,7 @@ const ActionSpellInvocationCastingTimeSchema = Schema.Struct({
 });
 const ReactionSpellInvocationCastingTimeSchema = Schema.Struct({
   kind: Schema.Literal("reaction"),
+  trigger: DamageTakenReactionTriggerSchema,
 });
 
 const SaveGatedDamageCommonFields = {

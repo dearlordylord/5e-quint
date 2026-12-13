@@ -778,7 +778,7 @@ function resolveUnarmedStrikeAgainstReactor(
         ...target.attack.selection,
       },
       {
-        kind: "reactionSpellDamagerVisibleWithinRange" as const,
+        kind: "damageSourceWithinReactionRange" as const,
         reactorId,
         damageSourceId: triggerCreatureId,
         sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -791,6 +791,7 @@ function resolveUnarmedStrikeAgainstReactor(
           ),
         ),
         rangeFeet: movementFeet(60),
+        reactorCanSeeSource: true,
       },
     ],
   };

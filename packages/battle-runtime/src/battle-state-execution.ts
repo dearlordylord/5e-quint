@@ -361,6 +361,7 @@ import type {
   StagedSaveConditionSpellProcedureExecution,
   TemporaryAbilityCheckRollModeConcurrentDurationModeLimit,
   TemporaryAbilityCheckRollModeSelectedMode,
+  SaveGatedDamageCastingTime,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
   CantripSpellAccess,
@@ -2201,11 +2202,6 @@ export type BattleTargetSpatialFact =
       readonly damageDisposition: BattleObjectDamageDisposition;
     }
   | {
-      readonly kind: "retaliationDamagerWithinFiveFeet";
-      readonly damagedId: CombatantId;
-      readonly damageSourceId: CombatantId;
-    }
-  | {
       readonly kind: "cleaveSecondTargetWithin5FeetOfFirstTarget";
       readonly attackerId: CombatantId;
       readonly firstTargetId: CombatantId;
@@ -2521,11 +2517,18 @@ export type BattleTargetSpatialFact =
       readonly rangeFeet: MovementFeet;
     }
   | {
-      readonly kind: "reactionSpellDamagerVisibleWithinRange";
+      /**
+       * The table's report that the creature that damaged a reactor is within
+       * the range of the reactor's damage-taken Reaction (sourceProcedureRef),
+       * and whether the reactor can see it. The Reaction's trigger decides
+       * whether sight is required.
+       */
+      readonly kind: "damageSourceWithinReactionRange";
       readonly reactorId: CombatantId;
       readonly damageSourceId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly rangeFeet: MovementFeet;
+      readonly reactorCanSeeSource: boolean;
     }
   | {
       readonly kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange";
@@ -4051,10 +4054,7 @@ type SupportedSpellInvocationShape =
   | (DamageSpellSource & {
       readonly procedure: "saveGatedDamage";
       readonly spell: BattleSpellAdmissionSource;
-      readonly castingTime: Exclude<
-        SpellInvocationCastingTime,
-        { readonly kind: "bonusAction" }
-      >;
+      readonly castingTime: SaveGatedDamageCastingTime;
       readonly ability: Ability;
       readonly dc: DcSource;
       readonly targeting: SaveGatedDamageSpellTargeting;
@@ -5541,8 +5541,7 @@ export const RANGED_SPELL_ATTACK_TARGET_SPATIAL_FACT_KINDS = [
   "rangedAttackEnemyProximity",
   "spellLeapTargetWithinRange",
   "spellTargetKnownWilling",
-  "reactionSpellDamagerVisibleWithinRange",
-  "retaliationDamagerWithinFiveFeet",
+  "damageSourceWithinReactionRange",
   "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
   "attackAttackerCannotSeeTarget",
   "attackTargetCannotSeeAttacker",
@@ -6111,7 +6110,7 @@ type BattleKnownWillingSpellTargetSpatialFact = Extract<
 export type BattleSpellTargetAllocationSpatialFact = Extract<
   BattleTargetSpatialFact,
   {
-    readonly kind: "spellTarget" | "reactionSpellDamagerVisibleWithinRange";
+    readonly kind: "spellTarget" | "damageSourceWithinReactionRange";
   }
 >;
 type BattleFallingCreatureTargetSpatialFact = Extract<

@@ -912,6 +912,16 @@ const ThrownWeaponLandingFactSchema = Schema.Struct({
   positionId: BattleTablePositionId,
 });
 
+/** The table's report that a damage source is within a damage-taken Reaction's range. */
+const BattleDamageSourceWithinReactionRangeFactSchema = Schema.Struct({
+  kind: Schema.Literal("damageSourceWithinReactionRange"),
+  reactorId: CombatantId,
+  damageSourceId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  rangeFeet: MovementFeet,
+  reactorCanSeeSource: Schema.Boolean,
+});
+
 /** The table's report that a reactor is within its Reaction's range of a roller. */
 const BattleReactionReductionRangeFactSchema = Schema.Struct({
   kind: Schema.Literal("reactionRollOrDamageReductionTargetWithinRange"),
@@ -923,11 +933,7 @@ const BattleReactionReductionRangeFactSchema = Schema.Struct({
 
 const BattleTargetSpatialFactSchema = Schema.Union([
   BattleAttackObjectTargetSpatialFactSchema,
-  Schema.Struct({
-    kind: Schema.Literal("retaliationDamagerWithinFiveFeet"),
-    damagedId: CombatantId,
-    damageSourceId: CombatantId,
-  }),
+  BattleDamageSourceWithinReactionRangeFactSchema,
   Schema.Struct({
     kind: Schema.Literal("cleaveSecondTargetWithin5FeetOfFirstTarget"),
     attackerId: CombatantId,
@@ -1239,11 +1245,6 @@ const BattleTargetSpatialFactSchema = Schema.Union([
   }),
   BattleReactionReductionRangeFactSchema,
   Schema.Struct({
-    kind: Schema.Literal("retaliationDamagerWithinFiveFeet"),
-    damagedId: CombatantId,
-    damageSourceId: CombatantId,
-  }),
-  Schema.Struct({
     kind: Schema.Literal("magicActionHealingPoolTargetWithinRange"),
     actorId: CombatantId,
     targetId: CombatantId,
@@ -1253,13 +1254,6 @@ const BattleTargetSpatialFactSchema = Schema.Union([
   Schema.Struct({
     ...UnitFeatureSphereFactRequestFields,
     targetIds: Schema.Array(CombatantId).check(Schema.isMinLength(1)),
-  }),
-  Schema.Struct({
-    kind: Schema.Literal("reactionSpellDamagerVisibleWithinRange"),
-    reactorId: CombatantId,
-    damageSourceId: CombatantId,
-    sourceProcedureRef: BattleProcedureExecutionRef,
-    rangeFeet: MovementFeet,
   }),
   Schema.Struct({
     kind: Schema.Literals([
@@ -5436,11 +5430,12 @@ type BattleFillEncoded =
             readonly cover?: (typeof RULED_COVER_TYPES)[number];
           }
         | {
-            readonly kind: "reactionSpellDamagerVisibleWithinRange";
+            readonly kind: "damageSourceWithinReactionRange";
             readonly reactorId: string;
             readonly damageSourceId: string;
             readonly sourceProcedureRef: string;
             readonly rangeFeet: number;
+            readonly reactorCanSeeSource: boolean;
           }
       )[];
     }
@@ -6521,13 +6516,7 @@ export const BattleFillSchema: Schema.Codec<
             distanceFeet: Schema.optionalKey(MovementFeet),
             cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
           }),
-          Schema.Struct({
-            kind: Schema.Literal("reactionSpellDamagerVisibleWithinRange"),
-            reactorId: CombatantId,
-            damageSourceId: CombatantId,
-            sourceProcedureRef: BattleProcedureExecutionRef,
-            rangeFeet: MovementFeet,
-          }),
+          BattleDamageSourceWithinReactionRangeFactSchema,
         ]),
       ),
     }),

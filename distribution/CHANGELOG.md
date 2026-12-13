@@ -2,6 +2,16 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: the host facts `retaliationDamagerWithinFiveFeet` and
+  `reactionSpellDamagerVisibleWithinRange` are replaced by one
+  `damageSourceWithinReactionRange` fact: the damage source is within the
+  range of the reactor's damage-taken Reaction (`sourceProcedureRef`,
+  `rangeFeet`), with `reactorCanSeeSource`. Each Reaction now checks the
+  trigger from its own record: Retaliation reads its 5-foot range (no sight
+  needed) instead of a fixed 5, and Hellish Rebuke needs the source seen.
+  A Reaction spell whose trigger is damage from a creature within any stated
+  range is now supported, not only one at 60 feet.
+
 - MCP tool guidance omits repeated schema and validation instructions while
   retaining task, ownership and discovery guidance. Accepted arguments and
   runtime behavior remain unchanged.

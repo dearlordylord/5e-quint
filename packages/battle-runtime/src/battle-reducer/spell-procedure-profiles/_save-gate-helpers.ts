@@ -1,4 +1,5 @@
 import { battleSpellExecutionSourceFromAdmission } from "../../battle-state-execution.ts";
+import { damageTakenReactionTrigger } from "../../damage-taken-reaction-trigger.ts";
 import type { SpellDamageCastingFacts } from "../../procedure-execution/spell-invocation-casting-facts.ts";
 import { admittedLeveledCastingFacts } from "./profile.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "../../procedure-execution/spell-invocation-casting-facts.ts";
@@ -5127,10 +5128,14 @@ function saveGatedDamageCastingTime(
   if (mechanics.family === "activation") {
     return spellHasActionCastingTime(spell) ? { kind: "action" } : null;
   }
-  if (mechanics.family !== "triggered_reaction") return null;
-  return mechanics.castingTime.kind === "reaction"
-    ? { kind: "reaction" }
-    : null;
+  if (
+    mechanics.family !== "triggered_reaction" ||
+    mechanics.castingTime.kind !== "reaction"
+  ) {
+    return null;
+  }
+  const trigger = damageTakenReactionTrigger(mechanics.castingTime.trigger);
+  return trigger === null ? null : { kind: "reaction", trigger };
 }
 
 function saveGatedDamageHasSupportedReactionTrigger(
@@ -5141,9 +5146,7 @@ function saveGatedDamageHasSupportedReactionTrigger(
   const { castingTime } = mechanics;
   return (
     castingTime.kind === "reaction" &&
-    castingTime.trigger.kind === "takes_damage_from_creature" &&
-    castingTime.trigger.requiresVisibleCreature === true &&
-    castingTime.trigger.rangeFeet === 60
+    damageTakenReactionTrigger(castingTime.trigger) !== null
   );
 }
 

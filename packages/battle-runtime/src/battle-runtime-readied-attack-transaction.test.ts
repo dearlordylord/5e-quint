@@ -738,7 +738,7 @@ function readiedHitBehindDamageReaction(
           spatialFacts: [
             ...distance.spatialFacts,
             {
-              kind: "reactionSpellDamagerVisibleWithinRange",
+              kind: "damageSourceWithinReactionRange",
               reactorId: targetId,
               damageSourceId: fighterId,
               sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -747,6 +747,7 @@ function readiedHitBehindDamageReaction(
                 spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
               ),
               rangeFeet: movementFeet(60),
+              reactorCanSeeSource: true,
             },
           ],
         }

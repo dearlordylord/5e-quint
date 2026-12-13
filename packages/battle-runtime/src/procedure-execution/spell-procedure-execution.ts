@@ -1,4 +1,5 @@
 import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import type { DamageTakenReactionTrigger } from "../damage-taken-reaction-trigger.ts";
 import type { SpellInvocationCastingFacts } from "./spell-invocation-casting-facts.ts";
 import type { SpellCombiningKey } from "./spell-combining-key.ts";
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
@@ -1143,6 +1144,14 @@ export type SaveGatedConditionImmunitySpellProcedureExecution =
     };
   };
 
+/** A save-gated damage spell's casting time; a Reaction carries its trigger. */
+export type SaveGatedDamageCastingTime =
+  | { readonly kind: "action" }
+  | {
+      readonly kind: "reaction";
+      readonly trigger: DamageTakenReactionTrigger;
+    };
+
 export type SaveGatedDamageClassCantripSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly ability: Ability;
@@ -1151,9 +1160,7 @@ export type SaveGatedDamageClassCantripSpellProcedureExecution =
       readonly expr: DiceExpr;
       readonly damageType: DamageType;
     }[];
-    readonly castingTime:
-      | { readonly kind: "action" }
-      | { readonly kind: "reaction" };
+    readonly castingTime: SaveGatedDamageCastingTime;
     readonly damage: {
       readonly expr: DiceExpr;
       readonly damageType: DamageType;
@@ -1180,9 +1187,7 @@ export type SaveGatedDamagePreparedSpellProcedureExecution =
       readonly expr: DiceExpr;
       readonly damageType: DamageType;
     }[];
-    readonly castingTime:
-      | { readonly kind: "action" }
-      | { readonly kind: "reaction" };
+    readonly castingTime: SaveGatedDamageCastingTime;
     readonly damage: {
       readonly expr: DiceExpr;
       readonly damageType: DamageType;

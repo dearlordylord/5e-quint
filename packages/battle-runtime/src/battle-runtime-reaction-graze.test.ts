@@ -55,6 +55,7 @@ import {
   unitLibrary,
   withSimultaneousEffectOrder,
   withHitOrder,
+  retaliationDamageSourceFactForTest,
 } from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleState } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -136,11 +137,10 @@ function beginReaction(
       ),
       ...(retaliationWitness
         ? [
-            {
-              kind: "retaliationDamagerWithinFiveFeet" as const,
-              damagedId: goblinId,
+            retaliationDamageSourceFactForTest(state, {
+              reactorId: goblinId,
               damageSourceId: fighterId,
-            },
+            }),
           ]
         : []),
     ],
@@ -159,11 +159,10 @@ function beginReaction(
           attackExecutionSelectionForSubjectForTest(subject),
           movementFeet(5),
         ),
-        {
-          kind: "retaliationDamagerWithinFiveFeet",
-          damagedId: fighterId,
+        retaliationDamageSourceFactForTest(state, {
+          reactorId: fighterId,
           damageSourceId: goblinId,
-        },
+        }),
       ]);
       const roll = requireHole(
         resolveBattleSubject({ state, subject, fills: [targeted] }),

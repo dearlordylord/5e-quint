@@ -8,6 +8,7 @@
 import { CombatantId } from "../identity.ts";
 import type { MovementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
+import { damageTakenReactionTriggerMatches } from "./damage-taken-reaction-trigger-match.ts";
 import type { SpellProcedureExecution } from "../character-execution.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import {
@@ -205,7 +206,11 @@ export function triggeredReactionSpellMatchesTrigger(
     return triggeredArmorDefenseSpellMatchesTrigger(invocation, frame);
   }
   if (invocation.procedure === "saveGatedDamage") {
-    return afterDamageRetaliationReactionSpellMatchesTrigger(invocation, frame);
+    return afterDamageRetaliationReactionSpellMatchesTrigger(
+      invocation,
+      frame,
+      reactorId,
+    );
   }
   if (invocation.procedure === "spellCastInterruptionReaction") {
     return spellCastInterruptionReactionReactionSpellMatchesTrigger(
@@ -257,24 +262,27 @@ export function afterDamageRetaliationReactionSpellMatchesTrigger(
     Extract<SpellProcedureExecution, { readonly procedure: "saveGatedDamage" }>
   >,
   frame: BattleInterruptCheckpointInput,
+  reactorId: CombatantId,
 ): boolean {
   const castingTime = invocation.castingTime;
   return (
-    frame.trigger === "afterDamage" &&
-    Number(frame.damageAmount) > 0 &&
     castingTime.kind === "reaction" &&
-    frame.damagedId !== frame.damageSourceId &&
-    (frame.reactionSpellTargetFacts ?? []).some(
-      (fact) =>
-        fact.kind === "reactionSpellDamagerVisibleWithinRange" &&
-        fact.reactorId === frame.damagedId &&
-        fact.damageSourceId === frame.damageSourceId &&
-        fact.sourceProcedureRef === invocation.sourceProcedureRef &&
-        fact.rangeFeet === invocation.rangeFeet,
+    damageTakenReactionTriggerMatches(
+      {
+        trigger: castingTime.trigger,
+        reactorId,
+        sourceProcedureRef: invocation.sourceProcedureRef,
+      },
+      frame,
     )
   );
 }
 
+/**
+ * The reported facts an afterDamage window keeps: the damage source's distance
+ * from the damaged creature for its damage-taken Reactions, and the reverse
+ * pair, for a Reaction the damage source may take to a Reaction's damage.
+ */
 export function reactionSpellTargetFactsForAfterDamage(input: {
   readonly facts: readonly BattleTargetSpatialFact[];
   readonly damagedId: CombatantId;
@@ -282,14 +290,11 @@ export function reactionSpellTargetFactsForAfterDamage(input: {
 }): readonly BattleTargetSpatialFact[] {
   return input.facts.filter(
     (fact) =>
-      (fact.kind === "reactionSpellDamagerVisibleWithinRange" &&
-        ((fact.reactorId === input.damagedId &&
-          fact.damageSourceId === input.damageSourceId) ||
-          (fact.reactorId === input.damageSourceId &&
-            fact.damageSourceId === input.damagedId))) ||
-      (fact.kind === "retaliationDamagerWithinFiveFeet" &&
-        fact.damagedId === input.damagedId &&
-        fact.damageSourceId === input.damageSourceId),
+      fact.kind === "damageSourceWithinReactionRange" &&
+      ((fact.reactorId === input.damagedId &&
+        fact.damageSourceId === input.damageSourceId) ||
+        (fact.reactorId === input.damageSourceId &&
+          fact.damageSourceId === input.damagedId)),
   );
 }
 

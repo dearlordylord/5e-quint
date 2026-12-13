@@ -11,6 +11,7 @@ import type {
   BattleSimultaneousEffectOrderFill,
   BattleSimultaneousEffectRef,
   TriggeredUseChoice,
+  BattleTargetSpatialFact,
 } from "./battle-state-execution.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import { ATTACK_DAMAGE_USE_LABEL } from "./battle-reducer/attack-damage-use-label.ts";
@@ -7506,4 +7507,46 @@ export function applyIsolatedHpDamageForTest(
     damageAmount,
     ...context,
   }).damaged;
+}
+
+/** The procedure ref of a combatant's Retaliation, found by its execution. */
+export function retaliationProcedureRefForTest(
+  state: BattleState,
+  reactorId: CombatantId,
+): BattleProcedureExecutionRef {
+  const reactor = state.combatants.get(reactorId);
+  const binding =
+    reactor?.origin.kind === "character"
+      ? reactor.origin.execution.procedureBindings.find(
+          ({ procedure }) =>
+            (procedure.kind === "unitFeature" ||
+              procedure.kind === "unitSupportProfile") &&
+            typeof procedure.execution === "object" &&
+            procedure.execution.kind === "retaliationReactionAttack",
+        )
+      : undefined;
+  // A reactor without Retaliation gets a ref no binding has, so the fact is
+  // reported but matches no Reaction.
+  return binding?.procedureRef ?? ("unbound-retaliation" as never);
+}
+
+/** The table's report that a damage source is within 5 feet of a Retaliation reactor. */
+export function retaliationDamageSourceFactForTest(
+  state: BattleState,
+  input: {
+    readonly reactorId: CombatantId;
+    readonly damageSourceId: CombatantId;
+  },
+): Extract<
+  BattleTargetSpatialFact,
+  { readonly kind: "damageSourceWithinReactionRange" }
+> {
+  return {
+    kind: "damageSourceWithinReactionRange",
+    reactorId: input.reactorId,
+    damageSourceId: input.damageSourceId,
+    sourceProcedureRef: retaliationProcedureRefForTest(state, input.reactorId),
+    rangeFeet: movementFeet(5),
+    reactorCanSeeSource: false,
+  };
 }

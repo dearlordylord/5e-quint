@@ -1011,7 +1011,7 @@ function attackTargetFill(input: {
       ...(input.includeHellishRebukeTriggerFact
         ? [
             {
-              kind: "reactionSpellDamagerVisibleWithinRange" as const,
+              kind: "damageSourceWithinReactionRange" as const,
               reactorId,
               damageSourceId: triggerCreatureId,
               sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -1024,6 +1024,7 @@ function attackTargetFill(input: {
                 ),
               ),
               rangeFeet: movementFeet(60),
+              reactorCanSeeSource: true,
             },
           ]
         : []),
