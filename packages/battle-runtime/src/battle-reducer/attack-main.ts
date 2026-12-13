@@ -338,6 +338,7 @@ import type {
   AttackSpellDamageAddition,
   BattleAfterDamageEvent,
   AttackDamageRider,
+  OfferedAttackDamageRider,
   BattleCreatureState,
   BattleFill,
   BattleAttackDamageInterruptionContinuationFacts,
@@ -3902,8 +3903,8 @@ function resolvePrimaryAttackAfterDamage(input: {
       criticalHit: input.criticalHit,
       brutalStrikeChosen: input.brutalStrikeChosen,
       targetSpatialFacts: input.fillSet.targetSpatialFacts,
-      damageUseRefs: input.usesAfterDamage.afterDamage.damageUses.map(
-        (use) => use.useRef,
+      damageUses: input.usesAfterDamage.afterDamage.damageUses.map(
+        ({ useRef, choices }) => ({ useRef, choices }),
       ),
       hitEffectSpellUses: input.hitEffectSpellUses,
       damageAmount: toDamageAmount(input.usesAfterDamage.damageAmount),
@@ -4681,7 +4682,7 @@ function resolveHordeBreakerDamageDealt(
       hit: true,
       criticalHit: damage.hitAfterDamage.criticalHit,
       targetSpatialFacts: damage.hitAfterDamage.targetSpatialFacts,
-      damageUseRefs: damage.hitAfterDamage.damageUseRefs,
+      damageUses: damage.hitAfterDamage.damageUses,
       brutalStrike: null,
       attackAction: false,
       followUpAttacks: [],
@@ -4969,7 +4970,7 @@ function resumedAttackHitUsesAfterDamage(
       hit: true,
       criticalHit: work.criticalHit,
       targetSpatialFacts: work.targetSpatialFacts,
-      damageUseRefs: work.damageUseRefs,
+      damageUses: work.damageUses,
       brutalStrike: work.brutalStrikeChosen
         ? brutalStrikeSelection(
             input.state,
@@ -6202,7 +6203,7 @@ type FollowUpAttackRolled = {
 /** The damage riders a follow-up attack's hit can carry. */
 type FollowUpAttackRiders = {
   readonly tag: "riders";
-  readonly eligible: readonly AttackDamageRider[];
+  readonly eligible: readonly OfferedAttackDamageRider[];
   readonly spellWeapon: readonly SpellAttackDamageComponent[];
   readonly spellMarked: readonly SpellMarkedDamageRider[];
   /** The ongoing features' bonus to the damage, such as Rage Damage. */

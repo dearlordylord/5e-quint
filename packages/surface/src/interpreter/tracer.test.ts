@@ -1350,6 +1350,38 @@ describe("Surface trace interpreter", () => {
     );
   });
 
+  test("labels an attack damage rider whose damage type is chosen at the hit", () => {
+    const { eligibility: _eligibility, ...mechanics } =
+      rogueSneakAttackInput.mechanics;
+    const trace = traceUnit(
+      decodeUnitRecordSync({
+        ...rogueSneakAttackInput,
+        id: "synthetic_chosen_type_rider",
+        name: "Synthetic Chosen Type Rider",
+        provenance: {
+          kind: "synthetic-test",
+          section: "Synthetic Tests/Chosen Type Rider",
+        },
+        mechanics: {
+          ...mechanics,
+          effect: {
+            ...mechanics.effect,
+            damageType: {
+              kind: "choose_one_from",
+              options: ["necrotic", "radiant"],
+            },
+          },
+        },
+      }),
+    );
+    expect(
+      trace.nodes.find((node) => node.atomKind === "attack_roll")?.label,
+    ).not.toContain("advantage_or_non_incapacitated");
+    expect(
+      trace.nodes.find((node) => node.atomKind === "damage")?.label,
+    ).toContain("type chosen from necrotic | radiant");
+  });
+
   test("traces transfer mechanics retained inside a mark attachment hole", () => {
     const trace = traceUnit(decodeUnitRecordSync(huntersMarkInput));
 

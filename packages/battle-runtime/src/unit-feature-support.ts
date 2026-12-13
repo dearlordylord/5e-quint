@@ -220,6 +220,8 @@ import {
   type PassiveSpeedBonusProfile,
   type PassiveSpeedKindGrantKind,
   type PassiveSpeedKindGrantProfile,
+  type AttackDamageRiderDamageType,
+  type AttackDamageRiderRollEligibility,
 } from "./unit-feature-execution-constants.ts";
 export const ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE =
   "zeroHitPointReplacement";
@@ -2663,7 +2665,7 @@ export type SupportedUnitFeatureFacts =
       readonly optional: true;
       readonly usageLimit: "oncePerTurn";
       readonly trigger: AttackOutcomeTrigger;
-      readonly eligibility: "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage";
+      readonly eligibility: AttackDamageRiderRollEligibility;
       readonly classLevel: ClassLevel;
       readonly dice: {
         readonly kind: "classLevelTable";
@@ -2673,6 +2675,7 @@ export type SupportedUnitFeatureFacts =
           readonly count: number;
         }[];
       };
+      readonly damageType: AttackDamageRiderDamageType;
     }
   | {
       readonly kind: "attackDamageRider";
@@ -3149,32 +3152,75 @@ const isAttackDamageRiderMechanics = Schema.is(
   AttackDamageRiderMechanicsSchema,
 );
 
-/** Sneak Attack's shape: optional, with its roll requirement. */
+/**
+ * The attacks an optional attack damage rider's trigger may name, by its roll
+ * requirement. Sneak Attack deals its damage to "one creature you hit" when
+ * "the attack uses a Finesse or a Ranged weapon"; a rider with no roll
+ * requirement (Divine Strike) adds to the damage of a weapon hit on a
+ * creature.
+ */
+const OPTIONAL_ATTACK_DAMAGE_RIDER_ATTACKS = {
+  advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage:
+    FINESSE_OR_RANGED_WEAPON_HIT_ON_A_CREATURE,
+  anyMatchingHit: [{ attackSource: "weapon", target: "creature" }],
+} as const satisfies Record<
+  AttackDamageRiderRollEligibility,
+  ReadonlyNonEmptyArray<AttackOutcomeFacets>
+>;
+
+type OptionalAttackDamageRiderMechanics = Extract<
+  AttackDamageRiderMechanics,
+  { readonly optional: true }
+>;
+
+/**
+ * An optional rider's shape: its roll requirement, if any, beside a trigger
+ * that fires only for the attacks that requirement names, and the type of its
+ * extra damage.
+ */
 function rollEligibilityAttackDamageRiderProjection(
-  mechanics: Extract<AttackDamageRiderMechanics, { readonly optional: true }>,
+  mechanics: OptionalAttackDamageRiderMechanics,
 ): AttackDamageRiderMechanicsProjection | null {
   const trigger = attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger);
   const dice = mechanics.effect.dice;
-  return mechanics.eligibility ===
-    "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage" &&
-    dice.kind === "class_level_table" &&
+  const eligibility =
+    mechanics.eligibility === undefined
+      ? "anyMatchingHit"
+      : "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage";
+  const damageType = attackDamageRiderDamageType(mechanics.effect.damageType);
+  return damageType !== null &&
     attackOutcomeTriggerFiresOnlyForAnyOf(
       trigger,
       "attackHit",
-      FINESSE_OR_RANGED_WEAPON_HIT_ON_A_CREATURE,
+      OPTIONAL_ATTACK_DAMAGE_RIDER_ATTACKS[eligibility],
     )
     ? {
         optional: true,
         trigger,
-        eligibility:
-          "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage",
+        eligibility,
         dice: {
           kind: "classLevelTable",
           dieSize: dice.dieSize,
           diceByLevel: dice.dice,
         },
+        damageType,
       }
     : null;
+}
+
+/**
+ * The type of an optional rider's extra damage: the attack's own, or one of
+ * two or more distinct types its owner chooses from.
+ */
+function attackDamageRiderDamageType(
+  damageType: OptionalAttackDamageRiderMechanics["effect"]["damageType"],
+): AttackDamageRiderDamageType | null {
+  if (damageType === "same_as_attack") return { kind: "sameAsAttack" };
+  const [first, second, ...rest] = damageType.options;
+  return second === undefined ||
+    new Set(damageType.options).size !== damageType.options.length
+    ? null
+    : { kind: "chosenAtHit", options: [first, second, ...rest] };
 }
 
 /** Frenzy's shape: mandatory, with its prerequisite and first-target limit. */
@@ -8458,6 +8504,7 @@ function parseAttackDamageRiderUnitFeatureProfile(
       eligibility: mechanics.eligibility,
       classLevel,
       dice: mechanics.dice,
+      damageType: mechanics.damageType,
     };
   }
   return {

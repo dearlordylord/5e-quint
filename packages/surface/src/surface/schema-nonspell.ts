@@ -2836,16 +2836,31 @@ export const RageDamageBonusDiceSchema = Schema.Struct({
   dieSize: Schema.Literal(6),
 });
 
+/**
+ * Extra attack damage of one type its owner chooses from the options when the
+ * hit lands (Divine Strike's "Necrotic or Radiant damage (your choice)").
+ */
+export const ChooseOneAttackDamageTypeSchema = Schema.Struct({
+  kind: Schema.Literal("choose_one_from"),
+  options: Schema.NonEmptyArray(DamageTypeSchema),
+});
+
+/** The type of extra attack damage: the attack's own, or one chosen at the hit. */
+export const AttackDamageRiderDamageTypeSchema = Schema.Union([
+  Schema.Literal("same_as_attack"),
+  ChooseOneAttackDamageTypeSchema,
+]);
+
 export const AddAttackDamageDiceRiderSchema = Schema.Struct({
   kind: Schema.Literal("add_attack_damage_dice"),
   dice: Schema.Union([ClassLevelDamageDiceSchema, RageDamageBonusDiceSchema]),
-  damageType: Schema.Literal("same_as_attack"),
+  damageType: AttackDamageRiderDamageTypeSchema,
 });
 
 const ClassLevelAttackDamageDiceRiderSchema = Schema.Struct({
   kind: Schema.Literal("add_attack_damage_dice"),
   dice: ClassLevelDamageDiceSchema,
-  damageType: Schema.Literal("same_as_attack"),
+  damageType: AttackDamageRiderDamageTypeSchema,
 });
 
 const RageAttackDamageDiceRiderSchema = Schema.Struct({
@@ -3240,14 +3255,14 @@ export const MasteryMechanicsSchema: MasteryMechanicsCodec = Schema.Union(
 
 /**
  * Extra attack damage dice whose count comes from a class level table, offered
- * once per turn on a matching hit that meets the roll requirement (Sneak
- * Attack).
+ * once per turn on a matching hit: with a roll requirement beside the trigger
+ * (Sneak Attack), or on the hit alone (Divine Strike).
  */
 export const ClassLevelAttackDamageRiderMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,
   optional: Schema.Literal(true),
   trigger: AttackHitTriggerSchema,
-  eligibility: AttackDamageRiderRollEligibilitySchema,
+  eligibility: exactOptional(AttackDamageRiderRollEligibilitySchema),
   effect: ClassLevelAttackDamageDiceRiderSchema,
   usageLimit: OncePerTurnUsageLimitSchema,
 });

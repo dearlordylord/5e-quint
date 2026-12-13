@@ -377,6 +377,7 @@ import {
 
 import {
   battleCunningStrikeSupportForUnit,
+  battleUnitRefWithSupportProfiles,
   type BattleUnitSupportProfileSourceFacts,
 } from "./unit-feature-support.ts";
 export { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
@@ -5871,6 +5872,34 @@ export function sneakAttackFeature(input?: {
       { className: "rogue", level: featureClassLevel },
     ]),
   );
+}
+
+/**
+ * A synthetic class feature record as a character's battle feature and Unit
+ * ref at the given class levels, with the support profiles admission gives it.
+ */
+export function syntheticClassFeatureForTest(
+  unit: Extract<UnitRecord, { readonly kind: "class_feature" }>,
+  classLevels: Parameters<typeof parseCharacterBattleClassLevels>[0],
+): {
+  readonly feature: CharacterBattleFeatureInit;
+  readonly unitRef: BattleUnitRef;
+} {
+  const unitRef = battleUnitRefWithSupportProfiles({
+    unitRef: { unitId: unit.id },
+    unit,
+    classLevels,
+  });
+  if (Result.isFailure(unitRef)) {
+    throw new Error(unitRef.failure.message);
+  }
+  return {
+    feature: characterBattleFeatureInitForTest(
+      unit,
+      parseCharacterBattleClassLevelsRight(classLevels),
+    ),
+    unitRef: unitRef.success,
+  };
 }
 
 export function cunningStrikeFeature(input?: {

@@ -18,6 +18,7 @@ import {
   WeaponUsageSchema,
 } from "@dnd/surface/surface/schema";
 import {
+  ATTACK_DAMAGE_RIDER_ROLL_ELIGIBILITIES,
   BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS,
   BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS,
   DRACONIC_ANCESTRY_DAMAGE_TYPES,
@@ -851,9 +852,7 @@ export const AttackDamageRiderProcedureExecutionSchema = Schema.Union([
     optional: Schema.Literal(true),
     usageLimit: Schema.Literal("oncePerTurn"),
     trigger: AttackOutcomeTriggerExecutionSchema,
-    eligibility: Schema.Literal(
-      "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage",
-    ),
+    eligibility: Schema.Literals(ATTACK_DAMAGE_RIDER_ROLL_ELIGIBILITIES),
     classLevel: ClassLevel,
     dice: Schema.Struct({
       kind: Schema.Literal("classLevelTable"),
@@ -862,6 +861,16 @@ export const AttackDamageRiderProcedureExecutionSchema = Schema.Union([
         Schema.Struct({ atLevel: Schema.Finite, count: Schema.Finite }),
       ),
     }),
+    damageType: Schema.Union([
+      Schema.Struct({ kind: Schema.Literal("sameAsAttack") }),
+      Schema.Struct({
+        kind: Schema.Literal("chosenAtHit"),
+        options: Schema.TupleWithRest(
+          Schema.Tuple([DamageTypeSchema, DamageTypeSchema]),
+          [DamageTypeSchema],
+        ),
+      }),
+    ]),
   }),
   Schema.Struct({
     kind: Schema.Literal("attackDamageRider"),

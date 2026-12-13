@@ -1478,6 +1478,7 @@ export function unitFeatureProcedureExecution(
             eligibility: variant.eligibility,
             classLevel: variant.classLevel,
             dice: variant.dice,
+            damageType: variant.damageType,
           })),
           Match.when({ optional: false }, (variant) => ({
             kind: variant.kind,

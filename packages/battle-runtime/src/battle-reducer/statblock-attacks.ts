@@ -56,6 +56,7 @@ import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
 import {
   type AttackDamageRider,
+  type OfferedAttackDamageRider,
   type AttackTargetConstraint,
   type BattleAttackHostSubject,
   type AttackRollMissToHitReplacement,
@@ -884,13 +885,13 @@ export function eligibleAttackDamageRiders(
     FrenzyDamageTypeDecision,
     { readonly tag: "notApplicable" | "selected" }
   >,
-): readonly AttackDamageRider[] {
+): readonly OfferedAttackDamageRider[] {
   const attacker = state.combatants.get(attackerId);
   if (!isCharacterBattleCreatureState(attacker)) {
     return [];
   }
   const profileRiders = attacker.origin.execution.procedureBindings.flatMap(
-    (binding): readonly AttackDamageRider[] => {
+    (binding): readonly OfferedAttackDamageRider[] => {
       if (
         binding.procedure.kind !== "unitFeature" ||
         binding.procedure.execution.kind !== "attackDamageRider"
@@ -917,7 +918,7 @@ export function eligibleAttackDamageRiders(
           frenzyDamageType,
         });
       }
-      const damageType = selectedAttackDamageTypeForProfile({
+      const weaponAttack = optionalAttackDamageRiderWeaponAttack({
         state,
         attackerId,
         attack,
@@ -927,13 +928,12 @@ export function eligibleAttackDamageRiders(
         targetSpatialFacts,
         profile,
       });
-      if (damageType === null) return [];
-      const rider = attackDamageRiderForProfile(
+      if (weaponAttack === null) return [];
+      const rider = optionalAttackDamageRiderOffer(
         profile,
         binding.procedureRef,
         attackerId,
-        damageType,
-        0,
+        selectedWeaponDamage(weaponAttack.weapon).damageType,
       );
       return rider === null ? [] : [rider];
     },
@@ -1075,7 +1075,17 @@ function frenzyAttackDamageRidersForBinding(input: {
   return rider === null ? [] : [rider];
 }
 
-function selectedAttackDamageTypeForProfile(input: {
+type OptionalAttackDamageRiderProfile = Exclude<
+  AttackDamageRiderProfile,
+  { readonly hitLimit: "firstTargetHitThisTurn" }
+>;
+
+/**
+ * The weapon attack an optional rider's extra damage joins: its trigger fires
+ * only for a weapon hit (admission), here for this one, and the roll meets
+ * its requirement. Null when the rider does not apply.
+ */
+function optionalAttackDamageRiderWeaponAttack(input: {
   readonly state: BattleState;
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
@@ -1083,42 +1093,88 @@ function selectedAttackDamageTypeForProfile(input: {
   readonly grantedBy: AttackGrant;
   readonly attackRoll: AttackRollResult;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-  readonly profile: Exclude<
-    AttackDamageRiderProfile,
-    { readonly hitLimit: "firstTargetHitThisTurn" }
-  >;
-}): DamageType | null {
-  // The trigger fires only for a weapon hit (admission), and the extra damage
-  // has the weapon's type.
-  if (
-    input.attack.kind !== "weapon" ||
-    !attackOutcomeTriggerFires(
+  readonly profile: OptionalAttackDamageRiderProfile;
+}): Extract<SupportedAttackActionOption, { readonly kind: "weapon" }> | null {
+  const attack = input.attack;
+  return attack.kind === "weapon" &&
+    attackOutcomeTriggerFires(
       input.profile.trigger,
       "attackHit",
       attackOutcomeFactsForAttack(
         input.state,
         input.attackerId,
-        input.attack,
+        attack,
         CREATURE_ATTACK_TARGET,
         input.grantedBy,
       ),
-    )
-  ) {
-    return null;
-  }
-  const rollMode = d20TestRollMode(input.attackRoll.d20TestRoll);
-  const hasRequiredRollContext =
-    rollMode === "advantage" ||
-    (targetHasAdjacentNonIncapacitatedAlly(
-      input.state,
-      input.attackerId,
-      input.targetId,
-      input.targetSpatialFacts,
     ) &&
-      rollMode !== "disadvantage");
-  return hasRequiredRollContext
-    ? selectedWeaponDamage(input.attack.weapon).damageType
+    attackDamageRiderRollEligibilityHolds(input)
+    ? attack
     : null;
+}
+
+/** Whether the attack roll meets the rider's roll requirement, if it has one. */
+function attackDamageRiderRollEligibilityHolds(input: {
+  readonly state: BattleState;
+  readonly attackerId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly attackRoll: AttackRollResult;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+  readonly profile: OptionalAttackDamageRiderProfile;
+}): boolean {
+  return Match.value(input.profile.eligibility).pipe(
+    Match.when(
+      "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage",
+      () => {
+        const rollMode = d20TestRollMode(input.attackRoll.d20TestRoll);
+        return (
+          rollMode === "advantage" ||
+          (targetHasAdjacentNonIncapacitatedAlly(
+            input.state,
+            input.attackerId,
+            input.targetId,
+            input.targetSpatialFacts,
+          ) &&
+            rollMode !== "disadvantage")
+        );
+      },
+    ),
+    Match.when("anyMatchingHit", () => true),
+    Match.exhaustive,
+  );
+}
+
+/**
+ * An optional rider's extra damage as the hit offers it: of the attack's own
+ * type, or of a type its owner chooses from the rider's options as they deal
+ * it. None when its class level table gives no dice yet.
+ */
+function optionalAttackDamageRiderOffer(
+  profile: OptionalAttackDamageRiderProfile,
+  procedureRef: BattleProcedureExecutionRef,
+  attackerId: CombatantId,
+  attackDamageType: DamageType,
+): OfferedAttackDamageRider | null {
+  const dice = attackDamageRiderDiceCount(profile, 0);
+  if (dice <= 0) return null;
+  const damage = { dice, dieSize: profile.dice.dieSize };
+  return Match.value(profile.damageType).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      sameAsAttack: () => ({
+        attackerId,
+        procedureRef,
+        optional: true,
+        damage: { ...damage, damageType: attackDamageType },
+      }),
+      chosenAtHit: ({ options }) => ({
+        attackerId,
+        procedureRef,
+        optional: true as const,
+        damage,
+        damageTypeOptions: options,
+      }),
+    }),
+  );
 }
 
 function frenzyAttackDamageRiderIsEligible(input: {
@@ -1308,21 +1364,27 @@ export function attackPotentialDamageTypes(
   attack: SupportedAttackActionOption,
   critical: boolean,
   attackRoll: AttackRollResult,
-  eligibleAttackDamageRiders: readonly AttackDamageRider[],
+  eligibleAttackDamageRiders: readonly OfferedAttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
   spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
 ): readonly DamageType[] {
   return [
-    ...new Set(
-      attackDamageComponents(
+    ...new Set([
+      ...attackDamageComponents(
         attack,
         critical,
         attackRoll,
-        eligibleAttackDamageRiders,
+        eligibleAttackDamageRiders.flatMap((rider) =>
+          rider.damageTypeOptions === undefined ? [rider] : [],
+        ),
         spellWeaponDamageRiders,
         spellMarkedDamageRiders,
       ).map((component) => component.damageType),
-    ),
+      // A rider whose type its owner chooses may deal any of its types.
+      ...eligibleAttackDamageRiders.flatMap(
+        (rider) => rider.damageTypeOptions ?? [],
+      ),
+    ]),
   ];
 }
 

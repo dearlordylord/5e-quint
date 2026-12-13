@@ -2828,6 +2828,10 @@ const AdditionalStructuralHolePayloadMembers = [
           Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[1]),
           Schema.Literal(BRUTAL_STRIKE_EFFECT_DECISION_CHOICES[2]),
         ]),
+        Schema.TupleWithRest(
+          Schema.Tuple([DamageTypeSchema, DamageTypeSchema]),
+          [DamageTypeSchema, Schema.Literal("decline")],
+        ),
       ]),
     }),
   ),
