@@ -69,6 +69,19 @@ defineSelectedIdentityReplayAndQntReplay({
     import.meta.dirname,
     "spell-damage-zero-hit-point-protection.mbt.qnt",
   ),
+  qntStepActions: [
+    {
+      stepAction: "replayAbsorbedDamage",
+      observedAction: "doAbsorbedDamage",
+    },
+    {
+      stepAction: "replayNonlethalDamage",
+      observedAction: "doNonlethalDamage",
+    },
+    { stepAction: "replayExactZero", observedAction: "doExactZero" },
+    { stepAction: "replayMassiveDamage", observedAction: "doMassiveDamage" },
+    { stepAction: "replayKnockOut", observedAction: "doKnockOut" },
+  ],
   quintStateFieldPrefix: "q",
   projectionSchema: {
     index: "int",

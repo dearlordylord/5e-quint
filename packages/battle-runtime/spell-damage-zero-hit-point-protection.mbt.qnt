@@ -44,7 +44,7 @@ module spellDamageZeroHitPointProtectionMbt {
         }
     }
     all {
-      qIndex == index - 1,
+      qIndex == 0,
       qIndex' = index,
       qHp' = observation.hp,
       qTempHp' = observation.tempHp,
@@ -57,6 +57,12 @@ module spellDamageZeroHitPointProtectionMbt {
   action doExactZero = observeDamage(3, 5, false)
   action doMassiveDamage = observeDamage(4, 25, false)
   action doKnockOut = observeDamage(5, 5, true)
+
+  action replayAbsorbedDamage = any { doAbsorbedDamage }
+  action replayNonlethalDamage = any { doNonlethalDamage }
+  action replayExactZero = any { doExactZero }
+  action replayMassiveDamage = any { doMassiveDamage }
+  action replayKnockOut = any { doKnockOut }
 
   action step = any {
     doAbsorbedDamage,

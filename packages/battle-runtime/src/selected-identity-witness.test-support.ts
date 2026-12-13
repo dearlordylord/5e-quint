@@ -186,44 +186,47 @@ function defineSelectedIdentityQntReplayCore<
     it(
       "replays deterministic QNT parity",
       async () => {
-        let currentQntStep = "step";
-        const observeQntAction = (observedAction: string) => {
-          witness.qntActionObservation?.({
-            stepAction: currentQntStep,
-            observedAction,
-          });
-        };
-        const runQnt = (step: string) => (
-          (currentQntStep = step),
-          run({
-            spec: witness.specFile,
-            init: "init",
-            step,
-            driver: () =>
-              createSelectedIdentityQntDriver(witness, observeQntAction),
-            backend: "typescript",
-            seed: process.env["QUINT_SEED"],
-            nTraces: mbtTraceCount(),
-            maxSteps: focusedMbtMaxSteps(1),
-            stateCheck: selectedIdentityStateCheck(witness),
-          })
-        );
-        currentQntStep = "step";
         await run({
           spec: witness.specFile,
           init: "init",
           step: "step",
           driver: () =>
-            createSelectedIdentityQntDriver(witness, observeQntAction),
+            createSelectedIdentityQntDriver(witness, (observedAction) => {
+              witness.qntActionObservation?.({
+                stepAction: "step",
+                observedAction,
+              });
+            }),
           backend: "typescript",
           seed: process.env["QUINT_SEED"],
           nTraces: mbtTraceCount(),
           maxSteps: focusedMbtMaxSteps(1),
           stateCheck: selectedIdentityStateCheck(witness),
         });
-        if (witness.qntStepActions === undefined) return;
-        for (const { stepAction } of witness.qntStepActions) {
-          await runQnt(stepAction);
+        for (const { stepAction, observedAction } of witness.qntStepActions ??
+          []) {
+          const observedActions = new Set<string>();
+          await run({
+            spec: witness.specFile,
+            init: "init",
+            step: stepAction,
+            driver: () =>
+              createSelectedIdentityQntDriver(witness, (actionName) => {
+                observedActions.add(actionName);
+                witness.qntActionObservation?.({
+                  stepAction,
+                  observedAction: actionName,
+                });
+              }),
+            backend: "typescript",
+            seed: process.env["QUINT_SEED"],
+            nTraces: mbtTraceCount(),
+            maxSteps: focusedMbtMaxSteps(1),
+            stateCheck: selectedIdentityStateCheck(witness),
+          });
+          expect(observedActions, `QNT step ${stepAction}`).toContain(
+            observedAction,
+          );
         }
       },
       witness.mbtParityTimeoutMs ?? MBT_TEST_TIMEOUT_MS,
