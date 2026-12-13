@@ -1138,6 +1138,10 @@
                 "level": 4
               },
               {
+                "unitId": "cleric_blessed_strikes",
+                "level": 7
+              },
+              {
                 "unitId": "cleric_ability_score_improvement_l4",
                 "level": 8
               },
@@ -8640,6 +8644,82 @@
               "section": "classes.md#Level 6: Blessed Healer"
             },
             "rulesExcerpt": "# Classes\n## Cleric\n### Cleric Subclass: Life Domain\n#### Level 6: Blessed Healer\n\nThe healing spells you cast on others heal you as well. Immediately after you cast a spell with a spell slot that restores Hit Points to one or more creatures other than yourself, you regain Hit Points equal to 2 plus the spell slot's level."
+          },
+          {
+            "id": "cleric_blessed_strikes",
+            "name": "Blessed Strikes",
+            "kind": "class_feature",
+            "acquiredAtLevel": 7,
+            "className": "cleric",
+            "mechanics": {
+              "family": "class_feature_acquisition_choice",
+              "choiceKey": "blessed_strikes",
+              "timing": "class_feature_acquisition",
+              "options": [
+                {
+                  "id": "divine_strike",
+                  "displayName": "Divine Strike",
+                  "mechanics": {
+                    "family": "on_hit_trigger",
+                    "optional": true,
+                    "trigger": {
+                      "kind": "attack_outcome",
+                      "on": "attack_hit",
+                      "filter": {
+                        "anyOf": [
+                          {
+                            "target": "creature",
+                            "turn": "your_turn",
+                            "attackSource": "weapon"
+                          }
+                        ]
+                      }
+                    },
+                    "effect": {
+                      "kind": "add_attack_damage_dice",
+                      "dice": {
+                        "kind": "class_level_table",
+                        "dieSize": 8,
+                        "dice": [
+                          {
+                            "atLevel": 7,
+                            "count": 1
+                          },
+                          {
+                            "atLevel": 14,
+                            "count": 2
+                          }
+                        ]
+                      },
+                      "damageType": {
+                        "kind": "choose_one_from",
+                        "options": [
+                          "necrotic",
+                          "radiant"
+                        ]
+                      }
+                    },
+                    "usageLimit": {
+                      "kind": "once_per_turn"
+                    }
+                  }
+                },
+                {
+                  "id": "potent_spellcasting",
+                  "displayName": "Potent Spellcasting",
+                  "mechanics": {
+                    "family": "class_cantrip_damage_ability_modifier",
+                    "cantripSourceClassName": "cleric",
+                    "ability": "wis"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "classes.md#Level 7: Blessed Strikes; classes.md#Level 14: Improved Blessed Strikes"
+            },
+            "rulesExcerpt": "# Classes\n## Cleric\n### Cleric Class Features\n#### Level 7: Blessed Strikes\n\nDivine power infuses you in battle. You gain one of the following options of your choice (if you get either option from a Cleric subclass in an older book, use only the option you choose for this feature).\n\n_Divine Strike._ Once on each of your turns when you hit a creature with an attack roll using a weapon, you can cause the target to take an extra 1d8 Necrotic or Radiant damage (your choice).\n\n_Potent Spellcasting._ Add your Wisdom modifier to the damage you deal with any Cleric cantrip.\n\n# Classes\n## Cleric\n### Cleric Class Features\n#### Level 14: Improved Blessed Strikes\n\nThe option you chose for Blessed Strikes grows more powerful.\n\n_Divine Strike._ The extra damage of your Divine Strike increases to 2d8.\n\n_Potent Spellcasting._ When you cast a Cleric cantrip and deal damage to a creature with it, you can give vitality to yourself or another creature within 60 feet of yourself, granting a number of Temporary Hit Points equal to twice your Wisdom modifier."
           },
           {
             "id": "cleric_divine_order",
@@ -106868,6 +106948,10 @@
                 "level": 4
               },
               {
+                "unitId": "cleric_blessed_strikes",
+                "level": 7
+              },
+              {
                 "unitId": "cleric_ability_score_improvement_l4",
                 "level": 8
               },
@@ -114964,12 +115048,19 @@
               "code": "dangling-authored-dependency",
               "path": "$.units[2].featureGrants[3].unitId",
               "targetKind": "unit",
-              "targetId": "cleric_ability_score_improvement_l4",
+              "targetId": "cleric_blessed_strikes",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[2].featureGrants[4].unitId",
+              "targetKind": "unit",
+              "targetId": "cleric_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[2].featureGrants[5].unitId",
               "targetKind": "unit",
               "targetId": "cleric_divine_intervention",
               "relation": "unit-reference"
@@ -117067,20 +117158,6 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[2].featureGrants[3].unitId",
-              "targetKind": "unit",
-              "targetId": "cleric_ability_score_improvement_l4",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
-              "path": "$.units[2].featureGrants[4].unitId",
-              "targetKind": "unit",
-              "targetId": "cleric_divine_intervention",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
               "path": "$.units[2].startingEquipment[0].items[0].unitId",
               "targetKind": "unit",
               "targetId": "armor_chain_shirt",
@@ -117099,6 +117176,27 @@
               "targetKind": "unit",
               "targetId": "weapon_mace",
               "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[2].featureGrants[3].unitId",
+              "targetKind": "unit",
+              "targetId": "cleric_blessed_strikes",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[2].featureGrants[4].unitId",
+              "targetKind": "unit",
+              "targetId": "cleric_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[2].featureGrants[5].unitId",
+              "targetKind": "unit",
+              "targetId": "cleric_divine_intervention",
+              "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",

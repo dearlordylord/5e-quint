@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "1a874f11f994e70b513eced200fbeac1e8cad4bc1499e9e95dd3f5067731693b",
+      "inputSha256": "609af029534bbe33befa08762b9dd4c6b834df2ba2438877ba02a68a2e1d1848",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "9af8ac3034fc5e7066ca869b85b996ccafd0bbb71fe014263a18fb54db887110",
+      "inputSha256": "88fdef00bad832dbc1a997c02bbdb0fec28de5e9e98ee1f97a9d2701f8d92d0e",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -926,20 +926,6 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[2].featureGrants[3].unitId",
-            "targetKind": "unit",
-            "targetId": "cleric_ability_score_improvement_l4",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[2].featureGrants[4].unitId",
-            "targetKind": "unit",
-            "targetId": "cleric_divine_intervention",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
             "path": "$.units[2].startingEquipment[0].items[0].unitId",
             "targetKind": "unit",
             "targetId": "armor_chain_shirt",
@@ -958,6 +944,27 @@
             "targetKind": "unit",
             "targetId": "weapon_mace",
             "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[2].featureGrants[3].unitId",
+            "targetKind": "unit",
+            "targetId": "cleric_blessed_strikes",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[2].featureGrants[4].unitId",
+            "targetKind": "unit",
+            "targetId": "cleric_ability_score_improvement_l4",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[2].featureGrants[5].unitId",
+            "targetKind": "unit",
+            "targetId": "cleric_divine_intervention",
+            "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
