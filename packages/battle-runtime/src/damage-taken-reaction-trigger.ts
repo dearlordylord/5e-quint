@@ -1,6 +1,5 @@
 import { Schema } from "effect";
-import { MovementFeet, movementFeet } from "@dnd/shared/types";
-import type { ReactionTrigger } from "@dnd/surface/surface/types";
+import { MovementFeet } from "@dnd/shared/types";
 
 /**
  * A Reaction's "you take damage from a creature" trigger, read from its record:
@@ -20,23 +19,3 @@ export const DamageTakenReactionTriggerSchema = Schema.Struct({
   rangeFeet: MovementFeet,
   requiresVisibleSource: Schema.Boolean,
 });
-
-/**
- * Reads a record's Reaction trigger as a damage-taken trigger. Null when the
- * trigger is another event, or names no range the table can report.
- */
-export function damageTakenReactionTrigger(
-  trigger: ReactionTrigger,
-): DamageTakenReactionTrigger | null {
-  if (
-    trigger.kind !== "takes_damage_from_creature" ||
-    trigger.rangeFeet === undefined
-  ) {
-    return null;
-  }
-  return {
-    kind: "takesDamageFromCreature",
-    rangeFeet: movementFeet(trigger.rangeFeet),
-    requiresVisibleSource: trigger.requiresVisibleCreature === true,
-  };
-}

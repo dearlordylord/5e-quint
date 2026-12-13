@@ -140,6 +140,14 @@ function beginReaction(
             retaliationDamageSourceFactForTest(state, {
               reactorId: goblinId,
               damageSourceId: fighterId,
+              // The Stat Block goblin that a Retaliation attack answers has no
+              // Retaliation of its own, so its reported fact matches nothing.
+              sourceProcedureRef:
+                kind === "retaliationAttack"
+                  ? battleProcedureExecutionRefForTest(
+                      "goblin-without-retaliation",
+                    )
+                  : undefined,
             }),
           ]
         : []),

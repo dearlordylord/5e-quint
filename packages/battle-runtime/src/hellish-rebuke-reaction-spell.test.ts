@@ -50,6 +50,7 @@ import {
 import type { BattleInterruptSubject } from "./battle-subjects.ts";
 import { saveGatedConditionWithRepeatDurationTicks } from "./unit-profile-admission-catalog.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { decodeSpellRecordForTest } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   spellAct,
   spellTargetListFill,
@@ -946,6 +947,39 @@ describe("Hellish Rebuke Reaction spell", () => {
     expect(result).toMatchObject({
       tag: "resolved",
     });
+  });
+
+  test("reads a trigger range and no-sight trigger from the record", () => {
+    const base = srdSpellRecord(hellishRebukeUnitId);
+    const spell = decodeSpellRecordForTest({
+      ...base,
+      id: "synthetic_thirty_foot_reactive_flame",
+      name: "Synthetic Thirty-Foot Reactive Flame",
+      provenance: {
+        kind: "synthetic-test",
+        section: "synthetic_thirty_foot_reactive_flame",
+      },
+      mechanics: {
+        ...base.mechanics,
+        castingTime: {
+          kind: "reaction",
+          trigger: { kind: "takes_damage_from_creature", rangeFeet: 30 },
+        },
+      },
+    });
+    const unseenWithinThirtyFeet = resolveUnarmedStrikeAgainstCaster({
+      state: battleWithHellishRebuke(spell),
+      includeHellishRebukeTriggerFact: true,
+      hellishRebukeFactRangeFeet: movementFeet(30),
+      hellishRebukeReactorCanSeeSource: false,
+    });
+    expect(unseenWithinThirtyFeet).toMatchObject({ tag: "needsHoles" });
+    const reportedForSixtyFeet = resolveUnarmedStrikeAgainstCaster({
+      state: battleWithHellishRebuke(spell),
+      includeHellishRebukeTriggerFact: true,
+      hellishRebukeReactorCanSeeSource: false,
+    });
+    expect(reportedForSixtyFeet).toMatchObject({ tag: "resolved" });
   });
 
   test("is not offered when the damaged caster has no Reaction available", () => {

@@ -1,5 +1,5 @@
 import { battleSpellExecutionSourceFromAdmission } from "../../battle-state-execution.ts";
-import { damageTakenReactionTrigger } from "../../damage-taken-reaction-trigger.ts";
+import { damageTakenReactionTrigger } from "../../damage-taken-reaction-trigger-admission.ts";
 import type { SpellDamageCastingFacts } from "../../procedure-execution/spell-invocation-casting-facts.ts";
 import { admittedLeveledCastingFacts } from "./profile.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "../../procedure-execution/spell-invocation-casting-facts.ts";
@@ -891,7 +891,7 @@ const SAVE_GATE_FAILED_FACTS = [
   {
     failedFact: "reactionTrigger",
     message:
-      "Reaction save-gated damage requires a visible damaging creature within 60 feet.",
+      "Reaction save-gated damage requires a damage-taken trigger whose range is within the spell's range.",
   },
   {
     failedFact: "interruptsTrigger",
@@ -5141,12 +5141,13 @@ function saveGatedDamageCastingTime(
 function saveGatedDamageHasSupportedReactionTrigger(
   spell: SpellMechanicsSource,
 ): boolean {
-  const { mechanics } = spell;
-  if (mechanics.family !== "triggered_reaction") return false;
-  const { castingTime } = mechanics;
+  const castingTime = saveGatedDamageCastingTime(spell);
+  const { range } = spell.mechanics;
   return (
-    castingTime.kind === "reaction" &&
-    damageTakenReactionTrigger(castingTime.trigger) !== null
+    castingTime?.kind === "reaction" &&
+    range.kind === "point" &&
+    typeof range.feet === "number" &&
+    castingTime.trigger.rangeFeet <= range.feet
   );
 }
 

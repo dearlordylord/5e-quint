@@ -9,8 +9,14 @@
   `rangeFeet`), with `reactorCanSeeSource`. Each Reaction now checks the
   trigger from its own record: Retaliation reads its 5-foot range (no sight
   needed) instead of a fixed 5, and Hellish Rebuke needs the source seen.
-  A Reaction spell whose trigger is damage from a creature within any stated
-  range is now supported, not only one at 60 feet.
+  A Reaction spell whose trigger is damage from a creature within a stated
+  range no greater than the spell's range is now supported, not only one at
+  60 feet. Persisted shapes change too: Retaliation's procedure execution
+  `trigger` is now `{ kind: "takesDamageFromCreature", rangeFeet,
+requiresVisibleSource }`, and a Reaction save-gated damage `castingTime`
+  carries its `trigger`. Saved battles and Play Session continuations that
+  hold a Retaliation binding, a Reaction save-gated damage spell, or either
+  old fact must be migrated by hand.
 
 - MCP tool guidance omits repeated schema and validation instructions while
   retaining task, ownership and discovery guidance. Accepted arguments and

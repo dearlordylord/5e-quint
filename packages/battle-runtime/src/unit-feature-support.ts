@@ -45,6 +45,7 @@ import {
   type MovementFeet,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
+import { damageTakenReactionTrigger } from "./damage-taken-reaction-trigger-admission.ts";
 import type { DamageTakenReactionTrigger } from "./damage-taken-reaction-trigger.ts";
 import type {
   Ability,
@@ -3028,10 +3029,6 @@ export function battleMonkFocusBattleOptionsSupportForUnit(
     Match.when({ tag: "admitted" }, ({ procedure }) => procedure.facts),
     Match.exhaustive,
   );
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null;
 }
 
 function isAlternateActionCostAction(
@@ -7883,13 +7880,10 @@ export function battleRetaliationReactionAttackSupportForUnit(
     return null;
   }
   const activationTrigger = mechanics.activationCost.trigger;
-  if (
-    !isRecord(activationTrigger) ||
-    activationTrigger["kind"] !== "takes_damage_from_creature"
-  ) {
+  if (activationTrigger?.kind !== "takes_damage_from_creature") {
     return null;
   }
-  const trigger = retaliationDamageTakenTrigger(activationTrigger);
+  const trigger = damageTakenReactionTrigger(activationTrigger);
   /* v8 ignore start -- @preserve -- Malformed Retaliation reaction mechanics are rejected at profile admission; the canonical one-attack reaction projection is covered. */
   if (trigger === null || mechanics.phases.length !== 1) {
     return "unsupported";
@@ -7931,22 +7925,6 @@ export function battleRetaliationReactionAttackSupportForUnit(
       },
     },
   };
-}
-
-function retaliationDamageTakenTrigger(
-  activationTrigger: Readonly<Record<string, unknown>>,
-): DamageTakenReactionTrigger | null {
-  const rangeFeet = activationTrigger["rangeFeet"];
-  return typeof rangeFeet === "number" &&
-    Number.isInteger(rangeFeet) &&
-    rangeFeet > 0
-    ? {
-        kind: "takesDamageFromCreature",
-        rangeFeet: movementFeet(rangeFeet),
-        requiresVisibleSource:
-          activationTrigger["requiresVisibleCreature"] === true,
-      }
-    : null;
 }
 
 function parseSelfBonusActionHealingUnitFeatureProfile(

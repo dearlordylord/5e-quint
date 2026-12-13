@@ -2,7 +2,7 @@ import { admittedCantripCastingFacts } from "./profile.ts";
 import { characterLevel } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { PositiveInteger, spellSlotLevel } from "@dnd/shared/types";
-import type { SpellRecord } from "@dnd/surface/surface/types";
+import type { ReactionTrigger, SpellRecord } from "@dnd/surface/surface/types";
 import {
   battleSpellExecutionSourceFromAdmission,
   type BattleCreatureState,
@@ -61,6 +61,25 @@ function acidSplashWithComponents(
     mechanics: {
       ...base.mechanics,
       components,
+    },
+  });
+}
+
+function reactionSpellWithDamageTakenTrigger(
+  trigger: ReactionTrigger,
+): SpellRecord {
+  const base = spellRecord("hellish_rebuke");
+  return decodeSpellRecordForTest({
+    ...base,
+    id: "synthetic_damage_taken_reaction_spell",
+    name: "Synthetic Damage-Taken Reaction Spell",
+    provenance: {
+      kind: "synthetic-test",
+      section: "synthetic_damage_taken_reaction_spell",
+    },
+    mechanics: {
+      ...base.mechanics,
+      castingTime: { kind: "reaction", trigger },
     },
   });
 }
@@ -163,6 +182,49 @@ describe("save-gated damage static admission", () => {
           PositiveInteger(1),
           PositiveInteger(1),
         ),
+      }),
+    ]);
+  });
+
+  test("reads any damage-taken trigger range within the spell's range, with or without sight", () => {
+    const result = saveGatedDamageProfile.admitMechanics(
+      spellAdmissionSource(
+        reactionSpellWithDamageTakenTrigger({
+          kind: "takes_damage_from_creature",
+          rangeFeet: 30,
+        }),
+      ),
+    );
+
+    expect(result.tag).toBe("supported");
+    if (result.tag !== "supported") return;
+    expect(result.admitted.facts.castingTime).toEqual({
+      kind: "reaction",
+      trigger: {
+        kind: "takesDamageFromCreature",
+        rangeFeet: 30,
+        requiresVisibleSource: false,
+      },
+    });
+  });
+
+  test("rejects a damage-taken trigger that reaches beyond the spell's range", () => {
+    const result = saveGatedDamageProfile.admitMechanics(
+      spellAdmissionSource(
+        reactionSpellWithDamageTakenTrigger({
+          kind: "takes_damage_from_creature",
+          rangeFeet: 120,
+          requiresVisibleCreature: true,
+        }),
+      ),
+    );
+
+    expect(result.tag).toBe("unsupported");
+    if (result.tag !== "unsupported") return;
+    expect(result.issues).toEqual([
+      expect.objectContaining({
+        failedFact: "reactionTrigger",
+        mechanicsPath: spellMechanicsHeaderPath("castingTime"),
       }),
     ]);
   });

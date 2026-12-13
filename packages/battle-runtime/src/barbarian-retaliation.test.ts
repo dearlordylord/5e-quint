@@ -35,6 +35,7 @@ import {
   battleFrontierInterruptDecisionForState,
   unitLibrary,
   retaliationDamageSourceFactForTest,
+  battleProcedureExecutionRefForTest,
 } from "./battle-runtime.test-support.ts";
 import type { BattleState } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -193,6 +194,11 @@ describe("battle runtime: Barbarian Retaliation", () => {
     const noSelectedUnit = resolveGoblinScimitarDamage({
       state: barbarianRetaliationBattle({ includeRetaliationUnit: false }),
       includeRetaliationWitness: true,
+      retaliationWitness: {
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "barbarian-without-retaliation",
+        ),
+      },
     });
     expect(noSelectedUnit).toMatchObject({ tag: "resolved" });
 
@@ -340,6 +346,7 @@ function resolveGoblinScimitarDamage(input: {
             ...retaliationDamageSourceFactForTest(input.state, {
               reactorId: fighterId,
               damageSourceId: goblinId,
+              sourceProcedureRef: input.retaliationWitness?.sourceProcedureRef,
             }),
             ...input.retaliationWitness,
           },
