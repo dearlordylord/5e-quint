@@ -39,11 +39,7 @@ const AmmunitionStockArgsSchema = Schema.Struct({
   remaining: NonNegativeIntegerSchema,
 });
 const CharacterSessionCombatantArgsSchema = Schema.Struct({
-  kind: Schema.Literal("characterSession").pipe(
-    Schema.annotate({
-      description: "Battle combatant source: finalized character session.",
-    }),
-  ),
+  kind: Schema.Literal("characterSession"),
   characterId: NonEmptyTrimmedStringSchema.pipe(
     Schema.annotate({
       description:
@@ -69,11 +65,7 @@ const CharacterSessionCombatantArgsSchema = Schema.Struct({
   ),
 });
 const StatBlockCombatantArgsSchema = Schema.Struct({
-  kind: Schema.Literal("statBlock").pipe(
-    Schema.annotate({
-      description: "Battle combatant source: SRD Stat Block catalog record.",
-    }),
-  ),
+  kind: Schema.Literal("statBlock"),
   statBlockId: StatBlockId.pipe(
     Schema.annotate({
       description: "SRD Stat Block id from list_stat_blocks.",
@@ -105,16 +97,8 @@ const StatBlockCombatantArgsSchema = Schema.Struct({
   admissionSource: Schema.Struct({
     kind: Schema.Literal("encounterParticipant"),
   }),
-  currentHp: Schema.optionalKey(NonNegativeIntegerSchema).pipe(
-    Schema.annotate({
-      description: "Optional non-negative current HP override.",
-    }),
-  ),
-  tempHp: Schema.optionalKey(NonNegativeIntegerSchema).pipe(
-    Schema.annotate({
-      description: "Optional non-negative Temporary Hit Points.",
-    }),
-  ),
+  currentHp: Schema.optionalKey(NonNegativeIntegerSchema),
+  tempHp: Schema.optionalKey(NonNegativeIntegerSchema),
 });
 export const BattleCombatantArgsSchema = Schema.Union([
   CharacterSessionCombatantArgsSchema,
@@ -162,27 +146,12 @@ const StartBattleToolArgsSchema = Schema.Struct({
   initiativeMode: InitiativeStartModeSchema.pipe(
     Schema.annotate({
       description:
-        "Use direct for an already supplied Initiative score or initialSetup to retain the SDK-owned setup for supported swaps and finalization. This field is required.",
+        "Use direct for an already supplied Initiative score or initialSetup to retain the SDK-owned setup for supported swaps and finalization.",
     }),
   ),
-  initialCombatants: Schema.NonEmptyArray(BattleCombatantArgsSchema).pipe(
-    Schema.annotate({
-      description:
-        "Non-empty initial combatant roster. Each combatant comes from a finalized character session or an ordinary SRD Stat Block.",
-    }),
-  ),
-  companionAdmissions: Schema.Array(CompanionAdmissionArgsSchema).pipe(
-    Schema.annotate({
-      description:
-        "Explicit retained-companion admissions. Use an empty array when no retained companion enters the battle.",
-    }),
-  ),
-}).pipe(
-  Schema.annotate({
-    description:
-      "Start a battle session from an initial combatant roster. Provide caller-supplied Initiative for every combatant.",
-  }),
-);
+  initialCombatants: Schema.NonEmptyArray(BattleCombatantArgsSchema),
+  companionAdmissions: Schema.Array(CompanionAdmissionArgsSchema),
+});
 
 type StartBattleToolArgs = typeof StartBattleToolArgsSchema.Type;
 export type BattleCombatantArgs = typeof BattleCombatantArgsSchema.Type;

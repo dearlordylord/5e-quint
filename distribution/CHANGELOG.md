@@ -11,6 +11,27 @@
   damage's `afterDamageSequenceWithPrimaryAttackFollowUp`. As with the other
   uses at a hit, a Reaction attack's Cunning Strike opens none.
 
+- MCP tool guidance omits repeated schema and validation instructions while
+  retaining task, ownership and discovery guidance. Accepted arguments and
+  runtime behavior remain unchanged.
+
+- SDK package documentation derives installation requirements, exports and import
+  examples from the package manifest and executable packed-consumer example.
+  MCP client setup derives its package argument and Node requirement from the
+  manifest; documentation links the executable encounter instead of duplicating
+  its numeric results in a dialogue.
+
+- MCP argument errors now report independent invalid fields and array entries
+  together, including malformed creation fills. Error codes and accepted input
+  schemas remain unchanged.
+
+- A hit's order continues after a Reaction incapacitates its attacker, so
+  the damage of the established hit can still be resolved. Starting a smite
+  or Ensnaring Strike later in that order checks the attacker's ability to
+  cast and available resources again, before asking for Counterspell facts
+  or opening a casting window. An Incapacitated attacker cannot start that
+  Bonus Action spell.
+
 - Ensnaring Strike (cast with a "Bonus Action, which you take immediately
   after hitting a creature") is now a use at a weapon attack's hit that acts
   on the creature hit, ordered with the hit's other things (ASSUMPTIONS.md

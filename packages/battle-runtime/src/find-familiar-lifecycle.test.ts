@@ -539,6 +539,9 @@ function startWildCompanionDruidFixtureBattle(input: {
     readonly count: number;
   }[];
   readonly wildShapeUsesRemaining?: number;
+  readonly druidWildShapeKnownForms?: ReturnType<
+    typeof druidWildShapeKnownForms
+  >;
 }): BattleRuntimeSession {
   const result = startBattle({
     battleId: battleId("wild-companion-test"),
@@ -605,7 +608,10 @@ function startWildCompanionDruidFixtureBattle(input: {
         ],
         ...(input.wildShapeUsesRemaining === undefined
           ? {}
-          : { druidWildShapeKnownForms: druidWildShapeKnownForms() }),
+          : {
+              druidWildShapeKnownForms:
+                input.druidWildShapeKnownForms ?? druidWildShapeKnownForms(),
+            }),
       }),
     ],
   });
@@ -2027,43 +2033,50 @@ describe("Find Familiar lifecycle", () => {
     ).toEqual([{ spellLevel: 1, count: 1, expended: 1 }]);
   });
 
-  test("casts Wild Companion by spending a Wild Shape use instead of a spell slot", () => {
-    const session = startWildCompanionDruidFixtureBattle({
-      wildShapeUsesRemaining: 2,
-    });
-    const wildShapeResourcePoolRef =
-      wildShapeResourcePoolRefForFixture(session);
-    const cast = castWildCompanion({
-      state: session.state,
-      casterId,
-      ammunitionStocks: [],
-      catalog: statBlockCatalog,
-      mechanics: familiarMechanics,
-      selection: { tag: "normalNamedForm", formId: "owl" },
-      spend: {
-        kind: "wildShapeUse",
-        resourcePoolRef: wildShapeResourcePoolRef,
-      },
-      familiarId,
-      initiative: initiativeScore(18),
-      placement: { kind: "unoccupiedSpaceWithinSpellRange" },
-    });
+  test.each([true, false])(
+    "casts Wild Companion by spending a Wild Shape use instead of a spell slot (known forms available: %s)",
+    (formsAvailable) => {
+      const session = startWildCompanionDruidFixtureBattle({
+        wildShapeUsesRemaining: 2,
+        druidWildShapeKnownForms: formsAvailable
+          ? druidWildShapeKnownForms()
+          : [],
+      });
+      const wildShapeResourcePoolRef =
+        wildShapeResourcePoolRefForFixture(session);
+      const cast = castWildCompanion({
+        state: session.state,
+        casterId,
+        ammunitionStocks: [],
+        catalog: statBlockCatalog,
+        mechanics: familiarMechanics,
+        selection: { tag: "normalNamedForm", formId: "owl" },
+        spend: {
+          kind: "wildShapeUse",
+          resourcePoolRef: wildShapeResourcePoolRef,
+        },
+        familiarId,
+        initiative: initiativeScore(18),
+        placement: { kind: "unoccupiedSpaceWithinSpellRange" },
+      });
 
-    expect(cast.tag).toBe("resolved");
-    if (cast.tag !== "resolved") return;
-    const updatedDruid = cast.state.combatants.get(casterId);
-    expect(
-      updatedDruid?.origin.kind === "character"
-        ? updatedDruid.origin.resources.find(
-            (resource) => resource.resourcePoolRef === wildShapeResourcePoolRef,
-          )
-        : undefined,
-    ).toMatchObject({ usesRemaining: 1 });
-    expect(spawnedCompanionForOwner(cast.state, casterId)).toMatchObject({
-      formAccess: "spawnedCompanion",
-      creatureTypeOverride: "fey",
-    });
-  });
+      expect(cast.tag).toBe("resolved");
+      if (cast.tag !== "resolved") return;
+      const updatedDruid = cast.state.combatants.get(casterId);
+      expect(
+        updatedDruid?.origin.kind === "character"
+          ? updatedDruid.origin.resources.find(
+              (resource) =>
+                resource.resourcePoolRef === wildShapeResourcePoolRef,
+            )
+          : undefined,
+      ).toMatchObject({ usesRemaining: 1 });
+      expect(spawnedCompanionForOwner(cast.state, casterId)).toMatchObject({
+        formAccess: "spawnedCompanion",
+        creatureTypeOverride: "fey",
+      });
+    },
+  );
 
   test("Wild Companion recast keeps its embodied identity and Hit Points while adopting a new form", () => {
     const session = startWildCompanionDruidFixtureBattle({

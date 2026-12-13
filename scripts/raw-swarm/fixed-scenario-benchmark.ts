@@ -684,19 +684,13 @@ export function fixedBenchmarkScratchInputManifestPrompt(input: {
 
 const FIXED_BENCHMARK_PREPARATION_SANDBOX = "danger-full-access" as const;
 
-const READ_ONLY_SOURCE_REVIEW_INSTRUCTION =
-  " Do not execute typecheck, Node, or client commands during this preparation call; later deterministic benchmark commands own executable validation. Use only the read commands listed by the scratch isolation instructions.";
-
 export const FIXED_BENCHMARK_SOURCE_REVIEW_PROMPTS = {
   scenarioCharacterAuthoring:
-    "Read BENCHMARK_CONTEXT.md, including its complete emitted public declaration bundle, plus SCENARIO_CHARACTERS.md, SCENARIO.md, and SCENARIO_REVIEW.json. Review characters.ts and leave it byte-identical to the existing zero-sheet source. Do not invent Character Sheets." +
-    READ_ONLY_SOURCE_REVIEW_INSTRUCTION,
+    "Read BENCHMARK_CONTEXT.md, including its complete emitted public declaration bundle, plus SCENARIO_CHARACTERS.md, SCENARIO.md, and SCENARIO_REVIEW.json. Review characters.ts and leave it byte-identical to the existing zero-sheet source. Do not invent Character Sheets.",
   scenarioSetupNeutralAuthoring:
-    "Read BENCHMARK_CONTEXT.md, including its complete emitted public declaration bundle, plus SCENARIO_SETUP.md, SCENARIO.md, SCENARIO_REVIEW.json, CHARACTERS.json, and STAT_BLOCKS.json. Review setup.ts as the exact neutral source and leave it byte-identical." +
-    READ_ONLY_SOURCE_REVIEW_INSTRUCTION,
+    "Read BENCHMARK_CONTEXT.md, including its complete emitted public declaration bundle, plus SCENARIO_SETUP.md, SCENARIO.md, SCENARIO_REVIEW.json, CHARACTERS.json, and STAT_BLOCKS.json. Review setup.ts as the exact neutral source and leave it byte-identical.",
   scenarioSetupControllerAuthoring:
-    "Read BENCHMARK_CONTEXT.md, including its complete emitted public declaration bundle, plus SCENARIO_SETUP_CONTROLLER.md, NEUTRAL_SETUP.ts, SCENARIO.md, and SCENARIO_REVIEW.json. Review setup.ts as the exact controller-retained source, preserve fixed facts, and leave it byte-identical." +
-    READ_ONLY_SOURCE_REVIEW_INSTRUCTION,
+    "Read BENCHMARK_CONTEXT.md, including its complete emitted public declaration bundle, plus SCENARIO_SETUP_CONTROLLER.md, NEUTRAL_SETUP.ts, SCENARIO.md, and SCENARIO_REVIEW.json. Review setup.ts as the exact controller-retained source, preserve fixed facts, and leave it byte-identical.",
 } as const;
 
 const BENCHMARK_PREPARATION_RG_OPTIONS = new Set(["-F", "-i", "-n", "-o"]);

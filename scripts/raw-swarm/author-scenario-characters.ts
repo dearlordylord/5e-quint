@@ -157,7 +157,7 @@ async function main(args: readonly string[]): Promise<void> {
         [
           "Read CAPABILITY_CONTEXT.md, SCENARIO_CHARACTERS.md, SCENARIO.md, SCENARIO_REVIEW.json, and only the declarations needed for the listed public operations.",
           "Edit characters.ts into one faithful controller-owned ordinary TypeScript character composition.",
-          "Run both documented commands and iterate until the module is ready or returns a precise public-SDK obstruction.",
+          "Iterate until the module is ready or returns a precise public-SDK obstruction.",
           "Do not inspect paths outside this scratch consumer.",
         ].join(" "),
       ],

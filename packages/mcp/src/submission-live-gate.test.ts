@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   selectedSubmissionReviewCaseIdentities,
   sha256,
-} from "./submission-candidate-evidence.ts";
+} from "./submission-candidate-static.ts";
 import { evaluateLiveSubmission } from "./submission-live-gate.ts";
 
 const release = "a".repeat(40);
@@ -25,23 +25,19 @@ const components = {
   terms: sha256(live.terms),
   reviewPolicy: sha256({ policy: true }),
   behaviorResults: sha256({ behavior: true }),
-  skillSource: sha256({ skill: true }),
-  localSkillEvaluation: sha256({ evaluation: true }),
   submissionCaseInventory: sha256({ cases: true }),
 };
 const fingerprint = sha256({
   release,
   publisherName,
   components,
-  localSkillEvaluationStatus: "passed",
 });
 const candidate = {
-  schema: "dnd.srd-oracle.submission-candidate.v2",
+  schema: "dnd.srd-oracle.submission-candidate.v3",
   release,
   publisherName,
   fingerprint,
   components,
-  localSkillEvaluationStatus: "passed",
   generatedAt: "2026-09-18T10:00:00.000Z",
 };
 const deploymentAttestation = {
@@ -158,6 +154,36 @@ describe("live submission gate", () => {
     ).toEqual([]);
   });
 
+  test("rejects retired fields and missing required candidate evidence", () => {
+    for (const retiredCandidate of [
+      { ...candidate, schema: "dnd.srd-oracle.submission-candidate.v2" },
+      { ...candidate, localSkillEvaluationStatus: "passed" },
+      {
+        ...candidate,
+        components: { ...components, skillSource: sha256("retired") },
+      },
+      {
+        ...candidate,
+        components: Object.fromEntries(
+          Object.entries(components).filter(([name]) => name !== "privacy"),
+        ),
+      },
+    ]) {
+      expect(
+        evaluateLiveSubmission({
+          candidate: retiredCandidate,
+          deploymentAttestation,
+          publicationAttestation,
+          live,
+          packageDigest,
+          now: new Date("2026-09-19T13:00:00.000Z"),
+        }),
+      ).toContainEqual(
+        expect.objectContaining({ code: "INVALID_CANDIDATE_EVIDENCE" }),
+      );
+    }
+  });
+
   test("accumulates mismatched, stale, and incomplete evidence", () => {
     const issues = evaluateLiveSubmission({
       candidate: {
@@ -250,7 +276,6 @@ describe("live submission gate", () => {
       release,
       publisherName,
       components: changedComponents,
-      localSkillEvaluationStatus: "passed",
     });
     const issues = evaluateLiveSubmission({
       candidate: {

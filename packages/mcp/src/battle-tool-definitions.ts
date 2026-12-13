@@ -42,8 +42,7 @@ export const battleToolDefinitionsByName = {
   [battleToolNames.selectStatBlock]: {
     name: battleToolNames.selectStatBlock,
     title: "Select Stat Block",
-    description:
-      "Select an SRD Stat Block for the battle session. This stores only the Stat Block id in the MCP session.",
+    description: "Select an SRD Stat Block for the battle session.",
     inputSchema: selectStatBlockInputSchema,
     annotations: DESTRUCTIVE_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpOutputJsonSchema(SelectStatBlockOutputSchema),
@@ -52,7 +51,7 @@ export const battleToolDefinitionsByName = {
     name: battleToolNames.startBattle,
     title: "Start Battle",
     description:
-      "Start a battle session from finalized Character Builds and selected SRD Stat Blocks. When list_stat_blocks exposes alternative Sizes, provide one authored size on that Stat Block combatant. The caller must provide Initiative scores for every combatant; choose initialSetup to keep the SDK-owned Initiative setup open for the battle_lifecycle surface.",
+      "Start a battle session from finalized Character Builds and selected SRD Stat Blocks. Choose initialSetup to keep Initiative setup open for battle_lifecycle; otherwise use direct.",
     inputSchema: startBattleInputSchema,
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpModelOutputJsonSchema(
@@ -75,8 +74,7 @@ export const battleToolDefinitionsByName = {
   [battleToolNames.readBattleState]: {
     name: battleToolNames.readBattleState,
     title: "Read Battle State",
-    description:
-      "Return the current battle-runtime checkpoint/frontier envelope and MCP session summary.",
+    description: "Read the current Battle state.",
     inputSchema: readBattleStateInputSchema,
     annotations: READ_ONLY_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpModelOutputJsonSchema(
@@ -88,7 +86,7 @@ export const battleToolDefinitionsByName = {
     name: battleToolNames.discoverBattleActs,
     title: "Discover Battle Acts",
     description:
-      "Read the Battle's current checkpoint/frontier and available acts without changing state. Call after start_battle or any Battle mutation to learn whether setup, pending holes, or executable acts are present; copy a returned subject exactly into resolve_battle_act when initialHoles is empty, otherwise use fill_battle_hole. If the frontier contains pending holes or an interrupt decision, finish it before choosing another act. Returns the same envelope as read_battle_state.",
+      "Read the Battle's current checkpoint/frontier and available acts without changing state. Call after start_battle or any Battle mutation to learn whether setup, pending holes, or executable acts are present; copy a returned subject exactly into resolve_battle_act when initialHoles is empty, otherwise use fill_battle_hole. If the frontier contains pending holes or an interrupt decision, finish it before choosing another act.",
     inputSchema: discoverBattleActsInputSchema,
     annotations: READ_ONLY_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpModelOutputJsonSchema(
@@ -99,8 +97,7 @@ export const battleToolDefinitionsByName = {
   [battleToolNames.fillBattleHole]: {
     name: battleToolNames.fillBattleHole,
     title: "Fill Battle Hole",
-    description:
-      "Fill one hole for a selected battle act subject. MCP retains the base session, subject, and accepted fills while the battle runtime advances the checkpoint/frontier envelope.",
+    description: "Fill one hole for a selected battle act subject.",
     inputSchema: fillBattleHoleInputSchema,
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpModelOutputJsonSchema(
@@ -112,7 +109,7 @@ export const battleToolDefinitionsByName = {
     name: battleToolNames.resolveBattleAct,
     title: "Resolve Battle Act",
     description:
-      "Execute a currently available Battle act whose initialHoles is empty, using its exact subject from discover_battle_acts. This requires an active Battle with no pending fills; use fill_battle_hole for acts that require input. The operation applies the act's effects and resource costs, stores the updated Battle, and may return further required input or reactions. Do not repeat a successful call blindly; creatureFalls also accepts table-supplied reactionSpellTargetFacts.",
+      "Execute a currently available Battle act whose initialHoles is empty, using its exact subject from discover_battle_acts. Use fill_battle_hole for acts that require input or returned reactions. Do not repeat a successful call blindly; creatureFalls also accepts table-supplied reactionSpellTargetFacts.",
     inputSchema: resolveBattleActInputSchema,
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpModelOutputJsonSchema(
@@ -124,7 +121,7 @@ export const battleToolDefinitionsByName = {
     name: battleToolNames.endTurn,
     title: "End Turn",
     description:
-      "End the current combatant's turn in an active Battle after all pending fills are resolved. Use actorId for the current actor in the returned Battle state. The operation applies end-of-turn effects and stores the result; the response may require hole fills or reaction decisions before play advances. Continue from the returned frontier with fill_battle_hole when required. Use end_battle to finish the entire Battle.",
+      "End the current combatant's turn after all pending fills are resolved. Use actorId for the current actor in the returned Battle state. Continue from the returned frontier with fill_battle_hole when required. Use end_battle to finish the entire Battle.",
     inputSchema: endTurnInputSchema,
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpModelOutputJsonSchema(
@@ -136,7 +133,7 @@ export const battleToolDefinitionsByName = {
     name: battleToolNames.cancelBattleAction,
     title: "Cancel unanswered Battle action",
     description:
-      "Cancel a selected Battle action before any input has been accepted or checkpoint progress committed. Preserve the exact Battle checkpoint and turn. Answered actions, runtime event reports, and Reaction continuations must be completed instead. On success, read_battle_state returns the refreshed actions. A rejection preserves the current continuation and explains why cancellation is unavailable.",
+      "Cancel a selected Battle action before any input has been accepted or checkpoint progress committed. Answered actions, runtime event reports, and Reaction continuations must be completed instead. On success, read_battle_state returns the refreshed actions.",
     inputSchema: cancelBattleActionInputSchema,
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpOutputJsonSchema(BattleActionCancelledOutputSchema),

@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const IMPORT_RE = /from "((?:\.\/|\.\.\/)[A-Za-z0-9/-]+)"/g;
+const IMPORT_RE = /from "((?:\.\/|\.\.\/)[A-Za-z0-9/_.-]+)"/g;
 const RUN_RE = /^\s*run\s+([A-Za-z_][A-Za-z0-9_]*)\b/gm;
 
 function toRepoPath(root, file) {

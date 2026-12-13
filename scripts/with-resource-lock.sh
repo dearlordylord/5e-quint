@@ -147,10 +147,17 @@ trap release_holder EXIT
 echo "[$event_name] acquired: ${1##*/} at $(date -u +%Y-%m-%dT%H:%M:%SZ) after ${waited_milliseconds}ms" >&2
 export DND_RESOURCE_LOCK_KIND="$lock_kind"
 
+# Native TypeScript uses Go; Node heap flags alone do not bound its memory.
+# GOMEMLIMIT is a GC target, not a hard RSS limit. Explicit operator settings
+# remain available for checks that need a larger host.
+export GOMEMLIMIT="${GOMEMLIMIT:-3GiB}"
+export GOMAXPROCS="${GOMAXPROCS:-2}"
+export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=3072}"
+
 (( pending_signal_status == 0 )) || exit "$pending_signal_status"
 set +e
 execution_deadline_ms=$(( $(date +%s%3N) + execution_budget_ms ))
-supervision_run_command "$event_name" "$execution_deadline_ms" "$@"
+supervision_run_command "$event_name" "$execution_deadline_ms" nice -n 10 "$@"
 status=$?
 set -e
 trap - HUP INT TERM

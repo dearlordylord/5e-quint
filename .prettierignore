@@ -45,3 +45,6 @@ plans/raw-coverage/REPORT.md
 
 # Canonical continuation descriptors are exact generator bytes.
 packages/mcp/src/play-session-continuation-descriptor.gen.ts
+
+# SRD line spans are provenance; the pinned-PDF and corpus gates own these bytes.
+.references/srd-5.2.1/**/*.md

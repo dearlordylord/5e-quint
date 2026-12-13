@@ -402,9 +402,8 @@ function astChildren(ast: AST.AST): readonly AST.AST[] {
       return ast.types;
     case "Suspend":
       return [ast.thunk()];
-    default:
-      return [];
   }
+  return [];
 }
 
 function leafChecks(

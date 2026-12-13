@@ -47,18 +47,7 @@ Distinguish an SDK/runtime bug from a direct-SDK adapter defect, invalid player
 continuation, invalid scenario, unsupported capability, corpus ambiguity,
 assumption divergence, or reviewer error.
 
-The hash-checking exact-sequence extractor remains available to an operator for
-a separately retained drill-down after this review. It is not a command for
-this one-turn review invocation. A later review that consumes extracted records is a
-separate measured invocation. The extractor command is:
-
-{{EXTRACT_COMMAND}}
-
-The operator chooses fresh output and provenance paths for each extraction. The extractor
-revalidates transcript path, byte size, SHA-256, schema, sequence, lineage, and
-call correspondence without reexecuting the SDK. Cite every extracted
-sequence and preserve its provenance file. Do not claim that the derived
-audit can reconstruct omitted results.
+Do not claim that the derived audit can reconstruct omitted results.
 
 {{POST_PLAY_REVIEW_CONTEXT_DESCRIPTION}}
 
@@ -72,13 +61,10 @@ transcriptSha256 to the lowercase SHA-256 of the exact transcript file bytes.
 Classify invalid or implausible player-authored decisions as player-invalid;
 reserve scenario-invalid for a defect in the authored scenario itself.
 
-Return only the JSON object required by the provided output schema. Every
-verdict needs a concise claim and concrete evidence naming SDK call sequences
+Every verdict needs a concise claim and concrete evidence naming SDK call sequences
 or setup evidence, artifact facts, and local RAW citations. Include passes for
 material claims that survive review, not merely failures.
 Every verdict evidence string must contain at least one literal exact marker of
 the form `SDK sequence N`, `setup.ts:N`, `characters.ts:N`, or `transcript
 header`. Other artifact and RAW citations remain required where relevant but
 do not replace that exact execution/setup citation.
-Repeat `SDK sequence N` for each call being cited; do not abbreviate several
-citations as a bare number list.

@@ -59,6 +59,24 @@ describe("Stat Block ingest boundary", () => {
     ]);
   });
 
+  test.each(["5etools", "5e-tools"])(
+    "rejects the structured-input source %s as authored provenance",
+    (kind) => {
+      const rejected = decodeStatBlockRecords([
+        {
+          ...goblinWarriorInput,
+          provenance: { kind, section: "synthetic-cross-check-input" },
+        },
+      ]);
+      expect(rejected).toMatchObject({
+        tag: "rejected",
+        issues: [{ code: "statBlockDecodeFailed", inputOrdinal: 1 }],
+        decodedRecords: [],
+      });
+      expect(decodeStatBlockRecords([goblinWarriorInput]).tag).toBe("decoded");
+    },
+  );
+
   test("builds a homogeneous SRD catalog and rejects duplicate records", () => {
     const decoded = decodeStatBlockRecords([goblinWarriorInput]);
     expect(decoded.tag).toBe("decoded");

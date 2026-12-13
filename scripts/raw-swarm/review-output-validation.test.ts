@@ -103,6 +103,46 @@ describe("review output validation", () => {
     ).toMatchObject({ tag: "invalid", reason: "evidenceMismatch" });
   });
 
+  test.each([
+    "SDK sequence 1 records it.",
+    "SDK sequence 1 and SDK sequence 2 record it.",
+    "SDK sequence 1, SDK sequence 2 record it.",
+    "setup.ts:1-2 records it.",
+    "characters.ts:1 records it.",
+    "transcript header records it.",
+  ])("accepts individually marked or artifact evidence: %s", (evidence) => {
+    expect(
+      validateReviewOutput(
+        { ...review, verdicts: [{ ...review.verdicts[0], evidence }] },
+        identity,
+        { ...evidenceCatalog, sequences: new Set([1, 2]) },
+      ),
+    ).toMatchObject({ tag: "valid" });
+  });
+
+  test.each([
+    "SDK sequence 1, 2 record it.",
+    "SDK sequence 1 and 2 record it.",
+    "SDK sequence 1-2 record it.",
+    "SDK sequences 1 and 2 record it.",
+    "sequence 1 records it.",
+    "SDK seq 1 records it.",
+    "SDK sequence #1 records it.",
+    "sdk sequence 1 records it.",
+    "SDK sequence 01 records it.",
+    "SDK sequence 1, 2 and transcript header record it.",
+    "setup.ts:1 and SDK sequence 1, 2 record it.",
+    "SDK sequence 1 and SDK sequence 999 record it.",
+  ])("rejects abbreviated or invalid sequence evidence: %s", (evidence) => {
+    expect(
+      validateReviewOutput(
+        { ...review, verdicts: [{ ...review.verdicts[0], evidence }] },
+        identity,
+        { ...evidenceCatalog, sequences: new Set([1, 2]) },
+      ),
+    ).toMatchObject({ tag: "invalid", reason: "evidenceMismatch" });
+  });
+
   test("bounds setup and character citations to packet sources", () => {
     const packet = {
       audit: {

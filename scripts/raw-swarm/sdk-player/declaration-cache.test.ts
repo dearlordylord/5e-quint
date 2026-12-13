@@ -48,6 +48,7 @@ function fixture() {
         emitDeclarationOnly: true,
         module: "NodeNext",
         moduleResolution: "NodeNext",
+        lib: ["ES5"],
         types: [],
       },
     }),
@@ -100,6 +101,32 @@ test("creates missing destination parents before exposing a cached declaration",
   );
   expect(emit(f, "another")).toEqual({ kind: "ok", cache: "hit" });
   expect(f.compilations()).toBe(1);
+});
+
+test("unrelated sibling churn above the package boundary does not repeat compilation", () => {
+  const f = fixture();
+  writeFileSync(
+    f.input.config,
+    JSON.stringify({
+      files: ["value.ts"],
+      compilerOptions: { noLib: true, types: [] },
+    }),
+  );
+  writeFileSync(join(f.source, "package.json"), '{"type":"module"}');
+  let compilations = 0;
+  f.input.compile = (directory) => {
+    compilations++;
+    writeFileSync(
+      join(directory, "value.d.ts"),
+      'export declare const value: "first";\n',
+    );
+    const unrelated = mkdtempSync(join(f.root, "unrelated-declaration-churn-"));
+    rmSync(unrelated, { recursive: true });
+    return { kind: "ok" };
+  };
+  expect(emit(f, "one")).toEqual({ kind: "ok", cache: "miss" });
+  expect(emit(f, "two")).toEqual({ kind: "ok", cache: "hit" });
+  expect(compilations).toBe(1);
 });
 
 test("review metadata changes do not discard a strictly admitted compilation", async () => {
@@ -343,29 +370,80 @@ test("a corrupt entry becoming a valid concurrent winner is not removed or overw
   expect(emit(f, "three")).toEqual({ kind: "ok", cache: "hit" });
   expect(f.compilations()).toBe(2);
 });
-test("the full production native closure and consulted paths are admitted by the pinned trace adapter", () => {
+test("production capture reuses a tiny admitted artifact across isolated scratch churn", () => {
   const f = fixture(),
-    repo = resolve(".");
+    repo = resolve("."),
+    manifest = resolve("scripts/raw-swarm/sdk-player/package.json");
+  expect(existsSync(manifest)).toBe(false);
   let calls = 0;
-  const result = emitCachedDeclarations({
+  const input = {
     ...f.input,
     repoRoot: repo,
     config: resolve("scripts/raw-swarm/sdk-player/declarations.tsconfig.json"),
     ownerPaths: [resolve("scripts/raw-swarm/sdk-player/declaration-cache.ts")],
     copiedPaths: [resolve("packages/shared/src/non-empty-array.d.ts")],
-    destination: join(f.root, "destinations", "production"),
-    compile() {
+    compile(directory: string) {
       calls++;
-      return { kind: "failure", message: "Stop before production compilation" };
+      writeFileSync(
+        join(directory, "value.d.ts"),
+        'export declare const value: "first";\n',
+      );
+      const unrelated = mkdtempSync(
+        join(f.root, "production-declaration-churn-"),
+      );
+      rmSync(unrelated, { recursive: true });
+      return { kind: "ok" as const };
     },
-  });
-  expect(result).toEqual({
-    kind: "failure",
-    message: "Stop before production compilation",
-  });
+  };
+  const emitProduction = (name: string) =>
+    emitCachedDeclarations({
+      ...input,
+      destination: join(f.root, "destinations", name),
+    });
+  expect(emitProduction("first")).toEqual({ kind: "ok", cache: "miss" });
   expect(calls).toBe(1);
-  expect(entries(f)).toEqual([]);
+  const unrelated = mkdtempSync(join(f.root, "production-declaration-churn-"));
+  rmSync(unrelated, { recursive: true });
+  expect(emitProduction("reuse")).toEqual({ kind: "ok", cache: "hit" });
+  expect(calls).toBe(1);
+  writeFileSync(manifest, '{"type":"module"}\n', { flag: "wx" });
+  try {
+    expect(emitProduction("nearer-manifest")).toEqual({
+      kind: "ok",
+      cache: "miss",
+    });
+    expect(calls).toBe(2);
+  } finally {
+    rmSync(manifest);
+  }
+}, 120_000);
+
+test("a directory named package.json does not hide the enclosing manifest", () => {
+  const f = fixture();
+  writeFileSync(
+    f.input.config,
+    JSON.stringify({
+      files: ["value.ts"],
+      compilerOptions: { noLib: true, types: [] },
+    }),
+  );
+  mkdirSync(join(f.source, "package.json"));
+  writeFileSync(join(f.root, "package.json"), '{"type":"module"}');
+  let calls = 0;
+  f.input.compile = (directory) => {
+    calls++;
+    writeFileSync(
+      join(directory, "value.d.ts"),
+      'export declare const value: "first";\n',
+    );
+    return { kind: "ok" };
+  };
+  expect(emit(f, "one")).toEqual({ kind: "ok", cache: "miss" });
+  writeFileSync(join(f.root, "package.json"), '{"type":"commonjs"}');
+  expect(emit(f, "two")).toEqual({ kind: "ok", cache: "miss" });
+  expect(calls).toBe(2);
 });
+
 test("ambiguous quoted paths fail closed before strict compilation", () => {
   const f = fixture(),
     ambiguous = join(f.source, "ambiguous,folder");

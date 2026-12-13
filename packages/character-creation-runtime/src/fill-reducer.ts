@@ -41,6 +41,7 @@ import {
   nonEmptyReadonlyArray,
   type BackgroundAbilityScoreIncreaseSelection,
   type CharacterAlignment,
+  type CharacterChoiceSelection,
   type CharacterDraft,
   type CharacterDraftSelections,
   type CharacterDraconicAncestrySelection,
@@ -1114,24 +1115,27 @@ export function applyUnitFill(
   }
 
   const replacement = {
-    kind: "unitChoice" as const,
+    kind: "unitChoice",
     source: acceptedFill.hole.source,
     options: acceptedFill.options,
-  };
-  const existingSelectionIndex = selections.choices.findIndex(
-    (selection) =>
-      selection.kind === "unitChoice" &&
-      sameCreationHoleSource(selection.source, acceptedFill.hole.source),
-  );
+  } satisfies CharacterChoiceSelection;
+  const { choices } = selections;
+  const matchesSource = (selection: CharacterChoiceSelection) =>
+    sameCreationHoleSource(selection.source, replacement.source);
+  const firstMatchIndex = choices.findIndex(matchesSource);
 
   return Result.succeed({
     ...selections,
     choices:
-      existingSelectionIndex === -1
-        ? [...selections.choices, replacement]
-        : selections.choices.map((selection, index) =>
-            index === existingSelectionIndex ? replacement : selection,
-          ),
+      firstMatchIndex === -1
+        ? [...choices, replacement]
+        : [
+            ...choices.slice(0, firstMatchIndex),
+            replacement,
+            ...choices
+              .slice(firstMatchIndex + 1)
+              .filter((choice) => !matchesSource(choice)),
+          ],
   });
 }
 

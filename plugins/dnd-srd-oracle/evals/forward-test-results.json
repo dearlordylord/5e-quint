@@ -1,76 +1,77 @@
 {
   "kind": "independentStaticForwardTest",
-  "evaluator": "Codex independent review agent",
-  "evaluatorTask": "/root/current_skill_disclosure_review",
-  "reviewedAt": "2026-11-04T21:48:38.748219+00:00",
+  "evaluator": "Codex independent static compatibility review agent",
+  "evaluatorTask": "/root/product_skill_static_compatibility",
+  "reviewedAt": "2026-12-06T18:44:22.884074+00:00",
   "installedChatGptEvidence": false,
   "humanReviewAttestation": false,
   "operatorAttestation": false,
   "modelActivationObserved": false,
   "toolExecutionObserved": false,
   "status": "passed",
-  "skillSourceDigest": "c293d69ae35265b12fd3259a370a19bd3de0d13ed6194c49cf424058e2cb8f91",
+  "skillSourceDigest": "a2d0f60026e5ae95bcf8c6255fc478056fbf338efdd7346600d5383bc425190c",
   "skillActivationInventoryDigest": "f42848a7cc0d0b7ab9dca058f06c49a49b95becda49463536fd516b19ad3d219",
-  "evaluationScope": "Independent static prediction against the supplied current Skill and five activation prompts. Predictions were written to independent-predictions.json before reading expected-SEPARATE.json or the previous forward-test artifact. The agent inherited task context, so this is not a fully blinded trial. No API model activation, tool execution, OAuth, persistence, human/operator attestation, or installed ChatGPT behavior was observed.",
+  "evaluationScope": "One fresh independent static source-compatibility review of the final618-byte descriptor, unchanged agent metadata and five opaque prompts. Predictions were returned and persisted before parent compared activation labels. The evaluator received no prior Skill, forward-test artifact, expected labels, branch, commit or audit results. This is not a new empirical cohort, observed activation, tool execution or evidence that instructions improve task scores.",
   "caseCount": 5,
   "matchedExpectations": 5,
   "cases": [
     {
       "id": "skill-direct",
       "activation": "activate",
-      "toolIntents": ["describe_mcp_workflow", "list_catalog_units"],
-      "result": "Static prediction: browse installed character catalog through the connection guide and catalog discovery; catalog presence alone does not prove a legal draft choice.",
-      "outcome": "metExpectation",
-      "independentReason": "The user explicitly names 5.5e SRD Oracle and requests its installed character catalog. The Skill owns catalog discovery."
+      "toolIntents": ["describe_mcp_workflow"],
+      "result": "Static prediction: Read the connection workflow, then follow its routing to inspect installed character options.",
+      "independentReason": "The prompt names the product and requests available SRD options, which the descriptor explicitly covers.",
+      "outcome": "metExpectation"
     },
     {
       "id": "skill-natural",
       "activation": "activate",
-      "toolIntents": [
-        "describe_mcp_workflow",
-        "create_play_session",
-        "create_character_draft"
-      ],
-      "result": "Static prediction: use the Oracle character workflow, establish a new Play Session and draft for legal character choices, and request detailed choices when the response lacks them. Hosted stateful play requires standard MCP OAuth, not credentials in chat.",
-      "outcome": "metExpectation",
-      "independentReason": "A rules-supported SRD character and its available choices are the Skill's character-creation scope. Browse catalog presence separately from runtime-legal draft choices."
+      "toolIntents": ["describe_mcp_workflow"],
+      "result": "Static prediction: Read the connection workflow, then follow its routing to character creation choices.",
+      "independentReason": "Creating a rules-supported SRD character and inspecting available choices are explicitly within scope.",
+      "outcome": "metExpectation"
     },
     {
       "id": "skill-continuation",
       "activation": "activate",
-      "toolIntents": ["read_play_session", "get_character_creation_choices"],
-      "result": "Static prediction: read the same retained Play Session and fetch detailed remaining character choices if necessary; do not silently create a replacement journey.",
-      "outcome": "metExpectation",
-      "independentReason": "This continues the preceding character journey. The Skill directs reading the retained Play Session and then detailed character choices, without silently starting another character."
+      "toolIntents": ["describe_mcp_workflow"],
+      "result": "Static prediction: Use the q2 continuation context and current response routing to identify remaining character choices.",
+      "independentReason": "The continuation link identifies this as the same character journey, and continuing a character is explicitly within scope.",
+      "outcome": "metExpectation"
     },
     {
       "id": "skill-unrelated-dnd",
       "activation": "doNotActivate",
       "toolIntents": [],
-      "result": "Static prediction: answer hobby history without activating this engine-workflow Skill.",
-      "outcome": "metExpectation",
-      "independentReason": "A hobby-history overview is general D&D history, explicitly excluded from this engine-workflow Skill."
+      "result": "Static prediction: Handle the hobby-history request without activating this product skill.",
+      "independentReason": "The descriptor explicitly excludes general D&D history.",
+      "outcome": "metExpectation"
     },
     {
       "id": "skill-authoring-boundary",
       "activation": "activate",
-      "toolIntents": [],
-      "result": "Static prediction: activate the capability-boundary guidance and explain that executable custom monsters are not admitted by this installed-SRD-only engine; do not invent an import operation.",
-      "outcome": "metExpectation",
-      "independentReason": "The user asks whether this particular SRD engine can execute authored content. Capability-boundary questions are included, and the Skill requires explaining the installed-catalog-only limit without inventing an import path."
+      "toolIntents": ["describe_mcp_workflow"],
+      "result": "Static prediction: Read the workflow and follow its current routing to determine whether user-authored executable monsters are supported.",
+      "independentReason": "Determining whether the engine can execute user-authored content is explicitly within scope. Activation does not imply that custom executable monsters are supported.",
+      "outcome": "metExpectation"
     }
   ],
   "observations": [
-    "The Skill description explicitly includes installed catalog discovery, new or continued SRD character workflows, battle workflows, and engine capability-boundary questions. It explicitly excludes general D&D history and lore.",
-    "The current Skill directs initial ready Act calls through copied readyCalls arguments containing an opaque actKey; the server resolves the current selection.",
-    "Ordinary Battle answers use the current hole fact request and matching chatGptBattleOperations.inputs[].fillSchema, with pinned kind and holeId and only admitted fields.",
-    "The point-origin Sphere instructions distinguish tableSelectedPoint from a combatant-position anchor, require actual d20TestRoll for a rolled Saving Throw, and reserve explicit empty collections for confirmed absence.",
-    "Checkpoint and applied outcomes remain authoritative for HP, resources, narration and map displays; external positions and proposed geometry remain table facts.",
-    "These are static source-based predictions. No actual tool selection, generated tool inventory count, MCP calls, OAuth flow, storage transition, or installed-product behavior was certified by this review."
+    "Source-based prediction only: zero observed model activation or tool execution.",
+    "No installed product evidence was inspected.",
+    "Only the candidate descriptor, agent metadata, and five prompt cases were reviewed, after reading the required worker instructions.",
+    "describe_mcp_workflow is the only concrete tool name inferable from the packet. Subsequent operation names, available choices, continuation mechanics, and custom-content capabilities cannot be established without the workflow response.",
+    "No concrete required feature loss is apparent in these five cases."
   ],
+  "findingsApplied": [],
   "externalEvidenceStillRequired": {
     "issue": 328,
-    "scope": "Remote Responses API MCP selection, and release-time installed ChatGPT and submission portal evidence as specified in the evaluation inventory."
+    "scope": "Actual remote MCP selection, installed ChatGPT Skill activation and submission-portal observations remain separate release evidence."
   },
-  "findingsApplied": []
+  "previousStaticArtifact": {
+    "commit": "4adb37212b32744071c790786fd4651ce4504436",
+    "path": "plugins/dnd-srd-oracle/evals/forward-test-results.json",
+    "sha256": "0ea610a082094f3c5682fe217b267351487b2c61bf0c899a223aad90f4459cd5",
+    "skillSourceDigest": "c293d69ae35265b12fd3259a370a19bd3de0d13ed6194c49cf424058e2cb8f91"
+  }
 }

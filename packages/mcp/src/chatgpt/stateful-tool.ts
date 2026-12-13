@@ -10,7 +10,7 @@ import type {
 } from "../tool-definition-contract.ts";
 import {
   CHATGPT_TOOL_PLAN,
-  type ChatGptToolName,
+  type ChatGptDescribedToolName,
   type ChatGptToolSelection,
 } from "./operation-tool-plan.ts";
 
@@ -23,7 +23,7 @@ export type ChatGptExecutionTool = {
 };
 
 export function defineChatGptStatefulTool<
-  const Name extends ChatGptToolName,
+  const Name extends ChatGptDescribedToolName,
   A extends ChatGptStatefulInput<NoInfer<Name>>,
   I,
 >(input: {

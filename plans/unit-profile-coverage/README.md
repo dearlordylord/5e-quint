@@ -4,9 +4,6 @@ This directory is the content/profile coverage layer for authored Surface Units.
 It is intentionally separate from `plans/raw-coverage/`, which tracks coverage
 of SRD rules text spans.
 
-The proposed level-20 orchestration loop is in the
-[factory preparation guideline](../../docs/agents/level-20-workflow-preparation.md).
-
 The Unit profile matrix answers which authored Units instantiate supported
 mechanics profiles, which installed Units are explicitly unsupported or need
 widening, which authored Surface Units are not yet admitted to the Unit catalog,
@@ -15,15 +12,10 @@ and which QNT/runtime/verification owners cover each supported profile.
 Character level and spell level are separate axes: character levels 1-2 include cantrips and spell-level-1
 spells; character level 3 is the first frontier that includes spell-level-2
 spells; spell-level-3 spells belong to the later character-level-5 frontier.
-The generated reports currently include `LEVEL1_FULL_SUPPORT.md`,
-`LEVEL1_2_FULL_SUPPORT.md`, `LEVEL1_2_QNT_MBT_JOIN.md`,
-`LEVEL1_2_ULTRA_GOLDEN_SUMMARY.md`, `LEVEL1_3_FULL_SUPPORT.md`, and
-`ULTRA_GOLDEN_GATE.md`. The level-1–10 source and disposition audit is in
-`level1-10-mining-audit.json`; `level1-10-full-support.json` joins those rows to
-Unit claims. A closed inventory row is a planning disposition, not a claim that
-its behavior executes through the SDK. The [level-1–10 audit issue](https://github.com/dearlordylord/5e-quint/issues/554)
-indexes the bounded follow-up owners without turning them into a prerequisite
-for unrelated rule work.
+[Configured artifacts](../../scripts/unit-profile-coverage-config.cjs) own report
+paths. Closed inventory rows are planning dispositions, not SDK execution
+witnesses. The [level-1–10 audit issue](https://github.com/dearlordylord/5e-quint/issues/554)
+indexes bounded follow-ups without making them prerequisites for unrelated work.
 
 This lane is the authored-content breadth layer. It does not by itself prove
 that reducer-owned semantics are fully connected to the rules kernel. For any
@@ -52,98 +44,28 @@ The derived view is never authored directly.
 
 ## Claim Convention
 
-Owner artifacts use a separate claim prefix from RAW coverage:
+[Marker scanning](../../scripts/unit-profile-coverage-claim-scan.cjs) ·
+[Evidence validation](../../scripts/unit-profile-coverage-validation.cjs) ·
+[Profile vocabulary](../../scripts/unit-profile-coverage-config.cjs) ·
+[Witness kinds](../../scripts/evidence-witness-kind-config.cjs)
 
-```text
-<claim-prefix> <claim-kind> <profile-id> [<profile-id> ...]
-```
-
-where `<claim-prefix>` is `UNIT-PROFILE-COVERAGE:`.
-
-Supported claim kinds are `qnt-owner`, `runtime-owner`,
-`verification-owner:qnt-proof`, `verification-owner:focused-mbt`,
-and `verification-owner:runtime-test`.
-
-`task-claims.jsonl` is the canonical task-owner ledger. Cross-lane rules-kernel
-follow-up references use the `RKBC-*` ids declared there; selected-identity
-evidence may name a task id for replay provenance without becoming a follow-up
-owner.
-
-`unit-evidence.jsonl` records concrete Unit identity evidence. The evidence row
-does not restate profile ids; the checker derives those from `unit-claims.jsonl`
-so profile classification stays single-source. Rows use exactly `unitId` plus
-`evidence.tag`, `evidence.taskId`, and `evidence.ownerPath`; there are no
-optional evidence fields. Evidence owner paths are repo-relative source paths.
-Evidence owners must also carry a matching marker:
-
-```text
-UNIT-IDENTITY-EVIDENCE marker fields:
-<evidence-tag> <task-id> <unit-id> [<unit-id> ...]
-```
-
-`selected-identity-replay` is the evidence tag for selected Unit identity replay.
-The deterministic replay rows required by this tag are identity/wiring
-witnesses, not MBT coverage by themselves. When the same owner also executes
-QNT through `run(...)`, that second claim is deterministic QNT replay or focused
-MBT according to the owner shape; it is not implied by the tag alone.
-
-Rows with this tag also require owner-local replay markers:
-
-```text
-UNIT-IDENTITY-REPLAY marker fields:
-<task-id> <unit-id> <driver-action> [<driver-action> ...]
-```
-
-The checker treats these replay markers as the wiring witness for
-`selected-identity-replay`: every selected evidence row must name at least one
-driver action for that Unit id, every replay action must be declared in an
-owner-local driver schema or selected identity replay helper, and every replay
-action must match deterministic replay data for the same task and Unit id.
-When a separate QNT replay owner exists, its `UNIT-IDENTITY-QNT-REPLAY` marker
-is joined by task id, Unit id, and action set, and those actions must be
-reachable from the QNT `step` action passed to that owner.
-
-Rows with this tag must also have owner-local deterministic replay data and an
-owner-local deterministic replay test consumer. That replay test is the
-executable witness that the named actions actually run, compare the same
-projection shape, and bind the claimed Unit id at a Unit-bearing production
-boundary per claimed action. The replay marker, deterministic replay data, test
-consumer, and `unit-evidence.jsonl` are bidirectional. If a driver action name
-changes, stops matching deterministic replay data, stops binding the claimed
-Unit id during the deterministic replay, or falls out of a joined QNT replay
-owner's executable action set, the coverage check or replay test fails.
+Selected identity evidence must execute the claimed actions, compare the
+claimed projection, and bind the claimed Unit at a Unit-bearing production
+boundary for each action. Marker/data/consumer joins are checked by the linked
+validator; actual runtime binding is the replay test's responsibility. Static
+agreement alone is not proof that those actions run correctly.
 
 The deterministic replay consumer is an identity/wiring witness, not MBT
-coverage for reusable reducer semantics. Use rules-kernel focused MBT when the
-risk is sequencing, holes, reactions, resources, active-effect lifecycle, or
-interleavings.
+coverage for reusable reducer semantics.
 
-Current evidence tags are:
-
-- `deterministic-admission-projection`: a focused catalog/runtime test loads the
-  authored Unit through the production Unit catalog, or loads a public
-  mechanics-only Classic fixture through its policy fixture boundary, and proves
-  the production support/projection boundary admits it.
-- `selected-identity-replay`: an owner binds a concrete authored Unit id into
-  production runtime entrypoints, names the identity-bearing driver replay
-  actions with `UNIT-IDENTITY-REPLAY`, executes deterministic replay rows for
-  those actions, and compares QCORE-observable projections. QNT parity is a
-  separate owner claim when the file executes `run(...)`.
-
-Ultra-golden witness kinds are checked vocabulary, not prose labels:
-
-- `focused-mbt`: random-trace QNT/MBT reducer parity evidence.
-- `deterministic-qnt-replay`: closed-case QNT replay evidence; not MBT
-  coverage by itself.
-- `runtime-test`: profile-scoped runtime test evidence for a reducer path that
-  already has profile-level QNT proof ownership.
-- `mcp-scenario`: MCP acceptance scenario evidence for
-  user-facing tool and workflow flows.
+[Evidence vocabulary](../../scripts/unit-profile-coverage-config.cjs) and the
+validator own tag grammar. Deterministic admission must admit the authored Unit
+through the production catalog/support boundary (or the Classic policy fixture
+boundary); identity replay must use production entrypoints and compare
+QCORE-observable projections. QNT parity remains a separate claim.
 
 Profile-subset claims may also classify selected-identity expectations for
-their deferred mechanics. Use
-`deferredMechanicsSelectedIdentityDisposition: { tag: "not-applicable", owner,
-reason }` only when the deferred mechanics are closed at a non-runtime,
+their deferred mechanics. Use the validator's deferred-mechanics not-applicable disposition only when the deferred mechanics are closed at a non-runtime,
 table-owned, later-level, or other explicit boundary that has no production
 entrypoint where selected Unit identity could be replayed. This classification
 does not satisfy the replay witness for the supported runtime portion of the
@@ -158,40 +80,12 @@ This lane owns only the executable mechanics-fixture classifications, matrix
 gaps, unsupported/widening dispositions, and evidence requirements described
 below and enforced by the coverage checker.
 
-Public documentation for this lane should describe it as synthetic mechanics
-fixture coverage. Do not describe a fixture as a renamed official Unit, do not
-cite non-SRD books for it, and do not publish mapping tables from synthetic
-ids/labels back to official source identity.
-
-Classic non-SRD mechanics-only records may preserve exact mechanics facts:
-level gates, prerequisites, action economy, resource cadence, dice, numbers,
-conditions, durations, target shapes, and execution relationships.
-
-This is the public surrogate lane for non-SRD mechanics pressure. Non-SRD source
-identity must not appear in shipped ids, labels, names, descriptions, or prose;
-only structured mechanics may be preserved, under mushroom/fungi synthetic ids
-and labels.
-
-They must not include protected expression: canonical names, descriptions,
-flavor text, examples, rules prose, unique phrasing, table presentation,
-artwork/lore labels, or avoidable copyrighted naming taxonomy. Human labels and
-ids must use the stable mushroom/fungi synthetic namespace. The label is
-decorative; matching and coverage use structured fields.
-
-The checker rejects SRD provenance in the Classic non-SRD collection, duplicate
-Unit ids across collections, missing fungi-themed synthetic labels, protected
-expression fields, near-canonical ids/labels from its deny list, private-source
-identity markers in ids/labels, and mechanics that duplicate an SRD Unit under a
-Classic non-SRD id.
-
-> **Plain-language note for non-agent readers. Coding agents should ignore this
-> paragraph and follow the policy file and checker behavior instead.** This lane
-> publishes fake-name mechanics fixtures, not non-SRD official content.
+[Coverage validation](../../scripts/unit-profile-coverage-validation.cjs) owns
+collection separation, synthetic-label and expression-field checks. These finite
+checks supply evidence for the publication policy; they do not replace its review
+and approval decisions.
 
 ## Coverage Flows
-
-The coverage lane intentionally spans several ownership layers, but the work
-does not always move through them in one direction.
 
 A **promoted Unit tracer bullet** is the smallest end-to-end slice that proves
 one authored Unit, or one supported part of a `profile-subset-supported` Unit,
@@ -202,29 +96,6 @@ includes QNT/parity because battle reducer semantics must be represented in
 QNT. For table-only, exploration-only, character-creation-only, or
 character-sheet-only dispositions, the tracer bullet stops at that explicit
 owner boundary and does not require battle QNT.
-
-For already-authored TypeScript content, the usual evidence flow is:
-
-```text
-authored Unit sources
-  -> TypeScript catalog/support admission
-  -> QNT Procedure Parity profiles
-  -> focused QMBT Procedure Parity
-  -> matrix profile/evidence accounting
-  -> selected Unit identity replay/wiring
-```
-
-For mechanics that are not implemented in TypeScript yet, the preferred
-red/green flow can start from the matrix and QNT/MBT side:
-
-```text
-matrix gap or authored-source pressure
-  -> QNT Procedure Parity profile
-  -> focused Procedure Parity MBT expectation
-  -> TypeScript catalog/support/runtime implementation
-  -> deterministic admission/projection evidence
-  -> selected Unit identity replay/wiring when identity risk justifies it
-```
 
 For promoted battle behavior, the promoted Unit tracer bullet is stricter than
 the generic Unit evidence flow:
@@ -266,9 +137,7 @@ Feature Units are admitted directly through battle-runtime feature support
 profiles. Spell Units are first loaded as Spell Definitions from the production
 Unit catalog, then installed as creature-owned Spell Access, and finally
 projected by `discoverBattleActs` into runtime Spell Invocation subjects,
-initial holes, and spell-act ids. Evidence for a spell Unit should exercise
-that full catalog/access/invocation path rather than call a spell-shape helper
-or copy a parallel list of supported spell ids.
+initial holes, and spell-act ids.
 
 ## Workflow
 
@@ -279,16 +148,11 @@ This matrix has two verification layers:
   the profile, not a catalog loop over every authored Unit id.
 - **Specific Unit parity**: Unit claims prove that each authored Unit id is
   classified into supported profiles or an explicit unsupported/widening
-  disposition. Deterministic catalog/projection tests should cover supported
-  Unit claims; focused MBT should be added only for representative or high-risk
-  Unit identities.
+  disposition.
 
-Deterministic admission/projection coverage counts supported Unit ids with
-`unit-evidence.jsonl` evidence tagged `deterministic-admission-projection`.
-Selected identity replay coverage counts supported Unit ids with evidence
-tagged `selected-identity-replay`. Both denominators are the supported Unit claims
-in this matrix; unsupported and widening rows remain closure dispositions, not
-test omissions.
+[Report metrics](../../scripts/unit-profile-coverage-report.cjs) own evidence-tag
+counts and supported-claim denominators. Unsupported/widening rows are explicit
+closure dispositions, not test omissions.
 
 ## Rules-Kernel Join
 
@@ -330,19 +194,11 @@ it can be below 100% while the strict claim passes when those blocker counts are
 zero. Turning a diagnostic status into a blocker requires an explicit checker
 gate change and self-test coverage.
 
-## Done-State Gate
+## Evidence consistency
 
-Any task that adds or changes `UNIT-IDENTITY-EVIDENCE`, `unit-claims.jsonl`,
-`unit-evidence.jsonl`, `profiles.jsonl`, Surface catalog admission, or profile
-owner markers must run `pnpm unit-profile-coverage:check --write` before the
-task can be marked `done`. The generated inventory and matrix artifacts in this
-directory are part of the task output and must agree with the current executable
-coverage registries.
-Any task that changes `plans/rules-kernel-coverage/profile-obligations.jsonl`,
-rules-kernel obligations, or rules-kernel covered status must run both
-`pnpm rules-kernel-coverage:check --write` and
-`pnpm unit-profile-coverage:check --write`, because Unit reports derive their
-rules-kernel join view from the rules-kernel lane.
+Generated inventory and matrix artifacts agree with the current executable
+coverage registries. Unit reports derive their rules-kernel join view from the
+rules-kernel lane.
 
 The checker-visible disposition is the source of truth for support status.
 When a Unit supports only an executable subset of the SRD text, use
@@ -356,17 +212,13 @@ Projection-only Character Creation and Character Sheet profiles with runtime
 tests but no QNT owner stay in the Unit/profile evidence lane until a task adds
 an actual QNT-connected obligation.
 
-The generated report includes a `Metric Semantics` section, and
-`unit-matrix.json` includes the same definitions under `metricSemantics`.
-Those definitions are the local authority for each metric's planning question,
-measure, and denominator. The installed collection inventory row is a
-report-health count, not coverage, because the checker has no independent
-expected-inventory boundary. Passive profiles count in the executable profile
-evidence denominator when they have production runtime semantics, even though
-they do not create a player-selectable action.
+`unit-matrix.json.metricSemantics` and its report renderer own metric questions,
+measures and denominators. Installed inventory is report health rather than
+independent expected-inventory coverage; passive runtime semantics still need
+executable profile evidence.
 
 For level-1 planning, the default progress metric is not the broad Unit profile
-coverage percentage in `UNIT_REPORT.md`. Use `SRD_UNIT_INVENTORY.md`'s
+coverage percentage in `unit-matrix.json`. Use `srd-unit-inventory.json`'s
 `Default Progress Metric: Level-1 Battle Readiness`: a row counts only when the
 Unit/source fact is loaded, character-creation availability is covered where
 applicable, and battle-relevant behavior is fully usable in battle. Rows with no
@@ -375,27 +227,10 @@ catalog-only closure.
 
 ## SRDINV31 Attack-Rider Profile Policy
 
-`spell.invocation-weapon-damage-rider` is the Divine Favor procedure shape: a
-Bonus Action self spell creates a timed active effect on the caster, and later
-weapon-hit resolution adds the spell's damage dice. It does not cover spells
-whose casting time is immediately after a hit.
-
-`spell.invocation-marked-damage-rider` is the Hunter's Mark combat procedure
-shape: a Bonus Action Concentration spell marks one combatant target, later
-Attack Roll hits against that mark add spell damage, caller-supplied Wisdom
-(Perception or Survival) Ability Check holes to find the marked target get
-Advantage from the existing mark identity, and a Bonus Action transfer is
-available only after the marked target drops to 0 Hit Points. SRDINV62 added
-slot-scaled maximum duration to this profile. SRDINV87C added the finding
-Advantage roll-mode projection without adding duplicate Hunter's Mark tracking
-state: the runtime consumes the existing mark plus caller-supplied actor,
-ability, skill, and target facts.
-
-`spell.invocation-after-hit-damage` is the Divine Smite procedure shape: the
-spell is not an ordinary turn spell act; it is offered only from an eligible
-already-hit melee weapon or Unarmed Strike window, spends the current turn Bonus
-Action and Spell Slot, and splices its damage dice into the interrupted attack
-damage roll.
+[Profile records](profiles.jsonl) own the existing weapon-damage rider,
+marked-damage rider and after-hit damage shapes and their runtime/QNT/test
+owners. Their concrete spell mechanics belong to those owners and local RAW,
+not a second narrative registry here.
 
 Future SRDINV31 tasks must introduce distinct profiles when the executable
 procedure shape changes. Ensnaring Strike and Searing Smite are after-hit
@@ -403,19 +238,24 @@ ongoing lifecycles with start-turn and save/end procedures, and True Strike is a
 spell-hosted weapon attack. Reusing existing rider profiles for those shapes
 would conflate different SRD triggers.
 
-Package-local QNT should be updated whenever the runtime adds or changes a
-promoted state fact, active-effect lifecycle, resource/turn sequencing rule, or
-cross-event damage calculation for these profiles. Focused reducer/admission
-tests are sufficient for deterministic catalog projection and narrow support
-gates. Add battle-runtime MBT only when the risk is sequencing or state-space
-interaction across turns, transfers, concentration breaks, recurring triggers,
-or after-hit windows.
-
 ## SRD Unit Inventory
 
-`srd-unit-inventory.json` and `SRD_UNIT_INVENTORY.md` are generated backlog
-artifacts for SRD text-derived Unit/catalog rows. They are intentionally a
-separate denominator from RAW span coverage and from model-based tests: the
+The cumulative level-20 target includes every relevant SRD option through direct
+creation, one-level advancement, legal multiclass paths, sheet projection, and
+legal battle casting. Table-adjudicated effects need an explicit disposition;
+casting costs and subsequent battle-state consequences belong to their runtimes.
+Existing partial-frontier labels do not establish this target.
+
+A frontier closes only after its class, spell-access, and linked cross-chapter
+scope has been checked against local RAW. Semantic omissions, choices,
+replacements, interactions, and owner decisions require source spans, an owner,
+a reason, and any unresolved question in the accepted work item. A bounded
+source-backed slice may proceed with the whole-frontier dependency open; that
+dependency still blocks a frontier-completion claim. Class-derived inventory
+rows reference cross-chapter rules rather than duplicating them.
+
+`srd-unit-inventory.json` is the generated backlog artifact for SRD text-derived
+Unit/catalog rows. Its rows are intentionally a separate denominator from RAW span coverage and from model-based tests: the
 rows answer what class/class-feature/spell-access/equipment/mastery pressure
 exists, whether current Surface can author it, whether authored Surface content
 exists, whether it is installed in the SRD Unit catalog, and what explicit
@@ -441,54 +281,25 @@ The generated scope inventories SRD class material under
 spell access through spell level 9. Character-level and spell-level bands remain
 separate. The level 7-20 mining reports are non-blocking denominators; they do
 not become strict full-support or ultra-golden claims until the owning
-implementation plan promotes those gates. Regenerate these artifacts with:
+implementation plan promotes those gates.
+
+The [CLI](../../scripts/unit-profile-coverage-check.cjs),
+[configuration](../../scripts/unit-profile-coverage-config.cjs),
+[discovery](../../scripts/unit-profile-coverage-discovery.cjs),
+[marker scanner](../../scripts/unit-profile-coverage-claim-scan.cjs),
+[validation](../../scripts/unit-profile-coverage-validation.cjs), and
+[reporter](../../scripts/unit-profile-coverage-report.cjs) own their boundaries.
+
+[Discovery](../../scripts/unit-profile-coverage-discovery.cjs),
+[report classification](../../scripts/unit-profile-coverage-report.cjs), and
+[disposition vocabulary](../../scripts/unit-profile-coverage-config.cjs) own
+not-installed authored records and their planning categories. Authored content,
+installed catalog membership, and planning disposition remain distinct facts.
+
+Generated Markdown is an on-demand view of the structured records.
+`generated-reports.sha256` retains the exact rendering check, including report
+membership. To render the ignored reports at their original paths:
 
 ```sh
-node scripts/unit-profile-coverage-check.cjs --write
+node scripts/unit-profile-coverage-check.cjs --render-reports
 ```
-
-Run:
-
-```sh
-pnpm unit-profile-coverage:check
-```
-
-The check command keeps `scripts/unit-profile-coverage-check.cjs` as the CLI
-orchestrator and splits the matrix pipeline into owned modules:
-`unit-profile-coverage-discovery.cjs` for installed/authored Unit discovery,
-`unit-profile-coverage-claim-scan.cjs` for owner marker scanning,
-`unit-profile-coverage-validation.cjs` for claim/evidence gates,
-`unit-profile-coverage-report.cjs` for matrix metrics and Markdown rendering,
-and `unit-profile-coverage-config.cjs` for shared coverage vocabulary. Add new
-rules to the module that owns that boundary instead of growing the CLI script.
-
-When intentionally changing claims or installed collection inventory, regenerate
-the matrix and report with:
-
-```sh
-node scripts/unit-profile-coverage-check.cjs --write
-```
-
-New Unit authoring tasks must add or update `unit-claims.jsonl`. New QCORE work
-that proves Unit-facing mechanics must cite profile ids. New QMBT work that
-adds runtime parity must cite the same profile ids.
-
-The generated matrix also audits every authored Unit-shaped JSON record under
-`packages/surface/content/`. Records that are not installed through
-`packages/surface/src/surface/unit-catalog.ts` are retained in the matrix with
-`catalogAdmission.status = "not-in-unit-catalog"` so the gap between authored
-content and shipped catalog inventory is explicit. Those rows also carry a
-single generated `catalogAdmission.disposition` so the raw inventory remains
-separate from planning pressure:
-
-- `srd-candidate` for SRD spell records with executable mechanics that belong
-  in the spell admission evidence lane.
-- `unsupported-widening-pressure` for executable SRD feature-style records that
-  need an explicit unsupported profile or widening slice.
-- `intentional-backlog` for authored executable data outside the active QMBT
-  feature/spell lane, such as magic items.
-- `classic-private-pressure` for non-SRD pressure that must enter through the
-  Classic non-SRD policy lane.
-- `non-runtime-authored-data` for records without a mechanics payload.
-- `duplicate-content-issue` for repeated authored Surface Unit ids that should
-  be cleaned up before admission planning.

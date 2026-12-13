@@ -429,7 +429,7 @@ export type StatBlockProcedurePressureSourceAuthority = {
 };
 
 const MAX_EXAMPLE_WITNESSES = 3;
-const MAX_CAPABILITY_PROPOSALS = 24;
+export const MAX_CAPABILITY_PROPOSALS = 24;
 
 type AuthoredProcedureSection =
   | {

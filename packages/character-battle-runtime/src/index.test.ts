@@ -173,7 +173,10 @@ import {
 } from "@dnd/character-sheet-runtime";
 import { currentArmorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { EMPTY_CONDITION_STATE } from "@dnd/shared-algebras/conditions-algebra";
-import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
+import {
+  elapsedTimeTicks,
+  parsePositiveElapsedTimeTicks,
+} from "@dnd/shared/elapsed-time";
 import {
   Hp,
   abilityModifier,
@@ -6825,7 +6828,14 @@ describe("Character Sheet battle handoff", () => {
       context: state.context,
       combatant: requireCombatant(assume.state, combatantId("druid")),
     });
-    expect(Result.isFailure(activeHandoff)).toBe(true);
+    expect(activeHandoff).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "characterSheetBattleHandoffIssue",
+        handoffReason: "validation",
+        check: "activeDruidWildShape",
+      },
+    });
 
     const dismissableState = restoreBonusAction(assume.state);
     const dismissableSession = battleRuntimeSessionForTest({
@@ -7147,116 +7157,131 @@ describe("Character Sheet battle handoff", () => {
     );
   });
 
-  test("rejects stable battle handoff when the sheet has in-progress Stable recovery time", () => {
-    const sheet = rebuildCharacterSheetFixture({
-      characterId: characterSheetId("character:stable"),
-      build,
-      currentHp: Hp(0),
-      tempHp: Hp(0),
-      unitLibrary,
-      zeroHpLifecycle: {
-        tag: "stable",
-        recovery: {
-          kind: "regains1HpAfter1d4Hours",
-          elapsedBeforeRecoveryRoll: elapsedTimeTicks(1),
-        },
+  test.each([
+    {
+      label: "elapsed time before the recovery roll",
+      recovery: {
+        kind: "regains1HpAfter1d4Hours",
+        elapsedBeforeRecoveryRoll: elapsedTimeTicks(1),
       },
-    });
-    expect(Result.isSuccess(sheet)).toBe(true);
-    if (Result.isFailure(sheet)) return;
-
-    expect(
-      characterSheetBattleInitWithRoute({
-        combatantId: combatantId("stable-init-route"),
-        displayName: "Stable Fighter",
-        sheet: sheet.success,
-        initiative: initiativeScore(10),
-        ammunitionStocks: [],
-        unitLibrary,
-        statBlockCatalog,
-      }),
-    ).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        routeEvents: [
-          {
-            kind: "rejectCharacterBattleHandoff",
-            holes: ["settlementConflict"],
-          },
-        ],
+    },
+    {
+      label: "remaining time after the recovery roll",
+      recovery: {
+        kind: "regains1HpAfter",
+        remaining: expectSuccess(parsePositiveElapsedTimeTicks(1)),
       },
-    });
-    expect(
-      startBattleFromTestRoster({
-        battleId: battleId("battle:stable-init-rejected"),
-        entries: [
-          {
-            kind: "characterSheet",
-            source: {
-              kind: "available",
-              input: {
-                combatantId: combatantId("stable-init-entry"),
-                displayName: "Stable Fighter",
-                sheet: sheet.success,
-                initiative: initiativeScore(10),
-                ammunitionStocks: [],
-                unitLibrary,
-                statBlockCatalog,
-              },
-            },
-          },
-          {
-            kind: "statBlock",
-            source: {
-              kind: "available",
-              input: {
-                combatantId: combatantId("stable-init-entry-skeleton"),
-                unitCatalog: unitLibrary,
-                statBlock: assertStatBlockForTest(
-                  statBlockCatalog,
-                  authoredStatBlockId("stat_block_skeleton"),
-                ),
-                initiative: initiativeScore(5),
-                ammunitionStocks: [battleAmmunitionStock("arrow", 20)],
-                conditions: [],
-              },
-            },
-          },
-        ],
-      }),
-    ).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message: expect.stringContaining("in-progress Stable recovery time"),
-      },
-    });
-
-    const handoff = settleHandoffBranchToCharacterSheet({
-      sheet: sheet.success,
-      unitLibrary,
-      combatant: handoffBranchCombatant({
-        origin: {
-          kind: "character",
-          characterId: characterId("character:stable"),
-        },
-        hp: Hp(0),
-        maxHp: sheetMaximumHp(sheet.success),
+    },
+  ] as const)(
+    "rejects stable battle handoff carrying $label",
+    ({ recovery }) => {
+      const sheet = rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:stable"),
+        build,
+        currentHp: Hp(0),
         tempHp: Hp(0),
-        positiveHpUnconscious: null,
+        unitLibrary,
         zeroHpLifecycle: {
-          policy: "usesDeathSavingThrows",
-          deathSaves: { tag: "stable" },
+          tag: "stable",
+          recovery,
         },
-      }),
-    });
+      });
+      expect(Result.isSuccess(sheet)).toBe(true);
+      if (Result.isFailure(sheet)) return;
 
-    expect(handoff).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message: expect.stringContaining("in-progress Stable recovery time"),
-      },
-    });
-  });
+      expect(
+        characterSheetBattleInitWithRoute({
+          combatantId: combatantId("stable-init-route"),
+          displayName: "Stable Fighter",
+          sheet: sheet.success,
+          initiative: initiativeScore(10),
+          ammunitionStocks: [],
+          unitLibrary,
+          statBlockCatalog,
+        }),
+      ).toMatchObject({
+        _tag: "Failure",
+        failure: {
+          routeEvents: [
+            {
+              kind: "rejectCharacterBattleHandoff",
+              holes: ["settlementConflict"],
+            },
+          ],
+        },
+      });
+      expect(
+        startBattleFromTestRoster({
+          battleId: battleId("battle:stable-init-rejected"),
+          entries: [
+            {
+              kind: "characterSheet",
+              source: {
+                kind: "available",
+                input: {
+                  combatantId: combatantId("stable-init-entry"),
+                  displayName: "Stable Fighter",
+                  sheet: sheet.success,
+                  initiative: initiativeScore(10),
+                  ammunitionStocks: [],
+                  unitLibrary,
+                  statBlockCatalog,
+                },
+              },
+            },
+            {
+              kind: "statBlock",
+              source: {
+                kind: "available",
+                input: {
+                  combatantId: combatantId("stable-init-entry-skeleton"),
+                  unitCatalog: unitLibrary,
+                  statBlock: assertStatBlockForTest(
+                    statBlockCatalog,
+                    authoredStatBlockId("stat_block_skeleton"),
+                  ),
+                  initiative: initiativeScore(5),
+                  ammunitionStocks: [battleAmmunitionStock("arrow", 20)],
+                  conditions: [],
+                },
+              },
+            },
+          ],
+        }),
+      ).toMatchObject({
+        _tag: "Failure",
+        failure: {
+          message: expect.stringContaining("in-progress Stable recovery time"),
+        },
+      });
+
+      const handoff = settleHandoffBranchToCharacterSheet({
+        sheet: sheet.success,
+        unitLibrary,
+        combatant: handoffBranchCombatant({
+          origin: {
+            kind: "character",
+            characterId: characterId("character:stable"),
+          },
+          hp: Hp(0),
+          maxHp: sheetMaximumHp(sheet.success),
+          tempHp: Hp(0),
+          positiveHpUnconscious: null,
+          zeroHpLifecycle: {
+            policy: "usesDeathSavingThrows",
+            deathSaves: { tag: "stable" },
+          },
+        }),
+      });
+
+      expect(handoff).toMatchObject({
+        _tag: "Failure",
+        failure: {
+          message: expect.stringContaining("in-progress Stable recovery time"),
+        },
+      });
+    },
+  );
 
   test("rejects a character handoff carrying the Stat Block zero-HP policy", () => {
     const sheet = expectSuccess(
@@ -7428,7 +7453,10 @@ describe("Character Sheet battle handoff", () => {
         initiative: initiativeScore(10),
         ammunitionStocks: [],
       });
-      expect(init).toMatchObject({ _tag: "Success" });
+      expect(init).toMatchObject({
+        _tag: "Success",
+        success: { creatureInit: { zeroHpLifecycle: battleLifecycle } },
+      });
 
       const settled = settleHandoffBranchToCharacterSheet({
         sheet,
@@ -7450,7 +7478,7 @@ describe("Character Sheet battle handoff", () => {
         success: {
           hitPoints: {
             tag: "zero",
-            lifecycle: { tag: label },
+            lifecycle: sheetLifecycle,
           },
         },
       });

@@ -15,6 +15,100 @@ import { AuthorizationServerOriginSchema } from "../public-origin.ts";
 import { applySavedSessionAuthorizationBackpressure } from "./capacity.ts";
 
 describe("credential-free Better Auth database admission", () => {
+  it("preserves an existing vault session across the 1.7.2 issuer cleanup and repeat startup", async () => {
+    const scratchDirectory = await mkdtemp(
+      join(tmpdir(), "dnd-better-auth-upgrade-"),
+    );
+    const origin = Schema.decodeUnknownSync(AuthorizationServerOriginSchema)(
+      "http://127.0.0.1:9878",
+    );
+    const configuration = {
+      authorizationServerOrigin: origin,
+      databasePath: join(scratchDirectory, "auth.sqlite"),
+      resource: new URL("/mcp", origin),
+      secret: "saved-session-upgrade-secret-32-characters",
+    };
+    const sessionIdentity = Schema.Struct({
+      user: Schema.Struct({ id: Schema.String }),
+    });
+    const creatingRuntime = ManagedRuntime.make(
+      savedSessionAuthorizationLayer(configuration),
+    );
+    try {
+      const service = await creatingRuntime.runPromise(
+        SavedSessionAuthorization,
+      );
+      const created = await creatingRuntime.runPromise(
+        service.handle(
+          new Request(new URL("/api/auth/sign-in/anonymous", origin), {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              origin: origin.origin,
+            },
+            body: "{}",
+          }),
+        ),
+      );
+      expect(created.status).toBe(200);
+      const original = Schema.decodeUnknownSync(sessionIdentity)(
+        await created.json(),
+      );
+      const cookie = created.headers
+        .getSetCookie()
+        .map((value) => value.split(";")[0])
+        .join("; ");
+      await creatingRuntime.dispose();
+      const legacyDatabase = new DatabaseSync(configuration.databasePath);
+      try {
+        expect(
+          legacyDatabase.prepare("SELECT 1 FROM account LIMIT 1").get(),
+        ).toBeUndefined();
+        legacyDatabase.exec(`
+          DROP TABLE account;
+          CREATE TABLE account (
+            id TEXT NOT NULL PRIMARY KEY, issuer TEXT NOT NULL,
+            accountId TEXT NOT NULL, providerId TEXT NOT NULL,
+            userId TEXT NOT NULL REFERENCES "user" (id) ON DELETE CASCADE,
+            accessToken TEXT, refreshToken TEXT, idToken TEXT,
+            accessTokenExpiresAt DATE, refreshTokenExpiresAt DATE,
+            scope TEXT, password TEXT, createdAt DATE NOT NULL, updatedAt DATE NOT NULL
+          );
+          CREATE INDEX account_userId_idx ON account(userId);
+          CREATE UNIQUE INDEX account_issuer_accountId_uidx ON account(issuer, accountId);
+        `);
+      } finally {
+        legacyDatabase.close();
+      }
+      for (const startup of [1, 2]) {
+        const reopenedRuntime = ManagedRuntime.make(
+          savedSessionAuthorizationLayer(configuration),
+        );
+        try {
+          const reopened = await reopenedRuntime.runPromise(
+            SavedSessionAuthorization,
+          );
+          const response = await reopenedRuntime.runPromise(
+            reopened.handle(
+              new Request(new URL("/api/auth/get-session", origin), {
+                headers: { cookie },
+              }),
+            ),
+          );
+          expect(response.status, `startup ${startup}`).toBe(200);
+          expect(
+            Schema.decodeUnknownSync(sessionIdentity)(await response.json()),
+          ).toEqual(original);
+        } finally {
+          await reopenedRuntime.dispose();
+        }
+      }
+    } finally {
+      await creatingRuntime.dispose();
+      await rm(scratchDirectory, { recursive: true });
+    }
+  }, 20_000);
+
   it("reopens anonymous-only data and rejects a non-anonymous user", async () => {
     const scratchDirectory = await mkdtemp(
       join(tmpdir(), "dnd-better-auth-admission-"),

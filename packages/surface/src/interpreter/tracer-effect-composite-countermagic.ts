@@ -435,9 +435,8 @@ export function traceCompositeAndCountermagicEffectAtom(
         }
         return id;
       }
-      default:
-        return traceEffectAtom(eff, nodes, ids, edges);
     }
+    return traceEffectAtom(eff, nodes, ids, edges);
   }
 
   function traceCurseOperation(
@@ -766,13 +765,13 @@ export function traceCompositeAndCountermagicEffectAtom(
       });
       return id;
     }
-    /* v8 ignore start -- @preserve -- this effect subset is decoder-narrowed to the handled tags */
-    default: {
-      const _exhaustive: never = e;
-      throw new Error(
-        `unhandled composite or countermagic effect atom: ${String(_exhaustive)}`,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
   }
+  /* v8 ignore start -- @preserve -- this effect subset is decoder-narrowed to the handled tags */
+  {
+    const _exhaustive: never = e;
+    throw new Error(
+      `unhandled composite or countermagic effect atom: ${String(_exhaustive)}`,
+    );
+  }
+  /* v8 ignore stop -- @preserve */
 }

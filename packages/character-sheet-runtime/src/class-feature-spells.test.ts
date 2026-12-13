@@ -1,6 +1,8 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.class-feature-prepared-spell-access
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
+import { buildFor } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { characterSheetSpellAccessesForBuild } from "./class-feature-spells.ts";
 import {
   Result,
   Hp,
@@ -18,6 +20,21 @@ import {
 } from "./test-support.test-support.ts";
 
 describe("Character Sheet runtime / class feature prepared spells", () => {
+  test("projects authored class-feature access as always prepared", () => {
+    const build = buildFor("druid", 1);
+    const accesses = requireSuccess(
+      characterSheetSpellAccessesForBuild({ build, unitLibrary }),
+    );
+
+    expect(accesses).toContainEqual({
+      source: "classFeature",
+      sourceUnitId: authoredUnitId("druid_druidic"),
+      spellId: authoredUnitId("speak_with_animals"),
+      spellcastingAbility: "wis",
+      preparation: "alwaysPrepared",
+    });
+  });
+
   test("projects retained class-feature selected references through the public route", () => {
     const sheet = requireSuccess(
       rebuildCharacterSheetFixture({

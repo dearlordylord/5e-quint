@@ -4,6 +4,7 @@ import { relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { verificationInputs } from "./verification-receipts.mjs";
+import { workspaceProjectPaths } from "./workspace-projects.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -58,22 +59,20 @@ function main() {
     `${args[1] ?? "HEAD"}^{commit}`,
   ]).trim();
   const fingerprint = verificationInputs(ROOT);
-  const packages = JSON.parse(
-    capture("pnpm", ["list", "--recursive", "--depth", "-1", "--json"]),
-  )
-    .filter((pkg) => pkg.path !== ROOT)
-    .map((pkg) => {
+  const packages = workspaceProjectPaths(ROOT)
+    .filter((path) => path !== ROOT)
+    .map((path) => {
       const manifest = JSON.parse(
-        readFileSync(resolve(pkg.path, "package.json"), "utf8"),
+        readFileSync(resolve(path, "package.json"), "utf8"),
       );
       assert.equal(
         typeof manifest.scripts?.typecheck,
         "string",
-        `${pkg.name} must own a public typecheck`,
+        `${manifest.name} must own a public typecheck`,
       );
       return {
-        name: pkg.name,
-        directory: relative(ROOT, pkg.path),
+        name: manifest.name,
+        directory: relative(ROOT, path),
         dependencies: Object.keys({
           ...manifest.dependencies,
           ...manifest.devDependencies,

@@ -115,7 +115,7 @@ export const QueryCharacterSessionArgsSchema = Schema.Struct({
   }),
   query: CharacterSessionQuerySchema.annotate({
     description:
-      "Choose exactly one kind and provide its required fields. Returns a read-only projection; it does not roll checks, cast spells, spend resources, or change selections.",
+      "Returns a read-only projection; it does not roll checks, cast spells, spend resources, or change selections.",
   }),
 });
 

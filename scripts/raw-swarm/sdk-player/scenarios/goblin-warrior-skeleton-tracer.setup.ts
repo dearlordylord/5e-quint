@@ -49,22 +49,57 @@ export const setupScenario: ScenarioSetup = (context) => {
       observation: { operation: "startBattle" },
     };
   }
+  const initialDistance = sdk.scenarioDistanceFeet(60);
+  if (sdk.isFailure(initialDistance)) {
+    return {
+      kind: "obstructed",
+      obstruction: initialDistance.failure.message,
+      observation: { operation: "initialRelationDistance" },
+    };
+  }
+  const initialRelation = {
+    distanceFeet: initialDistance.success,
+    attackerCanSeeTarget: true,
+    cover: "none",
+    traversal: "open",
+  } as const;
+  const directions = [
+    {
+      sourceId: goblin.combatantId,
+      targetId: skeleton.combatantId,
+      direction: "east",
+    },
+    {
+      sourceId: skeleton.combatantId,
+      targetId: goblin.combatantId,
+      direction: "west",
+    },
+  ] as const;
+  const decisions = directions.map(({ sourceId, targetId, direction }) =>
+    sdk.tableAuthoredSpatialDecision({
+      decisionId: `${sourceId}-to-${targetId}-initial-relation`,
+      question: { kind: "relation", sourceId, targetId },
+      answer: { ...initialRelation, direction },
+    }),
+  );
+  const issues = decisions.flatMap((decision) =>
+    sdk.isFailure(decision) ? [decision.failure.message] : [],
+  );
+  if (issues.length > 0) {
+    return {
+      kind: "obstructed",
+      obstruction: issues.join("; "),
+      observation: { operation: "initialRelations", issues },
+    };
+  }
+  const spatialDecisions = decisions.flatMap((decision) =>
+    sdk.isFailure(decision) ? [] : [decision.success],
+  );
   const session = sdk.createScenarioSession({
     battle: started.success,
     spatial: {
-      kind: "geometryDerived",
-      arena: {
-        cells: [
-          { x: 0, y: 0, terrain: "ordinary" },
-          { x: 1, y: 0, terrain: "ordinary" },
-        ],
-        boundaries: [],
-      },
-      placements: [
-        { tokenId: goblin.combatantId, coordinate: { x: 0, y: 0 } },
-        { tokenId: skeleton.combatantId, coordinate: { x: 1, y: 0 } },
-      ],
-      spatialDecisions: [],
+      kind: "tableAuthored",
+      spatialDecisions,
     },
     ambientIllumination: "brightLight",
     statBlockDamageSelectionPolicy: { preferredComponentNotation: "rolled" },

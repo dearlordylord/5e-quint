@@ -7,6 +7,7 @@ import {
   wildShapeKnownFormsIssueMessage,
   characterBattleResourceMaxPointsForExecutionFacts,
   characterBattleResourceMaxUsesForExecutionFacts,
+  classFeatureSpellFreeCastGrantsForUnit,
   projectDruidWildShapeAtClassLevels,
   resourceFeatureExecutionFacts,
   parseCharacterBattleClassLevels,
@@ -73,7 +74,6 @@ import type {
   WeaponProficiency,
 } from "@dnd/surface/surface/types";
 import type { StatBlockRecord } from "@dnd/surface/surface/stat-block-types";
-import { supportedClassFeatureSpellFreeCastGrantsForUnit } from "@dnd/surface/surface/types";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import { Array as EffectArray, Equal, Match, Option, Result } from "effect";
@@ -1255,14 +1255,14 @@ function characterBattlePersistedUsesRemaining(
     );
   }
 
-  const freeCastGrants = supportedClassFeatureSpellFreeCastGrantsForUnit(unit);
+  const freeCastGrants = classFeatureSpellFreeCastGrantsForUnit(unit);
   if (freeCastGrants !== null) {
     return persistedSpellAccessFreeCastUsesRemaining({
       unit,
       resource: battleResource,
       classLevels,
       resourceExpenditures,
-      spellId: freeCastGrants.profile.spellId,
+      spellId: freeCastGrants.freeCastGrant.spellId,
     });
   }
   const useCountExpenditure = resourceExpenditures.find(

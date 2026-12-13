@@ -67,7 +67,10 @@ import {
 } from "./domain-constants.ts";
 import { isSaveGatedConditionWithRepeatDamageRepeatSaveFill } from "./staged-condition-repeat-save.ts";
 import { isDuplicateHitInterceptionDuplicateRollFill } from "./duplicate-hit-interception.ts";
-import { DamageRelationshipDecisionsByHole } from "./damage-relationship-decisions.ts";
+import {
+  isEnemyZeroHitPointTemporaryHitPointChoice,
+  DamageRelationshipDecisionsByHole,
+} from "./damage-relationship-decisions.ts";
 import {
   ATTACK_HIT_SPELL_CAST_REACTION_FACTS_FILLED_TWICE_MESSAGE,
   parseSpellCastReactionFactsFill,
@@ -504,6 +507,7 @@ function processSelectedAttackFill(input: {
 
 const SELECTED_ATTACK_SUPPORTED_FILL_KINDS = [
   "damageRelationshipDecisions",
+  "temporaryHitPointChoice",
   "targetingSaveInterdictionOutcome",
   "unitFeatureDecision",
   "triggeredUseDecision",
@@ -560,6 +564,15 @@ function processSelectedAttackSupportedFill(input: {
   );
   if (triggeredUse.tag !== "notTriggeredUse") {
     return triggeredUseAdmissionError(triggeredUse);
+  }
+  if (fill.kind === "temporaryHitPointChoice") {
+    return isEnemyZeroHitPointTemporaryHitPointChoice(fill)
+      ? null
+      : {
+          tag: "invalid",
+          message:
+            "Attack Temporary Hit Point choices require an emitted Blessing receipt.",
+        };
   }
   return Match.value(fill).pipe(
     Match.when({ kind: "damageRelationshipDecisions" }, () => null),

@@ -7,6 +7,8 @@ if (( $# != 1 )); then
 fi
 
 directory="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=operations/public-mcp/image-reference.sh
+source "$(dirname "${BASH_SOURCE[0]}")/image-reference.sh"
 environment_file="$(realpath "$1")"
 "$directory/verify-config.sh" "$environment_file"
 set -a
@@ -29,7 +31,7 @@ operations_environment_directory="$DND_MCP_OPERATIONS_DIRECTORY/$DND_MCP_ENVIRON
 parse_release_record() {
   local extra
   IFS='|' read -r parsed_image parsed_release parsed_storage_format parsed_operations_release extra <<<"$1"
-  [[ "$parsed_image" == *@sha256:* && "$parsed_release" =~ ^[0-9a-f]{40}$ && "$parsed_storage_format" =~ ^[0-9]+$ && "$parsed_operations_release" =~ ^[0-9a-f]{40}[.][A-Za-z0-9]+$ && -z "$extra" ]]
+  is_immutable_mcp_image "$parsed_image" && [[ "$parsed_release" =~ ^[0-9a-f]{40}$ && "$parsed_storage_format" =~ ^[0-9]+$ && "$parsed_operations_release" =~ ^[0-9a-f]{40}[.][A-Za-z0-9]+$ && -z "$extra" ]]
 }
 
 [[ -r "$release_history" ]] || { echo "No release history is recorded" >&2; exit 66; }

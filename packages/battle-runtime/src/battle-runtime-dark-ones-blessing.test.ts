@@ -5,6 +5,7 @@ import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 
 import {
   classLevel,
+  damageAmount,
   Hp,
   movementFeet,
   type MovementFeet,
@@ -20,6 +21,7 @@ import {
   characterSeed,
   combatantId,
   damageRollFill,
+  damageRollFillWithGroups,
   discoverBattleActs,
   findHole,
   startBattleSessionRight,
@@ -39,9 +41,14 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import type {
   BattleDamageRelationshipDecision,
+  BattleFill,
   BattleTargetSpatialFact,
 } from "./battle-state-execution.ts";
 import { applyPreparedSlotSpellDamage } from "./battle-reducer/spells-damage-fills.ts";
+import {
+  resolveDamageRelationshipApplication,
+  type DamageRelationshipApplicationResolution,
+} from "./battle-reducer/damage-relationship-decisions.ts";
 import { damageRelationshipQuestionId } from "./battle-reducer/damage-relationship-question-id.ts";
 import { applyChainedSpellDamage } from "./battle-reducer/spells-resolve-chained.ts";
 import { battleEnemyZeroHitPointTemporaryHitPointsSupportForUnit } from "./unit-feature-support.ts";
@@ -69,188 +76,451 @@ const unit = unitLibrary.requireUnit(unitId);
 const supportProfile = requireDarkOnesBlessingSupportProfile();
 
 describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
-  test("ordinary Attack damage emits and consumes an event-scoped enemy decision", () => {
-    const session = darkOnesBlessingSession({
-      warlockCha: 16,
-      warlockLevel: 3,
-    });
-    const state = session.state;
-    const act = discoverBattleActs(session).find(
-      (candidate) =>
-        candidate.subject.tag === "action" &&
-        candidate.subject.action === "attack",
-    );
-    if (act?.subject.tag !== "action" || act.subject.action !== "attack") {
-      throw new Error("Expected an ordinary Attack act.");
-    }
-    const target = findHole(act.initialHoles, "targetChoice");
-    const targetChoice = targetFill(target, enemyId);
-    const awaitingAttackRoll = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [targetChoice],
-    });
-    const attackRoll = findHole(
-      awaitingAttackRoll.tag === "needsHoles"
-        ? battleResolutionHolesForTest(awaitingAttackRoll)
-        : [],
-      "attackRoll",
-    );
-    const attack = attackRollFill(attackRoll, {
-      total: 20,
-      naturalD20: 15,
-    });
-    expect(
-      resolveBattleSubject({
-        state,
-        subject: act.subject,
-        fills: [
-          targetChoice,
-          attackRollFill(attackRoll, { total: 1, naturalD20: 2 }),
-          {
-            kind: "damageRelationshipDecisions",
-            holeId: holeId(`${String(attackRoll.holeId)}:relationships`),
-            answers: [
-              {
-                questionId: damageRelationshipQuestionId(["orphan"]),
-                answer: true,
-              },
-            ],
-          },
-        ],
-      }),
-    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
-    const awaitingDamage = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [targetChoice, attack],
-    });
-    const damage = findHole(
-      awaitingDamage.tag === "needsHoles"
-        ? battleResolutionHolesForTest(awaitingDamage)
-        : [],
-      "rolledDice",
-    );
-    expect(
-      resolveBattleSubject({
-        state,
-        subject: act.subject,
-        fills: [targetChoice, attack, damageRollFill(damage, 1)],
-      }),
-    ).toMatchObject({ tag: "resolved" });
-    const damageFill = damageRollFill(damage, 8);
-    const awaitingDisposition = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [targetChoice, attack, damageFill],
-    });
-    const disposition = findHole(
-      awaitingDisposition.tag === "needsHoles"
-        ? battleResolutionHolesForTest(awaitingDisposition)
-        : [],
-      "attackDamageDisposition",
-    );
-    const dispositionFill = {
-      kind: "attackDamageDisposition",
-      holeId: disposition.holeId,
-      value: { kind: "ordinaryDamage" },
-    } as const;
-    const awaitingRelationship = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [targetChoice, attack, damageFill, dispositionFill],
-    });
-    if (awaitingRelationship.tag !== "needsHoles") {
-      throw new Error(
-        `Expected Attack relationship holes, received ${awaitingRelationship.tag}${
-          awaitingRelationship.tag === "invalid"
-            ? `: ${awaitingRelationship.message}`
-            : ""
-        }.`,
-      );
-    }
-    const relationship = findHole(
-      battleResolutionHolesForTest(awaitingRelationship),
-      "damageRelationshipDecisions",
-    );
-    if (relationship.kind !== "damageRelationshipDecisions") {
-      throw new Error("Expected a damage relationship hole.");
-    }
-    assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
-      snapshot: awaitingRelationship.snapshot,
-      subject: act.subject,
-      holes: battleResolutionHolesForTest(awaitingRelationship),
-    });
-    expect(relationship).toMatchObject({
-      damageEventHoleId: damage.holeId,
-      damageSourceId: warlockId,
-      questions: [
+  test.each(["keepExisting", "replaceWithGranted"] as const)(
+    "Burning Hands derives later zero-HP occurrence after %s receipt",
+    (choice) => {
+      const session = darkOnesBlessingSession({
+        warlockCha: 16,
+        warlockLevel: 3,
+        warlockTempHp: 8,
+        warlockHp: 3,
+        secondWarlock: true,
+        allyBurningHands: true,
+      });
+      const state = session.state;
+      const act = spellAct({ session, spellId: "burning_hands", slotLevel: 1 });
+      const save = findHole(act.initialHoles, "savingThrowOutcome");
+      const base = savingThrowOutcomeFill(save, [
+        { targetId: enemyId, succeeded: false, withoutRoll: true },
+        { targetId: warlockId, succeeded: false, withoutRoll: true },
+      ]);
+      const fills: BattleFill[] = [
         {
-          kind: "enemyZeroHitPointTemporaryHitPoints",
-          beneficiaryId: warlockId,
-          targetId: enemyId,
-          procedureRef: darkOnesBlessingRangeFactForState(
-            state,
-            warlockId,
-            enemyId,
-          ).sourceProcedureRef,
+          ...base,
+          value: {
+            ...base.value,
+            area: {
+              originAnchorId: allyId,
+              affectedTargetIds: [enemyId, warlockId],
+            },
+          },
+          spatialFacts: [
+            darkOnesBlessingRangeFactForState(state, allyId, enemyId),
+            darkOnesBlessingRangeFactForState(
+              state,
+              allyId,
+              warlockId,
+              secondWarlockId,
+            ),
+          ],
         },
-      ],
-    });
-    expect(relationship).not.toHaveProperty("targetIds");
-    const relationshipAnswer = {
-      questionId: relationship.questions[0].questionId,
-      answer: true,
-    } as const;
+      ];
+      const replay = () =>
+        resolveBattleSubject({ state, subject: act.subject, fills });
+      const damagePending = replay();
+      const damage = findHole(
+        damagePending.tag === "needsHoles"
+          ? battleResolutionHolesForTest(damagePending)
+          : [],
+        "rolledDice",
+      );
+      fills.push(damageRollFillWithGroups(damage, [[3, 3, 3]]));
+      const firstPending = replay();
+      expect(firstPending).toMatchObject({ tag: "needsHoles" });
+      const first = findHole(
+        firstPending.tag === "needsHoles"
+          ? battleResolutionHolesForTest(firstPending)
+          : [],
+        "damageRelationshipDecisions",
+      );
+      expect(first.questions.map((question) => question.targetId)).toEqual([
+        enemyId,
+      ]);
+      fills.push({
+        kind: "damageRelationshipDecisions",
+        holeId: first.holeId,
+        answers: [
+          { questionId: first.questions[0].questionId, answer: true },
+          ...first.questions.slice(1).map((question) => ({
+            questionId: question.questionId,
+            answer: true,
+          })),
+        ],
+      });
+      const receiptPending = replay();
+      const receipt = findHole(
+        receiptPending.tag === "needsHoles"
+          ? battleResolutionHolesForTest(receiptPending)
+          : [],
+        "temporaryHitPointChoice",
+      );
+      expect(receipt).toMatchObject({
+        recipientId: warlockId,
+        existingTemporaryHitPoints: 8,
+        grantedTemporaryHitPoints: 6,
+      });
+      expect(tempHp(state, warlockId)).toBe(8);
+      fills.push({
+        kind: "temporaryHitPointChoice",
+        holeId: receipt.holeId,
+        value: choice,
+      });
+      let result = replay();
+      if (choice === "replaceWithGranted") {
+        const later = findHole(
+          result.tag === "needsHoles"
+            ? battleResolutionHolesForTest(result)
+            : [],
+          "damageRelationshipDecisions",
+        );
+        expect(later.questions.map((question) => question.targetId)).toEqual([
+          warlockId,
+        ]);
+        fills.push({
+          kind: "damageRelationshipDecisions",
+          holeId: later.holeId,
+          answers: [
+            { questionId: later.questions[0].questionId, answer: true },
+            ...later.questions.slice(1).map((question) => ({
+              questionId: question.questionId,
+              answer: true,
+            })),
+          ],
+        });
+        result = replay();
+      }
+      expect(result.tag).toBe("resolved");
+      if (result.tag !== "resolved")
+        throw new Error("Expected ordered Burning Hands damage settlement.");
+      expect(result.state.combatants.get(warlockId)?.hp).toBe(
+        choice === "keepExisting" ? 2 : 0,
+      );
+      expect(tempHp(result.state, secondWarlockId)).toBe(
+        choice === "keepExisting" ? 0 : 6,
+      );
+      expect(result.state.currentTurnResources.actionResources).toHaveLength(0);
+      expect(replay()).toEqual(result);
+      expect(state.combatants.get(warlockId)?.hp).toBe(3);
+    },
+  );
 
-    expect(
-      resolveBattleSubject({
+  test.each([
+    ["keepExisting", "replaceWithGranted", 6],
+    ["replaceWithGranted", "keepExisting", 6],
+  ] as const)(
+    "nearby recipient settles ordered awards %s then %s",
+    (firstChoice, secondChoice, expected) => {
+      const state = darkOnesBlessingBattle({
+        warlockCha: 16,
+        warlockLevel: 3,
+        warlockTempHp: 8,
+      });
+      const event = holeId("blessing-two-target-event");
+      const targets = [enemyId, otherEnemyId].map((targetId) => ({
+        targetId,
+        damageAmount: damageAmount(5),
+      }));
+      const spatialFacts = targets.map(({ targetId }) =>
+        darkOnesBlessingRangeFactForState(state, allyId, targetId),
+      );
+      const fills: BattleFill[] = [];
+      const resolve = (): DamageRelationshipApplicationResolution => {
+        let current = state;
+        let result: DamageRelationshipApplicationResolution = {
+          tag: "ok",
+          state,
+          decisions: undefined,
+          consumedFills: [],
+        };
+        for (const { targetId, damageAmount } of targets) {
+          const target = current.combatants.get(targetId);
+          if (target === undefined) throw new Error("Expected target.");
+          result = resolveDamageRelationshipApplication({
+            application: {
+              state: current,
+              target,
+              damageAmount,
+              deathFailuresAtZeroHp: 1,
+              damageSourceId: allyId,
+              spatialFacts,
+              saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+            },
+            damageEventHoleId: event,
+            fills,
+            scope: {
+              kind: "targets",
+              targetIds: targets.map(({ targetId }) => targetId),
+            },
+          });
+          if (result.tag !== "ok") return result;
+          current = result.state;
+        }
+        return result;
+      };
+      const relationship = resolve();
+      if (
+        relationship.tag !== "needsHoles" ||
+        relationship.holes[0].kind !== "damageRelationshipDecisions"
+      )
+        throw new Error("Expected enemy attestation.");
+      const question = relationship.holes[0];
+      expect(question.questions).toHaveLength(1);
+      fills.push({
+        kind: "damageRelationshipDecisions",
+        holeId: question.holeId,
+        answers: [
+          { questionId: question.questions[0].questionId, answer: true },
+          ...question.questions
+            .slice(1)
+            .map(({ questionId }) => ({ questionId, answer: true })),
+        ],
+      });
+      const first = resolve();
+      if (
+        first.tag !== "needsHoles" ||
+        first.holes[0].kind !== "temporaryHitPointChoice"
+      )
+        throw new Error("Expected first receipt.");
+      expect(first.holes[0].existingTemporaryHitPoints).toBe(8);
+      fills.push({
+        kind: "temporaryHitPointChoice",
+        holeId: first.holes[0].holeId,
+        value: firstChoice,
+      });
+      const nextRelationship = resolve();
+      if (
+        nextRelationship.tag !== "needsHoles" ||
+        nextRelationship.holes[0].kind !== "damageRelationshipDecisions"
+      )
+        throw new Error("Expected next target relationship.");
+      const nextQuestion = nextRelationship.holes[0];
+      expect(nextQuestion.holeId).not.toBe(question.holeId);
+      fills.push({
+        kind: "damageRelationshipDecisions",
+        holeId: nextQuestion.holeId,
+        answers: [
+          { questionId: nextQuestion.questions[0].questionId, answer: true },
+        ],
+      });
+      const second = resolve();
+      if (
+        second.tag !== "needsHoles" ||
+        second.holes[0].kind !== "temporaryHitPointChoice"
+      )
+        throw new Error("Expected second receipt.");
+      expect(second.holes[0].holeId).not.toBe(first.holes[0].holeId);
+      expect(second.holes[0].existingTemporaryHitPoints).toBe(
+        firstChoice === "keepExisting" ? 8 : 6,
+      );
+      fills.push({
+        kind: "temporaryHitPointChoice",
+        holeId: second.holes[0].holeId,
+        value: secondChoice,
+      });
+      const accepted = resolve();
+      if (accepted.tag !== "ok" || accepted.decisions === undefined)
+        throw new Error("Expected admitted receipts.");
+      const result = accepted.state;
+      expect(tempHp(result, warlockId)).toBe(expected);
+      expect(
+        targets.map(({ targetId }) => result.combatants.get(targetId)?.hp),
+      ).toEqual([0, 0]);
+      expect(tempHp(state, warlockId)).toBe(8);
+    },
+  );
+
+  test.each(["event", "target"] as const)(
+    "ordinary Attack rejects absent %s relationship answers and settles hit decisions",
+    (address) => {
+      const session = darkOnesBlessingSession({
+        warlockCha: 16,
+        warlockLevel: 3,
+      });
+      const state = session.state;
+      const act = discoverBattleActs(session).find(
+        (candidate) =>
+          candidate.subject.tag === "action" &&
+          candidate.subject.action === "attack",
+      );
+      if (act?.subject.tag !== "action" || act.subject.action !== "attack") {
+        throw new Error("Expected an ordinary Attack act.");
+      }
+      const target = findHole(act.initialHoles, "targetChoice");
+      const targetChoice = targetFill(target, enemyId);
+      const awaitingAttackRoll = resolveBattleSubject({
         state,
         subject: act.subject,
-        fills: [
-          targetChoice,
-          attack,
-          damageFill,
-          dispositionFill,
-          {
-            kind: "damageRelationshipDecisions",
-            holeId: relationship.holeId,
-            answers: [relationshipAnswer],
-          },
-          {
-            kind: "damageRelationshipDecisions",
-            holeId: holeId(`${String(attack.holeId)}:relationships`),
-            answers: [relationshipAnswer],
-          },
-        ],
-      }),
-    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
-
-    expect(
-      resolveBattleSubject({
+        fills: [targetChoice],
+      });
+      const attackRoll = findHole(
+        awaitingAttackRoll.tag === "needsHoles"
+          ? battleResolutionHolesForTest(awaitingAttackRoll)
+          : [],
+        "attackRoll",
+      );
+      const attack = attackRollFill(attackRoll, {
+        total: 20,
+        naturalD20: 15,
+      });
+      expect(
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [
+            targetChoice,
+            attackRollFill(attackRoll, { total: 1, naturalD20: 2 }),
+            {
+              kind: "damageRelationshipDecisions",
+              holeId: holeId(
+                `${String(attackRoll.holeId)}:relationships${address === "target" ? `:${JSON.stringify(enemyId)}` : ""}`,
+              ),
+              answers: [
+                {
+                  questionId: damageRelationshipQuestionId(["orphan"]),
+                  answer: true,
+                },
+              ],
+            },
+          ],
+        }),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      const awaitingDamage = resolveBattleSubject({
         state,
         subject: act.subject,
-        fills: [
-          targetChoice,
-          attack,
-          damageFill,
-          dispositionFill,
+        fills: [targetChoice, attack],
+      });
+      const damage = findHole(
+        awaitingDamage.tag === "needsHoles"
+          ? battleResolutionHolesForTest(awaitingDamage)
+          : [],
+        "rolledDice",
+      );
+      expect(
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [targetChoice, attack, damageRollFill(damage, 1)],
+        }),
+      ).toMatchObject({ tag: "resolved" });
+      const damageFill = damageRollFill(damage, 8);
+      const awaitingDisposition = resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [targetChoice, attack, damageFill],
+      });
+      const disposition = findHole(
+        awaitingDisposition.tag === "needsHoles"
+          ? battleResolutionHolesForTest(awaitingDisposition)
+          : [],
+        "attackDamageDisposition",
+      );
+      const dispositionFill = {
+        kind: "attackDamageDisposition",
+        holeId: disposition.holeId,
+        value: { kind: "ordinaryDamage" },
+      } as const;
+      const awaitingRelationship = resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [targetChoice, attack, damageFill, dispositionFill],
+      });
+      if (awaitingRelationship.tag !== "needsHoles") {
+        throw new Error(
+          `Expected Attack relationship holes, received ${awaitingRelationship.tag}${
+            awaitingRelationship.tag === "invalid"
+              ? `: ${awaitingRelationship.message}`
+              : ""
+          }.`,
+        );
+      }
+      const relationship = findHole(
+        battleResolutionHolesForTest(awaitingRelationship),
+        "damageRelationshipDecisions",
+      );
+      if (relationship.kind !== "damageRelationshipDecisions") {
+        throw new Error("Expected a damage relationship hole.");
+      }
+      assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest({
+        snapshot: awaitingRelationship.snapshot,
+        subject: act.subject,
+        holes: battleResolutionHolesForTest(awaitingRelationship),
+      });
+      expect(relationship).toMatchObject({
+        damageEventHoleId: damage.holeId,
+        damageSourceId: warlockId,
+        questions: [
           {
-            kind: "damageRelationshipDecisions",
-            holeId: relationship.holeId,
-            answers: [relationshipAnswer],
+            kind: "enemyZeroHitPointTemporaryHitPoints",
+            beneficiaryId: warlockId,
+            targetId: enemyId,
+            procedureRef: darkOnesBlessingRangeFactForState(
+              state,
+              warlockId,
+              enemyId,
+            ).sourceProcedureRef,
           },
         ],
-      }),
-    ).toMatchObject({ tag: "resolved" });
-  });
+      });
+      expect(relationship).not.toHaveProperty("targetIds");
+      const relationshipAnswer = {
+        questionId: relationship.questions[0].questionId,
+        answer: true,
+      } as const;
 
-  test("ordinary save-gated spell damage carries the event relationship decision", () => {
+      expect(
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [
+            targetChoice,
+            attack,
+            damageFill,
+            dispositionFill,
+            {
+              kind: "damageRelationshipDecisions",
+              holeId: relationship.holeId,
+              answers: [relationshipAnswer],
+            },
+            {
+              kind: "damageRelationshipDecisions",
+              holeId: holeId(`${String(attack.holeId)}:relationships`),
+              answers: [relationshipAnswer],
+            },
+          ],
+        }),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+
+      expect(
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [
+            targetChoice,
+            attack,
+            damageFill,
+            dispositionFill,
+            {
+              kind: "damageRelationshipDecisions",
+              holeId: relationship.holeId,
+              answers: [relationshipAnswer],
+            },
+          ],
+        }),
+      ).toMatchObject({ tag: "resolved" });
+    },
+  );
+
+  test.each([
+    { initial: 0, choice: null, final: 6 },
+    { initial: 8, choice: "keepExisting", final: 8 },
+    { initial: 8, choice: "replaceWithGranted", final: 6 },
+  ] as const)("Sacred Flame settles Blessing receipt $choice", (scenario) => {
     const sacredFlameId = "sacred_flame";
     const session = darkOnesBlessingSession({
       warlockCha: 16,
       warlockLevel: 3,
       preparedSpells: [spellRecord(sacredFlameId)],
+      warlockTempHp: scenario.initial,
     });
     const state = session.state;
     const act = spellAct({ session, spellId: sacredFlameId });
@@ -313,27 +583,55 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
       throw new Error("Expected a spell damage relationship hole.");
     }
 
-    expect(
-      resolveBattleSubject({
+    const fills = [
+      targetChoice,
+      saveFill,
+      damageFill,
+      {
+        kind: "damageRelationshipDecisions",
+        holeId: relationship.holeId,
+        answers: [
+          { questionId: relationship.questions[0].questionId, answer: true },
+        ],
+      },
+    ] satisfies import("./battle-state-execution.ts").BattleFill[];
+    if (scenario.choice !== null) {
+      const pending = resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills,
+      });
+      expect(pending.tag).toBe("needsHoles");
+      const receipt = findHole(
+        pending.tag === "needsHoles"
+          ? battleResolutionHolesForTest(pending)
+          : [],
+        "temporaryHitPointChoice",
+      );
+      const result = resolveBattleSubject({
         state,
         subject: act.subject,
         fills: [
-          targetChoice,
-          saveFill,
-          damageFill,
+          ...fills,
           {
-            kind: "damageRelationshipDecisions",
-            holeId: relationship.holeId,
-            answers: [
-              {
-                questionId: relationship.questions[0].questionId,
-                answer: true,
-              },
-            ],
+            kind: "temporaryHitPointChoice",
+            holeId: receipt.holeId,
+            value: scenario.choice,
           },
         ],
-      }),
-    ).toMatchObject({ tag: "resolved" });
+      });
+      expect(result.tag).toBe("resolved");
+      if (result.tag !== "resolved")
+        throw new Error("Expected Sacred Flame settlement.");
+      expect(tempHp(result.state, warlockId)).toBe(scenario.final);
+      expect(result.state.combatants.get(enemyId)?.hp).toBe(0);
+      expect(result.state.currentTurnResources.actionResources).toHaveLength(0);
+      expect(tempHp(state, warlockId)).toBe(scenario.initial);
+    } else {
+      expect(
+        resolveBattleSubject({ state, subject: act.subject, fills }),
+      ).toMatchObject({ tag: "resolved" });
+    }
   });
 
   test("grants Temporary Hit Points when the Warlock reduces an enemy to 0 Hit Points", () => {
@@ -499,6 +797,7 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
       warlockCha: 16,
       warlockLevel: 3,
       warlockTempHp: 8,
+      receipt: "keepExisting",
     });
     const higherAward = damageEnemyToZero({
       damageSourceId: warlockId,
@@ -520,6 +819,7 @@ function damageEnemyToZero(input: {
   readonly warlockLevel: number;
   readonly warlockTempHp?: number;
   readonly targetIsEnemy?: boolean;
+  readonly receipt?: "keepExisting" | "replaceWithGranted";
   readonly spatialFacts?: readonly DarkOnesBlessingRangeFactInput[];
 }): BattleState {
   const state = darkOnesBlessingBattle(input);
@@ -547,7 +847,13 @@ function damageEnemyToZero(input: {
       ? {}
       : {
           relationshipDecisions: [
-            darkOnesBlessingEnemyDecision(input.targetId),
+            {
+              ...darkOnesBlessingEnemyDecision(input.targetId),
+              temporaryHitPointReceipt: {
+                tag: "settled",
+                choice: input.receipt ?? "replaceWithGranted",
+              },
+            },
           ],
         }),
   });
@@ -568,6 +874,8 @@ function darkOnesBlessingSession(input: {
   readonly warlockLevel: number;
   readonly warlockTempHp?: number;
   readonly secondWarlock?: true;
+  readonly warlockHp?: number;
+  readonly allyBurningHands?: true;
   readonly preparedSpells?: readonly ReturnType<typeof spellRecord>[];
 }): BattleRuntimeSession {
   return startBattleSessionRight({
@@ -606,6 +914,9 @@ function darkOnesBlessingSession(input: {
                 },
               },
         tempHp: input.warlockTempHp ?? 0,
+        ...(input.warlockHp === undefined
+          ? {}
+          : { currentHp: input.warlockHp }),
       }),
       ...(input.secondWarlock === true
         ? [
@@ -640,7 +951,14 @@ function darkOnesBlessingSession(input: {
       characterSeed({
         combatantId: allyId,
         displayName: "Ally",
-        initiative: 15,
+        initiative: input.allyBurningHands ? 25 : 15,
+        spellcasting: input.allyBurningHands
+          ? wizardSpellcasting({
+              cantrips: [],
+              preparedSpells: [spellRecord("burning_hands")],
+              spellSlots: [{ spellLevel: 1, count: 1 }],
+            })
+          : undefined,
       }),
       statBlockCreatureInit({
         combatantId: enemyId,
@@ -702,7 +1020,13 @@ function darkOnesBlessingRangeFactForState(
 function darkOnesBlessingEnemyDecision(
   targetId: CombatantId,
   beneficiaryId: CombatantId = warlockId,
-): BattleDamageRelationshipDecision {
+): Extract<
+  BattleDamageRelationshipDecision,
+  {
+    readonly kind: "enemyZeroHitPointTemporaryHitPoints";
+    readonly targetIsEnemy: true;
+  }
+> {
   const state = darkOnesBlessingBattle({ warlockCha: 16, warlockLevel: 3 });
   const beneficiary = state.combatants.get(beneficiaryId);
   if (beneficiary?.origin.kind !== "character") {
@@ -718,6 +1042,7 @@ function darkOnesBlessingEnemyDecision(
     targetId,
     procedureRef,
     targetIsEnemy: true,
+    temporaryHitPointReceipt: { tag: "settled", choice: "replaceWithGranted" },
   };
 }
 

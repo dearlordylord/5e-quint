@@ -315,11 +315,8 @@ function parseStoredResourceExpenditure(
       return parseStoredPointPoolResourceExpenditure(value);
     case "spellAccessFreeCast":
       return parseStoredSpellAccessFreeCastExpenditure(value);
-    default:
-      return characterSheetIssue(
-        "Expected Character Sheet resource expenditure.",
-      );
   }
+  return characterSheetIssue("Expected Character Sheet resource expenditure.");
 }
 
 function parseStoredUseCountResourceExpenditure(

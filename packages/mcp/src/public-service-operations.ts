@@ -1,3 +1,8 @@
+import {
+  PublicMcpPublisherNameSchema,
+  type PublicMcpDeploymentEnvironment,
+  type PublicMcpPublisherName,
+} from "./public-configuration.ts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 
@@ -11,18 +16,12 @@ import type { PublicMcpOperatorDataHandling } from "./public-operator-data-handl
 
 export const PUBLIC_MCP_SERVICE_NAME = "dnd-srd-oracle";
 
-export const PUBLIC_MCP_DEPLOYMENT_ENVIRONMENTS = [
-  "development",
-  "staging",
-  "production",
-] as const;
-export type PublicMcpDeploymentEnvironment =
-  (typeof PUBLIC_MCP_DEPLOYMENT_ENVIRONMENTS)[number];
-
-export const PublicMcpPublisherNameSchema = Schema.Trimmed.check(
-  Schema.isNonEmpty(),
-).pipe(Schema.brand("PublicMcpPublisherName"));
-export type PublicMcpPublisherName = typeof PublicMcpPublisherNameSchema.Type;
+export {
+  PUBLIC_MCP_DEPLOYMENT_ENVIRONMENTS,
+  PublicMcpPublisherNameSchema,
+  type PublicMcpDeploymentEnvironment,
+  type PublicMcpPublisherName,
+} from "./public-configuration.ts";
 export const DEFAULT_PUBLIC_MCP_PUBLISHER_NAME = Schema.decodeUnknownSync(
   PublicMcpPublisherNameSchema,
   STRICT_OBJECT_PARSE_OPTIONS,

@@ -1,10 +1,9 @@
 import { createMcpApplicationServices } from "./composition-root.ts";
-import { MCP_TOOL_SURFACES } from "./mcp-tool-surface.ts";
 import { Result, Effect, ManagedRuntime, Schema } from "effect";
 
 import { createDndMcpHttpServer } from "./public-http-server.ts";
 import { createPublicMcpOAuth } from "./public-oauth.ts";
-import { PublicMcpOriginSchema } from "./public-origin.ts";
+import { PublicMcpConfigurationSchema } from "./public-configuration.ts";
 import { decodePublicMcpOperatorDataHandling } from "./public-operator-data-handling.ts";
 import { openSqlitePlaySessionRepository } from "./recoverable-play-session.ts";
 import {
@@ -12,30 +11,10 @@ import {
   savedSessionAuthorizationLayer,
 } from "./saved-session-authorization/service.ts";
 import {
-  PUBLIC_MCP_DEPLOYMENT_ENVIRONMENTS,
   DEFAULT_PUBLIC_MCP_PUBLISHER_NAME,
-  PublicMcpPublisherNameSchema,
   PUBLIC_MCP_SERVICE_NAME,
   writePublicMcpInitializationFailure,
 } from "./public-service-operations.ts";
-
-const PublicMcpConfigurationSchema = Schema.Struct({
-  toolSurface: Schema.Literals(MCP_TOOL_SURFACES),
-  authorizationDatabasePath: Schema.Trimmed.check(Schema.isNonEmpty()),
-  authorizationSecret: Schema.Trimmed.check(Schema.isNonEmpty()).pipe(
-    Schema.check(Schema.isMinLength(32)),
-  ),
-  databasePath: Schema.Trimmed.check(Schema.isNonEmpty()),
-  hostname: Schema.Trimmed.check(Schema.isNonEmpty()),
-  port: Schema.NumberFromString.pipe(
-    Schema.check(Schema.isInt()),
-    Schema.check(Schema.isBetween({ minimum: 1, maximum: 65_535 })),
-  ),
-  environment: Schema.Literals(PUBLIC_MCP_DEPLOYMENT_ENVIRONMENTS),
-  release: Schema.Trimmed.check(Schema.isNonEmpty()),
-  publisherName: PublicMcpPublisherNameSchema,
-  publicOrigin: PublicMcpOriginSchema,
-});
 
 const configuration = Schema.decodeUnknownResult(PublicMcpConfigurationSchema)({
   toolSurface: process.env.DND_MCP_TOOL_SURFACE ?? "regular",

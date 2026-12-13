@@ -351,6 +351,14 @@ module characterCreationRuntimeSliceTests {
     }
   }
 
+  run test_fighter_item_bundle_opens_owned_weapon_loadout = {
+    val filled = requireAccepted(fillCreationHoles(afterInitialManifest, 1, mixedPositiveCurrencyManifestChoiceFills))
+    all {
+      assert(classEquipmentHasBundleWeapon(filled)),
+      assert(openCreationHoles(filled) == Set(HEquipmentPurchase, HLoadoutArmor, HLoadoutWeapon)),
+    }
+  }
+
   run test_mixed_positive_currency_class_coin_and_background_bundle_opens_purchase = {
     match fillCreationHoles(afterInitialManifest, 1, [
       FChoice({ hole: HClassEquipment, options: [OClassEquipmentCoins] }),

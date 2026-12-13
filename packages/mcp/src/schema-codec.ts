@@ -50,10 +50,10 @@ export function decodeToolArgs<A, I>(
   toolName: string,
 ): ToolInputResult<A> {
   const input = args === undefined ? {} : args;
-  const decoded = Schema.decodeUnknownResult(
-    Schema.toCodecJson(schema),
-    STRICT_OBJECT_PARSE_OPTIONS,
-  )(input);
+  const decoded = Schema.decodeUnknownResult(Schema.toCodecJson(schema), {
+    ...STRICT_OBJECT_PARSE_OPTIONS,
+    errors: "all",
+  })(input);
   return Result.isFailure(decoded)
     ? Result.fail(
         errorContent(`${toolName} expects valid arguments.`, {

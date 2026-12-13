@@ -63,6 +63,19 @@ describe("public MCP OAuth", () => {
       if (Result.isSuccess(verified)) {
         expect(verified.success).toMatch(/^oauth-principal:[0-9a-f]{64}$/u);
       }
+      const withoutExpiration = await new SignJWT({ scope: "play-sessions" })
+        .setProtectedHeader({ alg: "RS256", kid: "test-key" })
+        .setIssuer("https://issuer.example.test")
+        .setAudience("https://oracle.example.test/mcp")
+        .setSubject("principal:jwt-test")
+        .setIssuedAt()
+        .sign(privateKey);
+      expect(
+        await oauth.success.verifyAccessToken(withoutExpiration),
+      ).toMatchObject({
+        _tag: "Failure",
+        failure: { reason: "invalidToken" },
+      });
       const wrongAudience = await signedToken(privateKey, {
         audience: "another-resource",
         expiresIn: "5m",

@@ -521,14 +521,28 @@ describe("battle tool payload boundaries", () => {
     const guide = readToolPayload(
       handleToolCall(root, "describe_mcp_workflow", {}),
     );
-    expect(guide.acceptedInputs.statBlockAttackTargetChoiceFill).toContain(
-      "attack.selection.statBlockDamageSelection",
+    const statBlockExample = JSON.parse(
+      guide.acceptedInputs.statBlockAttackTargetChoiceFill,
     );
-    expect(guide.acceptedInputs.statBlockAttackTargetChoiceFill).toContain(
-      "omit attackAbility and attackDamageType",
+    const characterExample = JSON.parse(
+      guide.acceptedInputs.characterAttackTargetChoiceFill,
     );
-    expect(guide.acceptedInputs.characterAttackTargetChoiceFill).toContain(
-      "omit statBlockDamageSelection",
+    expect(statBlockExample.spatialFacts[0]).toMatchObject({
+      statBlockDamageSelection: [
+        {
+          componentRef: { kind: "baseDamageComponent", ordinal: 1 },
+          notation: "rolled",
+        },
+      ],
+    });
+    expect(statBlockExample.spatialFacts[0]).not.toHaveProperty(
+      "attackAbility",
+    );
+    expect(statBlockExample.spatialFacts[0]).not.toHaveProperty(
+      "attackDamageType",
+    );
+    expect(characterExample.spatialFacts[0]).not.toHaveProperty(
+      "statBlockDamageSelection",
     );
 
     const discovery = readToolPayload(
@@ -674,7 +688,7 @@ describe("battle tool payload boundaries", () => {
       handleToolCall(root, "fill_battle_hole", {
         subject: attack.subject,
         fill: {
-          kind: "targetChoice",
+          ...statBlockExample,
           holeId: targetHole.holeId,
           value: "skeleton",
           spatialFacts: [

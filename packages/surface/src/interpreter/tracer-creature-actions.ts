@@ -579,13 +579,13 @@ export function describeCommandCost(c: CreatureControl): string {
       return "bonus action";
     case "action":
       return "action";
-    /* v8 ignore start -- @preserve -- command cost is a decoded tagged union exhausted above */
-    default: {
-      const _: never = c.commandCost;
-      throw new Error(`unhandled command cost: ${String(_)}`);
-    }
-    /* v8 ignore stop -- @preserve */
   }
+  /* v8 ignore start -- @preserve -- command cost is a decoded tagged union exhausted above */
+  {
+    const _: never = c.commandCost;
+    throw new Error(`unhandled command cost: ${String(_)}`);
+  }
+  /* v8 ignore stop -- @preserve */
 }
 
 export function describeCommandRange(c: CreatureControl): string {
@@ -602,13 +602,13 @@ export function describeStatBlockValue(v: StatBlockValue): string {
       return `${v.base} + ${v.perLevel}×(${v.axis}−${v.startingAtLevel})`;
     case "caster_derived":
       return v.source;
-    /* v8 ignore start -- @preserve -- StatBlockValue is a decoded tagged union exhausted above */
-    default: {
-      const _: never = v;
-      throw new Error(`unhandled StatBlockValue: ${String(_)}`);
-    }
-    /* v8 ignore stop -- @preserve */
   }
+  /* v8 ignore start -- @preserve -- StatBlockValue is a decoded tagged union exhausted above */
+  {
+    const _: never = v;
+    throw new Error(`unhandled StatBlockValue: ${String(_)}`);
+  }
+  /* v8 ignore stop -- @preserve */
 }
 
 export function describeCreatureStatBlock(sb: CreatureStatBlock): string {
@@ -636,13 +636,13 @@ export function describeSpawnedCreatureStatBlock(
       return `familiar forms / ${creature.normalForms
         .map((form) => `${form.displayName}:${form.statBlockId}`)
         .join(", ")} / ${creature.additionalNormalFormEligibility.kind}`;
-    /* v8 ignore start -- @preserve -- spawned-creature mechanics are decoder-narrowed to the handled creature shapes */
-    default: {
-      const _exhaustive: never = creature;
-      return _exhaustive;
-    }
-    /* v8 ignore stop -- @preserve */
   }
+  /* v8 ignore start -- @preserve -- spawned-creature mechanics are decoder-narrowed to the handled creature shapes */
+  {
+    const _exhaustive: never = creature;
+    return _exhaustive;
+  }
+  /* v8 ignore stop -- @preserve */
 }
 
 export function describeSpawnedCreatureDisplayName(
@@ -655,11 +655,11 @@ export function describeSpawnedCreatureDisplayName(
       return creature.displayName;
     case "familiar_form_catalog":
       return "Familiar";
-    /* v8 ignore start -- @preserve -- spawned-creature mechanics are decoder-narrowed to the handled creature shapes */
-    default: {
-      const _exhaustive: never = creature;
-      return _exhaustive;
-    }
-    /* v8 ignore stop -- @preserve */
   }
+  /* v8 ignore start -- @preserve -- spawned-creature mechanics are decoder-narrowed to the handled creature shapes */
+  {
+    const _exhaustive: never = creature;
+    return _exhaustive;
+  }
+  /* v8 ignore stop -- @preserve */
 }

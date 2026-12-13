@@ -2980,6 +2980,7 @@ describe("character creation batch fill", () => {
 
   test("accepts a legal batch atomically, increments revision, and rederives holes", () => {
     const draft = createTestDraft("draft:batch-accepted");
+    const before = structuredClone(draft);
     const result = fillCreationHoles({
       draft,
       unitLibrary,
@@ -2992,6 +2993,7 @@ describe("character creation batch fill", () => {
       return;
     }
 
+    expect(draft).toEqual(before);
     expect(draft.revision).toBe(0);
     expect(result.draft.revision).toBe(1);
     expect(result.draft.selections).toMatchObject({
@@ -3149,6 +3151,92 @@ describe("character creation batch fill", () => {
       issues: [{ tag: "illegalFill", code: "invalidChoice", fillIndex: 0 }],
     });
   });
+
+  test.each([
+    {
+      code: "invalidChoice",
+      fill: choiceFill("cc:draft:draft.species", "background_soldier"),
+    },
+    {
+      code: "unknownHole",
+      fill: choiceFill(
+        testUnitHoleId("class_fighter", "equipment_purchase"),
+        "armor_chain_mail",
+      ),
+    },
+    {
+      code: "duplicateFill",
+      fill: choiceFill("cc:draft:draft.background", "background_soldier"),
+    },
+    {
+      code: "wrongFillKind",
+      fill: choiceFill("cc:draft:draft.abilityScoreGeneration", "species_orc"),
+    },
+    {
+      code: "tooFewChoices",
+      fill: choiceFill("cc:draft:draft.languages"),
+    },
+    {
+      code: "tooManyChoices",
+      fill: choiceFill(
+        "cc:draft:draft.languages",
+        "Dwarvish",
+        "Elvish",
+        "Goblin",
+      ),
+    },
+    {
+      code: "unsupportedChoice",
+      fill: choiceFill("cc:draft:draft.alignment", "neutral_good"),
+    },
+  ])(
+    "preserves the entire draft when a later fill fails with $code",
+    ({ code, fill }) => {
+      const draft = createTestDraft(`draft:atomic-rejection:${code}`);
+      const before = structuredClone(draft);
+      const supportProfile =
+        code === "unsupportedChoice"
+          ? narrowPhaseOneSupportProfile
+          : CHARACTER_CREATION_SUPPORT_PROFILE;
+      const originalFinalization = finalizeCharacterDraft({
+        draft,
+        unitLibrary,
+        supportProfile,
+      });
+      const result = fillCreationHoles({
+        draft,
+        unitLibrary,
+        supportProfile,
+        expectedRevision: draft.revision,
+        fills: [
+          choiceFill("cc:draft:draft.background", "background_soldier"),
+          fill,
+        ],
+      });
+
+      expect(result.tag).toBe("rejected");
+      expect(draft).toEqual(before);
+      expect(result.draft).toEqual(before);
+      expect(result.finalization).toEqual(originalFinalization);
+      expect(result.holes).toEqual(
+        originalFinalization.tag === "incomplete"
+          ? originalFinalization.holes
+          : [],
+      );
+      if (result.tag === "rejected") {
+        expect(result.issues).toEqual([
+          expect.objectContaining({ code, fillIndex: 1 }),
+        ]);
+      }
+      expect(
+        finalizeCharacterDraft({
+          draft,
+          unitLibrary,
+          supportProfile,
+        }),
+      ).toEqual(originalFinalization);
+    },
+  );
 
   test("accepts a surfaced class item-bundle option id", () => {
     const draft = createTestDraft("draft:batch-fighter-item-equipment");
@@ -3385,11 +3473,15 @@ describe("character creation batch fill", () => {
 
   test("rejects stale revisions while still reporting diagnosable fill issues", () => {
     const draft = createTestDraft("draft:batch-stale");
+    const before = structuredClone(draft);
     const result = fillCreationHoles({
       draft,
       unitLibrary,
       expectedRevision: draftRevision(draft.revision + 1),
-      fills: [choiceFill("cc:draft:draft.background", "species_orc")],
+      fills: [
+        choiceFill("cc:draft:draft.species", "species_orc"),
+        choiceFill("cc:draft:draft.background", "species_orc"),
+      ],
     });
 
     expect(result.tag).toBe("rejected");
@@ -3397,7 +3489,11 @@ describe("character creation batch fill", () => {
       return;
     }
 
-    expect(result.draft).toBe(draft);
+    expect(draft).toEqual(before);
+    expect(result.draft).toEqual(before);
+    expect(result.finalization).toEqual(
+      finalizeCharacterDraft({ draft: before, unitLibrary }),
+    );
     expect(result.issues.map((issue) => issue.code)).toEqual([
       "staleRevision",
       "invalidChoice",

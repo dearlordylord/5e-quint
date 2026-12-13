@@ -156,8 +156,8 @@ describe("Surface trace rule labels", () => {
         accessPreventionMeans: "mundane_or_magical",
         targetRelation: "loose",
       }),
-    ).toContain(
-      "weapon, nonmagical, metal, caster_can_see, manufactured, max_20_lb",
+    ).toBe(
+      "\nfilter: weapon, nonmagical, metal, caster_can_see, manufactured, max_20_lb, medium_or_smaller, mundane_or_magical_access_prevention, loose",
     );
     expect(
       describeObjectFilter({ targetRelation: "not_worn_or_carried" }),
@@ -345,6 +345,15 @@ describe("Surface trace rule labels", () => {
         increases: [{ atLevel: 5, choose: 1 }],
       }),
     ).toBe("choose 2 at acquisition; L5: +1");
+    expect(
+      describeClassLevelChoiceCount({
+        kind: "class_level_total_choices",
+        levels: [
+          { atLevel: 1, total: 2 },
+          { atLevel: 5, total: 3 },
+        ],
+      }),
+    ).toBe("choose by class level: L1: 2, L5: 3");
     expect(
       describeProficiencyGrant({
         kind: "mixed",

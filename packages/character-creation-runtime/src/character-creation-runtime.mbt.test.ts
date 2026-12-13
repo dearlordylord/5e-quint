@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: parity-witness CREATION.DRAFT.FILL_BATCH_SLICE_REPLAY CREATION.CHOICE_DISCOVERY_CARDINALITY
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import * as path from "node:path";
+import { randomBytes } from "node:crypto";
 
 import { defineDriver, run, stateCheck } from "@firfi/quint-connect";
 import {
@@ -1323,7 +1324,11 @@ describe("Character creation runtime MBT", () => {
   });
 
   it("replays character creation fill traces against the runtime reducer", async () => {
+    const seed =
+      process.env["QUINT_SEED"] ?? `0x${randomBytes(6).toString("hex")}`;
+    console.info(`[creation-mbt] QUINT_SEED=${seed}`);
     await run({
+      seed,
       spec: path.resolve(
         import.meta.dirname,
         "../character-creation-runtime.mbt.qnt",

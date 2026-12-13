@@ -4,9 +4,8 @@ import type { UnitCatalog } from "@dnd/character-creation-runtime";
 import { timeSpanDuration } from "@dnd/shared/elapsed-time";
 import { PositiveInteger, difficultyClass } from "@dnd/shared/types";
 import {
-  CONTACT_PATRON_CONTACT_OTHER_PLANE_FREE_CAST_RESOURCE_TAG,
-  CONTACT_PATRON_CONTACT_OTHER_PLANE_SPELL_ID,
-  supportedClassFeatureSpellFreeCastGrantsForUnit,
+  classFeaturePreparedSpellFreeCastGrants,
+  type SpellFreeCastGrant,
   type UnitRecord,
 } from "@dnd/surface/surface/types";
 import { Result, Option } from "effect";
@@ -31,10 +30,19 @@ import {
   type CharacterSheetResourceState,
 } from "./sheet-types.ts";
 
+type PatronContactSavingThrow = NonNullable<
+  SpellFreeCastGrant["casterSavingThrow"]
+>;
+
 type ContactPatronFreeCastResource = Extract<
   CharacterSheetResourceState,
   { readonly tag: "spellAccessFreeCast" }
 >;
+
+type ContactPatronFreeCast = {
+  readonly resource: ContactPatronFreeCastResource;
+  readonly savingThrow: PatronContactSavingThrow;
+};
 
 export function castContactPatron<History extends SheetBuildHistory>(input: {
   readonly sheet: CharacterSheet<History>;
@@ -44,30 +52,12 @@ export function castContactPatron<History extends SheetBuildHistory>(input: {
   CharacterSheetIssue
 > {
   const resource = contactPatronFreeCastResource(input);
-  /* v8 ignore next -- @preserve -- Malformed retained support state: Contact Patron admission correlates the feature with its projected free-cast resource. */
   if (Result.isFailure(resource)) return Result.fail(resource.failure);
-  if (resource.success.expended >= resource.success.count) {
+  if (resource.success.resource.expended >= resource.success.resource.count) {
     return characterSheetIssue(
       "Contact Patron cannot be used again until a Long Rest.",
     );
   }
-
-  const feature = getRequiredUnit(
-    input.unitLibrary,
-    resource.success.sourceUnitId,
-  );
-  /* v8 ignore next -- @preserve -- Malformed sheet/catalog correlation: the projected Contact Patron resource retains its admitted feature Unit id. */
-  if (Result.isFailure(feature)) return Result.fail(feature.failure);
-  const grants = supportedClassFeatureSpellFreeCastGrantsForUnit(
-    feature.success,
-  );
-  /* v8 ignore start -- @preserve -- The retained Contact Patron resource and its authored free-cast grant are one correlated support profile. */
-  if (!hasContactPatronFreeCastProfile(grants)) {
-    return characterSheetIssue(
-      "Contact Patron requires the supported class-feature spell free-cast profile.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
 
   const preparedAccesses =
     characterSheetClassFeaturePreparedSpellAccessesForBuild({
@@ -76,9 +66,9 @@ export function castContactPatron<History extends SheetBuildHistory>(input: {
     });
   const hasPreparedAccess = preparedAccesses.some(
     (access) =>
-      access.sourceUnitId === resource.success.sourceUnitId &&
+      access.sourceUnitId === resource.success.resource.sourceUnitId &&
       access.spellIds.some(
-        (spellId) => spellId === CONTACT_PATRON_CONTACT_OTHER_PLANE_SPELL_ID,
+        (spellId) => spellId === resource.success.resource.spellId,
       ),
   );
   /* v8 ignore start -- @preserve -- Contact Patron resource ownership and its prepared spell grant are correlated by feature projection. */
@@ -91,11 +81,11 @@ export function castContactPatron<History extends SheetBuildHistory>(input: {
 
   const spell = getRequiredUnit(
     input.unitLibrary,
-    CONTACT_PATRON_CONTACT_OTHER_PLANE_SPELL_ID,
+    resource.success.resource.spellId,
   );
-  /* v8 ignore next -- @preserve -- Malformed support catalog: the fixed Contact Other Plane reference is required when Contact Patron is admitted. */
+  /* v8 ignore next -- @preserve -- Malformed support catalog: the authored free-cast spell reference is required when Contact Patron is admitted. */
   if (Result.isFailure(spell)) return Result.fail(spell.failure);
-  /* v8 ignore start -- @preserve -- The fixed Contact Other Plane id must resolve to its Spell Unit in the same catalog. */
+  /* v8 ignore start -- @preserve -- The authored free-cast spell id must resolve to its Spell Unit in the same catalog. */
   const spellSource = projectCharacterSheetSpellSource(spell.success);
   if (Option.isNone(spellSource)) {
     return characterSheetIssue("Contact Patron requires a Spell record.");
@@ -104,7 +94,8 @@ export function castContactPatron<History extends SheetBuildHistory>(input: {
 
   const invocation = contactPatronInvocationFromSpell({
     spell: spellSource.value,
-    featureUnitId: resource.success.sourceUnitId,
+    featureUnitId: resource.success.resource.sourceUnitId,
+    savingThrow: resource.success.savingThrow,
   });
   /* v8 ignore next -- @preserve -- Unsupported authored data: admission verifies the exact Contact Other Plane invocation profile before this projector runs. */
   if (Result.isFailure(invocation)) return Result.fail(invocation.failure);
@@ -113,8 +104,8 @@ export function castContactPatron<History extends SheetBuildHistory>(input: {
     sheet: input.sheet,
     unitLibrary: input.unitLibrary,
     resource: {
-      sourceUnitId: resource.success.sourceUnitId,
-      spellId: resource.success.spellId,
+      sourceUnitId: resource.success.resource.sourceUnitId,
+      spellId: resource.success.resource.spellId,
     },
   });
   if (Result.isFailure(sheet)) return Result.fail(sheet.failure);
@@ -124,42 +115,54 @@ export function castContactPatron<History extends SheetBuildHistory>(input: {
   });
 }
 
-function hasContactPatronFreeCastProfile(
-  grants: ReturnType<typeof supportedClassFeatureSpellFreeCastGrantsForUnit>,
-): boolean {
-  return (
-    grants !== null &&
-    grants.profile.resourceTag ===
-      CONTACT_PATRON_CONTACT_OTHER_PLANE_FREE_CAST_RESOURCE_TAG &&
-    grants.profile.spellId === CONTACT_PATRON_CONTACT_OTHER_PLANE_SPELL_ID
-  );
-}
-
 function contactPatronFreeCastResource(input: {
   readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
-}): Result.Result<ContactPatronFreeCastResource, CharacterSheetIssue> {
+}): Result.Result<ContactPatronFreeCast, CharacterSheetIssue> {
   const resources = characterSheetResources(input.sheet, input.unitLibrary);
-  /* v8 ignore next -- @preserve -- Malformed build/catalog correlation: resource projection can fail only when retained admitted Units no longer resolve. */
-  if (Result.isFailure(resources)) return Result.fail(resources.failure);
-  const resource = resources.success.find(
-    (candidate): candidate is ContactPatronFreeCastResource =>
-      candidate.tag === "spellAccessFreeCast" &&
-      candidate.spellId === CONTACT_PATRON_CONTACT_OTHER_PLANE_SPELL_ID,
-  );
-  /* v8 ignore start -- @preserve -- This operation is admitted only after locating its retained Contact Patron free-cast resource. */
-  if (resource === undefined) {
-    return characterSheetIssue(
-      "Contact Patron requires the Warlock Contact Patron feature.",
+  /* v8 ignore next 3 -- @preserve -- Finalized build resource projection retains its admitted owners. */
+  if (Result.isFailure(resources)) {
+    return characterSheetIssue(resources.failure.message);
+  }
+  const candidates: ContactPatronFreeCast[] = [];
+  for (const resource of resources.success) {
+    if (resource.tag !== "spellAccessFreeCast") continue;
+    const feature = getRequiredUnit(input.unitLibrary, resource.sourceUnitId);
+    /* v8 ignore next -- @preserve -- Resource projection resolves each retained feature before constructing this resource. */
+    if (Result.isFailure(feature)) return Result.fail(feature.failure);
+    candidates.push(
+      ...contactPatronFreeCastsForResource(resource, feature.success),
     );
   }
-  /* v8 ignore stop -- @preserve */
-  return Result.succeed(resource);
+  const candidate = candidates[0];
+  return candidates.length === 1 && candidate !== undefined
+    ? Result.succeed(candidate)
+    : characterSheetIssue(
+        "Contact Patron requires exactly one free-cast benefit that grants automatic saving throw success when contacting a patron.",
+      );
+}
+
+function contactPatronFreeCastsForResource(
+  resource: ContactPatronFreeCastResource,
+  feature: UnitRecord,
+): readonly ContactPatronFreeCast[] {
+  return classFeaturePreparedSpellFreeCastGrants(feature).flatMap(
+    ({ freeCastGrant }) => {
+      const savingThrow = freeCastGrant.casterSavingThrow;
+      return freeCastGrant.spellId === resource.spellId &&
+        freeCastGrant.resetCadence === "long_rest" &&
+        typeof freeCastGrant.count === "number" &&
+        savingThrow !== undefined
+        ? [{ resource, savingThrow }]
+        : [];
+    },
+  );
 }
 
 function contactPatronInvocationFromSpell(input: {
   readonly spell: CharacterSheetSpellSource;
   readonly featureUnitId: UnitRecord["id"];
+  readonly savingThrow: PatronContactSavingThrow;
 }): Result.Result<CharacterSheetContactPatronInvocation, CharacterSheetIssue> {
   /* v8 ignore start -- @preserve -- Unsupported authored Contact Other Plane data: Contact Patron admission requires activation mechanics before save-phase projection. */
   const phase =
@@ -211,8 +214,8 @@ function contactPatronInvocationFromSpell(input: {
     savingThrow: {
       ability: phase.ability,
       dc: difficultyClass(phase.dc.dc),
-      outcome: "automatic_success",
-      scope: "patron_contact",
+      outcome: input.savingThrow.outcome,
+      scope: input.savingThrow.scope,
     },
     questions: {
       count: PositiveInteger(phase.onSuccess.questionCount),

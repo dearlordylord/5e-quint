@@ -44,6 +44,49 @@ const resourceLockEnvironmentKeys = [
 ];
 const childDiagnostics = new WeakMap();
 
+function assertNestedLocksAreRejected(root, temporaryRoot) {
+  const cleanEnvironment = Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key]) => !resourceLockEnvironmentKeys.includes(key),
+    ),
+  );
+  for (const outer of ["broad", "mbt"]) {
+    for (const inner of ["broad", "mbt"]) {
+      const marker = path.join(
+        temporaryRoot,
+        `nested-${outer}-${inner}.called`,
+      );
+      const wrapper =
+        inner === "broad" ? "with-broad-workspace-lock.sh" : "with-mbt-lock.sh";
+      const result = spawnSync(
+        path.join(root, "scripts", wrapper),
+        [
+          process.execPath,
+          "-e",
+          'require("node:fs").writeFileSync(process.argv[1], "called")',
+          marker,
+        ],
+        {
+          cwd: root,
+          encoding: "utf8",
+          env: { ...cleanEnvironment, DND_RESOURCE_LOCK_KIND: outer },
+        },
+      );
+      assert.equal(
+        result.status,
+        70,
+        `${inner} rejects nesting inside ${outer}`,
+      );
+      assert.match(result.stderr, /refusing nested resource lock inside/);
+      assert.equal(
+        existsSync(marker),
+        false,
+        "a nested lock never launches its payload",
+      );
+    }
+  }
+}
+
 function run(command, args, cwd) {
   const result = spawnSync(command, args, { cwd, encoding: "utf8" });
   assert.equal(
@@ -188,6 +231,44 @@ function guardedCommandSpawn(root, wrapperName, command, args, env) {
   child.stderr.on("data", (chunk) => stderr.push(chunk));
   childDiagnostics.set(child, stderr);
   return child;
+}
+
+async function assertResourceBudgets(root, temporaryRoot) {
+  for (const [name, overrides, expected] of [
+    [
+      "default",
+      { GOMEMLIMIT: undefined, GOMAXPROCS: undefined, NODE_OPTIONS: undefined },
+      { memory: "3GiB", processors: "2", node: "--max-old-space-size=3072" },
+    ],
+    [
+      "explicit",
+      {
+        GOMEMLIMIT: "5GiB",
+        GOMAXPROCS: "3",
+        NODE_OPTIONS: "--max-old-space-size=4096",
+      },
+      { memory: "5GiB", processors: "3", node: "--max-old-space-size=4096" },
+    ],
+  ]) {
+    const resultPath = path.join(temporaryRoot, `resource-budget-${name}.json`);
+    const child = guardedCommandSpawn(
+      root,
+      "with-broad-workspace-lock.sh",
+      process.execPath,
+      [
+        "-e",
+        'require("node:fs").writeFileSync(process.argv[1], JSON.stringify({ memory: process.env.GOMEMLIMIT, processors: process.env.GOMAXPROCS, node: process.env.NODE_OPTIONS, priority: require("node:os").getPriority() }))',
+        resultPath,
+      ],
+      overrides,
+    );
+    assert.equal(await waitForExit(child, `${name} resource budget`), 0);
+    const { priority, ...budget } = JSON.parse(
+      readFileSync(resultPath, "utf8"),
+    );
+    assert.deepEqual(budget, expected);
+    assert.equal(priority, Math.min(19, require("node:os").getPriority() + 10));
+  }
 }
 
 function independentFixtureEnvironment(overrides) {
@@ -389,6 +470,9 @@ async function runSelfTest() {
         linked,
       ),
     );
+
+    assertNestedLocksAreRejected(root, temporaryRoot);
+    await assertResourceBudgets(root, temporaryRoot);
 
     for (const variable of resourceLockEnvironmentKeys.filter((key) =>
       key.startsWith("DND_VERIFICATION_"),

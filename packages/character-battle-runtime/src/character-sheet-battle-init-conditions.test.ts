@@ -89,14 +89,17 @@ describe("character sheet conditions at battle start", () => {
 });
 
 describe("character sheet Exhaustion at battle start", () => {
-  test("carry the sheet's Exhaustion level into the battle", () => {
-    const init = battleInitFromSheet(sheetWithExhaustion(2));
+  test.each([1, 2, 3, 4, 5] as const)(
+    "carry the sheet's Exhaustion level %s into the battle",
+    (exhaustionLevel) => {
+      const init = battleInitFromSheet(sheetWithExhaustion(exhaustionLevel));
 
-    expect(init).toMatchObject({
-      _tag: "Success",
-      success: { creatureInit: { exhaustionLevel: 2 } },
-    });
-  });
+      expect(init).toMatchObject({
+        _tag: "Success",
+        success: { creatureInit: { exhaustionLevel } },
+      });
+    },
+  );
 
   test("a sheet without Exhaustion starts the battle with none", () => {
     const init = battleInitFromSheet(sheetWithExhaustion(0));

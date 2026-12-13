@@ -34,12 +34,7 @@ const FinalizeInitialInitiativeSetupOperationSchema = Schema.Struct({
 
 const AddCombatantOperationSchema = Schema.Struct({
   kind: Schema.Literal("addCombatant"),
-  combatant: BattleCombatantArgsSchema.pipe(
-    Schema.annotate({
-      description:
-        "A finalized Character Session or installed SRD Stat Block projection admitted by the existing Battle owners.",
-    }),
-  ),
+  combatant: BattleCombatantArgsSchema,
 });
 
 const RemoveCombatantOperationSchema = Schema.Struct({

@@ -20,7 +20,7 @@
     }
   },
   "dataHandling": {
-    "contract": "docs/adr/0007-public-play-session-tenure-and-ownership.md",
+    "contract": "packages/mcp/src/play-session-access.ts",
     "savedDeletion": "immediatePermanent",
     "sharing": "singleOwnerOnly",
     "telemetry": "boundedRedactedOperationalMetadata"

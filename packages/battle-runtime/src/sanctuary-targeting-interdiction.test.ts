@@ -2420,18 +2420,18 @@ function spellTargetAllocationFill(
     | readonly { readonly targetId: CombatantId; readonly count: number }[],
   count?: number,
 ): Extract<BattleFill, { readonly kind: "spellTargetAllocation" }> {
-  let allocations: readonly {
+  const allocations: readonly {
     readonly targetId: CombatantId;
     readonly count: number;
-  }[];
-  if (typeof targetIdOrAllocations === "string") {
-    if (count === undefined) {
-      throw new Error("Expected allocation count for a single target.");
+  }[] = (() => {
+    if (typeof targetIdOrAllocations === "string") {
+      if (count === undefined) {
+        throw new Error("Expected allocation count for a single target.");
+      }
+      return [{ targetId: targetIdOrAllocations, count }];
     }
-    allocations = [{ targetId: targetIdOrAllocations, count }];
-  } else {
-    allocations = targetIdOrAllocations;
-  }
+    return targetIdOrAllocations;
+  })();
   return {
     kind: "spellTargetAllocation",
     holeId: hole.holeId,

@@ -1,9 +1,7 @@
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
-  admitResourceFeature,
+  admitCharacterBattleResourceForUnit,
   battleUnitRefWithSupportProfiles,
-  characterBattleResourceForUnit,
-  characterBattleResourceSupportedForUnit,
   TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
   type CharacterBattleCreatureInit,
   type BattleUnitRef,
@@ -322,7 +320,7 @@ function characterBattleResourceAdmission(
   CharacterBattleSupportUnitAdmission["battleResourceAdmission"],
   BattleSupportProfileIssue
 > {
-  return Match.value(admitResourceFeature(unit)).pipe(
+  return Match.value(admitCharacterBattleResourceForUnit(unit)).pipe(
     Match.discriminatorsExhaustive("tag")({
       rejected: ({ issues }) =>
         battleSupportProfileIssue(
@@ -333,15 +331,9 @@ function characterBattleResourceAdmission(
           tag: "admitted" as const,
           procedure: admission.procedure,
         }),
-      notBattleOwned: () =>
-        Result.succeed(
-          characterBattleResourceSupportedForUnit(unit)
-            ? {
-                tag: "battleResource" as const,
-                executionFacts: characterBattleResourceForUnit(unit),
-              }
-            : { tag: "notBattleOwned" as const },
-        ),
+      battleResource: ({ executionFacts }) =>
+        Result.succeed({ tag: "battleResource" as const, executionFacts }),
+      notBattleOwned: () => Result.succeed({ tag: "notBattleOwned" as const }),
     }),
   );
 }

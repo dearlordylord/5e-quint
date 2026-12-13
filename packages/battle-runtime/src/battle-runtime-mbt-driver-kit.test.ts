@@ -57,6 +57,31 @@ describe("battle-runtime MBT driver kit", () => {
     );
   });
 
+  it("keeps valid empty and negative variant payloads distinct from absence", () => {
+    for (const value of [0, false, "", [], {}]) {
+      expect(quintVariantValue({ tag: "Payload", value }, "Payload")).toEqual(
+        value,
+      );
+      expect(quintVariantValue({ value, tag: "Payload" }, "Payload")).toEqual(
+        value,
+      );
+    }
+  });
+
+  it("rejects a wrong tag, absent payload, and inherited payload", () => {
+    const inherited = { tag: "Payload" };
+    Object.setPrototypeOf(inherited, { value: 12 });
+    for (const raw of [
+      { tag: "Other", value: 12 },
+      { tag: "Payload" },
+      inherited,
+    ]) {
+      expect(() => quintVariantValue(raw, "Payload", "result")).toThrow(
+        "Expected Quint Payload variant value field result.",
+      );
+    }
+  });
+
   it("adapts quint-connect ITF transformation exports", () => {
     expect(transformITFValue({ "#bigint": "7" })).toBe(7n);
     expect(transformITFValue({ "#set": [1, 2] })).toEqual(new Set([1, 2]));

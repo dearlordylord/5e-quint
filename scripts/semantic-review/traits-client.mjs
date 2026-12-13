@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { traitsReviewSummary } from "./traits-review-summary.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const [operation, inputPath] = process.argv.slice(2);
@@ -42,21 +43,10 @@ try {
   await writeFile(output, `${JSON.stringify(result, null, 2)}\n`);
   if (operation === "list") {
     console.log(JSON.stringify(result.tools.map(({ name }) => name)));
-  } else if (operation === "check_traits" && result.structuredContent?.files) {
-    console.log(
-      JSON.stringify(
-        result.structuredContent.files.map((file) => ({
-          path: file.path,
-          revision: file.revision,
-          chunks: file.chunks.map((chunk) => ({
-            startLine: chunk.startLine,
-            findings: chunk.findings,
-          })),
-        })),
-        null,
-        2,
-      ),
-    );
+  } else if (operation === "check_traits" && !result.isError) {
+    const summary = traitsReviewSummary(result.structuredContent);
+    console.log(JSON.stringify(summary, null, 2));
+    if (summary.tag === "invalidReviewReport") process.exitCode = 1;
   } else {
     console.log(JSON.stringify(result, null, 2));
   }

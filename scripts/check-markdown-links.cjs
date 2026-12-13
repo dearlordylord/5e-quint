@@ -27,6 +27,7 @@ function destinationIssue(
   sourcePath,
   rawDestination,
   exists = fs.existsSync,
+  read = (file) => fs.readFileSync(file, "utf8"),
 ) {
   const unwrapped = rawDestination.startsWith("<")
     ? rawDestination.slice(1, -1)
@@ -38,9 +39,21 @@ function destinationIssue(
     return `workspace-absolute link is not portable: ${rawDestination}`;
   }
   const resolved = path.resolve(root, path.dirname(sourcePath), destination);
-  return exists(resolved)
-    ? undefined
-    : `local link target does not exist: ${rawDestination}`;
+  if (!exists(resolved))
+    return `local link target does not exist: ${rawDestination}`;
+  const lineFragment = unwrapped.match(/#L(\d+)(?:-L?(\d+))?$/);
+  if (lineFragment !== null) {
+    const first = Number(lineFragment[1]);
+    const last = Number(lineFragment[2] ?? lineFragment[1]);
+    const contents = read(resolved);
+    const lineCount =
+      contents.length === 0
+        ? 0
+        : contents.split("\n").length - (contents.endsWith("\n") ? 1 : 0);
+    if (first < 1 || last < first || last > lineCount)
+      return `local line citation exceeds target bounds (${lineCount} lines): ${rawDestination}; use a current passage or pin the historical Git object`;
+  }
+  return undefined;
 }
 
 function destinationsOnLine(line) {
@@ -87,6 +100,41 @@ function selfTest() {
   assert.equal(
     destinationIssue("/repo", "README.md", "docs/owner.md#scope", exists),
     undefined,
+  );
+  const threeLines = () => "one\ntwo\nthree\n";
+  for (const fragment of ["#L1", "#L1-L3", "#L2-3"]) {
+    assert.equal(
+      destinationIssue(
+        "/repo",
+        "README.md",
+        `docs/owner.md${fragment}`,
+        exists,
+        threeLines,
+      ),
+      undefined,
+    );
+  }
+  for (const fragment of ["#L4", "#L1-L4", "#L3-L2", "#L0"]) {
+    assert.match(
+      destinationIssue(
+        "/repo",
+        "README.md",
+        `<docs/owner.md${fragment}>`,
+        exists,
+        threeLines,
+      ),
+      /exceeds target bounds/,
+    );
+  }
+  assert.match(
+    destinationIssue(
+      "/repo",
+      "README.md",
+      "docs/owner.md#L1",
+      exists,
+      () => "",
+    ),
+    /exceeds target bounds \(0 lines\)/,
   );
   assert.match(
     destinationIssue(

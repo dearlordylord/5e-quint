@@ -75,6 +75,7 @@ export {
   unofferedEligibleResponders,
 } from "./battle-snapshot.ts";
 import {
+  sameBattleSubject,
   type BattleSubject,
   type BattleSubjectAction,
   type BattleInterruptSubject,
@@ -249,6 +250,7 @@ type ResolveBattleSubjectInternalOptions = {
   readonly attackResolvers: BattleAttackRouteResolvers;
   readonly interruptRouteOptions: BattleInterruptRouteOptions;
   readonly readiedActionActorId?: CombatantId;
+  readonly settledAttackHitContinuation?: AdmittedReplayContinuationSubject;
 };
 
 type OwnEffectEndingCommandSubject =
@@ -357,6 +359,12 @@ export function resolveAdmittedReplayContinuationSubject(
       executionRegistry,
       attackResolvers,
       interruptRouteOptions: admitted.interruptRouteOptions,
+      ...optionalProperty(
+        "settledAttackHitContinuation",
+        admitted.interruptRouteOptions.attackHitOrderProgress === undefined
+          ? undefined
+          : admitted,
+      ),
     },
   );
 }
@@ -899,7 +907,7 @@ function battleSubjectObligationAdmissionResult(
       "Pending Stat Block Multiattack dispatches must be resolved, Movement or Drop Prone may be taken between attacks, or the turn must end before other battle subjects.",
     );
   }
-  if (paidSpellCastCheckpointMatchesSubject(input, options)) {
+  if (committedBattleSubjectContinuationMatchesSubject(input, options)) {
     return null;
   }
   if (
@@ -923,7 +931,20 @@ function battleSubjectObligationAdmissionResult(
     : invalidResult(input.state, "staleSubject", actionEligibilityIssue);
 }
 
-function paidSpellCastCheckpointMatchesSubject(
+function settledAttackHitContinuationMatchesSubject(
+  input: AdmittedBattleResolutionInput,
+  options: ResolveBattleSubjectInternalOptions,
+): boolean {
+  return (
+    options.settledAttackHitContinuation !== undefined &&
+    sameBattleSubject(
+      input.subject,
+      options.settledAttackHitContinuation.input.subject,
+    )
+  );
+}
+
+function committedBattleSubjectContinuationMatchesSubject(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): boolean {
@@ -931,7 +952,9 @@ function paidSpellCastCheckpointMatchesSubject(
     spatialMeleeSpellAttackProxyCommitCheckpointMatchesSubject(
       input,
       options,
-    ) || siphoningSpellCastCommitCheckpointMatchesSubject(input, options)
+    ) ||
+    siphoningSpellCastCommitCheckpointMatchesSubject(input, options) ||
+    settledAttackHitContinuationMatchesSubject(input, options)
   );
 }
 

@@ -34,6 +34,95 @@ import {
 import { replaceOrdinarySpellSlotExpenditure } from "./spell-slots.ts";
 
 describe("Character Sheet runtime / spell slots", () => {
+  test.each([0, 1])(
+    "retains sparse saved resource and ordinary slot expenditures at %i",
+    (expended) => {
+      const saved = savedCharacterSheetFixture({
+        characterId: "character:synthetic-sparse-sorcerer-save",
+        build: buildFor("sorcerer", 5),
+      });
+      const parsed = requireSuccess(
+        parseCharacterSheet(
+          {
+            ...saved,
+            sheet: {
+              ...saved.sheet,
+              resourceExpenditures: [
+                {
+                  tag: "pointPoolResource",
+                  unitId: SORCERER_FONT_OF_MAGIC_UNIT_ID,
+                  expended,
+                },
+              ],
+              spellSlotExpenditures: [
+                { spellLevel: 1, expended: 0 },
+                { spellLevel: 2, expended: 1 },
+              ],
+              createdSpellSlots: [{ spellLevel: 1, count: 1, expended: 0 }],
+            },
+          },
+          unitLibrary,
+        ),
+      );
+      const retained = requireSuccess(
+        retainCharacterSheet({ sheet: parsed, unitLibrary }),
+      );
+      expect(retained.sheet).toMatchObject({
+        resourceExpenditures:
+          expended === 0
+            ? []
+            : [
+                {
+                  tag: "pointPoolResource",
+                  unitId: SORCERER_FONT_OF_MAGIC_UNIT_ID,
+                  expended,
+                },
+              ],
+        spellSlotExpenditures: [{ spellLevel: 2, expended: 1 }],
+        createdSpellSlots: [{ spellLevel: 1, count: 1, expended: 0 }],
+      });
+      const restored = requireSuccess(
+        parseCharacterSheet(JSON.parse(JSON.stringify(retained)), unitLibrary),
+      );
+      expect(
+        requireSuccess(retainCharacterSheet({ sheet: restored, unitLibrary })),
+      ).toEqual(retained);
+    },
+  );
+
+  test.each([0, 1])(
+    "retains sparse saved Pact expenditure at %i",
+    (expended) => {
+      const saved = savedCharacterSheetFixture({
+        characterId: "character:synthetic-sparse-warlock-save",
+        build: buildFor("warlock", 2),
+      });
+      const parsed = requireSuccess(
+        parseCharacterSheet(
+          {
+            ...saved,
+            sheet: { ...saved.sheet, pactSlotExpenditure: { expended } },
+          },
+          unitLibrary,
+        ),
+      );
+      const retained = requireSuccess(
+        retainCharacterSheet({ sheet: parsed, unitLibrary }),
+      );
+      expect(
+        "pactSlotExpenditure" in retained.sheet
+          ? retained.sheet.pactSlotExpenditure
+          : undefined,
+      ).toEqual(expended === 0 ? undefined : { expended });
+      const restored = requireSuccess(
+        parseCharacterSheet(JSON.parse(JSON.stringify(retained)), unitLibrary),
+      );
+      expect(
+        requireSuccess(retainCharacterSheet({ sheet: restored, unitLibrary })),
+      ).toEqual(retained);
+    },
+  );
+
   test("projects no Spell Slot state for a non-spellcasting sheet", () => {
     const sheet = requireSuccess(
       rebuildCharacterSheetFixture({

@@ -31,8 +31,7 @@ module hitPointDamage {
   // playing-the-game.md, "Instant Death": "A creature dies if its Hit Point
   // maximum reaches 0." So a maximum of 0 is legal only for a dead creature;
   // a living one always has a positive maximum. No transition here lowers a
-  // maximum: the effects that drain one aren't modeled yet (README, "Hit Point
-  // maximum of 0").
+  // maximum: the effects that drain one aren't modeled yet.
   pure def legalVitals(vitals: CreatureVitals): bool = all {
     vitals.hitPointMaximum >= 0,
     not(vitals.dead) implies vitals.hitPointMaximum > 0,
@@ -46,6 +45,19 @@ module hitPointDamage {
 
   pure def canApplyResolvedDamageToPositiveHitPoints(vitals: CreatureVitals): bool =
     legalVitals(vitals) and (vitals.dead or vitals.hitPoints > 0)
+
+  // playing-the-game.md, "They Don't Stack": "If you have Temporary Hit Points
+  // and receive more of them, you decide whether to keep the ones you have or to
+  // gain the new ones." The choice exists only while some are held; with none
+  // there is nothing to keep, so the creature gains the new ones whatever the
+  // choice says.
+  pure def chooseTemporaryHitPointPool(
+    existingTemporaryHitPoints: int,
+    newTemporaryHitPoints: int,
+    chooseNewTemporaryHitPoints: bool
+  ): int =
+    if (existingTemporaryHitPoints <= 0 or chooseNewTemporaryHitPoints) newTemporaryHitPoints
+    else existingTemporaryHitPoints
 
   pure def absorbTemporaryHitPoints(vitals: CreatureVitals, damage: int): int =
     if (damage > vitals.temporaryHitPoints) vitals.temporaryHitPoints else damage

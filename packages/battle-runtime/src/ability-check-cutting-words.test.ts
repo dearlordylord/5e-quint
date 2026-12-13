@@ -118,6 +118,10 @@ describe("Cutting Words on a successful Hide check", () => {
     const reduced = requireResolved(takeCuttingWords(window.state, 3));
     expect(reduced.state.combatants.get(bardId)?.hidden).toBeNull();
     expect(reduced.state.combatants.get(bardId)?.reactionAvailable).toBe(false);
+    expect(reduced.state.combatants.get(bardId)?.origin).toMatchObject({
+      kind: "character",
+      resources: [{ usesRemaining: 0 }],
+    });
   });
 
   test("a second Bard needs a range ruling while the roller can always reach themself", () => {
@@ -177,6 +181,10 @@ describe("Cutting Words on a successful Hide check", () => {
       discoveryDc: difficultyClass(17),
     });
     expect(resolved.state.combatants.get(bardId)?.reactionAvailable).toBe(true);
+    expect(resolved.state.combatants.get(bardId)?.origin).toMatchObject({
+      kind: "character",
+      resources: [{ usesRemaining: 1 }],
+    });
   });
 
   test("a reduction that turns the success into a failure spends the Reaction and a use", () => {

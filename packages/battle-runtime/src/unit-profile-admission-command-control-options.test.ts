@@ -870,7 +870,7 @@ describe("QMBT14 deterministic Command control option admission", () => {
       [],
     );
   });
-  test("command Grovel delegated End Turn keeps one committed state and snapshot until its save resolves", () => {
+  test("command Grovel keeps a coherent continuation snapshot and rejects duplicate End Turn saves", () => {
     const spell = spellRecord(commandUnitId);
     const session = spellBattle({
       preparedSpells: [spell],
@@ -1598,22 +1598,89 @@ describe("QMBT14 deterministic Command control option admission", () => {
       expect(awaitingEndTurnSave.snapshot).toEqual(
         snapshotBattle(awaitingEndTurnSave.state),
       );
-      if (heldKind === "ownedItem") {
-        const beforeDrop = battleRuntimeSessionForTest({
-          state: committedWithSave,
-          context: session.context,
-        });
-        const pendingDrop = settleBattleRuntimeTransaction({
-          session: beforeDrop,
-          transaction: null,
-          operation: {
-            kind: "ordinarySubject",
-            subject: dropSubject,
-            fills: dropFills,
+      const beforeDrop = battleRuntimeSessionForTest({
+        state: committedWithSave,
+        context: session.context,
+      });
+      const pendingDrop = settleBattleRuntimeTransaction({
+        session: beforeDrop,
+        transaction: null,
+        operation: {
+          kind: "ordinarySubject",
+          subject: dropSubject,
+          fills: dropFills,
+        },
+      });
+      if (pendingDrop.tag !== "needsHoles")
+        throw new Error("Expected the pending Command Drop transaction.");
+      expect(pendingDrop.resolution.envelope.checkpoint).toEqual(
+        snapshotBattle(beforeDrop.state),
+      );
+      expect(pendingDrop.resolution.session.state).toEqual(beforeDrop.state);
+      expect(pendingDrop.resolution).not.toHaveProperty("droppedObjects");
+      if (pendingDrop.resolution.envelope.frontier.kind !== "holes") {
+        throw new Error("Expected the public Drop saving-throw frontier.");
+      }
+      const duplicateSave = savingThrowOutcomeFill(
+        requireHole(
+          pendingDrop.resolution.envelope.frontier.holes,
+          "savingThrowOutcome",
+        ),
+        [
+          {
+            targetId: spellTargetId,
+            succeeded: true,
+            withoutRoll: true as const,
           },
-        });
-        if (pendingDrop.tag !== "needsHoles")
-          throw new Error("Expected the pending Command Drop transaction.");
+        ],
+      );
+      const rejectedNestedFill = settleBattleRuntimeTransaction({
+        session: pendingDrop.resolution.session,
+        transaction: pendingDrop.transaction,
+        operation: {
+          kind: "ordinarySubject",
+          subject: dropSubject,
+          fills: [duplicateSave, duplicateSave],
+        },
+      });
+      expect(rejectedNestedFill).toMatchObject({
+        tag: "invalid",
+        resolution: {
+          reason: "invalidFill",
+          message: "End Turn received duplicate Saving Throw outcome fills.",
+        },
+      });
+      if (rejectedNestedFill.tag !== "invalid") {
+        throw new Error("Expected the rejected duplicate End Turn answer.");
+      }
+      expect(rejectedNestedFill.resolution.envelope).toStrictEqual(
+        pendingDrop.resolution.envelope,
+      );
+      const retriedDrop = settleBattleRuntimeTransaction({
+        session: rejectedNestedFill.resolution.session,
+        transaction: rejectedNestedFill.transaction,
+        operation: {
+          kind: "ordinarySubject",
+          subject: dropSubject,
+          fills: [duplicateSave],
+        },
+      });
+      expect(retriedDrop).toMatchObject({
+        tag: "settled",
+        resolution: {
+          droppedObjects: [
+            { kind: "objectDropped", actorId: spellTargetId, objectId },
+          ],
+          envelope: { frontier: { kind: "acts" } },
+        },
+      });
+      if (retriedDrop.tag !== "settled") {
+        throw new Error(
+          "Expected the corrected End Turn answer to settle Drop.",
+        );
+      }
+      expect(retriedDrop.resolution.droppedObjects).toHaveLength(1);
+      if (heldKind === "ownedItem") {
         const pending = retainBattleRuntimeContinuation(
           pendingDrop.resolution.session,
           pendingDrop.transaction,

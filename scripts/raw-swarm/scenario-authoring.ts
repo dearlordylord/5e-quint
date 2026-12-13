@@ -217,7 +217,7 @@ export function scenarioCatalogueComparisonPrompt(input: {
 }): Result.Result<string, string> {
   const prompt = `Compare this complete Scenario Candidate with every admitted Scenario in the supplied canonical catalogue batch. This is Candidate ${input.candidateIndex}, catalogue batch ${input.batchIndex}; inspect the Candidate prose and each projection's referenced authored source when a concrete mechanic, composition, interaction sequence, or tactical question is needed. Read source authorities exactly; never sample, silently truncate, or infer missing catalogue entries.
 
-Return one closed comparison object. The comparedScenarioIds must exactly equal this batch's ids, and basis.batches must contain exactly one object with batchIndex ${input.batchIndex}, those same ids, and complete dimension evidence. Use conclusion meaningfullyDistinct only for a material exploratory difference, purposefulOverlap only with a material differentiator, or redundant only when the Candidate repeats a useful admitted purpose and behavior; redundant requires closestMatches naming the closest admitted Scenario. Retain all dimensions for this batch; do not merge this batch with another invocation.
+Use source-backed evidence for every comparison dimension. Use conclusion meaningfullyDistinct only for a material exploratory difference, purposefulOverlap only with a material differentiator, or redundant only when the Candidate repeats a useful admitted purpose and behavior. For redundant, identify the closest admitted Scenario and explain its substantive similarities.
 
 Candidate:
 ${input.candidate}

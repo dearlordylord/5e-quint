@@ -344,6 +344,21 @@ describe("Bard real-catalog SDK creation and class-level gain", () => {
         spellLevel: spellSlotLevel(1),
       }),
     );
+    for (const currentSheet of [sheet, exchanged]) {
+      const resources = success(
+        characterSheetResources(currentSheet, unitLibrary),
+      );
+      expect(
+        resources.filter(
+          (resource) =>
+            resource.tag === "useCountResource" &&
+            resource.unitId === unitId("bard_bardic_inspiration"),
+        ),
+      ).toHaveLength(1);
+      expect(resources).not.toContainEqual(
+        expect.objectContaining({ unitId: unitId("bard_font_of_inspiration") }),
+      );
+    }
     expect(expenditure(exchanged)).toBe(0);
     expect(
       characterSheetSpellSlots(exchanged)?.find((slot) => slot.spellLevel === 1)

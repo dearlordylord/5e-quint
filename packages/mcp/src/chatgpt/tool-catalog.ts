@@ -28,3 +28,11 @@ export const CHATGPT_TOOL_PLAN = {
 export type ChatGptToolName = keyof typeof CHATGPT_TOOL_PLAN;
 export type ChatGptToolFamily =
   (typeof CHATGPT_TOOL_PLAN)[ChatGptToolName]["family"];
+
+export type ChatGptDescribedToolName = {
+  [Name in ChatGptToolName]: (typeof CHATGPT_TOOL_PLAN)[Name] extends {
+    readonly description: string;
+  }
+    ? Name
+    : never;
+}[ChatGptToolName];

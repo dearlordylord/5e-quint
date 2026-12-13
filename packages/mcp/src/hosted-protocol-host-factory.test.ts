@@ -1,3 +1,7 @@
+import {
+  expectToolContext,
+  captureToolList,
+} from "../test-support/tool-context.ts";
 import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -43,6 +47,7 @@ async function connect(
   await client.connect(clientTransport);
   return {
     client,
+    transport: clientTransport,
     close: async () => {
       await Promise.all([client.close(), host.server.close()]);
     },
@@ -96,7 +101,9 @@ describe("hosted protocol host factory", () => {
       const first = await connect(firstHost);
       const second = await connect(secondHost);
       try {
-        const listed = await first.client.listTools();
+        const capture = await captureToolList(first.client, first.transport);
+        await expectToolContext(capture, "hosted", toolSurface);
+        const listed = capture.result;
         expect(JSON.stringify(listed.tools)).toBe(expectedWire);
         assert(listed.tools[0]);
         listed.tools[0].inputSchema.properties = {

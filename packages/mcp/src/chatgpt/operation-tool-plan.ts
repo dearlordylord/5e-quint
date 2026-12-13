@@ -19,7 +19,11 @@ import {
   SPELL_OPERATION_EXPOSURE,
 } from "./spell-operation-exposure.ts";
 export { CHATGPT_TOOL_PLAN };
-export type { ChatGptToolName, ChatGptToolFamily } from "./tool-catalog.ts";
+export type {
+  ChatGptToolName,
+  ChatGptToolFamily,
+  ChatGptDescribedToolName,
+} from "./tool-catalog.ts";
 export type {
   ChatGptExposure,
   ChatGptExposureAccounting,

@@ -22,6 +22,15 @@ const repositoryRoot = resolve(
 const operationsDirectory = join(repositoryRoot, "operations/public-mcp");
 
 describe("public MCP deployment operations", () => {
+  test("qualifies retained storage and rolls back failed Dokku releases", () => {
+    const result = spawnSync(
+      process.execPath,
+      ["--test", join(operationsDirectory, "deploy-dokku.test.mjs")],
+      { encoding: "utf8", timeout: 15_000 },
+    );
+    expect(result.status, result.stdout + result.stderr).toBe(0);
+  }, 20_000);
+
   test("builds the production image off-host and prevents memory overlap", () => {
     const dockerfile = readFileSync(
       join(operationsDirectory, "Dockerfile"),
@@ -48,10 +57,9 @@ describe("public MCP deployment operations", () => {
     expect(deployDokku).toContain("--checks-disabled-list");
     expect(deployDokku).toContain("minimum_available_memory_kib");
     expect(deployDokku).toContain("minimum_available_swap_kib");
-    expect(deployDokku).toContain("git:load-image");
+    expect(deployDokku).toContain("git:from-image");
     expect(deployDokku).toContain("rollback_image");
     expect(deployDokku).toContain("rollback_archive");
-    expect(deployDokku).toContain("docker image tag");
     expect(deployDokku).toContain("docker image save");
     expect(deployDokku).toContain("docker image load");
     expect(deployDokku).toContain("dokku_not_deployed_report");
@@ -311,6 +319,45 @@ describe("public MCP deployment operations", () => {
       ).toThrow("different operations identities");
       writeFileSync(historyPath, validHistory);
 
+      const malformedImageDigests = [
+        "",
+        "a".repeat(63),
+        "g".repeat(64),
+        `${"a".repeat(64)}:latest`,
+      ];
+      for (const recordIndex of [0, 1]) {
+        for (const invalidDigest of malformedImageDigests) {
+          const malformedHistory = validHistory
+            .split("\n")
+            .map((record, index) =>
+              index === recordIndex
+                ? record.replace(
+                    /@sha256:[0-9a-f]{64}/u,
+                    `@sha256:${invalidDigest}`,
+                  )
+                : record,
+            )
+            .join("\n");
+          writeFileSync(historyPath, malformedHistory);
+          for (const operation of ["deploy.sh", "rollback.sh"] as const) {
+            writeFileSync(commandLog, "");
+            expect(() =>
+              runOperation(
+                operation,
+                environmentFile,
+                binaryDirectory,
+                commandLog,
+              ),
+            ).toThrow(/failed \(65\):[\s\S]*release[^\n]*invalid/iu);
+            const commands = readFileSync(commandLog, "utf8");
+            expect(commands).not.toContain(" up --detach");
+            expect(commands).not.toContain(" pull");
+            expect(readFileSync(historyPath, "utf8")).toBe(malformedHistory);
+          }
+        }
+      }
+      writeFileSync(historyPath, validHistory);
+
       installFailForArgumentOnceCommand(
         binaryDirectory,
         "rm",
@@ -324,6 +371,22 @@ describe("public MCP deployment operations", () => {
       expectReleaseHistory(releaseDirectory, ["3", "1"]);
 
       const disabledConfiguration = readFileSync(environmentFile, "utf8");
+      for (const invalidDigest of malformedImageDigests) {
+        writeFileSync(
+          environmentFile,
+          disabledConfiguration.replace(
+            /@sha256:[0-9a-f]{64}/u,
+            `@sha256:${invalidDigest}`,
+          ),
+        );
+        expect(
+          runVerification(environmentFile, binaryDirectory, commandLog),
+        ).toMatchObject({
+          status: 65,
+          stderr: expect.stringContaining("immutable sha256 digest"),
+        });
+      }
+      writeFileSync(environmentFile, disabledConfiguration);
       writeFileSync(
         environmentFile,
         disabledConfiguration.replace(

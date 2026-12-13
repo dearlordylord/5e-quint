@@ -17,13 +17,7 @@ function buildSpellProcedureMbtEvidenceGate({
   return buildProcedureMbtEvidenceGate({
     criteria: {
       profileKind: spellProcedureProfileKind,
-      rowPolicy:
-        "Every supported spell procedure profile fact must emit an obligation evidence row with QNT owners and focused MBT or deterministic QNT replay witnesses, or an explicit gap row.",
-      noRuntimeBehavior:
-        "This gate is checker/report evidence only and does not change spell reducers, Surface admission, or QNT semantics.",
     },
-    denominatorRule:
-      "supported Unit spell-invocation profile facts in the scoped level-support report",
     level1FullSupport,
     level12FullSupport,
     metricNames,
@@ -37,8 +31,6 @@ function buildSpellProcedureMbtEvidenceGate({
 
 function renderSpellProcedureMbtEvidenceGate(gate) {
   return renderProcedureMbtEvidenceGate({
-    description:
-      "This checker-owned report is limited to supported `spell-invocation` profile facts in the level-support scopes. It records the rules-kernel QNT owner and parity witness rows that already exist for each profile obligation, or emits an explicit gap row. It does not add or change spell behavior.",
     gate,
     heading: "Spell Procedure QNT/MBT Evidence Gate",
     metricNames,

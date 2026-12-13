@@ -192,7 +192,7 @@ module characterCreationRuntimeMbt {
 
   action doFillMixedPositiveCurrencyManifestPurchase =
     all {
-      openHoles == Set(HEquipmentPurchase, HLoadoutArmor),
+      openHoles == Set(HEquipmentPurchase, HLoadoutArmor, HLoadoutWeapon),
       recordResult(fillCreationHoles(draft, draft.revision, mixedPositiveCurrencyManifestPurchaseFills)),
     }
 
@@ -322,7 +322,7 @@ module characterCreationRuntimeMbt {
       and (draft.backgroundTool implies draft.background)
       and (hasBackgroundEquipment(draft) implies draft.background)
       and (hasEquipmentPurchase(draft) implies hasPositiveCurrencyEquipmentPath(draft))
-      and (draft.loadoutArmor implies draft.purchasedArmor)
+      and (draft.loadoutArmor implies draft.purchasedArmor or classEquipmentHasBundleArmor(draft))
       and (draft.loadoutShield implies draft.purchasedShield)
       and (draft.loadoutWeapon implies draft.purchasedWeapon or classEquipmentHasBundleWeapon(draft))
 

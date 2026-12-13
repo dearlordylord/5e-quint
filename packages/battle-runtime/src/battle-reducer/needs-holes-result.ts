@@ -26,7 +26,11 @@ export function needsHolesResult<
   subject: Subject,
   holes: Holes,
   checkpointBoundary?: BattleResolutionCheckpointBoundary,
-): BattleOrdinaryNeedsHolesResult<Holes, Subject> {
+): BattleOrdinaryNeedsHolesResult<
+  Holes,
+  Subject,
+  typeof SUBJECT_RESOLUTION_PENDING_PROCEDURE
+> {
   return needsHolesResultWithProcedure(
     state,
     subject,
@@ -39,13 +43,14 @@ export function needsHolesResult<
 export function needsHolesResultWithProcedure<
   const Holes extends ReadonlyNonEmptyArray<BattleOrdinaryHole>,
   const Subject extends BattleSubject,
+  const Procedure extends BattlePendingProcedure,
 >(
   state: BattleState,
   subject: Subject,
   holes: Holes,
-  pendingProcedure: BattlePendingProcedure,
+  pendingProcedure: Procedure,
   checkpointBoundary?: BattleResolutionCheckpointBoundary,
-): BattleOrdinaryNeedsHolesResult<Holes, Subject> {
+): BattleOrdinaryNeedsHolesResult<Holes, Subject, Procedure> {
   return {
     tag: "needsHoles",
     state,

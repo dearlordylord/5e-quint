@@ -13,7 +13,7 @@ module ruleCoreSpellRestorationMbt {
   // - .references/srd-5.2.1/spells.md: Mass Cure Wounds and
   //   Mass Healing Word.
   // - .references/srd-5.2.1/playing-the-game.md: Hit Point recovery.
-  // - packages/shared-algebras/proofs/rule-core/README.md#qcore10.
+  // Procedure owner: packages/shared-algebras/proofs/rule-core/spell-hit-point-restoration-core.qnt.
 
   var qActionAvailable: bool
   var qBonusActionAvailable: bool

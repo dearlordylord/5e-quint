@@ -1,5 +1,5 @@
 import { DieRollResult } from "@dnd/shared/types";
-import { describe, expect, test } from "vitest";
+import { describe, expect, expectTypeOf, test } from "vitest";
 
 import {
   d20TestRollMode,
@@ -30,6 +30,24 @@ const multiple = (
 
 describe("runtime-hole algebra", () => {
   test("constructs each branded hole identity", () => {
+    expectTypeOf<string>().not.toExtend<ReturnType<typeof holeId>>();
+    expectTypeOf<string>().not.toExtend<ReturnType<typeof holeStepKey>>();
+    expectTypeOf<string>().not.toExtend<ReturnType<typeof holeLocalKey>>();
+    expectTypeOf<string>().not.toExtend<ReturnType<typeof holeInstanceKey>>();
+    expectTypeOf<ReturnType<typeof holeId>>().not.toExtend<
+      ReturnType<
+        typeof holeStepKey | typeof holeLocalKey | typeof holeInstanceKey
+      >
+    >();
+    expectTypeOf<ReturnType<typeof holeStepKey>>().not.toExtend<
+      ReturnType<typeof holeId | typeof holeLocalKey | typeof holeInstanceKey>
+    >();
+    expectTypeOf<ReturnType<typeof holeLocalKey>>().not.toExtend<
+      ReturnType<typeof holeId | typeof holeStepKey | typeof holeInstanceKey>
+    >();
+    expectTypeOf<ReturnType<typeof holeInstanceKey>>().not.toExtend<
+      ReturnType<typeof holeId | typeof holeStepKey | typeof holeLocalKey>
+    >();
     expect(String(holeId("core_attack_target"))).toBe("core_attack_target");
     expect(String(holeStepKey("synthetic:step"))).toBe("synthetic:step");
     expect(String(holeLocalKey("synthetic:local"))).toBe("synthetic:local");

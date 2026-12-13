@@ -65,6 +65,7 @@ export function createPublicMcpOAuth(
         const verified = await jwtVerify(token, keySet, {
           issuer,
           audience: resource.toString(),
+          requiredClaims: ["exp"],
         });
         const principalId = oauthPrincipalId(issuer, verified.payload.sub);
         const scopes = tokenScopes(

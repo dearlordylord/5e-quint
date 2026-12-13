@@ -2383,7 +2383,7 @@ describe("battle runtime: class action features", () => {
     expect(
       resolveBattleSubject({ state: exhausted, subject, fills: [] }),
     ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
-    expect(() =>
+    expect(
       startBattle({
         battleId: battleId("battle-innate-sorcery-non-sorcerer"),
         combatants: [
@@ -2394,8 +2394,17 @@ describe("battle runtime: class action features", () => {
           statBlockCreatureInit({ initiative: 10 }),
         ],
       }),
-    ).toThrow(
-      "Character class feature resource requires a sorcerer class level.",
+    ).toEqual(
+      Result.fail({
+        tag: "battleStateInitIssue",
+        kind: "characterAdmissionInvalid",
+        combatantId: fighterId,
+        phase: "executionBindings",
+        issueIndex: 0,
+        ownerPath: ["initialCombatants", 0],
+        message:
+          "Character class feature resource requires a sorcerer class level.",
+      }),
     );
   });
 

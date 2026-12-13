@@ -60,7 +60,10 @@ import {
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
   fillsMatchingHoleIds,
 } from "./damage-apply.ts";
-import { damageRelationshipDecisionFillCheck } from "./damage-relationship-decisions.ts";
+import {
+  resolveDamageRelationshipSequence,
+  pendingDamageRelationshipResult,
+} from "./damage-relationship-decisions.ts";
 import {
   activeMarkedDamageRiders,
   applyAvailableSourceDamageRollPenalty,
@@ -86,7 +89,8 @@ import {
 } from "./targeting-save-interdiction.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import {
-  applyPreparedSlotSpellDamage,
+  resolvedSpellDamageApplication,
+  spellDamageApplication,
   applySpellDamage,
   spellAttackRollHole,
   spellBurstDamageByTypeForTarget,
@@ -1302,84 +1306,9 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     input.fillSet.damageDispositions,
     target.combatantId,
   );
-  const attackRelationshipCheck = damageRelationshipDecisionFillCheck({
-    state: postAttackHitUsesState,
-    damageEventHoleId:
-      input.fillSet.attackBurstDamageRoll?.holeId ?? ATTACK_ROLL_HOLE_ID,
-    damageSourceId: input.actorId,
-    targets:
-      hitTarget && attackDamageAmount > 0
-        ? [
-            {
-              targetId: target.combatantId,
-              damageAmount: toDamageAmount(attackDamageAmount),
-              damageDisposition: attackDamageDisposition,
-            },
-          ]
-        : [],
-    spatialFacts: input.fillSet.targetSpatialFacts,
-    decisionsByRelationshipHole: input.fillSet.damageRelationshipDecisions,
-  });
-  if (attackRelationshipCheck.tag === "needsHoles") {
-    return needsHolesResult(
-      postAttackHitUsesState,
-      input.input.subject,
-      attackRelationshipCheck.holes,
-    );
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (attackRelationshipCheck.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      attackRelationshipCheck.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const burstRelationshipCheck = damageRelationshipDecisionFillCheck({
-    state: damagedByAttack,
-    damageEventHoleId: input.fillSet.damageRoll?.holeId ?? ATTACK_ROLL_HOLE_ID,
-    damageSourceId: input.actorId,
-    targets: failedTargets.flatMap((targetId) => {
-      const damageAmount = burstDamageByTargetId.get(targetId) ?? 0;
-      return damageAmount > 0
-        ? [
-            {
-              targetId,
-              damageAmount: toDamageAmount(damageAmount),
-              damageDisposition: damageDispositionForTarget(
-                burstDamageDispositionHoles,
-                input.fillSet.damageDispositions,
-                targetId,
-              ),
-            },
-          ]
-        : [];
-    }),
-    spatialFacts: input.fillSet.targetSpatialFacts,
-    decisionsByRelationshipHole: input.fillSet.damageRelationshipDecisions,
-  });
-  if (burstRelationshipCheck.tag === "needsHoles") {
-    return needsHolesResult(
-      damagedByAttack,
-      input.input.subject,
-      burstRelationshipCheck.holes,
-    );
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (burstRelationshipCheck.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      burstRelationshipCheck.message,
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const damagedByAttackWithConcentration =
+  const attackApplication =
     hitTarget && input.fillSet.attackBurstDamageRoll !== undefined
-      ? applySpellDamage(
+      ? spellDamageApplication(
           postAttackHitUsesState,
           target.combatantId,
           input.invocation,
@@ -1423,70 +1352,102 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
               ),
             damageSourceId: input.actorId,
             spatialFacts: input.fillSet.targetSpatialFacts,
-            ...(attackRelationshipCheck.decisions === undefined
-              ? {}
-              : {
-                  relationshipDecisions: attackRelationshipCheck.decisions,
-                }),
           },
         )
-      : postAttackHitUsesState;
-  const damagedByBurst =
-    input.fillSet.damageRoll === undefined
-      ? damagedByAttackWithConcentration
-      : failedTargets.reduce((state, targetId) => {
-          const damageAmount = burstDamageByTargetId.get(targetId);
-          const damagedTarget = damagedByAttack.combatants.get(targetId);
-          /* v8 ignore start -- @preserve -- Internal replay invariant: every failed Ice Knife save target is retained in burstDamageByTargetId with its roster combatant before burst application. */
-          if (damageAmount === undefined || damagedTarget === undefined) {
-            return state;
-          }
-          /* v8 ignore stop -- @preserve */
-          const concentrationLifecycleFills = fillsMatchingHoleIds(
-            input.fillSet.concentrationSavingThrows,
-            damageLifecycleConcentrationSavingThrowHoles({
-              state: damagedByAttack,
-              target: damagedTarget,
-              damageAmount:
-                concentrationDamageByTargetId.get(targetId) ?? damageAmount,
-            }),
-          );
-          const burstDamageEventKey =
-            saveGatedConditionDamageOccurrenceKeyForHole(
-              attackBurstDamageDispositionHoleKey("burst", targetId).holeId,
+      : undefined;
+  const attackRelated = resolveDamageRelationshipSequence({
+    state: postAttackHitUsesState,
+    items: [attackApplication],
+    application: (_state, application) => application,
+    damageEventHoleId:
+      input.fillSet.attackBurstDamageRoll?.holeId ?? ATTACK_ROLL_HOLE_ID,
+    fills: input.fillSet.damageRelationshipDecisions.receivedFills(),
+    scope: undefined,
+  });
+  if (attackRelated.tag !== "ok")
+    return pendingDamageRelationshipResult(attackRelated, {
+      errorState: input.input.state,
+      awaitState: postAttackHitUsesState,
+      subject: input.input.subject,
+    });
+  const damagedByAttackWithConcentration = attackRelated.state;
+  const burstEvent = input.fillSet.damageRoll?.holeId;
+  const burstRelated =
+    burstEvent === undefined
+      ? { tag: "ok" as const, state: damagedByAttackWithConcentration }
+      : resolveDamageRelationshipSequence({
+          state: damagedByAttackWithConcentration,
+          items: failedTargets,
+          application: (state, targetId) => {
+            const damageAmount = burstDamageByTargetId.get(targetId);
+            const damagedTarget = state.combatants.get(targetId);
+            /* v8 ignore start -- @preserve -- Internal replay invariant: every failed Ice Knife save target is retained in burstDamageByTargetId with its roster combatant before burst application. */
+            if (damageAmount === undefined || damagedTarget === undefined) {
+              return undefined;
+            }
+            /* v8 ignore stop -- @preserve */
+            const concentrationLifecycleFills = fillsMatchingHoleIds(
+              input.fillSet.concentrationSavingThrows,
+              damageLifecycleConcentrationSavingThrowHoles({
+                state,
+                target: damagedTarget,
+                damageAmount:
+                  concentrationDamageByTargetId.get(targetId) ?? damageAmount,
+              }),
             );
-          const stagedConditionLifecycleFills = fillsMatchingHoleIds(
-            input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
-            damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
-              state: damagedByAttack,
-              target: damagedTarget,
-              damageAmount,
-              damageOccurrenceKey: burstDamageEventKey,
-            }),
-          );
-          return applyPreparedSlotSpellDamage(state, targetId, damageAmount, {
-            concentrationSavingThrow: concentrationSaveByTargetId.get(targetId),
-            linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-              concentrationLifecycleFills,
-            damageDisposition: damageDispositionForTarget(
-              burstDamageDispositionHoles,
-              input.fillSet.damageDispositions,
-              targetId,
-            ),
-            saveGatedConditionDamageRepeatSave: {
-              kind: "repeatSave",
-              fills: stagedConditionLifecycleFills,
-              occurrenceKey: burstDamageEventKey,
-            },
-            damageSourceId: input.actorId,
-            spatialFacts: input.fillSet.targetSpatialFacts,
-            ...(burstRelationshipCheck.decisions === undefined
-              ? {}
-              : {
-                  relationshipDecisions: burstRelationshipCheck.decisions,
-                }),
-          });
-        }, damagedByAttackWithConcentration);
+            const burstDamageEventKey =
+              saveGatedConditionDamageOccurrenceKeyForHole(
+                attackBurstDamageDispositionHoleKey("burst", targetId).holeId,
+              );
+            const stagedConditionLifecycleFills = fillsMatchingHoleIds(
+              input.fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
+              damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
+                state,
+                target: damagedTarget,
+                damageAmount,
+                damageOccurrenceKey: burstDamageEventKey,
+              }),
+            );
+
+            return resolvedSpellDamageApplication(
+              state,
+              {
+                targetId,
+                damageAmount,
+                spellDamageReductionConsumption: { kind: "none" },
+              },
+              false,
+              {
+                concentrationSavingThrow:
+                  concentrationSaveByTargetId.get(targetId),
+                linkedDefenseResistanceDamageShareConcentrationSavingThrows:
+                  concentrationLifecycleFills,
+                damageDisposition: damageDispositionForTarget(
+                  burstDamageDispositionHoles,
+                  input.fillSet.damageDispositions,
+                  targetId,
+                ),
+                saveGatedConditionDamageRepeatSave: {
+                  kind: "repeatSave",
+                  fills: stagedConditionLifecycleFills,
+                  occurrenceKey: burstDamageEventKey,
+                },
+                damageSourceId: input.actorId,
+                spatialFacts: input.fillSet.targetSpatialFacts,
+              },
+            );
+          },
+          damageEventHoleId: burstEvent,
+          fills: input.fillSet.damageRelationshipDecisions.receivedFills(),
+          scope: { kind: "targets", targetIds: failedTargets },
+        });
+  if (burstRelated.tag !== "ok")
+    return pendingDamageRelationshipResult(burstRelated, {
+      errorState: input.input.state,
+      awaitState: damagedByAttackWithConcentration,
+      subject: input.input.subject,
+    });
+  const damagedByBurst = burstRelated.state;
 
   let afterResources = damagedByBurst;
   if (input.release.kind === "ordinaryCast") {

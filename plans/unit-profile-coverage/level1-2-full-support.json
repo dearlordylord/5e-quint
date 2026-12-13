@@ -36,7 +36,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:ranger_spell_list_alarm",
           "levelBand": "spell-level-1",
-          "nextAction": "Alarm is an exploration/table procedure; promoted battle runtime does not own hidden monitoring, map patrol, or notification adjudication.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 6508,
@@ -53,7 +52,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_alarm",
           "levelBand": "spell-level-1",
-          "nextAction": "Alarm is an exploration/table procedure; promoted battle runtime does not own hidden monitoring, map patrol, or notification adjudication.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10391,
@@ -91,7 +89,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_charm_person",
           "levelBand": "spell-level-1",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 1023,
@@ -108,7 +105,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:druid_spell_list_charm_person",
           "levelBand": "spell-level-1",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 3729,
@@ -125,7 +121,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:sorcerer_spell_list_charm_person",
           "levelBand": "spell-level-1",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 7907,
@@ -142,7 +137,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_charm_person",
           "levelBand": "spell-level-1",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 9304,
@@ -159,7 +153,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_charm_person",
           "levelBand": "spell-level-1",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10401,
@@ -202,7 +195,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_comprehend_languages",
           "levelBand": "spell-level-1",
-          "nextAction": "Language comprehension and secret-message adjudication are table-owned communication facts outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 1038,
@@ -219,7 +211,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:sorcerer_spell_list_comprehend_languages",
           "levelBand": "spell-level-1",
-          "nextAction": "Language comprehension and secret-message adjudication are table-owned communication facts outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 7922,
@@ -236,7 +227,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_comprehend_languages",
           "levelBand": "spell-level-1",
-          "nextAction": "Language comprehension and secret-message adjudication are table-owned communication facts outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 9309,
@@ -253,7 +243,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_comprehend_languages",
           "levelBand": "spell-level-1",
-          "nextAction": "Language comprehension and secret-message adjudication are table-owned communication facts outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10416,
@@ -291,7 +280,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:cleric_spell_list_detect_evil_and_good",
           "levelBand": "spell-level-1",
-          "nextAction": "Sensing, occlusion, and Hallow discovery are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 2356,
@@ -308,7 +296,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:paladin_spell_list_detect_evil_and_good",
           "levelBand": "spell-level-1",
-          "nextAction": "Sensing, occlusion, and Hallow discovery are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 5758,
@@ -346,7 +333,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_detect_magic",
           "levelBand": "spell-level-1",
-          "nextAction": "Magic sensing, aura viewing, and school identification are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 1048,
@@ -363,7 +349,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:cleric_spell_list_detect_magic",
           "levelBand": "spell-level-1",
-          "nextAction": "Magic sensing, aura viewing, and school identification are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 2361,
@@ -380,7 +365,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:druid_spell_list_detect_magic",
           "levelBand": "spell-level-1",
-          "nextAction": "Magic sensing, aura viewing, and school identification are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 3744,
@@ -397,7 +381,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:paladin_spell_list_detect_magic",
           "levelBand": "spell-level-1",
-          "nextAction": "Magic sensing, aura viewing, and school identification are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 5763,
@@ -414,7 +397,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:ranger_spell_list_detect_magic",
           "levelBand": "spell-level-1",
-          "nextAction": "Magic sensing, aura viewing, and school identification are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 6523,
@@ -431,7 +413,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:sorcerer_spell_list_detect_magic",
           "levelBand": "spell-level-1",
-          "nextAction": "Magic sensing, aura viewing, and school identification are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 7927,
@@ -448,7 +429,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_detect_magic",
           "levelBand": "spell-level-1",
-          "nextAction": "Magic sensing, aura viewing, and school identification are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 9314,
@@ -465,7 +445,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_detect_magic",
           "levelBand": "spell-level-1",
-          "nextAction": "Magic sensing, aura viewing, and school identification are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10421,
@@ -503,7 +482,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:cleric_spell_list_detect_poison_and_disease",
           "levelBand": "spell-level-1",
-          "nextAction": "Poison, disease, creature-kind sensing, occlusion, and identification are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 2366,
@@ -520,7 +498,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:druid_spell_list_detect_poison_and_disease",
           "levelBand": "spell-level-1",
-          "nextAction": "Poison, disease, creature-kind sensing, occlusion, and identification are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 3749,
@@ -537,7 +514,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:paladin_spell_list_detect_poison_and_disease",
           "levelBand": "spell-level-1",
-          "nextAction": "Poison, disease, creature-kind sensing, occlusion, and identification are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 5768,
@@ -554,7 +530,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:ranger_spell_list_detect_poison_and_disease",
           "levelBand": "spell-level-1",
-          "nextAction": "Poison, disease, creature-kind sensing, occlusion, and identification are exploration/detection state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 6528,
@@ -592,7 +567,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_disguise_self",
           "levelBand": "spell-level-1",
-          "nextAction": "A future owner must retain the chosen appearance, preserve the same limb arrangement, and adjudicate physical inspection and Study or Investigation discovery without duplicating presentation or social state in battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 1053,
@@ -609,7 +583,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:sorcerer_spell_list_disguise_self",
           "levelBand": "spell-level-1",
-          "nextAction": "A future owner must retain the chosen appearance, preserve the same limb arrangement, and adjudicate physical inspection and Study or Investigation discovery without duplicating presentation or social state in battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 7932,
@@ -626,7 +599,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_disguise_self",
           "levelBand": "spell-level-1",
-          "nextAction": "A future owner must retain the chosen appearance, preserve the same limb arrangement, and adjudicate physical inspection and Study or Investigation discovery without duplicating presentation or social state in battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10426,
@@ -664,7 +636,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:level-1:class-feature-grant:druid_druidic",
           "levelBand": "level-1",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "class-feature-grant",
           "source": {
             "lineEnd": 3520,
@@ -702,7 +673,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:level-2:class-feature-grant:druid_wild_companion",
           "levelBand": "level-2",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "class-feature-grant",
           "source": {
             "lineEnd": 3591,
@@ -741,7 +711,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:level-2:class-feature-grant:druid_wild_shape",
           "levelBand": "level-2",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "class-feature-grant",
           "source": {
             "lineEnd": 3585,
@@ -779,7 +748,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:druid_spell_list_druidcraft",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply weather, plant, sensory, and harmless flame outcomes to table-owned environment and presentation state without adding duplicate battle state.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 3655,
@@ -817,7 +785,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:druid_spell_list_elementalism",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply harmless elemental shaping, marks, sparks, and small water or air effects to table-owned environment and presentation state without adding duplicate battle state.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 3660,
@@ -834,7 +801,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:sorcerer_spell_list_elementalism",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply harmless elemental shaping, marks, sparks, and small water or air effects to table-owned environment and presentation state without adding duplicate battle state.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 7823,
@@ -851,7 +817,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:wizard_spell_list_elementalism",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply harmless elemental shaping, marks, sparks, and small water or air effects to table-owned environment and presentation state without adding duplicate battle state.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10317,
@@ -889,7 +854,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_identify",
           "levelBand": "spell-level-1",
-          "nextAction": "Identification facts are supplied by the table or item/knowledge owner; promoted battle runtime does not model discovery of hidden item or spell facts.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 1088,
@@ -906,7 +870,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_identify",
           "levelBand": "spell-level-1",
-          "nextAction": "Identification facts are supplied by the table or item/knowledge owner; promoted battle runtime does not model discovery of hidden item or spell facts.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10476,
@@ -944,7 +907,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_illusory_script",
           "levelBand": "spell-level-1",
-          "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 1093,
@@ -961,7 +923,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_illusory_script",
           "levelBand": "spell-level-1",
-          "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 9339,
@@ -978,7 +939,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_illusory_script",
           "levelBand": "spell-level-1",
-          "nextAction": "Written-message presentation, designated readers, Truesight reading, and erasure on dispel are document effects outside promoted runtime owners.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10481,
@@ -1016,7 +976,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:bard_spell_list_mage_hand",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must model the spectral hand, eligible object interactions, ten-pound limit, movement and command actions, no-attack and no-magic-item restrictions, and expiry without duplicating object or map state in battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 959,
@@ -1033,7 +992,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:sorcerer_spell_list_mage_hand",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must model the spectral hand, eligible object interactions, ten-pound limit, movement and command actions, no-attack and no-magic-item restrictions, and expiry without duplicating object or map state in battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 7838,
@@ -1050,7 +1008,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:warlock_spell_list_mage_hand",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must model the spectral hand, eligible object interactions, ten-pound limit, movement and command actions, no-attack and no-magic-item restrictions, and expiry without duplicating object or map state in battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 9260,
@@ -1067,7 +1024,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:wizard_spell_list_mage_hand",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must model the spectral hand, eligible object interactions, ten-pound limit, movement and command actions, no-attack and no-magic-item restrictions, and expiry without duplicating object or map state in battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10332,
@@ -1105,7 +1061,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:bard_spell_list_mending",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply the authored repair facts to table-owned object damage state without adding duplicate equipment state to battle runtime or dispatching on the spell's authored identity.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 964,
@@ -1122,7 +1077,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:cleric_spell_list_mending",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply the authored repair facts to table-owned object damage state without adding duplicate equipment state to battle runtime or dispatching on the spell's authored identity.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 2292,
@@ -1139,7 +1093,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:druid_spell_list_mending",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply the authored repair facts to table-owned object damage state without adding duplicate equipment state to battle runtime or dispatching on the spell's authored identity.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 3670,
@@ -1156,7 +1109,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:sorcerer_spell_list_mending",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply the authored repair facts to table-owned object damage state without adding duplicate equipment state to battle runtime or dispatching on the spell's authored identity.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 7843,
@@ -1173,7 +1125,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:wizard_spell_list_mending",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply the authored repair facts to table-owned object damage state without adding duplicate equipment state to battle runtime or dispatching on the spell's authored identity.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10337,
@@ -1211,7 +1162,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:bard_spell_list_message",
           "levelBand": "spell-level-0",
-          "nextAction": "Message supplies private whispered communication and reply source facts, but promoted battle runtime does not own communication contents, target familiarity or location, delivery through barriers, magical silence, replies, or table communication state.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 969,
@@ -1228,7 +1178,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:druid_spell_list_message",
           "levelBand": "spell-level-0",
-          "nextAction": "Message supplies private whispered communication and reply source facts, but promoted battle runtime does not own communication contents, target familiarity or location, delivery through barriers, magical silence, replies, or table communication state.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 3675,
@@ -1245,7 +1194,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:sorcerer_spell_list_message",
           "levelBand": "spell-level-0",
-          "nextAction": "Message supplies private whispered communication and reply source facts, but promoted battle runtime does not own communication contents, target familiarity or location, delivery through barriers, magical silence, replies, or table communication state.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 7848,
@@ -1262,7 +1210,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:wizard_spell_list_message",
           "levelBand": "spell-level-0",
-          "nextAction": "Message supplies private whispered communication and reply source facts, but promoted battle runtime does not own communication contents, target familiarity or location, delivery through barriers, magical silence, replies, or table communication state.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10342,
@@ -1300,7 +1247,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:bard_spell_list_minor_illusion",
           "levelBand": "spell-level-0",
-          "nextAction": "Sound/image illusion creation, Study adjudication, faint rendering, physical-interaction reveal, and recast expiry are illusion/exploration state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 974,
@@ -1317,7 +1263,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:sorcerer_spell_list_minor_illusion",
           "levelBand": "spell-level-0",
-          "nextAction": "Sound/image illusion creation, Study adjudication, faint rendering, physical-interaction reveal, and recast expiry are illusion/exploration state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 7853,
@@ -1334,7 +1279,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:warlock_spell_list_minor_illusion",
           "levelBand": "spell-level-0",
-          "nextAction": "Sound/image illusion creation, Study adjudication, faint rendering, physical-interaction reveal, and recast expiry are illusion/exploration state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 9265,
@@ -1351,7 +1295,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:wizard_spell_list_minor_illusion",
           "levelBand": "spell-level-0",
-          "nextAction": "Sound/image illusion creation, Study adjudication, faint rendering, physical-interaction reveal, and recast expiry are illusion/exploration state outside promoted battle runtime.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10347,
@@ -1389,7 +1332,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:level-2:class-feature-grant:monk_monks_focus",
           "levelBand": "level-2",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "class-feature-grant",
           "source": {
             "lineEnd": 5165,
@@ -1427,7 +1369,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:bard_spell_list_prestidigitation",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply the authored utility facts to table-owned environment and object state without adding duplicate battle state or dispatching on the spell's authored identity.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 979,
@@ -1444,7 +1385,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:sorcerer_spell_list_prestidigitation",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply the authored utility facts to table-owned environment and object state without adding duplicate battle state or dispatching on the spell's authored identity.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 7863,
@@ -1461,7 +1401,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:warlock_spell_list_prestidigitation",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply the authored utility facts to table-owned environment and object state without adding duplicate battle state or dispatching on the spell's authored identity.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 9275,
@@ -1478,7 +1417,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:wizard_spell_list_prestidigitation",
           "levelBand": "spell-level-0",
-          "nextAction": "A future owner must apply the authored utility facts to table-owned environment and object state without adding duplicate battle state or dispatching on the spell's authored identity.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10357,
@@ -1516,7 +1454,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:level-1:class-feature-grant:ranger_favored_enemy",
           "levelBand": "level-1",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "class-feature-grant",
           "source": {
             "lineEnd": 6419,
@@ -1554,7 +1491,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:level-1:class-feature-grant:rogue_thieves_cant",
           "levelBand": "level-1",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "class-feature-grant",
           "source": {
             "lineEnd": 7048,
@@ -1597,7 +1533,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_silent_image",
           "levelBand": "spell-level-1",
-          "nextAction": "Silent Image creates table-adjudicated illusion and presentation state; promoted battle runtime does not own image rendering or discovery adjudication.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 1103,
@@ -1614,7 +1549,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:sorcerer_spell_list_silent_image",
           "levelBand": "spell-level-1",
-          "nextAction": "Silent Image creates table-adjudicated illusion and presentation state; promoted battle runtime does not own image rendering or discovery adjudication.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 7992,
@@ -1631,7 +1565,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_silent_image",
           "levelBand": "spell-level-1",
-          "nextAction": "Silent Image creates table-adjudicated illusion and presentation state; promoted battle runtime does not own image rendering or discovery adjudication.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 10521,
@@ -1669,7 +1602,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:level-2:class-feature-grant:sorcerer_font_of_magic",
           "levelBand": "level-2",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "class-feature-grant",
           "source": {
             "lineEnd": 7687,
@@ -1707,7 +1639,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:level-2:class-feature-grant:sorcerer_metamagic",
           "levelBand": "level-2",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "class-feature-grant",
           "source": {
             "lineEnd": 7695,
@@ -1745,7 +1676,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_speak_with_animals",
           "levelBand": "spell-level-1",
-          "nextAction": "Speak with Animals produces table-owned communication facts; promoted battle runtime does not model conversation content or social outcomes.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 1113,
@@ -1762,7 +1692,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:druid_spell_list_speak_with_animals",
           "levelBand": "spell-level-1",
-          "nextAction": "Speak with Animals produces table-owned communication facts; promoted battle runtime does not model conversation content or social outcomes.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 3804,
@@ -1779,7 +1708,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:ranger_spell_list_speak_with_animals",
           "levelBand": "spell-level-1",
-          "nextAction": "Speak with Animals produces table-owned communication facts; promoted battle runtime does not model conversation content or social outcomes.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 6568,
@@ -1796,7 +1724,6 @@
           "finalDisposition": "catalog-only/dead-for-now",
           "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_speak_with_animals",
           "levelBand": "spell-level-1",
-          "nextAction": "Speak with Animals produces table-owned communication facts; promoted battle runtime does not model conversation content or social outcomes.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 9349,
@@ -1834,7 +1761,6 @@
           "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-0:spell-unit-pressure:cleric_spell_list_thaumaturgy",
           "levelBand": "spell-level-0",
-          "nextAction": "Owner-specific operational evidence is classified and present.",
           "rowKind": "spell-unit-pressure",
           "source": {
             "lineEnd": 2312,
@@ -2072,7 +1998,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_find_familiar",
             "levelBand": "spell-level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "spell-unit-pressure",
             "source": {
               "lineEnd": 10446,
@@ -2087,7 +2012,7 @@
     ],
     "noMatrixSrdPressure": [
       {
-        "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/create_or_destroy_water.md",
+        "decision": "catalog-only/no-runtime-profile",
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
@@ -2098,7 +2023,6 @@
             "concept": "Cleric spell list Create or Destroy Water",
             "finalDisposition": "catalog-only/dead-for-now",
             "levelBand": "spell-level-1",
-            "nextAction": "Creation/destruction of water, rain extinguishing exposed flames, and fog removal are exploration/environment effects outside the current promoted character-creation and battle-runtime owners.",
             "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:cleric_spell_list_create_or_destroy_water",
             "rowKind": "spell-unit-pressure",
             "unitProfileDisposition": "not-recorded"
@@ -2112,13 +2036,12 @@
             "concept": "Druid spell list Create or Destroy Water",
             "finalDisposition": "catalog-only/dead-for-now",
             "levelBand": "spell-level-1",
-            "nextAction": "Creation/destruction of water, rain extinguishing exposed flames, and fog removal are exploration/environment effects outside the current promoted character-creation and battle-runtime owners.",
             "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:druid_spell_list_create_or_destroy_water",
             "rowKind": "spell-unit-pressure",
             "unitProfileDisposition": "not-recorded"
           }
         ],
-        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.",
+        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and a catalog-only pressure decision; no Unit matrix row exists.",
         "sourceRows": [
           {
             "battleReadinessStatus": "accepted-no-battle-effect",
@@ -2128,7 +2051,6 @@
             "finalDisposition": "catalog-only/dead-for-now",
             "id": "srd521:classes:spell-level-1:spell-unit-pressure:cleric_spell_list_create_or_destroy_water",
             "levelBand": "spell-level-1",
-            "nextAction": "Creation/destruction of water, rain extinguishing exposed flames, and fog removal are exploration/environment effects outside the current promoted character-creation and battle-runtime owners.",
             "rowKind": "spell-unit-pressure",
             "source": {
               "lineEnd": 2346,
@@ -2144,7 +2066,6 @@
             "finalDisposition": "catalog-only/dead-for-now",
             "id": "srd521:classes:spell-level-1:spell-unit-pressure:druid_spell_list_create_or_destroy_water",
             "levelBand": "spell-level-1",
-            "nextAction": "Creation/destruction of water, rain extinguishing exposed flames, and fog removal are exploration/environment effects outside the current promoted character-creation and battle-runtime owners.",
             "rowKind": "spell-unit-pressure",
             "source": {
               "lineEnd": 3734,
@@ -2156,7 +2077,7 @@
         "unitId": "create_or_destroy_water"
       },
       {
-        "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/floating_disk.md",
+        "decision": "catalog-only/no-runtime-profile",
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
@@ -2167,13 +2088,12 @@
             "concept": "Wizard spell list Floating Disk",
             "finalDisposition": "catalog-only/dead-for-now",
             "levelBand": "spell-level-1",
-            "nextAction": "Created carrying disk, load capacity, terrain-following, and distance-based end behavior are object/exploration state outside promoted runtime owners.",
             "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_floating_disk",
             "rowKind": "spell-unit-pressure",
             "unitProfileDisposition": "not-recorded"
           }
         ],
-        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.",
+        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and a catalog-only pressure decision; no Unit matrix row exists.",
         "sourceRows": [
           {
             "battleReadinessStatus": "accepted-no-battle-effect",
@@ -2183,7 +2103,6 @@
             "finalDisposition": "catalog-only/dead-for-now",
             "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_floating_disk",
             "levelBand": "spell-level-1",
-            "nextAction": "Created carrying disk, load capacity, terrain-following, and distance-based end behavior are object/exploration state outside promoted runtime owners.",
             "rowKind": "spell-unit-pressure",
             "source": {
               "lineEnd": 10451,
@@ -2195,7 +2114,7 @@
         "unitId": "floating_disk"
       },
       {
-        "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/goodberry.md",
+        "decision": "catalog-only/no-runtime-profile",
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
@@ -2206,7 +2125,6 @@
             "concept": "Druid spell list Goodberry",
             "finalDisposition": "catalog-only/dead-for-now",
             "levelBand": "spell-level-1",
-            "nextAction": "Created consumable berries, nourishment, inventory persistence, and later Bonus Action consumption are item/character-sheet pressure outside current promoted runtime owners.",
             "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:druid_spell_list_goodberry",
             "rowKind": "spell-unit-pressure",
             "unitProfileDisposition": "not-recorded"
@@ -2220,13 +2138,12 @@
             "concept": "Ranger spell list Goodberry",
             "finalDisposition": "catalog-only/dead-for-now",
             "levelBand": "spell-level-1",
-            "nextAction": "Created consumable berries, nourishment, inventory persistence, and later Bonus Action consumption are item/character-sheet pressure outside current promoted runtime owners.",
             "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:ranger_spell_list_goodberry",
             "rowKind": "spell-unit-pressure",
             "unitProfileDisposition": "not-recorded"
           }
         ],
-        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.",
+        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and a catalog-only pressure decision; no Unit matrix row exists.",
         "sourceRows": [
           {
             "battleReadinessStatus": "accepted-no-battle-effect",
@@ -2236,7 +2153,6 @@
             "finalDisposition": "catalog-only/dead-for-now",
             "id": "srd521:classes:spell-level-1:spell-unit-pressure:druid_spell_list_goodberry",
             "levelBand": "spell-level-1",
-            "nextAction": "Created consumable berries, nourishment, inventory persistence, and later Bonus Action consumption are item/character-sheet pressure outside current promoted runtime owners.",
             "rowKind": "spell-unit-pressure",
             "source": {
               "lineEnd": 3769,
@@ -2252,7 +2168,6 @@
             "finalDisposition": "catalog-only/dead-for-now",
             "id": "srd521:classes:spell-level-1:spell-unit-pressure:ranger_spell_list_goodberry",
             "levelBand": "spell-level-1",
-            "nextAction": "Created consumable berries, nourishment, inventory persistence, and later Bonus Action consumption are item/character-sheet pressure outside current promoted runtime owners.",
             "rowKind": "spell-unit-pressure",
             "source": {
               "lineEnd": 6548,
@@ -2264,7 +2179,7 @@
         "unitId": "goodberry"
       },
       {
-        "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/purify_food_and_drink.md",
+        "decision": "catalog-only/no-runtime-profile",
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
@@ -2275,7 +2190,6 @@
             "concept": "Cleric spell list Purify Food and Drink",
             "finalDisposition": "catalog-only/dead-for-now",
             "levelBand": "spell-level-1",
-            "nextAction": "Removing poison and rot from nonmagical food and drink is exploration/inventory state outside promoted runtime owners.",
             "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:cleric_spell_list_purify_food_and_drink",
             "rowKind": "spell-unit-pressure",
             "unitProfileDisposition": "not-recorded"
@@ -2289,7 +2203,6 @@
             "concept": "Druid spell list Purify Food and Drink",
             "finalDisposition": "catalog-only/dead-for-now",
             "levelBand": "spell-level-1",
-            "nextAction": "Removing poison and rot from nonmagical food and drink is exploration/inventory state outside promoted runtime owners.",
             "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:druid_spell_list_purify_food_and_drink",
             "rowKind": "spell-unit-pressure",
             "unitProfileDisposition": "not-recorded"
@@ -2303,13 +2216,12 @@
             "concept": "Paladin spell list Purify Food and Drink",
             "finalDisposition": "catalog-only/dead-for-now",
             "levelBand": "spell-level-1",
-            "nextAction": "Removing poison and rot from nonmagical food and drink is exploration/inventory state outside promoted runtime owners.",
             "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:paladin_spell_list_purify_food_and_drink",
             "rowKind": "spell-unit-pressure",
             "unitProfileDisposition": "not-recorded"
           }
         ],
-        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.",
+        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and a catalog-only pressure decision; no Unit matrix row exists.",
         "sourceRows": [
           {
             "battleReadinessStatus": "accepted-no-battle-effect",
@@ -2319,7 +2231,6 @@
             "finalDisposition": "catalog-only/dead-for-now",
             "id": "srd521:classes:spell-level-1:spell-unit-pressure:cleric_spell_list_purify_food_and_drink",
             "levelBand": "spell-level-1",
-            "nextAction": "Removing poison and rot from nonmagical food and drink is exploration/inventory state outside promoted runtime owners.",
             "rowKind": "spell-unit-pressure",
             "source": {
               "lineEnd": 2391,
@@ -2335,7 +2246,6 @@
             "finalDisposition": "catalog-only/dead-for-now",
             "id": "srd521:classes:spell-level-1:spell-unit-pressure:druid_spell_list_purify_food_and_drink",
             "levelBand": "spell-level-1",
-            "nextAction": "Removing poison and rot from nonmagical food and drink is exploration/inventory state outside promoted runtime owners.",
             "rowKind": "spell-unit-pressure",
             "source": {
               "lineEnd": 3799,
@@ -2351,7 +2261,6 @@
             "finalDisposition": "catalog-only/dead-for-now",
             "id": "srd521:classes:spell-level-1:spell-unit-pressure:paladin_spell_list_purify_food_and_drink",
             "levelBand": "spell-level-1",
-            "nextAction": "Removing poison and rot from nonmagical food and drink is exploration/inventory state outside promoted runtime owners.",
             "rowKind": "spell-unit-pressure",
             "source": {
               "lineEnd": 5793,
@@ -2363,7 +2272,7 @@
         "unitId": "purify_food_and_drink"
       },
       {
-        "decisionArtifact": "plans/unit-profile-coverage/frontier-decisions/unseen_servant.md",
+        "decision": "catalog-only/no-runtime-profile",
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
@@ -2374,7 +2283,6 @@
             "concept": "Bard spell list Unseen Servant",
             "finalDisposition": "catalog-only/dead-for-now",
             "levelBand": "spell-level-1",
-            "nextAction": "Created servant stat block, object-interaction commands, Bonus Action control, HP, and distance-based expiry are summoned helper/exploration state outside promoted runtime owners.",
             "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_unseen_servant",
             "rowKind": "spell-unit-pressure",
             "unitProfileDisposition": "not-recorded"
@@ -2388,7 +2296,6 @@
             "concept": "Warlock spell list Unseen Servant",
             "finalDisposition": "catalog-only/dead-for-now",
             "levelBand": "spell-level-1",
-            "nextAction": "Created servant stat block, object-interaction commands, Bonus Action control, HP, and distance-based expiry are summoned helper/exploration state outside promoted runtime owners.",
             "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_unseen_servant",
             "rowKind": "spell-unit-pressure",
             "unitProfileDisposition": "not-recorded"
@@ -2402,13 +2309,12 @@
             "concept": "Wizard spell list Unseen Servant",
             "finalDisposition": "catalog-only/dead-for-now",
             "levelBand": "spell-level-1",
-            "nextAction": "Created servant stat block, object-interaction commands, Bonus Action control, HP, and distance-based expiry are summoned helper/exploration state outside promoted runtime owners.",
             "rowId": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_unseen_servant",
             "rowKind": "spell-unit-pressure",
             "unitProfileDisposition": "not-recorded"
           }
         ],
-        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and an adopted no-matrix frontier decision artifact; no Unit matrix row exists.",
+        "reason": "The SRD row has spell-level-1 spell-list Unit pressure and a catalog-only pressure decision; no Unit matrix row exists.",
         "sourceRows": [
           {
             "battleReadinessStatus": "accepted-no-battle-effect",
@@ -2418,7 +2324,6 @@
             "finalDisposition": "catalog-only/dead-for-now",
             "id": "srd521:classes:spell-level-1:spell-unit-pressure:bard_spell_list_unseen_servant",
             "levelBand": "spell-level-1",
-            "nextAction": "Created servant stat block, object-interaction commands, Bonus Action control, HP, and distance-based expiry are summoned helper/exploration state outside promoted runtime owners.",
             "rowKind": "spell-unit-pressure",
             "source": {
               "lineEnd": 1123,
@@ -2434,7 +2339,6 @@
             "finalDisposition": "catalog-only/dead-for-now",
             "id": "srd521:classes:spell-level-1:spell-unit-pressure:warlock_spell_list_unseen_servant",
             "levelBand": "spell-level-1",
-            "nextAction": "Created servant stat block, object-interaction commands, Bonus Action control, HP, and distance-based expiry are summoned helper/exploration state outside promoted runtime owners.",
             "rowKind": "spell-unit-pressure",
             "source": {
               "lineEnd": 9354,
@@ -2450,7 +2354,6 @@
             "finalDisposition": "catalog-only/dead-for-now",
             "id": "srd521:classes:spell-level-1:spell-unit-pressure:wizard_spell_list_unseen_servant",
             "levelBand": "spell-level-1",
-            "nextAction": "Created servant stat block, object-interaction commands, Bonus Action control, HP, and distance-based expiry are summoned helper/exploration state outside promoted runtime owners.",
             "rowKind": "spell-unit-pressure",
             "source": {
               "lineEnd": 10536,
@@ -2476,7 +2379,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-container:barbarian_class_container",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-container",
             "source": {
               "lineEnd": 52,
@@ -2493,7 +2395,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-1:class-table-summary:barbarian_level_1_feature_table_row",
             "levelBand": "level-1",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 71,
@@ -2510,7 +2411,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:barbarian_armor_training",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 29,
@@ -2527,7 +2427,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:barbarian_hit_point_die",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 13,
@@ -2544,7 +2443,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:barbarian_primary_ability",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 9,
@@ -2561,7 +2459,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:barbarian_saving_throw_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 17,
@@ -2578,7 +2475,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:barbarian_skill_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 21,
@@ -2595,7 +2491,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:barbarian_weapon_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 25,
@@ -2612,7 +2507,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:equipment-pressure:barbarian_starting_equipment",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "equipment-pressure",
             "source": {
               "lineEnd": 33,
@@ -2629,7 +2523,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:multiclass-entry:barbarian_multiclass_entry_traits",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "multiclass-entry",
             "source": {
               "lineEnd": 52,
@@ -2646,7 +2539,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-2:class-table-summary:barbarian_level_2_feature_table_row",
             "levelBand": "level-2",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 79,
@@ -2671,7 +2563,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-container:bard_class_container",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-container",
             "source": {
               "lineEnd": 426,
@@ -2688,7 +2579,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-1:class-table-summary:bard_level_1_feature_table_row",
             "levelBand": "level-1",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 469,
@@ -2705,7 +2595,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:bard_armor_training",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 403,
@@ -2722,7 +2611,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:bard_hit_point_die",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 383,
@@ -2739,7 +2627,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:bard_primary_ability",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 379,
@@ -2756,7 +2643,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:bard_saving_throw_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 387,
@@ -2773,7 +2659,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:bard_skill_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 391,
@@ -2790,7 +2675,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:bard_tool_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 399,
@@ -2807,7 +2691,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:bard_weapon_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 395,
@@ -2824,7 +2707,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:equipment-pressure:bard_starting_equipment",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "equipment-pressure",
             "source": {
               "lineEnd": 407,
@@ -2841,7 +2723,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:multiclass-entry:bard_multiclass_entry_traits",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "multiclass-entry",
             "source": {
               "lineEnd": 426,
@@ -2858,7 +2739,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:spell-access:bard_spellcasting",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "spell-access",
             "source": {
               "lineEnd": 887,
@@ -2875,7 +2755,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-2:class-table-summary:bard_level_2_feature_table_row",
             "levelBand": "level-2",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 488,
@@ -2900,7 +2779,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-container:cleric_class_container",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-container",
             "source": {
               "lineEnd": 1795,
@@ -2917,7 +2795,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-1:class-table-summary:cleric_level_1_feature_table_row",
             "levelBand": "level-1",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 1838,
@@ -2934,7 +2811,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:cleric_armor_training",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 1773,
@@ -2951,7 +2827,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:cleric_hit_point_die",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 1757,
@@ -2968,7 +2843,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:cleric_primary_ability",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 1753,
@@ -2985,7 +2859,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:cleric_saving_throw_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 1761,
@@ -3002,7 +2875,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:cleric_skill_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 1765,
@@ -3019,7 +2891,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:cleric_weapon_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 1769,
@@ -3036,7 +2907,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:equipment-pressure:cleric_starting_equipment",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "equipment-pressure",
             "source": {
               "lineEnd": 1777,
@@ -3053,7 +2923,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:multiclass-entry:cleric_multiclass_entry_traits",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "multiclass-entry",
             "source": {
               "lineEnd": 1795,
@@ -3070,7 +2939,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:spell-access:cleric_spellcasting",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "spell-access",
             "source": {
               "lineEnd": 2204,
@@ -3087,7 +2955,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-2:class-table-summary:cleric_level_2_feature_table_row",
             "levelBand": "level-2",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 1855,
@@ -3112,7 +2979,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-container:druid_class_container",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-container",
             "source": {
               "lineEnd": 3065,
@@ -3129,7 +2995,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-1:class-table-summary:druid_level_1_feature_table_row",
             "levelBand": "level-1",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 3108,
@@ -3146,7 +3011,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:druid_armor_training",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 3043,
@@ -3163,7 +3027,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:druid_hit_point_die",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 3023,
@@ -3180,7 +3043,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:druid_primary_ability",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 3019,
@@ -3197,7 +3059,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:druid_saving_throw_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 3027,
@@ -3214,7 +3075,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:druid_skill_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 3031,
@@ -3231,7 +3091,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:druid_tool_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 3039,
@@ -3248,7 +3107,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:druid_weapon_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 3035,
@@ -3265,7 +3123,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:equipment-pressure:druid_starting_equipment",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "equipment-pressure",
             "source": {
               "lineEnd": 3047,
@@ -3282,7 +3139,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:multiclass-entry:druid_multiclass_entry_traits",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "multiclass-entry",
             "source": {
               "lineEnd": 3065,
@@ -3299,7 +3155,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:spell-access:druid_spellcasting",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "spell-access",
             "source": {
               "lineEnd": 3514,
@@ -3316,7 +3171,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-2:class-table-summary:druid_level_2_feature_table_row",
             "levelBand": "level-2",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 3127,
@@ -3341,7 +3195,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-container:fighter_class_container",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-container",
             "source": {
               "lineEnd": 4627,
@@ -3358,7 +3211,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-1:class-table-summary:fighter_level_1_feature_table_row",
             "levelBand": "level-1",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 4645,
@@ -3375,7 +3227,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:fighter_armor_training",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4605,
@@ -3392,7 +3243,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:fighter_hit_point_die",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4589,
@@ -3409,7 +3259,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:fighter_primary_ability",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4585,
@@ -3426,7 +3275,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:fighter_saving_throw_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4593,
@@ -3443,7 +3291,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:fighter_skill_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4597,
@@ -3460,7 +3307,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:fighter_weapon_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4601,
@@ -3477,7 +3323,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:equipment-pressure:fighter_starting_equipment",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "equipment-pressure",
             "source": {
               "lineEnd": 4609,
@@ -3494,7 +3339,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:multiclass-entry:fighter_multiclass_entry_traits",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "multiclass-entry",
             "source": {
               "lineEnd": 4627,
@@ -3511,7 +3355,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-2:class-table-summary:fighter_level_2_feature_table_row",
             "levelBand": "level-2",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 4652,
@@ -3536,7 +3379,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-container:monk_class_container",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-container",
             "source": {
               "lineEnd": 4948,
@@ -3553,7 +3395,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-1:class-table-summary:monk_level_1_feature_table_row",
             "levelBand": "level-1",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 4967,
@@ -3570,7 +3411,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:monk_armor_training",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4926,
@@ -3587,7 +3427,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:monk_hit_point_die",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4906,
@@ -3604,7 +3443,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:monk_primary_ability",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4902,
@@ -3621,7 +3459,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:monk_saving_throw_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4910,
@@ -3638,7 +3475,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:monk_skill_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4914,
@@ -3655,7 +3491,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:monk_tool_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4922,
@@ -3672,7 +3507,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:monk_weapon_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 4918,
@@ -3689,7 +3523,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:equipment-pressure:monk_starting_equipment",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "equipment-pressure",
             "source": {
               "lineEnd": 4930,
@@ -3706,7 +3539,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:multiclass-entry:monk_multiclass_entry_traits",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "multiclass-entry",
             "source": {
               "lineEnd": 4948,
@@ -3723,7 +3555,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-2:class-table-summary:monk_level_2_feature_table_row",
             "levelBand": "level-2",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 4975,
@@ -3748,7 +3579,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-container:paladin_class_container",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-container",
             "source": {
               "lineEnd": 5340,
@@ -3765,7 +3595,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-1:class-table-summary:paladin_level_1_feature_table_row",
             "levelBand": "level-1",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 5376,
@@ -3782,7 +3611,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:paladin_armor_training",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 5316,
@@ -3799,7 +3627,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:paladin_hit_point_die",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 5300,
@@ -3816,7 +3643,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:paladin_primary_ability",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 5296,
@@ -3833,7 +3659,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:paladin_saving_throw_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 5304,
@@ -3850,7 +3675,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:paladin_skill_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 5308,
@@ -3867,7 +3691,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:paladin_weapon_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 5312,
@@ -3884,7 +3707,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:equipment-pressure:paladin_starting_equipment",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "equipment-pressure",
             "source": {
               "lineEnd": 5320,
@@ -3901,7 +3723,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:multiclass-entry:paladin_multiclass_entry_traits",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "multiclass-entry",
             "source": {
               "lineEnd": 5340,
@@ -3918,7 +3739,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:spell-access:paladin_spellcasting",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "spell-access",
             "source": {
               "lineEnd": 5644,
@@ -3935,7 +3755,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-2:class-table-summary:paladin_level_2_feature_table_row",
             "levelBand": "level-2",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 5388,
@@ -3960,7 +3779,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-container:ranger_class_container",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-container",
             "source": {
               "lineEnd": 6117,
@@ -3977,7 +3795,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-1:class-table-summary:ranger_level_1_feature_table_row",
             "levelBand": "level-1",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 6153,
@@ -3994,7 +3811,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:ranger_armor_training",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6095,
@@ -4011,7 +3827,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:ranger_hit_point_die",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6079,
@@ -4028,7 +3843,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:ranger_primary_ability",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6075,
@@ -4045,7 +3859,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:ranger_saving_throw_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6083,
@@ -4062,7 +3875,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:ranger_skill_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6087,
@@ -4079,7 +3891,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:ranger_weapon_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6091,
@@ -4096,7 +3907,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:equipment-pressure:ranger_starting_equipment",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "equipment-pressure",
             "source": {
               "lineEnd": 6099,
@@ -4113,7 +3923,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:multiclass-entry:ranger_multiclass_entry_traits",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "multiclass-entry",
             "source": {
               "lineEnd": 6117,
@@ -4130,7 +3939,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:spell-access:ranger_spellcasting",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "spell-access",
             "source": {
               "lineEnd": 6413,
@@ -4147,7 +3955,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-2:class-table-summary:ranger_level_2_feature_table_row",
             "levelBand": "level-2",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 6165,
@@ -4172,7 +3979,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-container:rogue_class_container",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-container",
             "source": {
               "lineEnd": 6893,
@@ -4189,7 +3995,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-1:class-table-summary:rogue_level_1_feature_table_row",
             "levelBand": "level-1",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 6910,
@@ -4206,7 +4011,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:rogue_armor_training",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6871,
@@ -4223,7 +4027,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:rogue_hit_point_die",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6851,
@@ -4240,7 +4043,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:rogue_primary_ability",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6847,
@@ -4257,7 +4059,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:rogue_saving_throw_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6855,
@@ -4274,7 +4075,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:rogue_skill_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6859,
@@ -4291,7 +4091,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:rogue_tool_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6867,
@@ -4308,7 +4107,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:rogue_weapon_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 6863,
@@ -4325,7 +4123,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:equipment-pressure:rogue_starting_equipment",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "equipment-pressure",
             "source": {
               "lineEnd": 6875,
@@ -4342,7 +4139,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:multiclass-entry:rogue_multiclass_entry_traits",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "multiclass-entry",
             "source": {
               "lineEnd": 6893,
@@ -4359,7 +4155,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-2:class-table-summary:rogue_level_2_feature_table_row",
             "levelBand": "level-2",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 6916,
@@ -4384,7 +4179,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-container:sorcerer_class_container",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-container",
             "source": {
               "lineEnd": 7219,
@@ -4401,7 +4195,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-1:class-table-summary:sorcerer_level_1_feature_table_row",
             "levelBand": "level-1",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 7262,
@@ -4418,7 +4211,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:sorcerer_armor_training",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 7197,
@@ -4435,7 +4227,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:sorcerer_hit_point_die",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 7181,
@@ -4452,7 +4243,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:sorcerer_primary_ability",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 7177,
@@ -4469,7 +4259,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:sorcerer_saving_throw_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 7185,
@@ -4486,7 +4275,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:sorcerer_skill_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 7189,
@@ -4503,7 +4291,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:sorcerer_weapon_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 7193,
@@ -4520,7 +4307,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:equipment-pressure:sorcerer_starting_equipment",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "equipment-pressure",
             "source": {
               "lineEnd": 7201,
@@ -4537,7 +4323,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:multiclass-entry:sorcerer_multiclass_entry_traits",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "multiclass-entry",
             "source": {
               "lineEnd": 7219,
@@ -4554,7 +4339,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:spell-access:sorcerer_spellcasting",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "spell-access",
             "source": {
               "lineEnd": 7626,
@@ -4571,7 +4355,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-2:class-table-summary:sorcerer_level_2_feature_table_row",
             "levelBand": "level-2",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 7279,
@@ -4596,7 +4379,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-container:warlock_class_container",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-container",
             "source": {
               "lineEnd": 8738,
@@ -4613,7 +4395,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-feature-grant:warlock_pact_magic",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-feature-grant",
             "source": {
               "lineEnd": 8997,
@@ -4630,7 +4411,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-1:class-table-summary:warlock_level_1_feature_table_row",
             "levelBand": "level-1",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 8759,
@@ -4647,7 +4427,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:warlock_armor_training",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 8716,
@@ -4664,7 +4443,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:warlock_hit_point_die",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 8700,
@@ -4681,7 +4459,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:warlock_primary_ability",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 8696,
@@ -4698,7 +4475,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:warlock_saving_throw_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 8704,
@@ -4715,7 +4491,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:warlock_skill_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 8708,
@@ -4732,7 +4507,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:warlock_weapon_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 8712,
@@ -4749,7 +4523,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:equipment-pressure:warlock_starting_equipment",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "equipment-pressure",
             "source": {
               "lineEnd": 8720,
@@ -4766,7 +4539,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:multiclass-entry:warlock_multiclass_entry_traits",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "multiclass-entry",
             "source": {
               "lineEnd": 8738,
@@ -4783,7 +4555,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-2:class-table-summary:warlock_level_2_feature_table_row",
             "levelBand": "level-2",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 8769,
@@ -4808,7 +4579,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:class-container:wizard_class_container",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "class-container",
             "source": {
               "lineEnd": 9846,
@@ -4825,7 +4595,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-1:class-table-summary:wizard_level_1_feature_table_row",
             "levelBand": "level-1",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 9886,
@@ -4842,7 +4611,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:wizard_armor_training",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 9824,
@@ -4859,7 +4627,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:wizard_hit_point_die",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 9808,
@@ -4876,7 +4643,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:wizard_primary_ability",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 9804,
@@ -4893,7 +4659,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:wizard_saving_throw_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 9812,
@@ -4910,7 +4675,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:wizard_skill_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 9816,
@@ -4927,7 +4691,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:core-trait:wizard_weapon_proficiencies",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "core-trait",
             "source": {
               "lineEnd": 9820,
@@ -4944,7 +4707,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:equipment-pressure:wizard_starting_equipment",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "equipment-pressure",
             "source": {
               "lineEnd": 9828,
@@ -4961,7 +4723,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:multiclass-entry:wizard_multiclass_entry_traits",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "multiclass-entry",
             "source": {
               "lineEnd": 9846,
@@ -4978,7 +4739,6 @@
             "finalDisposition": "catalog-installed-owner-evidence-present",
             "id": "srd521:classes:level-1:spell-access:wizard_spellcasting",
             "levelBand": "level-1",
-            "nextAction": "Owner-specific operational evidence is classified and present.",
             "rowKind": "spell-access",
             "source": {
               "lineEnd": 10236,
@@ -4995,7 +4755,6 @@
             "finalDisposition": "non-runtime",
             "id": "srd521:classes:level-2:class-table-summary:wizard_level_2_feature_table_row",
             "levelBand": "level-2",
-            "nextAction": "No runtime work; keep classification as explicit closure.",
             "rowKind": "class-table-summary",
             "source": {
               "lineEnd": 9902,
@@ -5010,7 +4769,6 @@
     ]
   },
   "rulesKernelSupportedUnitJoin": {
-    "denominatorRule": "supported Unit ids with at least one rules-kernel-applicable profile",
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
         "denominator": 96,
@@ -8112,7 +7870,6 @@
     ]
   },
   "scope": {
-    "denominatorRule": "unique candidateUnitId rows joined to executable Unit matrix rows",
     "excludedUnitIds": [
       "find_familiar"
     ],

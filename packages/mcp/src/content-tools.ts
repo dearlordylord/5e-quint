@@ -158,7 +158,7 @@ export const contentToolDefinitionsByName = {
     name: contentToolNames.listStatBlocks,
     title: "List Stat Blocks",
     description:
-      "Find installed redistributable SRD Stat Blocks by an optional case-insensitive name or id substring. Returns encounter selection facts including Challenge Rating, Size, AC, HP, and Initiative, with at most 20 entries by default or 50 with limit. Follow nextOffset with the same query to read another page; null means complete. Call inspect_stat_block with a returned statBlockId for attacks, procedures, defenses, and other detail. Catalog presence does not imply that every source is executable in every workflow.",
+      "Find installed redistributable SRD Stat Blocks by an optional case-insensitive name or id substring. Returns encounter selection facts, with 20 entries by default. Follow nextOffset with the same query to read another page; null means complete. Call inspect_stat_block with a returned statBlockId for attacks, procedures, defenses, and other detail. Catalog presence does not imply that every source is executable in every workflow.",
     inputSchema: mcpObjectJsonSchema(ListStatBlocksInputSchema),
     annotations: READ_ONLY_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: listStatBlocksOutputSchema,

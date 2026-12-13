@@ -10,19 +10,13 @@
 --    Once you cast the spell with this feature, you can't do so in this
 --    way again until you finish a Long Rest."
 --
--- The passive class-feature surface records:
---   • always-prepared Spell Access
---   • a separate feature free-cast resource that resets on a Long Rest
--- The sheet/session owner applies the feature-scoped automatic success on
--- Contact Other Plane's Intelligence saving throw when this free-cast route
--- is used to contact the patron.
-
 let ContactPatronGrant : Type =
       { kind : Text
       , spellId : Text
       , mode : Optional Text
       , count : Optional Natural
       , resetCadence : Optional Text
+      , casterSavingThrow : Optional { scope : Text, outcome : Text }
       , scaling :
           Optional
             { axis : Text
@@ -49,6 +43,7 @@ let contactPatron =
                 , mode = Some "prepared"
                 , count = None Natural
                 , resetCadence = None Text
+                , casterSavingThrow = None { scope : Text, outcome : Text }
                 , scaling =
                     None
                       { axis : Text
@@ -60,6 +55,7 @@ let contactPatron =
                 , mode = None Text
                 , count = Some 1
                 , resetCadence = Some "long_rest"
+                , casterSavingThrow = Some { scope = "patron_contact", outcome = "automatic_success" }
                 , scaling =
                     None
                       { axis : Text

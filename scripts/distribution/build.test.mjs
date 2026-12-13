@@ -1,9 +1,16 @@
 import assert from "node:assert/strict";
+import { assertSrdAttribution } from "./srd-attribution.mjs";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { resolve } from "node:path";
 import ts from "typescript";
 import { root } from "./packages.mjs";
-import { rewriteSdkOutput, sdkCompilerOptions } from "./build.mjs";
+import {
+  renderMcpReadme,
+  renderSdkReadme,
+  rewriteSdkOutput,
+  sdkCompilerOptions,
+} from "./build.mjs";
 
 const options = ts.convertCompilerOptionsFromJson(
   sdkCompilerOptions,
@@ -63,4 +70,89 @@ test("JSON imports gain ESM attributes without changing their destination", () =
     host,
   );
   assert.match(text, /from "\.\/synthetic\.json" with \{ type: "json" \}/);
+});
+
+test("packed notices retain the local SRD attribution independent of line wrapping", () => {
+  const legalText = readFileSync(
+    resolve(root, ".references/srd-5.2.1/legal.md"),
+    "utf8",
+  );
+  const noticeText = readFileSync(resolve(root, "NOTICE"), "utf8");
+  assert.doesNotThrow(() =>
+    assertSrdAttribution({ legalText, noticeText, label: "fixture" }),
+  );
+  assert.doesNotThrow(() =>
+    assertSrdAttribution({
+      legalText,
+      noticeText: noticeText.replace(/\s+/g, "\n"),
+      label: "wrapped fixture",
+    }),
+  );
+  for (const corrupted of [
+    "",
+    noticeText.replace(
+      "System Reference Document",
+      "Changed Reference Document",
+    ),
+    noticeText.replace(
+      "https://creativecommons.org/licenses/by/4.0/legalcode.",
+      "https://example.invalid/license",
+    ),
+  ]) {
+    assert.throws(
+      () =>
+        assertSrdAttribution({
+          legalText,
+          noticeText: corrupted,
+          label: "corrupted fixture",
+        }),
+      /NOTICE must contain the prescribed attribution/,
+    );
+  }
+  assert.throws(
+    () =>
+      assertSrdAttribution({
+        legalText: "No quoted statement",
+        noticeText,
+        label: "missing source fixture",
+      }),
+    /Local SRD legal source must contain/,
+  );
+});
+
+test("SDK consumer documentation follows changed package contracts and executable imports", () => {
+  const readme = renderSdkReadme(
+    "Synthetic introduction",
+    {
+      name: "@synthetic/rules",
+      engines: { node: ">=99" },
+      exports: { "./synthetic": {}, "./not-imported": {} },
+      license: "Synthetic-License",
+    },
+    'import { synthetic } from "@synthetic/rules/synthetic";\nimport assert from "node:assert";',
+  );
+  assert.match(readme, /pnpm add @synthetic\/rules/);
+  assert.match(readme, />=99/);
+  assert.match(
+    readme,
+    /import \{ synthetic \} from "@synthetic\/rules\/synthetic"/,
+  );
+  assert.match(readme, /Exports: `\.\/synthetic`, `\.\/not-imported`/);
+  assert.match(readme, /Synthetic-License/);
+  assert.doesNotMatch(readme, /node:assert|dnd-sdk|22\.19/);
+});
+
+test("MCP client setup derives the package argument and engine from the manifest", () => {
+  const readme = renderMcpReadme("Synthetic introduction", {
+    name: "@synthetic/mcp",
+    engines: { node: ">=99" },
+    license: "Synthetic-License",
+  });
+  const configuration = JSON.parse(readme.match(/```json\n([\s\S]*?)\n```/)[1]);
+  assert.deepEqual(configuration, {
+    mcpServers: { dnd: { command: "pnpm", args: ["dlx", "@synthetic/mcp"] } },
+  });
+  assert.match(readme, />=99/);
+  assert.match(readme, /Synthetic-License/);
+  assert.doesNotMatch(readme, /dnd-mcp@0\.1\.1|22\.19/);
 });

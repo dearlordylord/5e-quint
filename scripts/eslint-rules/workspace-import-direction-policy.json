@@ -1,0 +1,62 @@
+{
+  "@dnd/app": [
+    "@dnd/battle-runtime",
+    "@dnd/character-creation-runtime",
+    "@dnd/character-sheet-runtime",
+    "@dnd/mcp",
+    "@dnd/shared",
+    "@dnd/shared-algebras",
+    "@dnd/surface"
+  ],
+  "@dnd/battle-runtime": [
+    "@dnd/shared",
+    "@dnd/shared-algebras",
+    "@dnd/surface"
+  ],
+  "@dnd/character-battle-runtime": [
+    "@dnd/battle-runtime",
+    "@dnd/character-creation-runtime",
+    "@dnd/character-sheet-runtime",
+    "@dnd/shared",
+    "@dnd/shared-algebras",
+    "@dnd/surface"
+  ],
+  "@dnd/character-creation-runtime": [
+    "@dnd/shared",
+    "@dnd/shared-algebras",
+    "@dnd/surface"
+  ],
+  "@dnd/character-sheet-runtime": [
+    "@dnd/character-creation-runtime",
+    "@dnd/shared",
+    "@dnd/shared-algebras",
+    "@dnd/surface"
+  ],
+  "@dnd/mcp": [
+    "@dnd/battle-runtime",
+    "@dnd/character-battle-runtime",
+    "@dnd/character-creation-runtime",
+    "@dnd/character-sheet-runtime",
+    "@dnd/shared",
+    "@dnd/shared-algebras",
+    "@dnd/surface"
+  ],
+  "@dnd/opaque-oracle": [
+    "@dnd/battle-runtime",
+    "@dnd/character-battle-runtime",
+    "@dnd/character-creation-runtime",
+    "@dnd/character-sheet-runtime",
+    "@dnd/shared",
+    "@dnd/surface"
+  ],
+  "@dnd/shared": [],
+  "@dnd/shared-algebras": ["@dnd/shared", "@dnd/surface"],
+  "@dnd/surface": ["@dnd/shared"],
+  "@dnd/tactical-adjudicator-prototype": ["@dnd/tactical-space-prototype"],
+  "@dnd/tactical-space": ["@dnd/shared"],
+  "@dnd/tactical-space-cli-prototype": [
+    "@dnd/tactical-adjudicator-prototype",
+    "@dnd/tactical-space-prototype"
+  ],
+  "@dnd/tactical-space-prototype": []
+}

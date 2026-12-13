@@ -116,9 +116,8 @@ export function pointBuyCost(score: number): Option.Option<number> {
       return Option.some(7);
     case 15:
       return Option.some(9);
-    default:
-      return Option.none();
   }
+  return Option.none();
 }
 
 export function abilityScoreValues(

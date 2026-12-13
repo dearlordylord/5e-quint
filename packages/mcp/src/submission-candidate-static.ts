@@ -1,4 +1,3 @@
-import { jsonSchemaPattern } from "@dnd/shared/json-schema";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -8,15 +7,6 @@ const evaluationInventoryJson: unknown = JSON.parse(
   readFileSync(
     new URL(
       "../../../plugins/dnd-srd-oracle/evals/evaluation-inventory.json",
-      import.meta.url,
-    ),
-    "utf8",
-  ),
-);
-export const forwardTestResultsJson: unknown = JSON.parse(
-  readFileSync(
-    new URL(
-      "../../../plugins/dnd-srd-oracle/evals/forward-test-results.json",
       import.meta.url,
     ),
     "utf8",
@@ -41,45 +31,12 @@ const SubmissionReviewCaseSchema = Schema.Struct({
   expectedBehavior: Schema.String,
   expectedResultShape: Schema.String,
 });
-const SkillActivationCaseSchema = Schema.Struct({
-  id: Schema.String,
-  kind: Schema.Literals([
-    "direct",
-    "indirect",
-    "followUp",
-    "negative",
-    "boundary",
-  ]),
-  after: Schema.optionalKey(Schema.String),
-  prompt: Schema.String,
-  expectedActivation: Schema.Literals(["activate", "doNotActivate"]),
-});
 const EvaluationInventorySchema = Schema.Struct({
   submissionReview: Schema.Array(SubmissionReviewCaseSchema),
-  skillActivation: Schema.Array(SkillActivationCaseSchema),
 });
 const SubmissionSourceSchema = Schema.Struct({
   submissionReviewCaseIds: Schema.Array(Schema.String),
 });
-const LocalSkillEvaluationSchema = Schema.Struct({
-  kind: Schema.Literal("independentStaticForwardTest"),
-  installedChatGptEvidence: Schema.Literal(false),
-  status: Schema.Literal("passed"),
-  skillSourceDigest: Schema.String.check(jsonSchemaPattern(/^[0-9a-f]{64}$/u)),
-  skillActivationInventoryDigest: Schema.String.check(
-    jsonSchemaPattern(/^[0-9a-f]{64}$/u),
-  ),
-  cases: Schema.Array(
-    Schema.Struct({
-      id: Schema.String,
-      activation: Schema.Literals(["activate", "doNotActivate"]),
-      outcome: Schema.Literal("metExpectation"),
-      toolIntents: Schema.Array(Schema.String),
-      result: Schema.String,
-    }),
-  ),
-});
-
 export const evaluationInventory = decodeStaticJson(
   EvaluationInventorySchema,
   evaluationInventoryJson,
@@ -90,15 +47,6 @@ const submissionSource = decodeStaticJson(
   submissionSourceJson,
   "submission source",
 );
-export const skillSource = {
-  files: [
-    "../../../plugins/dnd-srd-oracle/skills/dnd-srd-oracle/SKILL.md",
-    "../../../plugins/dnd-srd-oracle/skills/dnd-srd-oracle/agents/openai.yaml",
-  ].map((path) => ({
-    path: path.replace("../../../plugins/dnd-srd-oracle/", ""),
-    content: readFileSync(new URL(path, import.meta.url), "utf8"),
-  })),
-};
 const matchesJsonObjectSchema = Schema.is(Schema.JsonObject);
 
 export type SubmissionReviewCaseIdentity = {
@@ -177,48 +125,6 @@ function selectSubmissionReviewCases(
     );
   }
   return present;
-}
-
-export function validateLocalSkillEvaluationBinding(input: {
-  readonly evidence: unknown;
-  readonly skillActivationInventory: unknown;
-  readonly skillSource: unknown;
-}): void {
-  const evidence = decodeStaticJson(
-    LocalSkillEvaluationSchema,
-    input.evidence,
-    "local Skill evaluation",
-  );
-  const inventory = decodeStaticJson(
-    Schema.Array(SkillActivationCaseSchema),
-    input.skillActivationInventory,
-    "Skill activation inventory",
-  );
-  const expected = new Map(
-    inventory.map((entry) => [entry.id, entry.expectedActivation] as const),
-  );
-  const observed = new Map(
-    evidence.cases.map((entry) => [entry.id, entry.activation] as const),
-  );
-  if (
-    expected.size === 0 ||
-    expected.size !== inventory.length ||
-    observed.size !== evidence.cases.length ||
-    expected.size !== observed.size ||
-    Array.from(expected).some(
-      ([caseId, activation]) => observed.get(caseId) !== activation,
-    )
-  ) {
-    throw new Error("Local Skill evaluation does not cover the current cases.");
-  }
-  if (
-    evidence.skillSourceDigest !== sha256(input.skillSource) ||
-    evidence.skillActivationInventoryDigest !== sha256(inventory)
-  ) {
-    throw new Error(
-      "Local Skill evaluation does not bind the current Skill and activation inventory.",
-    );
-  }
 }
 
 export function normalizeResult(value: unknown): unknown {

@@ -9,11 +9,19 @@ export function reviewEvidenceIsExact(
   evidence: string,
   catalog: ReviewEvidenceCatalog,
 ): boolean {
-  const sequenceRefs = [
+  const sequenceCitations = [
     ...evidence.matchAll(
-      /\bseq(?:uence)?s?[\s#:]+(\d+(?:(?:\s*(?:,|and|-)\s*)\d+)*)/gi,
+      /\b(?:SDK\s+)?seq(?:uence)?s?[\s#:]+(\d+(?:(?:\s*(?:,|and|-)\s*)\d+)*)/gi,
     ),
-  ].flatMap((match) => match[1]?.match(/\d+/g)?.map(Number) ?? []);
+  ];
+  if (
+    sequenceCitations.some(
+      ([citation]) => !/^SDK sequence [1-9]\d*$/.test(citation),
+    )
+  ) {
+    return false;
+  }
+  const sequenceRefs = sequenceCitations.map((citation) => Number(citation[1]));
   const setupRefs = [
     ...evidence.matchAll(/\bsetup\.ts:(\d+)(?:-(\d+))?\b/gi),
   ].flatMap((match) =>

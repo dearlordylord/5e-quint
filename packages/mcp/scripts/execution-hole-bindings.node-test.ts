@@ -1,3 +1,5 @@
+import { checkChatGptToolPlan } from "./chatgpt-tool-plan-check.ts";
+import type { ProtocolToolDefinition } from "../src/tool-definition-contract.ts";
 import { constructionKinds } from "./execution-type-projection.ts";
 import { API } from "@typescript/native/unstable/sync";
 import {
@@ -445,4 +447,52 @@ test("native diagnostic formatting retains nested contract mismatch evidence", (
     nativeDiagnosticMessage(diagnostic),
     "Argument is not assignable\nProperty operation differs\ncompleteShortRest is not completeLongRest",
   );
+});
+
+test("tool-plan reports use registered descriptions without duplicate plan prose", () => {
+  const definition: ProtocolToolDefinition = {
+    name: "read_battle_state",
+    title: "Read Battle state",
+    description: "Read the registered checkpoint.",
+    inputSchema: {
+      type: "object",
+      properties: {},
+      additionalProperties: false,
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  };
+  const report = checkChatGptToolPlan({
+    domains: new Map(),
+    exposure: {},
+    accounts: {},
+    tools: { read_battle_state: { family: "battleFacts" } },
+    definitions: [definition],
+  });
+  assert.equal(report.tools[0]?.description, definition.description);
+  assert(
+    !report.issues.some((issue) =>
+      issue.includes("missing operation description"),
+    ),
+  );
+});
+
+test("missing registered tool descriptions fail instead of using plan fallback text", () => {
+  const report = checkChatGptToolPlan({
+    domains: new Map(),
+    exposure: {},
+    accounts: {},
+    tools: { read_battle_state: { family: "battleFacts" } },
+    definitions: [],
+  });
+  assert(
+    report.issues.includes(
+      "ChatGPT tool read_battle_state: missing operation description",
+    ),
+  );
+  assert.deepEqual(report.tools, []);
 });

@@ -2853,6 +2853,45 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         fills: [],
       }),
     ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+
+    const slowFighter = characterSeed({
+      initiative: 20,
+      conditions: ["prone"],
+    });
+    const slowSession = startBattleSessionRight({
+      battleId: battleId("battle-stand-from-prone-rounded-zero-cost"),
+      combatants: [
+        {
+          ...slowFighter,
+          creatureInit: {
+            ...slowFighter.creatureInit,
+            speed: { walkFeet: movementFeet(1) },
+          },
+        },
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const standSubject: BattleSubject = {
+      tag: "runtimeCommand",
+      actorId: fighterId,
+      command: "standFromProne",
+    };
+    const beforeStand = snapshotBattle(slowSession.state);
+    expect(
+      discoverBattleActCandidates(slowSession.state).map((act) => act.subject),
+    ).not.toContainEqual(standSubject);
+    expect(
+      resolveBattleSubject({
+        state: slowSession.state,
+        subject: standSubject,
+        fills: [],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "staleSubject",
+      snapshot: beforeStand,
+    });
+    expect(snapshotBattle(slowSession.state)).toEqual(beforeStand);
   });
 
   test("Drop Prone applies Prone without spending an action or Movement", () => {

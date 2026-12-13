@@ -1,3 +1,7 @@
+import {
+  buildUnitCatalog,
+  srdUnitCollection,
+} from "@dnd/surface/surface/unit-catalog";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.contact-patron-session-invocation
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.class-feature-spell-free-cast-resource
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test table-caller.planar-entity-answers
@@ -77,6 +81,55 @@ const selectedUnitIdentityReplays = [
 ] as const satisfies ReadonlyArray<SelectedUnitIdentityReplay>;
 
 describe("Character Sheet runtime / Contact Patron", () => {
+  test("does not infer patron-contact automatic success from ordinary free casts", () => {
+    const ordinaryFreeCastCollection = {
+      ...srdUnitCollection,
+      units: srdUnitCollection.units.map((unit) =>
+        unit.id === "warlock_contact_patron" &&
+        unit.kind === "class_feature" &&
+        unit.mechanics.family === "passive"
+          ? {
+              ...unit,
+              mechanics: {
+                ...unit.mechanics,
+                grants: unit.mechanics.grants.map((grant) => {
+                  if (grant.kind !== "grant_spell_free_casts") return grant;
+                  const {
+                    casterSavingThrow: _casterSavingThrow,
+                    ...ordinaryGrant
+                  } = grant;
+                  return ordinaryGrant;
+                }),
+              },
+            }
+          : unit,
+      ),
+    };
+    const catalog = buildUnitCatalog({
+      collections: [ordinaryFreeCastCollection],
+    });
+    if (catalog.tag !== "ok")
+      throw new Error("Ordinary free-cast fixture must build");
+    const sheet = contactPatronWarlockSheet();
+    expect(
+      requireSuccess(characterSheetResources(sheet, catalog.catalog)),
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sourceUnitId: "warlock_contact_patron",
+          spellId: "contact_other_plane",
+          tag: "spellAccessFreeCast",
+          count: 1,
+        }),
+      ]),
+    );
+    expect(
+      Result.isFailure(
+        castContactPatron({ sheet, unitLibrary: catalog.catalog }),
+      ),
+    ).toBe(true);
+  });
+
   it("replays selected Unit identities deterministically", () => {
     for (const replay of selectedUnitIdentityReplays) {
       const replayedActions =

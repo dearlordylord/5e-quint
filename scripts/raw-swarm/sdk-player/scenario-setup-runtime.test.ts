@@ -79,6 +79,10 @@ import {
   evaluateScenarioSetup,
 } from "./scenario-setup-runtime.ts";
 import type { ScenarioSetupSdk } from "./scenario-setup-contract.ts";
+import {
+  resolvedScenarioBattleFixture,
+  crystalDamageFixture,
+} from "./scenario-session.test-support.ts";
 import { jsonValue } from "./json-value.ts";
 import {
   createScenarioSession,
@@ -111,7 +115,10 @@ import type {
   ScenarioSpatialSetupInput,
 } from "./scenario-session.ts";
 
-const TRACER_SCENARIO_ID = "goblin-warrior-skeleton-tracer";
+const ADJACENT_STAT_BLOCK_SETUP = resolve(
+  repoRoot,
+  "scripts/raw-swarm/sdk-player/test-fixtures/adjacent-stat-blocks.setup.ts",
+);
 
 function requireBattleHoles(
   result: Extract<
@@ -227,11 +234,34 @@ describe("scenario setup public-SDK boundary", () => {
       [],
     );
     expect(setup.tag).toBe("ready");
-    if (
-      setup.tag !== "ready" ||
-      setup.session.battlefield.spatial.kind !== "tableAuthored"
-    ) {
-      return;
+    if (setup.tag !== "ready") return;
+    const initialSpatial = setup.session.battlefield.spatial;
+    expect(initialSpatial.kind).toBe("tableAuthored");
+    if (initialSpatial.kind !== "tableAuthored") return;
+    expect([...setup.session.battle.state.combatants.keys()].sort()).toEqual([
+      "goblin-warrior",
+      "skeleton",
+      "wolf",
+    ]);
+    expect(
+      initiativeEntries(setup.session.battle.state.initiative).map(
+        ({ creature }) => creature,
+      ),
+    ).toEqual(["wolf", "skeleton", "goblin-warrior"]);
+    expect(
+      initialSpatial.tableAuthoredDecisions.map(
+        ({ decision }) => decision.question,
+      ),
+    ).toEqual([
+      { kind: "shoveTarget", shoverId: "wolf", targetId: "skeleton" },
+      { kind: "shoveTarget", shoverId: "skeleton", targetId: "goblin-warrior" },
+      { kind: "shoveTarget", shoverId: "goblin-warrior", targetId: "wolf" },
+    ]);
+    for (const { decision, lineage } of initialSpatial.tableAuthoredDecisions) {
+      expect(decision.answer).toMatchObject({ distanceFeet: 5 });
+      expect(lineage.spatialFingerprint).toBe(
+        initialSpatial.spatialFingerprint,
+      );
     }
 
     const helperId = combatantId("wolf");
@@ -526,6 +556,178 @@ describe("scenario setup public-SDK boundary", () => {
     ]);
   });
 
+  test("executes both authored Prone probe attacks before the Wolf acts", async () => {
+    const setup = await evaluateScenarioSetup(
+      resolve(
+        repoRoot,
+        "scripts/raw-swarm/sdk-player/scenarios/prone-target-roll-mode-distance-probe.setup.ts",
+      ),
+      [],
+    );
+    expect(setup.tag).toBe("ready");
+    if (setup.tag !== "ready") throw new Error("Expected the authored setup.");
+    const wolfId = combatantId("wolf");
+    expect([...setup.session.battle.state.combatants.keys()].sort()).toEqual([
+      "melee-goblin-warrior",
+      "ranged-goblin-warrior",
+      "wolf",
+    ]);
+    expect(setup.session.battlefield.ambientIllumination).toBe("brightLight");
+    expect(setup.session.battlefield.objects).toEqual([]);
+    expect(setup.session.battlefield.environment).toEqual({
+      overhead: { kind: "open" },
+      barrierHeights: [],
+    });
+    for (const [actor, distance] of [
+      ["melee-goblin-warrior", 5],
+      ["ranged-goblin-warrior", 30],
+    ] as const) {
+      const relation = scenarioRelation({
+        session: setup.session,
+        sourceId: combatantId(actor),
+        targetId: wolfId,
+      });
+      expect(relation.tag).toBe("relation");
+      if (relation.tag !== "relation")
+        throw new Error("Expected authored geometry.");
+      expect(Number(relation.relation.distanceFeet)).toBe(distance);
+      expect(relation.relation.attackerCanSeeTarget).toBe(true);
+      expect(relation.relation.cover).toBe("none");
+      expect(relation.relation.traversal).toBe("open");
+    }
+    const spatial = setup.session.battlefield.spatial;
+    expect(spatial.kind).toBe("geometryDerived");
+    if (spatial.kind !== "geometryDerived")
+      throw new Error("Expected the authored arena.");
+    expect(Number(spatial.arena.cellSizeFeet)).toBe(5);
+    expect(spatial.arena.cells).toHaveLength(400);
+    expect(spatial.arena.boundaries).toEqual([]);
+    for (const id of ["melee-goblin-warrior", "ranged-goblin-warrior"]) {
+      const goblin = setup.session.battle.state.combatants.get(combatantId(id));
+      if (goblin === undefined)
+        throw new Error("Expected both hostile attackers.");
+      expect(Object.values(combatantConditions(goblin)).some(Boolean)).toBe(
+        false,
+      );
+    }
+    const resolvePrintedAttack = (
+      session: ScenarioSession,
+      actor: string,
+      weapon: string,
+      mode: "advantage" | "disadvantage",
+    ): ScenarioSession => {
+      const actorId = combatantId(actor);
+      const act = scenarioBattleActs(session).find(
+        ({ presentation, subject }) =>
+          subject.tag === "action" &&
+          subject.action === "attack" &&
+          subject.actorId === actorId &&
+          presentation.kind === "attack" &&
+          presentation.name === weapon,
+      );
+      expect(
+        act,
+        JSON.stringify(scenarioBattleActs(session).map(({ label }) => label)),
+      ).toBeDefined();
+      if (act === undefined) throw new Error("Expected printed attack.");
+      const target = act.initialHoles.find(
+        (hole) => hole.kind === "targetChoice",
+      );
+      if (target?.kind !== "targetChoice")
+        throw new Error("Expected target choice.");
+      const fills = scenarioAttackTargetFills({
+        session,
+        subject: act.subject,
+        fills: [
+          {
+            kind: "targetChoice",
+            holeId: target.holeId,
+            value: wolfId,
+            spatialFacts:
+              target.attack?.targetConstraint.kind === "rangedRange"
+                ? [
+                    {
+                      kind: "rangedAttackEnemyProximity",
+                      attackerId: actorId,
+                      procedureRef: target.attack.selection.procedureRef,
+                      enemies: [
+                        {
+                          enemyId: wolfId,
+                          distanceFeet: movementFeet(30),
+                          enemyCanSeeAttacker: true,
+                        },
+                      ],
+                    },
+                  ]
+                : [],
+          },
+        ],
+      });
+      if (Result.isFailure(fills)) throw new Error(JSON.stringify(fills));
+      const selected = resolveBattleRuntimeSubject({
+        session: session.battle,
+        subject: act.subject,
+        fills: fills.success,
+      });
+      if (selected.tag !== "needsHoles")
+        throw new Error("Expected attack roll.");
+      const roll = requireBattleHoles(selected).find(
+        (hole) => hole.kind === "attackRoll",
+      );
+      expect(roll).toMatchObject({ kind: "attackRoll", rollMode: mode });
+      if (roll?.kind !== "attackRoll") throw new Error("Expected attack roll.");
+      const resolved = resolveBattleRuntimeSubject({
+        session: session.battle,
+        subject: act.subject,
+        fills: [
+          ...fills.success,
+          {
+            kind: "attackRoll",
+            holeId: roll.holeId,
+            value: {
+              total: Number(roll.attackBonus) + 1,
+              d20TestRoll: {
+                tag: "multiple",
+                first: DieRollResult(1),
+                second: DieRollResult(1),
+                rollMode: mode,
+              },
+            },
+          },
+        ],
+      });
+      expect(resolved.tag).toBe("resolved");
+      if (resolved.tag !== "resolved")
+        throw new Error("Expected resolved miss.");
+      const successor = scenarioSessionWithBattleResult(session, resolved);
+      if (Result.isFailure(successor))
+        throw new Error(JSON.stringify(successor));
+      return successor.success;
+    };
+    const afterMelee = resolvePrintedAttack(
+      setup.session,
+      "melee-goblin-warrior",
+      "Scimitar",
+      "advantage",
+    );
+    const ended = endBattleRuntimeTurn({
+      session: afterMelee.battle,
+      actorId: combatantId("melee-goblin-warrior"),
+      fills: [],
+    });
+    if (ended.tag !== "resolved")
+      throw new Error("Expected next attacker's turn.");
+    const rangedTurn = scenarioSessionWithBattleResult(afterMelee, ended);
+    if (Result.isFailure(rangedTurn))
+      throw new Error(JSON.stringify(rangedTurn));
+    resolvePrintedAttack(
+      rangedTurn.success,
+      "ranged-goblin-warrior",
+      "Shortbow",
+      "disadvantage",
+    );
+  });
+
   test("reports every missing Watchfire stat block from partial and empty catalogs", async () => {
     const directory = mkdtempSync(resolve(tmpdir(), "dnd-watchfire-catalog-"));
     const watchfireSetupPath = resolve(
@@ -726,7 +928,7 @@ describe("scenario setup public-SDK boundary", () => {
       expect(
         scenarioSessionWithBattleResult(
           readySetup.session,
-          foreignContextBattle,
+          resolvedScenarioBattleFixture(foreignContextBattle),
         ),
       ).toMatchObject({
         _tag: "Failure",
@@ -760,11 +962,408 @@ describe("scenario setup public-SDK boundary", () => {
     }
   });
 
-  test("evaluates an adjacent ordinary TypeScript setup", async () => {
+  test("preserves the authored tracer's sixty-foot Table relations", async () => {
     const setupPath = resolve(
       repoRoot,
-      `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
+      "scripts/raw-swarm/sdk-player/scenarios/goblin-warrior-skeleton-tracer.setup.ts",
     );
+    const setup = await evaluateScenarioSetup(setupPath, []);
+    expect(setup.tag).toBe("ready");
+    if (setup.tag !== "ready") return;
+    expect(setup.session.battlefield.spatial.kind).toBe("tableAuthored");
+    for (const [sourceId, targetId] of [
+      [combatantId("goblin-warrior"), combatantId("skeleton")],
+      [combatantId("skeleton"), combatantId("goblin-warrior")],
+    ]) {
+      const relation = scenarioRelation({
+        session: setup.session,
+        sourceId,
+        targetId,
+      });
+      expect(relation.tag).toBe("relation");
+      if (relation.tag !== "relation") continue;
+      expect(Number(relation.relation.distanceFeet)).toBe(60);
+      expect(relation.relation.spatialSource.kind).toBe("tableAuthored");
+      expect(relation.relation.attackerCanSeeTarget).toBe(true);
+      expect(relation.relation.cover).toBe("none");
+      expect(relation.relation.traversal).toBe("open");
+      expect(
+        scenarioEnemyWithinFiveFeetCanSeeAttacker(setup.session, sourceId),
+      ).toBe(false);
+    }
+  }, 120_000);
+
+  test.each([
+    {
+      scenario: "synthetic-help-attack-held-advantage-retry-002",
+      actors: ["goblin-warrior", "skeleton", "wolf"],
+      firstActors: ["goblin-warrior", "skeleton", "wolf"],
+      relations: [
+        ["goblin-warrior", "wolf", 5],
+        ["skeleton", "wolf", 10],
+      ],
+    },
+    {
+      scenario: "synthetic-wolf-bite-prone-prefix-001",
+      actors: ["biting-wolf", "target-wolf"],
+      firstActors: [],
+      relations: [["biting-wolf", "target-wolf", 5]],
+    },
+    {
+      scenario: "synthetic-dodge-defense-lifetime-retry-002",
+      actors: ["skeleton", "goblin-warrior"],
+      firstActors: ["skeleton"],
+      relations: [["skeleton", "goblin-warrior", 15]],
+    },
+    {
+      scenario: "synthetic-shortbow-long-range-disadvantage-retry-002",
+      actors: ["skeleton", "wolf"],
+      firstActors: ["skeleton"],
+      relations: [["skeleton", "wolf", 100]],
+    },
+    {
+      scenario: "synthetic-disengage-crossing-001",
+      actors: ["skeleton", "wolf", "goblin-warrior"],
+      firstActors: [],
+      relations: [["skeleton", "wolf", 5]],
+    },
+    {
+      scenario: "synthetic-disengage-multiple-reactors-001",
+      actors: ["wolf", "skeleton", "goblin-warrior"],
+      firstActors: [],
+      relations: [
+        ["wolf", "skeleton", 5],
+        ["wolf", "goblin-warrior", 5],
+      ],
+    },
+  ] as const)(
+    "preserves the authored initial actors and distances for $scenario",
+    async ({ scenario, actors, firstActors, relations }) => {
+      const setup = await evaluateScenarioSetup(
+        resolve(
+          repoRoot,
+          `scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-${scenario}.setup.ts`,
+        ),
+        [],
+      );
+      expect(setup.tag).toBe("ready");
+      if (setup.tag !== "ready") return;
+      expect([...setup.session.battle.state.combatants.keys()].sort()).toEqual(
+        [...actors].sort(),
+      );
+      expect(
+        initiativeEntries(setup.session.battle.state.initiative)
+          .slice(0, firstActors.length)
+          .map(({ creature }) => creature),
+      ).toEqual(firstActors);
+      expect(setup.session.battlefield.spatial.kind).toBe("geometryDerived");
+      for (const [sourceId, targetId, expectedDistance] of relations) {
+        const relation = scenarioRelation({
+          session: setup.session,
+          sourceId: combatantId(sourceId),
+          targetId: combatantId(targetId),
+        });
+        expect(relation.tag).toBe("relation");
+        if (relation.tag !== "relation") continue;
+        expect(Number(relation.relation.distanceFeet)).toBe(expectedDistance);
+        expect(relation.relation.attackerCanSeeTarget).toBe(true);
+        expect(relation.relation.cover).toBe("none");
+        expect(relation.relation.traversal).toBe("open");
+      }
+    },
+    120_000,
+  );
+
+  test("executes the authored 50-foot Dash route and retains 10 feet", async () => {
+    const setup = await evaluateScenarioSetup(
+      resolve(
+        repoRoot,
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dash-extended-route-001.setup.ts",
+      ),
+      [],
+    );
+    expect(setup.tag).toBe("ready");
+    if (setup.tag !== "ready") return;
+    const actorId = combatantId("skeleton");
+    const route = Array.from({ length: 10 }, (_, index) => ({
+      x: index + 3,
+      y: 12,
+    }));
+    const subject = {
+      tag: "runtimeCommand",
+      actorId,
+      command: "move",
+    } as const;
+    const beforeDash = planScenarioMovement({
+      session: setup.session,
+      subject,
+      route,
+      speedKind: "walk",
+      fills: [],
+    });
+    expect(Result.isSuccess(beforeDash)).toBe(true);
+    if (Result.isFailure(beforeDash)) return;
+    expect(
+      resolveBattleRuntimeSubject({
+        session: beforeDash.success.session.battle,
+        subject: beforeDash.success.subject,
+        fills: beforeDash.success.fills,
+      }).tag,
+    ).toBe("invalid");
+    const dash = scenarioBattleActs(setup.session).find(
+      ({ subject: candidate }) =>
+        candidate.tag === "action" &&
+        candidate.action === "dash" &&
+        candidate.actorId === actorId,
+    );
+    expect(dash).toBeDefined();
+    if (dash === undefined) return;
+    const dashed = resolveBattleRuntimeSubject({
+      session: setup.session.battle,
+      subject: dash.subject,
+      fills: [],
+    });
+    expect(dashed.tag).toBe("resolved");
+    if (dashed.tag !== "resolved") return;
+    const afterDash = scenarioSessionWithBattleResult(setup.session, dashed);
+    expect(Result.isSuccess(afterDash)).toBe(true);
+    if (Result.isFailure(afterDash)) return;
+    const overBudget = planScenarioMovement({
+      session: afterDash.success,
+      subject,
+      route: Array.from({ length: 13 }, (_, index) => ({
+        x: index + 3,
+        y: 12,
+      })),
+      speedKind: "walk",
+      fills: [],
+    });
+    expect(Result.isSuccess(overBudget)).toBe(true);
+    if (Result.isFailure(overBudget)) return;
+    expect(
+      resolveBattleRuntimeSubject({
+        session: overBudget.success.session.battle,
+        subject: overBudget.success.subject,
+        fills: overBudget.success.fills,
+      }).tag,
+    ).toBe("invalid");
+    const plan = planScenarioMovement({
+      session: afterDash.success,
+      subject,
+      route,
+      speedKind: "walk",
+      fills: [],
+    });
+    expect(Result.isSuccess(plan)).toBe(true);
+    if (Result.isFailure(plan)) return;
+    const moved = resolveBattleRuntimeSubject({
+      session: plan.success.session.battle,
+      subject: plan.success.subject,
+      fills: plan.success.fills,
+    });
+    expect(moved.tag).toBe("resolved");
+    if (moved.tag !== "resolved") return;
+    expect(moved.envelope.checkpoint.combatants).toContainEqual(
+      expect.objectContaining({
+        combatantId: actorId,
+        movement: expect.objectContaining({
+          speedFeet: 30,
+          spentFeet: 50,
+          remainingFeet: 10,
+        }),
+      }),
+    );
+    const committed = scenarioSessionWithBattleResult(
+      plan.success.session,
+      moved,
+    );
+    expect(Result.isSuccess(committed)).toBe(true);
+    if (Result.isFailure(committed)) return;
+    expect(committed.success.movementResolution.kind).toBe("idle");
+    expect(setup.observation).toMatchObject({
+      blockingPosition: { x: 12, y: 12 },
+      fixedDistanceFeet: 50,
+    });
+    expect(committed.success.battlefield.spatial).toMatchObject({
+      kind: "geometryDerived",
+      space: {
+        placements: expect.arrayContaining([
+          { token: actorId, coordinate: { x: 12, y: 12 } },
+        ]),
+      },
+    });
+    const relation = scenarioRelation({
+      session: committed.success,
+      sourceId: actorId,
+      targetId: combatantId("wolf"),
+    });
+    expect(relation).toMatchObject({
+      tag: "relation",
+      relation: { distanceFeet: 60 },
+    });
+  }, 120_000);
+
+  test("retains the authored Dodge effect through End Turn into the Goblin attack frontier", async () => {
+    const setup = await evaluateScenarioSetup(
+      resolve(
+        repoRoot,
+        "scripts/raw-swarm/sdk-player/scenarios/rs48h-20260824t155852z-synthetic-dodge-defense-lifetime-retry-002.setup.ts",
+      ),
+      [],
+    );
+    expect(setup.tag).toBe("ready");
+    if (setup.tag !== "ready") return;
+    const skeletonId = combatantId("skeleton");
+    const goblinId = combatantId("goblin-warrior");
+    const initialBattlefield = setup.session.battlefield;
+
+    const goblinAttackRoll = (session: ScenarioSession) => {
+      const ended = endBattleRuntimeTurn({
+        session: session.battle,
+        actorId: skeletonId,
+        fills: [],
+      });
+      expect(ended.tag).toBe("resolved");
+      if (ended.tag !== "resolved") throw new Error("Expected End Turn.");
+      const successor = scenarioSessionWithBattleResult(session, ended);
+      expect(Result.isSuccess(successor)).toBe(true);
+      if (Result.isFailure(successor)) throw new Error("Expected a successor.");
+      expect(successor.success.battlefield).toEqual(initialBattlefield);
+      const rangedTargets = scenarioBattleActs(successor.success).flatMap(
+        (act) =>
+          act.subject.tag === "action" &&
+          act.subject.action === "attack" &&
+          act.subject.actorId === goblinId
+            ? act.initialHoles.flatMap((target) =>
+                target.kind === "targetChoice" &&
+                target.attack?.targetConstraint.kind === "rangedRange"
+                  ? [{ act, target }]
+                  : [],
+              )
+            : [],
+      );
+      expect(rangedTargets).toHaveLength(1);
+      const selectedTarget = rangedTargets[0];
+      if (selectedTarget === undefined)
+        throw new Error("Expected one ranged target.");
+      const { act: rangedAttack, target } = selectedTarget;
+      if (target.attack === undefined)
+        throw new Error("Expected attack facts.");
+      const enemyRelation = scenarioRelation({
+        session: successor.success,
+        sourceId: skeletonId,
+        targetId: goblinId,
+      });
+      expect(enemyRelation.tag).toBe("relation");
+      if (enemyRelation.tag !== "relation")
+        throw new Error("Expected enemy geometry.");
+      const selected = scenarioAttackTargetFills({
+        session: successor.success,
+        subject: rangedAttack.subject,
+        fills: [
+          {
+            kind: "targetChoice",
+            holeId: target.holeId,
+            value: skeletonId,
+            spatialFacts: [
+              {
+                kind: "rangedAttackEnemyProximity",
+                attackerId: goblinId,
+                procedureRef: target.attack.selection.procedureRef,
+                enemies: [
+                  {
+                    enemyId: skeletonId,
+                    distanceFeet: movementFeet(
+                      Number(enemyRelation.relation.distanceFeet),
+                    ),
+                    enemyCanSeeAttacker:
+                      enemyRelation.relation.attackerCanSeeTarget,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      });
+      expect(Result.isSuccess(selected), JSON.stringify(selected)).toBe(true);
+      if (Result.isFailure(selected)) throw new Error("Expected target facts.");
+      const attack = resolveBattleRuntimeSubject({
+        session: successor.success.battle,
+        subject: rangedAttack.subject,
+        fills: selected.success,
+      });
+      expect(attack.tag).toBe("needsHoles");
+      if (attack.tag !== "needsHoles")
+        throw new Error("Expected a roll frontier.");
+      const roll = requireBattleHoles(attack).find(
+        (hole) => hole.kind === "attackRoll",
+      );
+      expect(roll?.kind).toBe("attackRoll");
+      if (roll?.kind !== "attackRoll")
+        throw new Error("Expected an attack roll.");
+      return roll;
+    };
+
+    expect(goblinAttackRoll(setup.session).rollMode).toBeUndefined();
+    const dodged = resolveBattleRuntimeSubject({
+      session: setup.session.battle,
+      subject: { tag: "action", actorId: skeletonId, action: "dodge" },
+      fills: [],
+    });
+    expect(dodged.tag).toBe("resolved");
+    if (dodged.tag !== "resolved") return;
+    const dodgingSession = scenarioSessionWithBattleResult(
+      setup.session,
+      dodged,
+    );
+    expect(Result.isSuccess(dodgingSession)).toBe(true);
+    if (Result.isFailure(dodgingSession)) return;
+    expect(goblinAttackRoll(dodgingSession.success).rollMode).toBe(
+      "disadvantage",
+    );
+  }, 120_000);
+
+  test("preserves the crank scenario's authored actors, order and five Table decisions", async () => {
+    const setup = await evaluateScenarioSetup(
+      resolve(
+        repoRoot,
+        "scripts/raw-swarm/sdk-player/scenarios/four-way-crank-control-cycle.setup.ts",
+      ),
+      [],
+    );
+    expect(setup.tag).toBe("ready");
+    if (setup.tag !== "ready") return;
+    expect([...setup.session.battle.state.combatants.keys()].sort()).toEqual([
+      "brine",
+      "rivet",
+      "soot",
+      "tangle",
+    ]);
+    expect(
+      initiativeEntries(setup.session.battle.state.initiative).map(
+        ({ creature }) => creature,
+      ),
+    ).toEqual(["brine", "rivet", "soot", "tangle"]);
+    expect(setup.session.battlefield.ambientIllumination).toBe("brightLight");
+    const spatial = setup.session.battlefield.spatial;
+    expect(spatial.kind).toBe("tableAuthored");
+    if (spatial.kind !== "tableAuthored") return;
+    expect(
+      spatial.tableAuthoredDecisions.map(({ decision }) => decision.question),
+    ).toEqual([
+      { kind: "shoveTarget", shoverId: "brine", targetId: "rivet" },
+      { kind: "grappleTarget", grapplerId: "rivet", targetId: "soot" },
+      { kind: "shoveTarget", shoverId: "soot", targetId: "tangle" },
+      { kind: "shoveTarget", shoverId: "tangle", targetId: "brine" },
+      { kind: "shoveTarget", shoverId: "tangle", targetId: "soot" },
+    ]);
+    for (const { decision } of spatial.tableAuthoredDecisions) {
+      expect(decision.answer).toMatchObject({ distanceFeet: 5 });
+    }
+  });
+
+  test("evaluates an adjacent ordinary TypeScript setup", async () => {
+    const setupPath = ADJACENT_STAT_BLOCK_SETUP;
     const result = await evaluateScenarioSetup(setupPath, []);
 
     expect(result).toMatchObject({
@@ -786,13 +1385,7 @@ describe("scenario setup public-SDK boundary", () => {
   }, 120_000);
 
   test("uses the Battle Runtime five-foot projection for table reach facts", async () => {
-    const result = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const result = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(result.tag).toBe("ready");
     if (result.tag !== "ready") return;
 
@@ -1197,7 +1790,7 @@ describe("scenario setup public-SDK boundary", () => {
     if (horseTurnEnded.tag !== "resolved") return;
     const wolfTurnSession = scenarioSessionWithBattleResult(
       boundScenario.success,
-      horseTurnEnded.session,
+      horseTurnEnded,
     );
     expect(Result.isSuccess(wolfTurnSession)).toBe(true);
     if (Result.isFailure(wolfTurnSession)) return;
@@ -1356,11 +1949,11 @@ describe("scenario setup public-SDK boundary", () => {
     }
     const firstSuccessor = scenarioSessionWithBattleResult(
       setup.session,
-      firstBattleResolution.session,
+      firstBattleResolution,
     );
     const replayedSuccessor = scenarioSessionWithBattleResult(
       setup.session,
-      replayedBattleResolution.session,
+      replayedBattleResolution,
     );
     expect(Result.isSuccess(firstSuccessor)).toBe(true);
     expect(Result.isSuccess(replayedSuccessor)).toBe(true);
@@ -1385,7 +1978,10 @@ describe("scenario setup public-SDK boundary", () => {
     );
     expect(foreignContextBattle.context).not.toBe(setup.session.battle.context);
     expect(
-      scenarioSessionWithBattleResult(setup.session, foreignContextBattle),
+      scenarioSessionWithBattleResult(
+        setup.session,
+        resolvedScenarioBattleFixture(foreignContextBattle),
+      ),
     ).toMatchObject({
       _tag: "Failure",
       failure: {
@@ -1398,13 +1994,7 @@ describe("scenario setup public-SDK boundary", () => {
   });
 
   test("accepts a table-authored exact relation without tactical-space", async () => {
-    const setup = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
     if (setup.tag !== "ready") return;
 
@@ -1580,7 +2170,7 @@ describe("scenario setup public-SDK boundary", () => {
     );
     const unrelatedSessionResult = scenarioSessionWithBattleResult(
       tableSession.success,
-      unrelatedSameBattleSession,
+      resolvedScenarioBattleFixture(unrelatedSameBattleSession),
     );
     expect(unrelatedSessionResult).toMatchObject({
       _tag: "Failure",
@@ -2153,9 +2743,7 @@ describe("scenario setup public-SDK boundary", () => {
     if (resolvedTableMovement.tag !== "resolved") return;
     const committedTableMovement = scenarioSessionWithBattleResult(
       tableMovementPlan.success.session,
-      resolvedTableMovement.session,
-      resolvedTableMovement.objectDamages,
-      resolvedTableMovement.movements,
+      resolvedTableMovement,
     );
     expect(committedTableMovement).toMatchObject({
       _tag: "Success",
@@ -2204,13 +2792,7 @@ describe("scenario setup public-SDK boundary", () => {
   }, 120_000);
 
   test("crosses dead and Incapacitated creature spaces without ending there", async () => {
-    const setup = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
     if (setup.tag !== "ready") return;
 
@@ -2473,13 +3055,7 @@ describe("scenario setup public-SDK boundary", () => {
   }, 120_000);
 
   test("derives an ordinary Opportunity Attack threat when a visible enemy leaves reach", async () => {
-    const setup = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
     if (setup.tag !== "ready") return;
     const moverId = combatantId("goblin-warrior");
@@ -2638,13 +3214,7 @@ describe("scenario setup public-SDK boundary", () => {
   }, 120_000);
 
   test("reports every missing tactical placement at composition", async () => {
-    const setup = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
     if (setup.tag !== "ready") return;
 
@@ -2685,13 +3255,7 @@ describe("scenario setup public-SDK boundary", () => {
   }, 120_000);
 
   test("accumulates independent arena, object, and placement issues", async () => {
-    const setup = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
     if (setup.tag !== "ready") return;
     const collidingObjectId = battleObjectId("goblin-warrior");
@@ -2743,13 +3307,7 @@ describe("scenario setup public-SDK boundary", () => {
   }, 120_000);
 
   test("projects object obstruction and attack facts from one scenario session", async () => {
-    const setup = await evaluateScenarioSetup(
-      resolve(
-        repoRoot,
-        `scripts/raw-swarm/sdk-player/scenarios/${TRACER_SCENARIO_ID}.setup.ts`,
-      ),
-      [],
-    );
+    const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);
     expect(setup.tag).toBe("ready");
     if (setup.tag !== "ready") return;
     const objectId = battleObjectId("synthetic-intervening-object");
@@ -3016,24 +3574,20 @@ describe("scenario setup public-SDK boundary", () => {
     ]);
   }, 120_000);
 
-  test("retains the four-way scenario's tactical and interactive setup", async () => {
+  const beaconDefenseScenarioId = "synthetic-beacon-eight-round-defense";
+
+  test(`retains ${beaconDefenseScenarioId} setup`, async () => {
     const scenarioDirectory = resolve(
       repoRoot,
       "scripts/raw-swarm/sdk-player/scenarios",
     );
     const characters = await evaluateScenarioCharacters(
-      resolve(
-        scenarioDirectory,
-        "synthetic-beacon-eight-round-defense.characters.ts",
-      ),
+      resolve(scenarioDirectory, `${beaconDefenseScenarioId}.characters.ts`),
     );
     expect(characters.tag).toBe("ready");
     if (characters.tag !== "ready") return;
     const result = await evaluateScenarioSetup(
-      resolve(
-        scenarioDirectory,
-        "synthetic-beacon-eight-round-defense.setup.ts",
-      ),
+      resolve(scenarioDirectory, `${beaconDefenseScenarioId}.setup.ts`),
       characters.characterSheets,
     );
     expect(result).toMatchObject({
@@ -3666,29 +4220,10 @@ describe("scenario setup public-SDK boundary", () => {
     }
     const damaged = scenarioSessionWithBattleResult(
       result.session,
-      result.session.battle,
-      [
-        {
-          kind: "hitPoints",
-          objectId: crystalId,
-          damageType: "force",
-          rolledDamage: damageAmount(8),
-          effectiveDamage: damageAmount(8),
-          priorHitPoints: Hp(30),
-          nextHitPoints: Hp(22),
-          destroyed: false,
-        },
-        {
-          kind: "hitPoints",
-          objectId: crystalId,
-          damageType: "force",
-          rolledDamage: damageAmount(22),
-          effectiveDamage: damageAmount(22),
-          priorHitPoints: Hp(22),
-          nextHitPoints: Hp(0),
-          destroyed: true,
-        },
-      ],
+      resolvedScenarioBattleFixture(result.session.battle, [
+        crystalDamageFixture(crystalId, damageAmount(8), Hp(30), Hp(22)),
+        crystalDamageFixture(crystalId, damageAmount(22), Hp(22), Hp(0)),
+      ]),
     );
     expect(Result.isSuccess(damaged)).toBe(true);
     if (Result.isSuccess(damaged)) {
@@ -3720,19 +4255,9 @@ describe("scenario setup public-SDK boundary", () => {
 
     const staleDamage = scenarioSessionWithBattleResult(
       result.session,
-      result.session.battle,
-      [
-        {
-          kind: "hitPoints",
-          objectId: crystalId,
-          damageType: "force",
-          rolledDamage: damageAmount(1),
-          effectiveDamage: damageAmount(1),
-          priorHitPoints: Hp(22),
-          nextHitPoints: Hp(21),
-          destroyed: false,
-        },
-      ],
+      resolvedScenarioBattleFixture(result.session.battle, [
+        crystalDamageFixture(crystalId, damageAmount(1), Hp(22), Hp(21)),
+      ]),
     );
     expect(staleDamage).toMatchObject({
       _tag: "Failure",
@@ -4116,11 +4641,11 @@ describe("scenario setup public-SDK boundary", () => {
         kind: "movement",
         value: { path: [{ distanceFeet: 5, difficultTerrain: "none" }] },
       });
-      const interrupted = scenarioSessionWithBattleResult(
+      const pendingAfterNoMovement = scenarioSessionWithBattleResult(
         plannedMove.success.session,
-        plannedMove.success.session.battle,
+        resolvedScenarioBattleFixture(plannedMove.success.session.battle),
       );
-      expect(interrupted).toMatchObject({
+      expect(pendingAfterNoMovement).toMatchObject({
         _tag: "Success",
         success: {
           movementResolution: { kind: "geometryDerivedPending" },
@@ -4129,9 +4654,9 @@ describe("scenario setup public-SDK boundary", () => {
           },
         },
       });
-      if (Result.isSuccess(interrupted)) {
+      if (Result.isSuccess(pendingAfterNoMovement)) {
         const resumed = continueScenarioMovement({
-          session: interrupted.success,
+          session: pendingAfterNoMovement.success,
           fills: [
             {
               kind: "rolledDice",
@@ -4177,9 +4702,7 @@ describe("scenario setup public-SDK boundary", () => {
       if (battleMove.tag === "resolved") {
         const moved = scenarioSessionWithBattleResult(
           plannedMove.success.session,
-          battleMove.session,
-          battleMove.objectDamages,
-          battleMove.movements,
+          battleMove,
         );
         expect(Result.isSuccess(moved)).toBe(true);
         if (Result.isSuccess(moved)) {

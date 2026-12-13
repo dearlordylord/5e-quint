@@ -239,7 +239,6 @@ function evidenceRowsForProfile({
 }
 
 function buildScope({
-  denominatorRule,
   levelReport,
   metricNames,
   missingProfileObligationDetail,
@@ -279,7 +278,6 @@ function buildScope({
     scopeId,
     title: levelReport.scope.title,
     status: openGapRows.length === 0 ? passStatus : blockedStatus,
-    denominatorRule,
     metrics: {
       [metricNames.supportedUnits]: countCoverage(
         supportedUnitIds.length,
@@ -302,7 +300,6 @@ function buildScope({
 
 function buildProcedureMbtEvidenceGate({
   criteria,
-  denominatorRule,
   level1FullSupport,
   level12FullSupport,
   metricNames,
@@ -313,7 +310,6 @@ function buildProcedureMbtEvidenceGate({
 }) {
   const scopes = [
     buildScope({
-      denominatorRule,
       levelReport: level1FullSupport,
       metricNames,
       missingProfileObligationDetail,
@@ -323,7 +319,6 @@ function buildProcedureMbtEvidenceGate({
       selectProfile,
     }),
     buildScope({
-      denominatorRule,
       levelReport: level12FullSupport,
       metricNames,
       missingProfileObligationDetail,
@@ -440,7 +435,6 @@ function renderCriterionRows(criteria) {
 }
 
 function renderProcedureMbtEvidenceGate({
-  description,
   gate,
   heading,
   includeQntSpecPath = false,
@@ -460,16 +454,12 @@ function renderProcedureMbtEvidenceGate({
     "",
     `${statusLineLabel}: **${gate.status}**.`,
     "",
-    description,
-    "",
     "## Criteria",
     "",
     "| Field | Value |",
     "| --- | --- |",
     ...renderCriterionRows(gate.criteria),
     `| QNT/MBT witness kinds | ${renderWitnessKinds(gate.criteria.qntMbtWitnessKinds)} |`,
-    `| Row policy | ${md(gate.criteria.rowPolicy)} |`,
-    `| Runtime behavior | ${md(gate.criteria.noRuntimeBehavior)} |`,
     "",
     "## Scope Summary",
     "",

@@ -971,48 +971,49 @@ function projectOwnedCopy(state: RuntimeState): OwnedCopyLifecycleProjection {
     effectiveItem === undefined ? [] : [objectId],
   );
 
-  let custody: OwnedCopyLifecycleProjection["custody"];
-  if (ground !== undefined) {
-    expect(retained ?? []).toEqual([]);
-    const acts = discoverBattleActs(battle);
-    if (form === null) {
+  const custody = ((): OwnedCopyLifecycleProjection["custody"] => {
+    if (ground !== undefined) {
+      expect(retained ?? []).toEqual([]);
+      const acts = discoverBattleActs(battle);
+      if (form === null) {
+        expect(
+          acts.some(
+            ({ subject }) =>
+              subject.tag === "runtimeCommand" &&
+              subject.actorId === druidId &&
+              subject.command === "interactWithObject",
+          ),
+        ).toBe(true);
+      }
       expect(
         acts.some(
           ({ subject }) =>
             subject.tag === "runtimeCommand" &&
-            subject.actorId === druidId &&
-            subject.command === "interactWithObject",
+            subject.command === "pickUpHeldWeapon" &&
+            subject.actorId === druidId,
         ),
-      ).toBe(true);
+      ).toBe(false);
+      return "ground";
+    } else if (effectiveItem !== undefined) {
+      return "held";
+    } else {
+      const [disposition] = retained ?? [];
+      if (disposition === undefined) {
+        throw new Error("Expected explicit carried-copy disposition.");
+      }
+      expect(retained).toEqual([
+        {
+          item: { kind: "ownedItem", objectId },
+          disposition: disposition.disposition,
+        },
+      ]);
+      return Match.value(disposition.disposition).pipe(
+        Match.when("merges", () => "merged" as const),
+        Match.when("worn", () => "worn" as const),
+        Match.exhaustive,
+      );
     }
-    expect(
-      acts.some(
-        ({ subject }) =>
-          subject.tag === "runtimeCommand" &&
-          subject.command === "pickUpHeldWeapon" &&
-          subject.actorId === druidId,
-      ),
-    ).toBe(false);
-    custody = "ground";
-  } else if (effectiveItem !== undefined) {
-    custody = "held";
-  } else {
-    const [disposition] = retained ?? [];
-    if (disposition === undefined) {
-      throw new Error("Expected explicit carried-copy disposition.");
-    }
-    expect(retained).toEqual([
-      {
-        item: { kind: "ownedItem", objectId },
-        disposition: disposition.disposition,
-      },
-    ]);
-    custody = Match.value(disposition.disposition).pipe(
-      Match.when("merges", () => "merged" as const),
-      Match.when("worn", () => "worn" as const),
-      Match.exhaustive,
-    );
-  }
+  })();
   return {
     custody,
     formActive: form !== null,
