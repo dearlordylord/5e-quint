@@ -640,7 +640,11 @@ function cantripDamageAdmission(spell: SpellRecord) {
   if (!admittedCantripCastingFacts(castingFacts)) return [];
   return supportedCantripSaveGateDamageProfile({
     ...castingFacts,
-    cantripScaling: { kind: "characterLevel", level: characterLevel(5) },
+    cantripScaling: {
+      kind: "characterLevel",
+      level: characterLevel(5),
+      classCantripDamageBonus: 0,
+    },
   });
 }
 

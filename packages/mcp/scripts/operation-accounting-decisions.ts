@@ -3998,6 +3998,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitActivation,
     ),
+    classCantripDamageModifier: account(
+      "internal",
+      "classCantripDamageModifier",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
+        "classCantripDamageBonus",
+      ),
+      REASONS.unitFact,
+    ),
     creatureSpaceMovementPermission: account(
       "internal",
       "creatureSpaceMovementPermission",
@@ -4453,6 +4462,15 @@ export const OPERATION_ACCOUNTING = {
         "resolveSupportedAlternateActionCost",
       ),
       REASONS.unitActivation,
+    ),
+    classCantripDamageModifier: account(
+      "internal",
+      "classCantripDamageModifier",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
+        "classCantripDamageBonus",
+      ),
+      REASONS.unitFact,
     ),
     ongoingFeatureConditionImmunity: account(
       "internal",

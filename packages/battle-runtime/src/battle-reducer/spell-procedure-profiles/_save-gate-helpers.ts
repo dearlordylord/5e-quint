@@ -95,6 +95,7 @@ import type { BattleSpellProcedureKey } from "../../character-execution.ts";
 import {
   sameStringSet,
   singleTargetSpellRangeFeet,
+  cantripDamageExprWithFeatureBonus,
   supportedDamageAmountExpr,
 } from "../spells-execution-facts.ts";
 import { illuminationEmissionFactsFromSurface } from "./illumination-emission-facts.ts";
@@ -5302,7 +5303,10 @@ export function saveGatedDamageInvocationsFromFacts(
     ...SupportedDamageComponent[],
   ] = [
     {
-      expr: primaryDamageExpr,
+      expr: cantripDamageExprWithFeatureBonus(
+        primaryDamageExpr,
+        input.cantripScaling,
+      ),
       damageType: input.facts.failedSaveEffects.damage.damageType,
     },
   ];

@@ -701,8 +701,8 @@ const FeatureChoiceSelectionRepeatabilitySchema = Schema.Union([
 
 /**
  * What a chosen class feature option does: passive grants the character build
- * folds in, or an on-hit trigger the battle runs (SRD 5.2.1 classes.md:
- * Blessed Strikes, Elemental Fury).
+ * folds in, or an on-hit trigger or cantrip damage modifier the battle runs
+ * (SRD 5.2.1 classes.md: Blessed Strikes, Elemental Fury).
  */
 const ClassFeatureAcquisitionOptionMechanicsSchema = Schema.Union([
   Schema.suspend(() => PassiveMechanicsSchema).pipe(
@@ -710,6 +710,11 @@ const ClassFeatureAcquisitionOptionMechanicsSchema = Schema.Union([
   ),
   Schema.suspend(() => OnHitTriggerMechanicsSchema).pipe(
     Schema.annotate({ identifier: "OnHitTriggerMechanics" }),
+  ),
+  Schema.suspend(() => ClassCantripDamageAbilityModifierMechanicsSchema).pipe(
+    Schema.annotate({
+      identifier: "ClassCantripDamageAbilityModifierMechanics",
+    }),
   ),
 ]);
 
@@ -1233,7 +1238,24 @@ const ShortRestExhaustionReductionMechanicsSchema = Schema.Struct({
   }),
 });
 
+/**
+ * Adds an ability modifier to the damage a class's cantrips deal (SRD 5.2.1
+ * classes.md: Potent Spellcasting, a Blessed Strikes and Elemental Fury
+ * option).
+ */
+const classCantripDamageAbilityModifierMechanicsFields = codecFields({
+  family: Schema.Literal("class_cantrip_damage_ability_modifier"),
+  cantripSourceClassName: ClassNameSchema,
+  ability: AbilitySchema,
+});
+type ClassCantripDamageAbilityModifierMechanicsCodec = Schema.Struct<
+  typeof classCantripDamageAbilityModifierMechanicsFields
+>;
+export const ClassCantripDamageAbilityModifierMechanicsSchema: ClassCantripDamageAbilityModifierMechanicsCodec =
+  Schema.Struct(classCantripDamageAbilityModifierMechanicsFields);
+
 const classFeatureComponentMechanicsMembers = codecMembers(
+  ClassCantripDamageAbilityModifierMechanicsSchema,
   ShortRestExhaustionReductionMechanicsSchema,
   Schema.suspend(() => PassiveMechanicsSchema).pipe(
     Schema.annotate({ identifier: "PassiveMechanics" }),

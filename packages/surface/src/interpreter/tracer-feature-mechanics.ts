@@ -127,6 +127,12 @@ export function traceClassFeatureMechanics(
                 tracePassiveMechanics(value, nodes, edges, ids),
               on_hit_trigger: (value) =>
                 traceOnHitTriggerMechanics(value, nodes, edges, ids),
+              class_cantrip_damage_ability_modifier: (value) =>
+                traceClassCantripDamageAbilityModifierMechanics(
+                  value,
+                  nodes,
+                  ids,
+                ),
             }),
           );
           edges.push({ from: choiceId, to: optionId, relation: option.id });
@@ -535,6 +541,9 @@ export function traceClassFeatureMechanics(
         });
         return [minimumId];
       },
+      class_cantrip_damage_ability_modifier: (m) => [
+        traceClassCantripDamageAbilityModifierMechanics(m, nodes, ids),
+      ],
       potent_cantrip: (m) => {
         const cantripId = ids("potent-cantrip");
         nodes.push({
@@ -724,6 +733,15 @@ export function traceClassFeatureMechanics(
             ),
             Match.when({ family: "save_damage_replacement" }, (value) =>
               traceSaveDamageReplacementMechanics(value, nodes, ids),
+            ),
+            Match.when(
+              { family: "class_cantrip_damage_ability_modifier" },
+              (value) =>
+                traceClassCantripDamageAbilityModifierMechanics(
+                  value,
+                  nodes,
+                  ids,
+                ),
             ),
             Match.when(
               { family: "reaction_roll_or_damage_reduction" },
@@ -1222,6 +1240,26 @@ export function traceAlternateActionCostMechanics(
     label: `alternate_action_cost\n${m.from.actions.join(", ")}\nas ${m.to.kind}`,
   });
   return alternateCostId;
+}
+
+function traceClassCantripDamageAbilityModifierMechanics(
+  m: Extract<
+    ClassFeatureMechanics,
+    { readonly family: "class_cantrip_damage_ability_modifier" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): TraceNodeId {
+  const modifierId = ids("class-cantrip-damage-ability-modifier");
+  nodes.push({
+    id: modifierId,
+    category: "procedure",
+    atomKind: "class_cantrip_damage_ability_modifier",
+    label:
+      `class_cantrip_damage_ability_modifier\n${m.cantripSourceClassName} cantrips\n` +
+      `${m.ability} to damage`,
+  });
+  return modifierId;
 }
 
 export function traceSaveDamageReplacementMechanics(

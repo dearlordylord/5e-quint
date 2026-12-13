@@ -2,6 +2,16 @@
 
 ## 0.2.0 — unreleased
 
+- New class feature mechanics `class_cantrip_damage_ability_modifier`
+  (`cantripSourceClassName`, `ability`): add the ability's modifier to the
+  damage a class's cantrips deal (Potent Spellcasting). It may be a
+  `class_feature_acquisition_choice` option's mechanics, retained and run in
+  battle like an on-hit option. Battle runs it as the `classCantripDamageModifier`
+  unit feature profile: a cantrip cast through that class's spellcasting adds
+  the caster's modifier to the flat of its primary damage, for attack, save,
+  held-light and multi-beam damage cantrips. The character-level cantrip
+  scaling facts gain `classCantripDamageBonus`.
+
 - A `class_feature_acquisition_choice` option's `mechanics` may be an
   `on_hit_trigger` as well as `passive`. A character build retains such a
   chosen option as a `selectedClassChoice` of the feature itself, with

@@ -243,7 +243,11 @@ describe("save-gated damage static admission", () => {
       throw new Error("Expected character cantrip facts");
     const [invocation] = supportedCantripSaveGateDamageProfile({
       ...castingFacts,
-      cantripScaling: { kind: "characterLevel", level: characterLevel(5) },
+      cantripScaling: {
+        kind: "characterLevel",
+        level: characterLevel(5),
+        classCantripDamageBonus: 0,
+      },
     });
 
     expect(invocation?.spell).toBeDefined();

@@ -60,6 +60,7 @@ import {
 import {
   sameStringSet,
   singleTargetSpellRangeFeet,
+  cantripDamageExprWithFeatureBonus,
   supportedDamageAmountExpr,
   targetSelectionFromAttachment,
 } from "./spells-execution-facts.ts";
@@ -1516,7 +1517,10 @@ export function spellAttackDamageInvocationsFromFacts(
   if (input.facts.laterDamage !== null && laterDamageExpr === null) {
     return [];
   }
-  const damage = spellAttackInvocationDamage(input, damageExpr);
+  const damage = spellAttackInvocationDamage(
+    input,
+    cantripDamageExprWithFeatureBonus(damageExpr, input.cantripScaling),
+  );
   const attackDamageInvocation = {
     procedure: "spellAttackDamage" as const,
     targeting: input.facts.targeting,

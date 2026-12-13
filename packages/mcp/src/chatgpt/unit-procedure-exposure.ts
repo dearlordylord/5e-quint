@@ -70,6 +70,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   passiveSpeedBonus: internal(),
   passiveSpeedKindGrants: internal(),
   potentCantrip: internal(),
+  classCantripDamageModifier: internal(),
   reactionRollOrDamageReduction: boundContinuation(),
   remarkableAthlete: internal(),
   retaliationReactionAttack: boundContinuation(),
@@ -149,6 +150,8 @@ const SHARED_UNIT_PROCEDURE_EXPOSURE = {
   passiveSpeedBonus: UNIT_PROCEDURE_EXPOSURE["passiveSpeedBonus"],
   passiveSpeedKindGrants: UNIT_PROCEDURE_EXPOSURE["passiveSpeedKindGrants"],
   potentCantrip: UNIT_PROCEDURE_EXPOSURE["potentCantrip"],
+  classCantripDamageModifier:
+    UNIT_PROCEDURE_EXPOSURE["classCantripDamageModifier"],
   reactionRollOrDamageReduction:
     UNIT_PROCEDURE_EXPOSURE["reactionRollOrDamageReduction"],
   remarkableAthlete: UNIT_PROCEDURE_EXPOSURE["remarkableAthlete"],

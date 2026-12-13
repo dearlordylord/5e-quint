@@ -185,6 +185,29 @@ export function thresholdTierDamageExpr(
   );
 }
 
+/**
+ * A cantrip's damage expression with what the caster's features add to the
+ * damage it deals (SRD 5.2.1 classes.md: Potent Spellcasting).
+ */
+export function cantripDamageExprWithFeatureBonus(
+  expr: DiceExpr,
+  cantripScaling:
+    | {
+        readonly kind: "characterLevel";
+        readonly classCantripDamageBonus: number;
+      }
+    | { readonly kind: "noCharacterLevel" }
+    | undefined,
+): DiceExpr {
+  const bonus =
+    cantripScaling?.kind === "characterLevel"
+      ? cantripScaling.classCantripDamageBonus
+      : 0;
+  return bonus === 0
+    ? expr
+    : diceExprWithDelta(expr, { flat: (expr.flat ?? 0) + bonus });
+}
+
 export function diceExprWithDelta(
   base: DiceExpr,
   delta: {

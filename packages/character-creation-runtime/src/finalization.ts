@@ -4917,9 +4917,10 @@ function selectedSorcererMetamagicOptionFeatures(input: {
 
 /**
  * The option chosen for a class feature acquisition choice whose mechanics the
- * build cannot fold in (an on-hit trigger), retained as a selected class
- * choice so that they reach the battle. A passive option's grants are folded
- * into the build where it is finalized, and nothing more is retained.
+ * build cannot fold in (an on-hit trigger or a cantrip damage modifier),
+ * retained as a selected class choice so that they reach the battle. A passive
+ * option's grants are folded into the build where it is finalized, and nothing
+ * more is retained.
  */
 export function classFeatureAcquisitionOptionFeatures(
   unitChoices: readonly UnitChoiceSelection[],
@@ -4934,19 +4935,21 @@ export function classFeatureAcquisitionOptionFeatures(
     const optionIds = new Set(choiceSelectionOptionIds(selection));
     return mechanics.options
       .filter((option) => optionIds.has(creationChoiceOptionId(option.id)))
-      .flatMap((option) =>
-        Match.value(option.mechanics).pipe(
+      .flatMap((option): readonly CharacterBuildFeature[] => {
+        const retained = [
+          classFeatureOptionFeature(
+            selection.source,
+            creationChoiceOptionId(option.id),
+          ),
+        ];
+        return Match.value(option.mechanics).pipe(
           Match.discriminatorsExhaustive("family")({
-            passive: (): readonly CharacterBuildFeature[] => [],
-            on_hit_trigger: (): readonly CharacterBuildFeature[] => [
-              classFeatureOptionFeature(
-                selection.source,
-                creationChoiceOptionId(option.id),
-              ),
-            ],
+            passive: () => [],
+            on_hit_trigger: () => retained,
+            class_cantrip_damage_ability_modifier: () => retained,
           }),
-        ),
-      );
+        );
+      });
   });
 }
 

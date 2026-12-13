@@ -13,6 +13,7 @@ import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
 import {
   AbilitySchema,
   ActionRestrictionSchema,
+  ClassNameSchema,
   D20_TEST_DIE_MINIMUM_FACE,
   SizeSchema,
   WeaponUsageSchema,
@@ -315,6 +316,16 @@ export const PotentCantripProcedureExecutionSchema = Schema.Struct({
     additionalEffect: Schema.Literal("none"),
   }),
 });
+
+export const ClassCantripDamageModifierProcedureExecutionSchema = Schema.Struct(
+  {
+    kind: Schema.Literal("classCantripDamageModifier"),
+    classCantripDamageModifier: Schema.Struct({
+      className: ClassNameSchema,
+      ability: AbilitySchema,
+    }),
+  },
+);
 
 export const GrapplerProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("grappler"),
@@ -1475,6 +1486,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   SleeplessProcedureExecutionSchema,
   RogueSteadyAimProcedureExecutionSchema,
   PotentCantripProcedureExecutionSchema,
+  ClassCantripDamageModifierProcedureExecutionSchema,
   GrapplerProcedureExecutionSchema,
   RetaliationReactionAttackProcedureExecutionSchema,
   TacticalMasterReplacementProcedureExecutionSchema,
@@ -1558,6 +1570,7 @@ export const UnitFeatureProcedureExecutionSchema = Schema.Union([
   PaladinSacredWeaponProcedureExecutionSchema,
   RogueSteadyAimProcedureExecutionSchema,
   PotentCantripProcedureExecutionSchema,
+  ClassCantripDamageModifierProcedureExecutionSchema,
   GrapplerProcedureExecutionSchema,
   RetaliationReactionAttackProcedureExecutionSchema,
 ]);

@@ -64,6 +64,8 @@ import {
   ongoingSpellEffectRefKey,
 } from "../magic-suppression-ongoing-effect.ts";
 import { characterBattleLevel } from "../../character-class-level.ts";
+import { characterUnitProcedureBindings } from "../../character-execution-queries.ts";
+import { scoreModifier } from "../domain-helpers.ts";
 import type { SpellProcedureExecutionDeclaration } from "./execution-profile.ts";
 import type {
   SpellProcedureAdmissionIssue,
@@ -167,9 +169,37 @@ export function cantripSpellInvocationScalingFacts<
         cantripScaling: {
           kind: "characterLevel",
           level: characterBattleLevel(ctx.actor.origin.classLevels),
+          classCantripDamageBonus: classCantripDamageBonus(ctx),
         },
       }
     : null;
+}
+
+/**
+ * The ability modifiers the caster's features add to the damage of a cantrip
+ * cast through their spellcasting for a class: "Add your Wisdom modifier to the
+ * damage you deal with any Cleric cantrip" (SRD 5.2.1 classes.md: Potent
+ * Spellcasting).
+ */
+function classCantripDamageBonus(ctx: CharacterSpellAdmissionContext): number {
+  const source = ctx.castingSource;
+  if (source.tag !== "classSpellcasting") return 0;
+  const abilityScores = ctx.actor.origin.d20Statistics.abilityScores;
+  return characterUnitProcedureBindings(ctx.actor.origin.execution).reduce(
+    (bonus, { procedure }) =>
+      procedure.kind === "unitFeature" &&
+      procedure.execution.kind === "classCantripDamageModifier" &&
+      procedure.execution.classCantripDamageModifier.className ===
+        source.className
+        ? bonus +
+          scoreModifier(
+            abilityScores[
+              procedure.execution.classCantripDamageModifier.ability
+            ],
+          )
+        : bonus,
+    0,
+  );
 }
 
 export function cantripSpellInvocationFacts<

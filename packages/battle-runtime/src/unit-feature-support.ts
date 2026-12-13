@@ -259,6 +259,8 @@ export const STUNNING_STRIKE_SUPPORT_PROFILE = "stunningStrike";
 export const PALADIN_SACRED_WEAPON_SUPPORT_PROFILE = "paladinSacredWeapon";
 export const ROGUE_STEADY_AIM_SUPPORT_PROFILE = "rogueSteadyAim";
 export const POTENT_CANTRIP_SUPPORT_PROFILE = "potentCantrip";
+export const CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE =
+  "classCantripDamageModifier";
 export const GRAPPLER_SUPPORT_PROFILE = "grappler";
 export const RETALIATION_REACTION_ATTACK_SUPPORT_PROFILE =
   "retaliationReactionAttack";
@@ -356,6 +358,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   HUNTERS_PREY_SUPPORT_PROFILE,
   ROGUE_STEADY_AIM_SUPPORT_PROFILE,
   POTENT_CANTRIP_SUPPORT_PROFILE,
+  CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE,
   GRAPPLER_SUPPORT_PROFILE,
   BRUTAL_STRIKE_SUPPORT_PROFILE,
   RETALIATION_REACTION_ATTACK_SUPPORT_PROFILE,
@@ -1117,6 +1120,18 @@ export type BattlePotentCantripSupportProfile = {
   readonly kind: typeof POTENT_CANTRIP_SUPPORT_PROFILE;
   readonly potentCantrip: PotentCantripProfile;
 };
+/**
+ * The ability whose modifier is added to the damage the class's cantrips deal
+ * (SRD 5.2.1 classes.md: Potent Spellcasting).
+ */
+export type ClassCantripDamageModifierProfile = {
+  readonly className: ClassName;
+  readonly ability: Ability;
+};
+export type BattleClassCantripDamageModifierSupportProfile = {
+  readonly kind: typeof CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE;
+  readonly classCantripDamageModifier: ClassCantripDamageModifierProfile;
+};
 export type GrapplerProfile = {
   readonly punchAndGrab: {
     readonly trigger: "attackActionUnarmedStrikeHitOnTurn";
@@ -1211,6 +1226,7 @@ export type BattleUnitSupportProfile =
   | BattleAttackRollDefenseSupportProfile
   | BattleRogueSteadyAimSupportProfile
   | BattlePotentCantripSupportProfile
+  | BattleClassCantripDamageModifierSupportProfile
   | BattleGrapplerSupportProfile
   | BattleBrutalStrikeSupportProfile
   | BattleRetaliationReactionAttackSupportProfile
@@ -1261,6 +1277,7 @@ export type BattleUnitSupportProfile =
       | "attackRollDefense"
       | "rogueSteadyAim"
       | "potentCantrip"
+      | "classCantripDamageModifier"
       | "brutalStrike"
       | "retaliationReactionAttack"
       | "grappler"
@@ -2085,10 +2102,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     supportProfiles.push(rogueSteadyAimSupport);
   }
 
-  const potentCantripSupport = battlePotentCantripSupportForUnit(input.unit);
-  if (potentCantripSupport !== null) {
-    supportProfiles.push(potentCantripSupport);
-  }
+  supportProfiles.push(...battleCantripFeatureSupportForUnit(input.unit));
 
   const grapplerSupport = battleGrapplerSupportForUnit(input.unit);
   if (grapplerSupport !== null) {
@@ -2308,6 +2322,10 @@ export function battleUnitForSelectedFeatureOption<
     Match.discriminatorsExhaustive("family")({
       passive: () => null,
       on_hit_trigger: (mechanics): ClassFeatureUnit => ({ ...unit, mechanics }),
+      class_cantrip_damage_ability_modifier: (mechanics): ClassFeatureUnit => ({
+        ...unit,
+        mechanics,
+      }),
     }),
   );
   return Result.succeed(chosenOptionUnit ?? unit);
@@ -2976,6 +2994,7 @@ export type SupportedUnitFeatureFacts =
       readonly kind: "potentCantrip";
       readonly potentCantrip: PotentCantripProfile;
     }
+  | BattleClassCantripDamageModifierSupportProfile
   | {
       readonly kind: "grappler";
       readonly grappler: GrapplerProfile;
@@ -3059,6 +3078,8 @@ export type BattleRogueSteadyAimSupport =
   BattleRogueSteadyAimSupportProfile | null;
 export type BattlePotentCantripSupport =
   BattlePotentCantripSupportProfile | null;
+export type BattleClassCantripDamageModifierSupport =
+  BattleClassCantripDamageModifierSupportProfile | null;
 
 export function battleBonusActionStandardActionSupportForUnit(
   unit: BattleUnitSupportSource,
@@ -4196,6 +4217,31 @@ export function battlePotentCantripSupportForUnit(
     kind: POTENT_CANTRIP_SUPPORT_PROFILE,
     potentCantrip: profile.potentCantrip,
   };
+}
+
+/** The support profiles of features that change the caster's cantrips. */
+function battleCantripFeatureSupportForUnit(
+  unit: AuthoredUnitSource,
+): readonly (
+  | BattlePotentCantripSupportProfile
+  | BattleClassCantripDamageModifierSupportProfile
+)[] {
+  return [
+    battlePotentCantripSupportForUnit(unit),
+    battleClassCantripDamageModifierSupportForUnit(unit),
+  ].filter((profile) => profile !== null);
+}
+
+export function battleClassCantripDamageModifierSupportForUnit(
+  unit: AuthoredUnitSource,
+): BattleClassCantripDamageModifierSupport {
+  const profile = classCantripDamageModifierProfileForUnit(unit);
+  return profile === null
+    ? null
+    : {
+        kind: CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE,
+        classCantripDamageModifier: profile.classCantripDamageModifier,
+      };
 }
 
 function hasClassFeatureMechanicsFamily(
@@ -6377,7 +6423,7 @@ export function parseSupportedUnitFeatureProfile(
     cunningStrikeOptionGrantProfileForUnit(unit) ??
     paladinSacredWeaponProfileForUnit(unit) ??
     rogueSteadyAimProfileForUnit(unit) ??
-    potentCantripProfileForUnit(unit) ??
+    cantripFeatureProfileForUnit(unit) ??
     grapplerProfileForUnit(unit)
   );
 }
@@ -7348,6 +7394,34 @@ function potentCantripProfileForUnit(
 ): PotentCantripSupportedUnitFeatureProfile | null {
   return isPotentCantripUnit(unit)
     ? potentCantripProfileForAdmittedUnit(unit)
+    : null;
+}
+
+function cantripFeatureProfileForUnit(
+  unit: AuthoredUnitSource,
+): SupportedUnitFeatureProfile | null {
+  return (
+    potentCantripProfileForUnit(unit) ??
+    classCantripDamageModifierProfileForUnit(unit)
+  );
+}
+
+function classCantripDamageModifierProfileForUnit(
+  unit: AuthoredUnitSource,
+): Extract<
+  SupportedUnitFeatureProfile,
+  { readonly kind: "classCantripDamageModifier" }
+> | null {
+  return unit.kind === "class_feature" &&
+    unit.mechanics.family === "class_cantrip_damage_ability_modifier"
+    ? {
+        kind: CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE,
+        unit,
+        classCantripDamageModifier: {
+          className: unit.mechanics.cantripSourceClassName,
+          ability: unit.mechanics.ability,
+        },
+      }
     : null;
 }
 

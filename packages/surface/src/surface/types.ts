@@ -1181,6 +1181,9 @@ export type SteadyAimMechanics = Schema.Schema.Type<
 export type D20TestDieMinimumMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.D20TestDieMinimumMechanicsSchema
 >;
+export type ClassCantripDamageAbilityModifierMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.ClassCantripDamageAbilityModifierMechanicsSchema
+>;
 export type PotentCantripMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.PotentCantripMechanicsSchema
 >;
@@ -1305,6 +1308,7 @@ export function classFeatureAcquisitionOptionPassiveGrants(
     Match.discriminatorsExhaustive("family")({
       passive: ({ grants }) => grants,
       on_hit_trigger: () => [],
+      class_cantrip_damage_ability_modifier: () => [],
     }),
   );
 }

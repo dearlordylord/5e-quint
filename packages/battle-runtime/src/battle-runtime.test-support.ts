@@ -377,7 +377,6 @@ import {
 
 import {
   battleCunningStrikeSupportForUnit,
-  battleUnitForSelectedFeatureOption,
   battleUnitRefWithSupportProfiles,
   type BattleUnitSupportProfileSelectedOption,
   type BattleUnitSupportProfileSourceFacts,
@@ -5899,13 +5898,9 @@ export function syntheticClassFeatureForTest(
   if (Result.isFailure(unitRef)) {
     throw new Error(unitRef.failure.message);
   }
-  const battleUnit = battleUnitForSelectedFeatureOption(unit, selectedOption);
-  if (Result.isFailure(battleUnit)) {
-    throw new Error(battleUnit.failure.message);
-  }
   return {
     feature: characterBattleFeatureInitForTest(
-      battleUnit.success,
+      unitRef.success.unit,
       parseCharacterBattleClassLevelsRight(classLevels),
     ),
     unitRef: unitRef.success,
