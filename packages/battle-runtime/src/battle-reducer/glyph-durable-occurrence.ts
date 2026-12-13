@@ -2891,6 +2891,7 @@ function glyphExplosiveRuneDamageLifecycleCheck(input: {
   const damageDispositionHoles = damageLifecycleTargets.flatMap(
     ({ target, damage }) => {
       const hole = zeroHitPointReplacementDispositionHole({
+        state: input.state,
         damageSourceId: input.effect.sourceCombatantId,
         target,
         damageAmount: damage.damageAmount,

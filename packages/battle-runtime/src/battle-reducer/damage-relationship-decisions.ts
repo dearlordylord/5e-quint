@@ -36,12 +36,11 @@ import {
 } from "./enemy-zero-hit-point-temporary-hit-points.ts";
 import { damageRelationshipQuestionId } from "./damage-relationship-question-id.ts";
 import {
-  applyHpDamage,
+  resolveHpDamage,
   prepareBattleHitPointDamage,
   finishBattleHitPointDamage,
   type BattleHitPointDamageApplication,
   type PreparedBattleHitPointDamage,
-  damageReducesTargetToZeroHitPoints,
 } from "./damage-apply.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
 
@@ -239,29 +238,24 @@ export function damageRelationshipDecisionHole(input: {
   readonly targets: readonly DamageRelationshipApplication[];
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
 }): BattleDamageRelationshipDecisionHole | null {
-  const projectedTargets = new Map<CombatantId, BattleCreatureState>();
+  const projectedTargets = new Map(input.state.combatants);
   const zeroHitPointTransitionTargets = new Set<CombatantId>();
   for (const application of input.targets) {
-    const priorTarget =
-      projectedTargets.get(application.targetId) ??
-      input.state.combatants.get(application.targetId);
+    const priorTarget = projectedTargets.get(application.targetId);
     if (priorTarget === undefined) {
       continue;
     }
-    const damagedTarget = applyHpDamage(priorTarget, application.damageAmount, {
+    const { damaged, targetReducedToZeroHitPoints } = resolveHpDamage({
+      state: { ...input.state, combatants: projectedTargets },
+      target: priorTarget,
+      damageAmount: application.damageAmount,
       deathFailuresAtZeroHp: 1,
       ...optionalProperty("damageDisposition", application.damageDisposition),
     });
-    if (
-      damageReducesTargetToZeroHitPoints({
-        target: priorTarget,
-        damageAmount: application.damageAmount,
-        damageDisposition: application.damageDisposition,
-      })
-    ) {
+    if (targetReducedToZeroHitPoints) {
       zeroHitPointTransitionTargets.add(application.targetId);
     }
-    projectedTargets.set(application.targetId, damagedTarget);
+    projectedTargets.set(application.targetId, damaged);
   }
   const targetIds = [...new Set(input.targets.map(({ targetId }) => targetId))];
   const questions = targetIds.flatMap((targetId) =>
@@ -539,11 +533,7 @@ function preparedTemporaryHitPointAwards(
     state: prepared.state,
     damageSourceId,
     targetId: application.target.combatantId,
-    targetReducedToZeroHitPoints: damageReducesTargetToZeroHitPoints({
-      target: application.target,
-      damageAmount: application.damageAmount,
-      damageDisposition: application.damageDisposition,
-    }),
+    targetReducedToZeroHitPoints: prepared.targetReducedToZeroHitPoints,
     spatialFacts: application.spatialFacts ?? [],
     relationshipDecisions: facts,
   });

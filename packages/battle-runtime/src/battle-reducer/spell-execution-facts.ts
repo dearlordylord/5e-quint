@@ -140,6 +140,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     executionClass: "actionCast",
   },
   conditionRemovalProtection: { executionClass: "actionCast" },
+  spellDamageZeroHitPointProtection: { executionClass: "actionCast" },
   spellCastInterruptionReaction: {
     executionClass: "triggeredReactionOrActionCast",
   },

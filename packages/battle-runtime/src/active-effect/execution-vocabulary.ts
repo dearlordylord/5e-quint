@@ -116,7 +116,8 @@ export type SpellConditionRepeatSave = {
 
 type BattleSuppressionActiveEffectKind =
   | "spellObjectContactDamage"
-  | "spatialMeleeSpellAttackProxy";
+  | "spatialMeleeSpellAttackProxy"
+  | "spellDamageZeroHitPointProtection";
 
 type BattleSpellIlluminationEmitterRef = {
   readonly kind: "spellLightEmitter";

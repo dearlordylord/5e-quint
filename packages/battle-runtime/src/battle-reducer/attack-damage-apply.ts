@@ -94,6 +94,7 @@ import { attackDamageDieFloorChoiceProcedureRefs } from "./attack-damage-die-flo
 import {
   damageAllowsKnockOut,
   hpDamageProjection,
+  projectPositiveHpDamageOutcome,
   zeroHitPointReplacementCapabilities,
 } from "./damage-apply.ts";
 import {
@@ -210,6 +211,7 @@ export function attackDamageHole(
 }
 
 export function attackDamageDispositionHole(input: {
+  readonly state: BattleState;
   readonly attack: SupportedAttackActionOption;
   readonly attackerId: CombatantId;
   readonly target: BattleCreatureState;
@@ -217,7 +219,11 @@ export function attackDamageDispositionHole(input: {
 }): BattleAttackDamageDispositionHole | null {
   const choices: BattleAttackDamageDisposition[] = [
     { kind: "ordinaryDamage" },
-    ...zeroHitPointReplacementChoices(input.target, input.damageAmount),
+    ...zeroHitPointReplacementChoices(
+      input.state,
+      input.target,
+      input.damageAmount,
+    ),
     ...(attackCanCarryKnockOutChoice(input.attack) &&
     damageAllowsKnockOut(input.target, input.damageAmount)
       ? [{ kind: "knockOut" } as const]
@@ -238,6 +244,7 @@ export function attackDamageDispositionHole(input: {
 }
 
 export function zeroHitPointReplacementDispositionHole(input: {
+  readonly state: BattleState;
   readonly damageSourceId: CombatantId;
   readonly target: BattleCreatureState;
   readonly damageAmount: number;
@@ -249,7 +256,11 @@ export function zeroHitPointReplacementDispositionHole(input: {
 }): BattleAttackDamageDispositionHole | null {
   const choices: BattleAttackDamageDisposition[] = [
     { kind: "ordinaryDamage" },
-    ...zeroHitPointReplacementChoices(input.target, input.damageAmount),
+    ...zeroHitPointReplacementChoices(
+      input.state,
+      input.target,
+      input.damageAmount,
+    ),
   ];
   return choices.length > 1
     ? {
@@ -382,13 +393,14 @@ export function damageDispositionChoicesEqual(
 }
 
 export function zeroHitPointReplacementChoices(
+  state: BattleState,
   target: BattleCreatureState,
   damageAmount: number,
 ): readonly BattleAttackDamageDisposition[] {
   const projection = hpDamageProjection(target, damageAmount);
   if (
-    projection.currentHp <= 0 ||
-    Number(projection.nextHp) > 0 ||
+    projectPositiveHpDamageOutcome({ state, target, projection }).kind !==
+      "ordinaryDropToZero" ||
     projection.hitPointMaximumDeathTestKills ||
     target.origin.kind !== "character"
   ) {

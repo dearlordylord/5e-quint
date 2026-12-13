@@ -660,6 +660,7 @@ export function resolveTriggeredReactionSaveGatedDamage(
   }
   /* v8 ignore stop -- @preserve */
   const damageDispositionHole = zeroHitPointReplacementDispositionHole({
+    state: input.state,
     damageSourceId: input.subject.reactorId,
     target,
     damageAmount,

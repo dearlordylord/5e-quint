@@ -1095,6 +1095,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     ).holeId,
   );
   const damageDispositionHole = zeroHitPointReplacementDispositionHole({
+    state: postAttackHitUsesState,
     damageSourceId: input.actorId,
     target: spellReduction.target,
     damageAmount: spellDamageAmount,

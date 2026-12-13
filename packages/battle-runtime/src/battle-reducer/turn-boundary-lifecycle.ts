@@ -3472,6 +3472,7 @@ function projectEndTurnSpellDamageOccurrence(
     roll.holeId,
   );
   const disposition = zeroHitPointReplacementDispositionHole({
+    state,
     damageSourceId: effect.sourceCombatantId,
     target,
     damageAmount,
@@ -4359,6 +4360,7 @@ function startTurnDamageDispositionHoles(
     const key = `battle:spell-turn-start-damage-disposition:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${occurrenceId}`;
     return (
       zeroHitPointReplacementDispositionHole({
+        state,
         damageSourceId: effect.sourceCombatantId,
         target,
         damageAmount: spellTurnStartDamageAmount(state, target, effect, roll),

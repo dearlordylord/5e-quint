@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-damage-zero-hit-point-protection
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-concentration-damage-protection
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
@@ -101,7 +103,17 @@ import {
   spendCharacterResourceUse,
   type CharacterBattleUseCountResourceState,
 } from "../character-battle-resource-execution.ts";
-import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import type {
+  BattleEffectExecutionRef,
+  BattleProcedureExecutionRef,
+  CombatantId,
+} from "../identity.ts";
+import { combinedSpellEffects } from "./combining-spell-effects.ts";
+import {
+  magicSuppressionOngoingSpellEffectKeys,
+  magicSuppressionOngoingSpellEffectRefForActiveEffect,
+  ongoingSpellEffectRefKey,
+} from "./magic-suppression-ongoing-effect.ts";
 import { setCompanion } from "../companion-state.ts";
 import { findPresentFamiliarById } from "../spawned-companion-state.ts";
 import { retainedStoredFormForPresentCompanion } from "../companion-stored-form.ts";
@@ -521,12 +533,16 @@ export type PreparedBattleHitPointDamage = {
   readonly application: BattleHitPointDamageFactsApplication;
   readonly state: BattleState;
   readonly targetHpAfterDamage: Hp;
+  readonly targetReducedToZeroHitPoints: boolean;
 };
 
 export function prepareBattleHitPointDamage(
   input: BattleHitPointDamageFactsApplication,
 ): PreparedBattleHitPointDamage {
-  const damaged = applyHpDamage(input.target, input.damageAmount, {
+  const { damaged, targetReducedToZeroHitPoints } = resolveHpDamage({
+    state: input.state,
+    target: input.target,
+    damageAmount: input.damageAmount,
     deathFailuresAtZeroHp: input.deathFailuresAtZeroHp,
     ...optionalProperty("damageDisposition", input.damageDisposition),
   });
@@ -581,6 +597,7 @@ export function prepareBattleHitPointDamage(
     application: input,
     state: afterSaveGatedConditionWithRepeat,
     targetHpAfterDamage: damaged.hp,
+    targetReducedToZeroHitPoints,
   };
 }
 
@@ -620,11 +637,7 @@ export function finishBattleHitPointDamage(
           state: beforeAwards,
           damageSourceId: input.damageSourceId,
           targetId,
-          targetReducedToZeroHitPoints: damageReducesTargetToZeroHitPoints({
-            target: input.target,
-            damageAmount: input.damageAmount,
-            damageDisposition: input.damageDisposition,
-          }),
+          targetReducedToZeroHitPoints: prepared.targetReducedToZeroHitPoints,
           spatialFacts: input.spatialFacts ?? [],
           relationshipDecisions: input.relationshipDecisions ?? [],
         })
@@ -1280,34 +1293,103 @@ type BattleDamageContext = {
   readonly damageDisposition?: BattleAttackDamageDisposition;
 };
 
-export function applyHpDamage(
+type PositiveHpDamageOutcome =
+  | { readonly kind: "ordinaryDamage" }
+  | { readonly kind: "ordinaryDropToZero" }
+  | { readonly kind: "knockOut" }
+  | {
+      readonly kind: "spellProtection";
+      readonly effectRef: BattleEffectExecutionRef;
+    };
+
+export function projectPositiveHpDamageOutcome(input: {
+  readonly state: Pick<BattleState, "combatants">;
+  readonly target: BattleCreatureState;
+  readonly projection: HpDamageProjection;
+  readonly damageDisposition?: BattleAttackDamageDisposition;
+}): PositiveHpDamageOutcome {
+  const { state, target, projection, damageDisposition } = input;
+  if (
+    !hpDamageProjectionAllowsKnockOut(projection) ||
+    zeroHpLifecycleIsTerminal(target)
+  )
+    return { kind: "ordinaryDamage" };
+  if (damageDisposition?.kind === "knockOut") return { kind: "knockOut" };
+  const protections = target.activeEffects.filter(
+    (effect) => effect.kind === "spellDamageZeroHitPointProtection",
+  );
+  if (protections.length === 0) return { kind: "ordinaryDropToZero" };
+
+  const suppressed = magicSuppressionOngoingSpellEffectKeys(state);
+  const applicable = protections.filter(
+    (effect) =>
+      !suppressed.has(
+        ongoingSpellEffectRefKey(
+          magicSuppressionOngoingSpellEffectRefForActiveEffect(effect),
+        ),
+      ),
+  );
+  // Same-spell castings have equal potency. One newest applicable occurrence
+  // replaces the drop even if distinct spell definitions provide this protection.
+  const newest = combinedSpellEffects(applicable, () => 1).at(-1);
+  return newest === undefined
+    ? { kind: "ordinaryDropToZero" }
+    : { kind: "spellProtection", effectRef: newest.effectRef };
+}
+
+type ResolveHpDamageInput = {
+  readonly state: Pick<BattleState, "combatants">;
+  readonly target: BattleCreatureState;
+  readonly damageAmount: number;
+  readonly deathFailuresAtZeroHp: 1 | 2;
+  readonly damageDisposition?: BattleAttackDamageDisposition;
+};
+
+export function resolveHpDamage(input: ResolveHpDamageInput): {
+  readonly damaged: BattleCreatureState;
+  readonly targetReducedToZeroHitPoints: boolean;
+} {
+  const projection = hpDamageProjection(input.target, input.damageAmount);
+  const outcome = projectPositiveHpDamageOutcome({ ...input, projection });
+  return {
+    damaged: applyHpDamage(input.target, projection, input, outcome),
+    // #739 retains the original reduction for optional Relentless Endurance.
+    // A mandatory spell replacement or a chosen Knock Out prevents the drop.
+    targetReducedToZeroHitPoints: outcome.kind === "ordinaryDropToZero",
+  };
+}
+
+function applyHpDamage(
   combatant: BattleCreatureState,
-  damageAmount: number,
-  context: Omit<BattleDamageContext, "deathFailuresAtZeroHp"> & {
-    readonly deathFailuresAtZeroHp: 1 | 2;
-  },
+  projection: HpDamageProjection,
+  context: ResolveHpDamageInput,
+  outcome: PositiveHpDamageOutcome,
 ): BattleCreatureState {
-  const projection = hpDamageProjection(combatant, damageAmount);
   if (projection.effectiveDamage <= 0 || zeroHpLifecycleIsTerminal(combatant)) {
     return combatant;
+  }
+  if (outcome.kind === "spellProtection") {
+    const protectedTarget = battleCreatureStateWithDamageProjection(combatant, {
+      ...projection,
+      nextHp: Hp(1),
+    });
+    return {
+      ...protectedTarget,
+      activeEffects: protectedTarget.activeEffects.filter(
+        (effect) => effect.effectRef !== outcome.effectRef,
+      ),
+    };
   }
 
   const damaged = battleCreatureStateWithDamageProjection(
     combatant,
     projection,
   );
-
   if (projection.currentHp <= 0) {
     return applyDamageToZeroHitPointCreature(damaged, projection, context);
   }
-
-  if (Number(projection.nextHp) > 0) {
-    return damaged;
-  }
-
-  if (context.damageDisposition?.kind === "knockOut") {
-    return applyKnockOut(damaged);
-  }
+  if (outcome.kind === "ordinaryDamage") return damaged;
+  if (outcome.kind === "knockOut") return applyKnockOut(damaged);
 
   const zeroHitPointReplacementProcedureRef =
     context.damageDisposition?.kind === "zeroHitPointReplacement"
@@ -1412,24 +1494,6 @@ function damageMeetsHitPointMaximumDeathTest(input: {
   return (
     input.hpDamage > 0 &&
     input.hpDamage - input.currentHp >= input.hitPointMaximum
-  );
-}
-
-export function damageReducesTargetToZeroHitPoints(input: {
-  readonly target: BattleCreatureState;
-  readonly damageAmount: number;
-  readonly damageDisposition?: BattleAttackDamageDisposition | undefined;
-}): boolean {
-  const projection = hpDamageProjection(input.target, input.damageAmount);
-  // Composition choice in https://github.com/dearlordylord/5e-quint/issues/739:
-  // observe the original lethal occurrence after
-  // Temporary HP absorption, before Relentless Endurance replaces the final HP.
-  // Knock Out instead leaves 1 HP without a zero-HP occurrence.
-  return (
-    !zeroHpLifecycleIsTerminal(input.target) &&
-    input.damageDisposition?.kind !== "knockOut" &&
-    projection.currentHp > 0 &&
-    projection.nextHp === 0
   );
 }
 

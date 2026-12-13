@@ -3,7 +3,6 @@ import { deathSaveCount } from "@dnd/shared/types";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { cantripSpellInvocationRef } from "./battle-subjects.ts";
 import { combatantKnockedOutUnconscious } from "./battle-reducer/creature-state.ts";
-import { applyHpDamage } from "./battle-reducer/damage-apply.ts";
 import type {
   BattleRuntimeSession,
   BattleState,
@@ -11,6 +10,7 @@ import type {
 } from "./battle-runtime.test-support.ts";
 import { describe, expect, test } from "vitest";
 import {
+  applyIsolatedHpDamageForTest,
   attackDamageDispositionFill,
   attackDamageDispositionHoleAfterDamage,
   attackDamageDispositionHoleAfterFills,
@@ -260,7 +260,7 @@ describe("battle runtime: death saves and turns", () => {
     if (fighter === undefined || fighter.positiveHpUnconscious !== null) {
       throw new Error("Expected admitted non-dead Fighter.");
     }
-    const deadFighter = applyHpDamage(
+    const deadFighter = applyIsolatedHpDamageForTest(
       fighter,
       Number(fighter.hp) + Number(fighter.maxHp),
       { deathFailuresAtZeroHp: 1 },

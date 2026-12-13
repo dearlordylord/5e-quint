@@ -4,6 +4,7 @@ import { difficultyClass, Hp, Round } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import type { BattleState } from "./battle-state-execution.ts";
 import {
+  applyIsolatedHpDamageForTest,
   battleId,
   battleEffectExecutionRefForTest,
   battleProcedureExecutionRefForTest,
@@ -23,7 +24,6 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { zeroHpLifecycleIsTerminal } from "./battle-reducer/creature-state-leaves.ts";
-import { applyHpDamage } from "./battle-reducer/damage-apply.ts";
 import { battleStateWithLowLevelSourceOwnedEffectOccurrenceForTest } from "./low-level-effect-occurrence.test-support.ts";
 
 const allyId = combatantId("ally");
@@ -58,7 +58,7 @@ function withDyingCombatant(
   id: typeof goblinId,
 ): BattleState {
   const combatant = requireCombatant(state, id);
-  const dying = applyHpDamage(combatant, Number(combatant.hp), {
+  const dying = applyIsolatedHpDamageForTest(combatant, Number(combatant.hp), {
     deathFailuresAtZeroHp: 1,
   });
   if (Number(dying.hp) !== 0 || zeroHpLifecycleIsTerminal(dying)) {
@@ -76,7 +76,7 @@ function withDeadCombatant(
 ): BattleState {
   const combatant = requireCombatant(state, id);
   // Damage at least the current Hit Points plus the maximum kills outright.
-  const dead = applyHpDamage(
+  const dead = applyIsolatedHpDamageForTest(
     combatant,
     Number(combatant.hp) + Number(combatant.maxHp),
     { deathFailuresAtZeroHp: 1 },

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "raw": {
+    "edition": "SRD 5.2.1",
+    "commit": "9d3f1bb4237557b1dab753669df5c8fccabaac52",
+    "sources": [
+      ".references/srd-5.2.1/Spells/Descriptions-A-D.md#death-ward",
+      ".references/srd-5.2.1/Playing-the-Game.md#attack-rolls",
+      ".references/srd-5.2.1/Playing-the-Game.md#dropping-to-0-hit-points"
+    ]
+  },
+  "donor": { "engine": "dnd-srd-engine", "commit": "ead852b19b9e45f54f43e193caf4f10aad91a91b" },
+  "baselineSupport": {
+    "typescriptQuint": { "commit": "3ba4992bd98ba5fd1c856ec0107ba2e9ea8863dc", "status": "unsupported-profile" },
+    "bend": { "commit": "3538d08cfd1bfd9791d73665229e8ef80cb0195d", "status": "unimplemented" }
+  },
+  "fixture": {
+    "fighter": { "species": "human", "class": "fighter", "level": 1, "strength": 14, "weapon": "longsword", "proficiencyBonus": 2, "hp": 20, "maximumHp": 20 },
+    "cleric": { "species": "human", "class": "cleric", "level": 7, "constitution": 10, "wisdom": 16, "ac": 15, "maximumHp": 20, "temporaryHp": 0, "preparedSpells": ["death-ward"], "level4SlotsUsed": 0 },
+    "cast": { "spell": "death-ward", "caster": "cleric", "target": "cleric", "slotLevel": 4, "timing": "before-encounter" },
+    "initiativeFaces": [20, 10],
+    "attack": { "attacker": "fighter", "target": "cleric", "attackFace": 12, "attackTotal": 16, "damageDie": "d8", "damageFace": 3, "unadjustedDamage": 5, "damageType": "slashing" }
+  },
+  "cases": [
+    {
+      "id": "ward-retained",
+      "initialHp": 20,
+      "cast": true,
+      "actions": ["attack"],
+      "expected": {
+        "afterCast": { "hp": 20, "wardActive": true, "level4SlotsUsed": 1, "unconscious": false },
+        "attacks": [{ "hp": 15, "wardActive": true, "level4SlotsUsed": 1, "unconscious": false }]
+      }
+    },
+    {
+      "id": "ward-consumed-once",
+      "initialHp": 3,
+      "cast": true,
+      "actions": ["attack", "advance-to-next-fighter-turn", "attack"],
+      "expected": {
+        "afterCast": { "hp": 3, "wardActive": true, "level4SlotsUsed": 1, "unconscious": false },
+        "attacks": [
+          { "hp": 1, "wardActive": false, "level4SlotsUsed": 1, "unconscious": false },
+          { "hp": 0, "wardActive": false, "level4SlotsUsed": 1, "unconscious": true }
+        ]
+      }
+    },
+    {
+      "id": "unwarded-control",
+      "initialHp": 3,
+      "cast": false,
+      "actions": ["attack"],
+      "expected": {
+        "attacks": [{ "hp": 0, "wardActive": false, "level4SlotsUsed": 0, "unconscious": true }]
+      }
+    }
+  ]
+}

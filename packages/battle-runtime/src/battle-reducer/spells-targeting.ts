@@ -1063,6 +1063,12 @@ function spellTargetFactMatchesProcedureRange(
       fact.distanceFeet <= invocation.rangeFeet
     );
   }
+  if (
+    invocation.procedure === "spellDamageZeroHitPointProtection" &&
+    fact.distanceFeet !== undefined
+  ) {
+    return fact.distanceFeet <= invocation.rangeFeet;
+  }
   return !(
     invocation.procedure === "directHitPointRestoration" &&
     invocation.targeting.kind === "pointOriginSphereTargetList"
