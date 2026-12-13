@@ -46,6 +46,7 @@ import {
   type CombatantId,
 } from "./index.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
+import { decodeSpellRecordForTest } from "./unit-profile-admission-spell-record.test-support.ts";
 import { spellCastInterruptionReactionCapableReactors } from "./battle-reducer/spell-cast-interruption-reaction-discovery.ts";
 import {
   cantripSpellInvocationRef,
@@ -168,8 +169,71 @@ describe("Counterspell Reaction spell", () => {
         decisionHole: { trigger: "spellCast" },
       },
     });
-    expect(start(false)).not.toMatchObject({
+    const withoutFact = startMagicMissile({
+      session,
+      state: session.state,
+      slotLevel: 1,
+      targetId: spellCastInterruptionReactionerId,
+      spellCastInterruptionReactionFacts: [],
+    });
+    expect(withoutFact).not.toMatchObject({
       frontier: { kind: "interruptDecision" },
+    });
+    expect(start(false)).toEqual(withoutFact);
+  });
+
+  test("offers a spell-cast Reaction whose trigger needs no sight to a reactor that cannot see the caster", () => {
+    const base = srdSpellRecord(spellCastInterruptionReactionUnitId);
+    const unseenCasterReaction = decodeSpellRecordForTest({
+      ...base,
+      id: "synthetic_unseen_caster_interruption",
+      name: "Synthetic Unseen Caster Interruption",
+      provenance: {
+        kind: "synthetic-test",
+        section: "synthetic_unseen_caster_interruption",
+      },
+      mechanics: {
+        ...base.mechanics,
+        castingTime: {
+          kind: "reaction",
+          trigger: {
+            kind: "creature_casts_spell",
+            components: ["V", "S", "M"],
+          },
+        },
+      },
+    });
+    const session = battleWithCounterspell({
+      spellCastInterruptionReactionerPreparedSpells: [unseenCasterReaction],
+    });
+    const result = startMagicMissile({
+      session,
+      state: session.state,
+      slotLevel: 1,
+      targetId: spellCastInterruptionReactionerId,
+      spellCastInterruptionReactionFacts: [
+        {
+          ...spellCastInterruptionReactionTriggerFact({
+            session,
+            reactorId: spellCastInterruptionReactionerId,
+            casterId,
+            invocationRef: spellSlotInvocationRef(
+              unseenCasterReaction.id,
+              3,
+              "spellCastInterruptionReaction",
+            ),
+          }),
+          reactorCanSeeCaster: false,
+        },
+      ],
+    });
+
+    expect(result).toMatchObject({
+      tag: "needsHoles",
+      frontier: {
+        kind: "interruptDecision",
+        decisionHole: { trigger: "spellCast" },
+      },
     });
   });
 
