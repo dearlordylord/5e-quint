@@ -499,6 +499,7 @@ export function resolvePreparedSlotSpellAct(input: {
   const damageDispositionHoles = allocationTargetDamageAmounts.flatMap(
     ({ target, damageAmount }) => {
       const hole = zeroHitPointReplacementDispositionHole({
+        state: input.input.state,
         damageSourceId: input.actorId,
         target,
         damageAmount,

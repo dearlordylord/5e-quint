@@ -1,6 +1,6 @@
 -- Death Ward — SRD 5.2.1 Spell, level 4, Abjuration.
 --
--- RAW (Spells/Descriptions-A-D#Death Ward):
+-- RAW (spells.md#Death Ward):
 --   "The first time the target would drop to 0 Hit Points before the
 --    spell ends, the target instead drops to 1 Hit Point, and the
 --    spell ends."
@@ -32,7 +32,7 @@ let deathWard =
       , name = "Death Ward"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-A-D#Death Ward"
+          , section = "spells.md#Death Ward"
           }
 
       , mechanics =

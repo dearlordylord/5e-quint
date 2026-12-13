@@ -16,6 +16,7 @@ import { compelledNextTurnBehaviorProfile } from "./compelled-next-turn-behavior
 import { chainedSpellAttackDamageProfile } from "./chained-spell-attack-damage.ts";
 import { chosenDamageResistanceProfile } from "./chosen-damage-resistance.ts";
 import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condition-immunity-turn-start-temporary-hit-points.ts";
+import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
 import { conditionRemovalProtectionProfile } from "./condition-removal-protection.ts";
 import { spellCastInterruptionReactionProfile } from "./spell-cast-interruption-reaction.ts";
 import {
@@ -465,6 +466,13 @@ const conditionRemovalProtectionRegistration: ConditionRemovalProtectionRegistra
   registeredSpellProcedureDeclaration<typeof conditionRemovalProtectionProfile>(
     conditionRemovalProtectionProfile,
   );
+
+type SpellDamageZeroHitPointProtectionRegistration =
+  RegisteredProfileDeclaration<typeof spellDamageZeroHitPointProtectionProfile>;
+const spellDamageZeroHitPointProtectionRegistration: SpellDamageZeroHitPointProtectionRegistration =
+  registeredSpellProcedureDeclaration<
+    typeof spellDamageZeroHitPointProtectionProfile
+  >(spellDamageZeroHitPointProtectionProfile);
 
 type ChosenDamageResistanceRegistration = RegisteredProfileDeclaration<
   typeof chosenDamageResistanceProfile
@@ -946,6 +954,8 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
     linkedDefenseResistanceDamageShareRegistration,
   creatureTypeProtection: creatureTypeProtectionRegistration,
   conditionRemovalProtection: conditionRemovalProtectionRegistration,
+  spellDamageZeroHitPointProtection:
+    spellDamageZeroHitPointProtectionRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,
   compositeTargetBuffWithAftermath:
     compositeTargetBuffWithAftermathRegistration,

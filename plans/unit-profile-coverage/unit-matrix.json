@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 567,
-      "numerator": 424,
-      "percent": "74.8%"
+      "numerator": 425,
+      "percent": "75%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 655,
-      "numerator": 497,
-      "percent": "75.9%"
+      "numerator": 498,
+      "percent": "76%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 498
+      "value": 499
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 265,
@@ -143,28 +143,28 @@
       "percent": "95.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 498,
-      "numerator": 498,
+      "denominator": 499,
+      "numerator": 499,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 186,
-      "numerator": 181,
+      "denominator": 187,
+      "numerator": 182,
       "percent": "97.3%"
     },
     "qntProofCoverage": {
-      "denominator": 186,
-      "numerator": 175,
+      "denominator": 187,
+      "numerator": 176,
       "percent": "94.1%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 232,
-      "numerator": 207,
-      "percent": "89.2%"
+      "denominator": 233,
+      "numerator": 208,
+      "percent": "89.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 232,
-      "numerator": 230,
+      "denominator": 233,
+      "numerator": 231,
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 186,
-      "numerator": 181,
+      "denominator": 187,
+      "numerator": 182,
       "percent": "97.3%"
     },
     "runtimeParityCoverage": {
-      "denominator": 186,
-      "numerator": 181,
+      "denominator": 187,
+      "numerator": 182,
       "percent": "97.3%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "92.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 425,
+      "denominator": 426,
       "numerator": 265,
-      "percent": "62.4%"
+      "percent": "62.2%"
     }
   },
   "profiles": [
@@ -4656,7 +4656,7 @@
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts"
       ],
-      "sourceBoundary": "The runtime consumes the authored Dispel Magic ongoing-spell-ending Surface shape, caller-selected creature/object/magical-effect target identity, caller-supplied target-within-range facts, tracked ongoing Spell Effect facts carried by BattleSpellLightEmitter source spell level, tracked spellObjectContactDamage active-effect occurrences with stable occurrence identity and source spell level, tracked Spiritual Weapon active-effect occurrences with stable sourceEffectId identity and source spell level, active Antimagic Field aura target identity by stable area identity and source combatant identity, and caller-supplied spellcasting ability check totals for higher-level contested spells. It owns Magic Action and Spell Slot spending, target-scoped removal of tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences whose source spell level is at or below the Dispel Magic slot level, DC 10 plus source spell level check gating for higher-level tracked occurrences, same-object multi-owner cleanup keyed by magical-effect identity, final-Concentration-effect cleanup, generic object-attached Continual Flame cleanup without dispatching on Continual Flame identity, and the typed Antimagic Field aura no-effect exception that leaves the aura and Concentration active. Other creature-attached active spell effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities are not represented in the real battle reducer path and remain assigned to the broader ongoing Spell Effect occurrence model; automatic geometry and table selection of magical-effect identity remain outside this subset boundary.",
+      "sourceBoundary": "The runtime consumes the authored Dispel Magic ongoing-spell-ending Surface shape, caller-selected creature/object/magical-effect target identity, caller-supplied target-within-range facts, tracked ongoing Spell Effect facts carried by BattleSpellLightEmitter source spell level, tracked spellObjectContactDamage active-effect occurrences with stable occurrence identity and source spell level, tracked Spiritual Weapon active-effect occurrences with stable sourceEffectId identity and source spell level, tracked Death Ward damage-to-zero protection occurrences with stable effectRef identity and source spell level, active Antimagic Field aura target identity by stable area identity and source combatant identity, and caller-supplied spellcasting ability check totals for higher-level contested spells. It owns Magic Action and Spell Slot spending, target-scoped removal of tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences whose source spell level is at or below the Dispel Magic slot level, DC 10 plus source spell level check gating for higher-level tracked occurrences, same-object multi-owner cleanup keyed by magical-effect identity, final-Concentration-effect cleanup, generic object-attached Continual Flame cleanup without dispatching on Continual Flame identity, and the typed Antimagic Field aura no-effect exception that leaves the aura and Concentration active. Creature or exact magical-effect targeting applies the same source-level slot and spellcasting ability check rules to a tracked Death Ward occurrence. Other creature-attached active spell effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities are not represented in the real battle reducer path and remain assigned to the broader ongoing Spell Effect occurrence model; automatic geometry and table selection of magical-effect identity remain outside this subset boundary.",
       "taskRefs": [
         "L12G-FOLLOWUP-DISPEL-MAGIC-ONGOING-SPELL-ENDING",
         "L12G-FOLLOWUP-GENERIC-ONGOING-SPELL-EFFECT-DISPEL",
@@ -5012,7 +5012,7 @@
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/magic-suppression-emanation.ts",
         "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
       ],
-      "sourceBoundary": "The runtime consumes the authored Antimagic Field ongoing-spell suppression shape, a self-origin 10-foot Emanation area identity, and caller-supplied affected tracked ongoing Spell Effect facts. It owns Magic Action and level-8-or-higher Spell Slot spending, caster-owned Concentration up to 1 hour, active Antimagic Field suppression state, suppression of ordinary tracked spell-created light emitters and tracked spellObjectContactDamage and Spiritual Weapon active-effect occurrences without deleting the ongoing spell occurrence, duration ticking while suppressed, exclusion of artifact/deity spell sources from suppression, and cleanup on Concentration or duration end. The remaining Antimagic Field clauses are intentionally split by owner outside this tracked-effect subset: aura-membership action interdiction, magical-effect targeting/delivery interdiction, magic-item property suppression, table-spatial magical area clipping, planar travel blocking, portal closure, Dispel Magic immunity on the aura, and broader not-yet-tracked ongoing Spell Effect suppression.",
+      "sourceBoundary": "The runtime consumes the authored Antimagic Field ongoing-spell suppression shape, a self-origin 10-foot Emanation area identity, and caller-supplied affected tracked ongoing Spell Effect facts. It owns Magic Action and level-8-or-higher Spell Slot spending, caster-owned Concentration up to 1 hour, active Antimagic Field suppression state, suppression of ordinary tracked spell-created light emitters and tracked spellObjectContactDamage, Spiritual Weapon, and Death Ward damage-to-zero protection occurrences without deleting the ongoing spell occurrence, duration ticking while suppressed, exclusion of artifact/deity spell sources from suppression, and cleanup on Concentration or duration end. The remaining Antimagic Field clauses are intentionally split by owner outside this tracked-effect subset: aura-membership action interdiction, magical-effect targeting/delivery interdiction, magic-item property suppression, table-spatial magical area clipping, planar travel blocking, portal closure, Dispel Magic immunity on the aura, and broader not-yet-tracked ongoing Spell Effect suppression.",
       "taskRefs": [
         "L12G-ANTIMAGIC-FIELD-TRACKED-LIGHT-SUPPRESSION",
         "L12G-FOLLOWUP-ANTIMAGIC-FIELD-GENERIC-SUPPRESSION",
@@ -8885,18 +8885,52 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-opportunity-and-light-attacks.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-damage-zero-hit-point-protection",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-zero-hit-point-protection.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
+      ],
+      "sourceBoundary": "The timed spell occurrence replaces the first qualifying damage-driven drop to 0 Hit Points. Issue #945 owns nondamage reductions and the instant-kill-without-damage clause.",
+      "taskRefs": [
+        "GH-944"
+      ],
+      "title": "Spell invocation prevents a damage-driven drop to 0 Hit Points",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core-examples.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/death-ward-donor-oracle.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 232,
-        "numerator": 207,
-        "percent": "89.2%"
+        "denominator": 233,
+        "numerator": 208,
+        "percent": "89.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 232,
-        "numerator": 230,
+        "denominator": 233,
+        "numerator": 231,
         "percent": "99.1%"
       }
     },
@@ -12966,6 +13000,22 @@
           "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
           "packages/battle-runtime/battle-runtime-turn-order.qnt",
           "packages/shared-algebras/proofs/rule-core/weapon-mastery-vex-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Spell-owned damage protection prevents a positive-to-zero drop and consumes one occurrence"
+          }
+        ],
+        "profileId": "spell.invocation-damage-zero-hit-point-protection",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt"
         ]
       }
     ],
@@ -25476,6 +25526,22 @@
         "unit-feature.weapon-mastery-vex"
       ],
       "taskId": "GH529-WEAPON-MASTERY-VEX"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The ward core checks the post-Temporary HP threshold, suppression and Knock Out.",
+      "profileIds": [
+        "spell.invocation-damage-zero-hit-point-protection"
+      ],
+      "taskId": "GH-944"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "The focused replay exercises the shared damage owner after native casts and the external oracle cases use public cast and Attack subjects.",
+      "profileIds": [
+        "spell.invocation-damage-zero-hit-point-protection"
+      ],
+      "taskId": "GH-944"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -25522,16 +25588,16 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 232,
-        "installedUnitDenominator": 232,
+        "executableUnitDenominator": 233,
+        "installedUnitDenominator": 233,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 211,
-        "profileSubsetSupportedUnits": 53,
+        "profileFactDenominator": 212,
+        "profileSubsetSupportedUnits": 54,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 149,
+        "selectedIdentityReplayDenominator": 150,
         "selectedIdentityReplayGapUnits": 0,
-        "selectedIdentityReplayWitnessUnits": 149,
+        "selectedIdentityReplayWitnessUnits": 150,
         "supportedProfileUnits": 100,
         "unsupportedOrOtherUnits": 79
       },
@@ -42756,10 +42822,10 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "future broader ongoing Spell Effect occurrence model",
-              "reason": "The current battle runtime has no additional represented ongoing Spell Effect family beyond tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences with both stable occurrence identity and source spell level. Future suppression must be promoted when another occurrence family gains those source facts and executable suppressed-state behavior."
+              "reason": "Caller-supplied facts can suppress tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, and Death Ward damage-to-zero protection. Extending this path to additional occurrence families requires stable occurrence identity, source spell level, and executable suppressed-state behavior."
             },
             "followUpTaskId": "L3-FOLLOWUP-ANTIMAGIC-ADDITIONAL-TRACKED-ONGOING-SPELL-SUPPRESSION",
-            "mechanic": "ongoing Spell Effect suppression beyond tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences"
+            "mechanic": "ongoing Spell Effect suppression for other occurrence families"
           }
         ],
         "followUpTasks": [
@@ -42799,11 +42865,12 @@
           "Magic Action prepared spell cast with a level-8-or-higher Spell Slot",
           "caller-supplied self-origin 10-foot Emanation area identity",
           "caster-owned Concentration up to 1 hour",
-          "caller-supplied affected tracked ongoing Spell Effect facts identify ordinary spell-created light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences inside the aura",
+          "caller-supplied affected tracked ongoing Spell Effect facts identify ordinary spell-created light emitters, tracked spellObjectContactDamage active-effect occurrences, tracked Spiritual Weapon active-effect occurrences, and tracked Death Ward damage-to-zero protection occurrences inside the aura",
           "tracked spell-created light emitters are suppressed while inside the aura without deleting their ongoing spell occurrence",
           "tracked spellObjectContactDamage active-effect occurrences are suppressed while inside the aura without deleting their ongoing spell occurrence",
           "tracked Spiritual Weapon active-effect occurrences are suppressed while inside the aura without deleting their ongoing spell occurrence",
           "suppressed tracked spell-light, spellObjectContactDamage, and Spiritual Weapon durations continue ticking while suppressed",
+          "suppressed Death Ward damage-to-zero protection retains its occurrence and continues ticking, with protection resuming when suppression ends if the occurrence is still active",
           "suppressed tracked Spiritual Weapon repeat attacks are not discoverable and stale repeat subjects are rejected without deleting or moving the occurrence",
           "artifact/deity spell-effect sources are excluded from suppression",
           "Concentration and duration cleanup remove the active suppression field",
@@ -42849,7 +42916,7 @@
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/magic-suppression-emanation.ts",
             "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
           ],
-          "sourceBoundary": "The runtime consumes the authored Antimagic Field ongoing-spell suppression shape, a self-origin 10-foot Emanation area identity, and caller-supplied affected tracked ongoing Spell Effect facts. It owns Magic Action and level-8-or-higher Spell Slot spending, caster-owned Concentration up to 1 hour, active Antimagic Field suppression state, suppression of ordinary tracked spell-created light emitters and tracked spellObjectContactDamage and Spiritual Weapon active-effect occurrences without deleting the ongoing spell occurrence, duration ticking while suppressed, exclusion of artifact/deity spell sources from suppression, and cleanup on Concentration or duration end. The remaining Antimagic Field clauses are intentionally split by owner outside this tracked-effect subset: aura-membership action interdiction, magical-effect targeting/delivery interdiction, magic-item property suppression, table-spatial magical area clipping, planar travel blocking, portal closure, Dispel Magic immunity on the aura, and broader not-yet-tracked ongoing Spell Effect suppression.",
+          "sourceBoundary": "The runtime consumes the authored Antimagic Field ongoing-spell suppression shape, a self-origin 10-foot Emanation area identity, and caller-supplied affected tracked ongoing Spell Effect facts. It owns Magic Action and level-8-or-higher Spell Slot spending, caster-owned Concentration up to 1 hour, active Antimagic Field suppression state, suppression of ordinary tracked spell-created light emitters and tracked spellObjectContactDamage, Spiritual Weapon, and Death Ward damage-to-zero protection occurrences without deleting the ongoing spell occurrence, duration ticking while suppressed, exclusion of artifact/deity spell sources from suppression, and cleanup on Concentration or duration end. The remaining Antimagic Field clauses are intentionally split by owner outside this tracked-effect subset: aura-membership action interdiction, magical-effect targeting/delivery interdiction, magic-item property suppression, table-spatial magical area clipping, planar travel blocking, portal closure, Dispel Magic immunity on the aura, and broader not-yet-tracked ongoing Spell Effect suppression.",
           "taskRefs": [
             "L12G-ANTIMAGIC-FIELD-TRACKED-LIGHT-SUPPRESSION",
             "L12G-FOLLOWUP-ANTIMAGIC-FIELD-GENERIC-SUPPRESSION",
@@ -42956,7 +43023,7 @@
             "packages/battle-runtime/src/battle-state-execution.ts",
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts"
           ],
-          "sourceBoundary": "The runtime consumes the authored Dispel Magic ongoing-spell-ending Surface shape, caller-selected creature/object/magical-effect target identity, caller-supplied target-within-range facts, tracked ongoing Spell Effect facts carried by BattleSpellLightEmitter source spell level, tracked spellObjectContactDamage active-effect occurrences with stable occurrence identity and source spell level, tracked Spiritual Weapon active-effect occurrences with stable sourceEffectId identity and source spell level, active Antimagic Field aura target identity by stable area identity and source combatant identity, and caller-supplied spellcasting ability check totals for higher-level contested spells. It owns Magic Action and Spell Slot spending, target-scoped removal of tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences whose source spell level is at or below the Dispel Magic slot level, DC 10 plus source spell level check gating for higher-level tracked occurrences, same-object multi-owner cleanup keyed by magical-effect identity, final-Concentration-effect cleanup, generic object-attached Continual Flame cleanup without dispatching on Continual Flame identity, and the typed Antimagic Field aura no-effect exception that leaves the aura and Concentration active. Other creature-attached active spell effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities are not represented in the real battle reducer path and remain assigned to the broader ongoing Spell Effect occurrence model; automatic geometry and table selection of magical-effect identity remain outside this subset boundary.",
+          "sourceBoundary": "The runtime consumes the authored Dispel Magic ongoing-spell-ending Surface shape, caller-selected creature/object/magical-effect target identity, caller-supplied target-within-range facts, tracked ongoing Spell Effect facts carried by BattleSpellLightEmitter source spell level, tracked spellObjectContactDamage active-effect occurrences with stable occurrence identity and source spell level, tracked Spiritual Weapon active-effect occurrences with stable sourceEffectId identity and source spell level, tracked Death Ward damage-to-zero protection occurrences with stable effectRef identity and source spell level, active Antimagic Field aura target identity by stable area identity and source combatant identity, and caller-supplied spellcasting ability check totals for higher-level contested spells. It owns Magic Action and Spell Slot spending, target-scoped removal of tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences whose source spell level is at or below the Dispel Magic slot level, DC 10 plus source spell level check gating for higher-level tracked occurrences, same-object multi-owner cleanup keyed by magical-effect identity, final-Concentration-effect cleanup, generic object-attached Continual Flame cleanup without dispatching on Continual Flame identity, and the typed Antimagic Field aura no-effect exception that leaves the aura and Concentration active. Creature or exact magical-effect targeting applies the same source-level slot and spellcasting ability check rules to a tracked Death Ward occurrence. Other creature-attached active spell effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities are not represented in the real battle reducer path and remain assigned to the broader ongoing Spell Effect occurrence model; automatic geometry and table selection of magical-effect identity remain outside this subset boundary.",
           "taskRefs": [
             "L12G-FOLLOWUP-DISPEL-MAGIC-ONGOING-SPELL-ENDING",
             "L12G-FOLLOWUP-GENERIC-ONGOING-SPELL-EFFECT-DISPEL",
@@ -45785,10 +45852,10 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "broader ongoing Spell Effect occurrence model",
-              "reason": "The real battle reducer path enumerates only tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, tracked Spiritual Weapon active-effect occurrences, and concentrated Haste occurrences as Dispel Magic-removable ongoing Spell Effect carriers. Broader creature-attached, area, object, and spell-specific exception families are not represented with stable occurrence identity, source spell level, target association, and cleanup semantics, so Dispel Magic must wait for that shared occurrence owner instead of adding a table-only profile."
+              "reason": "Dispel Magic handles tracked spell-light emitters, spellObjectContactDamage, Spiritual Weapon, concentrated Haste, and Death Ward damage-to-zero protection. Additional effects require stable occurrence identity, source spell level, target association, and cleanup semantics in the shared occurrence model."
             },
             "followUpTaskId": "L12G-FOLLOWUP-BROADER-ONGOING-SPELL-EFFECT-DISPEL",
-            "mechanic": "ongoing spell effects not yet represented as tracked ongoing spell occurrences beyond tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, tracked Spiritual Weapon active-effect occurrences, and concentrated Haste occurrences, including other creature-attached active effects, area effects, other object effects, and additional spell-specific dispel exceptions or immunities such as force barriers"
+            "mechanic": "ongoing spell effects outside the tracked dispellable families, including additional creature-attached, area, and object effects and spell-specific dispel exceptions or immunities such as force barriers"
           },
           {
             "battleReadinessClosure": {
@@ -45827,6 +45894,7 @@
           "magical-effect targeting ends a tracked Spiritual Weapon active-effect occurrence by stable sourceEffectId identity when its source spell level is at or below the Dispel Magic slot level",
           "higher-level tracked Spiritual Weapon active-effect occurrences require the same spellcasting ability check gate or a higher-level slot",
           "creature or exact magical-effect targeting ends an eligible concentrated Haste occurrence, applying the same automatic and checked source-level rules and promoting Haste's lethargy through the canonical Concentration teardown",
+          "creature or exact magical-effect targeting can end a tracked Death Ward damage-to-zero protection occurrence under the same source-level slot and spellcasting ability check rules",
           "ending the final tracked Concentration active-effect occurrence clears the source caster's Concentration through the shared spell-effect cleanup owner",
           "object-attached Continual Flame cleanup is handled through generic tracked spell-light emitter facts, not a Continual Flame-specific remover registry",
           "magical-effect targeting leaves an active Antimagic Field aura active through a typed no-effect exception matched by stable area identity and source combatant identity"
@@ -45860,7 +45928,7 @@
             "packages/battle-runtime/src/battle-state-execution.ts",
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts"
           ],
-          "sourceBoundary": "The runtime consumes the authored Dispel Magic ongoing-spell-ending Surface shape, caller-selected creature/object/magical-effect target identity, caller-supplied target-within-range facts, tracked ongoing Spell Effect facts carried by BattleSpellLightEmitter source spell level, tracked spellObjectContactDamage active-effect occurrences with stable occurrence identity and source spell level, tracked Spiritual Weapon active-effect occurrences with stable sourceEffectId identity and source spell level, active Antimagic Field aura target identity by stable area identity and source combatant identity, and caller-supplied spellcasting ability check totals for higher-level contested spells. It owns Magic Action and Spell Slot spending, target-scoped removal of tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences whose source spell level is at or below the Dispel Magic slot level, DC 10 plus source spell level check gating for higher-level tracked occurrences, same-object multi-owner cleanup keyed by magical-effect identity, final-Concentration-effect cleanup, generic object-attached Continual Flame cleanup without dispatching on Continual Flame identity, and the typed Antimagic Field aura no-effect exception that leaves the aura and Concentration active. Other creature-attached active spell effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities are not represented in the real battle reducer path and remain assigned to the broader ongoing Spell Effect occurrence model; automatic geometry and table selection of magical-effect identity remain outside this subset boundary.",
+          "sourceBoundary": "The runtime consumes the authored Dispel Magic ongoing-spell-ending Surface shape, caller-selected creature/object/magical-effect target identity, caller-supplied target-within-range facts, tracked ongoing Spell Effect facts carried by BattleSpellLightEmitter source spell level, tracked spellObjectContactDamage active-effect occurrences with stable occurrence identity and source spell level, tracked Spiritual Weapon active-effect occurrences with stable sourceEffectId identity and source spell level, tracked Death Ward damage-to-zero protection occurrences with stable effectRef identity and source spell level, active Antimagic Field aura target identity by stable area identity and source combatant identity, and caller-supplied spellcasting ability check totals for higher-level contested spells. It owns Magic Action and Spell Slot spending, target-scoped removal of tracked spell-light emitters, tracked spellObjectContactDamage active-effect occurrences, and tracked Spiritual Weapon active-effect occurrences whose source spell level is at or below the Dispel Magic slot level, DC 10 plus source spell level check gating for higher-level tracked occurrences, same-object multi-owner cleanup keyed by magical-effect identity, final-Concentration-effect cleanup, generic object-attached Continual Flame cleanup without dispatching on Continual Flame identity, and the typed Antimagic Field aura no-effect exception that leaves the aura and Concentration active. Creature or exact magical-effect targeting applies the same source-level slot and spellcasting ability check rules to a tracked Death Ward occurrence. Other creature-attached active spell effects, area effects, object effects, and additional spell-specific dispel exceptions or immunities are not represented in the real battle reducer path and remain assigned to the broader ongoing Spell Effect occurrence model; automatic geometry and table selection of magical-effect identity remain outside this subset boundary.",
           "taskRefs": [
             "L12G-FOLLOWUP-DISPEL-MAGIC-ONGOING-SPELL-ENDING",
             "L12G-FOLLOWUP-GENERIC-ONGOING-SPELL-EFFECT-DISPEL",
@@ -58462,6 +58530,100 @@
       "unitId": "potion_of_healing"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future instant-death-without-damage lifecycle owner",
+              "reason": "The runtime has no public nondamage instant-kill application that could consume the ward. Issue #945 tracks that owner."
+            },
+            "followUpTaskId": "GH-945",
+            "mechanic": "Negate an effect that would kill the target instantly without dealing damage."
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future nondamage zero-Hit-Point lifecycle owner",
+              "reason": "The promoted damage lifecycle receives resolved damage. It cannot intercept direct nondamage Hit Point reductions. Issue #945 tracks that owner."
+            },
+            "followUpTaskId": "GH-945",
+            "mechanic": "Replace a nondamage reduction to zero Hit Points."
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-damage-zero-hit-point-protection"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Magic Action and level-4-or-higher Spell Slot casting to one touched creature, including self.",
+          "Eight-hour target-owned spell occurrence with suppression, timed expiration, and same-spell combining.",
+          "The first damage event that would reduce a positive-HP target to zero after Temporary HP instead leaves 1 HP and consumes the applicable occurrence."
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH-944"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH-944"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-damage-zero-hit-point-protection",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-zero-hit-point-protection.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
+          ],
+          "sourceBoundary": "The timed spell occurrence replaces the first qualifying damage-driven drop to 0 Hit Points. Issue #945 owns nondamage reductions and the instant-kill-without-damage clause.",
+          "taskRefs": [
+            "GH-944"
+          ],
+          "title": "Spell invocation prevents a damage-driven drop to 0 Hit Points",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core-examples.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/death-ward-donor-oracle.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/death_ward.json",
+      "unitId": "death_ward"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -59111,34 +59273,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json",
       "unitId": "conjure_woodland_beings"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future zero-hit-point and instant-death replacement active-effect owner",
-          "reason": "A future owner must carry the touched target active effect, intercept the first would-drop-to-0 event before ordinary zero-HP consequences, set HP to 1, end the spell effect, and separately negate one instant-kill-without-damage event. It must reuse the existing HP/death lifecycle owner and avoid a Death Ward-local HP or death ledger."
-        },
-        "reason": "Death Ward is an SRD level-4 Spell Definition whose local SRD text creates an 8-hour target protection that replaces the first drop to 0 Hit Points with 1 Hit Point or negates an instant-kill effect. No promoted profile is claimed until a zero-HP and instant-death replacement owner consumes spell-owned active effects.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/death_ward.json",
-      "unitId": "death_ward"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

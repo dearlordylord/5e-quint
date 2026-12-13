@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "0841391f9b40cea567481f6a312da6667bcf5a9d",
+    "registryCommit": "72cd36757d5d635e33371566c4f3392473b1e7d2",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "675a713e2c24b52e85a81b53494f96bbead9190c393addfbf1626dd822735a69"
+        "sha256": "dd20576c4a4ec08cb4c7d1e42951880284493615e0da8c5f67e5ea9cc79be7af"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "42830067f0d903af6ae545cc90b843f4885ff31e8540c1d9b90557e2df4d49f5"
+        "sha256": "0033f65aada19d0a2b10bc5819f08d26f67144f9566cf687bf70c9eaaeb58295"
       }
     ]
   },
@@ -88,7 +88,8 @@
     "BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE",
     "BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN",
     "BATTLE.SPELL.GLYPH_DURABLE_OCCURRENCE_LIFECYCLE",
-    "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION"
+    "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION",
+    "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"
   ],
   "obligationGroups": {
     "directMigratedAdapters": [
@@ -140,7 +141,8 @@
       "BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE",
       "BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN",
       "BATTLE.SPELL.GLYPH_DURABLE_OCCURRENCE_LIFECYCLE",
-      "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION"
+      "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION",
+      "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"
     ],
     "ongoingPersistentAndActiveEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -191,7 +193,8 @@
       "BATTLE.SPELL.HASTE_POSITIVE_EFFECTS",
       "BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE",
       "BATTLE.SPELL.GLYPH_DURABLE_OCCURRENCE_LIFECYCLE",
-      "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION"
+      "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION",
+      "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"
     ],
     "activeEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -242,7 +245,8 @@
       "BATTLE.SPELL.HASTE_POSITIVE_EFFECTS",
       "BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE",
       "BATTLE.SPELL.GLYPH_DURABLE_OCCURRENCE_LIFECYCLE",
-      "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION"
+      "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION",
+      "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"
     ],
     "spatialHazards": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -327,7 +331,8 @@
       "BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE",
       "BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN",
       "BATTLE.SPELL.GLYPH_DURABLE_OCCURRENCE_LIFECYCLE",
-      "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION"
+      "BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION",
+      "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"
     ]
   },
   "sourceOrPurePaths": [
@@ -513,6 +518,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/condition-removal-protection.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-type-protection.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-zero-hit-point-protection.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition-removal.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/direct-condition.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/duplicate-hit-interception.ts",
@@ -571,6 +577,7 @@
     "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt",
     "packages/shared-algebras/proofs/rule-core/reactions-continuations-concentration.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-damage-rider-projection-core.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-defensive-effect-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt",
@@ -620,6 +627,7 @@
     "packages/battle-runtime/src/counterspell-reaction-spell.test.ts",
     "packages/battle-runtime/src/creature-size-change-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
+    "packages/battle-runtime/src/death-ward-donor-oracle.test.ts",
     "packages/battle-runtime/src/direct-condition-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/dispel-magic-ongoing-spell-ending.mbt.test.ts",
     "packages/battle-runtime/src/dragons-breath-granted-action.mbt.test.ts",
@@ -654,6 +662,7 @@
     "packages/battle-runtime/src/sleet-storm-area-hazard.mbt.test.ts",
     "packages/battle-runtime/src/slow-active-penalties.mbt.test.ts",
     "packages/battle-runtime/src/spell-created-held-object-lifecycle.mbt.test.ts",
+    "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts",
     "packages/battle-runtime/src/spike-growth-movement-hazard.mbt.test.ts",
     "packages/battle-runtime/src/stat-block-persistent-area.test.ts",
     "packages/battle-runtime/src/thaumaturgy-booming-voice.test.ts",
@@ -664,6 +673,7 @@
     "packages/battle-runtime/src/unit-profile-admission-cloudkill-area-hazard.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-darkness.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-dispel-magic.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-ensnaring-and-searing-smite.test.ts",
@@ -736,18 +746,19 @@
     "packages/battle-runtime/battle-runtime-weapon-hosted-attack-and-riders.mbt.qnt",
     "packages/battle-runtime/battle-runtime-web-restraint-hazard.mbt.qnt",
     "packages/battle-runtime/rule-core-reactions.mbt.qnt",
-    "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt"
+    "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
+    "packages/battle-runtime/spell-damage-zero-hit-point-protection.mbt.qnt"
   ],
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 133,
+      "semanticCore": 134,
       "bridge": 4,
       "mbtFixture": 3,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 152
+      "totalResolvedOwnerPaths": 153
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -876,6 +887,7 @@
       "packages/shared-algebras/proofs/rule-core/composite-target-buff-core.qnt",
       "packages/shared-algebras/proofs/rule-core/reactions-continuations-concentration.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-damage-rider-projection-core.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-defensive-effect-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt",
@@ -957,10 +969,10 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 58,
-    "sourceOrPure": 249,
-    "parityOrFixture": 106,
-    "qntFixtureSpec": 47,
+    "obligationCount": 59,
+    "sourceOrPure": 251,
+    "parityOrFixture": 109,
+    "qntFixtureSpec": 48,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

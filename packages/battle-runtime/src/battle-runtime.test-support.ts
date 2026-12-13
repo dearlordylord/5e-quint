@@ -189,7 +189,10 @@ import {
 import { characterUnitProcedureRefsForAuthoredSelection } from "./battle-composition-admission.ts";
 import { combatantCanSee } from "./battle-reducer/creature-state-leaves.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
-import { applyBattleHitPointDamage } from "./battle-reducer/damage-apply.ts";
+import {
+  applyBattleHitPointDamage,
+  resolveHpDamage,
+} from "./battle-reducer/damage-apply.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { supportedSpellInvocationRef } from "./battle-reducer/spells-invocation-ref.ts";
@@ -7488,3 +7491,19 @@ export const LONGSWORD_HIT_FACTS_FOR_TEST = {
   turn: "attackersTurn",
   grantedBy: "attackAction",
 } as const satisfies AttackOutcomeFacts;
+
+export function applyIsolatedHpDamageForTest(
+  target: Parameters<typeof resolveHpDamage>[0]["target"],
+  damageAmount: number,
+  context: Pick<
+    Parameters<typeof resolveHpDamage>[0],
+    "deathFailuresAtZeroHp" | "damageDisposition"
+  >,
+) {
+  return resolveHpDamage({
+    state: { combatants: new Map([[target.combatantId, target]]) },
+    target,
+    damageAmount,
+    ...context,
+  }).damaged;
+}

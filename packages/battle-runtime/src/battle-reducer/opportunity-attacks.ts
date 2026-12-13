@@ -1937,6 +1937,7 @@ function reactionAttackDamageDispositionCheck(
 ): BattleResolutionResult | null {
   const { resolutionInput, fillSet, preConsumptionState, attack } = input;
   const damageDispositionHole = attackDamageDispositionHole({
+    state: preConsumptionState,
     attack,
     attackerId: resolutionInput.subject.reactorId,
     target: input.target,

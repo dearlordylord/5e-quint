@@ -239,6 +239,65 @@ function reopenPendingBattle(root: McpPlaySessionRoot) {
 }
 
 describe("canonical Play Session continuation codec", () => {
+  test("round-trips the active Death Ward occurrence and its spent slot", () => {
+    const root = createMcpPlaySessionRoot(undefined, undefined, seed);
+    const prepared = wizardSpellcasting({
+      cantrips: [],
+      preparedSpells: [spellRecord("death_ward")],
+      spellSlots: [{ spellLevel: 4, count: 1 }],
+    });
+    startContinuationBattle(
+      root,
+      characterSeed({
+        initiative: 20,
+        attack: null,
+        classLevels: [{ className: "cleric", level: classLevel(7) }],
+        spellcasting: {
+          ...prepared,
+          spellcastingSource: {
+            tag: "classSpellcasting",
+            className: "cleric",
+            abilityModifier: 3,
+          },
+        },
+      }),
+    );
+    const session = root.sessionStore.battleSession;
+    assert(session !== null);
+    const act = spellAct({ session, spellId: "death_ward", slotLevel: 4 });
+    expect(submitContinuationFill(root, act.subject, [])).toBe("needsHoles");
+    const frontier = readPendingBattle(root);
+    const target = findHole(frontier.holes, "targetChoice");
+    expect(
+      submitContinuationFill(root, frontier.replaySubject, [
+        spellTargetFill(target, "death_ward", fighterId, fighterId),
+      ]),
+    ).toBe("settled");
+
+    const source =
+      root.sessionStore.battleSession?.state.combatants.get(fighterId);
+    assert(source?.origin.kind === "character");
+    const ward = source.activeEffects.find(
+      (effect) => effect.kind === "spellDamageZeroHitPointProtection",
+    );
+    assert(ward !== undefined);
+    const graph = value(encodePlaySessionContinuation(root));
+    const restored = value(
+      decodePlaySessionContinuation(
+        root,
+        seed,
+        value(parseContinuationGraph(JSON.parse(JSON.stringify(graph)))),
+      ),
+    );
+    const creature =
+      restored.sessionStore.battleSession?.state.combatants.get(fighterId);
+    assert(creature?.origin.kind === "character");
+    expect(creature.activeEffects).toContainEqual(ward);
+    expect(creature.origin.spellcasting?.spellSlots).toEqual([
+      { spellLevel: 4, count: 1, expended: 1 },
+    ]);
+  });
+
   test("resumes the actual random stream without replaying a command", async () => {
     const root = createMcpPlaySessionRoot(undefined, undefined, seed);
     await Effect.runPromise(

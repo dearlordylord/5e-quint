@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 219,
-    "covered": 203,
+    "total": 220,
+    "covered": 204,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 174,
+      "battle": 175,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 203,
+      "covered": 204,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8163,6 +8163,42 @@
         ".references/srd-5.2.1/equipment.md#Mastery Properties"
       ],
       "title": "Weapon Mastery Vex grants Advantage on the wielder’s next attack roll against the damaged creature before the end of the wielder’s next turn"
+    },
+    {
+      "id": "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "deterministicReplayRationale": "The closed damage table isolates Temporary HP absorption, positive HP, exact zero, Massive Damage, and chosen Knock Out against the same native spell cast.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/spell-damage-zero-hit-point-protection.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/death-ward-donor-oracle.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-damage-zero-hit-point-protection"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/damage-zero-hit-point-protection.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Death Ward",
+        ".references/srd-5.2.1/playing-the-game.md#Dropping-to-0-Hit-Points"
+      ],
+      "title": "Spell-owned damage protection prevents a positive-to-zero drop and consumes one occurrence"
     }
   ],
   "battleHoleFrontier": [
@@ -11710,6 +11746,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.WEAPON_MASTERY_VEX"],
       "profileId": "unit-feature.weapon-mastery-vex"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"],
+      "profileId": "spell.invocation-damage-zero-hit-point-protection"
     }
   ],
   "qntOwnerRoles": [
@@ -16125,6 +16165,18 @@
       ],
       "ownerPath": "packages/battle-runtime/battle-runtime-hit-order-suspension.mbt.qnt",
       "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Pure SRD damage threshold and Ward protection result.",
+      "obligationIds": ["BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples exercise threshold, suppression and Knock Out.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18072,6 +18124,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-rider-projection-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -24991,6 +25053,29 @@
         "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt"
       ],
       "status": "semantic-core-candidate"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "record-update",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -25252,6 +25337,7 @@
     "spell.invocation-creature-size-change",
     "spell.invocation-damage-reduction",
     "spell.invocation-damage-save-or-attack",
+    "spell.invocation-damage-zero-hit-point-protection",
     "spell.invocation-dancing-lights-movable-dim-light",
     "spell.invocation-direct-condition",
     "spell.invocation-direct-condition-removal",

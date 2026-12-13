@@ -123,6 +123,15 @@ export type BattleEffectOccurrenceTemplate<E> = E extends unknown
     }
   : never;
 export type BattleSpellEffectBase = BattleActiveEffectSource;
+export type SpellDamageZeroHitPointProtectionEffect = BattleSpellEffectBase & {
+  readonly kind: "spellDamageZeroHitPointProtection";
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "duration" }
+  >;
+  readonly spellCombiningKey: SpellCombiningKey;
+  readonly sourceSpellLevel: BattleSpellEffectLevel;
+};
 export type MarkedDamageRiderFindingAdvantage = {
   readonly kind: "findingAdvantage";
   readonly ability: "wis";
@@ -790,6 +799,7 @@ export type BattleActiveEffect = (
         { readonly kind: "concentration" }
       >;
     })
+  | SpellDamageZeroHitPointProtectionEffect
   | (BattleSpellEffectBase & {
       readonly kind: "duplicateHitInterception";
       readonly remainingDuplicates: DuplicateHitInterceptionDuplicateCount;
@@ -1083,6 +1093,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "fixedCostMovementReplacement",
   "magicalDarknessPointOrigin",
   "duplicateHitInterception",
+  "spellDamageZeroHitPointProtection",
   "nextAttackRollAgainstSelf",
   "nextAttackRollBySelf",
   "vexNextAttackRoll",

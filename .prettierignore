@@ -48,3 +48,6 @@ packages/mcp/src/play-session-continuation-descriptor.gen.ts
 
 # SRD line spans are provenance; the pinned-PDF and corpus gates own these bytes.
 .references/srd-5.2.1/**/*.md
+
+# Imported oracle inputs retain the independently reviewed source bytes.
+packages/battle-runtime/src/fixtures/death-ward-donor-cases.json

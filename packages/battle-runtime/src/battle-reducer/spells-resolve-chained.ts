@@ -882,6 +882,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
             concentrationSave,
           );
     const dispositionHole = zeroHitPointReplacementDispositionHole({
+      state: replayState,
       damageSourceId: input.actorId,
       target,
       damageAmount,

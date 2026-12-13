@@ -2926,6 +2926,7 @@ function resolveSelectedAttackBeforeDamage<
         (fill) => !redirectDamageRepeatSaveHoleIds.has(fill.holeId),
       );
     const damageDispositionHole = attackDamageDispositionHole({
+      state: sapRedirectState,
       attack,
       attackerId: attackerId,
       target: spellReduction.target,
@@ -3422,6 +3423,7 @@ function resolveSelectedAttackBeforeDamage<
         (fill) => !redirectDamageRepeatSaveHoleIds.has(fill.holeId),
       );
     const damageDispositionHole = attackDamageDispositionHole({
+      state: sapRedirectState,
       attack,
       attackerId: attackerId,
       target: spellReduction.target,
@@ -6995,6 +6997,7 @@ function resolveFollowUpAttackDamageDealt(
     damageSource: stage.damageSource,
     family: prepared.family,
     damageDispositionHole: followUpAttackDamageDispositionHole(procedure, {
+      state: rolled.state,
       attack: prepared.attack,
       attackerId: input.subject.actorId,
       target: prepared.secondTarget,

@@ -129,6 +129,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       conditionRemovalProtection: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      spellDamageZeroHitPointProtection: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       chosenDamageResistance: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       compositeTargetBuffWithAftermath: (value) =>

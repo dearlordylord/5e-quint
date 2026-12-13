@@ -1866,6 +1866,7 @@ function resolveTargetedSpellDamageDisposition(
   input: TargetedSpellDamageAmountInput,
 ): TargetedSpellDamageDispositionPreparation {
   const damageDispositionHole = zeroHitPointReplacementDispositionHole({
+    state: input.releaseDamageBaseState,
     damageSourceId: input.input.subject.actorId,
     target: input.target,
     damageAmount: input.spellDamageAmount,
