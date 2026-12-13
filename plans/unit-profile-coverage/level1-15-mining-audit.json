@@ -49,14 +49,14 @@
       "spell-level": 833
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 667,
-      "accepted-no-battle-effect": 532,
+      "accepted": 668,
+      "accepted-no-battle-effect": 531,
       "battle-runtime-required": 60,
       "owner-evidence-required": 92
     },
     "rowsByCatalogAdmission": {
-      "installed": 1101,
-      "not-installed": 250
+      "installed": 1102,
+      "not-installed": 249
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 268,
@@ -71,9 +71,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 52,
-      "catalog-installed-owner-evidence-present": 671,
+      "catalog-installed-owner-evidence-present": 672,
       "catalog-installed-owner-evidence-required": 1,
-      "catalog-only/dead-for-now": 337,
+      "catalog-only/dead-for-now": 336,
       "class-progression-follow-up-required": 39,
       "missing-authored-record": 60,
       "missing-authored-runtime-closed": 11,
@@ -122,8 +122,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 162,
       "profile-subset-supported": 142,
-      "supported-profile": 396,
-      "unsupported-profile": 651
+      "supported-profile": 397,
+      "unsupported-profile": 650
     }
   },
   "rows": [
@@ -22166,26 +22166,24 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/druid_elemental_fury.json",
+          "state": "authored-record-present",
+          "unitId": "druid_elemental_fury"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future Elemental Fury selected-option owner plus cantrip damage ability-modifier, weapon-hit damage rider, and Wild Shape active-form attack rider owners",
-          "reason": "A future owner must represent the character's Elemental Fury option choice as a durable selected feature fact, admit Potent Spellcasting through a generic Druid-cantrip damage ability-modifier owner, and admit Primal Strike through a generic optional once-per-turn attack-hit damage rider that consumes either existing weapon-hit facts or existing active Wild Shape Beast form attack facts with caller-chosen Cold, Fire, Lightning, or Thunder damage. The closure must not store both options as simultaneously executable, collapse the option into inert metadata, copy Wild Shape form or attack identity state, reimplement Wild Shape attack projection, or dispatch on Druid, Elemental Fury, Potent Spellcasting, Primal Strike, Beast form, spell names, or class names in reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "druid_elemental_fury"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- SRD Druid Elemental Fury (`druid_elemental_fury`, level 7) is in the Unit
+  catalog, with choice key `elemental_fury`: Potent Spellcasting (Wisdom
+  modifier added to Druid cantrip damage) or Primal Strike (an optional
+  once-per-turn rider of 1d8 Cold, Fire, Lightning or Thunder damage, 2d8 from
+  Druid level 15, on a hit with a weapon or with a Wild Shape Beast form's
+  attack). Drafts of a Druid at level 7 or above report the new open choice; a
+  build finalized before this change must be rebuilt, or advanced again from
+  level 6, to choose one.
+
+- An attack outcome filter may name `attackSource: "wild_shape_form_attack"`:
+  the attack of the Beast form its attacker assumed with Wild Shape, which has
+  no weapon facets. Battle's attack outcome facts report such an attack as
+  `wildShapeFormAttack`, apart from another creature's `statBlockAttack`. An
+  attack damage rider of the attack's own damage type still needs a trigger
+  that fires only for weapon attacks.
+
 - SRD Cleric Blessed Strikes (`cleric_blessed_strikes`, level 7) is in the
   Unit catalog, with choice key `blessed_strikes`: Divine Strike (an optional
   once-per-turn weapon-hit rider of 1d8 Necrotic or Radiant damage, 2d8 from

@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 568,
-      "numerator": 426,
+      "denominator": 569,
+      "numerator": 427,
       "percent": "75%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 656,
-      "numerator": 499,
+      "denominator": 657,
+      "numerator": 500,
       "percent": "76.1%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,16 +135,16 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 500
+      "value": 501
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 266,
-      "numerator": 254,
+      "denominator": 267,
+      "numerator": 255,
       "percent": "95.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 500,
-      "numerator": 500,
+      "denominator": 501,
+      "numerator": 501,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -168,9 +168,9 @@
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 250,
+      "denominator": 251,
       "numerator": 204,
-      "percent": "81.6%"
+      "percent": "81.3%"
     },
     "runtimeMappingCoverage": {
       "denominator": 188,
@@ -183,14 +183,14 @@
       "percent": "97.3%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 228,
-      "numerator": 211,
-      "percent": "92.5%"
+      "denominator": 229,
+      "numerator": 212,
+      "percent": "92.6%"
     },
     "supportedProfileCoverage": {
-      "denominator": 427,
-      "numerator": 266,
-      "percent": "62.3%"
+      "denominator": 428,
+      "numerator": 267,
+      "percent": "62.4%"
     }
   },
   "profiles": [
@@ -551,7 +551,8 @@
       ],
       "taskRefs": [
         "QCORE9",
-        "QMBT4"
+        "QMBT4",
+        "U581-582"
       ],
       "title": "Unit feature contributes an attack damage rider",
       "verificationOwners": [
@@ -562,6 +563,10 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-primal-strike.test.ts"
         }
       ]
     },
@@ -6138,6 +6143,10 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts"
         }
       ]
     },
@@ -13073,9 +13082,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 250,
+          "denominator": 251,
           "numerator": 204,
-          "percent": "81.6%"
+          "percent": "81.3%"
         }
       },
       "units": [
@@ -14779,6 +14788,59 @@
             }
           ],
           "unitId": "druid_circle_of_the_land_spells"
+        },
+        {
+          "joinStatus": "mapped-open",
+          "profiles": [
+            {
+              "joinStatus": "mapped-open",
+              "obligations": [
+                {
+                  "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
+                  "runtime": "character-creation",
+                  "status": "covered",
+                  "title": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior"
+                }
+              ],
+              "profileId": "character-creation.class-feature-option-projection",
+              "profileKind": "character-creation",
+              "qntOwners": []
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.attack-damage-rider",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.class-cantrip-damage-modifier",
+              "profileKind": "battle-procedure",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "druid_elemental_fury"
         },
         {
           "joinStatus": "covered",
@@ -25658,6 +25720,14 @@
         "unit-feature.class-cantrip-damage-modifier"
       ],
       "taskId": "U581-582"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused battle-runtime tests cover Primal Strike adding its chosen-type die to a weapon hit and to the attack of the Beast form a Druid assumed with Wild Shape, the attack outcome facts naming a Wild Shape form attack apart from a monster stat block attack, and admission of an attack-type rider only with a weapon-only trigger.",
+      "profileIds": [
+        "unit-feature.attack-damage-rider"
+      ],
+      "taskId": "U581-582"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -25718,17 +25788,17 @@
         "unsupportedOrOtherUnits": 79
       },
       {
-        "executableUnitDenominator": 141,
-        "installedUnitDenominator": 141,
+        "executableUnitDenominator": 142,
+        "installedUnitDenominator": 142,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 201,
+        "profileFactDenominator": 204,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 104,
+        "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
-        "selectedIdentityReplayWitnessUnits": 98,
-        "supportedProfileUnits": 129,
+        "selectedIdentityReplayWitnessUnits": 99,
+        "supportedProfileUnits": 130,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -27790,7 +27860,8 @@
           ],
           "taskRefs": [
             "QCORE9",
-            "QMBT4"
+            "QMBT4",
+            "U581-582"
           ],
           "title": "Unit feature contributes an attack damage rider",
           "verificationOwners": [
@@ -27801,6 +27872,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-primal-strike.test.ts"
             }
           ]
         }
@@ -29705,7 +29780,8 @@
           ],
           "taskRefs": [
             "QCORE9",
-            "QMBT4"
+            "QMBT4",
+            "U581-582"
           ],
           "title": "Unit feature contributes an attack damage rider",
           "verificationOwners": [
@@ -29716,6 +29792,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-primal-strike.test.ts"
             }
           ]
         },
@@ -29747,6 +29827,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts"
             }
           ]
         }
@@ -30192,6 +30276,136 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/druid_druidic.json",
       "unitId": "druid_druidic"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "character-creation.class-feature-option-projection",
+          "unit-feature.attack-damage-rider",
+          "unit-feature.class-cantrip-damage-modifier"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Level 7 Druid character creation and the Druid level 7 class level gain discover both Elemental Fury options from the Surface acquisition-choice record and require exactly one",
+          "Character finalization and level advancement retain the chosen option as a selected class-feature option on the Elemental Fury Unit ref, so only the chosen option is executable",
+          "Battle Unit support swaps in the chosen option's mechanics without authored-identity dispatch",
+          "Primal Strike executes as an optional once-per-turn damage rider on the Druid's own turn for a weapon hit or a hit with the attack of the Beast form assumed with Wild Shape, with a hit-time Cold, Fire, Lightning or Thunder damage type choice, 1d8 from Druid level 7 and 2d8 from Druid level 15 (Improved Elemental Fury)",
+          "Potent Spellcasting adds the caster's Wisdom modifier to the primary damage of cantrips cast through Druid spellcasting"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/index.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "U581-582"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "U581-582"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-creation.class-feature-option-projection",
+          "profileKind": "character-creation",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "Surface class-feature option records such as Divine Order and Primal Order projected from accepted Character Draft selections into CharacterBuild facts.",
+          "taskRefs": [
+            "AT-L1-03S"
+          ],
+          "title": "Character Creation projects class-feature option choices into build facts",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.attack-damage-rider",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE9",
+            "QMBT4",
+            "U581-582"
+          ],
+          "title": "Unit feature contributes an attack damage rider",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-primal-strike.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.class-cantrip-damage-modifier",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts"
+          ],
+          "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch.",
+          "taskRefs": [
+            "U581-582"
+          ],
+          "title": "Unit feature adds an ability modifier to the damage of one class's cantrips",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-class-cantrip-damage-modifier.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/druid_elemental_fury.json",
+      "unitId": "druid_elemental_fury"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -33789,7 +34003,8 @@
           ],
           "taskRefs": [
             "QCORE9",
-            "QMBT4"
+            "QMBT4",
+            "U581-582"
           ],
           "title": "Unit feature contributes an attack damage rider",
           "verificationOwners": [
@@ -33800,6 +34015,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-primal-strike.test.ts"
             }
           ]
         }

@@ -1821,6 +1821,10 @@
                 "level": 4
               },
               {
+                "unitId": "druid_elemental_fury",
+                "level": 7
+              },
+              {
                 "unitId": "druid_ability_score_improvement_l4",
                 "level": 8
               }
@@ -9137,6 +9141,89 @@
               "section": "classes.md#Level 1: Druidic"
             },
             "rulesExcerpt": "# Classes\n## Druid\n### Druid Class Features\n#### Level 1: Druidic\n\nYou know Druidic, the secret language of Druids. While learning this ancient tongue, you also unlocked the magic of communicating with animals; you always have the _Speak with Animals_ spell prepared.\n\nYou can use Druidic to leave hidden messages. You and others who know Druidic automatically spot such a message. Others spot the message's presence with a successful DC 15 Intelligence (Investigation) check but can't decipher it without magic."
+          },
+          {
+            "id": "druid_elemental_fury",
+            "name": "Elemental Fury",
+            "kind": "class_feature",
+            "acquiredAtLevel": 7,
+            "className": "druid",
+            "mechanics": {
+              "family": "class_feature_acquisition_choice",
+              "choiceKey": "elemental_fury",
+              "timing": "class_feature_acquisition",
+              "options": [
+                {
+                  "id": "potent_spellcasting",
+                  "displayName": "Potent Spellcasting",
+                  "mechanics": {
+                    "family": "class_cantrip_damage_ability_modifier",
+                    "cantripSourceClassName": "druid",
+                    "ability": "wis"
+                  }
+                },
+                {
+                  "id": "primal_strike",
+                  "displayName": "Primal Strike",
+                  "mechanics": {
+                    "family": "on_hit_trigger",
+                    "optional": true,
+                    "trigger": {
+                      "kind": "attack_outcome",
+                      "on": "attack_hit",
+                      "filter": {
+                        "anyOf": [
+                          {
+                            "target": "creature",
+                            "turn": "your_turn",
+                            "attackSource": "weapon"
+                          },
+                          {
+                            "target": "creature",
+                            "turn": "your_turn",
+                            "attackSource": "wild_shape_form_attack"
+                          }
+                        ]
+                      }
+                    },
+                    "effect": {
+                      "kind": "add_attack_damage_dice",
+                      "dice": {
+                        "kind": "class_level_table",
+                        "dieSize": 8,
+                        "dice": [
+                          {
+                            "atLevel": 7,
+                            "count": 1
+                          },
+                          {
+                            "atLevel": 15,
+                            "count": 2
+                          }
+                        ]
+                      },
+                      "damageType": {
+                        "kind": "choose_one_from",
+                        "options": [
+                          "cold",
+                          "fire",
+                          "lightning",
+                          "thunder"
+                        ]
+                      }
+                    },
+                    "usageLimit": {
+                      "kind": "once_per_turn"
+                    }
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "classes.md#Level 7: Elemental Fury; classes.md#Level 15: Improved Elemental Fury"
+            },
+            "rulesExcerpt": "# Classes\n## Druid\n### Druid Class Features\n#### Level 7: Elemental Fury\n\nThe might of the elements flows through you. You gain one of the following options of your choice.\n\n_Potent Spellcasting._ Add your Wisdom modifier to the damage you deal with any Druid cantrip.\n\n_Primal Strike._ Once on each of your turns when you hit a creature with an attack roll using a weapon or a Beast form's attack in Wild Shape, you can cause the target to take an extra 1d8 Cold, Fire, Lightning, or Thunder damage (choose when you hit).\n\n# Classes\n## Druid\n### Druid Class Features\n#### Level 15: Improved Elemental Fury\n\nThe option you chose for Elemental Fury grows more powerful, as detailed below.\n\n_Potent Spellcasting._ When you cast a Druid cantrip with a range of 10 feet or greater, the spell's range increases by 300 feet.\n\n_Primal Strike._ The extra damage of your Primal Strike increases to 2d8."
           },
           {
             "id": "druid_lands_aid",
@@ -107631,6 +107718,10 @@
                 "level": 4
               },
               {
+                "unitId": "druid_elemental_fury",
+                "level": 7
+              },
+              {
                 "unitId": "druid_ability_score_improvement_l4",
                 "level": 8
               }
@@ -115111,6 +115202,13 @@
               "code": "dangling-authored-dependency",
               "path": "$.units[3].featureGrants[5].unitId",
               "targetKind": "unit",
+              "targetId": "druid_elemental_fury",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[3].featureGrants[6].unitId",
+              "targetKind": "unit",
               "targetId": "druid_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
@@ -117305,17 +117403,24 @@
             },
             {
               "code": "dangling-authored-dependency",
-              "path": "$.units[3].featureGrants[5].unitId",
-              "targetKind": "unit",
-              "targetId": "druid_ability_score_improvement_l4",
-              "relation": "unit-reference"
-            },
-            {
-              "code": "dangling-authored-dependency",
               "path": "$.units[3].startingEquipment[0].items[2].unitId",
               "targetKind": "unit",
               "targetId": "weapon_sickle",
               "relation": "item-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[3].featureGrants[5].unitId",
+              "targetKind": "unit",
+              "targetId": "druid_elemental_fury",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[3].featureGrants[6].unitId",
+              "targetKind": "unit",
+              "targetId": "druid_ability_score_improvement_l4",
+              "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",

@@ -7967,7 +7967,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 199,
+      "count": 200,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -8024,6 +8024,7 @@
         "dragons_breath",
         "druid_ability_score_improvement_l4",
         "druid_circle_of_the_land_spells",
+        "druid_elemental_fury",
         "druid_lands_aid",
         "druid_natural_recovery",
         "druid_primal_order",
@@ -8339,8 +8340,8 @@
       "numerator": 954,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 549,
-        "accepted-no-battle-effect": 405
+        "accepted": 550,
+        "accepted-no-battle-effect": 404
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -8354,9 +8355,9 @@
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 197,
+      "denominator": 198,
       "numerator": 156,
-      "percent": "79.2%"
+      "percent": "78.8%"
     },
     "strictFinalSupport": {
       "denominator": 341,
@@ -8364,13 +8365,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 317,
-      "numerator": 199,
-      "percent": "62.8%"
+      "denominator": 318,
+      "numerator": 200,
+      "percent": "62.9%"
     },
     "strictTargetClosure": {
-      "denominator": 317,
-      "numerator": 317,
+      "denominator": 318,
+      "numerator": 318,
       "percent": "100%"
     }
   },
@@ -8588,47 +8589,6 @@
           }
         ],
         "unitId": "create_or_destroy_water"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Elemental Fury selected-option owner plus cantrip damage ability-modifier, weapon-hit damage rider, and Wild Shape active-form attack rider owners",
-              "reason": "A future owner must represent the character's Elemental Fury option choice as a durable selected feature fact, admit Potent Spellcasting through a generic Druid-cantrip damage ability-modifier owner, and admit Primal Strike through a generic optional once-per-turn attack-hit damage rider that consumes either existing weapon-hit facts or existing active Wild Shape Beast form attack facts with caller-chosen Cold, Fire, Lightning, or Thunder damage. The closure must not store both options as simultaneously executable, collapse the option into inert metadata, copy Wild Shape form or attack identity state, reimplement Wild Shape attack projection, or dispatch on Druid, Elemental Fury, Potent Spellcasting, Primal Strike, Beast form, spell names, or class names in reducers.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Druid Elemental Fury",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-7",
-            "rowId": "srd521:classes:level-7:class-feature-grant:druid_elemental_fury",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-7 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Druid Elemental Fury",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-7:class-feature-grant:druid_elemental_fury",
-            "levelBand": "level-7",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 3613,
-              "lineStart": 3606,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "druid_elemental_fury"
       },
       {
         "inventoryAccounting": [
@@ -13383,9 +13343,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 197,
+        "denominator": 198,
         "numerator": 156,
-        "percent": "79.2%"
+        "percent": "78.8%"
       }
     },
     "units": [
@@ -14965,6 +14925,59 @@
           }
         ],
         "unitId": "druid_circle_of_the_land_spells"
+      },
+      {
+        "joinStatus": "mapped-open",
+        "profiles": [
+          {
+            "joinStatus": "mapped-open",
+            "obligations": [
+              {
+                "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
+                "runtime": "character-creation",
+                "status": "covered",
+                "title": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior"
+              }
+            ],
+            "profileId": "character-creation.class-feature-option-projection",
+            "profileKind": "character-creation",
+            "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.attack-damage-rider",
+            "profileKind": "persistent-effect",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+              "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.class-cantrip-damage-modifier",
+            "profileKind": "battle-procedure",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+            ]
+          }
+        ],
+        "unitId": "druid_elemental_fury"
       },
       {
         "joinStatus": "covered",
@@ -19211,18 +19224,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 226,
-      "numerator": 226,
+      "denominator": 227,
+      "numerator": 227,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 23,
-      "witness-present": 203
+      "witness-present": 204
     },
     "rowsByStatus": {
       "not-applicable": 23,
       "not-required": 91,
-      "witness-present": 203
+      "witness-present": 204
     }
   },
   "sourceArtifacts": {
@@ -19815,8 +19828,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 8",
         "metrics": {
-          "denominator": 96,
-          "numerator": 96,
+          "denominator": 97,
+          "numerator": 97,
           "percent": "100%"
         },
         "rows": [
@@ -20071,6 +20084,15 @@
             "sourceRecordPath": "packages/surface/content/druid_ability_score_improvement_l4.json",
             "status": "installed",
             "unitId": "druid_ability_score_improvement_l4"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_druid",
+            "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/druid_elemental_fury.json",
+            "status": "installed",
+            "unitId": "druid_elemental_fury"
           },
           {
             "kind": "class_feature",
@@ -20686,7 +20708,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 96
+          "installed": 97
         }
       },
       {
@@ -20982,8 +21004,8 @@
       }
     ],
     "metrics": {
-      "denominator": 172,
-      "numerator": 172,
+      "denominator": 173,
+      "numerator": 173,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -20993,7 +21015,7 @@
     "candidateUnitIdsBeforeExclusions": 354,
     "groupsByClaimTag": {
       "profile-subset-supported": 27,
-      "supported-profile": 199,
+      "supported-profile": 200,
       "unsupported-profile": 91
     },
     "groupsByStatus": {
@@ -21003,9 +21025,9 @@
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 38,
       "closed-runtime-detached-table-adjudication": 62,
-      "supported-profile": 199
+      "supported-profile": 200
     },
     "nonSupportedFrontier": 118,
-    "strictDenominator": 317
+    "strictDenominator": 318
   }
 }

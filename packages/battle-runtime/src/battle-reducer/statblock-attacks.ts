@@ -75,6 +75,7 @@ import {
 } from "../battle-state-execution.ts";
 import { type AttackDamageDieFloorChoiceFill } from "./attack-damage-die-floor-choice.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
 import { spellAttackRange } from "../procedure-execution/spell-attack-kind.ts";
 import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
 import {
@@ -217,7 +218,7 @@ export function attackOutcomeFactsForAttack(
   grantedBy: AttackGrant,
 ): AttackOutcomeFacts {
   return {
-    ...attackMadeWith(attack),
+    ...attackMadeWith(state, attackerId, attack),
     grantedBy,
     attackRange: Match.value(attackTargetConstraint(attack)).pipe(
       Match.when({ kind: "meleeReach" }, () => "melee" as const),
@@ -277,11 +278,17 @@ function attackRollAbility(
 
 /**
  * What an attack is made with: the weapon, and whether the attacker can use its
- * mastery property, or an Unarmed Strike. A stat block's own attack (a Wild
- * Shape form's Bite) is made with neither, so it matches no source facet and
- * no weapon category, usage or properties facet.
+ * mastery property, or an Unarmed Strike. A stat block's own attack is the
+ * Beast form's attack when its attacker is in Wild Shape (a character makes a
+ * stat block attack only from its Wild Shape form), and otherwise another
+ * stat block attack (a monster's Bite). Neither has weapon facts, so neither
+ * matches a weapon category, usage or properties facet.
  */
-function attackMadeWith(attack: SupportedAttackActionOption): AttackMadeWith {
+function attackMadeWith(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: SupportedAttackActionOption,
+): AttackMadeWith {
   return Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, ({ weapon }) => ({
       attackSource: "weapon" as const,
@@ -293,7 +300,10 @@ function attackMadeWith(attack: SupportedAttackActionOption): AttackMadeWith {
       attackSource: "unarmedStrike" as const,
     })),
     Match.when({ kind: "statBlockAttack" }, () => ({
-      attackSource: "statBlockAttack" as const,
+      attackSource:
+        combatantActiveDruidWildShape(state.combatants.get(attackerId)) === null
+          ? ("statBlockAttack" as const)
+          : ("wildShapeFormAttack" as const),
     })),
     Match.exhaustive,
   );
@@ -918,22 +928,25 @@ export function eligibleAttackDamageRiders(
           frenzyDamageType,
         });
       }
-      const weaponAttack = optionalAttackDamageRiderWeaponAttack({
-        state,
-        attackerId,
-        attack,
-        grantedBy,
-        attackRoll,
-        targetId,
-        targetSpatialFacts,
-        profile,
-      });
-      if (weaponAttack === null) return [];
+      if (
+        !optionalAttackDamageRiderAttackMatches({
+          state,
+          attackerId,
+          attack,
+          grantedBy,
+          attackRoll,
+          targetId,
+          targetSpatialFacts,
+          profile,
+        })
+      ) {
+        return [];
+      }
       const rider = optionalAttackDamageRiderOffer(
         profile,
         binding.procedureRef,
         attackerId,
-        selectedWeaponDamage(weaponAttack.weapon).damageType,
+        attack,
       );
       return rider === null ? [] : [rider];
     },
@@ -1085,7 +1098,7 @@ type OptionalAttackDamageRiderProfile = Exclude<
  * only for a weapon hit (admission), here for this one, and the roll meets
  * its requirement. Null when the rider does not apply.
  */
-function optionalAttackDamageRiderWeaponAttack(input: {
+function optionalAttackDamageRiderAttackMatches(input: {
   readonly state: BattleState;
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
@@ -1094,23 +1107,20 @@ function optionalAttackDamageRiderWeaponAttack(input: {
   readonly attackRoll: AttackRollResult;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   readonly profile: OptionalAttackDamageRiderProfile;
-}): Extract<SupportedAttackActionOption, { readonly kind: "weapon" }> | null {
-  const attack = input.attack;
-  return attack.kind === "weapon" &&
+}): boolean {
+  return (
     attackOutcomeTriggerFires(
       input.profile.trigger,
       "attackHit",
       attackOutcomeFactsForAttack(
         input.state,
         input.attackerId,
-        attack,
+        input.attack,
         CREATURE_ATTACK_TARGET,
         input.grantedBy,
       ),
-    ) &&
-    attackDamageRiderRollEligibilityHolds(input)
-    ? attack
-    : null;
+    ) && attackDamageRiderRollEligibilityHolds(input)
+  );
 }
 
 /** Whether the attack roll meets the rider's roll requirement, if it has one. */
@@ -1153,18 +1163,21 @@ function optionalAttackDamageRiderOffer(
   profile: OptionalAttackDamageRiderProfile,
   procedureRef: BattleProcedureExecutionRef,
   attackerId: CombatantId,
-  attackDamageType: DamageType,
+  attack: SupportedAttackActionOption,
 ): OfferedAttackDamageRider | null {
   return Match.value(profile.damageType).pipe(
     Match.discriminatorsExhaustive("kind")({
       sameAsAttack: (): OfferedAttackDamageRider | null =>
-        attackDamageRiderForProfile(
-          profile,
-          procedureRef,
-          attackerId,
-          attackDamageType,
-          0,
-        ),
+        /* v8 ignore next -- @preserve -- Admission admits a rider of the attack's own damage type only with a trigger that fires only for weapon attacks. */
+        attack.kind === "weapon"
+          ? attackDamageRiderForProfile(
+              profile,
+              procedureRef,
+              attackerId,
+              selectedWeaponDamage(attack.weapon).damageType,
+              0,
+            )
+          : null,
       chosenAtHit: ({ options }): OfferedAttackDamageRider | null => {
         const dice = attackDamageRiderDiceCount(profile, 0);
         return dice > 0

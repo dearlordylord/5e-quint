@@ -14,6 +14,7 @@ import {
   CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
   BLESSED_STRIKES_CHOICE_KEY,
   DIVINE_ORDER_CHOICE_KEY,
+  ELEMENTAL_FURY_CHOICE_KEY,
   CLASS_CANTRIP_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
   CLASS_SUBCLASS_CHOICE_KEY,
@@ -367,6 +368,10 @@ export const CHARACTER_CREATION_SUPPORT_PROFILE = {
     [BLESSED_STRIKES_CHOICE_KEY]: [
       creationChoiceOptionId("divine_strike"),
       creationChoiceOptionId("potent_spellcasting"),
+    ],
+    [ELEMENTAL_FURY_CHOICE_KEY]: [
+      creationChoiceOptionId("potent_spellcasting"),
+      creationChoiceOptionId("primal_strike"),
     ],
     [PALADIN_FIGHTING_STYLE_CHOICE_KEY]: [
       creationChoiceOptionId("fighting_style_feat"),

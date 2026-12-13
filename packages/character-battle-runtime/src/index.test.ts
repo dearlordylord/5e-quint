@@ -48,6 +48,7 @@ import { attackActionOptionsForActor } from "../../battle-runtime/src/battle-red
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-BEAST-SPELLS-CASTING druid_wild_shape
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L3-FOLLOWUP-HALFLING-BRAVE-RUNTIME species_halfling_brave
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection U581-582 cleric_blessed_strikes
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection U581-582 druid_elemental_fury
 import {
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
@@ -2381,8 +2382,14 @@ describe("Character Sheet battle handoff", () => {
   });
 
   test.each([
-    ["divine_strike", "on_hit_trigger", "attackDamageRider"],
     [
+      "cleric_blessed_strikes",
+      "divine_strike",
+      "on_hit_trigger",
+      "attackDamageRider",
+    ],
+    [
+      "cleric_blessed_strikes",
       "potent_spellcasting",
       "class_cantrip_damage_ability_modifier",
       {
@@ -2390,18 +2397,33 @@ describe("Character Sheet battle handoff", () => {
         classCantripDamageModifier: { className: "cleric", ability: "wis" },
       },
     ],
+    [
+      "druid_elemental_fury",
+      "primal_strike",
+      "on_hit_trigger",
+      "attackDamageRider",
+    ],
+    [
+      "druid_elemental_fury",
+      "potent_spellcasting",
+      "class_cantrip_damage_ability_modifier",
+      {
+        kind: "classCantripDamageModifier",
+        classCantripDamageModifier: { className: "druid", ability: "wis" },
+      },
+    ],
   ] as const)(
-    "admits the SRD Blessed Strikes option %s with its own mechanics",
-    (optionId, family, supportProfile) => {
-      const blessedStrikesId = authoredUnitId("cleric_blessed_strikes");
+    "admits the SRD %s option %s with its own mechanics",
+    (featureId, optionId, family, supportProfile) => {
+      const chosenFeatureId = authoredUnitId(featureId);
       const projection = characterBattleSupportProjection(
         {
           ...build,
           features: [
             {
               kind: "selectedClassChoice",
-              selectedFromUnitId: blessedStrikesId,
-              unitId: blessedStrikesId,
+              selectedFromUnitId: chosenFeatureId,
+              unitId: chosenFeatureId,
               selectedOption: {
                 kind: "classFeatureOption",
                 optionId: creationChoiceOptionId(optionId),
@@ -2417,7 +2439,7 @@ describe("Character Sheet battle handoff", () => {
       }
       expect(
         projection.success.unitRefs.find(
-          ({ unit }) => unit.id === blessedStrikesId,
+          ({ unit }) => unit.id === chosenFeatureId,
         ),
       ).toMatchObject({
         unit: { mechanics: { family } },

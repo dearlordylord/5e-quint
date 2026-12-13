@@ -37,8 +37,20 @@ export const SURFACE_CRITICAL_HIT = "critical_hit";
 export const SURFACE_ATTACK_MISSED = "attack_missed";
 /** The attack hits and deals damage. */
 export const SURFACE_ATTACK_DAMAGE_DEALT = "attack_damage_dealt";
+/**
+ * What an attack made with no weapon is made with, as an attack outcome filter
+ * names it: an Unarmed Strike, or the attack of a Beast form assumed with Wild
+ * Shape. Neither has weapon facts.
+ */
+export const SURFACE_NON_WEAPON_ATTACK_SOURCES = [
+  "unarmed_strike",
+  "wild_shape_form_attack",
+] as const;
 /** What an attack is made with, as an attack outcome filter names it. */
-export const SURFACE_ATTACK_SOURCES = ["weapon", "unarmed_strike"] as const;
+export const SURFACE_ATTACK_SOURCES = [
+  "weapon",
+  ...SURFACE_NON_WEAPON_ATTACK_SOURCES,
+] as const;
 /** Whether an attack roll is a melee or a ranged attack roll. */
 export const SURFACE_ATTACK_RANGES = ["melee", "ranged"] as const;
 /** What an attack is made against. */

@@ -18,6 +18,7 @@ import {
   SURFACE_ATTACK_GRANTS,
   SURFACE_ATTACK_WEAPON_MASTERIES,
   SURFACE_CRITICAL_HIT,
+  SURFACE_NON_WEAPON_ATTACK_SOURCES,
 } from "./surface-vocabulary.ts";
 
 // Attack Outcome Triggers: when a feature or a spell fires during one of its
@@ -46,7 +47,7 @@ export const AttackOutcomeFacetsSchema = Schema.Union([
   }).check(Schema.isMinProperties(1)),
   Schema.Struct({
     ...commonAttackOutcomeFacets,
-    attackSource: Schema.Literal("unarmed_strike"),
+    attackSource: Schema.Literals(SURFACE_NON_WEAPON_ATTACK_SOURCES),
     weaponMastery: exactOptional(Schema.Literal("none")),
     weaponCategory: exactOptional(ForbiddenValueSchema),
     weaponUsage: exactOptional(ForbiddenValueSchema),

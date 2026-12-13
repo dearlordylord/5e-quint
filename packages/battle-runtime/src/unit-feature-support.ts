@@ -3295,9 +3295,15 @@ const OPTIONAL_ATTACK_DAMAGE_RIDER_ATTACKS = {
   advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage:
     FINESSE_OR_RANGED_WEAPON_HIT_ON_A_CREATURE,
   // Divine Strike and Primal Strike: "once on each of your turns", so the
-  // trigger must also fire only on its owner's turn.
+  // trigger must also fire only on its owner's turn. Primal Strike also names
+  // "a Beast form's attack in Wild Shape".
   anyMatchingHit: [
     { attackSource: "weapon", target: "creature", turn: "attackersTurn" },
+    {
+      attackSource: "wildShapeFormAttack",
+      target: "creature",
+      turn: "attackersTurn",
+    },
   ],
 } as const satisfies Record<
   AttackDamageRiderRollEligibility,
@@ -3325,6 +3331,7 @@ function rollEligibilityAttackDamageRiderProjection(
       : "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage";
   const damageType = attackDamageRiderDamageType(mechanics.effect.damageType);
   return damageType !== null &&
+    attackDamageRiderDamageTypeHasSource(damageType, trigger) &&
     attackOutcomeTriggerFiresOnlyForAnyOf(
       trigger,
       "attackHit",
@@ -3357,6 +3364,22 @@ function attackDamageRiderDamageType(
     new Set(damageType.options).size !== damageType.options.length
     ? null
     : { kind: "chosenAtHit", options: [first, second, ...rest] };
+}
+
+/**
+ * Extra damage of the attack's own type takes its type from the weapon, so a
+ * rider of that type admits only a trigger that fires only for weapon attacks.
+ */
+function attackDamageRiderDamageTypeHasSource(
+  damageType: AttackDamageRiderDamageType,
+  trigger: AttackOutcomeTrigger,
+): boolean {
+  return (
+    damageType.kind === "chosenAtHit" ||
+    attackOutcomeTriggerFiresOnlyFor(trigger, "attackHit", {
+      attackSource: "weapon",
+    })
+  );
 }
 
 /** Frenzy's shape: mandatory, with its prerequisite and first-target limit. */

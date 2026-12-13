@@ -36,19 +36,33 @@ export const ATTACK_OUTCOME_EVENTS = [
 export type AttackOutcomeEvent = (typeof ATTACK_OUTCOME_EVENTS)[number];
 
 /**
- * What the attack is made with: a weapon, an Unarmed Strike, an attack a stat
- * block lists (a Wild Shape form's Bite) or a spell's attack (Fire Bolt's),
- * which are neither. Feature text names a weapon or an Unarmed Strike, so a
- * filter never names a stat block or spell attack, and a filter that names a
+ * What the attack is made with: a weapon, an Unarmed Strike, the attack of the
+ * Beast form its attacker assumed with Wild Shape (Primal Strike: "a Beast
+ * form's attack in Wild Shape"), another attack a stat block lists (a
+ * monster's Bite) or a spell's attack (Fire Bolt's). Feature text names a
+ * weapon, an Unarmed Strike or a Wild Shape form's attack, so a filter never
+ * names another stat block attack or a spell attack, and a filter that names a
  * source never matches one.
  */
 export const ATTACK_SOURCES = [
   "weapon",
   "unarmedStrike",
+  "wildShapeFormAttack",
   "statBlockAttack",
   "spellAttack",
 ] as const;
 export type AttackSource = (typeof ATTACK_SOURCES)[number];
+
+/**
+ * The sources a filter can name that are not a weapon: an Unarmed Strike and a
+ * Wild Shape form's attack. Neither has weapon facts.
+ */
+export const NON_WEAPON_FILTER_ATTACK_SOURCES = [
+  "unarmedStrike",
+  "wildShapeFormAttack",
+] as const satisfies readonly AttackSource[];
+export type NonWeaponFilterAttackSource =
+  (typeof NON_WEAPON_FILTER_ATTACK_SOURCES)[number];
 
 /**
  * Whether the attack roll is a melee or a ranged attack roll. Battle's
@@ -146,7 +160,7 @@ export type AttackOutcomeFacets = {
       readonly weaponProperties?: ReadonlyNonEmptyArray<AttackWeaponProperty>;
     }
   | {
-      readonly attackSource: "unarmedStrike";
+      readonly attackSource: NonWeaponFilterAttackSource;
       readonly weaponMastery?: "none";
       readonly weaponCategory?: never;
       readonly weaponUsage?: never;
@@ -220,6 +234,7 @@ export type AttackMadeWith =
       readonly weaponMastery: AttackWeaponMastery;
     }
   | { readonly attackSource: "unarmedStrike" }
+  | { readonly attackSource: "wildShapeFormAttack" }
   | { readonly attackSource: "statBlockAttack" }
   | { readonly attackSource: "spellAttack" };
 

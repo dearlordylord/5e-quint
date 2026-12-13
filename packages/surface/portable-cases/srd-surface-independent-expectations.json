@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "e802a31087f04f258607bffb1d12fe98382483499c9806cd5420e74aaa4c41fc",
+  "schemaSha256": "77ac2e4fa574bfe0f2284891d5a2777760a7cd5dce5cce2e46c74258a955ddef",
   "dependencyContractSha256": "5072e81800dcdd3c4a7f52653ef16aa76d9b3f0f81950aa023b2fb7737c43368",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "609af029534bbe33befa08762b9dd4c6b834df2ba2438877ba02a68a2e1d1848",
+      "inputSha256": "0d51e0fdaed8641c0fee45e63497647d04a3c9284d3ae253d4baaa897c679c71",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "88fdef00bad832dbc1a997c02bbdb0fec28de5e9e98ee1f97a9d2701f8d92d0e",
+      "inputSha256": "a04fa507495fec2377399bb0abc4f0f070c2146e954f16575caec88fd0b1a017",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -1073,17 +1073,24 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[3].featureGrants[5].unitId",
-            "targetKind": "unit",
-            "targetId": "druid_ability_score_improvement_l4",
-            "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
             "path": "$.units[3].startingEquipment[0].items[2].unitId",
             "targetKind": "unit",
             "targetId": "weapon_sickle",
             "relation": "item-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[3].featureGrants[5].unitId",
+            "targetKind": "unit",
+            "targetId": "druid_elemental_fury",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[3].featureGrants[6].unitId",
+            "targetKind": "unit",
+            "targetId": "druid_ability_score_improvement_l4",
+            "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
