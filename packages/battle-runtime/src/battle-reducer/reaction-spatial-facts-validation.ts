@@ -8,8 +8,12 @@ export function reactionSpatialFactsFillIssue(fill: BattleFill): string | null {
   if (!("spatialFacts" in fill) || fill.spatialFacts === undefined) return null;
   const witnessed = new Set<string>();
   for (const fact of fill.spatialFacts) {
+    if (
+      fact.kind !== "damageSourceWithinReactionRange" &&
+      fact.kind !== "spellCasterWithinReactionRange"
+    )
+      continue;
     const key = reactionSpatialFactKey(fact);
-    if (key === null) continue;
     if (witnessed.has(key)) {
       return "Reaction spatial facts must contain at most one witness for each trigger, reactor, source creature, procedure, and range.";
     }
@@ -18,12 +22,16 @@ export function reactionSpatialFactsFillIssue(fill: BattleFill): string | null {
   return null;
 }
 
-function reactionSpatialFactKey(fact: BattleTargetSpatialFact): string | null {
-  if (
-    fact.kind !== "damageSourceWithinReactionRange" &&
-    fact.kind !== "spellCasterWithinReactionRange"
-  )
-    return null;
+function reactionSpatialFactKey(
+  fact: Extract<
+    BattleTargetSpatialFact,
+    {
+      readonly kind:
+        | "damageSourceWithinReactionRange"
+        | "spellCasterWithinReactionRange";
+    }
+  >,
+): string {
   return JSON.stringify([
     fact.kind,
     fact.reactorId,
