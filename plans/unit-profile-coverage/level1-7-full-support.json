@@ -8335,11 +8335,12 @@
   "metrics": {
     "productReadiness": {
       "denominator": 930,
-      "numerator": 930,
-      "percent": "100%",
+      "numerator": 929,
+      "percent": "99.9%",
       "rowsByStatus": {
-        "accepted": 537,
-        "accepted-no-battle-effect": 393
+        "accepted": 536,
+        "accepted-no-battle-effect": 393,
+        "owner-evidence-required": 1
       }
     },
     "rulesKernelCoveredProfileJoin": {

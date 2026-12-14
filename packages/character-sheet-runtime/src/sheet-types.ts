@@ -136,12 +136,8 @@ export const CHARACTER_SHEET_POINT_POOL_RESOURCE_UNIT_IDS = [
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
 export type CharacterSheetPointPoolResourceUnitId =
   (typeof CHARACTER_SHEET_POINT_POOL_RESOURCE_UNIT_IDS)[number];
-export const SPELL_SLOT_RECOVERY_REST_FEATURE_TAG =
-  "spellSlotRecovery" as const;
-export const MAGICAL_CUNNING_REST_FEATURE_TAG = "magicalCunning" as const;
-export const UNCANNY_METABOLISM_REST_FEATURE_TAG = "uncannyMetabolism" as const;
-export const SORCEROUS_RESTORATION_REST_FEATURE_TAG =
-  "sorcerousRestoration" as const;
+/** A Long Rest-limited resource recovery that a feature has used. */
+export const RESOURCE_RECOVERY_REST_FEATURE_TAG = "resourceRecovery" as const;
 export const SPELL_RECIPIENT_REST_LOCKOUT_TAG =
   "spellRecipientRestLockout" as const;
 export const COMMUNE_CASTING_REST_FEATURE_TAG =
@@ -885,20 +881,8 @@ export type CharacterSheetHitPointRecoveryOverflow =
 
 export type CharacterSheetRestFeatureUse =
   | {
-      readonly tag: typeof SPELL_SLOT_RECOVERY_REST_FEATURE_TAG;
+      readonly tag: typeof RESOURCE_RECOVERY_REST_FEATURE_TAG;
       readonly featureUnitId: UnitRecord["id"];
-      readonly usedSinceLongRest: true;
-    }
-  | {
-      readonly tag: typeof MAGICAL_CUNNING_REST_FEATURE_TAG;
-      readonly usedSinceLongRest: true;
-    }
-  | {
-      readonly tag: typeof UNCANNY_METABOLISM_REST_FEATURE_TAG;
-      readonly usedSinceLongRest: true;
-    }
-  | {
-      readonly tag: typeof SORCEROUS_RESTORATION_REST_FEATURE_TAG;
       readonly usedSinceLongRest: true;
     }
   | {

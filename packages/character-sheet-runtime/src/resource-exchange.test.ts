@@ -128,7 +128,7 @@ test("an exchange cannot spend a slot without the pool it gains", () => {
   const catalog = projectFixtureCatalog(unitLibrary, (unit) =>
     unit.kind === "class_feature" &&
     unit.className === "bard" &&
-    unit.mechanics.family === "use_count_resource_recovery"
+    unit.mechanics.family === "resource_recovery"
       ? Option.some({
           ...unit,
           mechanics: {

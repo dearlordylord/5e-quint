@@ -37,6 +37,8 @@ import {
   type ElapsedTimeTicks,
 } from "@dnd/shared/elapsed-time";
 import type {
+  ResourceRecovery,
+  ResourceRecoveryAmount,
   SleeplessTranceMechanics,
   UnitRecord,
 } from "@dnd/surface/surface/types";
@@ -45,10 +47,15 @@ import { Result, Option } from "effect";
 
 import {
   projectCharacterSheetClassFeature,
-  type CharacterSheetClassFeatureFacts,
   type CharacterSheetSpeciesTraitFacts,
 } from "./character-feature-projection.ts";
 import { companionAfterLongRest } from "./companions.ts";
+import {
+  isSpellSlotRecoveryRestUse,
+  mechanicsResourceRecovery,
+  resourceRecoveryUsedSinceLongRest,
+  restFeatureUsesAfterRecovery,
+} from "./resource-recovery-records.ts";
 import {
   characterSheetAfterRestFinishedFeatures,
   findCharacterSheetRestSpeciesTrait,
@@ -74,8 +81,6 @@ import {
   CHARACTER_SHEET_LONG_REST_BASE_TICKS,
   CHARACTER_SHEET_LONG_REST_WAIT_TICKS,
   CHARACTER_SHEET_SHORT_REST_TICKS,
-  SPELL_SLOT_RECOVERY_REST_FEATURE_TAG,
-  MAGICAL_CUNNING_REST_FEATURE_TAG,
   characterSheetIssue,
   decreaseExhaustionLevel,
   characterSheetLongRestCompletionBrand,
@@ -118,15 +123,15 @@ import {
   isCharacterSheetWithSpellSlots,
 } from "./spell-slots.ts";
 
-type PactSlotRecoveryMechanics = Extract<
-  CharacterSheetClassFeatureFacts["mechanics"],
-  { readonly family: "pact_slot_recovery" }
->;
-type CharacterSheetPactSlotRecoveryFeature = CharacterSheetClassFeatureFacts & {
-  readonly mechanics: PactSlotRecoveryMechanics;
+type PactSlotRecovery = ResourceRecovery & {
+  readonly recovers: Extract<
+    ResourceRecoveryAmount,
+    { readonly kind: "expended_pact_slots_up_to" }
+  >;
 };
 type CharacterSheetPactSlotRecoveryProfile = {
-  readonly feature: CharacterSheetPactSlotRecoveryFeature;
+  readonly featureUnitId: UnitRecord["id"];
+  readonly recovery: PactSlotRecovery;
   readonly classUnitId: UnitRecord["id"];
   readonly classLevel: ReturnType<typeof classLevelForUnit>;
 };
@@ -518,8 +523,8 @@ export function completeLongRestSpellSlotRecoveryResetWithRoute<
   const sheet = input.completion.startedRest.sheet;
   const resetsSpellSlotRecovery =
     isCharacterSheetWithSpellSlots(sheet) &&
-    sheet.restFeatureUses.some(
-      (use) => use.tag === SPELL_SLOT_RECOVERY_REST_FEATURE_TAG,
+    sheet.restFeatureUses.some((use) =>
+      isSpellSlotRecoveryRestUse(use, input.unitLibrary),
     );
   const result = completeLongRest(input);
   if (Result.isSuccess(result)) {
@@ -768,8 +773,9 @@ export function completeMagicalCunningRite<History extends SheetBuildHistory>(
   );
   if (Result.isFailure(profile)) return Result.fail(profile.failure);
   if (
-    input.sheet.restFeatureUses.some(
-      (use) => use.tag === MAGICAL_CUNNING_REST_FEATURE_TAG,
+    resourceRecoveryUsedSinceLongRest(
+      input.sheet,
+      profile.success.featureUnitId,
     )
   ) {
     return characterSheetIssue(
@@ -794,13 +800,11 @@ export function completeMagicalCunningRite<History extends SheetBuildHistory>(
       expendedAfterRecovery === resourceCount(0)
         ? undefined
         : { expended: expendedAfterRecovery },
-    restFeatureUses: [
-      ...input.sheet.restFeatureUses,
-      {
-        tag: MAGICAL_CUNNING_REST_FEATURE_TAG,
-        usedSinceLongRest: true,
-      },
-    ],
+    restFeatureUses: restFeatureUsesAfterRecovery({
+      restFeatureUses: input.sheet.restFeatureUses,
+      featureUnitId: profile.success.featureUnitId,
+      recovery: profile.success.recovery,
+    }),
   });
 }
 
@@ -808,8 +812,7 @@ export function magicalCunningRecoveredPactSlots(input: {
   readonly pactSlots: CharacterSheetPactSlotState;
   readonly profile: CharacterSheetPactSlotRecoveryProfile;
 }): ResourceCount {
-  const { recoverAllAtClassLevel } =
-    input.profile.feature.mechanics.recoveryCap;
+  const { recoverAllAtClassLevel } = input.profile.recovery.recovers;
   const cap =
     recoverAllAtClassLevel !== undefined &&
     input.profile.classLevel >= recoverAllAtClassLevel
@@ -834,17 +837,14 @@ export function pactSlotRecoveryProfileForBuild(
     const classLevel = classLevelForUnit(build.progression, classUnitId);
     for (const grant of facts.value.featureGrants) {
       if (grant.level > classLevel) continue;
-      const feature = unitLibrary.getUnit(grant.unitId);
-      const projection = Option.isSome(feature)
-        ? projectCharacterSheetClassFeature(feature.value)
-        : Option.none();
-      if (
-        isPactSlotRecoveryFeatureOption(projection) &&
-        unit.success.kind === "class" &&
-        unit.success.className === projection.value.className
-      ) {
-        profiles.push({ feature: projection.value, classUnitId, classLevel });
-      }
+      const profile = pactSlotRecoveryProfileForGrant({
+        unitLibrary,
+        classUnit: unit.success,
+        classUnitId,
+        featureUnitId: grant.unitId,
+        classLevel,
+      });
+      if (profile !== undefined) profiles.push(profile);
     }
   }
   if (profiles.length === 0) {
@@ -870,24 +870,40 @@ export function pactSlotRecoveryProfileForBuild(
   return Result.succeed(profile);
 }
 
-function isPactSlotRecoveryFeature(
-  facts: CharacterSheetClassFeatureFacts,
-): facts is CharacterSheetPactSlotRecoveryFeature {
-  return (
-    facts.mechanics.family === "pact_slot_recovery" &&
-    facts.mechanics.activationCost.kind === "one_minute_rite" &&
-    facts.mechanics.resource.kind === "pact_slots" &&
-    facts.mechanics.resource.source === "class_record_pact_magic" &&
-    facts.mechanics.requiresExpendedSlots === true &&
-    facts.mechanics.recoveryCap.kind === "half_maximum_rounded_up" &&
-    facts.mechanics.resetCadence.kind === "long_rest"
-  );
+function pactSlotRecoveryProfileForGrant(input: {
+  readonly unitLibrary: UnitCatalog;
+  readonly classUnit: UnitRecord;
+  readonly classUnitId: CharacterSheetPactSlotRecoveryProfile["classUnitId"];
+  readonly featureUnitId: UnitRecord["id"];
+  readonly classLevel: CharacterSheetPactSlotRecoveryProfile["classLevel"];
+}): CharacterSheetPactSlotRecoveryProfile | undefined {
+  const feature = input.unitLibrary.getUnit(input.featureUnitId);
+  if (Option.isNone(feature)) return undefined;
+  const projection = projectCharacterSheetClassFeature(feature.value);
+  if (Option.isNone(projection)) return undefined;
+  const recovery = mechanicsResourceRecovery(projection.value.mechanics);
+  if (recovery === undefined || !isPactSlotRecovery(recovery)) return undefined;
+  if (
+    input.classUnit.kind !== "class" ||
+    input.classUnit.className !== projection.value.className
+  ) {
+    return undefined;
+  }
+  return {
+    featureUnitId: input.featureUnitId,
+    recovery,
+    classUnitId: input.classUnitId,
+    classLevel: input.classLevel,
+  };
 }
 
-function isPactSlotRecoveryFeatureOption(
-  feature: Option.Option<CharacterSheetClassFeatureFacts>,
-): feature is Option.Some<CharacterSheetPactSlotRecoveryFeature> {
-  return Option.isSome(feature) && isPactSlotRecoveryFeature(feature.value);
+function isPactSlotRecovery(
+  recovery: ResourceRecovery,
+): recovery is PactSlotRecovery {
+  return (
+    recovery.when.kind === "activation" &&
+    recovery.recovers.kind === "expended_pact_slots_up_to"
+  );
 }
 
 function characterSheetLongRestFeatures(

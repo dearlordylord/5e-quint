@@ -1946,11 +1946,12 @@
   "metrics": {
     "productReadiness": {
       "denominator": 400,
-      "numerator": 400,
-      "percent": "100%",
+      "numerator": 399,
+      "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 301,
-        "accepted-no-battle-effect": 99
+        "accepted": 300,
+        "accepted-no-battle-effect": 99,
+        "owner-evidence-required": 1
       }
     },
     "rulesKernelCoveredProfileJoin": {

@@ -5,6 +5,7 @@ import type {
   PassiveOperation,
   PassiveSuppressor,
   ResourceExchange,
+  ResourceRecovery,
 } from "../surface/types.ts";
 import type { TraceEdge, TraceNode, TraceNodeId } from "./tracer-model.ts";
 import {
@@ -171,20 +172,6 @@ export function traceClassFeatureMechanics(
         });
         return [ritualId];
       },
-      rest_spell_slot_recovery: (m) => {
-        const recoveryId = ids("arcane");
-        nodes.push({
-          id: recoveryId,
-          category: "resource",
-          atomKind: "rest_spell_slot_recovery",
-          label:
-            `rest_spell_slot_recovery\ntrigger ${m.recoveryTrigger}\n` +
-            `${m.recoveredSlotLevelCap.kind}\n` +
-            `slot level < ${m.recoveredSlotLevelCap.maximumSlotLevelExclusive}\n` +
-            `reset ${m.resetCadence.kind}`,
-        });
-        return [recoveryId];
-      },
       circle_spell_recovery: (m) => {
         const recoveryId = ids("slot-recovery");
         const freeCastId = ids("circle-free-cast");
@@ -192,8 +179,8 @@ export function traceClassFeatureMechanics(
           {
             id: recoveryId,
             category: "resource",
-            atomKind: "rest_spell_slot_recovery",
-            label: `trigger ${m.recoveryTrigger}\n${m.recoveredSlotLevelCap.kind}\nslot level < ${m.recoveredSlotLevelCap.maximumSlotLevelExclusive}\nreset ${m.resetCadence.kind}`,
+            atomKind: "resource_recovery",
+            label: describeResourceRecovery(m.recovery),
           },
           {
             id: freeCastId,
@@ -220,23 +207,6 @@ export function traceClassFeatureMechanics(
               .join("\n"),
         });
         return [learningId];
-      },
-      pact_slot_recovery: (m) => {
-        const recoveryId = ids("pact");
-        nodes.push({
-          id: recoveryId,
-          category: "resource",
-          atomKind: "pact_slot_recovery",
-          label:
-            `pact_slot_recovery\nactivation ${m.activationCost.kind}\n` +
-            `resource ${m.resource.kind}\n` +
-            `${m.recoveryCap.kind}\n` +
-            (m.recoveryCap.recoverAllAtClassLevel === undefined
-              ? ""
-              : `recover all at class level ${m.recoveryCap.recoverAllAtClassLevel}\n`) +
-            `reset ${m.resetCadence.kind}`,
-        });
-        return [recoveryId];
       },
       spell_slot_healing_modifier: (m) => {
         const healingId = ids("spell-slot-healing");
@@ -562,19 +532,6 @@ export function traceClassFeatureMechanics(
       initiative_focus_recovery: (m) => {
         return [traceInitiativeFocusRecoveryMechanics(m, nodes, edges, ids)];
       },
-      sorcery_point_short_rest_recovery: (m) => {
-        const recoveryId = ids("sorceryPointShortRestRecovery");
-        nodes.push({
-          id: recoveryId,
-          category: "procedure",
-          atomKind: "sorcery_point_short_rest_recovery",
-          label:
-            `sorcery_point_short_rest_recovery\n${m.recoveryTrigger}\n` +
-            `${m.resource.resourceUnitId}\n${m.recoveryCap.kind}\n` +
-            `reset ${m.resetCadence.kind}`,
-        });
-        return [recoveryId];
-      },
       combat_turn_start_heroic_inspiration: () => {
         const heroicInspirationId = ids("heroicInspiration");
         nodes.push({
@@ -586,13 +543,17 @@ export function traceClassFeatureMechanics(
         });
         return [heroicInspirationId];
       },
-      use_count_resource_recovery: (m) => {
-        const recoveryId = ids("use-count-resource-recovery");
+      resource_recovery: (m) => {
+        const recoveryId = ids("resource-recovery");
         nodes.push({
           id: recoveryId,
           category: "procedure",
           atomKind: m.family,
-          label: `${m.family}\n${m.resourceUnitId}\n${m.restRecovery.resetCadence.kind}: ${m.restRecovery.amount}\n${m.exchanges.map(describeResourceExchange).join("\n")}`,
+          label: [
+            m.family,
+            describeResourceRecovery(m.recovery),
+            ...(m.exchanges ?? []).map(describeResourceExchange),
+          ].join("\n"),
         });
         return [recoveryId];
       },
@@ -847,15 +808,15 @@ export function traceInitiativeFocusRecoveryMechanics(
     id: triggerId,
     category: "window",
     atomKind: "initiative_focus_recovery_window",
-    label: `initiative_focus_recovery\n${m.trigger.kind}\noptional ${m.optional}`,
+    label: `initiative_focus_recovery\n${m.recovery.when.kind}\noptional ${m.recovery.optional}`,
   });
 
   const recoveryId = ids("focus");
   nodes.push({
     id: recoveryId,
     category: "resource",
-    atomKind: m.recovery.kind,
-    label: `${m.recovery.kind}\n${m.recovery.resourceUnitId}`,
+    atomKind: m.recovery.recovers.kind,
+    label: describeResourceRecovery(m.recovery),
   });
   edges.push({ from: triggerId, to: recoveryId, relation: "recovers" });
 
@@ -869,15 +830,6 @@ export function traceInitiativeFocusRecoveryMechanics(
       `${m.healing.amount.kind}\n${m.healing.amount.martialArtsUnitId}`,
   });
   edges.push({ from: recoveryId, to: healingId, relation: "also_grants" });
-
-  const resetId = ids("reset");
-  nodes.push({
-    id: resetId,
-    category: "resource",
-    atomKind: "reset_cadence",
-    label: `reset_cadence\n${m.resetCadence.kind}`,
-  });
-  edges.push({ from: triggerId, to: resetId, relation: "recovers_on" });
 
   return triggerId;
 }
@@ -962,6 +914,47 @@ function describeDruidWildCompanionSpendOption(
     ),
     Match.exhaustive,
   );
+}
+
+function describeResourceRecovery(recovery: ResourceRecovery): string {
+  const when = Match.value(recovery.when).pipe(
+    Match.when({ kind: "finish_rest" }, (w) => `finish ${w.rest} rest`),
+    Match.when({ kind: "roll_initiative" }, () => "roll Initiative"),
+    Match.when(
+      { kind: "activation" },
+      (w) => `activation ${w.activationCost.kind}`,
+    ),
+    Match.exhaustive,
+  );
+  const recovers = Match.value(recovery.recovers).pipe(
+    Match.when(
+      { kind: "all_expended_uses" },
+      (r) => `all expended ${r.resourceUnitId} uses`,
+    ),
+    Match.when(
+      { kind: "expended_points_up_to" },
+      (r) => `expended ${r.resourceUnitId} points up to ${r.cap.kind}`,
+    ),
+    Match.when(
+      { kind: "expended_spell_slots_by_combined_level" },
+      (r) =>
+        `expended spell slots, combined level up to ${r.combinedLevelCap.kind}, slot level < ${r.maximumSlotLevelExclusive}`,
+    ),
+    Match.when(
+      { kind: "expended_pact_slots_up_to" },
+      (r) =>
+        `expended pact slots up to ${r.cap.kind}` +
+        (r.recoverAllAtClassLevel === undefined
+          ? ""
+          : `, all at class level ${r.recoverAllAtClassLevel}`),
+    ),
+    Match.exhaustive,
+  );
+  const limit =
+    recovery.limit === undefined
+      ? ""
+      : `, once until ${recovery.limit.rest} rest finished`;
+  return `${when}: ${recovers}${recovery.optional ? " (optional)" : ""}${limit}`;
 }
 
 function describeResourceExchange(exchange: ResourceExchange): string {

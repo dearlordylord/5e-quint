@@ -3441,7 +3441,11 @@ describe("level 5 SDK tracer bullets", () => {
       },
     ]);
     expect(rested.restFeatureUses).toEqual([
-      { tag: "sorcerousRestoration", usedSinceLongRest: true },
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("sorcerer_sorcerous_restoration"),
+        usedSinceLongRest: true,
+      },
     ]);
     expect(characterSheetResources(rested, unitLibrary)).toMatchObject({
       _tag: "Success",

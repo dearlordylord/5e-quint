@@ -22,7 +22,6 @@ import {
   isClassLevelLinearPerLevel,
   isClassLevelThresholdTiers,
   progressionClassUnitIds,
-  SORCERER_FONT_OF_MAGIC_UNIT_ID,
   thresholdTierValueAtClassLevel,
   type CharacterBuildProjection,
   type CharacterBuildResource,
@@ -46,8 +45,9 @@ import {
 import {
   numericSpellFreeCastCap,
   type ChargePoolResource,
+  type ResourceRecovery,
+  type ResourceRecoveryAmount,
   type RestResetCadence,
-  type SorcererSorcerousRestorationMechanics,
   type UnitRecord,
 } from "@dnd/surface/surface/types";
 import { Result, Match, Option } from "effect";
@@ -59,8 +59,14 @@ import {
 } from "./character-feature-projection.ts";
 import { recoverCharacterSheetHitPoints } from "./hit-points.ts";
 import {
-  SORCEROUS_RESTORATION_REST_FEATURE_TAG,
-  UNCANNY_METABOLISM_REST_FEATURE_TAG,
+  featureResourceRecovery,
+  halfClassLevelCap,
+  mechanicsResourceRecovery,
+  resourceRecoveryUsedSinceLongRest,
+  restFeatureUsesAfterRecovery,
+} from "./resource-recovery-records.ts";
+import {
+  RESOURCE_RECOVERY_REST_FEATURE_TAG,
   characterSheetIssue,
   getRequiredUnit,
   isCharacterSheetPointPoolResourceUnitId,
@@ -260,8 +266,9 @@ export function characterSheetMonkUncannyMetabolismUseState(
 
   return Result.succeed({
     ...facts.success,
-    usedSinceLongRest: sheet.restFeatureUses.some(
-      (use) => use.tag === UNCANNY_METABOLISM_REST_FEATURE_TAG,
+    usedSinceLongRest: resourceRecoveryUsedSinceLongRest(
+      sheet,
+      facts.success.unitId,
     ),
   });
 }
@@ -315,7 +322,8 @@ export function useMonkUncannyMetabolismWhenRollingInitiative<
     restFeatureUses: [
       ...healed.success.restFeatureUses,
       {
-        tag: UNCANNY_METABOLISM_REST_FEATURE_TAG,
+        tag: RESOURCE_RECOVERY_REST_FEATURE_TAG,
+        featureUnitId: useState.success.unitId,
         usedSinceLongRest: true,
       },
     ],
@@ -561,13 +569,15 @@ export function replacePointPoolResourceExpenditure(input: {
   return next;
 }
 
-type CharacterSheetSorcerousRestorationFeature =
-  CharacterSheetClassFeatureFacts & {
-    readonly className: "sorcerer";
-    readonly mechanics: SorcererSorcerousRestorationMechanics;
-  };
-export type CharacterSheetSorcerousRestorationProfile = {
-  readonly feature: CharacterSheetSorcerousRestorationFeature;
+type PointPoolRecovery = ResourceRecovery & {
+  readonly recovers: Extract<
+    ResourceRecoveryAmount,
+    { readonly kind: "expended_points_up_to" }
+  >;
+};
+type CharacterSheetSorcerousRestorationProfile = {
+  readonly featureUnitId: UnitRecord["id"];
+  readonly recovery: PointPoolRecovery;
   readonly ownerClassLevel: number;
 };
 
@@ -1049,22 +1059,50 @@ function resetCadenceWithUseCountResourceRecovery(
   resourceUnitId: CharacterBuildResource["unitId"],
   baseResetCadence: RestResetCadence | undefined,
 ): RestResetCadence | undefined {
-  const recoveryFeatures = characterBuildFeatureUnitIds(
-    build,
-    unitLibrary,
-  ).flatMap((featureUnitId) => {
-    const featureUnit = unitLibrary.getUnit(featureUnitId);
-    if (Option.isNone(featureUnit)) return [];
-    const projection = projectCharacterSheetClassFeature(featureUnit.value);
-    return Option.isSome(projection) &&
-      projection.value.mechanics.family === "use_count_resource_recovery" &&
-      projection.value.mechanics.resourceUnitId === resourceUnitId
-      ? [projection.value.mechanics]
-      : [];
-  });
-  return recoveryFeatures.length > 0
-    ? recoveryFeatures[0]?.restRecovery.resetCadence
-    : baseResetCadence;
+  return characterBuildFeatureUnitIds(build, unitLibrary)
+    .flatMap((featureUnitId) => {
+      const featureUnit = unitLibrary.getUnit(featureUnitId);
+      if (Option.isNone(featureUnit)) return [];
+      const recovery = featureResourceRecovery(featureUnit.value);
+      return recovery !== undefined &&
+        isAutomaticRestRecoveryOf(recovery, resourceUnitId)
+        ? [recovery.when.rest]
+        : [];
+    })
+    .reduce(resetCadenceWithRestRecovery, baseResetCadence);
+}
+
+/** A recovery of every expended use of the resource whenever a rest ends. */
+function isAutomaticRestRecoveryOf(
+  recovery: ResourceRecovery,
+  resourceUnitId: CharacterBuildResource["unitId"],
+): recovery is ResourceRecovery & {
+  readonly when: { readonly kind: "finish_rest" };
+} {
+  return (
+    !recovery.optional &&
+    recovery.limit === undefined &&
+    recovery.when.kind === "finish_rest" &&
+    recovery.recovers.kind === "all_expended_uses" &&
+    recovery.recovers.resourceUnitId === resourceUnitId
+  );
+}
+
+/** The reset cadence once every expended use also returns at the end of `rest`. */
+function resetCadenceWithRestRecovery(
+  cadence: RestResetCadence | undefined,
+  rest: "short" | "long",
+): RestResetCadence | undefined {
+  if (cadence === undefined) {
+    return { kind: rest === "short" ? "short_rest" : "long_rest" };
+  }
+  const allReturnAtShortRest =
+    rest === "short" ||
+    cadence.kind === "short_rest" ||
+    cadence.kind === "short_or_long_rest";
+  if (!allReturnAtShortRest) return cadence;
+  const allReturnAtLongRest = rest === "long" || cadence.kind !== "short_rest";
+  return { kind: allReturnAtLongRest ? "short_or_long_rest" : "short_rest" };
 }
 
 function classFeaturePointPoolResourcesForBuild(
@@ -1114,8 +1152,9 @@ export function recoverSorceryPointsWithSorcerousRestoration<
   /* v8 ignore next -- @preserve -- Sorcerous Restoration profile rejection is malformed build/catalog correlation. */
   if (Result.isFailure(profile)) return Result.fail(profile.failure);
   if (
-    input.sheet.restFeatureUses.some(
-      (use) => use.tag === SORCEROUS_RESTORATION_REST_FEATURE_TAG,
+    resourceRecoveryUsedSinceLongRest(
+      input.sheet,
+      profile.success.featureUnitId,
     )
   ) {
     return characterSheetIssue(
@@ -1133,7 +1172,7 @@ export function recoverSorceryPointsWithSorcerousRestoration<
   /* v8 ignore next -- @preserve -- Sorcery Point projection rejection is malformed build/resource correlation. */
   if (Result.isFailure(resources)) return Result.fail(resources.failure);
   const sorceryPointResourceUnitId =
-    profile.success.feature.mechanics.resource.resourceUnitId;
+    profile.success.recovery.recovers.resourceUnitId;
   const sorceryPoints = resources.success.find(
     (resource): resource is CharacterSheetSorceryPointPoolResourceState =>
       resource.tag === "pointPoolResource" &&
@@ -1158,10 +1197,13 @@ export function recoverSorceryPointsWithSorcerousRestoration<
     );
   }
   /* v8 ignore stop -- @preserve */
-  const recoveryCap = sorcerousRestorationRecoveryCap(profile.success);
+  const recoveryCap = halfClassLevelCap(
+    profile.success.recovery.recovers.cap,
+    profile.success.ownerClassLevel,
+  );
   if (input.recoverSorceryPoints > recoveryCap) {
     return characterSheetIssue(
-      "Sorcerous Restoration cannot recover more than half Sorcerer level rounded down.",
+      "Sorcerous Restoration cannot recover more than the feature's half class level cap.",
     );
   }
   return Result.succeed({
@@ -1173,17 +1215,15 @@ export function recoverSorceryPointsWithSorcerousRestoration<
         sorceryPoints.expended - input.recoverSorceryPoints,
       ),
     }),
-    restFeatureUses: [
-      ...input.sheet.restFeatureUses,
-      {
-        tag: SORCEROUS_RESTORATION_REST_FEATURE_TAG,
-        usedSinceLongRest: true,
-      },
-    ],
+    restFeatureUses: restFeatureUsesAfterRecovery({
+      restFeatureUses: input.sheet.restFeatureUses,
+      featureUnitId: profile.success.featureUnitId,
+      recovery: profile.success.recovery,
+    }),
   });
 }
 
-export function sorcerousRestorationProfileForBuild(
+function sorcerousRestorationProfileForBuild(
   build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
@@ -1192,76 +1232,72 @@ export function sorcerousRestorationProfileForBuild(
 > {
   const profiles: CharacterSheetSorcerousRestorationProfile[] = [];
   for (const unitId of characterBuildFeatureUnitIds(build, unitLibrary)) {
-    const unit = getRequiredUnit(unitLibrary, unitId);
-    /* v8 ignore next -- @preserve -- A build-owned Sorcerous Restoration feature id must resolve in the same Unit catalog. */
-    if (Result.isFailure(unit)) return Result.fail(unit.failure);
-    const projection = projectCharacterSheetClassFeature(unit.success);
-    if (!isSorcerousRestorationFeatureOption(projection)) continue;
-    const ownerClassLevel = classFeatureOwnerLevel(
-      { build, unitLibrary },
-      projection.value,
-    );
-    /* v8 ignore start -- @preserve -- Malformed admitted build: Sorcerous Restoration feature ownership requires its correlated Sorcerer class in progression. */
-    if (Result.isFailure(ownerClassLevel))
-      return Result.fail(ownerClassLevel.failure);
-    /* v8 ignore stop -- @preserve */
-    profiles.push({
-      feature: projection.value,
-      ownerClassLevel: ownerClassLevel.success,
+    const profile = sorcerousRestorationProfileForFeature({
+      build,
+      unitLibrary,
+      unitId,
     });
+    /* v8 ignore next -- @preserve -- Malformed admitted build: see sorcerousRestorationProfileForFeature. */
+    if (Result.isFailure(profile)) return Result.fail(profile.failure);
+    if (Option.isSome(profile.success)) profiles.push(profile.success.value);
   }
-  if (profiles.length === 0) {
-    return characterSheetIssue(
-      "Sorcerous Restoration requires the Sorcerer level 5 feature.",
-    );
-  }
-  /* v8 ignore start -- @preserve -- Malformed admitted build: more than one Sorcerous Restoration feature survived support admission. */
-  if (profiles.length > 1) {
-    return characterSheetIssue(
-      "Character Sheet supports only one Sorcerous Restoration feature.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const profile = profiles[0];
-  /* v8 ignore start -- @preserve -- The nonempty profile check above makes an absent first Sorcerous Restoration profile impossible. */
+  const [profile, ...otherProfiles] = profiles;
   if (profile === undefined) {
     return characterSheetIssue(
       "Sorcerous Restoration requires the Sorcerer level 5 feature.",
+    );
+  }
+  /* v8 ignore start -- @preserve -- Malformed admitted build: more than one Short Rest Point Pool recovery feature survived support admission. */
+  if (otherProfiles.length > 0) {
+    return characterSheetIssue(
+      "Character Sheet supports only one Sorcerous Restoration feature.",
     );
   }
   /* v8 ignore stop -- @preserve */
   return Result.succeed(profile);
 }
 
-function isSorcerousRestorationFeature(
-  facts: CharacterSheetClassFeatureFacts,
-): facts is CharacterSheetSorcerousRestorationFeature {
-  return (
-    facts.className === "sorcerer" &&
-    facts.mechanics.family === "sorcery_point_short_rest_recovery" &&
-    facts.mechanics.recoveryTrigger === "short_rest" &&
-    facts.mechanics.resource.kind === "point_pool" &&
-    facts.mechanics.resource.resourceUnitId ===
-      SORCERER_FONT_OF_MAGIC_UNIT_ID &&
-    facts.mechanics.recoveryCap.kind === "half_class_level_rounded_down" &&
-    facts.mechanics.resetCadence.kind === "long_rest"
+function sorcerousRestorationProfileForFeature(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+  readonly unitId: UnitRecord["id"];
+}): Result.Result<
+  Option.Option<CharacterSheetSorcerousRestorationProfile>,
+  CharacterSheetIssue
+> {
+  const unit = getRequiredUnit(input.unitLibrary, input.unitId);
+  /* v8 ignore next -- @preserve -- A build-owned feature id must resolve in the same Unit catalog. */
+  if (Result.isFailure(unit)) return Result.fail(unit.failure);
+  const projection = projectCharacterSheetClassFeature(unit.success);
+  if (Option.isNone(projection)) return Result.succeed(Option.none());
+  const recovery = mechanicsResourceRecovery(projection.value.mechanics);
+  if (recovery === undefined || !isShortRestPointPoolRecovery(recovery)) {
+    return Result.succeed(Option.none());
+  }
+  const ownerClassLevel = classFeatureOwnerLevel(
+    { build: input.build, unitLibrary: input.unitLibrary },
+    projection.value,
+  );
+  /* v8 ignore start -- @preserve -- Malformed admitted build: a Point Pool recovery feature's ownership requires its correlated class in progression. */
+  if (Result.isFailure(ownerClassLevel))
+    return Result.fail(ownerClassLevel.failure);
+  /* v8 ignore stop -- @preserve */
+  return Result.succeed(
+    Option.some({
+      featureUnitId: input.unitId,
+      recovery,
+      ownerClassLevel: ownerClassLevel.success,
+    }),
   );
 }
 
-function isSorcerousRestorationFeatureOption(
-  feature: Option.Option<CharacterSheetClassFeatureFacts>,
-): feature is Option.Some<CharacterSheetSorcerousRestorationFeature> {
-  return Option.isSome(feature) && isSorcerousRestorationFeature(feature.value);
-}
-
-function sorcerousRestorationRecoveryCap(
-  profile: CharacterSheetSorcerousRestorationProfile,
-): ResourceCount {
-  return Match.value(profile.feature.mechanics.recoveryCap.kind).pipe(
-    Match.when("half_class_level_rounded_down", () =>
-      resourceCount(Math.floor(profile.ownerClassLevel / 2)),
-    ),
-    Match.exhaustive,
+function isShortRestPointPoolRecovery(
+  recovery: ResourceRecovery,
+): recovery is PointPoolRecovery {
+  return (
+    recovery.when.kind === "finish_rest" &&
+    recovery.when.rest === "short" &&
+    recovery.recovers.kind === "expended_points_up_to"
   );
 }
 

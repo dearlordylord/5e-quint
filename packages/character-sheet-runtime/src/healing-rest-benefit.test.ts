@@ -545,7 +545,11 @@ describe("Character Sheet runtime / healing and rest benefit spells", () => {
         },
       ],
       [
-        { tag: "sorcerousRestoration", usedSinceLongRest: true },
+        {
+          tag: "resourceRecovery",
+          featureUnitId: authoredUnitId("sorcerer_sorcerous_restoration"),
+          usedSinceLongRest: true,
+        },
         {
           tag: "spellRecipientRestLockout",
           spellId: "prayer_of_healing",

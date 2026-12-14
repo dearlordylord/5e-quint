@@ -56,10 +56,10 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 677,
+      "accepted": 676,
       "accepted-no-battle-effect": 606,
       "battle-runtime-required": 82,
-      "owner-evidence-required": 146
+      "owner-evidence-required": 147
     },
     "rowsByCatalogAdmission": {
       "installed": 1176,
@@ -78,8 +78,8 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 64,
-      "catalog-installed-owner-evidence-present": 681,
-      "catalog-installed-owner-evidence-required": 2,
+      "catalog-installed-owner-evidence-present": 680,
+      "catalog-installed-owner-evidence-required": 3,
       "catalog-only/dead-for-now": 351,
       "class-progression-follow-up-required": 80,
       "missing-authored-record": 82,
@@ -21518,7 +21518,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "owner-evidence-required"
         },
         "battleReadinessClosure": {
           "state": "not-recorded"
@@ -21527,7 +21527,7 @@
           "state": "installed",
           "unitId": "warlock_magical_cunning"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-installed-owner-evidence-required",
         "unitProfile": {
           "disposition": "supported-profile",
           "state": "recorded"

@@ -4015,11 +4015,12 @@
   "metrics": {
     "productReadiness": {
       "denominator": 610,
-      "numerator": 610,
-      "percent": "100%",
+      "numerator": 609,
+      "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 449,
-        "accepted-no-battle-effect": 161
+        "accepted": 448,
+        "accepted-no-battle-effect": 161,
+        "owner-evidence-required": 1
       }
     },
     "rulesKernelCoveredProfileJoin": {

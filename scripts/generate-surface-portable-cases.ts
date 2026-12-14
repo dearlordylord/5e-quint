@@ -673,6 +673,19 @@ function buildDocument(repositoryRoot: string): PortableCaseDocument {
     pactSlotRecovery?.mechanics,
     "Magical Cunning mechanics",
   );
+  const pactRecovery = requireObject(
+    recoveryMechanics.recovery,
+    "Magical Cunning recovery",
+  );
+  const pactRecovers = requireObject(
+    pactRecovery.recovers,
+    "Magical Cunning recovered amount",
+  );
+  const pactRecoversBase = Object.fromEntries(
+    Object.entries(pactRecovers).filter(
+      ([key]) => key !== "recoverAllAtClassLevel",
+    ),
+  );
   const pactSlotRecoveryCases = [
     { name: "Pact Slot recovery upgrade follows acquisition", level: 20 },
     { name: "Pact Slot recovery upgrade equals acquisition", level: 2 },
@@ -685,9 +698,14 @@ function buildDocument(repositoryRoot: string): PortableCaseDocument {
           ...pactSlotRecovery,
           mechanics: {
             ...recoveryMechanics,
-            recoveryCap: {
-              kind: "half_maximum_rounded_up",
-              ...(level === undefined ? {} : { recoverAllAtClassLevel: level }),
+            recovery: {
+              ...pactRecovery,
+              recovers: {
+                ...pactRecoversBase,
+                ...(level === undefined
+                  ? {}
+                  : { recoverAllAtClassLevel: level }),
+              },
             },
           },
         },

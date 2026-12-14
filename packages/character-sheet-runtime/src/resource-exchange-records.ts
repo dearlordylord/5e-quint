@@ -20,9 +20,9 @@ export function featureResourceExchanges(
   const projection = projectCharacterSheetClassFeature(unit);
   if (Option.isNone(projection)) return [];
   const mechanics = projection.value.mechanics;
-  return mechanics.family === "use_count_resource_recovery" ||
-    mechanics.family === "resource_exchanges"
-    ? mechanics.exchanges
+  if (mechanics.family === "resource_exchanges") return mechanics.exchanges;
+  return mechanics.family === "resource_recovery"
+    ? (mechanics.exchanges ?? [])
     : [];
 }
 

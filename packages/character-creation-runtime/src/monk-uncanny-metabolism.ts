@@ -28,21 +28,17 @@ type MonkUncannyMetabolismFeature = ClassFeatureRecord & {
     ClassFeatureRecord["mechanics"],
     { readonly family: "initiative_focus_recovery" }
   > & {
-    readonly trigger: { readonly kind: "roll_initiative" };
-    readonly optional: true;
     readonly recovery: {
-      readonly kind: "recover_all_expended_uses";
-      readonly resourceUnitId: UnitRecord["id"];
-    };
-    readonly healing: {
-      readonly kind: "heal_hp";
-      readonly target: "self";
-      readonly amount: {
-        readonly kind: "monk_martial_arts_die_plus_monk_level";
-        readonly martialArtsUnitId: UnitRecord["id"];
+      readonly when: { readonly kind: "roll_initiative" };
+      readonly recovers: {
+        readonly kind: "all_expended_uses";
+        readonly resourceUnitId: UnitRecord["id"];
+      };
+      readonly limit: {
+        readonly kind: "once_until_rest_finished";
+        readonly rest: "long";
       };
     };
-    readonly resetCadence: { readonly kind: "long_rest" };
   };
 };
 
@@ -71,7 +67,7 @@ type MonkMartialArtsDieGrant = ReplaceDamageDieGrant & {
 export type CharacterBuildMonkUncannyMetabolismFacts = {
   readonly unitId: typeof MONK_UNCANNY_METABOLISM_UNIT_ID;
   readonly trigger: "roll_initiative";
-  readonly optional: true;
+  readonly optional: boolean;
   readonly oncePerLongRestUse: {
     readonly resetCadence: { readonly kind: "long_rest" };
   };
@@ -134,7 +130,7 @@ export function characterBuildMonkUncannyMetabolismFacts(input: {
     );
   }
   if (
-    featureUnit.value.mechanics.recovery.resourceUnitId !==
+    featureUnit.value.mechanics.recovery.recovers.resourceUnitId !==
     focusFacts.success.unitId
   ) {
     return monkUncannyMetabolismFactsIssue(
@@ -178,10 +174,10 @@ export function characterBuildMonkUncannyMetabolismFacts(input: {
 
   return Result.succeed({
     unitId: MONK_UNCANNY_METABOLISM_UNIT_ID,
-    trigger: featureUnit.value.mechanics.trigger.kind,
-    optional: true,
+    trigger: featureUnit.value.mechanics.recovery.when.kind,
+    optional: featureUnit.value.mechanics.recovery.optional,
     oncePerLongRestUse: {
-      resetCadence: featureUnit.value.mechanics.resetCadence,
+      resetCadence: { kind: "long_rest" },
     },
     focusRecovery: {
       resourceUnitId: focusFacts.success.unitId,
@@ -199,18 +195,21 @@ export function characterBuildMonkUncannyMetabolismFacts(input: {
 function isMonkUncannyMetabolismFeature(
   unit: UnitRecord,
 ): unit is MonkUncannyMetabolismFeature {
+  if (
+    unit.kind !== "class_feature" ||
+    unit.className !== "monk" ||
+    unit.mechanics.family !== "initiative_focus_recovery"
+  ) {
+    return false;
+  }
+  const { recovery, healing } = unit.mechanics;
   return (
-    unit.kind === "class_feature" &&
-    unit.className === "monk" &&
-    unit.mechanics.family === "initiative_focus_recovery" &&
-    unit.mechanics.trigger.kind === "roll_initiative" &&
-    unit.mechanics.optional === true &&
-    unit.mechanics.recovery.kind === "recover_all_expended_uses" &&
-    unit.mechanics.healing.kind === "heal_hp" &&
-    unit.mechanics.healing.target === "self" &&
-    unit.mechanics.healing.amount.kind ===
-      "monk_martial_arts_die_plus_monk_level" &&
-    unit.mechanics.resetCadence.kind === "long_rest"
+    recovery.when.kind === "roll_initiative" &&
+    recovery.recovers.kind === "all_expended_uses" &&
+    recovery.limit?.rest === "long" &&
+    healing.kind === "heal_hp" &&
+    healing.target === "self" &&
+    healing.amount.kind === "monk_martial_arts_die_plus_monk_level"
   );
 }
 

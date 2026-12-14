@@ -10494,11 +10494,12 @@
   "metrics": {
     "productReadiness": {
       "denominator": 1070,
-      "numerator": 1070,
-      "percent": "100%",
+      "numerator": 1069,
+      "percent": "99.9%",
       "rowsByStatus": {
-        "accepted": 653,
-        "accepted-no-battle-effect": 417
+        "accepted": 652,
+        "accepted-no-battle-effect": 417,
+        "owner-evidence-required": 1
       }
     },
     "rulesKernelCoveredProfileJoin": {

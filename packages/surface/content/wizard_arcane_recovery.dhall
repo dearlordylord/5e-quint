@@ -10,12 +10,16 @@ let arcaneRecovery =
           }
 
       , mechanics =
-          { family = "rest_spell_slot_recovery"
-          , recoveryTrigger = "short_rest"
-          , resetCadence = { kind = "long_rest" }
-          , recoveredSlotLevelCap =
-              { kind = "half_class_level_rounded_up"
-              , maximumSlotLevelExclusive = 6
+          { family = "resource_recovery"
+          , recovery =
+              { when = { kind = "finish_rest", rest = "short" }
+              , optional = True
+              , recovers =
+                  { kind = "expended_spell_slots_by_combined_level"
+                  , combinedLevelCap = { kind = "half_class_level_rounded_up" }
+                  , maximumSlotLevelExclusive = 6
+                  }
+              , limit = { kind = "once_until_rest_finished", rest = "long" }
               }
           }
       }

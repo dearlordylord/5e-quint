@@ -705,7 +705,10 @@ describe("class-feature projection boundaries", () => {
         ...uncannyMetabolism.mechanics,
         recovery: {
           ...uncannyMetabolism.mechanics.recovery,
-          resourceUnitId: authoredUnitId("synthetic_focus_resource"),
+          recovers: {
+            kind: "all_expended_uses" as const,
+            resourceUnitId: authoredUnitId("synthetic_focus_resource"),
+          },
         },
       },
     });

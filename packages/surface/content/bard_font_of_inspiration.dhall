@@ -4,9 +4,12 @@
 , className = "bard"
 , acquiredAtLevel = 5
 , provenance = { kind = "srd-5.2.1", section = "classes.md:908-912" }
-, mechanics = { family = "use_count_resource_recovery"
-          , resourceUnitId = "bard_bardic_inspiration"
-          , restRecovery = { resetCadence = { kind = "short_or_long_rest" }, amount = "all_expended" }
+, mechanics = { family = "resource_recovery"
+          , recovery =
+            { when = { kind = "finish_rest", rest = "short" }
+            , optional = False
+            , recovers = { kind = "all_expended_uses", resourceUnitId = "bard_bardic_inspiration" }
+            }
           , exchanges =
             [ { actionCost = "none"
               , spend = { kind = "spell_slot" }

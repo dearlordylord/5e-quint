@@ -1189,28 +1189,6 @@ type DruidWildCompanionSpellCastMechanicsCodec = Schema.Struct<
 export const DruidWildCompanionSpellCastMechanicsSchema: DruidWildCompanionSpellCastMechanicsCodec =
   Schema.Struct(druidWildCompanionSpellCastMechanicsFields);
 
-const warlockPactSlotRecoveryMechanicsFields = codecFields({
-  family: Schema.Literal("pact_slot_recovery"),
-  activationCost: Schema.Struct({
-    kind: Schema.Literal("one_minute_rite"),
-  }),
-  resource: Schema.Struct({
-    kind: Schema.Literal("pact_slots"),
-    source: Schema.Literal("class_record_pact_magic"),
-  }),
-  requiresExpendedSlots: Schema.Literal(true),
-  recoveryCap: Schema.Struct({
-    kind: Schema.Literal("half_maximum_rounded_up"),
-    recoverAllAtClassLevel: Schema.optionalKey(CharacterClassLevelSchema),
-  }),
-  resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
-});
-type WarlockPactSlotRecoveryMechanicsCodec = Schema.Struct<
-  typeof warlockPactSlotRecoveryMechanicsFields
->;
-export const WarlockPactSlotRecoveryMechanicsSchema: WarlockPactSlotRecoveryMechanicsCodec =
-  Schema.Struct(warlockPactSlotRecoveryMechanicsFields);
-
 const RestTriggeredExhaustionReductionMechanicsSchema = Schema.Struct({
   family: Schema.Literal("rest_triggered_exhaustion_reduction"),
   trigger: RestFinishedTriggerSchema,
@@ -1268,27 +1246,75 @@ type SpellbookRitualAccessMechanicsCodec = Schema.Struct<
 export const SpellbookRitualAccessMechanicsSchema: SpellbookRitualAccessMechanicsCodec =
   Schema.Struct(spellbookRitualAccessMechanicsFields);
 
-const restSpellSlotRecoveryFields = {
-  recoveryTrigger: Schema.Literal("short_rest"),
-  resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
-  recoveredSlotLevelCap: Schema.Struct({
-    kind: Schema.Literal("half_class_level_rounded_up"),
+/** A use limit that lasts until the named rest is finished. */
+export const RestUseLimitSchema = Schema.Struct({
+  kind: Schema.Literal("once_until_rest_finished"),
+  rest: Schema.Literal("long"),
+});
+
+/** A cap of half the owning class's level, rounded as the record says. */
+const HalfClassLevelCapSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("half_class_level_rounded_down") }),
+  Schema.Struct({ kind: Schema.Literal("half_class_level_rounded_up") }),
+]);
+export type HalfClassLevelCap = Schema.Schema.Type<
+  typeof HalfClassLevelCapSchema
+>;
+
+/** When a recovery is offered: at a rest's end, on rolling Initiative, or by its own activation. */
+const ResourceRecoveryWhenSchema = Schema.Union([
+  RestFinishedTriggerSchema,
+  Schema.Struct({ kind: Schema.Literal("roll_initiative") }),
+  Schema.Struct({
+    kind: Schema.Literal("activation"),
+    activationCost: Schema.Struct({ kind: Schema.Literal("one_minute_rite") }),
+  }),
+]);
+
+/** What a recovery gives back. */
+export const ResourceRecoveryAmountSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("all_expended_uses"),
+    resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("expended_points_up_to"),
+    resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
+    cap: HalfClassLevelCapSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("expended_spell_slots_by_combined_level"),
+    combinedLevelCap: HalfClassLevelCapSchema,
     maximumSlotLevelExclusive: Schema.Literal(6),
   }),
-};
-const restSpellSlotRecoveryMechanicsFields = codecFields({
-  family: Schema.Literal("rest_spell_slot_recovery"),
-  ...restSpellSlotRecoveryFields,
-});
-type RestSpellSlotRecoveryMechanicsCodec = Schema.Struct<
-  typeof restSpellSlotRecoveryMechanicsFields
+  Schema.Struct({
+    kind: Schema.Literal("expended_pact_slots_up_to"),
+    cap: Schema.Struct({ kind: Schema.Literal("half_maximum_rounded_up") }),
+    recoverAllAtClassLevel: exactOptional(CharacterClassLevelSchema),
+  }),
+]);
+export type ResourceRecoveryAmount = Schema.Schema.Type<
+  typeof ResourceRecoveryAmountSchema
 >;
-export const RestSpellSlotRecoveryMechanicsSchema: RestSpellSlotRecoveryMechanicsCodec =
-  Schema.Struct(restSpellSlotRecoveryMechanicsFields);
+
+/**
+ * One feature-owned recovery of an expended resource, read from the record:
+ * when it is offered, whether the character may decline it, what it gives
+ * back, and how often it can be used.
+ */
+export const ResourceRecoverySchema = Schema.Struct({
+  when: ResourceRecoveryWhenSchema,
+  optional: Schema.Boolean,
+  recovers: ResourceRecoveryAmountSchema,
+  limit: exactOptional(RestUseLimitSchema),
+});
+export type ResourceRecovery = Schema.Schema.Type<
+  typeof ResourceRecoverySchema
+>;
 
 const circleSpellRecoveryMechanicsFields = codecFields({
   family: Schema.Literal("circle_spell_recovery"),
-  ...restSpellSlotRecoveryFields,
+  recovery: ResourceRecoverySchema,
   preparedSpellFreeCast: Schema.Struct({
     sourceUnitId: surfaceExactDependency(
       "druid_circle_of_the_land_spells",
@@ -1310,27 +1336,6 @@ type CircleSpellRecoveryMechanicsCodec = Schema.Struct<
 >;
 const CircleSpellRecoveryMechanicsSchema: CircleSpellRecoveryMechanicsCodec =
   Schema.Struct(circleSpellRecoveryMechanicsFields);
-
-const sorcererSorcerousRestorationMechanicsFields = codecFields({
-  family: Schema.Literal("sorcery_point_short_rest_recovery"),
-  recoveryTrigger: Schema.Literal("short_rest"),
-  resource: Schema.Struct({
-    kind: Schema.Literal("point_pool"),
-    resourceUnitId: surfaceDependency(
-      Schema.Literal("sorcerer_font_of_magic"),
-      "resource-link",
-    ),
-  }),
-  recoveryCap: Schema.Struct({
-    kind: Schema.Literal("half_class_level_rounded_down"),
-  }),
-  resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
-});
-type SorcererSorcerousRestorationMechanicsCodec = Schema.Struct<
-  typeof sorcererSorcerousRestorationMechanicsFields
->;
-export const SorcererSorcerousRestorationMechanicsSchema: SorcererSorcerousRestorationMechanicsCodec =
-  Schema.Struct(sorcererSorcerousRestorationMechanicsFields);
 
 const WizardSpellbookLearningEligibilitySchema = Schema.Struct({
   className: Schema.Literal("wizard"),
@@ -1505,21 +1510,13 @@ const MonkUncannyMetabolismHealingAmountSchema = Schema.Struct({
 
 const monkInitiativeFocusRecoveryMechanicsFields = codecFields({
   family: Schema.Literal("initiative_focus_recovery"),
-  trigger: Schema.Struct({ kind: Schema.Literal("roll_initiative") }),
-  optional: Schema.Literal(true),
-  recovery: Schema.Struct({
-    kind: Schema.Literal("recover_all_expended_uses"),
-    resourceUnitId: surfaceDependency(
-      Schema.Literal("monk_monks_focus"),
-      "resource-link",
-    ),
-  }),
+  recovery: ResourceRecoverySchema,
+  /** Healing gained when the recovery is used. */
   healing: Schema.Struct({
     kind: Schema.Literal("heal_hp"),
     target: Schema.Literal("self"),
     amount: MonkUncannyMetabolismHealingAmountSchema,
   }),
-  resetCadence: Schema.Struct({ kind: Schema.Literal("long_rest") }),
 });
 type MonkInitiativeFocusRecoveryMechanicsCodec = Schema.Struct<
   typeof monkInitiativeFocusRecoveryMechanicsFields
@@ -2447,10 +2444,7 @@ const ResourceExchangeGainSchema = Schema.Union([
 
 const ResourceExchangeLimitSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("once_per_own_turn") }),
-  Schema.Struct({
-    kind: Schema.Literal("once_until_rest_finished"),
-    rest: Schema.Literal("long"),
-  }),
+  RestUseLimitSchema,
 ]);
 
 /** One no-action trade of one resource for another, read from the record. */
@@ -2500,22 +2494,18 @@ export type ResourceExchangesMechanics =
 export const ResourceExchangesMechanicsSchema: ResourceExchangesMechanicsCodec =
   Schema.Struct(resourceExchangesMechanicsFields);
 
-const useCountResourceRecoveryMechanicsFields = codecFields({
-  family: Schema.Literal("use_count_resource_recovery"),
-  resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
-  restRecovery: Schema.Struct({
-    resetCadence: Schema.Struct({ kind: Schema.Literal("short_or_long_rest") }),
-    amount: Schema.Literal("all_expended"),
-  }),
-  exchanges: ResourceExchangesSchema,
+const resourceRecoveryMechanicsFields = codecFields({
+  family: Schema.Literal("resource_recovery"),
+  recovery: ResourceRecoverySchema,
+  exchanges: exactOptional(ResourceExchangesSchema),
 });
-type UseCountResourceRecoveryMechanicsCodec = Schema.Struct<
-  typeof useCountResourceRecoveryMechanicsFields
+type ResourceRecoveryMechanicsCodec = Schema.Struct<
+  typeof resourceRecoveryMechanicsFields
 >;
-export type UseCountResourceRecoveryMechanics =
-  Schema.Schema.Type<UseCountResourceRecoveryMechanicsCodec>;
-export const UseCountResourceRecoveryMechanicsSchema: UseCountResourceRecoveryMechanicsCodec =
-  Schema.Struct(useCountResourceRecoveryMechanicsFields);
+export type ResourceRecoveryMechanics =
+  Schema.Schema.Type<ResourceRecoveryMechanicsCodec>;
+export const ResourceRecoveryMechanicsSchema: ResourceRecoveryMechanicsCodec =
+  Schema.Struct(resourceRecoveryMechanicsFields);
 
 const preparedSpellRestReplacementMechanicsFields = codecFields({
   family: Schema.Literal("prepared_spell_rest_replacement"),
@@ -2618,12 +2608,10 @@ const classFeatureMechanicsMembers = codecMembers(
   ClassSpellcastingProjectionMechanicsSchema,
   WeaponMasteryChoiceMechanicsSchema,
   SpellbookRitualAccessMechanicsSchema,
-  RestSpellSlotRecoveryMechanicsSchema,
   CircleSpellRecoveryMechanicsSchema,
-  SorcererSorcerousRestorationMechanicsSchema,
   WizardSpellbookLearningMechanicsSchema,
   DruidWildCompanionSpellCastMechanicsSchema,
-  WarlockPactSlotRecoveryMechanicsSchema,
+  ResourceRecoveryMechanicsSchema,
   FailedAbilityCheckResourceBoostMechanicsSchema,
   D20TestFeatureDieMechanicsSchema,
   BonusActionHealingMovementRiderMechanicsSchema,
@@ -2657,7 +2645,6 @@ const classFeatureMechanicsMembers = codecMembers(
   SavingThrowProficiencyGrantMechanicsSchema,
   PotentCantripMechanicsSchema,
   PreparedSpellListExpansionMechanicsSchema,
-  UseCountResourceRecoveryMechanicsSchema,
   ResourceExchangesMechanicsSchema,
   ChosenPreparedSpellAccessMechanicsSchema,
   PreparedSpellRestReplacementMechanicsSchema,
@@ -2693,7 +2680,7 @@ export const ClassGeneralFeatureMechanicsSchema: ClassGeneralFeatureMechanicsCod
 const bardClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   PreparedSpellListExpansionMechanicsSchema,
-  UseCountResourceRecoveryMechanicsSchema,
+  ResourceRecoveryMechanicsSchema,
   ChosenPreparedSpellAccessMechanicsSchema,
 );
 type BardClassFeatureMechanicsCodec = Schema.Union<
@@ -2737,7 +2724,7 @@ const wizardClassFeatureMechanicsMembers = codecMembers(
   PreparedSpellRestReplacementMechanicsSchema,
   ClassGeneralFeatureMechanicsSchema,
   SpellbookRitualAccessMechanicsSchema,
-  RestSpellSlotRecoveryMechanicsSchema,
+  ResourceRecoveryMechanicsSchema,
   WizardSpellbookLearningMechanicsSchema,
   PotentCantripMechanicsSchema,
   SpellDamageRollAbilityModifierMechanicsSchema,
@@ -2845,7 +2832,7 @@ export const RogueClassFeatureMechanicsSchema: RogueClassFeatureMechanicsCodec =
 const sorcererClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   SorcererMetamagicMechanicsSchema,
-  SorcererSorcerousRestorationMechanicsSchema,
+  ResourceRecoveryMechanicsSchema,
 );
 type SorcererClassFeatureMechanicsCodec = Schema.Union<
   typeof sorcererClassFeatureMechanicsMembers
@@ -2859,7 +2846,7 @@ const warlockClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   FeatureChoiceMechanicsSchema,
   ClassSpellcastingProjectionMechanicsSchema,
-  WarlockPactSlotRecoveryMechanicsSchema,
+  ResourceRecoveryMechanicsSchema,
   EnemyZeroHitPointTemporaryHitPointsMechanicsSchema,
   D20TestFeatureDieMechanicsSchema,
 );
@@ -4707,27 +4694,29 @@ const maximumAcquisitionLevel = (upgradeLevel: number) => upgradeLevel - 1;
 type PactSlotRecoveryUpgradeSubject = {
   readonly acquiredAtLevel: number;
   readonly mechanics:
-    | Pick<
-        WarlockPactSlotRecoveryMechanicsCodec["Encoded"],
-        "family" | "recoveryCap"
-      >
+    | Pick<ResourceRecoveryMechanicsCodec["Encoded"], "family" | "recovery">
     | {
         readonly family: Exclude<
           WarlockClassFeatureMechanics["family"],
-          typeof warlockPactSlotRecoveryMechanicsFields.family.literal
+          typeof resourceRecoveryMechanicsFields.family.literal
         >;
       };
 };
 
+const pactSlotRecoverAllAtClassLevel = (
+  mechanics: PactSlotRecoveryUpgradeSubject["mechanics"],
+): number | undefined =>
+  mechanics.family === resourceRecoveryMechanicsFields.family.literal &&
+  mechanics.recovery.recovers.kind === "expended_pact_slots_up_to"
+    ? mechanics.recovery.recovers.recoverAllAtClassLevel
+    : undefined;
+
 const pactSlotRecoveryUpgradeCheck =
   Schema.makeFilter<PactSlotRecoveryUpgradeSubject>(
     (feature) => {
-      if (
-        feature.mechanics.family !==
-        warlockPactSlotRecoveryMechanicsFields.family.literal
-      )
-        return true;
-      const { recoverAllAtClassLevel } = feature.mechanics.recoveryCap;
+      const recoverAllAtClassLevel = pactSlotRecoverAllAtClassLevel(
+        feature.mechanics,
+      );
       return (
         recoverAllAtClassLevel === undefined ||
         feature.acquiredAtLevel <=
@@ -4742,16 +4731,21 @@ const pactSlotRecoveryUpgradeCheck =
             required: ["mechanics"],
             properties: {
               mechanics: {
-                required: ["family", "recoveryCap"],
+                required: ["family", "recovery"],
                 properties: {
                   family: {
-                    const:
-                      warlockPactSlotRecoveryMechanicsFields.family.literal,
+                    const: resourceRecoveryMechanicsFields.family.literal,
                   },
-                  recoveryCap: {
-                    required: ["recoverAllAtClassLevel"],
+                  recovery: {
+                    required: ["recovers"],
                     properties: {
-                      recoverAllAtClassLevel: { const: level },
+                      recovers: {
+                        required: ["kind", "recoverAllAtClassLevel"],
+                        properties: {
+                          kind: { const: "expended_pact_slots_up_to" },
+                          recoverAllAtClassLevel: { const: level },
+                        },
+                      },
                     },
                   },
                 },

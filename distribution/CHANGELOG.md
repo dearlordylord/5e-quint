@@ -37,6 +37,30 @@ damage: "halfSpellDamageIfAny", additionalEffect }`; saved battles and Play
   `CharacterSheetFontOfMagicSpellSlotSource` are renamed
   `SPELL_SLOT_SOURCE_VALUES` and `CharacterSheetSpellSlotSource`.
 
+- Breaking: one resource recovery record. A `ResourceRecovery`
+  (`ResourceRecoverySchema`) names when a feature recovers (a finished rest,
+  rolling Initiative, or a one-minute rite), whether the recovery is
+  optional, what it recovers (all expended uses of a named resource, expended
+  points up to half the class level, expended Spell Slots up to a combined
+  level of half the class level and below a named slot level, or expended Pact
+  Magic slots up to half the maximum, or all of them from a named class level)
+  and an optional once-until-a-Long-Rest limit. The new `resource_recovery`
+  family replaces `use_count_resource_recovery`, `rest_spell_slot_recovery`,
+  `sorcery_point_short_rest_recovery` and `pact_slot_recovery` (Font of
+  Inspiration, Arcane Recovery, Sorcerous Restoration, Magical Cunning), and
+  `circle_spell_recovery` (Natural Recovery) and `initiative_focus_recovery`
+  (Uncanny Metabolism) carry the same `recovery`. The Character Sheet reads
+  the caps and the limit from the record instead of fixed values. The
+  `spellSlotRecovery`, `magicalCunning`, `uncannyMetabolism` and
+  `sorcerousRestoration` rest feature uses become one
+  `{ tag: "resourceRecovery", featureUnitId, usedSinceLongRest }`; saved
+  Character Sheets that hold the old tags must be migrated by hand. The
+  removed record schemas and types are `RestSpellSlotRecoveryMechanicsSchema`,
+  `SorcererSorcerousRestorationMechanicsSchema`,
+  `UseCountResourceRecoveryMechanicsSchema`,
+  `WarlockPactSlotRecoveryMechanicsSchema` and their types. Each feature keeps
+  its own sheet operation.
+
 - Rest-triggered features fire at the rest their record names. The
   `finish_rest` trigger of `rest_triggered_exhaustion_reduction` (Tireless) and
   `rest_triggered_heroic_inspiration` (Resourceful) accepts either rest

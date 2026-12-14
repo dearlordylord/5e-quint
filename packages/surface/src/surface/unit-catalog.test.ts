@@ -8033,17 +8033,19 @@ describe("SRD Unit catalog boundary", () => {
         className: "warlock",
         kind: "class_feature",
         mechanics: {
-          activationCost: { kind: "one_minute_rite" },
-          family: "pact_slot_recovery",
-          recoveryCap: {
-            kind: "half_maximum_rounded_up",
-            recoverAllAtClassLevel: 20,
-          },
-          requiresExpendedSlots: true,
-          resetCadence: { kind: "long_rest" },
-          resource: {
-            kind: "pact_slots",
-            source: "class_record_pact_magic",
+          family: "resource_recovery",
+          recovery: {
+            when: {
+              kind: "activation",
+              activationCost: { kind: "one_minute_rite" },
+            },
+            optional: true,
+            recovers: {
+              kind: "expended_pact_slots_up_to",
+              cap: { kind: "half_maximum_rounded_up" },
+              recoverAllAtClassLevel: 20,
+            },
+            limit: { kind: "once_until_rest_finished", rest: "long" },
           },
         },
         provenance: {
@@ -8068,9 +8070,12 @@ describe("SRD Unit catalog boundary", () => {
         acquiredAtLevel,
         mechanics: {
           ...magicalCunningInput.mechanics,
-          recoveryCap: {
-            ...magicalCunningInput.mechanics.recoveryCap,
-            recoverAllAtClassLevel,
+          recovery: {
+            ...magicalCunningInput.mechanics.recovery,
+            recovers: {
+              ...magicalCunningInput.mechanics.recovery.recovers,
+              recoverAllAtClassLevel,
+            },
           },
         },
       });
@@ -8185,13 +8190,16 @@ describe("SRD Unit catalog boundary", () => {
       className: "sorcerer",
       kind: "class_feature",
       mechanics: {
-        family: "sorcery_point_short_rest_recovery",
-        recoveryCap: { kind: "half_class_level_rounded_down" },
-        recoveryTrigger: "short_rest",
-        resetCadence: { kind: "long_rest" },
-        resource: {
-          kind: "point_pool",
-          resourceUnitId: "sorcerer_font_of_magic",
+        family: "resource_recovery",
+        recovery: {
+          when: { kind: "finish_rest", rest: "short" },
+          optional: true,
+          recovers: {
+            kind: "expended_points_up_to",
+            resourceUnitId: "sorcerer_font_of_magic",
+            cap: { kind: "half_class_level_rounded_down" },
+          },
+          limit: { kind: "once_until_rest_finished", rest: "long" },
         },
       },
       provenance: {
@@ -8348,13 +8356,15 @@ describe("SRD Unit catalog boundary", () => {
             kind: "heal_hp",
             target: "self",
           },
-          optional: true,
           recovery: {
-            kind: "recover_all_expended_uses",
-            resourceUnitId: "monk_monks_focus",
+            when: { kind: "roll_initiative" },
+            optional: true,
+            recovers: {
+              kind: "all_expended_uses",
+              resourceUnitId: "monk_monks_focus",
+            },
+            limit: { kind: "once_until_rest_finished", rest: "long" },
           },
-          resetCadence: { kind: "long_rest" },
-          trigger: { kind: "roll_initiative" },
         },
         provenance: {
           kind: "srd-5.2.1",

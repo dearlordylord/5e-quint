@@ -6380,11 +6380,12 @@
   "metrics": {
     "productReadiness": {
       "denominator": 816,
-      "numerator": 816,
-      "percent": "100%",
+      "numerator": 815,
+      "percent": "99.9%",
       "rowsByStatus": {
-        "accepted": 528,
-        "accepted-no-battle-effect": 288
+        "accepted": 527,
+        "accepted-no-battle-effect": 288,
+        "owner-evidence-required": 1
       }
     },
     "rulesKernelCoveredProfileJoin": {

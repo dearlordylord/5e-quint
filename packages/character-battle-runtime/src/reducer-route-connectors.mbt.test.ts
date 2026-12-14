@@ -887,7 +887,13 @@ function shortRestPreservesUncannyUseStateRoute(
     characterIdText: "character:route-uncanny-short-rest",
     build: featureResourceMonkBuild(2),
     currentHp: 15,
-    restFeatureUses: [{ tag: "uncannyMetabolism", usedSinceLongRest: true }],
+    restFeatureUses: [
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("monk_uncanny_metabolism"),
+        usedSinceLongRest: true,
+      },
+    ],
     resourceExpenditures: [
       {
         tag: "useCountResource",
@@ -911,7 +917,13 @@ function longRestClearsUncannyUseStateRoute(
     characterIdText: "character:route-uncanny-long-rest",
     build: featureResourceMonkBuild(2),
     currentHp: 15,
-    restFeatureUses: [{ tag: "uncannyMetabolism", usedSinceLongRest: true }],
+    restFeatureUses: [
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("monk_uncanny_metabolism"),
+        usedSinceLongRest: true,
+      },
+    ],
     resourceExpenditures: [
       {
         tag: "useCountResource",

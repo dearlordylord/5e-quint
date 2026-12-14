@@ -739,7 +739,7 @@
     },
     "packages/character-sheet-runtime/src/rests.ts": {
       "module/binding:completeLongRest": 19,
-      "module/binding:pactSlotRecoveryProfileForBuild": 13
+      "module/binding:pactSlotRecoveryProfileForBuild": 10
     },
     "packages/character-sheet-runtime/src/seeming.ts": {
       "module/binding:seemingInvocationFromSpell": 13,
@@ -748,7 +748,6 @@
     },
     "packages/character-sheet-runtime/src/sheet-lifecycle.ts": {
       "module/binding:rebuildCharacterSheet": 24,
-      "module/binding:restFeatureUseStateMatchesBuild": 15,
       "module/binding:spentHitDiceFromInput": 11
     },
     "packages/character-sheet-runtime/src/spell-invocation.ts": {

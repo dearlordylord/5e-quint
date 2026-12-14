@@ -31,7 +31,11 @@ import {
   type ReadonlyNonEmptyArray,
   type SpellSlotLevel,
 } from "@dnd/shared/types";
-import type { UnitRecord } from "@dnd/surface/surface/types";
+import type {
+  ResourceRecovery,
+  ResourceRecoveryAmount,
+  UnitRecord,
+} from "@dnd/surface/surface/types";
 import { Result, Option } from "effect";
 
 import {
@@ -49,6 +53,12 @@ import {
 } from "./hit-points.ts";
 import { characterSheetAfterRestFinishedFeatures } from "./rest-finished-features.ts";
 import {
+  halfClassLevelCap,
+  mechanicsResourceRecovery,
+  resourceRecoveryUsedSinceLongRest,
+  restFeatureUsesAfterRecovery,
+} from "./resource-recovery-records.ts";
+import {
   characterSheetResources,
   recoverSorceryPointsWithSorcerousRestoration,
   recoverShortRestUseCountResources,
@@ -60,7 +70,6 @@ import {
   replaceOrdinarySpellSlotExpenditure,
 } from "./spell-slots.ts";
 import {
-  SPELL_SLOT_RECOVERY_REST_FEATURE_TAG,
   LAY_ON_HANDS_POISONED_REMOVAL_COST,
   SPELL_RECIPIENT_REST_LOCKOUT_TAG,
   characterSheetIssue,
@@ -632,9 +641,13 @@ export function restSpellSlotRecoveryProfileForBuild(
   /* v8 ignore next -- @preserve -- An earned feature id must resolve in the same Unit catalog. */
   if (Result.isFailure(unit)) return Result.fail(unit.failure);
   const projection = projectCharacterSheetClassFeature(unit.success);
+  const recovery = Option.isNone(projection)
+    ? undefined
+    : mechanicsResourceRecovery(projection.value.mechanics);
   if (
     Option.isNone(projection) ||
-    !isRestSpellSlotRecoveryFeature(projection.value)
+    recovery === undefined ||
+    !isShortRestSpellSlotRecovery(recovery)
   ) {
     return characterSheetIssue(
       "The selected feature does not recover Spell Slots on a Short Rest.",
@@ -643,18 +656,20 @@ export function restSpellSlotRecoveryProfileForBuild(
   return restSpellSlotRecoveryProfileForFeature({
     build,
     unitLibrary,
-    feature: { unitId: featureUnitId, ...projection.value },
+    feature: { unitId: featureUnitId, ...projection.value, recovery },
   });
 }
 
-type RestSpellSlotRecoveryMechanics = Extract<
-  CharacterSheetClassFeatureFacts["mechanics"],
-  { readonly family: "rest_spell_slot_recovery" | "circle_spell_recovery" }
->;
+type SpellSlotRecovery = ResourceRecovery & {
+  readonly recovers: Extract<
+    ResourceRecoveryAmount,
+    { readonly kind: "expended_spell_slots_by_combined_level" }
+  >;
+};
 type CharacterSheetRestSpellSlotRecoveryFeature =
   CharacterSheetClassFeatureFacts & {
     readonly unitId: UnitRecord["id"];
-    readonly mechanics: RestSpellSlotRecoveryMechanics;
+    readonly recovery: SpellSlotRecovery;
   };
 type CharacterSheetRestSpellSlotRecoveryProfile = {
   readonly feature: CharacterSheetRestSpellSlotRecoveryFeature;
@@ -992,13 +1007,7 @@ function applySpellSlotRecovery<History extends SheetBuildHistory>(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
-  if (
-    input.sheet.restFeatureUses.some(
-      (use) =>
-        use.tag === SPELL_SLOT_RECOVERY_REST_FEATURE_TAG &&
-        use.featureUnitId === input.featureUnitId,
-    )
-  ) {
+  if (resourceRecoveryUsedSinceLongRest(input.sheet, input.featureUnitId)) {
     return {
       tag: "rejected",
       issue: spellSlotRecoveryIssue(
@@ -1032,14 +1041,11 @@ function applySpellSlotRecovery<History extends SheetBuildHistory>(input: {
     sheet: {
       ...sheet,
       spellSlotExpenditures: refund.success,
-      restFeatureUses: [
-        ...sheet.restFeatureUses,
-        {
-          tag: SPELL_SLOT_RECOVERY_REST_FEATURE_TAG,
-          featureUnitId: input.featureUnitId,
-          usedSinceLongRest: true,
-        },
-      ],
+      restFeatureUses: restFeatureUsesAfterRecovery({
+        restFeatureUses: sheet.restFeatureUses,
+        featureUnitId: input.featureUnitId,
+        recovery: profile.success.feature.recovery,
+      }),
     },
   };
 }
@@ -1062,9 +1068,7 @@ function spellSlotRecoveryRefund(input: {
       input.sheet.build.progression,
       input.profile.classUnitId,
     ),
-    maximumSlotLevelExclusive:
-      input.profile.feature.mechanics.recoveredSlotLevelCap
-        .maximumSlotLevelExclusive,
+    recovers: input.profile.feature.recovery.recovers,
   });
   if (Result.isFailure(refunds)) return Result.fail(refunds.failure);
   const refundByLevel = refunds.success;
@@ -1099,7 +1103,7 @@ function spellSlotRecoveryRefund(input: {
 function spellSlotRecoveryRefundCounts(input: {
   readonly refundSpellSlots: readonly CharacterSheetSpellSlotRecoveryRefund[];
   readonly classLevel: number;
-  readonly maximumSlotLevelExclusive: number;
+  readonly recovers: SpellSlotRecovery["recovers"];
 }): Result.Result<
   ReadonlyMap<SpellSlotLevel, ResourceCount>,
   CharacterSheetIssue
@@ -1111,9 +1115,11 @@ function spellSlotRecoveryRefundCounts(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const classLevel = input.classLevel;
-  const maximumCombinedSlotLevels = Math.ceil(classLevel / 2);
-  const maximumSlotLevelExclusive = input.maximumSlotLevelExclusive;
+  const maximumCombinedSlotLevels = halfClassLevelCap(
+    input.recovers.combinedLevelCap,
+    input.classLevel,
+  );
+  const maximumSlotLevelExclusive = input.recovers.maximumSlotLevelExclusive;
   let combinedSlotLevels = 0;
   const refundByLevel = new Map<SpellSlotLevel, ResourceCount>();
   for (const refund of input.refundSpellSlots) {
@@ -1137,7 +1143,7 @@ function spellSlotRecoveryRefundCounts(input: {
   }
   if (combinedSlotLevels > maximumCombinedSlotLevels) {
     return characterSheetIssue(
-      "Spell Slot recovery refund exceeds half the owning class level rounded up.",
+      "Spell Slot recovery refund exceeds the feature's combined slot level cap.",
     );
   }
   return Result.succeed(refundByLevel);
@@ -1200,15 +1206,13 @@ function restSpellSlotRecoveryProfileForFeature(input: {
   /* v8 ignore stop -- @preserve */
 }
 
-function isRestSpellSlotRecoveryFeature(
-  facts: CharacterSheetClassFeatureFacts,
-): facts is Omit<CharacterSheetRestSpellSlotRecoveryFeature, "unitId"> {
+function isShortRestSpellSlotRecovery(
+  recovery: ResourceRecovery,
+): recovery is SpellSlotRecovery {
   return (
-    (facts.mechanics.family === "rest_spell_slot_recovery" ||
-      facts.mechanics.family === "circle_spell_recovery") &&
-    facts.mechanics.recoveryTrigger === "short_rest" &&
-    facts.mechanics.resetCadence.kind === "long_rest" &&
-    facts.mechanics.recoveredSlotLevelCap.kind === "half_class_level_rounded_up"
+    recovery.when.kind === "finish_rest" &&
+    recovery.when.rest === "short" &&
+    recovery.recovers.kind === "expended_spell_slots_by_combined_level"
   );
 }
 

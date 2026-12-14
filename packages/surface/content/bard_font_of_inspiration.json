@@ -16,12 +16,16 @@
         }
       }
     ],
-    "family": "use_count_resource_recovery",
-    "resourceUnitId": "bard_bardic_inspiration",
-    "restRecovery": {
-      "amount": "all_expended",
-      "resetCadence": {
-        "kind": "short_or_long_rest"
+    "family": "resource_recovery",
+    "recovery": {
+      "optional": false,
+      "recovers": {
+        "kind": "all_expended_uses",
+        "resourceUnitId": "bard_bardic_inspiration"
+      },
+      "when": {
+        "kind": "finish_rest",
+        "rest": "short"
       }
     }
   },

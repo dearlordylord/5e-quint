@@ -568,7 +568,13 @@ function shortRestPreservesUncannyUseStateProjection(): FeatureResourceProjectio
     characterIdText: "character:uncanny-short-rest",
     build: monkBuild(2),
     currentHp: 15,
-    restFeatureUses: [{ tag: "uncannyMetabolism", usedSinceLongRest: true }],
+    restFeatureUses: [
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("monk_uncanny_metabolism"),
+        usedSinceLongRest: true,
+      },
+    ],
     resourceExpenditures: [
       {
         tag: "useCountResource",
@@ -597,7 +603,13 @@ function longRestClearsUncannyUseStateProjection(): FeatureResourceProjection {
     characterIdText: "character:uncanny-long-rest",
     build: monkBuild(2),
     currentHp: 15,
-    restFeatureUses: [{ tag: "uncannyMetabolism", usedSinceLongRest: true }],
+    restFeatureUses: [
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("monk_uncanny_metabolism"),
+        usedSinceLongRest: true,
+      },
+    ],
     resourceExpenditures: [
       {
         tag: "useCountResource",
@@ -1128,7 +1140,10 @@ function createdSpellSlotExpended(
 
 function hasUncannyUse(sheet: CharacterSheet<FixtureHistory>): boolean {
   return sheet.restFeatureUses.some(
-    (use) => use.tag === "uncannyMetabolism" && use.usedSinceLongRest,
+    (use) =>
+      use.tag === "resourceRecovery" &&
+      use.featureUnitId === "monk_uncanny_metabolism" &&
+      use.usedSinceLongRest,
   );
 }
 

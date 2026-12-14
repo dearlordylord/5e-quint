@@ -19,13 +19,23 @@
       },
       "sourceUnitId": "druid_circle_of_the_land_spells"
     },
-    "recoveredSlotLevelCap": {
-      "kind": "half_class_level_rounded_up",
-      "maximumSlotLevelExclusive": 6
-    },
-    "recoveryTrigger": "short_rest",
-    "resetCadence": {
-      "kind": "long_rest"
+    "recovery": {
+      "limit": {
+        "kind": "once_until_rest_finished",
+        "rest": "long"
+      },
+      "optional": true,
+      "recovers": {
+        "combinedLevelCap": {
+          "kind": "half_class_level_rounded_up"
+        },
+        "kind": "expended_spell_slots_by_combined_level",
+        "maximumSlotLevelExclusive": 6
+      },
+      "when": {
+        "kind": "finish_rest",
+        "rest": "short"
+      }
     }
   },
   "name": "Natural Recovery",

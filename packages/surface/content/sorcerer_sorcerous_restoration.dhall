@@ -12,14 +12,17 @@ let sorcerousRestoration =
       , id = "sorcerer_sorcerous_restoration"
       , kind = "class_feature"
       , mechanics =
-          { family = "sorcery_point_short_rest_recovery"
-          , recoveryTrigger = "short_rest"
-          , resource =
-              { kind = "point_pool"
-              , resourceUnitId = "sorcerer_font_of_magic"
+          { family = "resource_recovery"
+          , recovery =
+              { when = { kind = "finish_rest", rest = "short" }
+              , optional = True
+              , recovers =
+                  { kind = "expended_points_up_to"
+                  , resourceUnitId = "sorcerer_font_of_magic"
+                  , cap = { kind = "half_class_level_rounded_down" }
+                  }
+              , limit = { kind = "once_until_rest_finished", rest = "long" }
               }
-          , recoveryCap = { kind = "half_class_level_rounded_down" }
-          , resetCadence = { kind = "long_rest" }
           }
       , name = "Sorcerous Restoration"
       , provenance =

@@ -292,6 +292,7 @@
         "srd521:classes:level-1:class-feature-grant:wizard_arcane_recovery tests evidence reference must identify a test name symbol used by test()/it(): packages/character-sheet-runtime/src/rests.test.ts:wizardBuild",
         "srd521:classes:level-1:class-feature-grant:wizard_arcane_recovery tests evidence reference must identify a test name symbol used by test()/it(): packages/character-sheet-runtime/src/rests.test.ts:wizardWarlockBuild",
         "srd521:classes:level-1:class-feature-grant:wizard_arcane_recovery tests evidence reference points to missing symbol expectRight: packages/character-sheet-runtime/src/armor-class.test.ts:expectRight",
+        "srd521:classes:level-2:class-feature-grant:warlock_magical_cunning runtimeProjection evidence reference points to missing symbol isPactSlotRecoveryFeature: packages/character-sheet-runtime/src/rests.ts:isPactSlotRecoveryFeature",
         "srd521:classes:spell-level-5:spell-unit-pressure:cleric_spell_list_hallow tests evidence reference has invalid symbol path: packages/character-sheet-runtime/src/hallow.test.ts:Character Sheet runtime / Hallow",
         "srd521:classes:spell-level-5:spell-unit-pressure:sorcerer_spell_list_arcane_hand tests evidence reference has invalid symbol path: packages/character-sheet-runtime/src/arcane-hand.test.ts:Character Sheet runtime / Arcane Hand",
         "srd521:classes:spell-level-5:spell-unit-pressure:wizard_spell_list_arcane_hand tests evidence reference has invalid symbol path: packages/character-sheet-runtime/src/arcane-hand.test.ts:Character Sheet runtime / Arcane Hand",
@@ -358,29 +359,32 @@
     },
     "levelOneTwoBattleReadiness": {
       "denominator": 400,
-      "numerator": 400,
-      "percent": "100%",
+      "numerator": 399,
+      "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 301,
-        "accepted-no-battle-effect": 99
+        "accepted": 300,
+        "accepted-no-battle-effect": 99,
+        "owner-evidence-required": 1
       }
     },
     "levelOneThreeBattleReadiness": {
       "denominator": 610,
-      "numerator": 610,
-      "percent": "100%",
+      "numerator": 609,
+      "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 449,
-        "accepted-no-battle-effect": 161
+        "accepted": 448,
+        "accepted-no-battle-effect": 161,
+        "owner-evidence-required": 1
       }
     },
     "levelOneFourBattleReadiness": {
       "denominator": 635,
-      "numerator": 635,
-      "percent": "100%",
+      "numerator": 634,
+      "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 462,
-        "accepted-no-battle-effect": 173
+        "accepted": 461,
+        "accepted-no-battle-effect": 173,
+        "owner-evidence-required": 1
       }
     },
     "levelThreeClassBattleReadiness": {
@@ -443,7 +447,8 @@
       "non-runtime": 12
     },
     "levelTwoRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 21,
+      "catalog-installed-owner-evidence-present": 20,
+      "catalog-installed-owner-evidence-required": 1,
       "non-runtime": 12
     },
     "levelThreeClassRowsByDisposition": {
@@ -541,10 +546,10 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 681,
+      "catalog-installed-owner-evidence-present": 680,
       "non-runtime": 240,
       "class-progression-follow-up-required": 80,
-      "catalog-installed-owner-evidence-required": 2,
+      "catalog-installed-owner-evidence-required": 3,
       "catalog-only/dead-for-now": 351,
       "missing-authored-runtime-closed": 11,
       "missing-authored-record": 82,
@@ -24109,7 +24114,7 @@
         "unitId": "warlock_magical_cunning"
       },
       "unitProfileDisposition": "supported-profile",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-installed-owner-evidence-required",
       "ownerEvidence": [
         {
           "owner": "Unit catalog/admission",
@@ -24118,11 +24123,11 @@
         },
         {
           "owner": "character-sheet-runtime",
-          "evidence": "plans/unit-profile-coverage/character-sheet-owner-evidence.json records row-level runtime projection evidence; L12G-AUTHOR-WARLOCK-MAGICAL-CUNNING Character Sheet Pact Slot recovery runtime; Warlock Magical Cunning is read from the installed Surface class-feature record and applied by the Character Sheet runtime as a completed 1-minute rite that recovers expended Pact Slots from the existing Pact Magic slot pool. The runtime enforces Warlock level 2 feature ownership, requires expended Pact Slots, recovers no more than half the Pact Slot maximum rounded up, records once-per-Long-Rest use state, and clears that use state on Long Rest while the existing Pact Slot rest path restores the pool.",
-          "status": "owner evidence present"
+          "evidence": "character-sheet-runtime: Add checker-readable character-sheet owner evidence before treating this level-2 class feature as operationally supported.",
+          "status": "owner evidence required"
         }
       ],
-      "battleReadinessStatus": "accepted"
+      "battleReadinessStatus": "owner-evidence-required"
     },
     {
       "id": "srd521:classes:level-2:class-feature-grant:wizard_scholar",

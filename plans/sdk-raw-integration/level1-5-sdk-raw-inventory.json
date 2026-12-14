@@ -21097,30 +21097,13 @@
       "category": "class feature",
       "className": "Warlock",
       "concept": "Warlock Magical Cunning",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-installed-owner-evidence-required",
       "levelBand": "level-2",
-      "ownerBoundaryEvidence": {
-        "claimTag": "supported-profile",
-        "evidenceTags": [
-          "deterministic-admission-projection",
-          "selected-identity-replay"
-        ],
-        "profileIds": ["character-sheet.pact-slot-recovery"],
-        "profileOwnerBoundaries": ["character-sheet"],
-        "rowEvidenceOwnerBoundaries": ["character-sheet"],
-        "source": "unit-profile-owner-evidence",
-        "unclassifiedProfileIds": [],
-        "unitEvidenceOwnerBoundaries": ["character-sheet"],
-        "unitEvidenceOwnerPaths": [
-          "packages/character-sheet-runtime/src/rests.test.ts",
-          "packages/character-sheet-runtime/src/spell-slots-pact-slots.mbt.test.ts"
-        ]
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-sheet",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:level-2:class-feature-grant:warlock_magical_cunning",
       "rowKind": "class-feature-grant",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 9001,
         "lineStart": 8998,
@@ -21134,7 +21117,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "owner-evidence-required"
         },
         "battleReadinessClosure": {
           "state": "not-recorded"
@@ -21143,7 +21126,7 @@
           "state": "installed",
           "unitId": "warlock_magical_cunning"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-installed-owner-evidence-required",
         "unitProfile": {
           "disposition": "supported-profile",
           "state": "recorded"
@@ -55916,11 +55899,12 @@
       "levelBands": ["level-1", "level-2", "spell-level-0", "spell-level-1"],
       "productReadiness": {
         "denominator": 400,
-        "numerator": 400,
-        "percent": "100%",
+        "numerator": 399,
+        "percent": "99.8%",
         "rowsByStatus": {
-          "accepted": 301,
-          "accepted-no-battle-effect": 99
+          "accepted": 300,
+          "accepted-no-battle-effect": 99,
+          "owner-evidence-required": 1
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-2-full-support.json",
@@ -58979,11 +58963,12 @@
       ],
       "productReadiness": {
         "denominator": 610,
-        "numerator": 610,
-        "percent": "100%",
+        "numerator": 609,
+        "percent": "99.8%",
         "rowsByStatus": {
-          "accepted": 449,
-          "accepted-no-battle-effect": 161
+          "accepted": 448,
+          "accepted-no-battle-effect": 161,
+          "owner-evidence-required": 1
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-3-full-support.json",
@@ -62043,11 +62028,12 @@
       ],
       "productReadiness": {
         "denominator": 635,
-        "numerator": 635,
-        "percent": "100%",
+        "numerator": 634,
+        "percent": "99.8%",
         "rowsByStatus": {
-          "accepted": 462,
-          "accepted-no-battle-effect": 173
+          "accepted": 461,
+          "accepted-no-battle-effect": 173,
+          "owner-evidence-required": 1
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-4-full-support.json",
@@ -62106,11 +62092,12 @@
         "nonSupportedFrontier": 27,
         "productReadiness": {
           "denominator": 400,
-          "numerator": 400,
-          "percent": "100%",
+          "numerator": 399,
+          "percent": "99.8%",
           "rowsByStatus": {
-            "accepted": 301,
-            "accepted-no-battle-effect": 99
+            "accepted": 300,
+            "accepted-no-battle-effect": 99,
+            "owner-evidence-required": 1
           }
         },
         "strictDenominator": 123,
@@ -62124,11 +62111,12 @@
         "nonSupportedFrontier": 59,
         "productReadiness": {
           "denominator": 610,
-          "numerator": 610,
-          "percent": "100%",
+          "numerator": 609,
+          "percent": "99.8%",
           "rowsByStatus": {
-            "accepted": 449,
-            "accepted-no-battle-effect": 161
+            "accepted": 448,
+            "accepted-no-battle-effect": 161,
+            "owner-evidence-required": 1
           }
         },
         "strictDenominator": 207,
@@ -62142,11 +62130,12 @@
         "nonSupportedFrontier": 59,
         "productReadiness": {
           "denominator": 635,
-          "numerator": 635,
-          "percent": "100%",
+          "numerator": 634,
+          "percent": "99.8%",
           "rowsByStatus": {
-            "accepted": 462,
-            "accepted-no-battle-effect": 173
+            "accepted": 461,
+            "accepted-no-battle-effect": 173,
+            "owner-evidence-required": 1
           }
         },
         "strictDenominator": 220,
@@ -62208,9 +62197,9 @@
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
-      "character-sheet": 11,
+      "character-sheet": 10,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 61,
+      "future-runtime-owner-before-sdk": 62,
       "multi-owner-sdk-split": 8,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
@@ -62237,8 +62226,8 @@
       "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 61,
-      "sdk-scenario-needed": 408,
+      "future-owner-before-sdk": 62,
+      "sdk-scenario-needed": 407,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 26
     },
@@ -62250,9 +62239,9 @@
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
-      "character-sheet-sdk": 10,
+      "character-sheet-sdk": 9,
       "explicit-closure": 60,
-      "future-owner-before-sdk": 29,
+      "future-owner-before-sdk": 30,
       "multi-owner-feature-sdk": 7,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
@@ -73669,40 +73658,6 @@
       "taskId": "L15-SDK-RAW-04"
     },
     {
-      "candidateUnitIds": ["warlock_magical_cunning"],
-      "categories": ["class feature"],
-      "classNames": ["Warlock"],
-      "groupId": "l15-sdk-raw-04:character-sheet-sdk:warlock-magical-cunning",
-      "lane": "character-sheet-sdk",
-      "levelBands": ["level-2"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-sheet"],
-      "rawGroupKey": "[\"L15-SDK-RAW-04\",\"character-sheet-sdk\",\"warlock_magical_cunning\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:8998"],
-      "rowCount": 1,
-      "rowKinds": ["class-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "warlock_magical_cunning",
-          "className": "Warlock",
-          "concept": "Warlock Magical Cunning",
-          "levelBand": "level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-sheet",
-          "rowId": "srd521:classes:level-2:class-feature-grant:warlock_magical_cunning",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 9001,
-            "lineStart": 8998,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Warlock Magical Cunning"],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-04"
-    },
-    {
       "candidateUnitIds": ["class_barbarian"],
       "categories": ["character-creation or progression mechanic"],
       "classNames": ["Barbarian"],
@@ -74108,6 +74063,40 @@
       ],
       "sampleConcepts": ["Wizard level 2 feature table row"],
       "sdkInventoryDispositions": ["explicit-closure-needed"],
+      "taskId": "L15-SDK-RAW-04"
+    },
+    {
+      "candidateUnitIds": ["warlock_magical_cunning"],
+      "categories": ["class feature"],
+      "classNames": ["Warlock"],
+      "groupId": "l15-sdk-raw-04:future-owner-before-sdk:warlock-magical-cunning",
+      "lane": "future-owner-before-sdk",
+      "levelBands": ["level-2"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
+      "rawGroupKey": "[\"L15-SDK-RAW-04\",\"future-owner-before-sdk\",\"warlock_magical_cunning\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:8998"],
+      "rowCount": 1,
+      "rowKinds": ["class-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "warlock_magical_cunning",
+          "className": "Warlock",
+          "concept": "Warlock Magical Cunning",
+          "levelBand": "level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:level-2:class-feature-grant:warlock_magical_cunning",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 9001,
+            "lineStart": 8998,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Warlock Magical Cunning"],
+      "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-04"
     },
     {

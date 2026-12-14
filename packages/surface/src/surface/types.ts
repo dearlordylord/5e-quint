@@ -50,7 +50,10 @@ export type {
   ArmorTemplateRecord,
   BarbarianClassFeatureMechanics,
   BarbarianClassFeatureRecord,
-  UseCountResourceRecoveryMechanics,
+  ResourceRecoveryMechanics,
+  ResourceRecovery,
+  ResourceRecoveryAmount,
+  HalfClassLevelCap,
   ResourceExchangesMechanics,
   ResourceExchange,
   ResourceExchangeSpend,
@@ -943,12 +946,6 @@ export type ClassSpellcastingProjectionMechanics = Schema.Schema.Type<
 export type DruidWildCompanionSpellCastMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.DruidWildCompanionSpellCastMechanicsSchema
 >;
-export type WarlockPactSlotRecoveryMechanics = Schema.Schema.Type<
-  typeof SurfaceSchema.WarlockPactSlotRecoveryMechanicsSchema
->;
-export type SorcererSorcerousRestorationMechanics = Schema.Schema.Type<
-  typeof SurfaceSchema.SorcererSorcerousRestorationMechanicsSchema
->;
 export type WeaponMasteryChoiceMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.WeaponMasteryChoiceMechanicsSchema
 >;
@@ -1122,9 +1119,6 @@ export type ClassSpellcastingCreation = Schema.Schema.Type<
 >;
 export type SpellbookRitualAccessMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.SpellbookRitualAccessMechanicsSchema
->;
-export type RestSpellSlotRecoveryMechanics = Schema.Schema.Type<
-  typeof SurfaceSchema.RestSpellSlotRecoveryMechanicsSchema
 >;
 export type FailedAbilityCheckResourceBoostMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.FailedAbilityCheckResourceBoostMechanicsSchema

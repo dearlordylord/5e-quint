@@ -1388,7 +1388,7 @@ function recoverSecondLevelSpellSlotRoute(
   expect(
     projected.sheet.restFeatureUses.some(
       (use) =>
-        use.tag === "spellSlotRecovery" &&
+        use.tag === "resourceRecovery" &&
         use.featureUnitId === "wizard_arcane_recovery" &&
         use.usedSinceLongRest,
     ),
@@ -1422,7 +1422,7 @@ function resetArcaneRecoveryOnLongRestRoute(
   expect(
     projected.sheet.restFeatureUses.some(
       (use) =>
-        use.tag === "spellSlotRecovery" &&
+        use.tag === "resourceRecovery" &&
         use.featureUnitId === "wizard_arcane_recovery" &&
         use.usedSinceLongRest,
     ),
@@ -1460,7 +1460,7 @@ function arcaneRecoverySheet(input: {
       restFeatureUses: input.arcaneRecoveryUsedSinceLongRest
         ? [
             {
-              tag: "spellSlotRecovery",
+              tag: "resourceRecovery",
               featureUnitId: authoredUnitId("wizard_arcane_recovery"),
               usedSinceLongRest: true,
             },

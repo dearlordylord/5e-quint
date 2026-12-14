@@ -101,14 +101,7 @@
     },
     {
       "sourceKind": "unit",
-      "path": "mechanics.recovery.resourceUnitId",
-      "fieldName": "resourceUnitId",
-      "targetKind": "unit",
-      "relation": "resource-link"
-    },
-    {
-      "sourceKind": "unit",
-      "path": "mechanics.resource.resourceUnitId",
+      "path": "mechanics.recovery.recovers.resourceUnitId",
       "fieldName": "resourceUnitId",
       "targetKind": "unit",
       "relation": "resource-link"

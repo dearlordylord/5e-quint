@@ -7649,7 +7649,7 @@ describe("Character Sheet battle handoff", () => {
       ],
       restFeatureUses: [
         {
-          tag: "spellSlotRecovery",
+          tag: "resourceRecovery",
           featureUnitId: authoredUnitId("wizard_arcane_recovery"),
           usedSinceLongRest: true,
         },
@@ -7680,7 +7680,7 @@ describe("Character Sheet battle handoff", () => {
     ]);
     expect(settled.restFeatureUses).toEqual([
       {
-        tag: "spellSlotRecovery",
+        tag: "resourceRecovery",
         featureUnitId: authoredUnitId("wizard_arcane_recovery"),
         usedSinceLongRest: true,
       },
@@ -9196,7 +9196,11 @@ describe("Character Sheet battle handoff", () => {
     expect(characterSheetCurrentHp(recovered)).toBe(13);
     expect(recovered.resourceExpenditures).toEqual([]);
     expect(recovered.restFeatureUses).toEqual([
-      { tag: "uncannyMetabolism", usedSinceLongRest: true },
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("monk_uncanny_metabolism"),
+        usedSinceLongRest: true,
+      },
     ]);
 
     const focusUnit = unitLibrary.requireUnit(MONK_MONKS_FOCUS_UNIT_ID);
@@ -9262,7 +9266,11 @@ describe("Character Sheet battle handoff", () => {
     const afterBattle = expectSuccess(handoff);
 
     expect(afterBattle.restFeatureUses).toEqual([
-      { tag: "uncannyMetabolism", usedSinceLongRest: true },
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("monk_uncanny_metabolism"),
+        usedSinceLongRest: true,
+      },
     ]);
     expect(afterBattle.resourceExpenditures).toEqual([
       {

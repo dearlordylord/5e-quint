@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "9499df40aa6b92872125596752148a1d297362b5da501e5d4148b67c7e5770f9",
-  "dependencyContractSha256": "c271cfaaff1f957be55c8835dacd013bf64a74d7aad20c1bbecc5227bc976c86",
+  "schemaSha256": "bf8c581b80e5e62d993c491afd70558171ea7b72f05eb24ecaa3a49d4b8a3162",
+  "dependencyContractSha256": "1c08cdcc62784f3d7e9ff5d763a2a3cbceb2b69a6e3357a284af8918835d2cf0",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "46b76b030f0a007e3533bb79f127b116df5b11817406f9c6a2e6d1941d09a477",
+      "inputSha256": "731abaa8126a0987c13688927eb069d2f66dc2bfbf25be0434f752cecf93a47f",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "46a8cfda25eefbc494dd417048cbd49d9191dd4986696eb47865d4fa9bec024a",
+      "inputSha256": "f7c8f6bf95936d72b49451bd5c4e90983d4fbc26d54661366c850df49a1b9709",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -1486,7 +1486,7 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[32].mechanics.resourceUnitId",
+            "path": "$.units[32].mechanics.recovery.recovers.resourceUnitId",
             "targetKind": "unit",
             "targetId": "bard_bardic_inspiration",
             "relation": "resource-link"
@@ -1556,7 +1556,7 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[40].mechanics.recovery.resourceUnitId",
+            "path": "$.units[40].mechanics.recovery.recovers.resourceUnitId",
             "targetKind": "unit",
             "targetId": "monk_monks_focus",
             "relation": "resource-link"
@@ -1605,7 +1605,7 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[47].mechanics.resource.resourceUnitId",
+            "path": "$.units[47].mechanics.recovery.recovers.resourceUnitId",
             "targetKind": "unit",
             "targetId": "sorcerer_font_of_magic",
             "relation": "resource-link"
@@ -2182,14 +2182,14 @@
     },
     {
       "name": "Pact Slot recovery upgrade follows acquisition",
-      "inputSha256": "1a5f82bb3d7c4ce133e60525438f9629059fe50287c271940b619b597fd5f259",
+      "inputSha256": "82f0e8e07a5a1ab697036a1ebf373294a022e55fed12adeede0c47873e15e684",
       "expected": {
         "tag": "accepted"
       }
     },
     {
       "name": "Pact Slot recovery upgrade equals acquisition",
-      "inputSha256": "0c99a3bc388545707e27982b5598df73b5a3573b79eab36334516aceb80fb15f",
+      "inputSha256": "571b39fe5e639d60c97af6fd8eb58e2fa69ce20fcf52f94e5b9c4a4f3f676234",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2202,7 +2202,7 @@
     },
     {
       "name": "Pact Slot recovery upgrade precedes acquisition",
-      "inputSha256": "ccff540f2ea087520bab8b4d34d8cab1ff38fd64aa97d23831dae5ee23479b8b",
+      "inputSha256": "dc2a45f3df750b424c0cea261210c37f56cf1dd4d1eaf884732d983ce82842b6",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2215,7 +2215,7 @@
     },
     {
       "name": "Pact Slot recovery without an upgrade",
-      "inputSha256": "d9792ab48c1cb8f7a571ec47e8d54fe2b4050ce93182716c4ec23690735c61c0",
+      "inputSha256": "33492ccede0998e294e6b9f8bbcfad58aa3d57d25231bcd313cacc034b0c520f",
       "expected": {
         "tag": "accepted"
       }
@@ -2463,7 +2463,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.exchanges[].gain.resourceUnitId",
-      "inputSha256": "805dcb2984fba48e1bf27a4872bc8c7e769aad623d5d5405a75562559b24ff47",
+      "inputSha256": "c2d2623f080b452a1c63593c4f9e81576d228b91b96bc657729714f597f99031",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2476,7 +2476,7 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[0].mechanics.resourceUnitId",
+            "path": "$.units[0].mechanics.recovery.recovers.resourceUnitId",
             "targetKind": "unit",
             "targetId": "bard_bardic_inspiration",
             "relation": "resource-link"
@@ -2525,7 +2525,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.healing.amount.martialArtsUnitId",
-      "inputSha256": "56437952dd4e9b62f1bfee205d88683b32dc88779b6baf70eeb3eca48b3b89ab",
+      "inputSha256": "28e932b523574391b82540c0a7ba8b7de4b0dd528311dc32caa7b12cce5738c5",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2538,7 +2538,7 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[0].mechanics.recovery.resourceUnitId",
+            "path": "$.units[0].mechanics.recovery.recovers.resourceUnitId",
             "targetKind": "unit",
             "targetId": "monk_monks_focus",
             "relation": "resource-link"
@@ -2899,7 +2899,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.preparedSpellFreeCast.sourceUnitId",
-      "inputSha256": "4b769a13a6c233552b5a4c62ade8262c8fcc685f3c84d9872c9419ca8258a6ea",
+      "inputSha256": "ec743c92e06110a693052ba6cc2d244359a48d3e8e809f9c0aa9c5d36a5b48c6",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2914,47 +2914,8 @@
       }
     },
     {
-      "name": "canonical dependency role: unit.mechanics.recovery.resourceUnitId",
-      "inputSha256": "56437952dd4e9b62f1bfee205d88683b32dc88779b6baf70eeb3eca48b3b89ab",
-      "expected": {
-        "tag": "rejected",
-        "issues": [
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[0].mechanics.healing.amount.martialArtsUnitId",
-            "targetKind": "unit",
-            "targetId": "monk_martial_arts",
-            "relation": "resource-link"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[0].mechanics.recovery.resourceUnitId",
-            "targetKind": "unit",
-            "targetId": "monk_monks_focus",
-            "relation": "resource-link"
-          }
-        ]
-      }
-    },
-    {
-      "name": "canonical dependency role: unit.mechanics.resource.resourceUnitId",
-      "inputSha256": "aca537e45986ee141a251c7a5b8e87e7ba7ccd154e0f75122f1dcdf3882cbaec",
-      "expected": {
-        "tag": "rejected",
-        "issues": [
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[0].mechanics.resource.resourceUnitId",
-            "targetKind": "unit",
-            "targetId": "sorcerer_font_of_magic",
-            "relation": "resource-link"
-          }
-        ]
-      }
-    },
-    {
-      "name": "canonical dependency role: unit.mechanics.resourceUnitId",
-      "inputSha256": "805dcb2984fba48e1bf27a4872bc8c7e769aad623d5d5405a75562559b24ff47",
+      "name": "canonical dependency role: unit.mechanics.recovery.recovers.resourceUnitId",
+      "inputSha256": "c2d2623f080b452a1c63593c4f9e81576d228b91b96bc657729714f597f99031",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2965,6 +2926,22 @@
             "targetId": "bard_bardic_inspiration",
             "relation": "resource-link"
           },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].mechanics.recovery.recovers.resourceUnitId",
+            "targetKind": "unit",
+            "targetId": "bard_bardic_inspiration",
+            "relation": "resource-link"
+          }
+        ]
+      }
+    },
+    {
+      "name": "canonical dependency role: unit.mechanics.resourceUnitId",
+      "inputSha256": "02a4d866f51533a35bac31c3d6c15fd0464ba6acbd069ab8c38c312132201ef6",
+      "expected": {
+        "tag": "rejected",
+        "issues": [
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[0].mechanics.resourceUnitId",

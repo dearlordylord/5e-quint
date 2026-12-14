@@ -282,7 +282,7 @@ describe("fresh Character Sheet construction", () => {
         ],
         restFeatureUses: [
           {
-            tag: "spellSlotRecovery",
+            tag: "resourceRecovery",
             featureUnitId: authoredUnitId("wizard_arcane_recovery"),
             usedSinceLongRest: true,
           },
