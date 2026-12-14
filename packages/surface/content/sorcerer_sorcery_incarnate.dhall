@@ -9,7 +9,7 @@
 , name = "Sorcery Incarnate"
 , className = "sorcerer"
 , acquiredAtLevel = 7
-, provenance = { kind = "srd-5.2.1", section = "classes.md:7708-7712" }
+, provenance = { kind = "srd-5.2.1", section = "classes.md#Level 7: Sorcery Incarnate; classes.md#Level 2: Font of Magic" }
 , mechanics =
       { family = "activation_alternate_cost"
       , featureUnitId = "sorcerer_innate_sorcery"
