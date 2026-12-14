@@ -1113,6 +1113,25 @@ export function emptyChainedSpellStepFills(): ChainedSpellStepFills {
   };
 }
 
+/** Admit one fill's Reaction observations before the chained spell consumes it. */
+function admitChainedSpellReactionFacts(
+  fill: BattleFill,
+  reactionSpellTargetFactsFilled: boolean,
+): ReturnType<typeof parseSpellCastReactionFactsFill> {
+  const reactionFactsIssue = reactionSpatialFactsFillIssue(fill);
+  if (reactionFactsIssue !== null)
+    return { tag: "invalid", message: reactionFactsIssue };
+  const parsed = parseSpellCastReactionFactsFill(fill);
+  if (parsed.tag === "notSpellCastReactionFactsFill") return parsed;
+  if (reactionSpellTargetFactsFilled) {
+    return {
+      tag: "invalid",
+      message: "Spell-cast Reaction trigger facts were filled twice.",
+    };
+  }
+  return parsed;
+}
+
 export function chainedSpellFillSet(
   fills: readonly BattleFill[],
   invocation: Extract<
@@ -1156,31 +1175,16 @@ export function chainedSpellFillSet(
       !isEnemyZeroHitPointTemporaryHitPointChoice(fill),
   );
   for (const fill of ordinaryFills) {
-    const reactionFactsIssue = reactionSpatialFactsFillIssue(fill);
-    if (reactionFactsIssue !== null)
-      return { tag: "invalid", message: reactionFactsIssue };
     if (fill.kind === "turnConstraintSomaticSpellFailureOutcome") {
       continue;
     }
 
-    const spellCastReactionFacts = parseSpellCastReactionFactsFill(fill);
-    if (spellCastReactionFacts.tag !== "notSpellCastReactionFactsFill") {
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (reactionSpellTargetFactsFilled) {
-        return {
-          tag: "invalid",
-          message: "Spell-cast Reaction trigger facts were filled twice.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (spellCastReactionFacts.tag === "invalid") {
-        return {
-          tag: "invalid",
-          message: spellCastReactionFacts.message,
-        };
-      }
-      /* v8 ignore stop -- @preserve */
+    const spellCastReactionFacts = admitChainedSpellReactionFacts(
+      fill,
+      reactionSpellTargetFactsFilled,
+    );
+    if (spellCastReactionFacts.tag === "invalid") return spellCastReactionFacts;
+    if (spellCastReactionFacts.tag === "ok") {
       reactionSpellTargetFacts = spellCastReactionFacts.facts;
       reactionSpellTargetFactsFilled = true;
       continue;

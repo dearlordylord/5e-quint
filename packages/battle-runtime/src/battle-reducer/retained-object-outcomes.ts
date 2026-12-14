@@ -40,37 +40,35 @@ export function continueWithObjectOutcomes(
     throw new Error("Suspended object outcomes require a continuation owner.");
   }
   /* v8 ignore stop -- @preserve */
-  const updated: BattleInterruptFrame =
-    frame.kind === "interruptCheckpoint"
-      ? {
-          ...frame,
-          frame: {
-            ...frame.frame,
-            ...optionalProperty(
-              "objectOutcomes",
-              appendObjectOutcomeAccumulation(
-                outcomes,
-                frame.frame.objectOutcomes ?? {},
-              ),
-            ),
-          },
-        }
-      : {
-          ...frame,
-          ...optionalProperty(
-            "objectOutcomes",
-            appendObjectOutcomeAccumulation(
-              outcomes,
-              frame.objectOutcomes ?? {},
-            ),
-          ),
-        };
-  if (
-    frame.kind === "interruptCheckpoint" &&
-    updated.kind === "interruptCheckpoint"
-  ) {
-    copyInterruptCheckpointIdentity(frame.frame, updated.frame);
-  }
+  const updated = frameWithEarlierObjectOutcomes(frame, outcomes);
   const state = stateWithCurrentInterruptFrame(result.state, updated);
   return { ...result, state, snapshot: snapshotBattle(state) };
+}
+
+/** Keep earlier completed work before the outcomes already retained by its next owner. */
+function frameWithEarlierObjectOutcomes(
+  frame: BattleInterruptFrame,
+  outcomes: BattleObjectOutcomeAccumulation,
+): BattleInterruptFrame {
+  if (frame.kind !== "interruptCheckpoint") {
+    return {
+      ...frame,
+      ...optionalProperty(
+        "objectOutcomes",
+        appendObjectOutcomeAccumulation(outcomes, frame.objectOutcomes ?? {}),
+      ),
+    };
+  }
+  const checkpoint = {
+    ...frame.frame,
+    ...optionalProperty(
+      "objectOutcomes",
+      appendObjectOutcomeAccumulation(
+        outcomes,
+        frame.frame.objectOutcomes ?? {},
+      ),
+    ),
+  };
+  copyInterruptCheckpointIdentity(frame.frame, checkpoint);
+  return { ...frame, frame: checkpoint };
 }

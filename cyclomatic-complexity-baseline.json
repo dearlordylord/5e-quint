@@ -393,7 +393,7 @@
       "module/binding:resolveSpellAttackSequenceObjectPart": 19
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": {
-      "module/binding:chainedSpellFillSet": 36,
+      "module/binding:chainedSpellFillSet": 35,
       "module/binding:chainedSpellStepIndexForFill": 9,
       "module/binding:resolveChainedSpellAttackDamageAct": 62
     },

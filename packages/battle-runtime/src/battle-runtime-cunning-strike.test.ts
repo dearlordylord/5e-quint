@@ -2838,10 +2838,14 @@ function cunningStrikeTargetFill(
   const fill = targetFill(hole, goblinId);
   if (!input.withHellishRebukeTarget || fill.kind !== "targetChoice")
     return fill;
+  const spatialFacts = fill.spatialFacts;
+  if (spatialFacts === undefined) {
+    throw new Error("Expected the Cunning Strike target's spatial facts.");
+  }
   return {
     ...fill,
     spatialFacts: [
-      ...fill.spatialFacts,
+      ...spatialFacts,
       {
         kind: "damageSourceWithinReactionRange",
         reactorId: goblinId,

@@ -222,33 +222,31 @@ describe("Hellish Rebuke Reaction spell", () => {
       includeHellishRebukeTriggerFact: true,
       includeReciprocalHellishRebukeTriggerFact: false,
     });
-    const fact = target.spatialFacts.find(
+    const spatialFacts = target.spatialFacts;
+    if (spatialFacts === undefined) {
+      throw new Error("Expected the attack target's spatial facts.");
+    }
+    const fact = spatialFacts.find(
       (entry) => entry.kind === "damageSourceWithinReactionRange",
     );
     if (fact === undefined || fact.kind !== "damageSourceWithinReactionRange")
       throw new Error("Expected damage-source fact.");
-    const resolve = (facts: typeof target.spatialFacts) =>
+    const resolve = (facts: typeof spatialFacts) =>
       resolveBattleSubject({
         state: session.state,
         subject: act.subject,
         fills: [{ ...target, spatialFacts: facts }],
       });
-    expect(resolve(target.spatialFacts)).toMatchObject({ tag: "needsHoles" });
+    expect(resolve(spatialFacts)).toMatchObject({ tag: "needsHoles" });
     expect(
-      resolve([
-        ...target.spatialFacts,
-        { ...fact, reactorCanSeeSource: false },
-      ]),
+      resolve([...spatialFacts, { ...fact, reactorCanSeeSource: false }]),
     ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
-    expect(resolve([...target.spatialFacts, fact])).toMatchObject({
+    expect(resolve([...spatialFacts, fact])).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
     });
     expect(
-      resolve([
-        ...target.spatialFacts,
-        { ...fact, rangeFeet: movementFeet(30) },
-      ]),
+      resolve([...spatialFacts, { ...fact, rangeFeet: movementFeet(30) }]),
     ).toMatchObject({ tag: "needsHoles" });
   });
 

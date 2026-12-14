@@ -195,6 +195,9 @@ describe("Counterspell Reaction spell", () => {
       subject,
       fills: [],
     });
+    if (allocationResult.tag !== "needsHoles") {
+      throw new Error("Expected Magic Missile target allocation.");
+    }
     const allocation = requireHole(
       battleResolutionHolesForTest(allocationResult),
       "spellTargetAllocation",
