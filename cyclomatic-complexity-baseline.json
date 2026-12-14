@@ -167,7 +167,6 @@
       "module/binding:resumeInterruptedProcedure": 14
     },
     "packages/battle-runtime/src/battle-reducer/interrupt-execution.ts": {
-      "module/binding:retaliationReactionAttackChoices": 9,
       "module/binding:stateForOpeningInterruptCheckpoint": 9
     },
     "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts": {
@@ -394,7 +393,7 @@
       "module/binding:resolveSpellAttackSequenceObjectPart": 19
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": {
-      "module/binding:chainedSpellFillSet": 36,
+      "module/binding:chainedSpellFillSet": 35,
       "module/binding:chainedSpellStepIndexForFill": 9,
       "module/binding:resolveChainedSpellAttackDamageAct": 62
     },

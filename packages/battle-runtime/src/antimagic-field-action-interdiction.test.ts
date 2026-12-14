@@ -453,7 +453,7 @@ describe("Antimagic Field action interdiction", () => {
           holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
           spatialFacts: [
             {
-              kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+              kind: "spellCasterWithinReactionRange",
               reactorId: spellTargetId,
               casterId: spellCasterId,
               sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -466,6 +466,7 @@ describe("Antimagic Field action interdiction", () => {
                 ),
               ),
               rangeFeet: movementFeet(60),
+              reactorCanSeeCaster: true,
             },
           ],
         },

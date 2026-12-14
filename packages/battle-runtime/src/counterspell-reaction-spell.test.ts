@@ -46,6 +46,7 @@ import {
   type CombatantId,
 } from "./index.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
+import { decodeSpellRecordForTest } from "./unit-profile-admission-spell-record.test-support.ts";
 import { spellCastInterruptionReactionCapableReactors } from "./battle-reducer/spell-cast-interruption-reaction-discovery.ts";
 import {
   cantripSpellInvocationRef,
@@ -138,6 +139,155 @@ describe("Counterspell Reaction spell", () => {
       }),
     ).toMatchObject({
       tag: "needsHoles",
+    });
+  });
+
+  test("offers Counterspell only when the reactor can see the caster, as its record's trigger says", () => {
+    const session = battleWithCounterspell();
+    const start = (reactorCanSeeCaster: boolean) =>
+      startMagicMissile({
+        session,
+        state: session.state,
+        slotLevel: 1,
+        targetId: spellCastInterruptionReactionerId,
+        spellCastInterruptionReactionFacts: [
+          {
+            ...spellCastInterruptionReactionTriggerFact({
+              session,
+              reactorId: spellCastInterruptionReactionerId,
+              casterId,
+            }),
+            reactorCanSeeCaster,
+          },
+        ],
+      });
+
+    expect(start(true)).toMatchObject({
+      tag: "needsHoles",
+      frontier: {
+        kind: "interruptDecision",
+        decisionHole: { trigger: "spellCast" },
+      },
+    });
+    const withoutFact = startMagicMissile({
+      session,
+      state: session.state,
+      slotLevel: 1,
+      targetId: spellCastInterruptionReactionerId,
+      spellCastInterruptionReactionFacts: [],
+    });
+    expect(withoutFact).not.toMatchObject({
+      frontier: { kind: "interruptDecision" },
+    });
+    expect(start(false)).toEqual(withoutFact);
+  });
+
+  test("rejects contradictory or duplicate sight facts for one spell-cast Reaction", () => {
+    const session = battleWithCounterspell();
+    const fact = spellCastInterruptionReactionTriggerFact({
+      session,
+      reactorId: spellCastInterruptionReactionerId,
+      casterId,
+    });
+    const subject = magicMissileSubject(session, 1);
+    const allocationResult = resolveBattleSubject({
+      state: session.state,
+      subject,
+      fills: [],
+    });
+    if (allocationResult.tag !== "needsHoles") {
+      throw new Error("Expected Magic Missile target allocation.");
+    }
+    const allocation = requireHole(
+      battleResolutionHolesForTest(allocationResult),
+      "spellTargetAllocation",
+    );
+    const allocated = magicMissileTargetAllocationFill({
+      hole: allocation,
+      casterId,
+      targetId: spellCastInterruptionReactionerId,
+      dartCount: allocation.allocationCount,
+    });
+    const start = (facts: readonly CounterspellTriggerFact[]) =>
+      resolveBattleSubject({
+        state: session.state,
+        subject,
+        fills: [allocated, spellCastReactionFactsFill(facts)],
+      });
+    expect(start([fact])).toMatchObject({
+      tag: "needsHoles",
+      frontier: { kind: "interruptDecision" },
+    });
+    expect(start([{ ...fact, reactorCanSeeCaster: false }])).not.toMatchObject({
+      frontier: { kind: "interruptDecision" },
+    });
+    expect(
+      start([fact, { ...fact, reactorCanSeeCaster: false }]),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    expect(start([fact, fact])).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+    });
+    expect(
+      start([fact, { ...fact, rangeFeet: movementFeet(30) }]),
+    ).toMatchObject({
+      tag: "needsHoles",
+      frontier: { kind: "interruptDecision" },
+    });
+  });
+
+  test("offers a spell-cast Reaction whose trigger needs no sight to a reactor that cannot see the caster", () => {
+    const base = srdSpellRecord(spellCastInterruptionReactionUnitId);
+    const unseenCasterReaction = decodeSpellRecordForTest({
+      ...base,
+      id: "synthetic_unseen_caster_interruption",
+      name: "Synthetic Unseen Caster Interruption",
+      provenance: {
+        kind: "synthetic-test",
+        section: "synthetic_unseen_caster_interruption",
+      },
+      mechanics: {
+        ...base.mechanics,
+        castingTime: {
+          kind: "reaction",
+          trigger: {
+            kind: "creature_casts_spell",
+            components: ["V", "S", "M"],
+          },
+        },
+      },
+    });
+    const session = battleWithCounterspell({
+      spellCastInterruptionReactionerPreparedSpells: [unseenCasterReaction],
+    });
+    const result = startMagicMissile({
+      session,
+      state: session.state,
+      slotLevel: 1,
+      targetId: spellCastInterruptionReactionerId,
+      spellCastInterruptionReactionFacts: [
+        {
+          ...spellCastInterruptionReactionTriggerFact({
+            session,
+            reactorId: spellCastInterruptionReactionerId,
+            casterId,
+            invocationRef: spellSlotInvocationRef(
+              unseenCasterReaction.id,
+              3,
+              "spellCastInterruptionReaction",
+            ),
+          }),
+          reactorCanSeeCaster: false,
+        },
+      ],
+    });
+
+    expect(result).toMatchObject({
+      tag: "needsHoles",
+      frontier: {
+        kind: "interruptDecision",
+        decisionHole: { trigger: "spellCast" },
+      },
     });
   });
 
@@ -2004,7 +2154,7 @@ type CounterspellTriggerFact = Extract<
     BattleFill,
     { readonly kind: "targetSpatialFacts" }
   >["spatialFacts"][number],
-  { readonly kind: "spellCastInterruptionTriggerCasterVisibleWithinRange" }
+  { readonly kind: "spellCasterWithinReactionRange" }
 >;
 
 function spellCastInterruptionReactionTriggerFact(input: {
@@ -2016,7 +2166,7 @@ function spellCastInterruptionReactionTriggerFact(input: {
   >[2];
 }): CounterspellTriggerFact {
   return {
-    kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+    kind: "spellCasterWithinReactionRange",
     reactorId: input.reactorId,
     casterId: input.casterId,
     sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -2030,6 +2180,7 @@ function spellCastInterruptionReactionTriggerFact(input: {
         ),
     ),
     rangeFeet: movementFeet(60),
+    reactorCanSeeCaster: true,
   };
 }
 

@@ -34,9 +34,13 @@ import {
   damageRollFill,
   battleFrontierInterruptDecisionForState,
   unitLibrary,
+  retaliationDamageSourceFactForTest,
+  battleProcedureExecutionRefForTest,
 } from "./battle-runtime.test-support.ts";
 import type { BattleState } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+import { battleRetaliationReactionAttackSupportForUnit } from "./unit-feature-support.ts";
+import type { BattleProcedureExecutionRef } from "./identity.ts";
 
 describe("battle runtime: Barbarian Retaliation", () => {
   test("opens an after-damage Reaction attack against the damaging creature within 5 feet", () => {
@@ -190,6 +194,11 @@ describe("battle runtime: Barbarian Retaliation", () => {
     const noSelectedUnit = resolveGoblinScimitarDamage({
       state: barbarianRetaliationBattle({ includeRetaliationUnit: false }),
       includeRetaliationWitness: true,
+      retaliationWitness: {
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "barbarian-without-retaliation",
+        ),
+      },
     });
     expect(noSelectedUnit).toMatchObject({ tag: "resolved" });
 
@@ -198,6 +207,67 @@ describe("battle runtime: Barbarian Retaliation", () => {
       includeRetaliationWitness: false,
     });
     expect(noWitness).toMatchObject({ tag: "resolved" });
+  });
+
+  test("checks the reported damage source against Retaliation's own 5-foot trigger, without sight", () => {
+    // retaliationDamageSourceFactForTest reports a source the reactor cannot see:
+    // "a creature that is within 5 feet of you" needs no sight.
+    expect(
+      resolveGoblinScimitarDamage({
+        state: barbarianRetaliationBattle(),
+        includeRetaliationWitness: true,
+      }),
+    ).toMatchObject({ tag: "needsHoles" });
+
+    const otherRange = resolveGoblinScimitarDamage({
+      state: barbarianRetaliationBattle(),
+      includeRetaliationWitness: true,
+      retaliationWitness: { rangeFeet: movementFeet(10) },
+    });
+    expect(otherRange).toMatchObject({ tag: "resolved" });
+
+    const otherProcedure = resolveGoblinScimitarDamage({
+      state: barbarianRetaliationBattle(),
+      includeRetaliationWitness: true,
+      retaliationWitness: {
+        sourceProcedureRef: "another-reaction" as BattleProcedureExecutionRef,
+      },
+    });
+    expect(otherProcedure).toMatchObject({ tag: "resolved" });
+  });
+
+  test("reads the damage-taken trigger's range from the record", () => {
+    const unit = unitLibrary.requireUnit("barbarian_retaliation");
+    if (
+      unit.kind !== "class_feature" ||
+      unit.mechanics.family !== "activation" ||
+      unit.mechanics.activationCost.kind !== "reaction"
+    ) {
+      throw new Error("Expected Retaliation's Reaction activation.");
+    }
+    const syntheticUnit = {
+      ...unit,
+      id: "synthetic_ten_foot_retaliation",
+      name: "Synthetic Ten-Foot Retaliation",
+      mechanics: {
+        ...unit.mechanics,
+        activationCost: {
+          ...unit.mechanics.activationCost,
+          trigger: { kind: "takes_damage_from_creature", rangeFeet: 10 },
+        },
+      },
+    } as typeof unit;
+    expect(
+      battleRetaliationReactionAttackSupportForUnit(syntheticUnit),
+    ).toMatchObject({
+      retaliation: {
+        trigger: {
+          kind: "takesDamageFromCreature",
+          rangeFeet: 10,
+          requiresVisibleSource: false,
+        },
+      },
+    });
   });
 });
 
@@ -247,6 +317,12 @@ function retaliationSupportProfiles() {
 function resolveGoblinScimitarDamage(input: {
   readonly state: BattleState;
   readonly includeRetaliationWitness: boolean;
+  readonly retaliationWitness?: Partial<
+    Pick<
+      ReturnType<typeof retaliationDamageSourceFactForTest>,
+      "rangeFeet" | "sourceProcedureRef"
+    >
+  >;
 }) {
   const subject = goblinAttackSubject(input.state, "Scimitar");
   const target = requireHole(
@@ -267,9 +343,12 @@ function resolveGoblinScimitarDamage(input: {
     ...(input.includeRetaliationWitness
       ? [
           {
-            kind: "retaliationDamagerWithinFiveFeet" as const,
-            damagedId: fighterId,
-            damageSourceId: goblinId,
+            ...retaliationDamageSourceFactForTest(input.state, {
+              reactorId: fighterId,
+              damageSourceId: goblinId,
+              sourceProcedureRef: input.retaliationWitness?.sourceProcedureRef,
+            }),
+            ...input.retaliationWitness,
           },
         ]
       : []),

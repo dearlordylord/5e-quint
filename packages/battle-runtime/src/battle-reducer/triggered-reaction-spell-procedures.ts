@@ -452,6 +452,7 @@ export function resolveTriggeredReactionSaveGatedDamage(
     !afterDamageRetaliationReactionSpellMatchesTrigger(
       input.invocation,
       input.frame,
+      input.subject.reactorId,
     )
   ) {
     return invalidResult(

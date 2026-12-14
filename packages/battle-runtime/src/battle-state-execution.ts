@@ -361,6 +361,7 @@ import type {
   StagedSaveConditionSpellProcedureExecution,
   TemporaryAbilityCheckRollModeConcurrentDurationModeLimit,
   TemporaryAbilityCheckRollModeSelectedMode,
+  SaveGatedDamageCastingTime,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
   CantripSpellAccess,
@@ -1578,6 +1579,8 @@ type BattleActiveInterruptProcedure = {
   readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
 };
 type BattleInterruptCheckpointBase = {
+  /** Outcomes already produced before the work this checkpoint resumes. */
+  readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
   readonly eligibleResponders: readonly CombatantId[];
   readonly offeredResponders: readonly CombatantId[];
   readonly choices: readonly BattleInterruptProcedureChoice[];
@@ -1704,16 +1707,21 @@ export type BattleInterruptFrame =
       readonly kind: "interruptCheckpoint";
       readonly frame: BattleInterruptCheckpoint;
     }
-  | BattleFlySpeedGrantEndFallCleanupFrame
-  | BattleFallDamageLandingMitigationFrame
-  | BattleReplayContinuationFrame
-  | BattleAttackDamageContinuationConcentrationFrame
-  | BattleAttackDamageContinuationRepeatSaveFrame
-  | BattleAttackDamageContinuationConsequencesFrame
-  | BattleAttackDamageContinuationCunningStrikeFrame
-  | BattleMarkedSecondaryAfterPrimaryFrame
-  | BattlePrimaryAttackFollowUpFrame
-  | BattleFollowUpAttackFrame;
+  | ((
+      | BattleFlySpeedGrantEndFallCleanupFrame
+      | BattleFallDamageLandingMitigationFrame
+      | BattleReplayContinuationFrame
+      | BattleAttackDamageContinuationConcentrationFrame
+      | BattleAttackDamageContinuationRepeatSaveFrame
+      | BattleAttackDamageContinuationConsequencesFrame
+      | BattleAttackDamageContinuationCunningStrikeFrame
+      | BattleMarkedSecondaryAfterPrimaryFrame
+      | BattlePrimaryAttackFollowUpFrame
+      | BattleFollowUpAttackFrame
+    ) & {
+      /** Outcomes retained until the suspended work finally resolves. */
+      readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
+    });
 export type BattleInterruptCheckpointFrame = Extract<
   BattleInterruptFrame,
   { readonly kind: "interruptCheckpoint" }
@@ -2201,11 +2209,6 @@ export type BattleTargetSpatialFact =
       readonly damageDisposition: BattleObjectDamageDisposition;
     }
   | {
-      readonly kind: "retaliationDamagerWithinFiveFeet";
-      readonly damagedId: CombatantId;
-      readonly damageSourceId: CombatantId;
-    }
-  | {
       readonly kind: "cleaveSecondTargetWithin5FeetOfFirstTarget";
       readonly attackerId: CombatantId;
       readonly firstTargetId: CombatantId;
@@ -2521,11 +2524,18 @@ export type BattleTargetSpatialFact =
       readonly rangeFeet: MovementFeet;
     }
   | {
-      readonly kind: "reactionSpellDamagerVisibleWithinRange";
+      /**
+       * The table's report that the creature that damaged a reactor is within
+       * the range of the reactor's damage-taken Reaction (sourceProcedureRef),
+       * and whether the reactor can see it. The Reaction's trigger decides
+       * whether sight is required.
+       */
+      readonly kind: "damageSourceWithinReactionRange";
       readonly reactorId: CombatantId;
       readonly damageSourceId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly rangeFeet: MovementFeet;
+      readonly reactorCanSeeSource: boolean;
     }
   | {
       readonly kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange";
@@ -2566,11 +2576,18 @@ export type BattleTargetSpatialFact =
       readonly rangeFeet: MovementFeet;
     }
   | {
-      readonly kind: "spellCastInterruptionTriggerCasterVisibleWithinRange";
+      /**
+       * The table's report that a spell's caster is within the range of the
+       * reactor's spell-cast Reaction (sourceProcedureRef), and whether the
+       * reactor can see it. The Reaction's trigger decides whether sight is
+       * required.
+       */
+      readonly kind: "spellCasterWithinReactionRange";
       readonly reactorId: CombatantId;
       readonly casterId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly rangeFeet: MovementFeet;
+      readonly reactorCanSeeCaster: boolean;
     }
   | {
       readonly kind: "grappleTargetWithinReach";
@@ -2683,7 +2700,7 @@ export type BattleSavingThrowRelationshipFactRequest = {
 };
 export type BattleSpellCastReactionFact = Extract<
   BattleTargetSpatialFact,
-  { readonly kind: "spellCastInterruptionTriggerCasterVisibleWithinRange" }
+  { readonly kind: "spellCasterWithinReactionRange" }
 >;
 export type BattleDamageRelationshipQuestionFacts =
   | {
@@ -4051,10 +4068,7 @@ type SupportedSpellInvocationShape =
   | (DamageSpellSource & {
       readonly procedure: "saveGatedDamage";
       readonly spell: BattleSpellAdmissionSource;
-      readonly castingTime: Exclude<
-        SpellInvocationCastingTime,
-        { readonly kind: "bonusAction" }
-      >;
+      readonly castingTime: SaveGatedDamageCastingTime;
       readonly ability: Ability;
       readonly dc: DcSource;
       readonly targeting: SaveGatedDamageSpellTargeting;
@@ -4538,6 +4552,7 @@ type SupportedSpellInvocationShape =
       readonly procedure: "spellCastInterruptionReaction";
       readonly spell: BattleSpellExecutionSource;
       readonly triggerComponents: readonly SpellComponent[];
+      readonly triggerRequiresVisibleCaster: boolean;
       readonly ability: Extract<Ability, "con">;
       readonly dc: DcSource;
       readonly targeting: Extract<
@@ -5541,8 +5556,7 @@ export const RANGED_SPELL_ATTACK_TARGET_SPATIAL_FACT_KINDS = [
   "rangedAttackEnemyProximity",
   "spellLeapTargetWithinRange",
   "spellTargetKnownWilling",
-  "reactionSpellDamagerVisibleWithinRange",
-  "retaliationDamagerWithinFiveFeet",
+  "damageSourceWithinReactionRange",
   "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
   "attackAttackerCannotSeeTarget",
   "attackTargetCannotSeeAttacker",
@@ -6111,7 +6125,7 @@ type BattleKnownWillingSpellTargetSpatialFact = Extract<
 export type BattleSpellTargetAllocationSpatialFact = Extract<
   BattleTargetSpatialFact,
   {
-    readonly kind: "spellTarget" | "reactionSpellDamagerVisibleWithinRange";
+    readonly kind: "spellTarget" | "damageSourceWithinReactionRange";
   }
 >;
 type BattleFallingCreatureTargetSpatialFact = Extract<

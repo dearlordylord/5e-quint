@@ -6029,13 +6029,14 @@ function spellCastInterruptionReactionTriggerFact(input: {
   readonly casterId: CombatantId;
 }): BattleSpellCastReactionFact {
   return {
-    kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+    kind: "spellCasterWithinReactionRange",
     reactorId: input.reactorId,
     casterId: input.casterId,
     sourceProcedureRef: battleProcedureExecutionRefForTest(
       String(spellCastInterruptionReactionUnitId),
     ),
     rangeFeet: movementFeet(60),
+    reactorCanSeeCaster: true,
   };
 }
 

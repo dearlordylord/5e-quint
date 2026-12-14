@@ -4229,7 +4229,7 @@ type SpellCastInterruptionTriggerFact = Extract<
     BattleFill,
     { readonly kind: "targetSpatialFacts" }
   >["spatialFacts"][number],
-  { readonly kind: "spellCastInterruptionTriggerCasterVisibleWithinRange" }
+  { readonly kind: "spellCasterWithinReactionRange" }
 >;
 
 function spellCastInterruptionTriggerFact(input: {
@@ -4238,11 +4238,12 @@ function spellCastInterruptionTriggerFact(input: {
   readonly sourceProcedureRef: SpellCastInterruptionTriggerFact["sourceProcedureRef"];
 }): SpellCastInterruptionTriggerFact {
   return {
-    kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+    kind: "spellCasterWithinReactionRange",
     reactorId: input.reactorId,
     casterId: input.casterId,
     sourceProcedureRef: input.sourceProcedureRef,
     rangeFeet: movementFeet(60),
+    reactorCanSeeCaster: true,
   };
 }
 

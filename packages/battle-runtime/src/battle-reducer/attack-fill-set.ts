@@ -1,3 +1,4 @@
+import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
 // Attack replay fill parser extracted from attack-resolution.ts.
@@ -470,6 +471,9 @@ function collectSelectedAttackFills(input: {
   readonly attackRollRelationshipFactsAllowed: boolean;
 }): SelectedAttackFillError | null {
   for (const fill of input.fills) {
+    const reactionFactsIssue = reactionSpatialFactsFillIssue(fill);
+    if (reactionFactsIssue !== null)
+      return selectedAttackFillError(reactionFactsIssue);
     const result = processSelectedAttackFill({
       fill,
       attackerId: input.attackerId,

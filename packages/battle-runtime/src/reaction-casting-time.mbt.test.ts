@@ -778,7 +778,7 @@ function resolveUnarmedStrikeAgainstReactor(
         ...target.attack.selection,
       },
       {
-        kind: "reactionSpellDamagerVisibleWithinRange" as const,
+        kind: "damageSourceWithinReactionRange" as const,
         reactorId,
         damageSourceId: triggerCreatureId,
         sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -791,6 +791,7 @@ function resolveUnarmedStrikeAgainstReactor(
           ),
         ),
         rangeFeet: movementFeet(60),
+        reactorCanSeeSource: true,
       },
     ],
   };
@@ -881,14 +882,14 @@ type CounterspellTriggerFact = Extract<
     BattleFill,
     { readonly kind: "targetSpatialFacts" }
   >["spatialFacts"][number],
-  { readonly kind: "spellCastInterruptionTriggerCasterVisibleWithinRange" }
+  { readonly kind: "spellCasterWithinReactionRange" }
 >;
 
 function spellCastInterruptionReactionTriggerFact(
   session: BattleRuntimeSession,
 ): CounterspellTriggerFact {
   return {
-    kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+    kind: "spellCasterWithinReactionRange",
     reactorId,
     casterId: triggerCreatureId,
     sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -901,6 +902,7 @@ function spellCastInterruptionReactionTriggerFact(
       ),
     ),
     rangeFeet: movementFeet(60),
+    reactorCanSeeCaster: true,
   };
 }
 

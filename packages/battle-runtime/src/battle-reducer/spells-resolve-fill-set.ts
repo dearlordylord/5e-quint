@@ -1,3 +1,4 @@
+import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 import type { SpellSaveTargetSelection } from "./saving-throw-cover.ts";
 import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spell-created-held-object
@@ -575,7 +576,7 @@ export function spellFillSet(
   const { ordinaryFills, temporaryHitPointChoices } =
     partitionSpellTemporaryHitPointChoices(fills, invocation);
   for (const fill of ordinaryFills) {
-    const enemyProximity = qualifySpellAttackFill({
+    const enemyProximity = qualifySpellSpatialFill({
       fill,
       invocation,
       state,
@@ -2365,7 +2366,7 @@ function isSpellAttackProximityTargetFill(
   );
 }
 
-function qualifySpellAttackFill(input: {
+function qualifySpellSpatialFill(input: {
   readonly fill: BattleFill;
   readonly invocation: RuntimeSpellProcedure;
   readonly state: BattleState;
@@ -2373,6 +2374,9 @@ function qualifySpellAttackFill(input: {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
 }): RangedAttackEnemyProximityEvidence | SpatialQualificationIssue | null {
   const { fill, invocation } = input;
+  const reactionFactsIssue = reactionSpatialFactsFillIssue(fill);
+  if (reactionFactsIssue !== null)
+    return { tag: "invalid", message: reactionFactsIssue };
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (fill.kind === "attackRoll" && fill.relationshipFacts !== undefined) {
     /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */

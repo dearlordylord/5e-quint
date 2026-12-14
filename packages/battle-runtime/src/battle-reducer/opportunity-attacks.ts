@@ -95,6 +95,7 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import {
   cunningStrikeDamageContinuation,
   cunningStrikeOptionAtHit,
+  cunningStrikeAfterDamageAtReactionAttack,
   resolveCunningStrikeAfterAttackDamage,
   type CunningStrikeContext,
 } from "./cunning-strike.ts";
@@ -1865,14 +1866,16 @@ function resolveReactionAttackDamageTransaction(input: {
       state: vexState,
     })),
     byReactionAttackDamagePathKind("rolled", (rolled) =>
-      resolveCunningStrikeAfterAttackDamage({
-        state: vexState,
-        selected: rolled.cunningStrike,
-        savingThrow: fillSet.cunningStrikeSavingThrow,
-        movement: fillSet.cunningStrikeMovement,
-        toolPossession: fillSet.cunningStrikeToolPossession,
-        endTurnCover: fillSet.cunningStrikeEndTurnCover,
-      }),
+      cunningStrikeAfterDamageAtReactionAttack(
+        resolveCunningStrikeAfterAttackDamage({
+          state: vexState,
+          selected: rolled.cunningStrike,
+          savingThrow: fillSet.cunningStrikeSavingThrow,
+          movement: fillSet.cunningStrikeMovement,
+          toolPossession: fillSet.cunningStrikeToolPossession,
+          endTurnCover: fillSet.cunningStrikeEndTurnCover,
+        }),
+      ),
     ),
     Match.exhaustive,
   );
@@ -2073,7 +2076,7 @@ function reactionAttackDamageDealtUses(
   input: Parameters<typeof resolveReactionAttackDamageTransaction>[0] & {
     readonly afterDamagePath:
       | { readonly tag: "ok"; readonly state: BattleState }
-      | ReturnType<typeof resolveCunningStrikeAfterAttackDamage>;
+      | ReturnType<typeof cunningStrikeAfterDamageAtReactionAttack>;
     readonly damageAmount: number;
   },
 ):

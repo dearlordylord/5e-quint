@@ -865,7 +865,12 @@ after the damage and before Slow. A use is another: a creature failing the
 saving throw of Stunning Strike, Topple, Open Hand Technique or Punch and
 Grab's grapple is the trigger of a Reaction readied for a failed save, which
 comes before the next thing in the order, the damage too when the use was
-ordered before it. Casting a spell at the hit (A88) is the trigger of Counterspell
+ordered before it. A Cunning Strike effect "occurs immediately after the
+attack's damage is dealt" (`.references/srd-5.2.1/classes.md`, "Cunning
+Strike"), so it goes with the damage step, before a Reaction to the damage: a
+creature failing its save is the trigger of a Reaction readied for a failed
+save, which comes right after the effect and before a Reaction to the damage.
+Casting a spell at the hit (A88) is the trigger of Counterspell
 and of a spell readied for a casting, offered when the spell's turn comes (for
 a spell whose damage joins the attack's, the damage's turn), before the spell
 takes effect (Counterspell) or once it is cast (the readied spell). A countered

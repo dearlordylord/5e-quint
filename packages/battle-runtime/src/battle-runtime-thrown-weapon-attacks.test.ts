@@ -1766,11 +1766,12 @@ describe("battle runtime: thrown weapon attacks", () => {
       spatialFacts: [
         ...(defaultTarget.spatialFacts ?? []),
         {
-          kind: "reactionSpellDamagerVisibleWithinRange",
+          kind: "damageSourceWithinReactionRange",
           reactorId: rebukerId,
           damageSourceId: fighterId,
           sourceProcedureRef: rebuke,
           rangeFeet: movementFeet(60),
+          reactorCanSeeSource: true,
         },
       ],
     };
@@ -2117,11 +2118,12 @@ describe("battle runtime: a thrown Dart", () => {
       spatialFacts: [
         ...(landingTarget.spatialFacts ?? []),
         {
-          kind: "reactionSpellDamagerVisibleWithinRange",
+          kind: "damageSourceWithinReactionRange",
           reactorId: spellTargetId,
           damageSourceId: spellCasterId,
           sourceProcedureRef: rebuke,
           rangeFeet: movementFeet(60),
+          reactorCanSeeSource: true,
         },
       ],
     };

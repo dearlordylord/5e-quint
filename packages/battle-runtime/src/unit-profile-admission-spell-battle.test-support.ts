@@ -524,7 +524,7 @@ export function counterspellSeesCasterFact(
   state: ReturnType<typeof spellBattle>,
 ) {
   return {
-    kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+    kind: "spellCasterWithinReactionRange",
     reactorId: spellTargetId,
     casterId: spellCasterId,
     sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -537,5 +537,6 @@ export function counterspellSeesCasterFact(
       ),
     ),
     rangeFeet: movementFeet(60),
+    reactorCanSeeCaster: true,
   } as const;
 }

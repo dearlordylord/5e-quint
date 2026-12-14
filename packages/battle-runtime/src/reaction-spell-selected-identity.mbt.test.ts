@@ -851,7 +851,7 @@ function startMagicMissileWithCounterspell(input: {
         holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
         spatialFacts: [
           {
-            kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+            kind: "spellCasterWithinReactionRange",
             reactorId,
             casterId: triggerCreatureId,
             sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -864,6 +864,7 @@ function startMagicMissileWithCounterspell(input: {
               ),
             ),
             rangeFeet: movementFeet(60),
+            reactorCanSeeCaster: true,
           },
         ],
       },
@@ -1011,7 +1012,7 @@ function attackTargetFill(input: {
       ...(input.includeHellishRebukeTriggerFact
         ? [
             {
-              kind: "reactionSpellDamagerVisibleWithinRange" as const,
+              kind: "damageSourceWithinReactionRange" as const,
               reactorId,
               damageSourceId: triggerCreatureId,
               sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -1024,6 +1025,7 @@ function attackTargetFill(input: {
                 ),
               ),
               rangeFeet: movementFeet(60),
+              reactorCanSeeSource: true,
             },
           ]
         : []),
