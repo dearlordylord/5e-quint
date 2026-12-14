@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import {
   attackRollFill,
+  requireResolved,
   syntheticClassFeatureForTest,
 } from "./battle-runtime.test-support.ts";
 import {
@@ -49,6 +50,7 @@ function potentSpellcastingClericBattle(input: {
   readonly clericLevel: number;
   readonly cantripId?: string;
   readonly casterTempHp?: number;
+  readonly wisdom?: number;
 }) {
   const classLevels = [
     { className: "cleric", level: input.clericLevel },
@@ -65,7 +67,9 @@ function potentSpellcastingClericBattle(input: {
     cantrips: [spellRecord(input.cantripId ?? sacredFlameUnitId)],
     casterClassLevels: classLevels,
     casterSpellcastingSourceClassName: "cleric",
-    casterD20Statistics: testCharacterD20Statistics({ wis: 16 }),
+    casterD20Statistics: testCharacterD20Statistics({
+      wis: input.wisdom ?? 16,
+    }),
     casterUnitRefs: [potent.unitRef],
     casterUnitFeatures: [potent.feature],
     targetHp: TARGET_HP,
@@ -143,8 +147,11 @@ function sacredFlameFills(
   return [targetFill, saveFill, damageRollOfFours(damageRoll)];
 }
 
-/** The fills that take Fire Bolt through a hit and its damage roll. */
-function fireBoltHitFills(battle: Battle): readonly BattleFill[] {
+/** Fire Bolt's target and attack roll fills, as a hit or a miss. */
+function fireBoltAttackFills(
+  battle: Battle,
+  hits: boolean,
+): readonly BattleFill[] {
   const act = spellAct({
     session: battle.session,
     spellId: FIRE_BOLT_UNIT_ID,
@@ -164,17 +171,19 @@ function fireBoltHitFills(battle: Battle): readonly BattleFill[] {
       }),
       "attackRoll",
     ),
-    { total: 25, naturalD20: 15 },
+    hits ? { total: 25, naturalD20: 15 } : { total: 2, naturalD20: 2 },
   );
+  return [targetFill, attackRoll];
+}
+
+/** The fills that take Fire Bolt through a hit and its damage roll. */
+function fireBoltHitFills(battle: Battle): readonly BattleFill[] {
+  const fills = fireBoltAttackFills(battle, true);
   const damageRoll = requireResultHole(
-    resolveBattleSubject({
-      state: battle.state,
-      subject: act.subject,
-      fills: [targetFill, attackRoll],
-    }),
+    castWith(battle, FIRE_BOLT_UNIT_ID, fills),
     "rolledDice",
   );
-  return [targetFill, attackRoll, damageRollOfFours(damageRoll)];
+  return [...fills, damageRollOfFours(damageRoll)];
 }
 
 function castWith(
@@ -202,13 +211,6 @@ function recipientFill(
     holeId: hole.holeId,
     value,
   };
-}
-
-function requireResolvedState(result: BattleResolutionResult) {
-  if (result.tag !== "resolved") {
-    throw new Error(`Expected the cast to resolve, got ${result.tag}.`);
-  }
-  return result.state;
 }
 
 /** Sacred Flame on a failed save, giving the Temporary Hit Points as filled. */
@@ -240,14 +242,18 @@ describe("battle runtime: Improved Blessed Strikes Potent Spellcasting Temporary
       casterId: spellCasterId,
       grantedTemporaryHitPoints: GRANTED,
       recipientRangeFeet: 60,
-      otherCreatureChoices: expect.arrayContaining([spellTargetId, ALLY_ID]),
     });
+    // Every other creature, never the caster.
+    expect(
+      requireResultHole(asked, "cantripDamageTemporaryHitPointsRecipient")
+        .otherCreatureChoices,
+    ).toEqual([spellTargetId, ALLY_ID]);
   });
 
   test("gives the Temporary Hit Points to the caster", () => {
-    const state = requireResolvedState(
+    const state = requireResolved(
       sacredFlameGiving({ kind: "self" }).result,
-    );
+    ).state;
 
     expect(Number(requireCombatant(state, spellCasterId).tempHp)).toBe(GRANTED);
     // 3d8 at character level 14, rolled as fours, plus Wisdom +3.
@@ -257,13 +263,13 @@ describe("battle runtime: Improved Blessed Strikes Potent Spellcasting Temporary
   });
 
   test("gives the Temporary Hit Points to another creature within 60 feet", () => {
-    const state = requireResolvedState(
+    const state = requireResolved(
       sacredFlameGiving({
         kind: "otherCreature",
         targetId: ALLY_ID,
         distanceFeet: movementFeet(60),
       }).result,
-    );
+    ).state;
 
     expect(Number(requireCombatant(state, ALLY_ID).tempHp)).toBe(GRANTED);
     expect(Number(requireCombatant(state, spellCasterId).tempHp)).toBe(0);
@@ -280,9 +286,9 @@ describe("battle runtime: Improved Blessed Strikes Potent Spellcasting Temporary
   });
 
   test("gives nothing when the caster declines", () => {
-    const state = requireResolvedState(
+    const state = requireResolved(
       sacredFlameGiving({ kind: "decline" }).result,
-    );
+    ).state;
 
     expect(Number(requireCombatant(state, spellCasterId).tempHp)).toBe(0);
     expect(Number(requireCombatant(state, ALLY_ID).tempHp)).toBe(0);
@@ -297,7 +303,7 @@ describe("battle runtime: Improved Blessed Strikes Potent Spellcasting Temporary
       grantedTemporaryHitPoints: GRANTED,
     });
 
-    const kept = requireResolvedState(
+    const kept = requireResolved(
       castWith(battle, sacredFlameUnitId, [
         ...fills,
         recipientFill(castWith(battle, sacredFlameUnitId, fills), {
@@ -309,25 +315,66 @@ describe("battle runtime: Improved Blessed Strikes Potent Spellcasting Temporary
           value: "keepExisting",
         },
       ]),
-    );
+    ).state;
     expect(Number(requireCombatant(kept, spellCasterId).tempHp)).toBe(10);
+  });
+
+  test("lets a recipient who has Temporary Hit Points replace them", () => {
+    const { result, battle, fills } = sacredFlameGiving({ kind: "self" }, 2);
+    const choice = requireResultHole(result, "temporaryHitPointChoice");
+
+    const replaced = requireResolved(
+      castWith(battle, sacredFlameUnitId, [
+        ...fills,
+        recipientFill(castWith(battle, sacredFlameUnitId, fills), {
+          kind: "self",
+        }),
+        {
+          kind: "temporaryHitPointChoice",
+          holeId: choice.holeId,
+          value: "replaceWithGranted",
+        },
+      ]),
+    ).state;
+    expect(Number(requireCombatant(replaced, spellCasterId).tempHp)).toBe(
+      GRANTED,
+    );
+  });
+
+  test("grants nothing when twice the Wisdom modifier is 0", () => {
+    const battle = potentSpellcastingClericBattle({
+      clericLevel: 14,
+      wisdom: 10,
+    });
+
+    const result = castWith(
+      battle,
+      sacredFlameUnitId,
+      sacredFlameFills(battle, false),
+    );
+    expect(result.tag).toBe("resolved");
+    expect(
+      Number(
+        requireCombatant(requireResolved(result).state, spellCasterId).tempHp,
+      ),
+    ).toBe(0);
   });
 
   test("grants nothing when the cantrip deals no damage", () => {
     const battle = potentSpellcastingClericBattle({ clericLevel: 14 });
 
-    const state = requireResolvedState(
+    const state = requireResolved(
       castWith(battle, sacredFlameUnitId, sacredFlameFills(battle, true)),
-    );
+    ).state;
     expect(Number(requireCombatant(state, spellCasterId).tempHp)).toBe(0);
   });
 
   test("grants nothing below Cleric level 14", () => {
     const battle = potentSpellcastingClericBattle({ clericLevel: 13 });
 
-    const state = requireResolvedState(
+    const state = requireResolved(
       castWith(battle, sacredFlameUnitId, sacredFlameFills(battle, false)),
-    );
+    ).state;
     expect(Number(requireCombatant(state, spellCasterId).tempHp)).toBe(0);
   });
 
@@ -351,12 +398,42 @@ describe("battle runtime: Improved Blessed Strikes Potent Spellcasting Temporary
     const fills = fireBoltHitFills(battle);
     const asked = castWith(battle, FIRE_BOLT_UNIT_ID, fills);
 
-    const state = requireResolvedState(
+    const state = requireResolved(
       castWith(battle, FIRE_BOLT_UNIT_ID, [
         ...fills,
         recipientFill(asked, { kind: "self" }),
       ]),
-    );
+    ).state;
     expect(Number(requireCombatant(state, spellCasterId).tempHp)).toBe(GRANTED);
+  });
+
+  test("refuses a recipient fill on a missed spell attack", () => {
+    const battle = potentSpellcastingClericBattle({
+      clericLevel: 14,
+      cantripId: FIRE_BOLT_UNIT_ID,
+    });
+    const hitFills = fireBoltHitFills(battle);
+    const offered = castWith(battle, FIRE_BOLT_UNIT_ID, hitFills);
+    const missFills = fireBoltAttackFills(battle, false);
+
+    expect(castWith(battle, FIRE_BOLT_UNIT_ID, missFills).tag).toBe("resolved");
+    expect(
+      castWith(battle, FIRE_BOLT_UNIT_ID, [
+        ...missFills,
+        recipientFill(offered, { kind: "self" }),
+      ]).tag,
+    ).toBe("invalid");
+  });
+
+  test("refuses a recipient fill for a cantrip that deals no damage", () => {
+    const offered = sacredFlameGiving({ kind: "self" }).asked;
+    const battle = potentSpellcastingClericBattle({ clericLevel: 14 });
+
+    expect(
+      castWith(battle, sacredFlameUnitId, [
+        ...sacredFlameFills(battle, true),
+        recipientFill(offered, { kind: "self" }),
+      ]).tag,
+    ).toBe("invalid");
   });
 });

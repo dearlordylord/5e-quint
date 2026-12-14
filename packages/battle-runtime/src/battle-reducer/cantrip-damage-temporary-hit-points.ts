@@ -27,6 +27,7 @@ import type {
   BattleTemporaryHitPointChoiceHole,
 } from "../battle-state-execution.ts";
 import { classCantripModifierBindings } from "../character-execution-queries.ts";
+import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { SpellRuleExecutionFacts } from "../procedure-execution/spell-rule-facts.ts";
 import { findCharacterClassLevel } from "../character-class-level.ts";
@@ -35,6 +36,17 @@ import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
 import { scoreModifier } from "./domain-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
+
+/**
+ * The spell procedures whose damage routes settle the grant. A cast through
+ * any other procedure grants nothing, so its fills for the grant are rejected
+ * as fills no hole asked for.
+ */
+const CANTRIP_DAMAGE_TEMPORARY_HIT_POINTS_PROCEDURES = [
+  "saveGatedDamage",
+  "spellAttackDamage",
+  "spellAttackSequence",
+] as const satisfies readonly RuntimeSpellProcedureExecution["procedure"][];
 
 /** The fills a cast received for its cantrip damage Temporary Hit Points. */
 export type CantripDamageTemporaryHitPointsFills = {
@@ -56,10 +68,18 @@ const CHOICE_KEY_PREFIX = `${KEY_PREFIX}choice:`;
  */
 export function partitionCantripDamageTemporaryHitPointsFills(
   fills: readonly BattleFill[],
+  caster: CantripDamageTemporaryHitPointsCaster,
 ): {
   readonly ordinaryFills: readonly BattleFill[];
   readonly cantripDamageTemporaryHitPoints: CantripDamageTemporaryHitPointsFills;
 } {
+  if (castGrants(caster).length === 0) {
+    return {
+      ordinaryFills: fills,
+      cantripDamageTemporaryHitPoints:
+        NO_CANTRIP_DAMAGE_TEMPORARY_HIT_POINTS_FILLS,
+    };
+  }
   const ordinaryFills: BattleFill[] = [];
   const recipients: BattleCantripDamageTemporaryHitPointsRecipientFill[] = [];
   const choices: BattleTemporaryHitPointChoiceFill[] = [];
@@ -81,6 +101,13 @@ export function partitionCantripDamageTemporaryHitPointsFills(
   };
 }
 
+/** Whether the cast received any fill for cantrip damage Temporary Hit Points. */
+export function cantripDamageTemporaryHitPointsFillsReceived(
+  fills: CantripDamageTemporaryHitPointsFills,
+): boolean {
+  return fills.recipients.length > 0 || fills.choices.length > 0;
+}
+
 /** The creatures a cast dealt more than 0 damage to. */
 export function creaturesDealtDamage(
   damages: readonly {
@@ -99,19 +126,30 @@ type CantripDamageTemporaryHitPointsGrant = {
   readonly recipientRangeFeet: number;
 };
 
-/** The cast whose damage may grant Temporary Hit Points. */
-export type CantripDamageTemporaryHitPointsCast = {
+/** The caster and spell of a cast whose damage may grant Temporary Hit Points. */
+export type CantripDamageTemporaryHitPointsCaster = {
   readonly state: BattleState;
-  readonly subject: BattleSubject;
   readonly casterId: CombatantId;
+  readonly procedure: RuntimeSpellProcedureExecution["procedure"];
   readonly spellRuleFacts: Pick<
     SpellRuleExecutionFacts,
     "castingSource" | "level"
   >;
-  /** The creatures the cast dealt more than 0 damage to. */
-  readonly damagedCreatureIds: readonly CombatantId[];
-  readonly fills: CantripDamageTemporaryHitPointsFills;
 };
+
+/** The cast whose damage may grant Temporary Hit Points. */
+export type CantripDamageTemporaryHitPointsCast =
+  CantripDamageTemporaryHitPointsCaster & {
+    /**
+     * The state the cast's resolution started from. A hole or a rejection hands
+     * it back, so the cast replays from it with the answer.
+     */
+    readonly checkpointState: BattleState;
+    readonly subject: BattleSubject;
+    /** The creatures the cast dealt more than 0 damage to. */
+    readonly damagedCreatureIds: readonly CombatantId[];
+    readonly fills: CantripDamageTemporaryHitPointsFills;
+  };
 
 export type CantripDamageTemporaryHitPointsSettlement =
   | { readonly tag: "settled"; readonly state: BattleState }
@@ -140,7 +178,7 @@ export function settleCantripDamageTemporaryHitPoints(
     ? {
         tag: "result",
         result: invalidResult(
-          cast.state,
+          cast.checkpointState,
           "invalidFill",
           "Cantrip damage Temporary Hit Point fills must answer an emitted grant.",
         ),
@@ -149,11 +187,12 @@ export function settleCantripDamageTemporaryHitPoints(
 }
 
 function castGrants(
-  cast: CantripDamageTemporaryHitPointsCast,
+  cast: CantripDamageTemporaryHitPointsCaster,
 ): readonly CantripDamageTemporaryHitPointsGrant[] {
   const caster = cast.state.combatants.get(cast.casterId);
   const source = cast.spellRuleFacts.castingSource;
   if (
+    !settlingProcedure(cast.procedure) ||
     cast.spellRuleFacts.level !== 0 ||
     source.tag !== "classSpellcasting" ||
     !isCharacterBattleCreatureState(caster)
@@ -189,6 +228,14 @@ function castGrants(
   });
 }
 
+function settlingProcedure(
+  procedure: RuntimeSpellProcedureExecution["procedure"],
+): boolean {
+  return CANTRIP_DAMAGE_TEMPORARY_HIT_POINTS_PROCEDURES.some(
+    (settling) => settling === procedure,
+  );
+}
+
 function settleGrant(
   cast: CantripDamageTemporaryHitPointsCast,
   grant: CantripDamageTemporaryHitPointsGrant,
@@ -201,7 +248,7 @@ function settleGrant(
   if (fill === undefined) {
     return {
       tag: "result",
-      result: needsHolesResult(cast.state, cast.subject, [hole]),
+      result: needsHolesResult(cast.checkpointState, cast.subject, [hole]),
     };
   }
   answered.add(String(hole.holeId));
@@ -210,7 +257,7 @@ function settleGrant(
     return {
       tag: "result",
       result: invalidResult(
-        cast.state,
+        cast.checkpointState,
         "invalidFill",
         "Temporary Hit Points go to the caster or another offered creature within range.",
       ),
@@ -261,7 +308,6 @@ function admittedRecipientId(
       self: () => hole.casterId,
       otherCreature: ({ targetId, distanceFeet }) =>
         hole.otherCreatureChoices.includes(targetId) &&
-        distanceFeet >= 0 &&
         distanceFeet <= hole.recipientRangeFeet
           ? targetId
           : ("invalid" as const),
@@ -293,7 +339,7 @@ function grantToRecipient(
   if (choice === undefined) {
     return {
       tag: "result",
-      result: needsHolesResult(cast.state, cast.subject, [hole]),
+      result: needsHolesResult(cast.checkpointState, cast.subject, [hole]),
     };
   }
   answered.add(String(hole.holeId));

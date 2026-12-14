@@ -71,6 +71,7 @@ import {
 } from "./spells-damage-fills.ts";
 import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import {
+  cantripDamageTemporaryHitPointsFillsReceived,
   creaturesDealtDamage,
   settleCantripDamageTemporaryHitPoints,
 } from "./cantrip-damage-temporary-hit-points.ts";
@@ -2172,6 +2173,23 @@ function spellAttackHitReplayContinuation(
   });
 }
 
+/**
+ * Whether the cast received fills that only a damaging hit answers: damage
+ * dispositions, source damage roll penalties, and the Temporary Hit Points a
+ * cantrip's damage grants.
+ */
+function spellDamageOnlyFillsReceived(
+  fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>,
+): boolean {
+  return (
+    fillSet.damageDispositions.length > 0 ||
+    fillSet.sourceDamageRollPenaltyRolls.length > 0 ||
+    cantripDamageTemporaryHitPointsFillsReceived(
+      fillSet.cantripDamageTemporaryHitPoints,
+    )
+  );
+}
+
 function resolveSpellActInternal(
   unresolvedInput: SpellActInternalInput,
   executionRegistry: SpellProcedureExecutionRegistry,
@@ -3220,10 +3238,7 @@ function resolveSpellActInternal(
         ]);
       }
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (
-        fillSet.damageDispositions.length > 0 ||
-        fillSet.sourceDamageRollPenaltyRolls.length > 0
-      ) {
+      if (spellDamageOnlyFillsReceived(fillSet)) {
         /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
         return invalidResult(
           input.state,
@@ -3745,8 +3760,10 @@ function resolveSpellActInternal(
   }
   const granted = settleCantripDamageTemporaryHitPoints({
     state: spentResources.state,
+    checkpointState: input.state,
     subject: input.subject,
     casterId: subject.actorId,
+    procedure: invocationForResolution.procedure,
     spellRuleFacts: invocationForResolution.spellRuleFacts,
     damagedCreatureIds: creaturesDealtDamage([
       { targetId: target.combatantId, damageAmount: spellDamageAmount },

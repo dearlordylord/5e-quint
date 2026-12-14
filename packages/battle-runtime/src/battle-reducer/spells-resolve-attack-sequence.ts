@@ -323,8 +323,10 @@ function settleSpellAttackSequenceCast(
   }
   const granted = settleCantripDamageTemporaryHitPoints({
     state: spent.state,
+    checkpointState: input.input.state,
     subject: input.input.subject,
     casterId: input.actorId,
+    procedure: input.invocation.procedure,
     spellRuleFacts: input.invocation.spellRuleFacts,
     damagedCreatureIds: creaturesDealtDamage(
       afterDamageEvents.map(({ damagedId, damageAmount }) => ({
@@ -334,7 +336,12 @@ function settleSpellAttackSequenceCast(
     ),
     fills: input.fillSet.cantripDamageTemporaryHitPoints,
   });
-  if (granted.tag === "result") return granted.result;
+  if (granted.tag === "result") {
+    return retainSpellAttackSequenceProgress(
+      granted.result,
+      input.input.spellAttackSequenceProgress,
+    );
+  }
   const afterDamageReactionWindow = openAfterDamageSequenceInterruptWindow({
     state: granted.state,
     subject: input.input.subject,
@@ -356,6 +363,19 @@ function settleSpellAttackSequenceCast(
       afterDamageReactionWindow.objectDamages,
     ),
   };
+}
+
+/**
+ * A hole asked after every part of a resumed sequence hands back the progress
+ * it resumed from, so the answer replays the sequence from that part.
+ */
+function retainSpellAttackSequenceProgress(
+  result: BattleResolutionResult,
+  progress: BattleSpellAttackSequenceProgress | undefined,
+): BattleResolutionResult {
+  return result.tag === "needsHoles" && progress !== undefined
+    ? { ...result, spellAttackSequenceProgress: progress }
+    : result;
 }
 
 function retainPendingSpellAttackSequencePart(

@@ -579,7 +579,12 @@ export function spellFillSet(
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
     | undefined;
   const { ordinaryFills: castFills, cantripDamageTemporaryHitPoints } =
-    partitionCantripDamageTemporaryHitPointsFills(fills);
+    partitionCantripDamageTemporaryHitPointsFills(fills, {
+      state,
+      casterId: actorId,
+      procedure: invocation.procedure,
+      spellRuleFacts: invocation.spellRuleFacts,
+    });
   const { ordinaryFills, temporaryHitPointChoices } =
     partitionSpellTemporaryHitPointChoices(castFills, invocation);
   for (const fill of ordinaryFills) {
