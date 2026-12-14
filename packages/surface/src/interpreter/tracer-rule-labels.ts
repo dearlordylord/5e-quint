@@ -10,6 +10,7 @@ import * as Result from "effect/Result";
 import type {
   AttackOutcomeFacets,
   AttackOutcomeTrigger,
+  SpellOutcomeTrigger,
   AreaOccupantDispositionFilter,
   AreaOccupantPerceptionFilter,
   AreaExclusion,
@@ -110,6 +111,22 @@ export function describeAttackOutcomeTrigger(t: AttackOutcomeTrigger): string {
       ? "any attack"
       : t.filter.anyOf.map(describeAttackOutcomeFacets).join(" or ");
   return `(${t.on}: ${attacks})`;
+}
+
+/** A Spell Outcome Trigger, as a trace label shows it. */
+export function describeSpellOutcomeTrigger(t: SpellOutcomeTrigger): string {
+  const spells =
+    t.filter === undefined
+      ? "any spell"
+      : [
+          t.filter.spellLevel === undefined
+            ? undefined
+            : `spell level ${t.filter.spellLevel}`,
+          t.filter.target === undefined ? undefined : `at ${t.filter.target}`,
+        ]
+          .filter((part) => part !== undefined)
+          .join(", ");
+  return `(${t.on}: ${spells})`;
 }
 
 function describeAttackOutcomeFacets(facets: AttackOutcomeFacets): string {

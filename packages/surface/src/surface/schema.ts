@@ -540,6 +540,10 @@ export {
   AttackOutcomeFilter,
   AttackOutcomeTriggerSchema,
 } from "./schema-attack-outcome.ts";
+export {
+  SpellOutcomeFilterSchema,
+  SpellOutcomeTriggerSchema,
+} from "./schema-spell-outcome.ts";
 
 import {
   ArmorRecordSchema,

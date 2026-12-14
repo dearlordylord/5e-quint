@@ -31,12 +31,11 @@ module battleRuntimePotentCantripMbt {
   pure def qObjectDamageCount: int = qState.qObjectDamageCount
   pure def scenarioOutcome: PotentCantripScenarioOutcome = qState.qScenarioOutcome
   pure val witnessedCantripDamage: int =
-    potentCantripDamage({
-      targetIsCreature: true,
-      isCantrip: true,
-      trigger: MissedCantripAttackRoll,
-      normalDamage: 5,
-    })
+    potentCantripDamage(
+      potentCantripTriggers,
+      { event: AttackMissed, spellLevel: 0, target: CreatureTarget },
+      5,
+    )
 
   pure def selectedIdentityProtocolForProjection(
     holes: Set[WitnessHole],

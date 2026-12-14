@@ -9,11 +9,17 @@ let potentCantrip =
 
       , mechanics =
           { family = "potent_cantrip"
-          , trigger =
-              { kind = "cast_cantrip_at_creature", cantripKind = "damaging" }
-          , outcomes =
-            [ "miss_with_attack_roll", "target_succeeds_saving_throw" ]
-          , damage = { kind = "half_cantrip_damage_if_any" }
+          , triggers =
+            [ { kind = "spell_outcome"
+              , on = "attack_missed"
+              , filter = { spellLevel = 0, target = "creature" }
+              }
+            , { kind = "spell_outcome"
+              , on = "saving_throw_succeeded"
+              , filter = { spellLevel = 0, target = "creature" }
+              }
+            ]
+          , damage = { kind = "half_spell_damage_if_any" }
           , additionalEffect = "none"
           }
       }

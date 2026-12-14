@@ -64,6 +64,7 @@ import {
   AttackMissedTriggerSchema,
   CriticalHitTriggerSchema,
 } from "./schema-attack-outcome.ts";
+import { SpellOutcomeTriggerSchema } from "./schema-spell-outcome.ts";
 
 import {
   ActivationPhaseSchema,
@@ -2369,16 +2370,9 @@ export const D20TestDieMinimumMechanicsSchema: D20TestDieMinimumMechanicsCodec =
 
 const potentCantripMechanicsFields = codecFields({
   family: Schema.Literal("potent_cantrip"),
-  trigger: Schema.Struct({
-    kind: Schema.Literal("cast_cantrip_at_creature"),
-    cantripKind: Schema.Literal("damaging"),
-  }),
-  outcomes: Schema.Tuple([
-    Schema.Literal("miss_with_attack_roll"),
-    Schema.Literal("target_succeeds_saving_throw"),
-  ]),
+  triggers: Schema.NonEmptyArray(SpellOutcomeTriggerSchema),
   damage: Schema.Struct({
-    kind: Schema.Literal("half_cantrip_damage_if_any"),
+    kind: Schema.Literal("half_spell_damage_if_any"),
   }),
   additionalEffect: Schema.Literal("none"),
 });

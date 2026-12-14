@@ -352,9 +352,14 @@ const steadyAimSupport = {
 const potentCantripSupport = {
   kind: POTENT_CANTRIP_SUPPORT_PROFILE,
   potentCantrip: {
-    trigger: { kind: "castCantripAtCreature", cantripKind: "damaging" },
-    outcomes: ["missWithAttackRoll", "targetSucceedsSavingThrow"],
-    damage: "halfCantripDamageIfAny",
+    triggers: [
+      { on: "attackMissed", filter: { spellLevel: 0, target: "creature" } },
+      {
+        on: "savingThrowSucceeded",
+        filter: { spellLevel: 0, target: "creature" },
+      },
+    ],
+    damage: "halfSpellDamageIfAny",
     additionalEffect: "none",
   },
 } as const;
@@ -1921,7 +1926,7 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
   );
 
   test(
-    "Potent Cantrip schema rejects a mismatched cantrip target",
+    "Potent Cantrip schema rejects an outcome that is not a spell outcome and an empty filter",
     () => {
       const potentCantrip = unitLibrary.requireUnit(wizardPotentCantripUnitId);
       if (
@@ -1931,22 +1936,61 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
         throw new Error("Expected Potent Cantrip mechanics.");
       }
       const potentCantripMechanics = potentCantrip.mechanics;
-      expect(() =>
-        decodeUnitRecordSync({
-          ...potentCantrip,
-          id: "synthetic_wizard_potent_cantrip_wrong_target",
-          mechanics: {
-            ...potentCantripMechanics,
-            trigger: {
-              ...potentCantripMechanics.trigger,
-              cantripKind: "any",
-            },
-          },
-        }),
-      ).toThrow();
+      const [missed] = potentCantripMechanics.triggers;
+      for (const trigger of [
+        { ...missed, on: "attack_hit" },
+        { ...missed, filter: {} },
+      ]) {
+        expect(() =>
+          decodeUnitRecordSync({
+            ...potentCantrip,
+            id: "synthetic_wizard_potent_cantrip_wrong_trigger",
+            mechanics: { ...potentCantripMechanics, triggers: [trigger] },
+          }),
+        ).toThrow();
+      }
     },
     SURFACE_UNIT_RECORD_SCHEMA_NEGATIVE_TEST_TIMEOUT_MILLISECONDS,
   );
+
+  test("Potent Cantrip admits only triggers that name a creature target", () => {
+    const potentCantrip = unitLibrary.requireUnit(wizardPotentCantripUnitId);
+    if (
+      potentCantrip.kind !== "class_feature" ||
+      potentCantrip.mechanics.family !== "potent_cantrip"
+    ) {
+      throw new Error("Expected Potent Cantrip mechanics.");
+    }
+    const [missed, saved] = potentCantrip.mechanics.triggers;
+    const withTriggers = (triggers: typeof potentCantrip.mechanics.triggers) =>
+      unitMechanicsVariant(potentCantrip, {
+        id: "synthetic_wizard_potent_cantrip_any_target",
+        mechanics: { ...potentCantrip.mechanics, triggers },
+      });
+    expect(
+      battlePotentCantripSupportForUnit(
+        withTriggers([missed, { ...saved, filter: { spellLevel: 0 } }]),
+      ),
+    ).toBeNull();
+    expect(
+      battlePotentCantripSupportForUnit(
+        withTriggers([{ kind: "spell_outcome", on: "attack_missed" }]),
+      ),
+    ).toBeNull();
+    expect(battlePotentCantripSupportForUnit(withTriggers([saved]))).toEqual({
+      kind: "potentCantrip",
+      potentCantrip: {
+        triggers: [
+          {
+            on: "savingThrowSucceeded",
+            filter: { spellLevel: 0, target: "creature" },
+          },
+        ],
+        damage: "halfSpellDamageIfAny",
+        additionalEffect: "none",
+      },
+    });
+  });
 
   test("level-3 feature readers ignore an unrelated Unit", () => {
     const unrelatedUnit = unitLibrary.requireUnit(fighterSecondWindUnitId);

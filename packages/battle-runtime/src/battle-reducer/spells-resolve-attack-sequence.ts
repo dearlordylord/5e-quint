@@ -127,6 +127,7 @@ import type {
   SpellAttackSequencePartFillSet,
 } from "./spells-resolve-fill-set.ts";
 import { spellFillSet } from "./spells-resolve-fill-set.ts";
+import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
 import {
   spellCastingTimeResourceForSpellCast,
   spendSpellCastResources,
@@ -935,8 +936,13 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   const hitUses = resolveHitUses(attackRolledState);
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;
-  /* v8 ignore start -- @preserve -- Malformed resolution input: a missed sequence attack emits no damage-roll hole. */
-  if (!hit && input.partFill.damageRoll !== undefined) {
+  const damageScale = spellAttackSequencePartDamageScale({
+    hit,
+    caster: postAttackHitUsesState.combatants.get(input.actorId),
+    invocation: input.invocation,
+  });
+  /* v8 ignore start -- @preserve -- Malformed resolution input: a sequence attack that deals no damage emits no damage-roll hole. */
+  if (damageScale === null && input.partFill.damageRoll !== undefined) {
     const partName = spellAttackSequencePartName();
     return invalidResult(
       input.input.state,
@@ -945,7 +951,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  if (!hit) {
+  if (damageScale === null) {
     return {
       tag: "resolved",
       state: postAttackHitUsesState,
@@ -983,7 +989,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     target,
     input.invocation,
     input.partFill.damageRoll,
-    "full",
+    damageScale,
     spellMarkedDamageRiders,
     critical,
   );
@@ -1193,6 +1199,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       linkedDefenseResistanceDamageShareConcentrationSavingThrows:
         input.fillSet.concentrationSavingThrows,
       damageDisposition,
+      saveDamageResult: damageScale,
       spellMarkedDamageRiders,
       spellDamageReductionRoll: spellReductionRoll,
       spellDamageReductionRollHoleForReduction: spellReductionRollHoleForPart,
@@ -1258,6 +1265,32 @@ function resolveSpellAttackSequenceCreaturePart(input: {
           ],
     usedExtraFillHoleIds,
   };
+}
+
+/**
+ * How much of its damage one sequence attack deals to a creature: all of it on
+ * a hit; half of it on a miss when one of the caster's features says so, as
+ * Potent Cantrip does for each Eldritch Blast beam; otherwise none.
+ */
+function spellAttackSequencePartDamageScale(input: {
+  readonly hit: boolean;
+  readonly caster: BattleCreatureState | undefined;
+  readonly invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "spellAttackSequence" }
+  >;
+}): "full" | "half" | null {
+  if (input.hit) return "full";
+  return spellOutcomeHalfDamageApplies({
+    caster: input.caster,
+    event: "attackMissed",
+    facts: {
+      spellLevel: input.invocation.spellRuleFacts.level,
+      target: "creature",
+    },
+  })
+    ? "half"
+    : null;
 }
 
 function isResolvedSpellAttackSequencePart(

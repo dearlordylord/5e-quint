@@ -94,7 +94,7 @@ import {
   ATTACK_TARGET_HOLE_ID,
 } from "./battle-runtime-protocol.ts";
 import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
-import { isCantripSpellAccess } from "../procedure-execution/spell-invocation-vocabulary.ts";
+import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
@@ -104,7 +104,6 @@ import { snapshotBattle } from "./battle-snapshot.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 import {
-  characterUnitProcedureBindings,
   characterSpellProcedure,
   type BattleSpellProcedureExecution,
 } from "../character-execution-queries.ts";
@@ -1692,27 +1691,17 @@ function potentCantripAppliesToMissedSpellAttack(input: {
   readonly invocation: BattleExecutableSpellInvocation;
   readonly target: BattleCreatureState;
 }): boolean {
-  if (
-    input.actor?.origin.kind !== "character" ||
-    input.invocation.procedure !== "spellAttackDamage" ||
-    input.invocation.resource.tag !== "none" ||
-    !isCantripSpellAccess(input.invocation.access) ||
-    !isSupportedDamageSpellInvocation(input.invocation)
-  ) {
-    return false;
-  }
-  return characterUnitProcedureBindings(input.actor.origin.execution).some(
-    ({ procedure }) =>
-      procedure.kind === "unitFeature" &&
-      procedure.execution.kind === "potentCantrip" &&
-      procedure.execution.potentCantrip.trigger.kind ===
-        "castCantripAtCreature" &&
-      procedure.execution.potentCantrip.trigger.cantripKind === "damaging" &&
-      procedure.execution.potentCantrip.outcomes.includes(
-        "missWithAttackRoll",
-      ) &&
-      procedure.execution.potentCantrip.damage === "halfCantripDamageIfAny" &&
-      procedure.execution.potentCantrip.additionalEffect === "none",
+  return (
+    input.invocation.procedure === "spellAttackDamage" &&
+    isSupportedDamageSpellInvocation(input.invocation) &&
+    spellOutcomeHalfDamageApplies({
+      caster: input.actor,
+      event: "attackMissed",
+      facts: {
+        spellLevel: input.invocation.spellRuleFacts.level,
+        target: "creature",
+      },
+    })
   );
 }
 

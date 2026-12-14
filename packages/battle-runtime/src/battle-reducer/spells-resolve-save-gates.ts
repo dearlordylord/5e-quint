@@ -36,9 +36,8 @@ import {
   allocateBattleEffectOccurrencesForCreature,
   type BattleSourcedEffectOccurrenceTemplate,
 } from "../effect-execution-ref.ts";
-import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import { stagedSaveConditionTargetAutomaticallySucceeds } from "./staged-save-condition-target-facts.ts";
-import { isCantripSpellAccess } from "../procedure-execution/spell-invocation-vocabulary.ts";
+import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
 import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
@@ -2294,26 +2293,16 @@ function potentCantripAppliesToSuccessfulSave(input: {
     { readonly procedure: "saveGatedDamage" }
   >;
 }): boolean {
-  if (
-    input.actor?.origin.kind !== "character" ||
-    input.target === undefined ||
-    input.invocation.resource.tag !== "none" ||
-    !isCantripSpellAccess(input.invocation.access)
-  ) {
-    return false;
-  }
-  return characterUnitProcedureBindings(input.actor.origin.execution).some(
-    ({ procedure }) =>
-      procedure.kind === "unitFeature" &&
-      procedure.execution.kind === "potentCantrip" &&
-      procedure.execution.potentCantrip.trigger.kind ===
-        "castCantripAtCreature" &&
-      procedure.execution.potentCantrip.trigger.cantripKind === "damaging" &&
-      procedure.execution.potentCantrip.outcomes.includes(
-        "targetSucceedsSavingThrow",
-      ) &&
-      procedure.execution.potentCantrip.damage === "halfCantripDamageIfAny" &&
-      procedure.execution.potentCantrip.additionalEffect === "none",
+  return (
+    input.target !== undefined &&
+    spellOutcomeHalfDamageApplies({
+      caster: input.actor,
+      event: "savingThrowSucceeded",
+      facts: {
+        spellLevel: input.invocation.spellRuleFacts.level,
+        target: "creature",
+      },
+    })
   );
 }
 

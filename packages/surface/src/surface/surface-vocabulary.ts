@@ -37,6 +37,16 @@ export const SURFACE_CRITICAL_HIT = "critical_hit";
 export const SURFACE_ATTACK_MISSED = "attack_missed";
 /** The attack hits and deals damage. */
 export const SURFACE_ATTACK_DAMAGE_DEALT = "attack_damage_dealt";
+/** The target succeeds on its saving throw against a spell. */
+export const SURFACE_SAVING_THROW_SUCCEEDED = "saving_throw_succeeded";
+/**
+ * The outcomes of a spell on one target that a feature's trigger can name: the
+ * spell's attack roll misses, or the target succeeds on its saving throw.
+ */
+export const SURFACE_SPELL_OUTCOME_EVENTS = [
+  SURFACE_ATTACK_MISSED,
+  SURFACE_SAVING_THROW_SUCCEEDED,
+] as const;
 /** What an attack is made with, as an attack outcome filter names it. */
 export const SURFACE_ATTACK_SOURCES = ["weapon", "unarmed_strike"] as const;
 /** Whether an attack roll is a melee or a ranged attack roll. */

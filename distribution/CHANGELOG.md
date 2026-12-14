@@ -2,6 +2,19 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
+  Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and
+  `{ kind: "spell_outcome", on: "saving_throw_succeeded" }`, each with the
+  filter `{ spellLevel: 0, target: "creature" }`, in a `triggers` list that
+  replaces `trigger` and `outcomes`; its damage is `half_spell_damage_if_any`.
+  Battle reads the triggers instead of fixed values, and Potent Cantrip now
+  also halves the damage of a missed Eldritch Blast beam (each attack of a
+  spell attack sequence), which before dealt nothing. A trigger whose filter
+  doesn't name a creature target is unsupported. The persisted Potent Cantrip
+  procedure execution becomes `{ triggers: [{ on, filter }],
+damage: "halfSpellDamageIfAny", additionalEffect }`; saved battles and Play
+  Session continuations that hold one must be migrated by hand.
+
 - Preserve object damage, ignition and dropped-object outcomes while an attack
   resumes after a Reaction, including a further question or saved continuation.
   Conflicting Reaction visibility facts for one procedure and range are now

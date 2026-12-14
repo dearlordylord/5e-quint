@@ -4123,8 +4123,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "potentCantrip",
       at(
-        "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
-        "potentCantripAppliesToSuccessfulSave",
+        "packages/battle-runtime/src/battle-reducer/spell-outcome-half-damage.ts",
+        "spellOutcomeHalfDamageApplies",
       ),
       REASONS.unitFact,
     ),
@@ -4695,8 +4695,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "potentCantrip",
       at(
-        "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
-        "potentCantripAppliesToSuccessfulSave",
+        "packages/battle-runtime/src/battle-reducer/spell-outcome-half-damage.ts",
+        "spellOutcomeHalfDamageApplies",
       ),
       REASONS.unitFact,
     ),

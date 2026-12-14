@@ -10,6 +10,7 @@ import {
 import { ClassLevel } from "@dnd/shared/types";
 import { AttackOutcomeTriggerExecutionSchema } from "./attack-outcome-codecs.ts";
 import { DamageTakenReactionTriggerSchema } from "../damage-taken-reaction-trigger.ts";
+import { SpellOutcomeTriggerSchema } from "../spell-outcome-trigger.ts";
 import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
 import {
   AbilitySchema,
@@ -303,15 +304,8 @@ export const RogueSteadyAimProcedureExecutionSchema = Schema.Struct({
 export const PotentCantripProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("potentCantrip"),
   potentCantrip: Schema.Struct({
-    trigger: Schema.Struct({
-      kind: Schema.Literal("castCantripAtCreature"),
-      cantripKind: Schema.Literal("damaging"),
-    }),
-    outcomes: Schema.Tuple([
-      Schema.Literal("missWithAttackRoll"),
-      Schema.Literal("targetSucceedsSavingThrow"),
-    ]),
-    damage: Schema.Literal("halfCantripDamageIfAny"),
+    triggers: Schema.NonEmptyArray(SpellOutcomeTriggerSchema),
+    damage: Schema.Literal("halfSpellDamageIfAny"),
     additionalEffect: Schema.Literal("none"),
   }),
 });

@@ -28,7 +28,10 @@ import {
   traceResetCadence,
 } from "./tracer-activated-abilities.ts";
 
-import { describeAttackOutcomeTrigger } from "./tracer-rule-labels.ts";
+import {
+  describeAttackOutcomeTrigger,
+  describeSpellOutcomeTrigger,
+} from "./tracer-rule-labels.ts";
 import { traceOnHitTriggerMechanics } from "./tracer-mastery.ts";
 
 export function traceClassFeatureMechanics(
@@ -540,8 +543,8 @@ export function traceClassFeatureMechanics(
           category: "procedure",
           atomKind: "potent_cantrip",
           label:
-            `potent_cantrip\n${m.trigger.kind}:${m.trigger.cantripKind}\n` +
-            `${m.outcomes.join(" | ")}\n${m.damage.kind}\n${m.additionalEffect}`,
+            `potent_cantrip\n${m.triggers.map(describeSpellOutcomeTrigger).join(" | ")}\n` +
+            `${m.damage.kind}\n${m.additionalEffect}`,
         });
         return [cantripId];
       },
