@@ -3,36 +3,52 @@ import * as Result from "effect/Result";
 
 import type { BattleCreatureState } from "../battle-state-execution.ts";
 import {
-  characterBattleResourceIsPointPool,
   resourceHasUsesRemaining,
   spendCharacterPointPoolResource,
   type CharacterBattleActivationAlternateCost,
+  type CharacterBattlePointPoolResourceState,
   type CharacterBattleResourceState,
 } from "../character-battle-resource-execution.ts";
 
+/** The point pool as it stands after paying an affordable alternate cost. */
+export type PaidActivationAlternateCost = {
+  readonly paidPointPool: CharacterBattlePointPoolResourceState;
+};
+
 /**
  * The alternate cost the actor can pay to activate the feature that owns this
- * resource: only once the resource has no uses left, and only while the
- * cost's point pool has enough points.
+ * resource, already paid from its point pool: only once the resource has no
+ * uses left, and only while the pool has enough points.
  */
 export function affordableActivationAlternateCost(
   actor: BattleCreatureState,
   resource: CharacterBattleResourceState,
-): CharacterBattleActivationAlternateCost | undefined {
+): PaidActivationAlternateCost | undefined {
   if (actor.origin.kind !== "character" || resourceHasUsesRemaining(resource)) {
     return undefined;
   }
   const resources = actor.origin.resources;
-  return (actor.origin.activationAlternateCosts ?? []).find(
-    (cost) =>
-      cost.activationResourcePoolRef === resource.resourcePoolRef &&
-      resources.some(
-        (candidate) =>
-          candidate.resourcePoolRef === cost.pointResourcePoolRef &&
-          characterBattleResourceIsPointPool(candidate) &&
-          candidate.pointsRemaining >= cost.points,
-      ),
+  for (const cost of actor.origin.activationAlternateCosts ?? []) {
+    if (cost.activationResourcePoolRef !== resource.resourcePoolRef) continue;
+    const paidPointPool = pointPoolAfterCost(resources, cost);
+    if (paidPointPool !== undefined) return { paidPointPool };
+  }
+  return undefined;
+}
+
+function pointPoolAfterCost(
+  resources: readonly CharacterBattleResourceState[],
+  cost: CharacterBattleActivationAlternateCost,
+): CharacterBattlePointPoolResourceState | undefined {
+  const pointPool = resources.find(
+    (candidate) => candidate.resourcePoolRef === cost.pointResourcePoolRef,
   );
+  if (pointPool === undefined) return undefined;
+  const spent = spendCharacterPointPoolResource({
+    resource: pointPool,
+    points: cost.points,
+  });
+  return Result.isSuccess(spent) ? spent.success : undefined;
 }
 
 /**
@@ -49,20 +65,14 @@ export function activationCostIsPayable(
   );
 }
 
-/** The resources after paying an alternate cost from its point pool. */
+/** The resources with the paid point pool in place of the unpaid one. */
 export function resourcesAfterActivationAlternateCost(
   resources: readonly CharacterBattleResourceState[],
-  cost: CharacterBattleActivationAlternateCost,
+  paid: PaidActivationAlternateCost,
 ): readonly CharacterBattleResourceState[] {
-  return resources.map((candidate) => {
-    if (candidate.resourcePoolRef !== cost.pointResourcePoolRef) {
-      return candidate;
-    }
-    const spent = spendCharacterPointPoolResource({
-      resource: candidate,
-      points: cost.points,
-    });
-    /* v8 ignore next -- @preserve -- affordableActivationAlternateCost admitted a point pool with enough points. */
-    return Result.isSuccess(spent) ? spent.success : candidate;
-  });
+  return resources.map((candidate) =>
+    candidate.resourcePoolRef === paid.paidPointPool.resourcePoolRef
+      ? paid.paidPointPool
+      : candidate,
+  );
 }

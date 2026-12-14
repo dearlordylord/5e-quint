@@ -17,7 +17,6 @@ import {
   scoreModifier,
   initiativeScore,
   type CharacterBattleFeatureInit,
-  type CharacterBattleActivationAlternateCostInit,
   type CharacterBattleMetamagicInit,
   type CharacterBattleResourceInit,
   type CharacterBattleSpellSlotState,
@@ -896,22 +895,9 @@ function characterBattleMetamagicFromBuild(
 function characterBattleActivationAlternateCostsInit(
   build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
-): {
-  readonly activationAlternateCosts?: readonly CharacterBattleActivationAlternateCostInit[];
-} {
-  const activationAlternateCosts =
-    characterBattleActivationAlternateCostsFromBuild(build, unitLibrary);
-  return activationAlternateCosts.length === 0
-    ? {}
-    : { activationAlternateCosts };
-}
-
-function characterBattleActivationAlternateCostsFromBuild(
-  build: CharacterBuildProjection,
-  unitLibrary: UnitCatalog,
-): readonly CharacterBattleActivationAlternateCostInit[] {
+): Pick<CharacterBattleCreatureInit, "activationAlternateCosts"> {
   const featureUnitIds = characterBuildFeatureUnitIds(build, unitLibrary);
-  return featureUnitIds.flatMap((unitId) => {
+  const activationAlternateCosts = featureUnitIds.flatMap((unitId) => {
     const unit = unitLibrary.getUnit(unitId);
     if (
       Option.isNone(unit) ||
@@ -930,6 +916,9 @@ function characterBattleActivationAlternateCostsFromBuild(
       },
     ];
   });
+  return activationAlternateCosts.length === 0
+    ? {}
+    : { activationAlternateCosts };
 }
 
 type CharacterBattleResourceProjectionFacts = {

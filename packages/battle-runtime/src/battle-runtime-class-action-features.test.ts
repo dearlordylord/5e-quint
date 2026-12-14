@@ -2529,9 +2529,10 @@ describe("battle runtime: class action features", () => {
     ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
   });
 
-  test("Sorcery Incarnate admission needs the feature's uses and the point pool", () => {
+  test("Sorcery Incarnate admission needs the feature's uses, the point pool and a positive cost", () => {
     const start = (
       resources: NonNullable<Parameters<typeof characterSeed>[0]["resources"]>,
+      cost = sorceryIncarnateCost(),
     ) =>
       startBattle({
         battleId: battleId("battle-sorcery-incarnate-admission"),
@@ -2540,7 +2541,7 @@ describe("battle runtime: class action features", () => {
             initiative: 20,
             classLevels: [{ className: "sorcerer", level: 7 }],
             resources,
-            activationAlternateCosts: [sorceryIncarnateCost()],
+            activationAlternateCosts: [cost],
           }),
           statBlockCreatureInit({ initiative: 10 }),
         ],
@@ -2565,6 +2566,23 @@ describe("battle runtime: class action features", () => {
         kind: "characterAdmissionInvalid",
         message:
           "An activation alternate cost requires its point-pool resource.",
+      }),
+    );
+    expect(
+      start(
+        [
+          innateSorceryResource({ usesRemaining: 0 }),
+          {
+            unit: unitLibrary.requireUnit("sorcerer_font_of_magic"),
+            pointsRemaining: resourceCount(3),
+          },
+        ],
+        { ...sorceryIncarnateCost(), points: resourceCount(0) },
+      ),
+    ).toMatchObject(
+      Result.fail({
+        kind: "characterAdmissionInvalid",
+        message: "An activation alternate cost requires a positive point cost.",
       }),
     );
   });

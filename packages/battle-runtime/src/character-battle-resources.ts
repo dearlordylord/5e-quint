@@ -14,6 +14,7 @@ import {
 } from "@dnd/shared/types";
 import { spellAdmissionIdentity } from "./procedure-execution/spell-combining-key.ts";
 import { Brand, Match, Option, Result } from "effect";
+import { isReadonlyArrayNonEmpty } from "effect/Array";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import { zeroHitPointReplacementUnitProfile } from "@dnd/shared-algebras/zero-hit-point-replacement-algebra";
@@ -1301,6 +1302,9 @@ export function characterBattleActivationAlternateCostInitIssue(input: {
       : characterBattleResourceForUnitOrNull(resource.unit)?.kind;
   };
   for (const cost of input.costs) {
+    if (cost.points <= 0) {
+      return "An activation alternate cost requires a positive point cost.";
+    }
     if (resourceKind(cost.featureUnitId) !== "use_count") {
       return "An activation alternate cost requires its feature's use-count resource.";
     }
@@ -1335,8 +1339,7 @@ export function characterBattleActivationAlternateCosts(
       { activationResourcePoolRef, pointResourcePoolRef, points: cost.points },
     ];
   });
-  const [first, ...rest] = admitted;
-  return first === undefined ? undefined : [first, ...rest];
+  return isReadonlyArrayNonEmpty(admitted) ? admitted : undefined;
 }
 
 export function characterBattleMetamagicState(
