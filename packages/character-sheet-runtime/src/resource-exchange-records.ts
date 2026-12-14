@@ -41,11 +41,11 @@ export function isResourceExchangeRestUse(
 }
 
 /**
- * The Spell Slots the build's earned exchanges can have created: any count of
- * a level an exchange without a rest limit creates, and otherwise at most one
- * per recorded use of the exchange since the last Long Rest.
+ * Created Spell Slots a sheet can hold: any count of an unbounded level (Font
+ * of Magic, or an exchange without a rest limit), and otherwise at most one
+ * per recorded use of a rest-limited exchange since the last Long Rest.
  */
-export type ExchangeCreatedSpellSlotAllowance = {
+export type CreatedSpellSlotAllowance = {
   readonly unbounded: ReadonlySet<number>;
   readonly recordedUses: ReadonlyMap<number, number>;
 };
@@ -55,7 +55,7 @@ export function exchangeCreatedSpellSlotAllowance(input: {
   readonly build: CharacterSheet<SheetBuildHistory>["build"];
   readonly unitLibrary: UnitCatalog;
   readonly restFeatureUses: readonly CharacterSheetRestFeatureUse[];
-}): ExchangeCreatedSpellSlotAllowance {
+}): CreatedSpellSlotAllowance {
   const unbounded = new Set<number>();
   const recordedUses = new Map<number, number>();
   for (const featureUnitId of characterBuildFeatureUnitIds(

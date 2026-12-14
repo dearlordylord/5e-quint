@@ -19,7 +19,10 @@ import {
 } from "@dnd/shared/types";
 import { Result } from "effect";
 
-import { exchangeCreatedSpellSlotAllowance } from "./resource-exchange-records.ts";
+import {
+  type CreatedSpellSlotAllowance,
+  exchangeCreatedSpellSlotAllowance,
+} from "./resource-exchange-records.ts";
 import {
   characterSheetResources,
   replacePointPoolResourceExpenditure,
@@ -626,15 +629,8 @@ function validateCreatedSpellSlots(input: {
   return Result.succeed(input.createdSpellSlots);
 }
 
-type CreatableSpellSlots = {
-  /** Levels created in any number: Font of Magic, or an exchange without a rest limit. */
-  readonly unbounded: ReadonlySet<number>;
-  /** Levels created at most once per recorded use of a rest-limited exchange. */
-  readonly recordedUses: ReadonlyMap<number, number>;
-};
-
 function createdSpellSlotCountIssue(
-  creatable: CreatableSpellSlots,
+  creatable: CreatedSpellSlotAllowance,
   createdSlot: CharacterSheetCreatedSpellSlotState,
 ): string | undefined {
   if (creatable.unbounded.has(createdSlot.spellLevel)) return undefined;
@@ -652,7 +648,7 @@ function creatableSpellSlots(input: {
   readonly build: SpellcastingCharacterBuild<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
   readonly restFeatureUses: readonly CharacterSheetRestFeatureUse[];
-}): Result.Result<CreatableSpellSlots, CharacterSheetIssue> {
+}): Result.Result<CreatedSpellSlotAllowance, CharacterSheetIssue> {
   const fontOfMagicFacts = characterBuildSorcererFontOfMagicFacts(input);
   /* v8 ignore start -- @preserve -- Malformed build/catalog correlation: created-slot state cannot project Font of Magic facts. */
   if (Result.isFailure(fontOfMagicFacts)) {
