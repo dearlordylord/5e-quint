@@ -20,6 +20,7 @@ import {
   decreaseExhaustionLevel,
   getRequiredUnit,
   type CharacterSheet,
+  type CharacterSheetExhaustionLevel,
   type CharacterSheetIssue,
   type SheetBuildHistory,
 } from "./sheet-types.ts";
@@ -40,8 +41,8 @@ export function restFinishedTriggerFires(
 
 /**
  * The sheet after the features that fire as its character finishes `rest`:
- * each fired exhaustion reduction lowers Exhaustion by its level, and a fired
- * Heroic Inspiration grant gives Heroic Inspiration.
+ * each fired exhaustion reduction lowers Exhaustion by its record's levels, and
+ * a fired Heroic Inspiration grant gives Heroic Inspiration.
  */
 export function characterSheetAfterRestFinishedFeatures<
   History extends SheetBuildHistory,
@@ -62,45 +63,62 @@ export function characterSheetAfterRestFinishedFeatures<
   }
   return Result.succeed({
     ...input.sheet,
-    exhaustionLevel: hasFiredExhaustionReduction(input)
-      ? decreaseExhaustionLevel(input.sheet.exhaustionLevel)
-      : input.sheet.exhaustionLevel,
+    exhaustionLevel: exhaustionLevelLoweredBy(
+      input.sheet.exhaustionLevel,
+      firedExhaustionReductionLevels(input),
+    ),
     heroicInspiration: Option.isSome(grantsHeroicInspiration.success)
       ? CHARACTER_SHEET_HEROIC_INSPIRATION_AVAILABLE
       : input.sheet.heroicInspiration,
   });
 }
 
-function hasFiredExhaustionReduction(input: {
+function exhaustionLevelLoweredBy(
+  exhaustionLevel: CharacterSheetExhaustionLevel,
+  levels: number,
+): CharacterSheetExhaustionLevel {
+  return levels <= 0
+    ? exhaustionLevel
+    : exhaustionLevelLoweredBy(
+        decreaseExhaustionLevel(exhaustionLevel),
+        levels - 1,
+      );
+}
+
+/** The levels of every exhaustion reduction that fires at `rest`, summed. */
+function firedExhaustionReductionLevels(input: {
   readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
   readonly rest: RestKind;
-}): boolean {
-  return characterBuildFeatureUnitIds(
-    input.sheet.build,
-    input.unitLibrary,
-  ).some((unitId) => {
-    const unit = input.unitLibrary.getUnit(unitId);
-    if (Option.isNone(unit)) return false;
-    const projection = projectCharacterSheetClassFeature(unit.value);
-    return (
-      Option.isSome(projection) &&
-      exhaustionReductionTriggers(projection.value.mechanics).some((trigger) =>
-        restFinishedTriggerFires(trigger, input.rest),
-      )
-    );
-  });
+}): number {
+  return characterBuildFeatureUnitIds(input.sheet.build, input.unitLibrary)
+    .flatMap((unitId) => {
+      const unit = input.unitLibrary.getUnit(unitId);
+      if (Option.isNone(unit)) return [];
+      const projection = projectCharacterSheetClassFeature(unit.value);
+      return Option.isSome(projection)
+        ? exhaustionReductions(projection.value.mechanics)
+        : [];
+    })
+    .filter(({ trigger }) => restFinishedTriggerFires(trigger, input.rest))
+    .reduce((total, { effect }) => total + effect.levels, 0);
 }
 
-function exhaustionReductionTriggers(
+type ExhaustionReduction = Extract<
+  CharacterSheetClassFeatureFacts["mechanics"],
+  { readonly family: "rest_triggered_exhaustion_reduction" }
+>;
+
+function exhaustionReductions(
   mechanics: CharacterSheetClassFeatureFacts["mechanics"],
-): readonly RestFinishedTrigger[] {
+): readonly ExhaustionReduction[] {
   if (mechanics.family === "rest_triggered_exhaustion_reduction") {
-    return [mechanics.trigger];
+    return [mechanics];
   }
   if (mechanics.family !== "composite") return [];
-  return mechanics.parts.flatMap((part) =>
-    part.family === "rest_triggered_exhaustion_reduction" ? [part.trigger] : [],
+  return mechanics.parts.filter(
+    (part): part is ExhaustionReduction =>
+      part.family === "rest_triggered_exhaustion_reduction",
   );
 }
 
