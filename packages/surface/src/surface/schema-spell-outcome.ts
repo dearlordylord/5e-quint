@@ -13,7 +13,7 @@ import {
 // succeeds on a saving throw against the cantrip".
 
 /** Every named facet must hold. */
-export const SpellOutcomeFilterSchema = Schema.Struct({
+const SpellOutcomeFilterSchema = Schema.Struct({
   spellLevel: exactOptional(SpellLevelSchema),
   target: exactOptional(Schema.Literals(SURFACE_ATTACK_TARGET_KINDS)),
 }).check(Schema.isMinProperties(1));

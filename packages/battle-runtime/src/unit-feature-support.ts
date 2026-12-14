@@ -2073,10 +2073,13 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     supportProfiles.push(rogueSteadyAimSupport);
   }
 
-  const potentCantripSupport = battlePotentCantripSupportForUnit(input.unit);
-  if (potentCantripSupport !== null) {
-    supportProfiles.push(potentCantripSupport);
-  }
+  const potentCantripSupport = focusedUnitHookSupportProfiles(
+    battlePotentCantripSupportForUnit(input.unit),
+    `Unsupported battle Potent Cantrip Unit hook: ${input.unit.id}.`,
+  );
+  if (Result.isFailure(potentCantripSupport))
+    return Result.fail(potentCantripSupport.failure);
+  supportProfiles.push(...potentCantripSupport.success);
 
   const grapplerSupport = battleGrapplerSupportForUnit(input.unit);
   if (grapplerSupport !== null) {
@@ -2936,7 +2939,9 @@ export type BattleHuntersPreySupport =
 export type BattleRogueSteadyAimSupport =
   BattleRogueSteadyAimSupportProfile | null;
 export type BattlePotentCantripSupport =
-  BattlePotentCantripSupportProfile | null;
+  | BattlePotentCantripSupportProfile
+  | "unsupported"
+  | null;
 
 export function battleBonusActionStandardActionSupportForUnit(
   unit: BattleUnitSupportSource,
@@ -4020,7 +4025,7 @@ export function battlePotentCantripSupportForUnit(
   }
   const profile = potentCantripProfileForAdmittedUnit(unit);
   return profile === null
-    ? null
+    ? "unsupported"
     : {
         kind: POTENT_CANTRIP_SUPPORT_PROFILE,
         potentCantrip: profile.potentCantrip,

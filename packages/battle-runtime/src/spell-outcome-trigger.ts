@@ -56,7 +56,7 @@ export type SpellOutcomeFacts = {
 };
 
 /** Whether every facet the filter names holds for the spell outcome. */
-export function spellOutcomeFilterMatches(
+function spellOutcomeFilterMatches(
   filter: SpellOutcomeFilter,
   facts: SpellOutcomeFacts,
 ): boolean {

@@ -1971,12 +1971,23 @@ describe("L13UG-A18 level-3 attack and movement feature admission", () => {
       battlePotentCantripSupportForUnit(
         withTriggers([missed, { ...saved, filter: { spellLevel: 0 } }]),
       ),
-    ).toBeNull();
+    ).toBe("unsupported");
     expect(
       battlePotentCantripSupportForUnit(
         withTriggers([{ kind: "spell_outcome", on: "attack_missed" }]),
       ),
-    ).toBeNull();
+    ).toBe("unsupported");
+    expect(
+      battleUnitSupportProfilesForUnit({
+        unit: withTriggers([{ kind: "spell_outcome", on: "attack_missed" }]),
+      }),
+    ).toEqual(
+      Result.fail({
+        tag: "battleUnitSupportProfileIssue",
+        message:
+          "Unsupported battle Potent Cantrip Unit hook: synthetic_wizard_potent_cantrip_any_target.",
+      }),
+    );
     expect(battlePotentCantripSupportForUnit(withTriggers([saved]))).toEqual({
       kind: "potentCantrip",
       potentCantrip: {

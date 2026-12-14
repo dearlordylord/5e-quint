@@ -967,9 +967,6 @@ export type AttackOutcomeFacets = Schema.Schema.Type<
 export type AttackOutcomeTrigger = Schema.Schema.Type<
   typeof SurfaceSchema.AttackOutcomeTriggerSchema
 >;
-export type SpellOutcomeFilter = Schema.Schema.Type<
-  typeof SurfaceSchema.SpellOutcomeFilterSchema
->;
 export type SpellOutcomeTrigger = Schema.Schema.Type<
   typeof SurfaceSchema.SpellOutcomeTriggerSchema
 >;

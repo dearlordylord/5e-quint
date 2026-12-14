@@ -10,6 +10,7 @@ import type {
   BattleHole,
 } from "./battle-state-execution.ts";
 import { battleCreatureWithSpellActiveEffects } from "./active-effect/lifecycle.ts";
+import { spellOutcomeHalfDamageApplies } from "./battle-reducer/spell-outcome-half-damage.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   statBlockCreature,
@@ -396,6 +397,21 @@ describe("Potent Cantrip runtime", () => {
 
     // 6 from the hit, half of 5 (rounded down) from the miss.
     expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(5);
+  });
+
+  test("Potent Cantrip halves a successful save only against a cantrip", () => {
+    const caster = potentCantripBattle({ cantrips: [] }).state.combatants.get(
+      wizardId,
+    );
+    const halves = (level: 0 | 1) =>
+      spellOutcomeHalfDamageApplies({
+        caster,
+        event: "savingThrowSucceeded",
+        spell: { spellRuleFacts: { level } },
+      });
+
+    expect(halves(0)).toBe(true);
+    expect(halves(1)).toBe(false);
   });
 
   test("a missed leveled spell attack deals no Potent Cantrip damage", () => {
