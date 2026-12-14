@@ -7,6 +7,8 @@ import {
   supportedSpellActs,
 } from "./battle-runtime.test-support.ts";
 import { chosenElementalFury } from "./elemental-fury.test-support.ts";
+import { unitLibrary } from "./unit-profile-admission-catalog.test-support.ts";
+import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import {
   sacredFlameUnitId,
   spellCasterId,
@@ -64,6 +66,25 @@ function cantripTargetRangeFeet(
   });
   return requireHole(act.initialHoles, "targetChoice")
     .spellTargetSpatialFactRequest?.rangeFeet;
+}
+
+/** The admitted invocations of the caster's cantrip, with their range kind. */
+function admittedSpellActs(caster: ElementalFuryCaster) {
+  const { state } = elementalFuryCasterBattle(caster);
+  const actor = state.combatants.get(spellCasterId);
+  if (actor === undefined) throw new Error("Expected the caster.");
+  return supportedSpellActs(state, actor);
+}
+
+/** The procedures the caster's cantrip is admitted through. */
+function admittedProcedures(caster: ElementalFuryCaster): readonly string[] {
+  return admittedSpellActs(caster).map(({ procedure }) => procedure);
+}
+
+/** The kind of range the caster's cantrip is admitted with. */
+function cantripRangeKind(caster: ElementalFuryCaster): string | undefined {
+  const [invocation] = admittedSpellActs(caster);
+  return invocation?.spellRuleFacts.range.kind;
 }
 
 /** Spare the Dying's range for the caster, from their admitted invocation. */
@@ -156,6 +177,41 @@ describe("Improved Elemental Fury: Potent Spellcasting range", () => {
     // Spare the Dying: 15 feet, 30 from level 5 and 60 from level 11.
     expect(spareTheDyingRangeFeet(15)).toBe(360);
     expect(spareTheDyingRangeFeet(14)).toBe(60);
+  });
+
+  test("Self and Touch cantrips keep their range", () => {
+    // Produce Flame's range is Self, though its flame can be hurled 60 feet.
+    expect(
+      cantripRangeKind({ druidLevel: 15, cantripId: "produce_flame" }),
+    ).toBe("self");
+    expect(cantripRangeKind({ druidLevel: 15, cantripId: "guidance" })).toBe(
+      "touch",
+    );
+  });
+
+  test("increases the range of a multiclass caster casting as a Druid", () => {
+    expect(
+      cantripTargetRangeFeet({
+        druidLevel: 15,
+        clericLevel: 1,
+        castsAs: "druid",
+        cantripId: POISON_SPRAY_UNIT_ID,
+      }),
+    ).toBe(330);
+  });
+
+  test("every Druid cantrip is admitted with the increased range", () => {
+    const druid = unitLibrary.requireUnit("class_druid");
+    if (druid.kind !== "class" || druid.spellcasting === undefined) {
+      throw new Error("Expected the Druid class record.");
+    }
+    for (const cantripId of classSpellListForSpellcastingClassRecord(druid)
+      .cantrips) {
+      expect(
+        admittedProcedures({ druidLevel: 15, cantripId }),
+        cantripId,
+      ).toEqual(admittedProcedures({ druidLevel: 14, cantripId }));
+    }
   });
 
   test("a cantrip cast through another class's spellcasting keeps its range", () => {

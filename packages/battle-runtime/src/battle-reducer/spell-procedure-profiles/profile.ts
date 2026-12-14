@@ -79,6 +79,7 @@ import {
 import { characterBattleLevel } from "../../character-class-level.ts";
 import { characterUnitProcedureBindings } from "../../character-execution-queries.ts";
 import { scoreModifier } from "../domain-helpers.ts";
+import { findCharacterClassLevel } from "../../unit-feature-support.ts";
 import type { SpellProcedureExecutionDeclaration } from "./execution-profile.ts";
 import type {
   SpellProcedureAdmissionIssue,
@@ -309,8 +310,7 @@ function activeClassCantripRangeIncreases(
   className: ClassName,
 ): readonly NonNullable<ClassCantripModifier["rangeIncrease"]>[] {
   const classLevel =
-    actor.origin.classLevels.find((entry) => entry.className === className)
-      ?.level ?? 0;
+    findCharacterClassLevel(actor.origin.classLevels, className) ?? 0;
   return classCantripModifiersFor(actor, className).flatMap(
     ({ rangeIncrease }) =>
       rangeIncrease !== undefined && classLevel >= rangeIncrease.atClassLevel
