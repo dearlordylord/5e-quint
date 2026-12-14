@@ -12,8 +12,8 @@
   60 feet). Battle asks the caster once per cast with a new
   `cantripDamageTemporaryHitPointsRecipient` hole (decline, self, or another
   creature with the table's distance), then a `temporaryHitPointChoice` hole
-  when the recipient already has Temporary Hit Points. The Battle profile's
-  `rangeIncrease` becomes `improvement` with a `kind`.
+  when the recipient already has Temporary Hit Points. The Battle profile
+  carries either improvement as `improvement`, with a `kind`.
 
 - A `class_cantrip_damage_ability_modifier` mechanic may carry an
   `improvement` of kind `cantrip_range_increase`: from `atClassLevel`, the
