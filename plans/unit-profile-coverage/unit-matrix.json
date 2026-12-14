@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 568,
-      "numerator": 426,
+      "denominator": 569,
+      "numerator": 427,
       "percent": "75%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 656,
-      "numerator": 499,
+      "denominator": 657,
+      "numerator": 500,
       "percent": "76.1%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 500
+      "value": 501
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 266,
@@ -143,29 +143,29 @@
       "percent": "95.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 500,
-      "numerator": 500,
+      "denominator": 501,
+      "numerator": 501,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 187,
-      "numerator": 182,
+      "denominator": 188,
+      "numerator": 183,
       "percent": "97.3%"
     },
     "qntProofCoverage": {
-      "denominator": 187,
-      "numerator": 176,
+      "denominator": 188,
+      "numerator": 177,
       "percent": "94.1%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 233,
+      "denominator": 234,
       "numerator": 208,
-      "percent": "89.3%"
+      "percent": "88.9%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 233,
+      "denominator": 234,
       "numerator": 231,
-      "percent": "99.1%"
+      "percent": "98.7%"
     },
     "rulesKernelSupportedUnitCoverage": {
       "denominator": 250,
@@ -173,13 +173,13 @@
       "percent": "82%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 187,
-      "numerator": 182,
+      "denominator": 188,
+      "numerator": 183,
       "percent": "97.3%"
     },
     "runtimeParityCoverage": {
-      "denominator": 187,
-      "numerator": 182,
+      "denominator": 188,
+      "numerator": 183,
       "percent": "97.3%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "92.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 427,
+      "denominator": 428,
       "numerator": 266,
-      "percent": "62.3%"
+      "percent": "62.1%"
     }
   },
   "profiles": [
@@ -8955,19 +8955,51 @@
           "ownerPath": "packages/battle-runtime/src/death-ward-donor-oracle.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.activation-alternate-cost",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/activation-alternate-cost.ts",
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+        "packages/battle-runtime/src/character-battle-resources.ts",
+        "packages/character-battle-runtime/src/battle-creature-init.ts"
+      ],
+      "sourceBoundary": "Typed Surface activation alternate cost on an earned class feature names the activated feature's Unit, the no-unexpended-uses condition, and the point-pool resource and point count; the battle offers and resolves the activation through the activated feature's own action and lifecycle, paying the points instead of a use.",
+      "taskRefs": [
+        "GH584-SORCERY-INCARNATE-ALTERNATE-COST"
+      ],
+      "title": "Unit feature activates another feature by spending points from a point pool once that feature's uses are gone",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 233,
+        "denominator": 234,
         "numerator": 208,
-        "percent": "89.3%"
+        "percent": "88.9%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 233,
+        "denominator": 234,
         "numerator": 231,
-        "percent": "99.1%"
+        "percent": "98.7%"
       }
     },
     "profileKinds": [
@@ -13052,6 +13084,15 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "unmapped",
+        "obligations": [],
+        "profileId": "unit-feature.activation-alternate-cost",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
         ]
       }
     ],
@@ -25609,6 +25650,22 @@
         "character-sheet.resource-exchange"
       ],
       "taskId": "GH560-DRUID-WILD-RESURGENCE"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused Battle runtime tests cover Innate Sorcery activated with no uses left by spending 2 Sorcery Points (Bonus Action spent, occurrence started, uses untouched), a remaining use spent before points, the activation withheld and rejected with fewer than 2 points, and init admission requiring both the use-count and point-pool resources. A Character Battle runtime test projects the cost from a level 7 Sorcerer build and not from a level 5 one.",
+      "profileIds": [
+        "unit-feature.activation-alternate-cost"
+      ],
+      "taskId": "GH584-SORCERY-INCARNATE-ALTERNATE-COST"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The pool-cost core activates Innate Sorcery for a point cost only with no uses left, enough points, an unspent Bonus Action and no active occurrence, leaving the uses untouched.",
+      "profileIds": [
+        "unit-feature.activation-alternate-cost"
+      ],
+      "taskId": "GH584-SORCERY-INCARNATE-ALTERNATE-COST"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -25669,12 +25726,12 @@
         "unsupportedOrOtherUnits": 79
       },
       {
-        "executableUnitDenominator": 141,
-        "installedUnitDenominator": 141,
+        "executableUnitDenominator": 142,
+        "installedUnitDenominator": 142,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 201,
-        "profileSubsetSupportedUnits": 10,
+        "profileFactDenominator": 202,
+        "profileSubsetSupportedUnits": 11,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 103,
         "selectedIdentityReplayGapUnits": 6,
@@ -34919,6 +34976,92 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerer_sorcerous_restoration.json",
       "unitId": "sorcerer_sorcerous_restoration"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.activation-alternate-cost",
+          "reason": "Sorcery Incarnate's alternate cost is carried onto the character's battle init as pool references and paid by the existing Innate Sorcery activation; it adds no battle action, second pool, or authored-identity dispatch."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future active-Innate-Sorcery Metamagic option-limit owner",
+              "reason": "A sibling Metamagic governor owner must consume the existing Innate Sorcery active ongoing feature occurrence and the selected sorcerer_metamagic option facts to allow up to two Metamagic options on each spell while Innate Sorcery is active, while still enforcing known-option, affordability, option-specific support, and explicit stacking rules."
+            },
+            "mechanic": "While Innate Sorcery is active, up to two Metamagic options can apply to each spell."
+          }
+        ],
+        "profileIds": [
+          "unit-feature.activation-alternate-cost"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.activation-alternate-cost",
+          "reason": "This record only adds a point-pool cost to the existing Innate Sorcery activation. Its source-scoped runtime witnesses cover that cost; Innate Sorcery's own selected-identity evidence covers the activated feature's invocation.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Sorcerer grants Sorcery Incarnate at level 7.",
+          "With no Innate Sorcery uses left, the Sorcerer can still activate Innate Sorcery with its Bonus Action by spending 2 Sorcery Points from the shared Font of Magic point pool; the activation is offered only while the pool has 2 points, and a remaining use is spent first."
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH584-SORCERY-INCARNATE-ALTERNATE-COST"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.activation-alternate-cost",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/activation-alternate-cost.ts",
+            "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+            "packages/battle-runtime/src/character-battle-resources.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
+          ],
+          "sourceBoundary": "Typed Surface activation alternate cost on an earned class feature names the activated feature's Unit, the no-unexpended-uses condition, and the point-pool resource and point count; the battle offers and resolves the activation through the activated feature's own action and lifecycle, paying the points instead of a use.",
+          "taskRefs": [
+            "GH584-SORCERY-INCARNATE-ALTERNATE-COST"
+          ],
+          "title": "Unit feature activates another feature by spending points from a point pool once that feature's uses are gone",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/sorcerer_sorcery_incarnate.json",
+      "unitId": "sorcerer_sorcery_incarnate"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

@@ -450,6 +450,7 @@ export {
   ResourceRecoveryAmountSchema,
   RestUseLimitSchema,
   ResourceExchangesMechanicsSchema,
+  ActivationAlternateCostMechanicsSchema,
   ResourceExchangeSchema,
   ResourceExchangeSpendSchema,
   resourceExchangeSpendKey,

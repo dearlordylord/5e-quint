@@ -25446,6 +25446,7 @@
     "table-caller.wall-of-stone-object-barrier-contract",
     "unit-feature.acrobatic-movement",
     "unit-feature.action-surge-resource",
+    "unit-feature.activation-alternate-cost",
     "unit-feature.alternate-action-cost",
     "unit-feature.attack-action-area-save-damage-replacement",
     "unit-feature.attack-action-attack-count-scaling",

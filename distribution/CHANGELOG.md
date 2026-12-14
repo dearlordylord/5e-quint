@@ -61,6 +61,18 @@ damage: "halfSpellDamageIfAny", additionalEffect }`; saved battles and Play
   `WarlockPactSlotRecoveryMechanicsSchema` and their types. Each feature keeps
   its own sheet operation.
 
+- Feature activation alternate costs. An `activation_alternate_cost` record
+  (`ActivationAlternateCostMechanicsSchema`) names a feature that can still be
+  activated once it has no uses left, by spending points from a named point
+  pool. It carries Sorcerer Sorcery Incarnate (level 7): with no Innate Sorcery
+  uses left, Innate Sorcery's Bonus Action activation spends 2 Sorcery Points
+  instead. Character Battle init carries the cost as
+  `activationAlternateCosts: [{ featureUnitId, pointResourceUnitId, points }]`,
+  admitted only when the character has both resources; battle offers the
+  activation only while the pool has enough points, and spends a use first
+  when one is left. Sorcery Incarnate's second benefit (two Metamagic options
+  on a spell while Innate Sorcery is active) is not modeled yet.
+
 - Rest-triggered features fire at the rest their record names. The
   `finish_rest` trigger of `rest_triggered_exhaustion_reduction` (Tireless) and
   `rest_triggered_heroic_inspiration` (Resourceful) accepts either rest

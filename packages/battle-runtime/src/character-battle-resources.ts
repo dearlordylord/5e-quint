@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
 import {
   AbilityModifier,
   NonNegativeInteger,
@@ -94,6 +95,7 @@ import {
   type UnboundResourceFeatureProcedure,
 } from "./procedure-admission/resource-feature-admission.ts";
 import {
+  type CharacterBattleActivationAlternateCost,
   type CharacterBattleActivationResource,
   type CharacterBattleMetamagicOptionFact,
   type CharacterBattleMetamagicState,
@@ -115,6 +117,7 @@ export {
   spendCharacterResourceUse,
   type CharacterBattlePointPoolSpendIssue,
   type CharacterBattlePointPoolResourceState,
+  type CharacterBattleActivationAlternateCost,
   type CharacterBattleMetamagicEffectKind,
   type CharacterBattleMetamagicOptionFact,
   type CharacterBattleMetamagicState,
@@ -456,6 +459,12 @@ type SorcererMetamagicMechanics = Extract<
   ClassFeatureRecord["mechanics"],
   { readonly family: "metamagic_options" }
 >;
+/** An activation alternate cost, named by the feature and point pool Units. */
+export type CharacterBattleActivationAlternateCostInit = {
+  readonly featureUnitId: UnitRecord["id"];
+  readonly pointResourceUnitId: UnitRecord["id"];
+  readonly points: ResourceCount;
+};
 export type CharacterBattleMetamagicInit = {
   readonly sorceryPointResourceUnitId: UnitRecord["id"];
   readonly spellUseLimit: SorcererMetamagicMechanics["spellUseLimit"]["kind"];
@@ -1277,6 +1286,58 @@ export function characterBattleMetamagicInitIssue(input: {
     : "Metamagic battle state must reference a point-pool Sorcery Point resource.";
 }
 /* v8 ignore stop -- @preserve */
+
+/** Why the activation alternate costs don't fit the character's resources, if they don't. */
+export function characterBattleActivationAlternateCostInitIssue(input: {
+  readonly costs: readonly CharacterBattleActivationAlternateCostInit[];
+  readonly resources: readonly CharacterBattleResourceInit[];
+}): string | null {
+  const resourceKind = (unitId: UnitRecord["id"]) => {
+    const resource = input.resources.find(
+      (candidate) => candidate.unit.id === unitId,
+    );
+    return resource === undefined
+      ? undefined
+      : characterBattleResourceForUnitOrNull(resource.unit)?.kind;
+  };
+  for (const cost of input.costs) {
+    if (resourceKind(cost.featureUnitId) !== "use_count") {
+      return "An activation alternate cost requires its feature's use-count resource.";
+    }
+    if (resourceKind(cost.pointResourceUnitId) !== "point_pool") {
+      return "An activation alternate cost requires its point-pool resource.";
+    }
+  }
+  return null;
+}
+
+/** The activation alternate costs, with their resources' pool references. */
+export function characterBattleActivationAlternateCosts(
+  costs: readonly CharacterBattleActivationAlternateCostInit[] | undefined,
+  ownership: readonly CharacterBattleResourceOwnership[],
+): ReadonlyNonEmptyArray<CharacterBattleActivationAlternateCost> | undefined {
+  const poolRef = (unitId: UnitRecord["id"]) =>
+    ownership.find(
+      (candidate) =>
+        candidate.purpose.tag === "unitResource" &&
+        candidate.unit.id === unitId,
+    )?.resourcePoolRef;
+  const admitted = (costs ?? []).flatMap((cost) => {
+    const activationResourcePoolRef = poolRef(cost.featureUnitId);
+    const pointResourcePoolRef = poolRef(cost.pointResourceUnitId);
+    /* v8 ignore next -- @preserve -- Admission checked both resources with characterBattleActivationAlternateCostInitIssue. */
+    if (
+      activationResourcePoolRef === undefined ||
+      pointResourcePoolRef === undefined
+    )
+      return [];
+    return [
+      { activationResourcePoolRef, pointResourcePoolRef, points: cost.points },
+    ];
+  });
+  const [first, ...rest] = admitted;
+  return first === undefined ? undefined : [first, ...rest];
+}
 
 export function characterBattleMetamagicState(
   metamagic: CharacterBattleMetamagicInit | undefined,

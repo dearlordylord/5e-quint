@@ -139,6 +139,7 @@ export {
   type CharacterBattleFeaturePreparedSpellInit,
   type CharacterBattleDruidCircleLandSpellInit,
   type CharacterBattleInvocationSpellAccessInit,
+  type CharacterBattleActivationAlternateCostInit,
   type CharacterBattleMetamagicInit,
   type CharacterBattleResourceInit,
   type CharacterBattleFeatSpellAccessInit,

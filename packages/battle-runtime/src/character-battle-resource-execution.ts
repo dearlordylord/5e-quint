@@ -71,6 +71,15 @@ export type CharacterBattleMetamagicState = {
   readonly spellUseLimit: "one_per_spell_unless_option_allows_stacking";
   readonly knownOptions: readonly CharacterBattleMetamagicOptionFact[];
 };
+/**
+ * Another way to pay for activating a feature once its uses are gone: spend
+ * points from a point pool instead.
+ */
+export type CharacterBattleActivationAlternateCost = {
+  readonly activationResourcePoolRef: BattleResourcePoolExecutionRef;
+  readonly pointResourcePoolRef: BattleResourcePoolExecutionRef;
+  readonly points: ResourceCount;
+};
 export type CompanionReactionInvocationMode = {
   readonly action: "magicAction";
   readonly resource: "noSpellSlot";

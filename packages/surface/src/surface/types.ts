@@ -55,6 +55,7 @@ export type {
   ResourceRecoveryAmount,
   HalfClassLevelCap,
   ResourceExchangesMechanics,
+  ActivationAlternateCostMechanics,
   ResourceExchange,
   ResourceExchangeSpend,
   ChosenPreparedSpellAccessMechanics,

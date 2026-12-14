@@ -4497,6 +4497,10 @@ export function characterSeed(input: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["metamagic"];
+  readonly activationAlternateCosts?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["activationAlternateCosts"];
   readonly unitFeatures?: Extract<
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
@@ -4737,6 +4741,9 @@ export function characterSeed(input: {
         : { invocationFeatures: input.invocationFeatures }),
       ...(input.resources === undefined ? {} : { resources: input.resources }),
       ...(input.metamagic === undefined ? {} : { metamagic: input.metamagic }),
+      ...(input.activationAlternateCosts === undefined
+        ? {}
+        : { activationAlternateCosts: input.activationAlternateCosts }),
       ...(parsedDruidWildShapeAvailableForms === undefined
         ? {}
         : { druidWildShapeAvailableForms: parsedDruidWildShapeAvailableForms }),

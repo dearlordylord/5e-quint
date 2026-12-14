@@ -8410,6 +8410,44 @@
     },
     {
       "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
+        "outside-battle-runtime"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "A sibling Metamagic governor owner must consume the existing Innate Sorcery active ongoing feature occurrence and the selected sorcerer_metamagic option facts to allow up to two Metamagic options on each spell while Innate Sorcery is active, while still enforcing known-option, affordability, option-specific support, and explicit stacking rules.",
+      "selectedIdentity": {
+        "owner": "unit-feature.activation-alternate-cost",
+        "reason": "This record only adds a point-pool cost to the existing Innate Sorcery activation. Its source-scoped runtime witnesses cover that cost; Innate Sorcery's own selected-identity evidence covers the activated feature's invocation.",
+        "status": "not-applicable"
+      },
+      "sourceRecordPath": "packages/surface/content/sorcerer_sorcery_incarnate.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "class feature",
+          "concept": "Sorcerer Sorcery Incarnate",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:level-7:class-feature-grant:sorcerer_sorcery_incarnate",
+          "levelBand": "level-7",
+          "rowKind": "class-feature-grant",
+          "source": {
+            "lineEnd": 7713,
+            "lineStart": 7708,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-outside-battle-runtime-boundary",
+      "strictTargetClosed": true,
+      "unitId": "sorcerer_sorcery_incarnate"
+    },
+    {
+      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "outside-runtime-presentation-exploration"
@@ -10391,7 +10429,7 @@
       ]
     },
     {
-      "count": 44,
+      "count": 45,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -10434,6 +10472,7 @@
         "rogue_reliable_talent",
         "sleet_storm",
         "sorcerer_metamagic",
+        "sorcerer_sorcery_incarnate",
         "spirit_guardians",
         "stinking_cloud",
         "stoneskin",
@@ -10497,8 +10536,8 @@
       "numerator": 1069,
       "percent": "99.9%",
       "rowsByStatus": {
-        "accepted": 652,
-        "accepted-no-battle-effect": 417,
+        "accepted": 653,
+        "accepted-no-battle-effect": 416,
         "owner-evidence-required": 1
       }
     },
@@ -10523,13 +10562,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 363,
+      "denominator": 364,
       "numerator": 210,
-      "percent": "57.9%"
+      "percent": "57.7%"
     },
     "strictTargetClosure": {
-      "denominator": 363,
-      "numerator": 363,
+      "denominator": 364,
+      "numerator": 364,
       "percent": "100%"
     }
   },
@@ -11615,47 +11654,6 @@
           }
         ],
         "unitId": "sorcerer_elemental_affinity"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Innate Sorcery alternate-cost activation owner plus active-Innate-Sorcery Metamagic option-limit owner",
-              "reason": "A future owner must consume the selected Sorcery Incarnate source fact, the existing sorcerer_innate_sorcery Bonus Action activation/use-count owner, and the existing sorcerer_font_of_magic shared Sorcery Point point-pool bridge to offer the 2-Sorcery-Point activation only when no Innate Sorcery uses remain. A sibling Metamagic governor owner must consume the existing Innate Sorcery active ongoing feature occurrence and the selected sorcerer_metamagic option facts to allow up to two Metamagic options on each spell while Innate Sorcery is active, while still enforcing known-option, affordability, option-specific support, and explicit stacking rules. The closure must not restore Sorcery Points, create a Sorcery Incarnate-local Sorcery Point pool, duplicate Innate Sorcery active state, weaken unsupported Metamagic option rejection into inert labels, or dispatch on Sorcerer, Sorcery Incarnate, Innate Sorcery, Metamagic, or option authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Sorcerer Sorcery Incarnate",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-7",
-            "rowId": "srd521:classes:level-7:class-feature-grant:sorcerer_sorcery_incarnate",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-7 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Sorcerer Sorcery Incarnate",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-7:class-feature-grant:sorcerer_sorcery_incarnate",
-            "levelBand": "level-7",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 7713,
-              "lineStart": 7708,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "sorcerer_sorcery_incarnate"
       },
       {
         "decision": "catalog-only/no-runtime-profile",
@@ -21775,16 +21773,16 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 272,
-      "numerator": 272,
+      "denominator": 273,
+      "numerator": 273,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 33,
+      "not-applicable": 34,
       "witness-present": 239
     },
     "rowsByStatus": {
-      "not-applicable": 33,
+      "not-applicable": 34,
       "not-required": 91,
       "witness-present": 239
     }
@@ -22379,8 +22377,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 9",
         "metrics": {
-          "denominator": 104,
-          "numerator": 104,
+          "denominator": 105,
+          "numerator": 105,
           "percent": "100%"
         },
         "rows": [
@@ -23207,6 +23205,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_sorcerer",
             "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/sorcerer_sorcery_incarnate.json",
+            "status": "installed",
+            "unitId": "sorcerer_sorcery_incarnate"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_sorcerer",
+            "ready": true,
             "relation": "class.featureGrants.level-8",
             "sourceRecordPath": "packages/surface/content/sorcerer_ability_score_improvement_l4.json",
             "status": "installed",
@@ -23322,7 +23329,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 104
+          "installed": 105
         }
       },
       {
@@ -23618,8 +23625,8 @@
       }
     ],
     "metrics": {
-      "denominator": 180,
-      "numerator": 180,
+      "denominator": 181,
+      "numerator": 181,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -23628,7 +23635,7 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 400,
     "groupsByClaimTag": {
-      "profile-subset-supported": 62,
+      "profile-subset-supported": 63,
       "supported-profile": 210,
       "unsupported-profile": 91
     },
@@ -23637,11 +23644,11 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 44,
+      "closed-outside-battle-runtime-boundary": 45,
       "closed-runtime-detached-table-adjudication": 88,
       "supported-profile": 210
     },
-    "nonSupportedFrontier": 153,
-    "strictDenominator": 363
+    "nonSupportedFrontier": 154,
+    "strictDenominator": 364
   }
 }

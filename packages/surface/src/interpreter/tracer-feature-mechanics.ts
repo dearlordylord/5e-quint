@@ -567,6 +567,16 @@ export function traceClassFeatureMechanics(
         });
         return [exchangesId];
       },
+      activation_alternate_cost: (m) => {
+        const costId = ids("activation-alternate-cost");
+        nodes.push({
+          id: costId,
+          category: "procedure",
+          atomKind: m.family,
+          label: `${m.family}\nactivate ${m.featureUnitId} when ${m.condition}: spend ${m.spend.points} ${m.spend.resourceUnitId} points`,
+        });
+        return [costId];
+      },
       chosen_prepared_spell_access: (m) => {
         const accessId = ids("chosen-prepared-spell-access");
         nodes.push({

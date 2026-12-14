@@ -56,14 +56,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 676,
-      "accepted-no-battle-effect": 606,
+      "accepted": 677,
+      "accepted-no-battle-effect": 605,
       "battle-runtime-required": 82,
       "owner-evidence-required": 147
     },
     "rowsByCatalogAdmission": {
-      "installed": 1176,
-      "not-installed": 335
+      "installed": 1177,
+      "not-installed": 334
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 328,
@@ -78,9 +78,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 64,
-      "catalog-installed-owner-evidence-present": 680,
+      "catalog-installed-owner-evidence-present": 681,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 351,
+      "catalog-only/dead-for-now": 350,
       "class-progression-follow-up-required": 80,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 11,
@@ -134,9 +134,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 237,
-      "profile-subset-supported": 150,
+      "profile-subset-supported": 151,
       "supported-profile": 399,
-      "unsupported-profile": 725
+      "unsupported-profile": 724
     }
   },
   "rows": [
@@ -29461,26 +29461,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/sorcerer_sorcery_incarnate.json",
+          "state": "authored-record-present",
+          "unitId": "sorcerer_sorcery_incarnate"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future Innate Sorcery alternate-cost activation owner plus active-Innate-Sorcery Metamagic option-limit owner",
-          "reason": "A future owner must consume the selected Sorcery Incarnate source fact, the existing sorcerer_innate_sorcery Bonus Action activation/use-count owner, and the existing sorcerer_font_of_magic shared Sorcery Point point-pool bridge to offer the 2-Sorcery-Point activation only when no Innate Sorcery uses remain. A sibling Metamagic governor owner must consume the existing Innate Sorcery active ongoing feature occurrence and the selected sorcerer_metamagic option facts to allow up to two Metamagic options on each spell while Innate Sorcery is active, while still enforcing known-option, affordability, option-specific support, and explicit stacking rules. The closure must not restore Sorcery Points, create a Sorcery Incarnate-local Sorcery Point pool, duplicate Innate Sorcery active state, weaken unsupported Metamagic option rejection into inert labels, or dispatch on Sorcerer, Sorcery Incarnate, Innate Sorcery, Metamagic, or option authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future active-Innate-Sorcery Metamagic option-limit owner",
+          "reason": "A sibling Metamagic governor owner must consume the existing Innate Sorcery active ongoing feature occurrence and the selected sorcerer_metamagic option facts to allow up to two Metamagic options on each spell while Innate Sorcery is active, while still enforcing known-option, affordability, option-specific support, and explicit stacking rules.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "sorcerer_sorcery_incarnate"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

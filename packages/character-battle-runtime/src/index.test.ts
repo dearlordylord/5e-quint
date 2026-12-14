@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.activation-alternate-cost
 import { battleStateWithObjectCustody } from "../../battle-runtime/src/battle-reducer/battle-object-lifecycle.ts";
 import { characterCreature } from "../../battle-runtime/src/unit-profile-admission-creature-fixture.test-support.ts";
 import {
@@ -8598,6 +8599,63 @@ describe("Character Sheet battle handoff", () => {
     ).toBe(false);
   });
 
+  test("projects Sorcery Incarnate's Sorcery Point cost onto Innate Sorcery", () => {
+    const sheet = expectSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:sorcerer-sorcery-incarnate"),
+        build: sorcererLevelSevenBuild(),
+        currentHp: Hp(30),
+        tempHp: Hp(0),
+        unitLibrary,
+      }),
+    );
+    const characterInit = expectSuccess(
+      characterSheetBattleInit({
+        sheet,
+        unitLibrary,
+        statBlockCatalog,
+        combatantId: combatantId("combatant:sorcerer-sorcery-incarnate"),
+        displayName: "Sorcerer",
+        initiative: initiativeScore(12),
+        ammunitionStocks: [],
+      }),
+    );
+    if (characterInit.creatureInit.kind !== "character") {
+      throw new Error("Expected character battle creature init.");
+    }
+    expect(characterInit.creatureInit.activationAlternateCosts).toEqual([
+      {
+        featureUnitId: "sorcerer_innate_sorcery",
+        pointResourceUnitId: "sorcerer_font_of_magic",
+        points: resourceCount(2),
+      },
+    ]);
+
+    const levelFiveSheet = expectSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:sorcerer-level-five"),
+        build: sorcererMetamagicBuild(),
+        currentHp: Hp(24),
+        tempHp: Hp(0),
+        unitLibrary,
+      }),
+    );
+    const levelFiveInit = expectSuccess(
+      characterSheetBattleInit({
+        sheet: levelFiveSheet,
+        unitLibrary,
+        statBlockCatalog,
+        combatantId: combatantId("combatant:sorcerer-level-five"),
+        displayName: "Sorcerer",
+        initiative: initiativeScore(12),
+        ammunitionStocks: [],
+      }),
+    );
+    expect(levelFiveInit.creatureInit).not.toHaveProperty(
+      "activationAlternateCosts",
+    );
+  });
+
   test("bridges Metamagic facts through the shared Font of Magic point pool", () => {
     const characterSheetIdValue = characterSheetId(
       "character:sorcerer-metamagic-battle",
@@ -16350,6 +16408,40 @@ function sorcererFontOfMagicBuild(): FixtureBuild {
           ],
         },
       },
+    },
+  };
+}
+
+function sorcererLevelSevenBuild(): FixtureBuild {
+  const levelFive = sorcererMetamagicBuild();
+  const advancement = levelFive.progression.advancements[0];
+  const spellcasting = levelFive.spellcasting;
+  if (advancement === undefined || spellcasting === undefined) {
+    throw new Error("Expected a Sorcerer advancement and spellcasting.");
+  }
+  return {
+    ...levelFive,
+    spellcasting: {
+      ...spellcasting,
+      slotPools: {
+        spellcasting: {
+          kind: "spellcasting",
+          slots: [
+            { spellLevel: 1, count: 4 },
+            { spellLevel: 2, count: 3 },
+            { spellLevel: 3, count: 3 },
+            { spellLevel: 4, count: 1 },
+          ],
+        },
+      },
+    },
+    progression: {
+      ...levelFive.progression,
+      advancements: [
+        ...levelFive.progression.advancements,
+        advancement,
+        advancement,
+      ],
     },
   };
 }

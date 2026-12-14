@@ -1,6 +1,6 @@
 // -*- mode: Bluespec; -*-
 // RAW-COVERAGE: qnt-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
-// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.alternate-action-cost unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-healing-movement-rider unit-feature.innate-sorcery-activation unit-feature.self-bonus-action-healing
+// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.activation-alternate-cost unit-feature.alternate-action-cost unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-healing-movement-rider unit-feature.innate-sorcery-activation unit-feature.self-bonus-action-healing
 // KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 
 module unitFeaturePoolCostCore {
@@ -13,7 +13,8 @@ module unitFeaturePoolCostCore {
   // - classes.md: Second Wind and Tactical Shift. Tactical Mind is owned by
   //   d20-test-failed-test-added-dice-core.qnt.
   // - classes.md: Cunning Action.
-  // - classes.md: Innate Sorcery activation.
+  // - classes.md: Innate Sorcery activation, and Sorcery Incarnate's
+  //   2-Sorcery-Point activation once no Innate Sorcery uses are left.
   // - character-origins.md: Orc Adrenaline Rush.
   // - playing-the-game.md: Bonus Actions and Temporary Hit Points.
   // - rules-glossary.md: Dash, Disengage, Hide, and Ability Check.
@@ -32,6 +33,11 @@ module unitFeaturePoolCostCore {
     turn: TurnProcedureState,
     pool: FeatureUsePool,
     occurrence: InnateSorceryOccurrence,
+  }
+
+  type InnateSorceryWithPointPool = {
+    feature: InnateSorceryState,
+    pointsRemaining: int,
   }
 
   type SecondWindFacts = {
@@ -172,6 +178,30 @@ module unitFeaturePoolCostCore {
       turn: if (admitted) spendActionCost(state.turn, BonusActionCost).turn else state.turn,
       pool: if (admitted) spendFeatureUsePool(state.pool) else state.pool,
       occurrence: if (admitted) InnateSorceryOneMinuteDuration else state.occurrence,
+    }
+  }
+
+  // An alternate cost pays points from a point pool instead of a use, and only
+  // once the feature has no uses left.
+  pure def activateInnateSorceryWithPointCost(
+    state: InnateSorceryWithPointPool,
+    points: int,
+  ): InnateSorceryWithPointPool = {
+    val admitted = all {
+      legalInnateSorceryState(state.feature),
+      points > 0,
+      canSpendBonusAction(state.feature.turn),
+      state.feature.pool.usesRemaining == 0,
+      state.pointsRemaining >= points,
+      state.feature.occurrence == NoInnateSorceryOccurrence,
+    }
+    {
+      feature: {
+        turn: if (admitted) spendActionCost(state.feature.turn, BonusActionCost).turn else state.feature.turn,
+        pool: state.feature.pool,
+        occurrence: if (admitted) InnateSorceryOneMinuteDuration else state.feature.occurrence,
+      },
+      pointsRemaining: if (admitted) state.pointsRemaining - points else state.pointsRemaining,
     }
   }
 

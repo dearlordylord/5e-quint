@@ -332,6 +332,7 @@ import {
 } from "./battle-subjects.ts";
 import {
   type CharacterBattleMetamagicOptionFact,
+  type CharacterBattleActivationAlternateCost,
   type CharacterBattleMetamagicState,
   type CharacterBattleResourceState,
   type CharacterBattleSpellcastingExecutionState,
@@ -5054,6 +5055,7 @@ type BattleCreatureStateCommon = {
         readonly resources: readonly CharacterBattleResourceState[];
         readonly heroicInspiration: HeroicInspiration;
         readonly metamagic?: CharacterBattleMetamagicState;
+        readonly activationAlternateCosts?: readonly CharacterBattleActivationAlternateCost[];
         readonly spellcasting?: CharacterBattleSpellcastingExecutionState;
       }
     // Authored identity retained for companion settlement and snapshot

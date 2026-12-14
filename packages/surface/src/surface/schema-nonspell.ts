@@ -2494,6 +2494,28 @@ export type ResourceExchangesMechanics =
 export const ResourceExchangesMechanicsSchema: ResourceExchangesMechanicsCodec =
   Schema.Struct(resourceExchangesMechanicsFields);
 
+/**
+ * Another way to pay for activating a feature once it has no uses left: spend
+ * points from a named point pool instead (Sorcery Incarnate).
+ */
+const activationAlternateCostMechanicsFields = codecFields({
+  family: Schema.Literal("activation_alternate_cost"),
+  featureUnitId: surfaceDependency(NonEmptyStringSchema, "unit-reference"),
+  condition: Schema.Literal("no_unexpended_uses"),
+  spend: Schema.Struct({
+    kind: Schema.Literal("class_feature_point_pool"),
+    resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
+    points: PositiveIntegerSchema,
+  }),
+});
+type ActivationAlternateCostMechanicsCodec = Schema.Struct<
+  typeof activationAlternateCostMechanicsFields
+>;
+export type ActivationAlternateCostMechanics =
+  Schema.Schema.Type<ActivationAlternateCostMechanicsCodec>;
+export const ActivationAlternateCostMechanicsSchema: ActivationAlternateCostMechanicsCodec =
+  Schema.Struct(activationAlternateCostMechanicsFields);
+
 const resourceRecoveryMechanicsFields = codecFields({
   family: Schema.Literal("resource_recovery"),
   recovery: ResourceRecoverySchema,
@@ -2646,6 +2668,7 @@ const classFeatureMechanicsMembers = codecMembers(
   PotentCantripMechanicsSchema,
   PreparedSpellListExpansionMechanicsSchema,
   ResourceExchangesMechanicsSchema,
+  ActivationAlternateCostMechanicsSchema,
   ChosenPreparedSpellAccessMechanicsSchema,
   PreparedSpellRestReplacementMechanicsSchema,
   SpellDamageRollAbilityModifierMechanicsSchema,
@@ -2833,6 +2856,7 @@ const sorcererClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   SorcererMetamagicMechanicsSchema,
   ResourceRecoveryMechanicsSchema,
+  ActivationAlternateCostMechanicsSchema,
 );
 type SorcererClassFeatureMechanicsCodec = Schema.Union<
   typeof sorcererClassFeatureMechanicsMembers

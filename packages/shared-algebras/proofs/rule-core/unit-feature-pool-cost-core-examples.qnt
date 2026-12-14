@@ -1,5 +1,6 @@
 // -*- mode: Bluespec; -*-
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof unit-feature.bonus-action-healing-movement-rider
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof unit-feature.activation-alternate-cost
 
 module unitFeaturePoolCostCoreExamples {
   import hitPointDamage.* from "./hit-point-damage"
@@ -340,6 +341,32 @@ module unitFeaturePoolCostCoreExamples {
       assert(exhausted.occurrence == NoInnateSorceryOccurrence),
       assert(exhausted.pool.usesRemaining == 0),
       assert(alreadyActive.pool.usesRemaining == 1),
+    }
+  }
+
+  run test_innate_sorcery_point_cost_only_once_uses_are_gone = {
+    val exhausted = {
+      turn: initialTurnProcedureState,
+      pool: { usesRemaining: 0, maximumUses: 2 },
+      occurrence: NoInnateSorceryOccurrence,
+    }
+    val paid = activateInnateSorceryWithPointCost({ feature: exhausted, pointsRemaining: 3 }, 2)
+    val short = activateInnateSorceryWithPointCost({ feature: exhausted, pointsRemaining: 1 }, 2)
+    val withUse = activateInnateSorceryWithPointCost(
+      { feature: exhausted.with("pool", { usesRemaining: 1, maximumUses: 2 }), pointsRemaining: 3 },
+      2,
+    )
+    val alreadyActive = activateInnateSorceryWithPointCost(paid, 2)
+    all {
+      assert(not(paid.feature.turn.bonusActionAvailable)),
+      assert(paid.feature.pool.usesRemaining == 0),
+      assert(paid.feature.occurrence == InnateSorceryOneMinuteDuration),
+      assert(paid.pointsRemaining == 1),
+      assert(short.feature.occurrence == NoInnateSorceryOccurrence),
+      assert(short.pointsRemaining == 1),
+      assert(withUse.feature.occurrence == NoInnateSorceryOccurrence),
+      assert(withUse.pointsRemaining == 3),
+      assert(alreadyActive.pointsRemaining == 1),
     }
   }
 

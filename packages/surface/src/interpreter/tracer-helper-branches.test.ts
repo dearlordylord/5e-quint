@@ -47,6 +47,12 @@ describe("Surface trace helper branches", () => {
         "replace 1 on class_level_gain",
       ],
     ],
+    [
+      "activation_alternate_cost",
+      [
+        "activate sorcerer_innate_sorcery when no_unexpended_uses: spend 2 sorcerer_font_of_magic points",
+      ],
+    ],
     ["marked_creature_defenses_disclosure", ["hunters_mark"]],
     [
       "attack_roll_defense_choice",

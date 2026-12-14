@@ -47,6 +47,7 @@ import {
   statBlockLegendaryActionWindowIsOpen,
 } from "./creature-state-execution.ts";
 import { activeDruidWildShapeEffect } from "./druid-wild-shape.ts";
+import { activationCostIsPayable } from "./activation-alternate-cost.ts";
 import { ongoingFeatureSetAsideByWildShape } from "./creature-state-queries.ts";
 import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
@@ -1316,7 +1317,7 @@ export function ongoingFeatureIsAvailable(
       )
     );
   }
-  if (unitFeature.spendsUse && !resourceHasUsesRemaining(resource)) {
+  if (unitFeature.spendsUse && !activationCostIsPayable(actor, resource)) {
     return false;
   }
   if (

@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
 import {
@@ -10,6 +11,10 @@ import { battleAfterEndingConditionContributions } from "./spell-condition-effec
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-activation-movement-rider
 import { resolveOngoingFeatureActivationMovement } from "./ongoing-feature-activation-movement.ts";
+import {
+  affordableActivationAlternateCost,
+  resourcesAfterActivationAlternateCost,
+} from "./activation-alternate-cost.ts";
 import { savingThrowOutcomeFillThatStands } from "./d20-test-rolls-that-stand.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.druid-wild-shape-known-form
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bonus-action-healing-movement-rider
@@ -3393,6 +3398,27 @@ export function resolveOngoingFeatureUnitFeature(
   );
 }
 
+// Entering the feature spends one of its uses; once they are gone, an
+// alternate cost (such as Sorcery Points) pays for it instead.
+function resourcesAfterOngoingFeatureActivationCost(
+  actor: CharacterBattleCreatureState,
+  resource: CharacterBattleResourceState,
+): readonly CharacterBattleResourceState[] {
+  const alternateCost = affordableActivationAlternateCost(actor, resource);
+  if (alternateCost !== undefined) {
+    return resourcesAfterActivationAlternateCost(
+      actor.origin.resources,
+      alternateCost,
+    );
+  }
+  return actor.origin.resources.map((candidate) =>
+    candidate.resourcePoolRef === resource.resourcePoolRef &&
+    resourceHasUsesRemaining(candidate)
+      ? spendCharacterResourceUse(candidate)
+      : candidate,
+  );
+}
+
 function activateOngoingFeatureUnitFeature(
   input: UnitFeatureBattleResolutionInput,
   actor: CharacterBattleCreatureState,
@@ -3431,14 +3457,10 @@ function activateOngoingFeatureUnitFeature(
     activeOngoingFeatureOccurrences: nextActiveOngoingFeatureOccurrences,
     origin: {
       ...actor.origin,
-      resources: actor.origin.resources.map((candidate) =>
-        activeOngoingFeature === undefined &&
-        candidate.resourcePoolRef === resource.resourcePoolRef &&
-        unitFeature.spendsUse &&
-        resourceHasUsesRemaining(candidate)
-          ? spendCharacterResourceUse(candidate)
-          : candidate,
-      ),
+      resources:
+        activeOngoingFeature === undefined && unitFeature.spendsUse
+          ? resourcesAfterOngoingFeatureActivationCost(actor, resource)
+          : actor.origin.resources,
     },
   };
   const nextActor = nextActorWithFeature;

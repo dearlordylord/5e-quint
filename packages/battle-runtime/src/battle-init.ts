@@ -37,6 +37,7 @@ import type {
 } from "./battle-action-options.ts";
 import type {
   CharacterBattleFeatureInit,
+  CharacterBattleActivationAlternateCostInit,
   CharacterBattleMetamagicInit,
   CharacterBattleResourceInit,
   CharacterBattleSpellcastingInit,
@@ -618,6 +619,8 @@ export type CharacterBattleCreatureInit = {
   /** The Exhaustion level the character starts with. Omission means none. */
   readonly exhaustionLevel?: BattleExhaustionConditionLevel;
   readonly metamagic?: CharacterBattleMetamagicInit;
+  /** Other ways to pay for activating a feature. Omission means none. */
+  readonly activationAlternateCosts?: readonly CharacterBattleActivationAlternateCostInit[];
   readonly spellcasting?: CharacterBattleSpellcastingInit;
 };
 
