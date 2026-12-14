@@ -1,12 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS
-// UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.font-of-magic-slot-to-sorcery-points
-// UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.font-of-magic-sorcery-points-to-spell-slot
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.resource-exchange
 import {
-  characterBuildSorcererFontOfMagicFacts,
   characterBuildSpellcastingSlotCapacity,
-  fontOfMagicSpellSlotCreationOption,
-  type CharacterBuildSorcererFontOfMagicFacts,
   type CharacterBuild,
   type CharacterBuildPactMagicSlotPool,
   type UnitCatalog,
@@ -24,23 +19,16 @@ import {
   exchangeCreatedSpellSlotAllowance,
 } from "./resource-exchange-records.ts";
 import {
-  characterSheetResources,
-  replacePointPoolResourceExpenditure,
-} from "./resources.ts";
-import {
   characterSheetIssue,
   type CharacterPactSlotExpenditure,
   type CharacterSheet,
   type CharacterSheetCreatedSpellSlotState,
-  type CharacterSheetFontOfMagicSlotToSorceryPointsInput,
-  type CharacterSheetFontOfMagicSorceryPointsToSpellSlotInput,
   type CharacterSheetSpellSlotSource,
   type CharacterSheetInput,
   type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetPactSlotState,
   type CharacterSheetRestFeatureUse,
-  type CharacterSheetSorceryPointPoolResourceState,
   type CharacterSheetSpellSlotSourceState,
   type CharacterSheetSpellSlotState,
   type CharacterSheetWithSpellSlots,
@@ -111,184 +99,6 @@ export function characterSheetPactSlots(
         count: resourceCount(pactMagic.count),
         expended: sheet.pactSlotExpenditure?.expended ?? resourceCount(0),
       };
-}
-
-export function convertFontOfMagicSpellSlotToSorceryPoints<
-  History extends SheetBuildHistory,
->(
-  input: CharacterSheetFontOfMagicSlotToSorceryPointsInput<History>,
-): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
-  const fontOfMagicFacts = requiredFontOfMagicFacts(
-    input.sheet,
-    input.unitLibrary,
-    "Font of Magic conversion requires the Sorcerer Font of Magic feature.",
-  );
-  if (Result.isFailure(fontOfMagicFacts))
-    return Result.fail(fontOfMagicFacts.failure);
-  const fontOfMagic = fontOfMagicFacts.success;
-  /* v8 ignore start -- @preserve -- Malformed Font of Magic input: the sheet has no ordinary Spell Slot state. */
-  if (!isCharacterSheetWithSpellSlots(input.sheet)) {
-    return characterSheetIssue(
-      "Font of Magic conversion requires ordinary Spell Slot state.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  const spellSlotSpend = fontOfMagicSpellSlotSpendForSorceryPoints({
-    sheet: input.sheet,
-    spellLevel: input.spellLevel,
-    spellSlotSource: input.spellSlotSource,
-  });
-  if (Result.isFailure(spellSlotSpend))
-    return Result.fail(spellSlotSpend.failure);
-
-  const sorceryPoints = sorceryPointPool(
-    input.sheet,
-    input.unitLibrary,
-    fontOfMagic.unitId,
-  );
-  /* v8 ignore next -- @preserve -- Malformed build/catalog correlation: the admitted Font of Magic feature must reproject its Sorcery Point pool from the same catalog. */
-  if (Result.isFailure(sorceryPoints))
-    return Result.fail(sorceryPoints.failure);
-  /* v8 ignore start -- @preserve -- Malformed Font of Magic input: the build lacks the shared Sorcery Point resource. */
-  if (sorceryPoints.success === undefined) {
-    return characterSheetIssue(
-      "Font of Magic conversion requires the shared Sorcery Point resource.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  const pointGain = resourceCount(input.spellLevel);
-  if (sorceryPoints.success.expended < pointGain) {
-    return characterSheetIssue(
-      "Font of Magic conversion would exceed the Sorcery Point maximum.",
-    );
-  }
-
-  return Result.succeed({
-    ...input.sheet,
-    spellSlotExpenditures: spellSlotSpend.success.ordinarySpellSlotExpenditures,
-    createdSpellSlots: spellSlotSpend.success.createdSpellSlots,
-    resourceExpenditures: replacePointPoolResourceExpenditure({
-      expenditures: input.sheet.resourceExpenditures,
-      unitId: sorceryPoints.success.unitId,
-      expended: resourceCount(sorceryPoints.success.expended - pointGain),
-    }),
-  });
-}
-
-export function convertFontOfMagicSorceryPointsToSpellSlot<
-  History extends SheetBuildHistory,
->(
-  input: CharacterSheetFontOfMagicSorceryPointsToSpellSlotInput<History>,
-): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
-  const fontOfMagicFacts = requiredFontOfMagicFacts(
-    input.sheet,
-    input.unitLibrary,
-    "Font of Magic Spell Slot creation requires the Sorcerer Font of Magic feature.",
-  );
-  /* v8 ignore start -- @preserve -- Unsupported invocation input: Spell Slot creation is admitted only after retaining the Font of Magic feature profile. */
-  if (Result.isFailure(fontOfMagicFacts))
-    return Result.fail(fontOfMagicFacts.failure);
-  /* v8 ignore stop -- @preserve */
-  const fontOfMagic = fontOfMagicFacts.success;
-  /* v8 ignore start -- @preserve -- Malformed Font of Magic input: the sheet has no ordinary Spell Slot state. */
-  if (!isCharacterSheetWithSpellSlots(input.sheet)) {
-    return characterSheetIssue(
-      "Font of Magic Spell Slot creation requires ordinary Spell Slot state.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-
-  const option = fontOfMagicSpellSlotCreationOption({
-    facts: fontOfMagic,
-    spellLevel: input.spellLevel,
-  });
-  if (option === undefined) {
-    return characterSheetIssue(
-      "Font of Magic Spell Slot creation requires a Creating Spell Slots table entry.",
-    );
-  }
-  if (
-    fontOfMagic.spellSlotCreation.ownerClassLevel < option.minimumClassLevel
-  ) {
-    return characterSheetIssue(
-      `Font of Magic Spell Slot creation requires Sorcerer level ${option.minimumClassLevel} for a level ${option.spellSlotLevel} Spell Slot.`,
-    );
-  }
-
-  const sorceryPoints = sorceryPointPool(
-    input.sheet,
-    input.unitLibrary,
-    fontOfMagic.unitId,
-  );
-  /* v8 ignore next -- @preserve -- Malformed build/catalog correlation: the admitted Font of Magic feature must reproject its Sorcery Point pool from the same catalog. */
-  if (Result.isFailure(sorceryPoints))
-    return Result.fail(sorceryPoints.failure);
-  /* v8 ignore start -- @preserve -- Malformed Font of Magic input: the build lacks the shared Sorcery Point resource. */
-  if (sorceryPoints.success === undefined) {
-    return characterSheetIssue(
-      "Font of Magic Spell Slot creation requires the shared Sorcery Point resource.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  const availableSorceryPoints =
-    sorceryPoints.success.count - sorceryPoints.success.expended;
-  if (availableSorceryPoints < option.pointCost) {
-    return characterSheetIssue(
-      "Font of Magic Spell Slot creation requires enough unexpended Sorcery Points.",
-    );
-  }
-
-  return Result.succeed({
-    ...input.sheet,
-    createdSpellSlots: addCreatedSpellSlot({
-      createdSpellSlots: input.sheet.createdSpellSlots,
-      spellLevel: input.spellLevel,
-    }),
-    resourceExpenditures: replacePointPoolResourceExpenditure({
-      expenditures: input.sheet.resourceExpenditures,
-      unitId: sorceryPoints.success.unitId,
-      expended: resourceCount(
-        sorceryPoints.success.expended + option.pointCost,
-      ),
-    }),
-  });
-}
-
-function sorceryPointPool(
-  sheet: CharacterSheet<SheetBuildHistory>,
-  unitLibrary: UnitCatalog,
-  unitId: CharacterSheetSorceryPointPoolResourceState["unitId"],
-): Result.Result<
-  CharacterSheetSorceryPointPoolResourceState | undefined,
-  CharacterSheetIssue
-> {
-  return Result.map(characterSheetResources(sheet, unitLibrary), (resources) =>
-    resources.find(
-      (resource): resource is CharacterSheetSorceryPointPoolResourceState =>
-        resource.tag === "pointPoolResource" && resource.unitId === unitId,
-    ),
-  );
-}
-
-function requiredFontOfMagicFacts(
-  sheet: CharacterSheet<SheetBuildHistory>,
-  unitLibrary: UnitCatalog,
-  missingFeatureMessage: string,
-): Result.Result<CharacterBuildSorcererFontOfMagicFacts, CharacterSheetIssue> {
-  const facts = characterBuildSorcererFontOfMagicFacts({
-    build: sheet.build,
-    unitLibrary,
-  });
-  /* v8 ignore start -- @preserve -- Malformed build/catalog correlation: Font of Magic facts cannot be projected from the retained build. */
-  if (Result.isFailure(facts)) {
-    return characterSheetIssue(facts.failure.message);
-  }
-  /* v8 ignore stop -- @preserve */
-  return facts.success === undefined
-    ? characterSheetIssue(missingFeatureMessage)
-    : Result.succeed(facts.success);
 }
 
 export function ordinarySpellSlotStates(
@@ -465,17 +275,6 @@ export function spendCharacterSheetSpellSlot<
       });
 }
 
-function fontOfMagicSpellSlotSpendForSorceryPoints(input: {
-  readonly sheet: CharacterSheetWithSpellSlots<SheetBuildHistory>;
-  readonly spellLevel: SpellSlotLevel;
-  readonly spellSlotSource: CharacterSheetSpellSlotSource | undefined;
-}): Result.Result<CharacterSheetSpellSlotSourceState, CharacterSheetIssue> {
-  return spellSlotSpendSourceState({
-    ...input,
-    issueContext: "Font of Magic conversion",
-  });
-}
-
 function spellSlotSpendSourceState(input: {
   readonly sheet: CharacterSheetWithSpellSlots<SheetBuildHistory>;
   readonly spellLevel: SpellSlotLevel;
@@ -607,12 +406,7 @@ function validateCreatedSpellSlots(input: {
   CharacterSheetIssue
 > {
   if (input.createdSpellSlots.length === 0) return Result.succeed([]);
-  const creatable = creatableSpellSlots(input);
-  /* v8 ignore start -- @preserve -- Malformed build/catalog correlation: created-slot state cannot project Font of Magic facts. */
-  if (Result.isFailure(creatable)) {
-    return Result.fail(creatable.failure);
-  }
-  /* v8 ignore stop -- @preserve */
+  const creatable = exchangeCreatedSpellSlotAllowance(input);
   const levels = new Set<number>();
   for (const createdSlot of input.createdSpellSlots) {
     /* v8 ignore start -- @preserve -- Malformed created-slot state: a spell level is duplicated. */
@@ -623,7 +417,7 @@ function validateCreatedSpellSlots(input: {
     }
     /* v8 ignore stop -- @preserve */
     levels.add(createdSlot.spellLevel);
-    const issue = createdSpellSlotCountIssue(creatable.success, createdSlot);
+    const issue = createdSpellSlotCountIssue(creatable, createdSlot);
     if (issue !== undefined) return characterSheetIssue(issue);
   }
   return Result.succeed(input.createdSpellSlots);
@@ -641,31 +435,6 @@ function createdSpellSlotCountIssue(
   return createdSlot.count > recordedUses
     ? "Created Spell Slot state must not exceed the recorded uses of the exchange that creates it."
     : undefined;
-}
-
-/** Spell Slots Font of Magic's table or an earned resource exchange can create. */
-function creatableSpellSlots(input: {
-  readonly build: SpellcastingCharacterBuild<SheetBuildHistory>;
-  readonly unitLibrary: UnitCatalog;
-  readonly restFeatureUses: readonly CharacterSheetRestFeatureUse[];
-}): Result.Result<CreatedSpellSlotAllowance, CharacterSheetIssue> {
-  const fontOfMagicFacts = characterBuildSorcererFontOfMagicFacts(input);
-  /* v8 ignore start -- @preserve -- Malformed build/catalog correlation: created-slot state cannot project Font of Magic facts. */
-  if (Result.isFailure(fontOfMagicFacts)) {
-    return characterSheetIssue(fontOfMagicFacts.failure.message);
-  }
-  /* v8 ignore stop -- @preserve */
-  const exchanges = exchangeCreatedSpellSlotAllowance(input);
-  const unbounded = new Set(exchanges.unbounded);
-  const facts = fontOfMagicFacts.success;
-  if (facts !== undefined) {
-    for (const option of facts.spellSlotCreation.operation.options) {
-      if (facts.spellSlotCreation.ownerClassLevel >= option.minimumClassLevel) {
-        unbounded.add(option.spellSlotLevel);
-      }
-    }
-  }
-  return Result.succeed({ unbounded, recordedUses: exchanges.recordedUses });
 }
 
 export function addCreatedSpellSlot(input: {

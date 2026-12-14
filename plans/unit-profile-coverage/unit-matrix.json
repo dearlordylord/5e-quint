@@ -3963,9 +3963,10 @@
         "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
       ],
       "runtimeOwners": [
-        "packages/character-sheet-runtime/src/spell-slots.ts"
+        "packages/character-sheet-runtime/src/font-of-magic-exchanges.ts",
+        "packages/character-sheet-runtime/src/resource-exchange.ts"
       ],
-      "sourceBoundary": "Character Sheet consumes retained Font of Magic source facts, source-aware ordinary or created Spell Slot expenditure state, and the shared Sorcery Point point-pool expenditure. The conversion spends one unexpended Spell Slot, requires an explicit slot source when ordinary and created Spell Slots of the same level are both available, and restores expended Sorcery Points equal to the slot level only when the full gain fits under the Sorcerer-level cap; Pact Slots and Metamagic execution remain outside this profile.",
+      "sourceBoundary": "Character Sheet makes the Font of Magic record's Spell Slot exchange through the shared resource exchange, consuming source-aware ordinary or created Spell Slot expenditure state, and the shared Sorcery Point point-pool expenditure. The conversion spends one unexpended Spell Slot, requires an explicit slot source when ordinary and created Spell Slots of the same level are both available, and restores expended Sorcery Points equal to the slot level only when the full gain fits under the Sorcerer-level cap; Pact Slots and Metamagic execution remain outside this profile.",
       "taskRefs": [
         "L12G-FOLLOWUP-SORCERER-FONT-SLOT-TO-POINTS",
         "L12G-FOLLOWUP-SORCERER-FONT-POINTS-TO-SLOTS"
@@ -3987,10 +3988,11 @@
         "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
       ],
       "runtimeOwners": [
-        "packages/character-sheet-runtime/src/spell-slots.ts",
+        "packages/character-sheet-runtime/src/font-of-magic-exchanges.ts",
+        "packages/character-sheet-runtime/src/resource-exchange.ts",
         "packages/character-battle-runtime/src/index.ts"
       ],
-      "sourceBoundary": "Character Sheet consumes retained Font of Magic source facts, the shared Sorcery Point point-pool expenditure, and the Creating Spell Slots table from the installed Surface feature. This is a Character Sheet conversion-state boundary: it spends the table cost, enforces the Sorcerer-level minimum and level-5 table cap, stores only created Spell Slot delta state, exposes aggregate Spell Slot capacity to Character Battle init, rejects source-ambiguous battle handoff expenditure for levels with both ordinary and created slots, and clears created slots on Long Rest. Character Battle does not advertise this conversion as a Unit feature Bonus Action or duplicate ordinary-vs-created source pools; battle use remains aggregate and source-ambiguous settlement is rejected.",
+      "sourceBoundary": "Character Sheet makes the Font of Magic record's point exchange through the shared resource exchange, consuming the shared Sorcery Point point-pool expenditure and the exchange's Creating Spell Slots cost table from the installed Surface feature. This is a Character Sheet conversion-state boundary: it spends the table cost, enforces the Sorcerer-level minimum and level-5 table cap, stores only created Spell Slot delta state, exposes aggregate Spell Slot capacity to Character Battle init, rejects source-ambiguous battle handoff expenditure for levels with both ordinary and created slots, and clears created slots on Long Rest. Character Battle does not advertise this conversion as a Unit feature Bonus Action or duplicate ordinary-vs-created source pools; battle use remains aggregate and source-ambiguous settlement is rejected.",
       "taskRefs": [
         "L12G-FOLLOWUP-SORCERER-FONT-POINTS-TO-SLOTS"
       ],
@@ -8155,11 +8157,11 @@
         "packages/character-sheet-runtime/src/spell-slots.ts",
         "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
       ],
-      "sourceBoundary": "Typed Surface resource exchanges on an earned class feature name the spend (one Spell Slot or one use of a named use-count resource), the gain (one expended use of a named use-count resource, optionally only when none are unexpended, or one created Spell Slot of a named level that vanishes on a Long Rest), and an optional limit (once on each of the character's own turns, or once until a Long Rest). The caller names the spend, which selects the exchange; the caller says whether it is the character's own turn and whether the exchange was made this turn, since the Character Sheet has no turns. A Long Rest limit is kept as rest feature use state. Created slots reuse the existing created Spell Slot state; no second pool or battle action is added.",
+      "sourceBoundary": "Typed Surface resource exchanges on an earned class feature name the spend (one Spell Slot, one use of a named use-count resource, or points from a named point pool), the gain (one expended use of a named use-count resource, optionally only when none are unexpended; one created Spell Slot of a named level that vanishes on a Long Rest; points equal to the spent Spell Slot's level; or a created Spell Slot of a level the caller picks from a cost table that also names the class level it needs), and an optional limit (once on each of the character's own turns, or once until a Long Rest). The caller names the spend, which selects the exchange, and for points the Spell Slot level they buy; the caller owns any Bonus Action the record names; the caller says whether it is the character's own turn and whether the exchange was made this turn, since the Character Sheet has no turns. A Long Rest limit is kept as rest feature use state. Created slots reuse the existing created Spell Slot state; no second pool or battle action is added.",
       "taskRefs": [
         "GH560-DRUID-WILD-RESURGENCE"
       ],
-      "title": "Character Sheet makes a feature's no-action resource exchange: spend a Spell Slot or a class feature use, gain an expended use or a created Spell Slot",
+      "title": "Character Sheet makes a feature's resource exchange: spend a Spell Slot, a class feature use or points, gain an expended use, points or a created Spell Slot",
       "verificationOwners": [
         {
           "kind": "runtime-test",
@@ -28889,11 +28891,11 @@
             "packages/character-sheet-runtime/src/spell-slots.ts",
             "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
           ],
-          "sourceBoundary": "Typed Surface resource exchanges on an earned class feature name the spend (one Spell Slot or one use of a named use-count resource), the gain (one expended use of a named use-count resource, optionally only when none are unexpended, or one created Spell Slot of a named level that vanishes on a Long Rest), and an optional limit (once on each of the character's own turns, or once until a Long Rest). The caller names the spend, which selects the exchange; the caller says whether it is the character's own turn and whether the exchange was made this turn, since the Character Sheet has no turns. A Long Rest limit is kept as rest feature use state. Created slots reuse the existing created Spell Slot state; no second pool or battle action is added.",
+          "sourceBoundary": "Typed Surface resource exchanges on an earned class feature name the spend (one Spell Slot, one use of a named use-count resource, or points from a named point pool), the gain (one expended use of a named use-count resource, optionally only when none are unexpended; one created Spell Slot of a named level that vanishes on a Long Rest; points equal to the spent Spell Slot's level; or a created Spell Slot of a level the caller picks from a cost table that also names the class level it needs), and an optional limit (once on each of the character's own turns, or once until a Long Rest). The caller names the spend, which selects the exchange, and for points the Spell Slot level they buy; the caller owns any Bonus Action the record names; the caller says whether it is the character's own turn and whether the exchange was made this turn, since the Character Sheet has no turns. A Long Rest limit is kept as rest feature use state. Created slots reuse the existing created Spell Slot state; no second pool or battle action is added.",
           "taskRefs": [
             "GH560-DRUID-WILD-RESURGENCE"
           ],
-          "title": "Character Sheet makes a feature's no-action resource exchange: spend a Spell Slot or a class feature use, gain an expended use or a created Spell Slot",
+          "title": "Character Sheet makes a feature's resource exchange: spend a Spell Slot, a class feature use or points, gain an expended use, points or a created Spell Slot",
           "verificationOwners": [
             {
               "kind": "runtime-test",
@@ -30842,11 +30844,11 @@
             "packages/character-sheet-runtime/src/spell-slots.ts",
             "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
           ],
-          "sourceBoundary": "Typed Surface resource exchanges on an earned class feature name the spend (one Spell Slot or one use of a named use-count resource), the gain (one expended use of a named use-count resource, optionally only when none are unexpended, or one created Spell Slot of a named level that vanishes on a Long Rest), and an optional limit (once on each of the character's own turns, or once until a Long Rest). The caller names the spend, which selects the exchange; the caller says whether it is the character's own turn and whether the exchange was made this turn, since the Character Sheet has no turns. A Long Rest limit is kept as rest feature use state. Created slots reuse the existing created Spell Slot state; no second pool or battle action is added.",
+          "sourceBoundary": "Typed Surface resource exchanges on an earned class feature name the spend (one Spell Slot, one use of a named use-count resource, or points from a named point pool), the gain (one expended use of a named use-count resource, optionally only when none are unexpended; one created Spell Slot of a named level that vanishes on a Long Rest; points equal to the spent Spell Slot's level; or a created Spell Slot of a level the caller picks from a cost table that also names the class level it needs), and an optional limit (once on each of the character's own turns, or once until a Long Rest). The caller names the spend, which selects the exchange, and for points the Spell Slot level they buy; the caller owns any Bonus Action the record names; the caller says whether it is the character's own turn and whether the exchange was made this turn, since the Character Sheet has no turns. A Long Rest limit is kept as rest feature use state. Created slots reuse the existing created Spell Slot state; no second pool or battle action is added.",
           "taskRefs": [
             "GH560-DRUID-WILD-RESURGENCE"
           ],
-          "title": "Character Sheet makes a feature's no-action resource exchange: spend a Spell Slot or a class feature use, gain an expended use or a created Spell Slot",
+          "title": "Character Sheet makes a feature's resource exchange: spend a Spell Slot, a class feature use or points, gain an expended use, points or a created Spell Slot",
           "verificationOwners": [
             {
               "kind": "runtime-test",
@@ -34205,9 +34207,10 @@
             "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
           ],
           "runtimeOwners": [
-            "packages/character-sheet-runtime/src/spell-slots.ts"
+            "packages/character-sheet-runtime/src/font-of-magic-exchanges.ts",
+            "packages/character-sheet-runtime/src/resource-exchange.ts"
           ],
-          "sourceBoundary": "Character Sheet consumes retained Font of Magic source facts, source-aware ordinary or created Spell Slot expenditure state, and the shared Sorcery Point point-pool expenditure. The conversion spends one unexpended Spell Slot, requires an explicit slot source when ordinary and created Spell Slots of the same level are both available, and restores expended Sorcery Points equal to the slot level only when the full gain fits under the Sorcerer-level cap; Pact Slots and Metamagic execution remain outside this profile.",
+          "sourceBoundary": "Character Sheet makes the Font of Magic record's Spell Slot exchange through the shared resource exchange, consuming source-aware ordinary or created Spell Slot expenditure state, and the shared Sorcery Point point-pool expenditure. The conversion spends one unexpended Spell Slot, requires an explicit slot source when ordinary and created Spell Slots of the same level are both available, and restores expended Sorcery Points equal to the slot level only when the full gain fits under the Sorcerer-level cap; Pact Slots and Metamagic execution remain outside this profile.",
           "taskRefs": [
             "L12G-FOLLOWUP-SORCERER-FONT-SLOT-TO-POINTS",
             "L12G-FOLLOWUP-SORCERER-FONT-POINTS-TO-SLOTS"
@@ -34229,10 +34232,11 @@
             "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
           ],
           "runtimeOwners": [
-            "packages/character-sheet-runtime/src/spell-slots.ts",
+            "packages/character-sheet-runtime/src/font-of-magic-exchanges.ts",
+            "packages/character-sheet-runtime/src/resource-exchange.ts",
             "packages/character-battle-runtime/src/index.ts"
           ],
-          "sourceBoundary": "Character Sheet consumes retained Font of Magic source facts, the shared Sorcery Point point-pool expenditure, and the Creating Spell Slots table from the installed Surface feature. This is a Character Sheet conversion-state boundary: it spends the table cost, enforces the Sorcerer-level minimum and level-5 table cap, stores only created Spell Slot delta state, exposes aggregate Spell Slot capacity to Character Battle init, rejects source-ambiguous battle handoff expenditure for levels with both ordinary and created slots, and clears created slots on Long Rest. Character Battle does not advertise this conversion as a Unit feature Bonus Action or duplicate ordinary-vs-created source pools; battle use remains aggregate and source-ambiguous settlement is rejected.",
+          "sourceBoundary": "Character Sheet makes the Font of Magic record's point exchange through the shared resource exchange, consuming the shared Sorcery Point point-pool expenditure and the exchange's Creating Spell Slots cost table from the installed Surface feature. This is a Character Sheet conversion-state boundary: it spends the table cost, enforces the Sorcerer-level minimum and level-5 table cap, stores only created Spell Slot delta state, exposes aggregate Spell Slot capacity to Character Battle init, rejects source-ambiguous battle handoff expenditure for levels with both ordinary and created slots, and clears created slots on Long Rest. Character Battle does not advertise this conversion as a Unit feature Bonus Action or duplicate ordinary-vs-created source pools; battle use remains aggregate and source-ambiguous settlement is rejected.",
           "taskRefs": [
             "L12G-FOLLOWUP-SORCERER-FONT-POINTS-TO-SLOTS"
           ],

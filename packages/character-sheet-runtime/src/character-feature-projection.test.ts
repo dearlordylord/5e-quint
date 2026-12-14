@@ -44,8 +44,8 @@ const expectedEvidenceByRootId = {
   sorcerer_font_of_magic: [
     "consumed|point-pool resource|recordMechanics/resource",
     "consumed|rest reset cadence|recordMechanics/generalFact:1",
-    "consumed|spell-slot conversion procedure|recordMechanics/procedure:1",
-    "consumed|spell-slot creation procedure|recordMechanics/procedure:2",
+    "consumed|resource exchange|recordMechanics/procedure:1",
+    "consumed|resource exchange|recordMechanics/procedure:2",
   ],
   sorcerer_metamagic: [
     "consumed|selection lifecycle|recordMechanics/generalFact:1",
@@ -339,7 +339,7 @@ describe("Character Sheet feature projection", () => {
     ]);
   });
 
-  test("rejects a resource pool with reversed conversion procedures and Short Rest recovery", () => {
+  test("rejects a resource pool with Short Rest recovery", () => {
     const root = requireUnit("sorcerer_font_of_magic");
     if (
       root.kind !== "class_feature" ||
@@ -355,15 +355,10 @@ describe("Character Sheet feature projection", () => {
       mechanics: {
         ...root.mechanics,
         resetCadence: { kind: "short_rest" },
-        operations: [...root.mechanics.operations].reverse(),
       },
     });
 
-    expectBranchCoordinates(unsupported, [
-      "recordMechanics/generalFact:1",
-      "recordMechanics/procedure:1",
-      "recordMechanics/procedure:2",
-    ]);
+    expectBranchCoordinates(unsupported, ["recordMechanics/generalFact:1"]);
   });
 });
 

@@ -2,55 +2,64 @@
 --
 -- Sorcery Points form a named point pool whose maximum equals Sorcerer
 -- level from level 2 onward. Expended points return on a Long Rest.
--- Font of Magic also owns the two conversion rules:
+-- Font of Magic also owns two resource exchanges:
 --   * expend one spell slot for points equal to that slot's level
 --     with no action required;
 --   * spend points as a Bonus Action to create one spell slot from the
 --     Creating Spell Slots table; the created slot vanishes on Long Rest.
---
--- This record is catalog/source-fact authoring. Character resource
--- projection and conversion execution are later owner tasks.
 
-let SpellSlotCreationOption =
+let CreatedSpellSlotPointCost =
       { spellSlotLevel : Natural
       , pointCost : Natural
       , minimumClassLevel : Natural
       }
 
-let PointGain = { kind : Text }
+let Spend = { kind : Text, resourceUnitId : Optional Text }
 
-let CreatedSlotExpiry = { kind : Text }
-
-let Operation =
+let Gain =
       { kind : Text
-      , activationCost : { kind : Text }
-      , pointGain : Optional PointGain
-      , createdSlotExpiry : Optional CreatedSlotExpiry
-      , options : Optional (List SpellSlotCreationOption)
+      , resourceUnitId : Optional Text
+      , points : Optional { kind : Text }
+      , createdSlotExpiry : Optional { kind : Text }
+      , costs : Optional (List CreatedSpellSlotPointCost)
       }
 
+let Exchange = { actionCost : Text, spend : Spend, gain : Gain }
+
 let slotToPoints =
-      { kind = "spell_slot_to_point_pool"
-      , activationCost = { kind = "free" }
-      , pointGain = Some { kind = "equal_to_spell_slot_level" }
-      , createdSlotExpiry = None CreatedSlotExpiry
-      , options = None (List SpellSlotCreationOption)
-      } : Operation
+      { actionCost = "none"
+      , spend = { kind = "spell_slot", resourceUnitId = None Text }
+      , gain =
+        { kind = "class_feature_points"
+        , resourceUnitId = Some "sorcerer_font_of_magic"
+        , points = Some { kind = "equal_to_spent_spell_slot_level" }
+        , createdSlotExpiry = None { kind : Text }
+        , costs = None (List CreatedSpellSlotPointCost)
+        }
+      }
+      : Exchange
 
 let pointsToSlot =
-      { kind = "point_pool_to_spell_slot"
-      , activationCost = { kind = "bonus_action" }
-      , pointGain = None PointGain
-      , createdSlotExpiry = Some { kind = "long_rest" }
-      , options =
-          Some
-            [ { spellSlotLevel = 1, pointCost = 2, minimumClassLevel = 2 }
-            , { spellSlotLevel = 2, pointCost = 3, minimumClassLevel = 3 }
-            , { spellSlotLevel = 3, pointCost = 5, minimumClassLevel = 5 }
-            , { spellSlotLevel = 4, pointCost = 6, minimumClassLevel = 7 }
-            , { spellSlotLevel = 5, pointCost = 7, minimumClassLevel = 9 }
-            ]
-      } : Operation
+      { actionCost = "bonus_action"
+      , spend =
+        { kind = "class_feature_points"
+        , resourceUnitId = Some "sorcerer_font_of_magic"
+        }
+      , gain =
+        { kind = "created_spell_slot_by_point_cost"
+        , resourceUnitId = None Text
+        , points = None { kind : Text }
+        , createdSlotExpiry = Some { kind = "long_rest" }
+        , costs = Some
+          [ { spellSlotLevel = 1, pointCost = 2, minimumClassLevel = 2 }
+          , { spellSlotLevel = 2, pointCost = 3, minimumClassLevel = 3 }
+          , { spellSlotLevel = 3, pointCost = 5, minimumClassLevel = 5 }
+          , { spellSlotLevel = 4, pointCost = 6, minimumClassLevel = 7 }
+          , { spellSlotLevel = 5, pointCost = 7, minimumClassLevel = 9 }
+          ]
+        }
+      }
+      : Exchange
 
 let fontOfMagic =
       { acquiredAtLevel = 2
@@ -72,7 +81,7 @@ let fontOfMagic =
                   }
               }
           , resetCadence = { kind = "long_rest" }
-          , operations = [ slotToPoints, pointsToSlot ] : List Operation
+          , exchanges = [ slotToPoints, pointsToSlot ] : List Exchange
           }
       , name = "Font of Magic"
       , provenance =

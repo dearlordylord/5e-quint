@@ -1,5 +1,5 @@
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import { abilityScore, spellSlotLevel } from "@dnd/shared/types";
+import { abilityScore } from "@dnd/shared/types";
 import {
   buildUnitCatalog,
   srdUnitCollection,
@@ -17,7 +17,6 @@ import {
   characterBuildSorcererMetamagicFacts,
   classUnitId,
   creationChoiceOptionId,
-  fontOfMagicSpellSlotCreationOption,
   copperPieceAmount,
   parseSorcererMetamagicOptionId,
   type CharacterBuildProjection,
@@ -497,7 +496,7 @@ describe("class-feature projection boundaries", () => {
     });
   });
 
-  test("parses Metamagic ids and selects Font of Magic slot-creation options", () => {
+  test("parses Metamagic ids and reports malformed Font of Magic facts", () => {
     expect(
       parseSorcererMetamagicOptionId("sorcerer_empowered_spell"),
     ).toMatchObject({
@@ -520,18 +519,10 @@ describe("class-feature projection boundaries", () => {
     if (Result.isFailure(facts) || facts.success === undefined) {
       throw new Error("The Sorcerer fixture must project Font of Magic facts.");
     }
-    expect(
-      fontOfMagicSpellSlotCreationOption({
-        facts: facts.success,
-        spellLevel: spellSlotLevel(1),
-      }),
-    ).toMatchObject({ spellSlotLevel: 1, pointCost: 2 });
-    expect(
-      fontOfMagicSpellSlotCreationOption({
-        facts: facts.success,
-        spellLevel: spellSlotLevel(9),
-      }),
-    ).toBeUndefined();
+    expect(facts.success.sorceryPointPool).toMatchObject({
+      poolId: "sorcery_points",
+      maximum: 2,
+    });
 
     const fontOfMagic = unitLibrary.requireUnit("sorcerer_font_of_magic");
     if (
@@ -563,24 +554,24 @@ describe("class-feature projection boundaries", () => {
       },
     });
 
-    const withoutSpellSlotCreation = decodeUnitRecordSync({
+    const withoutSlotForPoints = decodeUnitRecordSync({
       ...fontOfMagic,
       mechanics: {
         ...fontOfMagic.mechanics,
-        operations: fontOfMagic.mechanics.operations.filter(
-          (operation) => operation.kind !== "point_pool_to_spell_slot",
+        exchanges: fontOfMagic.mechanics.exchanges.filter(
+          (exchange) => exchange.spend.kind !== "spell_slot",
         ),
       },
     });
     expect(
       characterBuildSorcererFontOfMagicFacts({
         build,
-        unitLibrary: catalogReplacing(withoutSpellSlotCreation),
+        unitLibrary: catalogReplacing(withoutSlotForPoints),
       }),
     ).toMatchObject({
       _tag: "Failure",
       failure: {
-        message: "Font of Magic requires Spell Slot creation source facts.",
+        message: "Font of Magic requires the installed Surface feature record.",
       },
     });
   });

@@ -37,6 +37,27 @@ damage: "halfSpellDamageIfAny", additionalEffect }`; saved battles and Play
   `CharacterSheetFontOfMagicSpellSlotSource` are renamed
   `SPELL_SLOT_SOURCE_VALUES` and `CharacterSheetSpellSlotSource`.
 
+- Breaking: Font of Magic's conversions are resource exchanges. The
+  `resource_pool` family's `operations` become `exchanges`, the shared
+  `ResourceExchange` list, and `SpellSlotToPointPoolOperationSchema`,
+  `PointPoolToSpellSlotOperationSchema`, `ResourcePoolOperationSchema` and the
+  `ResourcePoolOperation` type are removed. An exchange's `actionCost` may now
+  be `"bonus_action"`; its spend may be `{ kind: "class_feature_points",
+resourceUnitId }`; and its gain may be `{ kind: "class_feature_points",
+resourceUnitId, points: { kind: "equal_to_spent_spell_slot_level" } }` or
+  `{ kind: "created_spell_slot_by_point_cost", createdSlotExpiry, costs }`,
+  where each cost names a Spell Slot level, its point cost and the class level
+  it needs. Points gained for a level need a spent Spell Slot, and spent points
+  need a cost table. `exchangeCharacterSheetResource` makes both of Font of
+  Magic's exchanges; the caller spends points with `{ tag:
+"classFeaturePoints", resourceUnitId, createdSpellSlotLevel }` and owns the
+  Bonus Action. `convertFontOfMagicSpellSlotToSorceryPoints` and
+  `convertFontOfMagicSorceryPointsToSpellSlot` keep their inputs and call it,
+  so their failure messages are the shared exchange's.
+  `CharacterBuildSorcererFontOfMagicFacts` drops `spellSlotCreation`, and
+  `fontOfMagicSpellSlotCreationOption` is removed: the cost table is read from
+  the record.
+
 - Breaking: one resource recovery record. A `ResourceRecovery`
   (`ResourceRecoverySchema`) names when a feature recovers (a finished rest,
   rolling Initiative, or a one-minute rite), whether the recovery is

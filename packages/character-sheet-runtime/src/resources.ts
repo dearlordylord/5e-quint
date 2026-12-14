@@ -1409,7 +1409,8 @@ function characterSheetResourceCapacity(
   /* v8 ignore stop -- @preserve */
 }
 
-function classFeatureOwnerLevel(
+/** The level of the class that grants a feature, from the build's progression. */
+export function classFeatureOwnerLevel(
   input: Pick<CharacterSheetResourceCapacityInput, "build" | "unitLibrary">,
   feature: CharacterSheetClassFeatureFacts,
 ): Result.Result<number, CharacterSheetIssue> {

@@ -11,6 +11,7 @@ import wizardInput from "../../content/class_wizard.json";
 import monkDeflectAttacksInput from "../../content/monk_deflect_attacks.json";
 import wizardArcaneRecoveryInput from "../../content/wizard_arcane_recovery.json";
 import druidWildResurgenceInput from "../../content/druid_wild_resurgence.json";
+import sorcererFontOfMagicInput from "../../content/sorcerer_font_of_magic.json";
 import { traceMagicItemUnit } from "../interpreter/tracer-feature-sources.ts";
 import {
   BarbarianClassFeatureRecordSchema,
@@ -23,6 +24,7 @@ import {
   NonWizardClassRecordSchema,
   PactMagicClassRecordSchema,
   ReactionRollOrDamageReductionMechanicsSchema,
+  ResourceExchangeSchema,
   ResourceExchangesMechanicsSchema,
   SpellcastingClassRecordSchema,
   WizardClassFeatureRecordSchema,
@@ -436,5 +438,24 @@ describe("Surface non-spell schema readers", () => {
         exchanges: [slotExchange, slotExchange],
       }),
     ).toThrow("A feature's resource exchanges must have distinct spends.");
+  });
+
+  test("rejects a resource exchange whose amounts name a missing side", () => {
+    const decodeExchange = Schema.decodeUnknownSync(ResourceExchangeSchema);
+    const [slotForPoints, pointsForSlot] =
+      sorcererFontOfMagicInput.mechanics.exchanges;
+    const message =
+      "Points gained for a Spell Slot need a spent Spell Slot, and points spend only on a Spell Slot cost table.";
+    expect(decodeExchange(slotForPoints)).toEqual(slotForPoints);
+    expect(decodeExchange(pointsForSlot)).toEqual(pointsForSlot);
+    expect(() =>
+      decodeExchange({ ...slotForPoints, spend: pointsForSlot.spend }),
+    ).toThrow(message);
+    expect(() =>
+      decodeExchange({ ...pointsForSlot, spend: slotForPoints.spend }),
+    ).toThrow(message);
+    expect(() =>
+      decodeExchange({ ...slotForPoints, gain: pointsForSlot.gain }),
+    ).toThrow(message);
   });
 });

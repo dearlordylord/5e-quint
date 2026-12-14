@@ -787,64 +787,6 @@ type ClassFeatureResourceContainerMechanicsCodec = Schema.Struct<
 export const ClassFeatureResourceContainerMechanicsSchema: ClassFeatureResourceContainerMechanicsCodec =
   Schema.Struct(classFeatureResourceContainerMechanicsFields);
 
-export const SpellSlotToPointPoolOperationSchema = Schema.Struct({
-  kind: Schema.Literal("spell_slot_to_point_pool"),
-  activationCost: Schema.Struct({ kind: Schema.Literal("free") }),
-  pointGain: Schema.Struct({
-    kind: Schema.Literal("equal_to_spell_slot_level"),
-  }),
-});
-
-const ResourcePoolSpellSlotCreationOptionSchema = Schema.Struct({
-  spellSlotLevel: FontOfMagicCreatedSpellSlotLevelSchema,
-  pointCost: PositiveIntegerSchema,
-  minimumClassLevel: PositiveIntegerSchema,
-});
-
-const distinctSpellSlotCreationLevels = (
-  options: readonly Schema.Schema.Type<
-    typeof ResourcePoolSpellSlotCreationOptionSchema
-  >[],
-): boolean =>
-  new Set(options.map((option) => option.spellSlotLevel)).size ===
-  options.length;
-
-const ResourcePoolSpellSlotCreationOptionsSchema = Schema.NonEmptyArray(
-  ResourcePoolSpellSlotCreationOptionSchema,
-).pipe(
-  Schema.check(
-    Schema.makeFilter(distinctSpellSlotCreationLevels, {
-      /* v8 ignore next 2 -- @preserve -- this annotation formats the diagnostic after malformed point-pool options repeat a Spell Slot level */
-      message:
-        "Point-pool Spell Slot creation options must have distinct Spell Slot levels.",
-    }),
-  ),
-);
-
-export const PointPoolToSpellSlotOperationSchema = Schema.Struct({
-  kind: Schema.Literal("point_pool_to_spell_slot"),
-  activationCost: Schema.Struct({ kind: Schema.Literal("bonus_action") }),
-  createdSlotExpiry: Schema.Struct({ kind: Schema.Literal("long_rest") }),
-  options: ResourcePoolSpellSlotCreationOptionsSchema,
-});
-
-export const ResourcePoolOperationSchema = Schema.Union([
-  SpellSlotToPointPoolOperationSchema,
-  PointPoolToSpellSlotOperationSchema,
-]);
-
-const classFeatureResourcePoolMechanicsFields = codecFields({
-  family: Schema.Literal("resource_pool"),
-  resource: PointPoolResourceSchema,
-  resetCadence: RestResetCadenceSchema,
-  operations: Schema.NonEmptyArray(ResourcePoolOperationSchema),
-});
-type ClassFeatureResourcePoolMechanicsCodec = Schema.Struct<
-  typeof classFeatureResourcePoolMechanicsFields
->;
-export const ClassFeatureResourcePoolMechanicsSchema: ClassFeatureResourcePoolMechanicsCodec =
-  Schema.Struct(classFeatureResourcePoolMechanicsFields);
-
 const featureChoiceMechanicsMembers = codecMembers(
   Schema.Struct({
     family: Schema.Literal("feature_choice"),
@@ -2418,10 +2360,39 @@ export const PassiveMechanicsSchema: PassiveMechanicsCodec = Schema.Struct(
   passiveMechanicsFields,
 );
 
+const CreatedSpellSlotPointCostSchema = Schema.Struct({
+  spellSlotLevel: FontOfMagicCreatedSpellSlotLevelSchema,
+  pointCost: PositiveIntegerSchema,
+  minimumClassLevel: PositiveIntegerSchema,
+});
+
+const distinctCreatedSpellSlotLevels = (
+  costs: readonly Schema.Schema.Type<typeof CreatedSpellSlotPointCostSchema>[],
+): boolean =>
+  new Set(costs.map((cost) => cost.spellSlotLevel)).size === costs.length;
+
+/** What each creatable Spell Slot level costs, and the class level it needs. */
+const CreatedSpellSlotPointCostsSchema = Schema.NonEmptyArray(
+  CreatedSpellSlotPointCostSchema,
+).pipe(
+  Schema.check(
+    Schema.makeFilter(distinctCreatedSpellSlotLevels, {
+      /* v8 ignore next 2 -- @preserve -- this annotation formats the diagnostic after a malformed cost table repeats a Spell Slot level */
+      message:
+        "Created Spell Slot point costs must have distinct Spell Slot levels.",
+    }),
+  ),
+);
+
 export const ResourceExchangeSpendSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("spell_slot") }),
   Schema.Struct({
     kind: Schema.Literal("one_class_feature_use"),
+    resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
+  }),
+  /** Points from a point pool; the gain's cost table says how many. */
+  Schema.Struct({
+    kind: Schema.Literal("class_feature_points"),
     resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
   }),
 ]);
@@ -2440,20 +2411,60 @@ const ResourceExchangeGainSchema = Schema.Union([
     spellLevel: Schema.Literals([...SPELL_SLOT_LEVELS]),
     createdSlotExpiry: Schema.Struct({ kind: Schema.Literal("long_rest") }),
   }),
+  Schema.Struct({
+    kind: Schema.Literal("class_feature_points"),
+    resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
+    points: Schema.Struct({
+      kind: Schema.Literal("equal_to_spent_spell_slot_level"),
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("created_spell_slot_by_point_cost"),
+    createdSlotExpiry: Schema.Struct({ kind: Schema.Literal("long_rest") }),
+    costs: CreatedSpellSlotPointCostsSchema,
+  }),
 ]);
+export type ResourceExchangeGain = Schema.Schema.Type<
+  typeof ResourceExchangeGainSchema
+>;
 
 const ResourceExchangeLimitSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("once_per_own_turn") }),
   RestUseLimitSchema,
 ]);
 
-/** One no-action trade of one resource for another, read from the record. */
+/**
+ * An amount that depends on the other side of the trade needs that side:
+ * points equal to a Spell Slot's level need a spent Spell Slot, and spent
+ * points need a cost table to price them.
+ */
+function resourceExchangeAmountsAgree(exchange: {
+  readonly spend: ResourceExchangeSpend;
+  readonly gain: ResourceExchangeGain;
+}): boolean {
+  const pointsForSlot = exchange.gain.kind === "class_feature_points";
+  const slotForPoints =
+    exchange.gain.kind === "created_spell_slot_by_point_cost";
+  return (
+    (!pointsForSlot || exchange.spend.kind === "spell_slot") &&
+    (exchange.spend.kind === "class_feature_points") === slotForPoints
+  );
+}
+
+/** One trade of one resource for another, read from the record. */
 export const ResourceExchangeSchema = Schema.Struct({
-  actionCost: Schema.Literal("none"),
+  actionCost: Schema.Literals(["none", "bonus_action"]),
   spend: ResourceExchangeSpendSchema,
   gain: ResourceExchangeGainSchema,
   limit: exactOptional(ResourceExchangeLimitSchema),
-});
+}).pipe(
+  Schema.check(
+    Schema.makeFilter(resourceExchangeAmountsAgree, {
+      message:
+        "Points gained for a Spell Slot need a spent Spell Slot, and points spend only on a Spell Slot cost table.",
+    }),
+  ),
+);
 export type ResourceExchange = Schema.Schema.Type<
   typeof ResourceExchangeSchema
 >;
@@ -2481,6 +2492,18 @@ const ResourceExchangesSchema = Schema.NonEmptyArray(
     }),
   ),
 );
+
+const classFeatureResourcePoolMechanicsFields = codecFields({
+  family: Schema.Literal("resource_pool"),
+  resource: PointPoolResourceSchema,
+  resetCadence: RestResetCadenceSchema,
+  exchanges: ResourceExchangesSchema,
+});
+type ClassFeatureResourcePoolMechanicsCodec = Schema.Struct<
+  typeof classFeatureResourcePoolMechanicsFields
+>;
+export const ClassFeatureResourcePoolMechanicsSchema: ClassFeatureResourcePoolMechanicsCodec =
+  Schema.Struct(classFeatureResourcePoolMechanicsFields);
 
 const resourceExchangesMechanicsFields = codecFields({
   family: Schema.Literal("resource_exchanges"),

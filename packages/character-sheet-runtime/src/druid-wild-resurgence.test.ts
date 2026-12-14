@@ -343,7 +343,7 @@ describe("Wild Resurgence: a Wild Shape use for a level 1 Spell Slot", () => {
         ],
       }),
       message:
-        'Expected { readonly "kind": "spell_slot", ... } | { readonly "kind": "one_class_feature_use", ... }',
+        'Expected { readonly "kind": "spell_slot", ... } | { readonly "kind": "one_class_feature_use", ... } | { readonly "kind": "class_feature_points", ... }',
     },
   ])("a saved sheet rejects $name", ({ sheet, message }) => {
     const saved = savedExchange();

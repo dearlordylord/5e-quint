@@ -186,8 +186,6 @@ export {
   characterSheetPactSlots,
   characterSheetSpellSlotSourceState,
   characterSheetSpellSlots,
-  convertFontOfMagicSorceryPointsToSpellSlot,
-  convertFontOfMagicSpellSlotToSorceryPoints,
   replaceOrdinarySpellSlotExpenditure,
   replaceCharacterSheetSpellSlotSourceState,
 } from "./spell-slots.ts";
@@ -335,6 +333,10 @@ export {
   type CharacterSheetResourceExchangeInput,
   type CharacterSheetResourceExchangeSpend,
 } from "./resource-exchange.ts";
+export {
+  convertFontOfMagicSorceryPointsToSpellSlot,
+  convertFontOfMagicSpellSlotToSorceryPoints,
+} from "./font-of-magic-exchanges.ts";
 
 export {
   applyCharacterSheetOwnedItemDawnRecharge,

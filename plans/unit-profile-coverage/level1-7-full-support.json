@@ -6628,11 +6628,11 @@
       "sourceRecordPath": "packages/surface/content/sorcerer_font_of_magic.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "owner-evidence-required",
           "catalogAdmissionState": "installed",
           "category": "class feature",
           "concept": "Sorcerer Font of Magic",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-installed-owner-evidence-required",
           "id": "srd521:classes:level-2:class-feature-grant:sorcerer_font_of_magic",
           "levelBand": "level-2",
           "rowKind": "class-feature-grant",
@@ -8374,12 +8374,12 @@
   "metrics": {
     "productReadiness": {
       "denominator": 930,
-      "numerator": 929,
-      "percent": "99.9%",
+      "numerator": 928,
+      "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 537,
+        "accepted": 536,
         "accepted-no-battle-effect": 392,
-        "owner-evidence-required": 1
+        "owner-evidence-required": 2
       }
     },
     "rulesKernelCoveredProfileJoin": {

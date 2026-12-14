@@ -79,8 +79,7 @@ export const CHARACTER_CREATION_FEATURE_EVIDENCE_BRANCHES = [
   "selectable option",
   "option battle execution",
   "point-pool resource",
-  "spell-slot creation projection",
-  "spell-slot conversion execution",
+  "resource exchange execution",
   "selection lifecycle",
   "option selection facts",
   "option spell execution",
@@ -428,14 +427,12 @@ function sorcererResourcePoolEvidence(
   }
   return [
     evidence("consumed", "resource", undefined, "point-pool resource"),
-    ...mechanics.operations.map((operation, index) =>
+    ...mechanics.exchanges.map((_, index) =>
       evidence(
-        operation.kind === "point_pool_to_spell_slot" ? "consumed" : "unowned",
+        "unowned",
         "procedure",
         index + 1,
-        operation.kind === "point_pool_to_spell_slot"
-          ? "spell-slot creation projection"
-          : "spell-slot conversion execution",
+        "resource exchange execution",
       ),
     ),
   ];

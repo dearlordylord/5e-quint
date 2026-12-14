@@ -7960,7 +7960,7 @@ describe("SRD Unit catalog boundary", () => {
     });
   });
 
-  test("keeps Sorcerer Font of Magic as point-pool conversion metadata", () => {
+  test("keeps Sorcerer Font of Magic as a point pool with two resource exchanges", () => {
     const result = buildUnitCatalog({ collections: [srdUnitCollection] });
 
     expect(result.tag).toBe("ok");
@@ -7972,23 +7972,33 @@ describe("SRD Unit catalog boundary", () => {
       kind: "class_feature",
       mechanics: {
         family: "resource_pool",
-        operations: [
+        exchanges: [
           {
-            activationCost: { kind: "free" },
-            kind: "spell_slot_to_point_pool",
-            pointGain: { kind: "equal_to_spell_slot_level" },
+            actionCost: "none",
+            spend: { kind: "spell_slot" },
+            gain: {
+              kind: "class_feature_points",
+              resourceUnitId: "sorcerer_font_of_magic",
+              points: { kind: "equal_to_spent_spell_slot_level" },
+            },
           },
           {
-            activationCost: { kind: "bonus_action" },
-            createdSlotExpiry: { kind: "long_rest" },
-            kind: "point_pool_to_spell_slot",
-            options: [
-              { minimumClassLevel: 2, pointCost: 2, spellSlotLevel: 1 },
-              { minimumClassLevel: 3, pointCost: 3, spellSlotLevel: 2 },
-              { minimumClassLevel: 5, pointCost: 5, spellSlotLevel: 3 },
-              { minimumClassLevel: 7, pointCost: 6, spellSlotLevel: 4 },
-              { minimumClassLevel: 9, pointCost: 7, spellSlotLevel: 5 },
-            ],
+            actionCost: "bonus_action",
+            spend: {
+              kind: "class_feature_points",
+              resourceUnitId: "sorcerer_font_of_magic",
+            },
+            gain: {
+              kind: "created_spell_slot_by_point_cost",
+              createdSlotExpiry: { kind: "long_rest" },
+              costs: [
+                { minimumClassLevel: 2, pointCost: 2, spellSlotLevel: 1 },
+                { minimumClassLevel: 3, pointCost: 3, spellSlotLevel: 2 },
+                { minimumClassLevel: 5, pointCost: 5, spellSlotLevel: 3 },
+                { minimumClassLevel: 7, pointCost: 6, spellSlotLevel: 4 },
+                { minimumClassLevel: 9, pointCost: 7, spellSlotLevel: 5 },
+              ],
+            },
           },
         ],
         resetCadence: { kind: "long_rest" },
@@ -8274,20 +8284,23 @@ describe("SRD Unit catalog boundary", () => {
       ...fontOfMagic,
       mechanics: {
         ...fontOfMagic.mechanics,
-        operations: fontOfMagic.mechanics.operations.map((operation) =>
-          operation.kind === "point_pool_to_spell_slot"
+        exchanges: fontOfMagic.mechanics.exchanges.map((exchange) =>
+          exchange.gain.kind === "created_spell_slot_by_point_cost"
             ? {
-                ...operation,
-                options: [
-                  ...operation.options,
-                  {
-                    minimumClassLevel: 11,
-                    pointCost: 9,
-                    spellSlotLevel: 6,
-                  },
-                ],
+                ...exchange,
+                gain: {
+                  ...exchange.gain,
+                  costs: [
+                    ...exchange.gain.costs,
+                    {
+                      minimumClassLevel: 11,
+                      pointCost: 9,
+                      spellSlotLevel: 6,
+                    },
+                  ],
+                },
               }
-            : operation,
+            : exchange,
         ),
       },
     };

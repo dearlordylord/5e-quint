@@ -8,9 +8,15 @@ import { unitId } from "@dnd/shared/game-facts";
 import { spellSlotLevel } from "@dnd/shared/types";
 import { exchangeCharacterSheetResource } from "./resource-exchange.ts";
 import {
+  Hp,
+  SORCERER_FONT_OF_MAGIC_UNIT_ID,
+  characterSheetId,
   completeShortRest,
   completeLongRest,
+  rebuildCharacterSheetFixture,
   requireSuccess,
+  resourceCount,
+  sorcererFontOfMagicBuild,
   unitLibrary,
 } from "./test-support.test-support.ts";
 import { characterSheetSpellSlots } from "./spell-slots.ts";
@@ -180,4 +186,51 @@ test("Font of Inspiration has no exchange that spends a class feature use", () =
       message: "Selected feature has no resource exchange for that spend.",
     },
   });
+});
+
+test("Font of Magic's exchanges trade Spell Slots and points through the shared exchange", () => {
+  const sheet = requireSuccess(
+    rebuildCharacterSheetFixture({
+      characterId: characterSheetId("character:sorcerer-shared-exchange"),
+      build: sorcererFontOfMagicBuild({ sorcererAdvancements: 2 }),
+      tempHp: Hp(0),
+      unitLibrary,
+      resourceExpenditures: [
+        {
+          tag: "pointPoolResource",
+          unitId: SORCERER_FONT_OF_MAGIC_UNIT_ID,
+          expended: resourceCount(2),
+        },
+      ],
+    }),
+  );
+  const sorceryPointsExpended = (current: typeof sheet) =>
+    current.resourceExpenditures.find(
+      (expenditure) => expenditure.tag === "pointPoolResource",
+    )?.expended ?? 0;
+  const converted = requireSuccess(
+    exchangeCharacterSheetResource({
+      sheet,
+      unitLibrary,
+      featureUnitId: SORCERER_FONT_OF_MAGIC_UNIT_ID,
+      spend: { tag: "spellSlot", spellLevel: spellSlotLevel(1) },
+    }),
+  );
+  expect(sorceryPointsExpended(converted)).toBe(1);
+  const created = requireSuccess(
+    exchangeCharacterSheetResource({
+      sheet: converted,
+      unitLibrary,
+      featureUnitId: SORCERER_FONT_OF_MAGIC_UNIT_ID,
+      spend: {
+        tag: "classFeaturePoints",
+        resourceUnitId: SORCERER_FONT_OF_MAGIC_UNIT_ID,
+        createdSpellSlotLevel: spellSlotLevel(1),
+      },
+    }),
+  );
+  expect(sorceryPointsExpended(created)).toBe(3);
+  expect(
+    created.createdSpellSlots.map((slot) => [slot.spellLevel, slot.count]),
+  ).toEqual([[1, 1]]);
 });

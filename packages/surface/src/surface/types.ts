@@ -58,6 +58,7 @@ export type {
   ActivationAlternateCostMechanics,
   ResourceExchange,
   ResourceExchangeSpend,
+  ResourceExchangeGain,
   ChosenPreparedSpellAccessMechanics,
   PreparedSpellRestReplacementMechanics,
   BardClassFeatureMechanics,
@@ -928,9 +929,6 @@ export function isCombatTurnStartHeroicInspirationMechanics<
 }
 export type ClassFeatureResourceContainerMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.ClassFeatureResourceContainerMechanicsSchema
->;
-export type ResourcePoolOperation = Schema.Schema.Type<
-  typeof SurfaceSchema.ResourcePoolOperationSchema
 >;
 export type ClassFeatureResourcePoolMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.ClassFeatureResourcePoolMechanicsSchema

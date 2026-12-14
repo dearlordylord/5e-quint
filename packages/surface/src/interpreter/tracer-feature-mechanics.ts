@@ -974,6 +974,10 @@ function describeResourceExchange(exchange: ResourceExchange): string {
       { kind: "one_class_feature_use" },
       (spent) => `1 ${spent.resourceUnitId} use`,
     ),
+    Match.when(
+      { kind: "class_feature_points" },
+      (spent) => `${spent.resourceUnitId} points`,
+    ),
     Match.exhaustive,
   );
   const gain = Match.value(exchange.gain).pipe(
@@ -986,6 +990,20 @@ function describeResourceExchange(exchange: ResourceExchange): string {
       { kind: "created_spell_slot" },
       (gained) =>
         `created level ${gained.spellLevel} spell slot until ${gained.createdSlotExpiry.kind}`,
+    ),
+    Match.when(
+      { kind: "class_feature_points" },
+      (gained) => `${gained.resourceUnitId} points ${gained.points.kind}`,
+    ),
+    Match.when(
+      { kind: "created_spell_slot_by_point_cost" },
+      (gained) =>
+        `created spell slot until ${gained.createdSlotExpiry.kind}: ${gained.costs
+          .map(
+            (cost) =>
+              `L${cost.spellSlotLevel} for ${cost.pointCost} points at class L${cost.minimumClassLevel}`,
+          )
+          .join(" | ")}`,
     ),
     Match.exhaustive,
   );
@@ -1070,20 +1088,16 @@ export function traceResourcePoolMechanics(
   edges.push({ from: containerId, to: resourceId, relation: "contains" });
   traceResetCadence(m.resetCadence, resourceId, nodes, edges, ids);
 
-  for (const operation of m.operations) {
-    const operationId = traceResourcePoolOperation(
-      operation,
-      nodes,
-      edges,
-      ids,
-    );
-    edges.push({ from: containerId, to: operationId, relation: "offers" });
-    edges.push({
-      from: operationId,
-      to: resourceId,
-      relation: resourcePoolOperationResourceRelation(operation),
-    });
-  }
+  const exchangesId = ids("resource-exchanges");
+  nodes.push({
+    id: exchangesId,
+    category: "procedure",
+    atomKind: "resource_exchanges",
+    label: `resource_exchanges\n${m.exchanges.map(describeResourceExchange).join("\n")}`,
+  });
+  edges.push({ from: containerId, to: exchangesId, relation: "offers" });
+  edges.push({ from: exchangesId, to: resourceId, relation: "spends" });
+  edges.push({ from: exchangesId, to: resourceId, relation: "grants" });
 
   return containerId;
 }
@@ -1122,21 +1136,6 @@ export function traceMetamagicOptionsMechanics(
   return metamagicId;
 }
 
-type ResourcePoolOperation = Extract<
-  ClassFeatureMechanics,
-  { readonly family: "resource_pool" }
->["operations"][number];
-
-function resourcePoolOperationResourceRelation(
-  operation: ResourcePoolOperation,
-): "grants" | "spends" {
-  return Match.value(operation).pipe(
-    Match.when({ kind: "spell_slot_to_point_pool" }, () => "grants" as const),
-    Match.when({ kind: "point_pool_to_spell_slot" }, () => "spends" as const),
-    Match.exhaustive,
-  );
-}
-
 function tracePointPoolResource(
   resource: Extract<
     ClassFeatureMechanics,
@@ -1155,59 +1154,6 @@ function tracePointPoolResource(
   });
   traceCountedResourceCapScaling(resource.cap, resourceId, nodes, edges, ids);
   return resourceId;
-}
-
-function traceResourcePoolOperation(
-  operation: ResourcePoolOperation,
-  nodes: TraceNode[],
-  edges: TraceEdge[],
-  ids: IdGen,
-): TraceNodeId {
-  return Match.value(operation).pipe(
-    Match.when({ kind: "spell_slot_to_point_pool" }, (slotToPool) => {
-      const operationId = ids("slot-to-pool");
-      nodes.push({
-        id: operationId,
-        category: "procedure",
-        atomKind: "spell_slot_to_point_pool",
-        label: `spell_slot_to_point_pool\npoints ${slotToPool.pointGain.kind}`,
-      });
-      traceActivationCost(
-        slotToPool.activationCost,
-        operationId,
-        nodes,
-        edges,
-        ids,
-      );
-      return operationId;
-    }),
-    Match.when({ kind: "point_pool_to_spell_slot" }, (poolToSlot) => {
-      const operationId = ids("pool-to-slot");
-      const options = poolToSlot.options
-        .map(
-          (option) =>
-            `slot L${option.spellSlotLevel}: ${option.pointCost} points at class L${option.minimumClassLevel}`,
-        )
-        .join(" | ");
-      nodes.push({
-        id: operationId,
-        category: "procedure",
-        atomKind: "point_pool_to_spell_slot",
-        label:
-          `point_pool_to_spell_slot\n${options}\n` +
-          `created slot expires ${poolToSlot.createdSlotExpiry.kind}`,
-      });
-      traceActivationCost(
-        poolToSlot.activationCost,
-        operationId,
-        nodes,
-        edges,
-        ids,
-      );
-      return operationId;
-    }),
-    Match.exhaustive,
-  );
 }
 
 type ClassFeatureEffectSaveDc = NonNullable<

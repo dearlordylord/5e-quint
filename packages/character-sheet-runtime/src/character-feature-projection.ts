@@ -59,8 +59,7 @@ export const CHARACTER_SHEET_FEATURE_EVIDENCE_BRANCHES = [
   "selectable option",
   "option battle execution",
   "point-pool resource",
-  "spell-slot conversion procedure",
-  "spell-slot creation procedure",
+  "resource exchange",
   "selection lifecycle",
   "option selection facts",
   "option spell execution",
@@ -359,15 +358,8 @@ function partialFontOfMagicEvidence(
   return [
     evidence("consumed", "resource", undefined, "point-pool resource"),
     evidence("consumed", "generalFact", 1, "rest reset cadence"),
-    ...mechanics.operations.map((operation, index) =>
-      evidence(
-        "consumed",
-        "procedure",
-        index + 1,
-        operation.kind === "spell_slot_to_point_pool"
-          ? "spell-slot conversion procedure"
-          : "spell-slot creation procedure",
-      ),
+    ...mechanics.exchanges.map((_, index) =>
+      evidence("consumed", "procedure", index + 1, "resource exchange"),
     ),
   ];
 }
@@ -676,25 +668,6 @@ function fontOfMagicBranchIssues(
         "generalFact",
         1,
         "Font of Magic requires Long Rest point-pool recovery.",
-      ),
-    );
-  if (mechanics.operations[0]?.kind !== "spell_slot_to_point_pool")
-    issues.push(
-      branchIssue(
-        "procedure",
-        1,
-        "Font of Magic requires the Spell Slot conversion procedure first.",
-      ),
-    );
-  if (
-    mechanics.operations.length !== 2 ||
-    mechanics.operations[1]?.kind !== "point_pool_to_spell_slot"
-  )
-    issues.push(
-      branchIssue(
-        "procedure",
-        2,
-        "Font of Magic requires one Spell Slot creation procedure second.",
       ),
     );
   return issues;

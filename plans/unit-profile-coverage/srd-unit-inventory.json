@@ -263,6 +263,8 @@
         "srd521:classes:level-1:class-feature-grant:barbarian_unarmored_defense tests evidence reference points to missing symbol expectRight: packages/character-sheet-runtime/src/rests.test.ts:expectRight",
         "srd521:classes:level-1:class-feature-grant:monk_unarmored_defense tests evidence reference must identify a test name symbol used by test()/it(): packages/character-sheet-runtime/src/armor-class.test.ts:armorClassBuild",
         "srd521:classes:level-1:class-feature-grant:monk_unarmored_defense tests evidence reference points to missing symbol expectRight: packages/character-sheet-runtime/src/armor-class.test.ts:expectRight",
+        "srd521:classes:level-2:class-feature-grant:sorcerer_font_of_magic runtimeProjection evidence reference points to missing symbol convertFontOfMagicSpellSlotToSorceryPoints: packages/character-sheet-runtime/src/spell-slots.ts:convertFontOfMagicSpellSlotToSorceryPoints",
+        "srd521:classes:level-2:class-feature-grant:sorcerer_font_of_magic runtimeProjection evidence reference points to missing symbol convertFontOfMagicSorceryPointsToSpellSlot: packages/character-sheet-runtime/src/spell-slots.ts:convertFontOfMagicSorceryPointsToSpellSlot",
         "srd521:classes:level-1:mastery-pressure:fighter_weapon_mastery runtimeProjection evidence reference points to missing symbol characterBuildWithWeaponMasteryReselections: packages/character-sheet-runtime/src/rests.ts:characterBuildWithWeaponMasteryReselections",
         "srd521:classes:level-1:mastery-pressure:fighter_weapon_mastery runtimeProjection evidence reference points to missing symbol selectedWeaponMasteryUnitIdsForLongRest: packages/character-sheet-runtime/src/rests.ts:selectedWeaponMasteryUnitIdsForLongRest",
         "srd521:classes:level-1:mastery-pressure:fighter_weapon_mastery runtimeProjection evidence reference points to missing symbol characterBuildFeaturesWithWeaponMasteryReselections: packages/character-sheet-runtime/src/rests.ts:characterBuildFeaturesWithWeaponMasteryReselections",
@@ -359,32 +361,32 @@
     },
     "levelOneTwoBattleReadiness": {
       "denominator": 400,
-      "numerator": 399,
-      "percent": "99.8%",
+      "numerator": 398,
+      "percent": "99.5%",
       "rowsByStatus": {
-        "accepted": 300,
+        "accepted": 299,
         "accepted-no-battle-effect": 99,
-        "owner-evidence-required": 1
+        "owner-evidence-required": 2
       }
     },
     "levelOneThreeBattleReadiness": {
       "denominator": 610,
-      "numerator": 609,
-      "percent": "99.8%",
+      "numerator": 608,
+      "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 448,
+        "accepted": 447,
         "accepted-no-battle-effect": 161,
-        "owner-evidence-required": 1
+        "owner-evidence-required": 2
       }
     },
     "levelOneFourBattleReadiness": {
       "denominator": 635,
-      "numerator": 634,
-      "percent": "99.8%",
+      "numerator": 633,
+      "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 461,
+        "accepted": 460,
         "accepted-no-battle-effect": 173,
-        "owner-evidence-required": 1
+        "owner-evidence-required": 2
       }
     },
     "levelThreeClassBattleReadiness": {
@@ -447,8 +449,8 @@
       "non-runtime": 12
     },
     "levelTwoRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 20,
-      "catalog-installed-owner-evidence-required": 1,
+      "catalog-installed-owner-evidence-present": 19,
+      "catalog-installed-owner-evidence-required": 2,
       "non-runtime": 12
     },
     "levelThreeClassRowsByDisposition": {
@@ -546,10 +548,10 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 681,
+      "catalog-installed-owner-evidence-present": 680,
       "non-runtime": 240,
       "class-progression-follow-up-required": 80,
-      "catalog-installed-owner-evidence-required": 3,
+      "catalog-installed-owner-evidence-required": 4,
       "catalog-only/dead-for-now": 350,
       "missing-authored-runtime-closed": 11,
       "missing-authored-record": 82,
@@ -24003,7 +24005,7 @@
         "unitId": "sorcerer_font_of_magic"
       },
       "unitProfileDisposition": "profile-subset-supported",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-installed-owner-evidence-required",
       "battleReadinessClosure": {
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
@@ -24017,17 +24019,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "character-creation-runtime",
-          "evidence": "plans/unit-profile-coverage/character-creation-owner-evidence.json records row-level discovery, fill, finalization, and build projection evidence; L12G-FOLLOWUP-SORCERER-FONT-RESOURCE-FACTS character-creation.class-feature-resource-projection support profile; Font of Magic is retained from the level-2 Sorcerer class feature grant and projected into shared Sorcery Point resource facts from the authored Surface point-pool record. The projection derives the sorcery_points pool identity, Sorcerer-level maximum, Long Rest full reset, and the existing Creating Spell Slots operation from the retained feature and Sorcerer class level without duplicating class progression, Spell Slot conversion execution, or Metamagic option state.",
-          "status": "owner evidence present"
-        },
-        {
           "owner": "character-sheet-runtime",
-          "evidence": "plans/unit-profile-coverage/character-sheet-owner-evidence.json records row-level runtime projection evidence; L12G-FOLLOWUP-SORCERER-FONT-POINTS-TO-SLOTS Character Sheet class-feature point-pool resource and Spell Slot conversion runtime; Font of Magic is read from CharacterBuild resources and the installed Surface feature record, then projected as Character Sheet Sorcery Point point-pool state. The runtime derives capacity from Sorcerer class level, stores only expended Sorcery Points, restores all expended points on Long Rest, executes the no-action source-aware Spell Slot to Sorcery Point conversion for ordinary and created Spell Slots, and records the Character Sheet state transition from Sorcery Points to created Spell Slots from the installed Creating Spell Slots table. Created Spell Slot state stores only the delta above ordinary build capacity, exposes aggregate capacity for Character Battle init, is preserved exactly when Character Battle handoff is source-unambiguous, and is cleared on Long Rest without duplicating class progression, action-economy state, or Metamagic option state. Battle Bonus Action/source handling is closed at the Character Sheet conversion and aggregate handoff boundary rather than by adding a duplicate battle-local Spell Slot source pool.",
-          "status": "owner evidence present"
+          "evidence": "character-sheet-runtime: Add checker-readable character-sheet owner evidence before treating this level-2 class feature as operationally supported.",
+          "status": "owner evidence required"
         }
       ],
-      "battleReadinessStatus": "accepted"
+      "battleReadinessStatus": "owner-evidence-required"
     },
     {
       "id": "srd521:classes:level-2:class-feature-grant:sorcerer_metamagic",

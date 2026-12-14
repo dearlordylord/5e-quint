@@ -42,10 +42,10 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 661,
+      "accepted": 660,
       "accepted-no-battle-effect": 460,
       "battle-runtime-required": 27,
-      "owner-evidence-required": 37
+      "owner-evidence-required": 38
     },
     "rowsByCatalogAdmission": {
       "installed": 1031,
@@ -64,8 +64,8 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 665,
-      "catalog-installed-owner-evidence-required": 2,
+      "catalog-installed-owner-evidence-present": 664,
+      "catalog-installed-owner-evidence-required": 3,
       "catalog-only/dead-for-now": 301,
       "class-progression-follow-up-required": 15,
       "missing-authored-record": 27,
@@ -11806,7 +11806,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "owner-evidence-required"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -11819,7 +11819,7 @@
           "state": "installed",
           "unitId": "sorcerer_font_of_magic"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-installed-owner-evidence-required",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"

@@ -348,7 +348,7 @@ module characterSheetFeatureResourcesMbt {
     recordProjection(
       CharacterSheetFeatureResourcesFontOfMagicAmbiguousSlotSourceRejected,
       false,
-      "Font of Magic conversion requires a Spell Slot source when ordinary and created Spell Slots are both available.",
+      "Spell Slot spend requires a Spell Slot source when ordinary and created Spell Slots are both available.",
       emptyFeatureResourceFacts
         .with("sorceryPointCapacity", 5)
         .with("sorceryPointExpended", 5)
@@ -380,7 +380,7 @@ module characterSheetFeatureResourcesMbt {
     recordProjection(
       CharacterSheetFeatureResourcesFontOfMagicInsufficientPointsRejected,
       false,
-      "Font of Magic Spell Slot creation requires enough unexpended Sorcery Points.",
+      "Resource exchange requires enough unexpended points to spend.",
       emptyFeatureResourceFacts
         .with("sorceryPointCapacity", 3)
         .with("sorceryPointExpended", 1),

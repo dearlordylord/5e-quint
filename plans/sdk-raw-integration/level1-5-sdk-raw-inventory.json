@@ -20920,42 +20920,13 @@
       "category": "class feature",
       "className": "Sorcerer",
       "concept": "Sorcerer Font of Magic",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-installed-owner-evidence-required",
       "levelBand": "level-2",
-      "ownerBoundaryEvidence": {
-        "claimTag": "profile-subset-supported",
-        "evidenceTags": [
-          "deterministic-admission-projection",
-          "selected-identity-replay"
-        ],
-        "profileIds": [
-          "character-creation.class-feature-resource-projection",
-          "character-sheet.class-feature-point-pool-resource",
-          "character-sheet.font-of-magic-slot-to-sorcery-points",
-          "character-sheet.font-of-magic-sorcery-points-to-spell-slot",
-          "character-sheet.metamagic-battle-resource-bridge"
-        ],
-        "profileOwnerBoundaries": ["character-creation", "character-sheet"],
-        "rowEvidenceOwnerBoundaries": ["character-creation", "character-sheet"],
-        "source": "unit-profile-owner-evidence",
-        "unclassifiedProfileIds": [],
-        "unitEvidenceOwnerBoundaries": [
-          "character-battle-runtime",
-          "character-creation",
-          "character-sheet"
-        ],
-        "unitEvidenceOwnerPaths": [
-          "packages/character-battle-runtime/src/index.test.ts",
-          "packages/character-creation-runtime/src/class-feature-projections.mbt.test.ts",
-          "packages/character-creation-runtime/src/index.test.ts",
-          "packages/character-sheet-runtime/src/resources.test.ts"
-        ]
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "multi-owner-sdk-split",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:level-2:class-feature-grant:sorcerer_font_of_magic",
       "rowKind": "class-feature-grant",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 7687,
         "lineStart": 7635,
@@ -20969,7 +20940,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "owner-evidence-required"
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
@@ -20982,7 +20953,7 @@
           "state": "installed",
           "unitId": "sorcerer_font_of_magic"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-installed-owner-evidence-required",
         "unitProfile": {
           "disposition": "profile-subset-supported",
           "state": "recorded"
@@ -55752,11 +55723,11 @@
           "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted",
+              "battleReadinessStatus": "owner-evidence-required",
               "catalogAdmissionState": "installed",
               "category": "class feature",
               "concept": "Sorcerer Font of Magic",
-              "finalDisposition": "catalog-installed-owner-evidence-present",
+              "finalDisposition": "catalog-installed-owner-evidence-required",
               "id": "srd521:classes:level-2:class-feature-grant:sorcerer_font_of_magic",
               "levelBand": "level-2",
               "rowKind": "class-feature-grant",
@@ -55899,12 +55870,12 @@
       "levelBands": ["level-1", "level-2", "spell-level-0", "spell-level-1"],
       "productReadiness": {
         "denominator": 400,
-        "numerator": 399,
-        "percent": "99.8%",
+        "numerator": 398,
+        "percent": "99.5%",
         "rowsByStatus": {
-          "accepted": 300,
+          "accepted": 299,
           "accepted-no-battle-effect": 99,
-          "owner-evidence-required": 1
+          "owner-evidence-required": 2
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-2-full-support.json",
@@ -58613,11 +58584,11 @@
           "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted",
+              "battleReadinessStatus": "owner-evidence-required",
               "catalogAdmissionState": "installed",
               "category": "class feature",
               "concept": "Sorcerer Font of Magic",
-              "finalDisposition": "catalog-installed-owner-evidence-present",
+              "finalDisposition": "catalog-installed-owner-evidence-required",
               "id": "srd521:classes:level-2:class-feature-grant:sorcerer_font_of_magic",
               "levelBand": "level-2",
               "rowKind": "class-feature-grant",
@@ -58963,12 +58934,12 @@
       ],
       "productReadiness": {
         "denominator": 610,
-        "numerator": 609,
-        "percent": "99.8%",
+        "numerator": 608,
+        "percent": "99.7%",
         "rowsByStatus": {
-          "accepted": 448,
+          "accepted": 447,
           "accepted-no-battle-effect": 161,
-          "owner-evidence-required": 1
+          "owner-evidence-required": 2
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-3-full-support.json",
@@ -61677,11 +61648,11 @@
           "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger.",
           "sourceRows": [
             {
-              "battleReadinessStatus": "accepted",
+              "battleReadinessStatus": "owner-evidence-required",
               "catalogAdmissionState": "installed",
               "category": "class feature",
               "concept": "Sorcerer Font of Magic",
-              "finalDisposition": "catalog-installed-owner-evidence-present",
+              "finalDisposition": "catalog-installed-owner-evidence-required",
               "id": "srd521:classes:level-2:class-feature-grant:sorcerer_font_of_magic",
               "levelBand": "level-2",
               "rowKind": "class-feature-grant",
@@ -62028,12 +61999,12 @@
       ],
       "productReadiness": {
         "denominator": 635,
-        "numerator": 634,
-        "percent": "99.8%",
+        "numerator": 633,
+        "percent": "99.7%",
         "rowsByStatus": {
-          "accepted": 461,
+          "accepted": 460,
           "accepted-no-battle-effect": 173,
-          "owner-evidence-required": 1
+          "owner-evidence-required": 2
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-4-full-support.json",
@@ -62092,12 +62063,12 @@
         "nonSupportedFrontier": 27,
         "productReadiness": {
           "denominator": 400,
-          "numerator": 399,
-          "percent": "99.8%",
+          "numerator": 398,
+          "percent": "99.5%",
           "rowsByStatus": {
-            "accepted": 300,
+            "accepted": 299,
             "accepted-no-battle-effect": 99,
-            "owner-evidence-required": 1
+            "owner-evidence-required": 2
           }
         },
         "strictDenominator": 123,
@@ -62111,12 +62082,12 @@
         "nonSupportedFrontier": 59,
         "productReadiness": {
           "denominator": 610,
-          "numerator": 609,
-          "percent": "99.8%",
+          "numerator": 608,
+          "percent": "99.7%",
           "rowsByStatus": {
-            "accepted": 448,
+            "accepted": 447,
             "accepted-no-battle-effect": 161,
-            "owner-evidence-required": 1
+            "owner-evidence-required": 2
           }
         },
         "strictDenominator": 207,
@@ -62130,12 +62101,12 @@
         "nonSupportedFrontier": 59,
         "productReadiness": {
           "denominator": 635,
-          "numerator": 634,
-          "percent": "99.8%",
+          "numerator": 633,
+          "percent": "99.7%",
           "rowsByStatus": {
-            "accepted": 461,
+            "accepted": 460,
             "accepted-no-battle-effect": 173,
-            "owner-evidence-required": 1
+            "owner-evidence-required": 2
           }
         },
         "strictDenominator": 220,
@@ -62199,8 +62170,8 @@
       "character-creation": 28,
       "character-sheet": 10,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 62,
-      "multi-owner-sdk-split": 8,
+      "future-runtime-owner-before-sdk": 63,
+      "multi-owner-sdk-split": 7,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
     },
@@ -62226,8 +62197,8 @@
       "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 62,
-      "sdk-scenario-needed": 407,
+      "future-owner-before-sdk": 63,
+      "sdk-scenario-needed": 406,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 26
     },
@@ -62241,8 +62212,8 @@
       "character-creation-sdk": 28,
       "character-sheet-sdk": 9,
       "explicit-closure": 60,
-      "future-owner-before-sdk": 30,
-      "multi-owner-feature-sdk": 7,
+      "future-owner-before-sdk": 31,
+      "multi-owner-feature-sdk": 6,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
       "spell-effect-owner-review": 34,
@@ -74066,6 +74037,40 @@
       "taskId": "L15-SDK-RAW-04"
     },
     {
+      "candidateUnitIds": ["sorcerer_font_of_magic"],
+      "categories": ["class feature"],
+      "classNames": ["Sorcerer"],
+      "groupId": "l15-sdk-raw-04:future-owner-before-sdk:sorcerer-font-of-magic",
+      "lane": "future-owner-before-sdk",
+      "levelBands": ["level-2"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
+      "rawGroupKey": "[\"L15-SDK-RAW-04\",\"future-owner-before-sdk\",\"sorcerer_font_of_magic\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:7635"],
+      "rowCount": 1,
+      "rowKinds": ["class-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "sorcerer_font_of_magic",
+          "className": "Sorcerer",
+          "concept": "Sorcerer Font of Magic",
+          "levelBand": "level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:level-2:class-feature-grant:sorcerer_font_of_magic",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 7687,
+            "lineStart": 7635,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Sorcerer Font of Magic"],
+      "sdkInventoryDispositions": ["future-owner-before-sdk"],
+      "taskId": "L15-SDK-RAW-04"
+    },
+    {
       "candidateUnitIds": ["warlock_magical_cunning"],
       "categories": ["class feature"],
       "classNames": ["Warlock"],
@@ -74232,40 +74237,6 @@
         }
       ],
       "sampleConcepts": ["Paladin Paladin's Smite"],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-04"
-    },
-    {
-      "candidateUnitIds": ["sorcerer_font_of_magic"],
-      "categories": ["class feature"],
-      "classNames": ["Sorcerer"],
-      "groupId": "l15-sdk-raw-04:multi-owner-feature-sdk:sorcerer-font-of-magic",
-      "lane": "multi-owner-feature-sdk",
-      "levelBands": ["level-2"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["multi-owner-sdk-split"],
-      "rawGroupKey": "[\"L15-SDK-RAW-04\",\"multi-owner-feature-sdk\",\"sorcerer_font_of_magic\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:7635"],
-      "rowCount": 1,
-      "rowKinds": ["class-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "sorcerer_font_of_magic",
-          "className": "Sorcerer",
-          "concept": "Sorcerer Font of Magic",
-          "levelBand": "level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "multi-owner-sdk-split",
-          "rowId": "srd521:classes:level-2:class-feature-grant:sorcerer_font_of_magic",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 7687,
-            "lineStart": 7635,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Sorcerer Font of Magic"],
       "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-04"
     },

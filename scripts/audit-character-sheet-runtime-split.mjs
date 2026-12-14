@@ -460,7 +460,7 @@ const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
   {
     name: "exchangeCharacterSheetResource",
     reason:
-      "Character Sheet owns the atomic resource exchange a feature's record names (spend a Spell Slot or a class feature use, gain an expended use or a created Spell Slot); public callers reuse its ownership, limit, and eligibility checks rather than sequencing separate spend and gain mutations.",
+      "Character Sheet owns the atomic resource exchange a feature's record names (spend a Spell Slot, a class feature use or points, gain an expended use, points or a created Spell Slot); public callers reuse its ownership, limit, cost, and eligibility checks rather than sequencing separate spend and gain mutations.",
   },
   {
     name: "projectCharacterSheetFeature",
