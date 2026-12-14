@@ -38,7 +38,6 @@ import {
 } from "@dnd/shared/elapsed-time";
 import type {
   ResourceRecovery,
-  ResourceRecoveryAmount,
   SleeplessTranceMechanics,
   UnitRecord,
 } from "@dnd/surface/surface/types";
@@ -53,8 +52,10 @@ import { companionAfterLongRest } from "./companions.ts";
 import {
   isSpellSlotRecoveryRestUse,
   mechanicsResourceRecovery,
+  recoversKind,
   resourceRecoveryUsedSinceLongRest,
   restFeatureUsesAfterRecovery,
+  type ResourceRecoveryOf,
 } from "./resource-recovery-records.ts";
 import {
   characterSheetAfterRestFinishedFeatures,
@@ -123,12 +124,7 @@ import {
   isCharacterSheetWithSpellSlots,
 } from "./spell-slots.ts";
 
-type PactSlotRecovery = ResourceRecovery & {
-  readonly recovers: Extract<
-    ResourceRecoveryAmount,
-    { readonly kind: "expended_pact_slots_up_to" }
-  >;
-};
+type PactSlotRecovery = ResourceRecoveryOf<"expended_pact_slots_up_to">;
 type CharacterSheetPactSlotRecoveryProfile = {
   readonly featureUnitId: UnitRecord["id"];
   readonly recovery: PactSlotRecovery;
@@ -902,7 +898,7 @@ function isPactSlotRecovery(
 ): recovery is PactSlotRecovery {
   return (
     recovery.when.kind === "activation" &&
-    recovery.recovers.kind === "expended_pact_slots_up_to"
+    recoversKind(recovery, "expended_pact_slots_up_to")
   );
 }
 

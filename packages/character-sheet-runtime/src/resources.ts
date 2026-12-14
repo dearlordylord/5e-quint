@@ -46,7 +46,6 @@ import {
   numericSpellFreeCastCap,
   type ChargePoolResource,
   type ResourceRecovery,
-  type ResourceRecoveryAmount,
   type RestResetCadence,
   type UnitRecord,
 } from "@dnd/surface/surface/types";
@@ -62,11 +61,13 @@ import {
   featureResourceRecovery,
   halfClassLevelCap,
   mechanicsResourceRecovery,
+  recoversKind,
   resourceRecoveryUsedSinceLongRest,
+  restFeatureUsesAfterFeatureRecovery,
   restFeatureUsesAfterRecovery,
+  type ResourceRecoveryOf,
 } from "./resource-recovery-records.ts";
 import {
-  RESOURCE_RECOVERY_REST_FEATURE_TAG,
   characterSheetIssue,
   getRequiredUnit,
   isCharacterSheetPointPoolResourceUnitId,
@@ -319,14 +320,11 @@ export function useMonkUncannyMetabolismWhenRollingInitiative<
 
   return Result.succeed({
     ...healed.success,
-    restFeatureUses: [
-      ...healed.success.restFeatureUses,
-      {
-        tag: RESOURCE_RECOVERY_REST_FEATURE_TAG,
-        featureUnitId: useState.success.unitId,
-        usedSinceLongRest: true,
-      },
-    ],
+    restFeatureUses: restFeatureUsesAfterFeatureRecovery({
+      restFeatureUses: healed.success.restFeatureUses,
+      featureUnitId: useState.success.unitId,
+      unitLibrary: input.unitLibrary,
+    }),
     resourceExpenditures: replaceUseCountResourceExpenditure({
       expenditures: healed.success.resourceExpenditures,
       unitId: useState.success.focusRecovery.resourceUnitId,
@@ -569,12 +567,7 @@ export function replacePointPoolResourceExpenditure(input: {
   return next;
 }
 
-type PointPoolRecovery = ResourceRecovery & {
-  readonly recovers: Extract<
-    ResourceRecoveryAmount,
-    { readonly kind: "expended_points_up_to" }
-  >;
-};
+type PointPoolRecovery = ResourceRecoveryOf<"expended_points_up_to">;
 type CharacterSheetSorcerousRestorationProfile = {
   readonly featureUnitId: UnitRecord["id"];
   readonly recovery: PointPoolRecovery;
@@ -1297,7 +1290,7 @@ function isShortRestPointPoolRecovery(
   return (
     recovery.when.kind === "finish_rest" &&
     recovery.when.rest === "short" &&
-    recovery.recovers.kind === "expended_points_up_to"
+    recoversKind(recovery, "expended_points_up_to")
   );
 }
 

@@ -1,6 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner CREATION.CLASS_FEATURE_SOURCE_FACT.PROJECTION
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
-import { Result, Option } from "effect";
+import { Match, Result, Option } from "effect";
 import { DAMAGE_DIE_SIZES, type DamageDieSize } from "@dnd/shared/types";
 import type {
   ClassFeatureRecord,
@@ -177,7 +177,9 @@ export function characterBuildMonkUncannyMetabolismFacts(input: {
     trigger: featureUnit.value.mechanics.recovery.when.kind,
     optional: featureUnit.value.mechanics.recovery.optional,
     oncePerLongRestUse: {
-      resetCadence: { kind: "long_rest" },
+      resetCadence: restLimitResetCadence(
+        featureUnit.value.mechanics.recovery.limit,
+      ),
     },
     focusRecovery: {
       resourceUnitId: focusFacts.success.unitId,
@@ -190,6 +192,15 @@ export function characterBuildMonkUncannyMetabolismFacts(input: {
       monkLevelBonus: monkLevel.success,
     },
   });
+}
+
+function restLimitResetCadence(
+  limit: MonkUncannyMetabolismFeature["mechanics"]["recovery"]["limit"],
+): CharacterBuildMonkUncannyMetabolismFacts["oncePerLongRestUse"]["resetCadence"] {
+  return Match.value(limit.rest).pipe(
+    Match.when("long", () => ({ kind: "long_rest" }) as const),
+    Match.exhaustive,
+  );
 }
 
 function isMonkUncannyMetabolismFeature(

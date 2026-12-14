@@ -8,6 +8,7 @@ import { Option } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { projectFixtureCatalog } from "./class-feature-catalog.test-support.ts";
+import { featureResourceRecovery } from "./resource-recovery-records.ts";
 import {
   Hp,
   SORCERER_FONT_OF_MAGIC_UNIT_ID,
@@ -34,21 +35,24 @@ function catalogWithRecovery(
   featureUnitId: UnitRecord["id"],
   swap: (recovery: ResourceRecovery) => ResourceRecovery,
 ) {
-  return projectFixtureCatalog(unitLibrary, (unit) =>
-    unit.id === featureUnitId &&
-    unit.kind === "class_feature" &&
-    unit.mechanics.family === "resource_recovery"
+  return projectFixtureCatalog(unitLibrary, (unit) => {
+    const recovery = featureResourceRecovery(unit);
+    return unit.id === featureUnitId &&
+      unit.kind === "class_feature" &&
+      recovery !== undefined
       ? Option.some(
           decodeUnitRecordSync({
             ...unit,
-            mechanics: {
-              ...unit.mechanics,
-              recovery: swap(unit.mechanics.recovery),
-            },
+            mechanics: { ...unit.mechanics, recovery: swap(recovery) },
           }),
         )
-      : Option.some(unit),
-  );
+      : Option.some(unit);
+  });
+}
+
+function withoutLimit(recovery: ResourceRecovery): ResourceRecovery {
+  const { limit: _limit, ...unlimited } = recovery;
+  return unlimited;
 }
 
 const ARCANE_RECOVERY = authoredUnitId("wizard_arcane_recovery");
@@ -134,10 +138,7 @@ describe("Character Sheet runtime / resource recovery records", () => {
   });
 
   test("a recovery records a lockout only when its record has a limit", () => {
-    const unlimited = catalogWithRecovery(ARCANE_RECOVERY, (recovery) => {
-      const { limit: _limit, ...withoutLimit } = recovery;
-      return withoutLimit;
-    });
+    const unlimited = catalogWithRecovery(ARCANE_RECOVERY, withoutLimit);
     const rested = requireSuccess(
       arcaneRecoveryOfTwoLevelOneSlots(levelThreeWizard(), unlimited),
     );
@@ -189,6 +190,27 @@ describe("Character Sheet runtime / resource recovery records", () => {
         tag: "pointPoolResource",
         unitId: SORCERER_FONT_OF_MAGIC_UNIT_ID,
         expended: resourceCount(1),
+      },
+    ]);
+  });
+
+  test("a point recovery without a limit can be repeated before a Long Rest", () => {
+    const unlimited = catalogWithRecovery(SORCEROUS_RESTORATION, withoutLimit);
+    const recoverOne = (sheet: ReturnType<typeof levelFiveSorcerer>) =>
+      requireSuccess(
+        completeShortRest({
+          sheet,
+          unitLibrary: unlimited,
+          sorcerousRestoration: { recoverSorceryPoints: resourceCount(1) },
+        }),
+      );
+    const once = recoverOne(levelFiveSorcerer());
+    expect(once.restFeatureUses).toEqual([]);
+    expect(recoverOne(once).resourceExpenditures).toEqual([
+      {
+        tag: "pointPoolResource",
+        unitId: SORCERER_FONT_OF_MAGIC_UNIT_ID,
+        expended: resourceCount(2),
       },
     ]);
   });

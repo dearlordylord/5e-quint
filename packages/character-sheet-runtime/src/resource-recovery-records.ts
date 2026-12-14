@@ -7,6 +7,7 @@ import type { UnitCatalog } from "@dnd/character-creation-runtime/consumer-proto
 import type {
   HalfClassLevelCap,
   ResourceRecovery,
+  ResourceRecoveryAmount,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import { Match, Option } from "effect";
@@ -20,6 +21,20 @@ import {
   RESOURCE_RECOVERY_REST_FEATURE_TAG,
   type SheetBuildHistory,
 } from "./sheet-types.ts";
+
+/** A resource recovery narrowed to one kind of recovered amount. */
+export type ResourceRecoveryOf<Kind extends ResourceRecoveryAmount["kind"]> =
+  ResourceRecovery & {
+    readonly recovers: Extract<ResourceRecoveryAmount, { readonly kind: Kind }>;
+  };
+
+/** Whether a resource recovery recovers the given kind of amount. */
+export function recoversKind<Kind extends ResourceRecoveryAmount["kind"]>(
+  recovery: ResourceRecovery,
+  kind: Kind,
+): recovery is ResourceRecoveryOf<Kind> {
+  return recovery.recovers.kind === kind;
+}
 
 /** The resource recovery a class feature's mechanics name, if any. */
 export function mechanicsResourceRecovery(
@@ -91,6 +106,25 @@ export function resourceRecoveryUsedSinceLongRest(
   return sheet.restFeatureUses.some((use) =>
     isResourceRecoveryRestUse(use, featureUnitId),
   );
+}
+
+/** The rest feature uses after an earned feature's recovery, read from its record. */
+export function restFeatureUsesAfterFeatureRecovery(input: {
+  readonly restFeatureUses: readonly CharacterSheetRestFeatureUse[];
+  readonly featureUnitId: UnitRecord["id"];
+  readonly unitLibrary: UnitCatalog;
+}): readonly CharacterSheetRestFeatureUse[] {
+  const unit = input.unitLibrary.getUnit(input.featureUnitId);
+  const recovery = Option.isSome(unit)
+    ? featureResourceRecovery(unit.value)
+    : undefined;
+  /* v8 ignore next -- @preserve -- Callers pass a feature whose recovery facts were already admitted. */
+  if (recovery === undefined) return input.restFeatureUses;
+  return restFeatureUsesAfterRecovery({
+    restFeatureUses: input.restFeatureUses,
+    featureUnitId: input.featureUnitId,
+    recovery,
+  });
 }
 
 /** The sheet's rest feature uses after a recovery, with its lockout if limited. */

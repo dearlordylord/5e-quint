@@ -31,11 +31,7 @@ import {
   type ReadonlyNonEmptyArray,
   type SpellSlotLevel,
 } from "@dnd/shared/types";
-import type {
-  ResourceRecovery,
-  ResourceRecoveryAmount,
-  UnitRecord,
-} from "@dnd/surface/surface/types";
+import type { ResourceRecovery, UnitRecord } from "@dnd/surface/surface/types";
 import { Result, Option } from "effect";
 
 import {
@@ -55,8 +51,10 @@ import { characterSheetAfterRestFinishedFeatures } from "./rest-finished-feature
 import {
   halfClassLevelCap,
   mechanicsResourceRecovery,
+  recoversKind,
   resourceRecoveryUsedSinceLongRest,
   restFeatureUsesAfterRecovery,
+  type ResourceRecoveryOf,
 } from "./resource-recovery-records.ts";
 import {
   characterSheetResources,
@@ -660,12 +658,8 @@ export function restSpellSlotRecoveryProfileForBuild(
   });
 }
 
-type SpellSlotRecovery = ResourceRecovery & {
-  readonly recovers: Extract<
-    ResourceRecoveryAmount,
-    { readonly kind: "expended_spell_slots_by_combined_level" }
-  >;
-};
+type SpellSlotRecovery =
+  ResourceRecoveryOf<"expended_spell_slots_by_combined_level">;
 type CharacterSheetRestSpellSlotRecoveryFeature =
   CharacterSheetClassFeatureFacts & {
     readonly unitId: UnitRecord["id"];
@@ -1212,7 +1206,7 @@ function isShortRestSpellSlotRecovery(
   return (
     recovery.when.kind === "finish_rest" &&
     recovery.when.rest === "short" &&
-    recovery.recovers.kind === "expended_spell_slots_by_combined_level"
+    recoversKind(recovery, "expended_spell_slots_by_combined_level")
   );
 }
 
