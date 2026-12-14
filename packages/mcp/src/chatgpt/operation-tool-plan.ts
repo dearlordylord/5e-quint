@@ -182,6 +182,8 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     temporaryAbilityCheckRollModeActiveEffectCount:
       CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     consumableHealingRecipient: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    cantripDamageTemporaryHitPointsRecipient:
+      CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     temporaryHitPointChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     turnStartHeroicInspirationChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     triggeredUseDecision: CHATGPT_ORDINARY_BATTLE_CONTINUATION,

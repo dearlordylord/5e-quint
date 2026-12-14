@@ -224,6 +224,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "consumableHealingRecipient" as const,
       ),
       byBattleFillKind(
+        "cantripDamageTemporaryHitPointsRecipient",
+        () => "cantripDamageTemporaryHitPointsRecipient" as const,
+      ),
+      byBattleFillKind(
         "temporaryHitPointChoice",
         () => "temporaryHitPointChoice" as const,
       ),

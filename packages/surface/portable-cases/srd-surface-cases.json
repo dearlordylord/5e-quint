@@ -8714,7 +8714,13 @@
                   "mechanics": {
                     "family": "class_cantrip_damage_ability_modifier",
                     "cantripSourceClassName": "cleric",
-                    "ability": "wis"
+                    "ability": "wis",
+                    "improvement": {
+                      "kind": "cantrip_damage_temporary_hit_points",
+                      "atClassLevel": 14,
+                      "recipientRangeFeet": 60,
+                      "abilityModifierMultiplier": 2
+                    }
                   }
                 }
               ]

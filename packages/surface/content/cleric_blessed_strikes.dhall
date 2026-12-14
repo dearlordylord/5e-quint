@@ -8,9 +8,15 @@
 --   "Potent Spellcasting. Add your Wisdom modifier to the damage you deal with
 --   any Cleric cantrip."
 --
--- Level 14: Improved Blessed Strikes raises Divine Strike to 2d8, carried here
--- by the Cleric level table. Its Potent Spellcasting Temporary Hit Points are
--- not modeled yet.
+-- RAW (Classes / Cleric / Level 14: Improved Blessed Strikes):
+--   "The option you chose for Blessed Strikes grows more powerful."
+--   "Divine Strike. The extra damage of your Divine Strike increases to 2d8."
+--   "Potent Spellcasting. When you cast a Cleric cantrip and deal damage to a
+--   creature with it, you can give vitality to yourself or another creature
+--   within 60 feet of yourself, granting a number of Temporary Hit Points equal
+--   to twice your Wisdom modifier."
+--
+-- Both improvements are carried by the chosen option from Cleric level 14.
 let Mechanics =
       < DivineStrike :
           { family : Text
@@ -35,7 +41,16 @@ let Mechanics =
               }
           }
       | PotentSpellcasting :
-          { family : Text, cantripSourceClassName : Text, ability : Text }
+          { family : Text
+          , cantripSourceClassName : Text
+          , ability : Text
+          , improvement :
+              { kind : Text
+              , atClassLevel : Natural
+              , recipientRangeFeet : Natural
+              , abilityModifierMultiplier : Natural
+              }
+          }
       >
 
 let divineStrike =
@@ -67,6 +82,12 @@ let potentSpellcasting =
         { family = "class_cantrip_damage_ability_modifier"
         , cantripSourceClassName = "cleric"
         , ability = "wis"
+        , improvement =
+          { kind = "cantrip_damage_temporary_hit_points"
+          , atClassLevel = 14
+          , recipientRangeFeet = 60
+          , abilityModifierMultiplier = 2
+          }
         }
 
 in  { kind = "class_feature"

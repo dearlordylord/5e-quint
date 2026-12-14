@@ -6124,13 +6124,14 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/unit-feature-support.ts",
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts"
+        "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts",
+        "packages/battle-runtime/src/battle-reducer/cantrip-damage-temporary-hit-points.ts"
       ],
-      "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch. An optional class-level-gated range increase on the same shape (Improved Elemental Fury) increases the range of those cantrips with at least the minimum point range once, at spell admission, so every procedure that admits the cantrip reads the increased range.",
+      "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch. An optional class-level-gated range increase on the same shape (Improved Elemental Fury) increases the range of those cantrips with at least the minimum point range once, at spell admission, so every procedure that admits the cantrip reads the increased range. An optional class-level-gated Temporary Hit Point grant on the same shape (Improved Blessed Strikes) runs once per cast after a cantrip of that class deals damage to a creature: the caster gives twice the ability modifier to themselves or to another creature they place within range with a host distance fact, or declines, and a recipient with Temporary Hit Points chooses which to keep.",
       "taskRefs": [
         "U581-582"
       ],
-      "title": "Unit feature adds an ability modifier to the damage of one class's cantrips, and may increase their range",
+      "title": "Unit feature adds an ability modifier to the damage of one class's cantrips, and may increase their range or grant Temporary Hit Points when they deal damage",
       "verificationOwners": [
         {
           "kind": "qnt-proof",
@@ -6143,6 +6144,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-elemental-fury-cantrip-range.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-blessed-strikes-temporary-hit-points.test.ts"
         },
         {
           "kind": "focused-mbt",
@@ -29732,7 +29737,7 @@
           "Character finalization and level advancement retain the chosen option as a selected class-feature option on the Blessed Strikes Unit ref, so only the chosen option is executable",
           "Battle Unit support swaps in the chosen option's mechanics without authored-identity dispatch",
           "Divine Strike executes as an optional once-per-turn weapon-hit damage rider on the caster's own turn with a hit-time Necrotic-or-Radiant damage type choice, 1d8 from Cleric level 7 and 2d8 from Cleric level 14 (Improved Blessed Strikes)",
-          "Potent Spellcasting adds the caster's Wisdom modifier to the primary damage of cantrips cast through Cleric spellcasting"
+          "Potent Spellcasting adds the caster's Wisdom modifier to the primary damage of cantrips cast through Cleric spellcasting, and from Cleric level 14 (Improved Blessed Strikes) a Cleric cantrip that deals damage to a creature lets the caster grant Temporary Hit Points equal to twice their Wisdom modifier to themselves or another creature within 60 feet, once per cast"
         ],
         "tag": "supported-profile"
       },
@@ -29812,13 +29817,14 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts"
+            "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts",
+            "packages/battle-runtime/src/battle-reducer/cantrip-damage-temporary-hit-points.ts"
           ],
-          "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch. An optional class-level-gated range increase on the same shape (Improved Elemental Fury) increases the range of those cantrips with at least the minimum point range once, at spell admission, so every procedure that admits the cantrip reads the increased range.",
+          "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch. An optional class-level-gated range increase on the same shape (Improved Elemental Fury) increases the range of those cantrips with at least the minimum point range once, at spell admission, so every procedure that admits the cantrip reads the increased range. An optional class-level-gated Temporary Hit Point grant on the same shape (Improved Blessed Strikes) runs once per cast after a cantrip of that class deals damage to a creature: the caster gives twice the ability modifier to themselves or to another creature they place within range with a host distance fact, or declines, and a recipient with Temporary Hit Points chooses which to keep.",
           "taskRefs": [
             "U581-582"
           ],
-          "title": "Unit feature adds an ability modifier to the damage of one class's cantrips, and may increase their range",
+          "title": "Unit feature adds an ability modifier to the damage of one class's cantrips, and may increase their range or grant Temporary Hit Points when they deal damage",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -29831,6 +29837,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime-elemental-fury-cantrip-range.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-blessed-strikes-temporary-hit-points.test.ts"
             },
             {
               "kind": "focused-mbt",
@@ -30385,13 +30395,14 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/unit-feature-support.ts",
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts"
+            "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts",
+            "packages/battle-runtime/src/battle-reducer/cantrip-damage-temporary-hit-points.ts"
           ],
-          "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch. An optional class-level-gated range increase on the same shape (Improved Elemental Fury) increases the range of those cantrips with at least the minimum point range once, at spell admission, so every procedure that admits the cantrip reads the increased range.",
+          "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch. An optional class-level-gated range increase on the same shape (Improved Elemental Fury) increases the range of those cantrips with at least the minimum point range once, at spell admission, so every procedure that admits the cantrip reads the increased range. An optional class-level-gated Temporary Hit Point grant on the same shape (Improved Blessed Strikes) runs once per cast after a cantrip of that class deals damage to a creature: the caster gives twice the ability modifier to themselves or to another creature they place within range with a host distance fact, or declines, and a recipient with Temporary Hit Points chooses which to keep.",
           "taskRefs": [
             "U581-582"
           ],
-          "title": "Unit feature adds an ability modifier to the damage of one class's cantrips, and may increase their range",
+          "title": "Unit feature adds an ability modifier to the damage of one class's cantrips, and may increase their range or grant Temporary Hit Points when they deal damage",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -30404,6 +30415,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime-elemental-fury-cantrip-range.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-blessed-strikes-temporary-hit-points.test.ts"
             },
             {
               "kind": "focused-mbt",

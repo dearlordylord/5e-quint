@@ -169,6 +169,10 @@ import {
   spendReaction,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
+import {
+  creaturesDealtDamage,
+  settleCantripDamageTemporaryHitPoints,
+} from "./cantrip-damage-temporary-hit-points.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 
 type SaveMetamagicSelectionHole =
@@ -2155,7 +2159,47 @@ export function resolveSaveGateDamageSpellAct(input: {
   if (spentResources.tag !== "resolved") {
     return spentResources;
   }
-  const nextState = spentResources.state;
+  return settleSaveGateDamageCast({
+    input,
+    state: spentResources.state,
+    resolvedTargetDamages,
+    failedTargets,
+    objectDamages,
+    objectIgnitions,
+  });
+}
+
+/**
+ * The rest of a save-gated damage cast once its damage is dealt and its
+ * resources are spent: the Temporary Hit Points its damage grants, then the
+ * failed-save forced movement or the reactions to its damage.
+ */
+function settleSaveGateDamageCast(cast: {
+  readonly input: Parameters<typeof resolveSaveGateDamageSpellAct>[0];
+  readonly state: BattleState;
+  readonly resolvedTargetDamages: readonly {
+    readonly target: BattleCreatureState;
+    readonly damageAmount: number;
+  }[];
+  readonly failedTargets: readonly CombatantId[];
+  readonly objectDamages: readonly BattleObjectDamageOutcome[];
+  readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
+}): BattleResolutionResult {
+  const { input, resolvedTargetDamages } = cast;
+  const granted = settleCantripDamageTemporaryHitPoints({
+    state: cast.state,
+    subject: input.input.subject,
+    casterId: input.actorId,
+    spellRuleFacts: input.invocation.spellRuleFacts,
+    damagedCreatureIds: creaturesDealtDamage(
+      resolvedTargetDamages.map(({ target, damageAmount }) => ({
+        targetId: target.combatantId,
+        damageAmount,
+      })),
+    ),
+    fills: input.fillSet.cantripDamageTemporaryHitPoints,
+  });
+  if (granted.tag === "result") return granted.result;
   const afterDamageEvents = resolvedTargetDamages.map(
     ({ target, damageAmount }) => ({
       damageSourceId: input.actorId,
@@ -2169,14 +2213,14 @@ export function resolveSaveGateDamageSpellAct(input: {
     }),
   );
   const forcedMovement = resolveFailedSaveForcedReactionMovement({
-    state: nextState,
+    state: granted.state,
     subject: input.input.subject,
-    failedTargets,
+    failedTargets: cast.failedTargets,
     invocation: input.invocation,
     movementFill: input.fillSet.movement,
     afterDamageEvents,
-    objectDamages,
-    objectIgnitions,
+    objectDamages: cast.objectDamages,
+    objectIgnitions: cast.objectIgnitions,
     ...optionalProperty(
       "handledInterruptTrigger",
       input.input.handledInterruptTrigger,
@@ -2185,13 +2229,12 @@ export function resolveSaveGateDamageSpellAct(input: {
   if (forcedMovement !== null) {
     return forcedMovement;
   }
-
   return openAfterDamageSequenceInterruptWindow({
-    state: nextState,
+    state: granted.state,
     subject: input.input.subject,
     events: afterDamageEvents,
-    objectDamages,
-    objectIgnitions,
+    objectDamages: cast.objectDamages,
+    objectIgnitions: cast.objectIgnitions,
     droppedObjects: [],
     handledInterruptTrigger: input.input.handledInterruptTrigger,
   });

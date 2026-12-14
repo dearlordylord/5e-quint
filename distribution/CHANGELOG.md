@@ -2,6 +2,19 @@
 
 ## 0.2.0 — unreleased
 
+- A `class_cantrip_damage_ability_modifier` mechanic's `improvement` may also
+  be of kind `cantrip_damage_temporary_hit_points`: from `atClassLevel`, when
+  a cantrip of the class deals damage to a creature, the caster can grant
+  Temporary Hit Points equal to `abilityModifierMultiplier` times the
+  ability's modifier to themselves or another creature within
+  `recipientRangeFeet`. Cleric Blessed Strikes' Potent Spellcasting carries it
+  from Cleric level 14 (Improved Blessed Strikes: twice the Wisdom modifier,
+  60 feet). Battle asks the caster once per cast with a new
+  `cantripDamageTemporaryHitPointsRecipient` hole (decline, self, or another
+  creature with the table's distance), then a `temporaryHitPointChoice` hole
+  when the recipient already has Temporary Hit Points. The Battle profile's
+  `rangeIncrease` becomes `improvement` with a `kind`.
+
 - A `class_cantrip_damage_ability_modifier` mechanic may carry an
   `improvement` of kind `cantrip_range_increase`: from `atClassLevel`, the
   class's cantrips with a range of at least `minimumRangeFeet` have their range

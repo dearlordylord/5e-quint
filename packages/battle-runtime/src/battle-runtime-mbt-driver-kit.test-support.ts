@@ -18894,6 +18894,11 @@ function projectHole(hole: BattleHole): readonly MbtHole[] {
             "Generic Battle runtime MBT leaves potion recipients to the focused Potion of Healing witness.",
           );
         }),
+        Match.when({ kind: "cantripDamageTemporaryHitPointsRecipient" }, () => {
+          throw new Error(
+            "Generic Battle runtime MBT leaves cantrip damage Temporary Hit Point recipients to the focused Blessed Strikes witness.",
+          );
+        }),
         Match.when({ kind: "temporaryHitPointChoice" }, () => {
           throw new Error(
             "Generic battle runtime MBT leaves Temporary Hit Point choices to focused turn-boundary witnesses.",

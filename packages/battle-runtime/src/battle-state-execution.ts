@@ -7974,6 +7974,36 @@ export type BattleConsumableHealingRecipientHole = {
   readonly choices: readonly CombatantId[];
   readonly administerRangeFeet: MovementFeet;
 };
+/**
+ * Whether, and to whom, a caster gives the Temporary Hit Points their feature
+ * grants when a cantrip of their class deals damage to a creature: themselves
+ * or another creature within range of themselves (SRD 5.2.1 classes.md:
+ * Improved Blessed Strikes, Potent Spellcasting).
+ */
+export type BattleCantripDamageTemporaryHitPointsRecipientHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "cantripDamageTemporaryHitPointsRecipient";
+  readonly label: string;
+  readonly casterId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly grantedTemporaryHitPoints: Hp;
+  readonly recipientRangeFeet: MovementFeet;
+  /** The other creatures that could receive them, if within range. */
+  readonly otherCreatureChoices: readonly CombatantId[];
+};
+export type BattleCantripDamageTemporaryHitPointsRecipientFill = {
+  readonly kind: "cantripDamageTemporaryHitPointsRecipient";
+  readonly holeId: BattleHoleId;
+  readonly value:
+    | { readonly kind: "decline" }
+    | { readonly kind: "self" }
+    | {
+        readonly kind: "otherCreature";
+        readonly targetId: CombatantId;
+        readonly distanceFeet: MovementFeet;
+      };
+};
 export type BattleTemporaryHitPointChoiceHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -8540,6 +8570,7 @@ export type BattleHole =
   | BattleSelfRestorationChoiceHole
   | BattleStartTurnOccurrenceOrderHole
   | BattleConsumableHealingRecipientHole
+  | BattleCantripDamageTemporaryHitPointsRecipientHole
   | BattleTemporaryHitPointChoiceHole
   | BattleTurnStartHeroicInspirationChoiceHole
   | BattleTriggeredUseDecisionHole
@@ -8770,6 +8801,7 @@ export type BattleFill =
       readonly value: FlySpeedGrantEndFallWitness;
     }
   | BattleConsumableHealingRecipientFill
+  | BattleCantripDamageTemporaryHitPointsRecipientFill
   | BattleTemporaryHitPointChoiceFill
   | BattleTurnStartHeroicInspirationChoiceFill
   | BattleTriggeredUseDecisionFill

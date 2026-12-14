@@ -1251,6 +1251,20 @@ const ClassCantripRangeIncreaseSchema = Schema.Struct({
 });
 
 /**
+ * From a class level, when the caster deals damage to a creature with one of
+ * the class's cantrips, they can grant Temporary Hit Points equal to a
+ * multiple of the ability's modifier to themselves or another creature within
+ * range of themselves (SRD 5.2.1 classes.md: Improved Blessed Strikes,
+ * Potent Spellcasting).
+ */
+const ClassCantripDamageTemporaryHitPointsSchema = Schema.Struct({
+  kind: Schema.Literal("cantrip_damage_temporary_hit_points"),
+  atClassLevel: CharacterClassLevelSchema,
+  recipientRangeFeet: Schema.Literal(60),
+  abilityModifierMultiplier: Schema.Literal(2),
+});
+
+/**
  * Adds an ability modifier to the damage a class's cantrips deal (SRD 5.2.1
  * classes.md: Potent Spellcasting, a Blessed Strikes and Elemental Fury
  * option).
@@ -1259,7 +1273,12 @@ const classCantripDamageAbilityModifierMechanicsFields = codecFields({
   family: Schema.Literal("class_cantrip_damage_ability_modifier"),
   cantripSourceClassName: ClassNameSchema,
   ability: AbilitySchema,
-  improvement: exactOptional(ClassCantripRangeIncreaseSchema),
+  improvement: exactOptional(
+    Schema.Union([
+      ClassCantripRangeIncreaseSchema,
+      ClassCantripDamageTemporaryHitPointsSchema,
+    ]),
+  ),
 });
 type ClassCantripDamageAbilityModifierMechanicsCodec = Schema.Struct<
   typeof classCantripDamageAbilityModifierMechanicsFields

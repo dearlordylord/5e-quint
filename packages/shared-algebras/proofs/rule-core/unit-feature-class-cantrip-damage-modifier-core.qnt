@@ -12,6 +12,10 @@ module unitFeatureClassCantripDamageModifierCore {
   // - .references/srd-5.2.1/classes.md:3618: Improved Elemental Fury's
   //   Potent Spellcasting increases by 300 feet the range of a Druid cantrip
   //   with a range of 10 feet or greater.
+  // - .references/srd-5.2.1/classes.md:2257: Improved Blessed Strikes'
+  //   Potent Spellcasting: when you cast a Cleric cantrip and deal damage to
+  //   a creature with it, you can grant yourself or another creature within
+  //   60 feet Temporary Hit Points equal to twice your Wisdom modifier.
   // - UBIQUITOUS_LANGUAGE.md: Spellcasting, Cantrip, Damage, Ability Modifier.
 
   type ClassCantripDamageFacts = {
@@ -49,4 +53,37 @@ module unitFeatureClassCantripDamageModifierCore {
     if (classCantripRangeIncreaseApplies(facts))
       facts.rangeFeet + facts.rangeIncreaseFeet
     else facts.rangeFeet
+
+  type ClassCantripTemporaryHitPointsFacts = {
+    isCantrip: bool,
+    castThroughFeatureClass: bool,
+    classLevel: int,
+    improvementClassLevel: int,
+    abilityModifier: int,
+    abilityModifierMultiplier: int,
+    damagedCreatureCount: int,
+  }
+
+  // One grant per cast, however many creatures the cantrip damages.
+  pure def classCantripTemporaryHitPoints(facts: ClassCantripTemporaryHitPointsFacts): int =
+    if (facts.isCantrip and facts.castThroughFeatureClass and
+        facts.classLevel >= facts.improvementClassLevel and
+        facts.damagedCreatureCount > 0 and facts.abilityModifier > 0)
+      facts.abilityModifierMultiplier * facts.abilityModifier
+    else 0
+
+  type ClassCantripTemporaryHitPointsRecipient =
+    | Declined
+    | Caster
+    | OtherCreature(int)
+
+  pure def classCantripTemporaryHitPointsRecipientAllowed(
+    recipient: ClassCantripTemporaryHitPointsRecipient,
+    recipientRangeFeet: int,
+  ): bool =
+    match recipient {
+      | Declined => true
+      | Caster => true
+      | OtherCreature(distanceFeet) => distanceFeet >= 0 and distanceFeet <= recipientRangeFeet
+    }
 }

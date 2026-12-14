@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 230,
+    "total": 232,
     "bySubject": {
-      "battle-hole-family": 113,
-      "battle-fill-kind": 72,
+      "battle-hole-family": 114,
+      "battle-fill-kind": 73,
       "battle-subject-kind": 45
     },
     "byClassification": {
       "semantic-frontier": 171,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 59,
+      "table-owned-fact": 61,
       "unsupported-dead-branch": 0
     }
   },
@@ -10665,6 +10665,30 @@
       "followUpTaskIds": [],
       "id": "consumableHealingRecipient",
       "reason": "The table confirms that the selected creature swallows the exact offered potion and supplies distance for another creature. Battle owns the range bound, action payment, vial custody and healing settlement.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "cantripDamageTemporaryHitPointsRecipient",
+      "id": "BattleCantripDamageTemporaryHitPointsRecipientHole",
+      "reason": "Battle offers the Temporary Hit Points a caster's feature grants once a cantrip of that class deals damage to a creature. The caster gives them to themselves or another creature, or declines; the table supplies the distance to another creature.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
+      "fillKind": "cantripDamageTemporaryHitPointsRecipient",
+      "followUpTaskIds": [],
+      "id": "cantripDamageTemporaryHitPointsRecipient",
+      "reason": "The caster chooses themselves, another offered creature with its table-supplied distance, or no recipient. Battle owns the range bound, the once-per-cast grant and the Temporary Hit Point settlement.",
       "subject": "battle-fill-kind"
     },
     {

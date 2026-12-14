@@ -36,6 +36,10 @@ import {
   maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
+import {
+  creaturesDealtDamage,
+  settleCantripDamageTemporaryHitPoints,
+} from "./cantrip-damage-temporary-hit-points.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
@@ -317,8 +321,22 @@ function settleSpellAttackSequenceCast(
   if (spent.tag !== "resolved") {
     return spent;
   }
-  const afterDamageReactionWindow = openAfterDamageSequenceInterruptWindow({
+  const granted = settleCantripDamageTemporaryHitPoints({
     state: spent.state,
+    subject: input.input.subject,
+    casterId: input.actorId,
+    spellRuleFacts: input.invocation.spellRuleFacts,
+    damagedCreatureIds: creaturesDealtDamage(
+      afterDamageEvents.map(({ damagedId, damageAmount }) => ({
+        targetId: damagedId,
+        damageAmount,
+      })),
+    ),
+    fills: input.fillSet.cantripDamageTemporaryHitPoints,
+  });
+  if (granted.tag === "result") return granted.result;
+  const afterDamageReactionWindow = openAfterDamageSequenceInterruptWindow({
+    state: granted.state,
     subject: input.input.subject,
     events: afterDamageEvents,
     objectDamages,

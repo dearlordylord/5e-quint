@@ -2719,6 +2719,26 @@ const ConsumableHealingRecipientHoleSchema = Schema.Struct({
   administerRangeFeet: MovementFeet,
 });
 
+const CantripDamageTemporaryHitPointsRecipientValueSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("decline") }),
+  Schema.Struct({ kind: Schema.Literal("self") }),
+  Schema.Struct({
+    kind: Schema.Literal("otherCreature"),
+    targetId: CombatantId,
+    distanceFeet: MovementFeet,
+  }),
+]);
+
+const CantripDamageTemporaryHitPointsRecipientHoleSchema = Schema.Struct({
+  ...BattleHoleBaseSchema,
+  kind: Schema.Literal("cantripDamageTemporaryHitPointsRecipient"),
+  casterId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  grantedTemporaryHitPoints: HpSchema,
+  recipientRangeFeet: MovementFeet,
+  otherCreatureChoices: Schema.Array(CombatantId),
+});
+
 function pairedBattleHoleSchemaFromLabeled<
   const Fields extends Schema.Struct.Fields & { readonly label: Schema.Top },
 >(labeled: Schema.Struct<Fields>) {
@@ -2874,6 +2894,9 @@ const AdditionalStructuralHolePayloadMembers = [
   pairedBattleHoleSchemaFromLabeled(EndTurnOccurrenceOrderHoleSchema),
   pairedBattleHoleSchemaFromLabeled(SelfRestorationChoiceHoleSchema),
   pairedBattleHoleSchemaFromLabeled(ConsumableHealingRecipientHoleSchema),
+  pairedBattleHoleSchemaFromLabeled(
+    CantripDamageTemporaryHitPointsRecipientHoleSchema,
+  ),
 ] as const;
 
 const BattleSpellSaveCoverSchema = Schema.Union([
@@ -5343,6 +5366,11 @@ type BattleFillEncoded =
       readonly value: (typeof ConsumableHealingRecipientValueSchema)["Encoded"];
     }
   | {
+      readonly kind: "cantripDamageTemporaryHitPointsRecipient";
+      readonly holeId: string;
+      readonly value: (typeof CantripDamageTemporaryHitPointsRecipientValueSchema)["Encoded"];
+    }
+  | {
       readonly kind: "temporaryHitPointChoice";
       readonly holeId: string;
       readonly value: (typeof BATTLE_TEMPORARY_HIT_POINT_CHOICES)[number];
@@ -6724,6 +6752,11 @@ export const BattleFillSchema: Schema.Codec<
       kind: Schema.Literal("consumableHealingRecipient"),
       holeId: BattleHoleIdSchema,
       value: ConsumableHealingRecipientValueSchema,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("cantripDamageTemporaryHitPointsRecipient"),
+      holeId: BattleHoleIdSchema,
+      value: CantripDamageTemporaryHitPointsRecipientValueSchema,
     }),
     Schema.Struct({
       kind: Schema.Literal("temporaryHitPointChoice"),
@@ -9917,6 +9950,9 @@ function serializedBattleHoleExecutionReferences(
       ],
       startTurnOccurrenceOrder: () => [],
       consumableHealingRecipient: noSerializedExecutionReferences,
+      cantripDamageTemporaryHitPointsRecipient: (value) => [
+        source(value.sourceProcedureRef, value.casterId),
+      ],
       temporaryHitPointChoice: (value) => [
         source(value.sourceProcedureRef, value.sourceCombatantId),
         ...(value.effectRef !== undefined

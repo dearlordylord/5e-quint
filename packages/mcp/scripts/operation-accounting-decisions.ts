@@ -1962,6 +1962,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    cantripDamageTemporaryHitPointsRecipient: account(
+      "continuation",
+      "cantripDamageTemporaryHitPointsRecipient",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     temporaryHitPointChoice: account(
       "continuation",
       "temporaryHitPointChoice",

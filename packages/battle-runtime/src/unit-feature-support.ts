@@ -54,6 +54,7 @@ import type {
   AttackDamageRiderMechanics,
   ActionRestriction,
   AreaShapeSpec,
+  ClassCantripDamageAbilityModifierMechanics,
   ClassName,
   DiceAmount,
   DiceDelta,
@@ -1130,17 +1131,35 @@ export type BattlePotentCantripSupportProfile = {
 export type ClassCantripDamageModifierProfile = {
   readonly className: ClassName;
   readonly ability: Ability;
-  readonly rangeIncrease?: ClassCantripRangeIncreaseProfile;
+  /** What the feature adds from a higher level in the class. */
+  readonly improvement?: ClassCantripImprovementProfile;
 };
+export type ClassCantripImprovementProfile =
+  | ClassCantripRangeIncreaseProfile
+  | ClassCantripDamageTemporaryHitPointsProfile;
 /**
  * From a class level, the class's cantrips with a range of at least the
  * minimum have their range increased (SRD 5.2.1 classes.md: Improved Elemental
  * Fury, Potent Spellcasting).
  */
 export type ClassCantripRangeIncreaseProfile = {
+  readonly kind: "rangeIncrease";
   readonly atClassLevel: CharacterClassLevel;
   readonly minimumRangeFeet: 10;
   readonly rangeIncreaseFeet: 300;
+};
+/**
+ * From a class level, dealing damage to a creature with one of the class's
+ * cantrips lets the caster grant Temporary Hit Points equal to a multiple of
+ * the ability's modifier to themselves or another creature within range of
+ * themselves (SRD 5.2.1 classes.md: Improved Blessed Strikes, Potent
+ * Spellcasting).
+ */
+export type ClassCantripDamageTemporaryHitPointsProfile = {
+  readonly kind: "damageTemporaryHitPoints";
+  readonly atClassLevel: CharacterClassLevel;
+  readonly recipientRangeFeet: 60;
+  readonly abilityModifierMultiplier: 2;
 };
 export type BattleClassCantripDamageModifierSupportProfile = {
   readonly kind: typeof CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE;
@@ -7459,16 +7478,32 @@ function classCantripDamageModifierProfileForUnit(
           ...(unit.mechanics.improvement === undefined
             ? {}
             : {
-                rangeIncrease: {
-                  atClassLevel: unit.mechanics.improvement.atClassLevel,
-                  minimumRangeFeet: unit.mechanics.improvement.minimumRangeFeet,
-                  rangeIncreaseFeet:
-                    unit.mechanics.improvement.rangeIncreaseFeet,
-                },
+                improvement: classCantripImprovementProfile(
+                  unit.mechanics.improvement,
+                ),
               }),
         },
       }
     : null;
+}
+
+function classCantripImprovementProfile(
+  improvement: NonNullable<
+    ClassCantripDamageAbilityModifierMechanics["improvement"]
+  >,
+): ClassCantripImprovementProfile {
+  return Match.value(improvement).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      cantrip_range_increase: ({ kind: _kind, ...range }) => ({
+        kind: "rangeIncrease" as const,
+        ...range,
+      }),
+      cantrip_damage_temporary_hit_points: ({ kind: _kind, ...grant }) => ({
+        kind: "damageTemporaryHitPoints" as const,
+        ...grant,
+      }),
+    }),
+  );
 }
 
 const GRAPPLER_PUNCH_AND_GRAB_TRIGGER = {

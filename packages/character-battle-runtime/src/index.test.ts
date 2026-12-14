@@ -2394,7 +2394,16 @@ describe("Character Sheet battle handoff", () => {
       "class_cantrip_damage_ability_modifier",
       {
         kind: "classCantripDamageModifier",
-        classCantripDamageModifier: { className: "cleric", ability: "wis" },
+        classCantripDamageModifier: {
+          className: "cleric",
+          ability: "wis",
+          improvement: {
+            kind: "damageTemporaryHitPoints",
+            atClassLevel: 14,
+            recipientRangeFeet: 60,
+            abilityModifierMultiplier: 2,
+          },
+        },
       },
     ],
     [
@@ -2412,7 +2421,8 @@ describe("Character Sheet battle handoff", () => {
         classCantripDamageModifier: {
           className: "druid",
           ability: "wis",
-          rangeIncrease: {
+          improvement: {
+            kind: "rangeIncrease",
             atClassLevel: 15,
             minimumRangeFeet: 10,
             rangeIncreaseFeet: 300,

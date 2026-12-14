@@ -1251,11 +1251,30 @@ function traceClassCantripDamageAbilityModifierMechanics(
       `${m.ability} to damage` +
       (m.improvement === undefined
         ? ""
-        : `\nfrom level ${m.improvement.atClassLevel}: range ` +
-          `${m.improvement.minimumRangeFeet}+ ft increased by ` +
-          `${m.improvement.rangeIncreaseFeet} ft`),
+        : `\nfrom level ${m.improvement.atClassLevel}: ` +
+          classCantripImprovementLabel(m.improvement)),
   });
   return modifierId;
+}
+
+function classCantripImprovementLabel(
+  improvement: NonNullable<
+    Extract<
+      ClassFeatureMechanics,
+      { readonly family: "class_cantrip_damage_ability_modifier" }
+    >["improvement"]
+  >,
+): string {
+  return Match.value(improvement).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      cantrip_range_increase: (range) =>
+        `range ${range.minimumRangeFeet}+ ft increased by ` +
+        `${range.rangeIncreaseFeet} ft`,
+      cantrip_damage_temporary_hit_points: (grant) =>
+        `damage grants ${grant.abilityModifierMultiplier}x modifier ` +
+        `Temporary Hit Points within ${grant.recipientRangeFeet} ft`,
+    }),
+  );
 }
 
 export function traceSaveDamageReplacementMechanics(

@@ -53,4 +53,34 @@ module unitFeatureClassCantripDamageModifierCoreExamples {
       assert(classCantripRangeFeet({ ...improvedElementalFuryPoisonSpray, isCantrip: false }) == 30),
     }
   }
+
+  pure val improvedBlessedStrikesSacredFlame = {
+    isCantrip: true,
+    castThroughFeatureClass: true,
+    classLevel: 14,
+    improvementClassLevel: 14,
+    abilityModifier: 3,
+    abilityModifierMultiplier: 2,
+    damagedCreatureCount: 1,
+  }
+
+  run test_class_cantrip_temporary_hit_points_once_per_damaging_cast = {
+    all {
+      assert(classCantripTemporaryHitPoints(improvedBlessedStrikesSacredFlame) == 6),
+      assert(classCantripTemporaryHitPoints({ ...improvedBlessedStrikesSacredFlame, damagedCreatureCount: 3 }) == 6),
+      assert(classCantripTemporaryHitPoints({ ...improvedBlessedStrikesSacredFlame, damagedCreatureCount: 0 }) == 0),
+      assert(classCantripTemporaryHitPoints({ ...improvedBlessedStrikesSacredFlame, classLevel: 13 }) == 0),
+      assert(classCantripTemporaryHitPoints({ ...improvedBlessedStrikesSacredFlame, castThroughFeatureClass: false }) == 0),
+      assert(classCantripTemporaryHitPoints({ ...improvedBlessedStrikesSacredFlame, abilityModifier: 0 }) == 0),
+    }
+  }
+
+  run test_class_cantrip_temporary_hit_points_go_to_the_caster_or_a_creature_within_range = {
+    all {
+      assert(classCantripTemporaryHitPointsRecipientAllowed(Caster, 60)),
+      assert(classCantripTemporaryHitPointsRecipientAllowed(Declined, 60)),
+      assert(classCantripTemporaryHitPointsRecipientAllowed(OtherCreature(60), 60)),
+      assert(not(classCantripTemporaryHitPointsRecipientAllowed(OtherCreature(61), 60))),
+    }
+  }
 }

@@ -326,12 +326,21 @@ export const ClassCantripDamageModifierProcedureExecutionSchema = Schema.Struct(
     classCantripDamageModifier: Schema.Struct({
       className: ClassNameSchema,
       ability: AbilitySchema,
-      rangeIncrease: Schema.optionalKey(
-        Schema.Struct({
-          atClassLevel: CharacterClassLevelSchema,
-          minimumRangeFeet: Schema.Literal(10),
-          rangeIncreaseFeet: Schema.Literal(300),
-        }),
+      improvement: Schema.optionalKey(
+        Schema.Union([
+          Schema.Struct({
+            kind: Schema.Literal("rangeIncrease"),
+            atClassLevel: CharacterClassLevelSchema,
+            minimumRangeFeet: Schema.Literal(10),
+            rangeIncreaseFeet: Schema.Literal(300),
+          }),
+          Schema.Struct({
+            kind: Schema.Literal("damageTemporaryHitPoints"),
+            atClassLevel: CharacterClassLevelSchema,
+            recipientRangeFeet: Schema.Literal(60),
+            abilityModifierMultiplier: Schema.Literal(2),
+          }),
+        ]),
       ),
     }),
   },
