@@ -276,7 +276,14 @@ function pointCostTerms(
       "Resource exchange has no point cost for a Spell Slot of that level.",
     );
   }
-  const ownerLevel = resourceExchangeFeatureOwnerLevel(input);
+  const unit = getRequiredUnit(input.unitLibrary, input.featureUnitId);
+  /* v8 ignore next -- @preserve -- Internal invariant: the exchange was read from this installed feature. */
+  if (Result.isFailure(unit)) return Result.fail(unit.failure);
+  const ownerLevel = resourceExchangeFeatureOwnerLevel({
+    build: input.sheet.build,
+    unitLibrary: input.unitLibrary,
+    unit: unit.success,
+  });
   /* v8 ignore next -- @preserve -- Malformed admitted build: an earned class feature's class is in progression. */
   if (Result.isFailure(ownerLevel)) return Result.fail(ownerLevel.failure);
   if (ownerLevel.success < cost.minimumClassLevel) {

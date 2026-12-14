@@ -231,6 +231,9 @@ test("Font of Magic's exchanges trade Spell Slots and points through the shared 
   );
   expect(sorceryPointsExpended(created)).toBe(3);
   expect(
-    created.createdSpellSlots.map((slot) => [slot.spellLevel, slot.count]),
+    (created.createdSpellSlots ?? []).map((slot) => [
+      slot.spellLevel,
+      slot.count,
+    ]),
   ).toEqual([[1, 1]]);
 });

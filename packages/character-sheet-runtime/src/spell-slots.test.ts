@@ -678,6 +678,33 @@ describe("Character Sheet runtime / spell slots", () => {
     });
   });
 
+  test("a saved sheet holds only created slots its Sorcerer level can create", () => {
+    const retained = savedCharacterSheetFixture({
+      characterId: "character:sorcerer-saved-created-gate",
+      build: buildFor("sorcerer", 2),
+    });
+    const withCreatedSlot = (spellLevel: number) =>
+      parseCharacterSheet(
+        {
+          ...retained,
+          sheet: {
+            ...retained.sheet,
+            createdSpellSlots: [{ spellLevel, count: 1, expended: 0 }],
+          },
+        },
+        unitLibrary,
+      );
+
+    expect(withCreatedSlot(1)._tag).toBe("Success");
+    expect(withCreatedSlot(2)).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message:
+          "Created Spell Slot state must match a Spell Slot level an earned feature creates.",
+      },
+    });
+  });
+
   test("adds another created slot at an existing created level", () => {
     const sheet = requireSuccess(
       rebuildCharacterSheetFixture({

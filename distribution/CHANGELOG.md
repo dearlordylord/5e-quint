@@ -56,7 +56,9 @@ resourceUnitId, points: { kind: "equal_to_spent_spell_slot_level" } }` or
   so their failure messages are the shared exchange's.
   `CharacterBuildSorcererFontOfMagicFacts` drops `spellSlotCreation`, and
   `fontOfMagicSpellSlotCreationOption` is removed: the cost table is read from
-  the record.
+  the record. Saved battles and Play Session continuations hold Font of Magic's
+  record in their Sorcery Point resource, so ones saved with `operations` must
+  be migrated by hand to the two `exchanges`.
 
 - Breaking: one resource recovery record. A `ResourceRecovery`
   (`ResourceRecoverySchema`) names when a feature recovers (a finished rest,

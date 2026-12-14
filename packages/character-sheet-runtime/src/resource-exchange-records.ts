@@ -9,7 +9,6 @@ import { projectCharacterSheetClassFeature } from "./character-feature-projectio
 import { classFeatureOwnerLevel } from "./resources.ts";
 import {
   characterSheetIssue,
-  getRequiredUnit,
   type CharacterSheet,
   type CharacterSheetIssue,
   type CharacterSheetRestFeatureUse,
@@ -35,21 +34,21 @@ export function featureResourceExchanges(
     : [];
 }
 
-/** The level of the class whose feature makes the exchange. */
+/**
+ * The level of the class whose feature makes the exchange. It prices a slot
+ * when an exchange creates it and decides later whether the sheet may hold it.
+ */
 export function resourceExchangeFeatureOwnerLevel(input: {
-  readonly sheet: CharacterSheet<SheetBuildHistory>;
+  readonly build: CharacterSheet<SheetBuildHistory>["build"];
   readonly unitLibrary: UnitCatalog;
-  readonly featureUnitId: UnitRecord["id"];
+  readonly unit: UnitRecord;
 }): Result.Result<number, CharacterSheetIssue> {
-  const unit = getRequiredUnit(input.unitLibrary, input.featureUnitId);
-  /* v8 ignore next -- @preserve -- Internal invariant: the exchange was read from this installed feature. */
-  if (Result.isFailure(unit)) return Result.fail(unit.failure);
-  const projection = projectCharacterSheetClassFeature(unit.success);
+  const projection = projectCharacterSheetClassFeature(input.unit);
   return Option.isNone(projection)
     ? /* v8 ignore next -- @preserve -- Internal invariant: only a class feature's record carries a priced exchange. */
       characterSheetIssue("Resource exchange requires a class feature.")
     : classFeatureOwnerLevel(
-        { build: input.sheet.build, unitLibrary: input.unitLibrary },
+        { build: input.build, unitLibrary: input.unitLibrary },
         projection.value,
       );
 }
@@ -143,10 +142,7 @@ function affordableCreatedSpellSlotLevels(
     readonly minimumClassLevel: number;
   }[],
 ): readonly number[] {
-  const projection = projectCharacterSheetClassFeature(unit);
-  /* v8 ignore next -- @preserve -- Internal invariant: only a class feature's record carries a priced exchange. */
-  if (Option.isNone(projection)) return [];
-  const ownerLevel = classFeatureOwnerLevel(input, projection.value);
+  const ownerLevel = resourceExchangeFeatureOwnerLevel({ ...input, unit });
   /* v8 ignore next -- @preserve -- Malformed admitted build: an earned class feature's class is in progression. */
   if (Result.isFailure(ownerLevel)) return [];
   return costs
