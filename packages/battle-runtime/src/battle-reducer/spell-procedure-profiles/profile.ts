@@ -204,7 +204,8 @@ function classCantripModifiersFor(
  * The ability modifiers the caster's features add to the damage of a cantrip
  * cast through their spellcasting for a class: "Add your Wisdom modifier to the
  * damage you deal with any Cleric cantrip" (SRD 5.2.1 classes.md: Potent
- * Spellcasting).
+ * Spellcasting). Only the cantrip's own damage rolls take it, not a weapon
+ * attack the cantrip changes (ASSUMPTIONS.md A91).
  */
 function classCantripDamageBonus(ctx: CharacterSpellAdmissionContext): number {
   const source = ctx.castingSource;

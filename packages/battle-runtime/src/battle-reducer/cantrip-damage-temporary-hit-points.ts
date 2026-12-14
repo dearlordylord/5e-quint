@@ -7,7 +7,7 @@
 // to twice your Wisdom modifier."
 //
 // One grant per cast, whatever the number of creatures damaged; no grant when
-// the cast deals no damage to a creature.
+// the cast deals no damage to a creature (ASSUMPTIONS.md A92).
 
 import {
   holeId,
