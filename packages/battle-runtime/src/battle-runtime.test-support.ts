@@ -11,10 +11,12 @@ import type {
   BattleSimultaneousEffectOrderFill,
   BattleSimultaneousEffectRef,
   TriggeredUseChoice,
+  BattleTargetSpatialFact,
 } from "./battle-state-execution.ts";
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import { ATTACK_DAMAGE_USE_LABEL } from "./battle-reducer/attack-damage-use-label.ts";
 import { ATTACK_HIT_EFFECT_SPELL_USE_LABEL } from "./battle-reducer/attack-hit-effect-spells.ts";
+import { retaliationReactionAttackTrigger } from "./battle-reducer/interrupt-execution.ts";
 import type { WeaponMasteryPropertySupportProfile } from "./unit-feature-execution-constants.ts";
 import type { SpeedModifierFeature } from "./active-effect/speed-modifier.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -7506,4 +7508,47 @@ export function applyIsolatedHpDamageForTest(
     damageAmount,
     ...context,
   }).damaged;
+}
+
+/** The procedure ref of a combatant's Retaliation, found by its execution. */
+export function retaliationProcedureRefForTest(
+  state: BattleState,
+  reactorId: CombatantId,
+): BattleProcedureExecutionRef {
+  const reactor = state.combatants.get(reactorId);
+  const binding =
+    reactor?.origin.kind === "character"
+      ? reactor.origin.execution.procedureBindings.find(
+          (candidate) => retaliationReactionAttackTrigger(candidate) !== null,
+        )
+      : undefined;
+  if (binding === undefined) {
+    throw new Error(`Expected ${reactorId} to have a Retaliation binding.`);
+  }
+  return binding.procedureRef;
+}
+
+/** The table's report that a damage source is within 5 feet of a Retaliation reactor. */
+export function retaliationDamageSourceFactForTest(
+  state: BattleState,
+  input: {
+    readonly reactorId: CombatantId;
+    readonly damageSourceId: CombatantId;
+    /** A ref for a reactor without Retaliation; otherwise its own binding's. */
+    readonly sourceProcedureRef?: BattleProcedureExecutionRef | undefined;
+  },
+): Extract<
+  BattleTargetSpatialFact,
+  { readonly kind: "damageSourceWithinReactionRange" }
+> {
+  return {
+    kind: "damageSourceWithinReactionRange",
+    reactorId: input.reactorId,
+    damageSourceId: input.damageSourceId,
+    sourceProcedureRef:
+      input.sourceProcedureRef ??
+      retaliationProcedureRefForTest(state, input.reactorId),
+    rangeFeet: movementFeet(5),
+    reactorCanSeeSource: false,
+  };
 }

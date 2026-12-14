@@ -74,5 +74,5 @@ export function attackHitSpellCastReactionFactsFromFills(
 function isSpellCastReactionFact(
   fact: BattleTargetSpatialFact,
 ): fact is BattleSpellCastReactionFact {
-  return fact.kind === "spellCastInterruptionTriggerCasterVisibleWithinRange";
+  return fact.kind === "spellCasterWithinReactionRange";
 }

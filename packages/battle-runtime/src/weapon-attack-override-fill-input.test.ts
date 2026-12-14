@@ -19,17 +19,18 @@ type TargetSpatialFactsFill = Extract<
 >;
 type CounterspellTriggerFact = Extract<
   TargetSpatialFactsFill["spatialFacts"][number],
-  { readonly kind: "spellCastInterruptionTriggerCasterVisibleWithinRange" }
+  { readonly kind: "spellCasterWithinReactionRange" }
 >;
 
 const spellCastInterruptionReactionTriggerFact: CounterspellTriggerFact = {
-  kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+  kind: "spellCasterWithinReactionRange",
   reactorId: spellTargetId,
   casterId: spellCasterId,
   sourceProcedureRef: battleProcedureExecutionRefForTest(
     "spellCastInterruptionReaction",
   ),
   rangeFeet: movementFeet(60),
+  reactorCanSeeCaster: true,
 };
 
 function reactionFactsFill(

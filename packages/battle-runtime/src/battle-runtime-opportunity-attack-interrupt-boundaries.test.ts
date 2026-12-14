@@ -66,6 +66,7 @@ import {
   type CombatantId,
   wizardId,
   wizardSpellcasting,
+  retaliationDamageSourceFactForTest,
 } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-hit-point-state.ts";
@@ -363,11 +364,10 @@ function startRetaliationAfterSkeletonOpportunityAttack(
     kind: "targetSpatialFacts",
     holeId: ATTACK_TARGET_HOLE_ID,
     spatialFacts: [
-      {
-        kind: "retaliationDamagerWithinFiveFeet",
-        damagedId: fighterId,
+      retaliationDamageSourceFactForTest(awaitingOpportunity.state, {
+        reactorId: fighterId,
         damageSourceId: skeletonId,
-      },
+      }),
     ],
   };
   const rolled = resolveBattleSubject({

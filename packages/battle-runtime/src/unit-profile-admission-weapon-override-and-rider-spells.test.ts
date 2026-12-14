@@ -285,7 +285,7 @@ describe("SRDINV84H deterministic Shillelagh weapon override admission", () => {
           holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
           spatialFacts: [
             {
-              kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+              kind: "spellCasterWithinReactionRange",
               reactorId: spellTargetId,
               casterId: spellCasterId,
               sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -298,6 +298,7 @@ describe("SRDINV84H deterministic Shillelagh weapon override admission", () => {
                 ),
               ),
               rangeFeet: movementFeet(60),
+              reactorCanSeeCaster: true,
             },
           ],
         },

@@ -307,6 +307,9 @@ describe("SR-04G-A3 static spell procedure admission", () => {
         "S",
         "M",
       ]);
+      expect(counterspell.admitted.facts.triggerRequiresVisibleCaster).toBe(
+        true,
+      );
       expect(counterspell.admitted.facts.ability).toBe("con");
       expect(counterspell.admitted.facts.dc).toEqual({
         kind: "caster_spell_save_dc",

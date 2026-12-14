@@ -1055,7 +1055,7 @@ describe("battle runtime: Hunter's Mark and Hex", () => {
           holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
           spatialFacts: [
             {
-              kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+              kind: "spellCasterWithinReactionRange",
               reactorId: skeletonId,
               casterId: fighterId,
               sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -1068,6 +1068,7 @@ describe("battle runtime: Hunter's Mark and Hex", () => {
                 ),
               ),
               rangeFeet: movementFeet(60),
+              reactorCanSeeCaster: true,
             },
           ],
         },

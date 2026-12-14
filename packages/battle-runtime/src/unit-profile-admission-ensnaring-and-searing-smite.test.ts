@@ -1626,7 +1626,7 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
         spatialFacts: [
           ...(targetFill.spatialFacts ?? []),
           {
-            kind: "reactionSpellDamagerVisibleWithinRange" as const,
+            kind: "damageSourceWithinReactionRange" as const,
             reactorId: spellTargetId,
             damageSourceId: spellCasterId,
             sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -1635,6 +1635,7 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
               spellSlotInvocationRef(hellishRebukeUnitId, 1, "saveGatedDamage"),
             ),
             rangeFeet: movementFeet(60),
+            reactorCanSeeSource: true,
           },
         ],
       },

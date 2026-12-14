@@ -11,6 +11,32 @@
   damage's `afterDamageSequenceWithPrimaryAttackFollowUp`. As with the other
   uses at a hit, a Reaction attack's Cunning Strike opens none.
 
+- Breaking: the host fact `spellCastInterruptionTriggerCasterVisibleWithinRange`
+  is replaced by `spellCasterWithinReactionRange`: the caster is within the
+  range of the reactor's spell-cast Reaction (`sourceProcedureRef`,
+  `rangeFeet`), with `reactorCanSeeCaster`. A spell-cast interruption Reaction
+  now reads from its record whether the caster must be seen: Counterspell's
+  trigger says `requiresVisibleCaster`, so it is offered only when the reactor
+  can see the caster. A spell-cast interruption invocation carries
+  `triggerRequiresVisibleCaster`; saved battles and Play Session continuations
+  that hold such an invocation or the old fact must be migrated by hand.
+
+- Breaking: the host facts `retaliationDamagerWithinFiveFeet` and
+  `reactionSpellDamagerVisibleWithinRange` are replaced by one
+  `damageSourceWithinReactionRange` fact: the damage source is within the
+  range of the reactor's damage-taken Reaction (`sourceProcedureRef`,
+  `rangeFeet`), with `reactorCanSeeSource`. Each Reaction now checks the
+  trigger from its own record: Retaliation reads its 5-foot range (no sight
+  needed) instead of a fixed 5, and Hellish Rebuke needs the source seen.
+  A Reaction spell whose trigger is damage from a creature within a stated
+  range no greater than the spell's range is now supported, not only one at
+  60 feet. Persisted shapes change too: Retaliation's procedure execution
+  `trigger` is now `{ kind: "takesDamageFromCreature", rangeFeet,
+requiresVisibleSource }`, and a Reaction save-gated damage `castingTime`
+  carries its `trigger`. Saved battles and Play Session continuations that
+  hold a Retaliation binding, a Reaction save-gated damage spell, or either
+  old fact must be migrated by hand.
+
 - MCP tool guidance omits repeated schema and validation instructions while
   retaining task, ownership and discovery guidance. Accepted arguments and
   runtime behavior remain unchanged.

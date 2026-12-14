@@ -1222,11 +1222,12 @@ describe("canonical Play Session continuation codec", () => {
       spatialFacts: [
         ...(targetChoice.spatialFacts ?? []),
         {
-          kind: "reactionSpellDamagerVisibleWithinRange",
+          kind: "damageSourceWithinReactionRange",
           reactorId: wizardId,
           damageSourceId: fighterId,
           sourceProcedureRef: hellishRebuke,
           rangeFeet: movementFeet(60),
+          reactorCanSeeSource: true,
         },
       ],
     });

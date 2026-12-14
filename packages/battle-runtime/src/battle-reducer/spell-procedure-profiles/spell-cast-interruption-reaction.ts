@@ -145,6 +145,7 @@ type SpellCastInterruptionMechanicsFacts = {
   readonly level: SpellLevel;
   readonly range: SpellCastInterruptionRange;
   readonly triggerComponents: readonly ("V" | "S" | "M")[];
+  readonly triggerRequiresVisibleCaster: boolean;
   readonly ability: "con";
   readonly dc: SpellCastInterruptionDc;
 };
@@ -273,6 +274,7 @@ function admitSpellCastInterruption(
               procedure: "spellCastInterruptionReaction",
 
               triggerComponents: facts.triggerComponents,
+              triggerRequiresVisibleCaster: facts.triggerRequiresVisibleCaster,
               ability: facts.ability,
               dc: facts.dc,
               targeting: { kind: "singleCombatant" },
@@ -680,6 +682,7 @@ type SpellCastInterruptionRequiredFacts =
       readonly range: SpellCastInterruptionRange;
       readonly phase: SpellCastInterruptionSaveGate;
       readonly triggerComponents: readonly ("V" | "S" | "M")[];
+      readonly triggerRequiresVisibleCaster: boolean;
       readonly ability: "con";
       readonly dc: SpellCastInterruptionDc;
     }
@@ -689,12 +692,21 @@ type SpellCastInterruptionRequiredFacts =
       readonly mechanicsPath: SpellMechanicsBranchPath;
     };
 
-function spellCastInterruptionTriggerComponents(
+function spellCastInterruptionTrigger(
   mechanics: Extract<SpellMechanics, { readonly family: "triggered_reaction" }>,
-): readonly ("V" | "S" | "M")[] | undefined {
+):
+  | {
+      readonly components: readonly ("V" | "S" | "M")[];
+      readonly requiresVisibleCaster: boolean;
+    }
+  | undefined {
   return mechanics.castingTime.kind === "reaction" &&
     mechanics.castingTime.trigger.kind === "creature_casts_spell"
-    ? mechanics.castingTime.trigger.components
+    ? {
+        components: mechanics.castingTime.trigger.components,
+        requiresVisibleCaster:
+          mechanics.castingTime.trigger.requiresVisibleCaster === true,
+      }
     : undefined;
 }
 
@@ -724,8 +736,8 @@ function spellCastInterruptionRequiredFacts(
       failedFact: "saveGate",
       mechanicsPath: spellActivationPhasePath(inspection.phaseOrdinal),
     };
-  const triggerComponents = spellCastInterruptionTriggerComponents(mechanics);
-  if (triggerComponents === undefined || triggerComponents.length === 0)
+  const trigger = spellCastInterruptionTrigger(mechanics);
+  if (trigger === undefined || trigger.components.length === 0)
     return {
       tag: "unsupported",
       failedFact: "trigger",
@@ -735,7 +747,8 @@ function spellCastInterruptionRequiredFacts(
     tag: "supported",
     range: mechanics.range,
     phase,
-    triggerComponents,
+    triggerComponents: trigger.components,
+    triggerRequiresVisibleCaster: trigger.requiresVisibleCaster,
     ability: phase.ability,
     dc: phase.dc,
   };
@@ -786,6 +799,7 @@ function admitSpellCastInterruptionMechanics(
     level: mechanics.level,
     range: required.range,
     triggerComponents: required.triggerComponents,
+    triggerRequiresVisibleCaster: required.triggerRequiresVisibleCaster,
     ability: required.ability,
     dc: required.dc,
   } satisfies SpellCastInterruptionMechanicsFacts;
@@ -1200,6 +1214,7 @@ const SpellCastInterruptionInvocationSchema = spellProcedureExecutionSchema(
     procedure: Schema.Literal("spellCastInterruptionReaction"),
     spellRuleFacts: SpellRuleExecutionFactsSchema,
     triggerComponents: Schema.Array(Schema.Literals(["V", "S", "M"])),
+    triggerRequiresVisibleCaster: Schema.Boolean,
     ability: Schema.Literal("con"),
     dc: DcSourceSchema,
     targeting: Schema.Struct({ kind: Schema.Literal("singleCombatant") }),

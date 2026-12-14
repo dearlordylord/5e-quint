@@ -279,7 +279,7 @@ describe("long spellcasting through catalog admission and public battle executio
             holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
             spatialFacts: [
               {
-                kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+                kind: "spellCasterWithinReactionRange",
                 reactorId: longCastingReactorId,
                 casterId: longCastingActorId,
                 sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -295,6 +295,7 @@ describe("long spellcasting through catalog admission and public battle executio
                   ),
                 ),
                 rangeFeet: movementFeet(60),
+                reactorCanSeeCaster: true,
               },
             ],
           },
@@ -420,11 +421,12 @@ describe("long spellcasting through catalog admission and public battle executio
       holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
       spatialFacts: [
         {
-          kind: "spellCastInterruptionTriggerCasterVisibleWithinRange" as const,
+          kind: "spellCasterWithinReactionRange" as const,
           reactorId: longCastingReactorId,
           casterId: longCastingActorId,
           sourceProcedureRef,
           rangeFeet: movementFeet(60),
+          reactorCanSeeCaster: true,
         },
       ],
     };
@@ -535,7 +537,7 @@ describe("long spellcasting through catalog admission and public battle executio
           holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
           spatialFacts: [
             {
-              kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+              kind: "spellCasterWithinReactionRange",
               reactorId: longCastingReactorId,
               casterId: longCastingActorId,
               sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -548,6 +550,7 @@ describe("long spellcasting through catalog admission and public battle executio
                 ),
               ),
               rangeFeet: movementFeet(60),
+              reactorCanSeeCaster: true,
             },
           ],
         },
