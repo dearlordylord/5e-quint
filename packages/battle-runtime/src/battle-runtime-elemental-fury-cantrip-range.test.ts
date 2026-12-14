@@ -2,7 +2,10 @@
 import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
-import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  supportedSpellActs,
+} from "./battle-runtime.test-support.ts";
 import { chosenElementalFury } from "./elemental-fury.test-support.ts";
 import {
   sacredFlameUnitId,
@@ -19,25 +22,72 @@ import { spellRecord } from "./unit-profile-admission-spell-record.test-support.
 import { resolveBattleSubject } from "./unit-profile-admission.test-support.ts";
 
 const POISON_SPRAY_UNIT_ID = "poison_spray";
+const SPARE_THE_DYING_UNIT_ID = "spare_the_dying";
 
-function potentSpellcastingDruid(druidLevel: number, cantripId: string) {
-  const casterClassLevels = [
-    { className: "druid", level: druidLevel },
-  ] as const;
-  const fury = chosenElementalFury("potent_spellcasting", casterClassLevels);
-  return spellBattle({
-    cantrips: [spellRecord(cantripId)],
+type ElementalFuryCaster = {
+  readonly druidLevel: number;
+  readonly optionId?: Parameters<typeof chosenElementalFury>[0];
+  /** A level in Cleric, casting through Cleric spellcasting if `castsAs` says so. */
+  readonly clericLevel?: number;
+  readonly castsAs?: "druid" | "cleric";
+  readonly cantripId: string;
+};
+
+/** A battle whose caster is a Druid who chose an Elemental Fury option. */
+function elementalFuryCasterBattle(caster: ElementalFuryCaster) {
+  const druid = { className: "druid", level: caster.druidLevel } as const;
+  const casterClassLevels =
+    caster.clericLevel === undefined
+      ? ([druid] as const)
+      : ([druid, { className: "cleric", level: caster.clericLevel }] as const);
+  const fury = chosenElementalFury(
+    caster.optionId ?? "potent_spellcasting",
     casterClassLevels,
-    casterSpellcastingSourceClassName: "druid",
+  );
+  return spellBattle({
+    cantrips: [spellRecord(caster.cantripId)],
+    casterClassLevels,
+    casterSpellcastingSourceClassName: caster.castsAs ?? "druid",
     casterD20Statistics: testCharacterD20Statistics({ wis: 16 }),
     casterUnitRefs: [fury.unitRef],
     casterUnitFeatures: [fury.feature],
   });
 }
 
+/** The range a target of the cantrip must be within. */
+function cantripTargetRangeFeet(
+  caster: ElementalFuryCaster,
+): number | undefined {
+  const act = spellAct({
+    session: elementalFuryCasterBattle(caster),
+    spellId: caster.cantripId,
+  });
+  return requireHole(act.initialHoles, "targetChoice")
+    .spellTargetSpatialFactRequest?.rangeFeet;
+}
+
+/** Spare the Dying's range for the caster, from their admitted invocation. */
+function spareTheDyingRangeFeet(druidLevel: number): number | undefined {
+  const { state } = elementalFuryCasterBattle({
+    druidLevel,
+    cantripId: SPARE_THE_DYING_UNIT_ID,
+  });
+  const caster = state.combatants.get(spellCasterId);
+  if (caster === undefined) throw new Error("Expected the caster.");
+  const invocation = supportedSpellActs(state, caster).find(
+    (candidate) => candidate.procedure === "makeStable",
+  );
+  return invocation?.procedure === "makeStable"
+    ? invocation.rangeFeet
+    : undefined;
+}
+
 /** Poison Spray aimed at a target 200 feet away: its next holes, or "invalid". */
 function poisonSprayAt200Feet(druidLevel: number): string {
-  const session = potentSpellcastingDruid(druidLevel, POISON_SPRAY_UNIT_ID);
+  const session = elementalFuryCasterBattle({
+    druidLevel,
+    cantripId: POISON_SPRAY_UNIT_ID,
+  });
   const act = spellAct({ session, spellId: POISON_SPRAY_UNIT_ID });
   const fill = spellTargetFill(
     requireHole(act.initialHoles, "targetChoice"),
@@ -66,44 +116,12 @@ function poisonSprayAt200Feet(druidLevel: number): string {
     : result.tag;
 }
 
-/**
- * The range a target of the cantrip must be within, for a Druid of the given
- * level who chose the given Elemental Fury option, casting through the named
- * class's spellcasting (with a level in it if it is not Druid).
- */
-function cantripTargetRangeFeet(input: {
-  readonly druidLevel: number;
-  readonly optionId: Parameters<typeof chosenElementalFury>[0];
-  readonly cantripId: string;
-  readonly spellcastingClassName: "druid" | "cleric";
-}): number | undefined {
-  const druid = { className: "druid", level: input.druidLevel } as const;
-  const casterClassLevels =
-    input.spellcastingClassName === "druid"
-      ? ([druid] as const)
-      : ([druid, { className: "cleric", level: 1 }] as const);
-  const fury = chosenElementalFury(input.optionId, casterClassLevels);
-  const session = spellBattle({
-    cantrips: [spellRecord(input.cantripId)],
-    casterClassLevels,
-    casterSpellcastingSourceClassName: input.spellcastingClassName,
-    casterD20Statistics: testCharacterD20Statistics({ wis: 16 }),
-    casterUnitRefs: [fury.unitRef],
-    casterUnitFeatures: [fury.feature],
-  });
-  const act = spellAct({ session, spellId: input.cantripId });
-  return requireHole(act.initialHoles, "targetChoice")
-    .spellTargetSpatialFactRequest?.rangeFeet;
-}
-
 describe("Improved Elemental Fury: Potent Spellcasting range", () => {
   test("a Druid 15 who chose Potent Spellcasting casts Poison Spray at 330 feet", () => {
     expect(
       cantripTargetRangeFeet({
         druidLevel: 15,
-        optionId: "potent_spellcasting",
         cantripId: POISON_SPRAY_UNIT_ID,
-        spellcastingClassName: "druid",
       }),
     ).toBe(330);
   });
@@ -119,19 +137,34 @@ describe("Improved Elemental Fury: Potent Spellcasting range", () => {
           druidLevel,
           optionId,
           cantripId: POISON_SPRAY_UNIT_ID,
-          spellcastingClassName: "druid",
         }),
       ).toBe(30);
     },
   );
 
+  test("counts Druid levels, not character levels", () => {
+    expect(
+      cantripTargetRangeFeet({
+        druidLevel: 7,
+        clericLevel: 8,
+        cantripId: POISON_SPRAY_UNIT_ID,
+      }),
+    ).toBe(30);
+  });
+
+  test("increases a range that grows with level at its current tier", () => {
+    // Spare the Dying: 15 feet, 30 from level 5 and 60 from level 11.
+    expect(spareTheDyingRangeFeet(15)).toBe(360);
+    expect(spareTheDyingRangeFeet(14)).toBe(60);
+  });
+
   test("a cantrip cast through another class's spellcasting keeps its range", () => {
     expect(
       cantripTargetRangeFeet({
         druidLevel: 15,
-        optionId: "potent_spellcasting",
+        clericLevel: 1,
+        castsAs: "cleric",
         cantripId: sacredFlameUnitId,
-        spellcastingClassName: "cleric",
       }),
     ).toBe(60);
   });

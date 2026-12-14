@@ -8,7 +8,8 @@
   increased by `rangeIncreaseFeet`. Druid Elemental Fury's Potent Spellcasting
   carries it from Druid level 15 (Improved Elemental Fury: +300 feet for
   ranges of 10 feet or greater), and Battle admits those cantrips at the
-  increased range.
+  increased range. A range that grows with level (Spare the Dying) grows at
+  every tier.
 
 - SRD Druid Elemental Fury (`druid_elemental_fury`, level 7) is in the Unit
   catalog, with choice key `elemental_fury`: Potent Spellcasting (Wisdom
