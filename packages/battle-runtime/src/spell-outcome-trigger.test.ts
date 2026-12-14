@@ -1,4 +1,4 @@
-// Mirrors packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core-examples.qnt.
+// Mirrors the trigger cases of packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core-examples.qnt.
 import { describe, expect, test } from "vitest";
 
 import {
@@ -7,8 +7,10 @@ import {
   type SpellOutcomeTrigger,
 } from "./spell-outcome-trigger.ts";
 
-const cantripAtACreature = { spellLevel: 0, target: "creature" } as const;
-const missedCantripAtACreature: SpellOutcomeFacts = cantripAtACreature;
+const cantripAtACreature: SpellOutcomeFacts = {
+  spellLevel: 0,
+  target: "creature",
+};
 // Potent Cantrip: "When you cast a cantrip at a creature and you miss with the
 // attack roll or the target succeeds on a saving throw against the cantrip".
 const potentCantripTriggers: readonly SpellOutcomeTrigger[] = [
@@ -27,24 +29,22 @@ function potentCantripFires(
 
 describe("Spell Outcome Triggers", () => {
   test("Potent Cantrip fires on a missed cantrip or a successful save at a creature", () => {
-    expect(potentCantripFires("attackMissed", missedCantripAtACreature)).toBe(
+    expect(potentCantripFires("attackMissed", cantripAtACreature)).toBe(true);
+    expect(potentCantripFires("savingThrowSucceeded", cantripAtACreature)).toBe(
       true,
     );
-    expect(
-      potentCantripFires("savingThrowSucceeded", missedCantripAtACreature),
-    ).toBe(true);
   });
 
   test("Potent Cantrip needs a cantrip at a creature", () => {
     expect(
       potentCantripFires("attackMissed", {
-        ...missedCantripAtACreature,
+        ...cantripAtACreature,
         target: "object",
       }),
     ).toBe(false);
     expect(
       potentCantripFires("attackMissed", {
-        ...missedCantripAtACreature,
+        ...cantripAtACreature,
         spellLevel: 1,
       }),
     ).toBe(false);
@@ -62,7 +62,7 @@ describe("Spell Outcome Triggers", () => {
       spellOutcomeTriggerFires(
         anySpell,
         "savingThrowSucceeded",
-        missedCantripAtACreature,
+        cantripAtACreature,
       ),
     ).toBe(false);
   });

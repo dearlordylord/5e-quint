@@ -1284,10 +1284,7 @@ function spellAttackSequencePartDamageScale(input: {
   return spellOutcomeHalfDamageApplies({
     caster: input.caster,
     event: "attackMissed",
-    facts: {
-      spellLevel: input.invocation.spellRuleFacts.level,
-      target: "creature",
-    },
+    spell: input.invocation,
   })
     ? "half"
     : null;

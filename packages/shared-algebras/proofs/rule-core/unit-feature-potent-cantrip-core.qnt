@@ -22,10 +22,19 @@ module unitFeaturePotentCantripCore {
     | CreatureTarget
     | ObjectTarget
 
-  // An empty set names no facet: the trigger fires for every value of it.
+  // A facet the filter leaves out doesn't constrain the spell, as an omitted
+  // optional field in the record does.
+  type SpellLevelFacet =
+    | AnySpellLevel
+    | SpellLevelIs(int)
+
+  type TargetFacet =
+    | AnyTarget
+    | TargetIs(SpellOutcomeTarget)
+
   type SpellOutcomeFilter = {
-    spellLevels: Set[int],
-    targets: Set[SpellOutcomeTarget],
+    spellLevel: SpellLevelFacet,
+    target: TargetFacet,
   }
 
   type SpellOutcomeTrigger = {
@@ -40,8 +49,8 @@ module unitFeaturePotentCantripCore {
   }
 
   pure val cantripAtACreature: SpellOutcomeFilter = {
-    spellLevels: Set(0),
-    targets: Set(CreatureTarget),
+    spellLevel: SpellLevelIs(0),
+    target: TargetIs(CreatureTarget),
   }
 
   pure val potentCantripTriggers: List[SpellOutcomeTrigger] = [
@@ -49,22 +58,25 @@ module unitFeaturePotentCantripCore {
     { on: SavingThrowSucceeded, filter: cantripAtACreature },
   ]
 
-  pure def spellLevelFacetHolds(named: Set[int], spellLevel: int): bool =
-    named == Set() or named.contains(spellLevel)
+  pure def spellLevelFacetHolds(named: SpellLevelFacet, spellLevel: int): bool =
+    match named {
+      | AnySpellLevel => true
+      | SpellLevelIs(level) => level == spellLevel
+    }
 
-  pure def targetFacetHolds(
-    named: Set[SpellOutcomeTarget],
-    target: SpellOutcomeTarget,
-  ): bool =
-    named == Set() or named.contains(target)
+  pure def targetFacetHolds(named: TargetFacet, target: SpellOutcomeTarget): bool =
+    match named {
+      | AnyTarget => true
+      | TargetIs(named_target) => named_target == target
+    }
 
   pure def spellOutcomeTriggerFires(
     trigger: SpellOutcomeTrigger,
     facts: SpellOutcomeFacts,
   ): bool = and {
     trigger.on == facts.event,
-    spellLevelFacetHolds(trigger.filter.spellLevels, facts.spellLevel),
-    targetFacetHolds(trigger.filter.targets, facts.target),
+    spellLevelFacetHolds(trigger.filter.spellLevel, facts.spellLevel),
+    targetFacetHolds(trigger.filter.target, facts.target),
   }
 
   pure def potentCantripApplies(

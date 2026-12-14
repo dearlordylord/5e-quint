@@ -2298,10 +2298,7 @@ function potentCantripAppliesToSuccessfulSave(input: {
     spellOutcomeHalfDamageApplies({
       caster: input.actor,
       event: "savingThrowSucceeded",
-      facts: {
-        spellLevel: input.invocation.spellRuleFacts.level,
-        target: "creature",
-      },
+      spell: input.invocation,
     })
   );
 }

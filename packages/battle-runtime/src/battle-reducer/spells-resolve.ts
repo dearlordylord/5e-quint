@@ -1697,10 +1697,7 @@ function potentCantripAppliesToMissedSpellAttack(input: {
     spellOutcomeHalfDamageApplies({
       caster: input.actor,
       event: "attackMissed",
-      facts: {
-        spellLevel: input.invocation.spellRuleFacts.level,
-        target: "creature",
-      },
+      spell: input.invocation,
     })
   );
 }

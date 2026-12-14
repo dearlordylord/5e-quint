@@ -45,7 +45,7 @@ module unitFeaturePotentCantripCoreExamples {
   }
 
   run test_a_filter_that_names_no_facet_fires_for_every_spell_at_its_outcome = {
-    val anySpell = { on: AttackMissed, filter: { spellLevels: Set(), targets: Set() } }
+    val anySpell = { on: AttackMissed, filter: { spellLevel: AnySpellLevel, target: AnyTarget } }
     all {
       assert(spellOutcomeTriggerFires(anySpell, { ...missedCantripAtACreature, spellLevel: 3 })),
       assert(spellOutcomeTriggerFires(anySpell, { ...missedCantripAtACreature, target: ObjectTarget })),
