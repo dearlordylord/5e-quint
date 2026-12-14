@@ -1,6 +1,8 @@
+# Kept out of default ripgrep searches; search them with `rg -uu` when needed.
+# `pnpm check:search-ignore` checks every pattern still matches a file.
+
 # Generated files with lines over 32 KiB. A match prints the whole line, so one
-# hit floods an agent's search output. Search them with `rg -uu` when needed.
-# `pnpm check:search-ignore` keeps this list exact.
+# hit floods an agent's search output. The check requires every such file here.
 /packages/mcp/src/play-session-continuation-descriptor.gen.ts
 /packages/opaque-oracle/publication/oracle-case.schema.json
 /packages/opaque-oracle/publication/oracle-evaluation-batch.schema.json
@@ -8,3 +10,20 @@
 /packages/surface/portable-cases/srd-surface-cases.json
 /packages/surface/publication/srd-surface.json
 /packages/surface/publication/srd-surface.schema.json
+
+# Generated coverage and inventory reports. Each restates its hand-maintained
+# inputs (the `*.jsonl` registries, which stay searchable) and is rewritten by
+# its check's `--write` or `generate:` script.
+/plans/raw-coverage/matrix.json
+/plans/rules-kernel-coverage/matrix.json
+/plans/sdk-raw-integration/level1-5-sdk-raw-inventory.json
+/plans/stat-block-execution-reconciliation/inventory.json
+/plans/stat-block-procedure-pressure/inventory.json
+/plans/unit-profile-coverage/*-mbt-evidence-gate.json
+/plans/unit-profile-coverage/level1-*-full-support.json
+/plans/unit-profile-coverage/level1-*-mining-audit.json
+/plans/unit-profile-coverage/level1-2-qnt-mbt-join.json
+/plans/unit-profile-coverage/level1-full-support.json
+/plans/unit-profile-coverage/srd-unit-inventory.json
+/plans/unit-profile-coverage/ultra-golden-gate.json
+/plans/unit-profile-coverage/unit-matrix.json
