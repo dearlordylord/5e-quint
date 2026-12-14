@@ -1,3 +1,4 @@
+import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
 
@@ -813,7 +814,7 @@ function closeInterruptCheckpoint(input: {
     ),
   });
   return completeResolvedActiveInterruptIfPending(
-    resumed,
+    continueWithObjectOutcomes(resumed, input.frame.objectOutcomes),
     input.execution,
     input.frame,
   );

@@ -150,11 +150,12 @@ describe("battle tool input", () => {
         subject: creatureFallsSubject,
         reactionSpellTargetFacts: [
           {
-            kind: "reactionSpellDamagerVisibleWithinRange",
+            kind: "damageSourceWithinReactionRange",
             reactorId: actorId,
             damageSourceId: fallingCreatureId,
             sourceProcedureRef,
             rangeFeet: 60,
+            reactorCanSeeSource: true,
           },
         ],
       },

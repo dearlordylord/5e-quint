@@ -12,6 +12,7 @@ import {
 } from "@dnd/shared/game-facts";
 import { ClassLevel } from "@dnd/shared/types";
 import { AttackOutcomeTriggerExecutionSchema } from "./attack-outcome-codecs.ts";
+import { DamageTakenReactionTriggerSchema } from "../damage-taken-reaction-trigger.ts";
 import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
 import {
   AbilitySchema,
@@ -371,10 +372,7 @@ export const GrapplerProcedureExecutionSchema = Schema.Struct({
 export const RetaliationReactionAttackProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("retaliationReactionAttack"),
   retaliation: Schema.Struct({
-    trigger: Schema.Struct({
-      kind: Schema.Literal("takesDamageFromCreatureWithinFiveFeet"),
-      rangeFeet: Schema.Literal(5),
-    }),
+    trigger: DamageTakenReactionTriggerSchema,
     response: Schema.Struct({
       kind: Schema.Literal("oneMeleeWeaponOrUnarmedStrikeAgainstDamageSource"),
       actionCost: Schema.Literal("reaction"),

@@ -2445,7 +2445,7 @@ type CounterspellTriggerFact = Extract<
     BattleFill,
     { readonly kind: "targetSpatialFacts" }
   >["spatialFacts"][number],
-  { readonly kind: "spellCastInterruptionTriggerCasterVisibleWithinRange" }
+  { readonly kind: "spellCasterWithinReactionRange" }
 >;
 
 function spellCastInterruptionReactionTriggerFact(
@@ -2454,7 +2454,7 @@ function spellCastInterruptionReactionTriggerFact(
   casterId: typeof spellCasterId,
 ): CounterspellTriggerFact {
   return {
-    kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+    kind: "spellCasterWithinReactionRange",
     reactorId,
     casterId,
     sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -2467,6 +2467,7 @@ function spellCastInterruptionReactionTriggerFact(
       ),
     ),
     rangeFeet: movementFeet(60),
+    reactorCanSeeCaster: true,
   };
 }
 

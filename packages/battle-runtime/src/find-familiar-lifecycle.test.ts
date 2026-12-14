@@ -1119,7 +1119,7 @@ function spellCastInterruptionReactionTriggerFactsFill(
     holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
     spatialFacts: [
       {
-        kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+        kind: "spellCasterWithinReactionRange",
         reactorId: enemyId,
         casterId,
         sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -1132,6 +1132,7 @@ function spellCastInterruptionReactionTriggerFactsFill(
           ),
         ),
         rangeFeet: movementFeet(60),
+        reactorCanSeeCaster: true,
       },
     ],
   };

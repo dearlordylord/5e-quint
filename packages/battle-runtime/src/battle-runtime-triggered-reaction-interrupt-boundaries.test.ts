@@ -487,11 +487,12 @@ function attackAgainstReactionCaster(input: {
     spatialFacts: [
       ...(baseTarget.spatialFacts ?? []),
       {
-        kind: "reactionSpellDamagerVisibleWithinRange" as const,
+        kind: "damageSourceWithinReactionRange" as const,
         reactorId: input.reactorId,
         damageSourceId: input.attackerId,
         sourceProcedureRef: spellProcedureRef,
         rangeFeet: movementFeet(60),
+        reactorCanSeeSource: true,
       },
     ],
   } satisfies Extract<BattleFill, { readonly kind: "targetChoice" }>;

@@ -1463,11 +1463,12 @@ describe("recoverable Play Session protocol", () => {
                 holeId: stringField(factsHole, "holeId"),
                 spatialFacts: secondProcedureRefCandidates.map(
                   (sourceProcedureRef) => ({
-                    kind: "spellCastInterruptionTriggerCasterVisibleWithinRange" as const,
+                    kind: "spellCasterWithinReactionRange" as const,
                     reactorId: "multi-shield-two",
                     casterId: "multi-shield-one",
                     sourceProcedureRef,
                     rangeFeet: 60,
+                    reactorCanSeeCaster: true,
                   }),
                 ),
               },

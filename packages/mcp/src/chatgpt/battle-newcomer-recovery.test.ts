@@ -378,16 +378,20 @@ describe("ChatGPT newcomer battle recovery", () => {
     expect(validate(fill).valid).toBe(true);
     const optionalSightAndSenseFacts = [
       {
-        kind: "reactionSpellDamagerVisibleWithinRange",
+        kind: "damageSourceWithinReactionRange",
         reactorId: spellTargetId,
         damageSourceId: request.casterId,
         sourceProcedureRef: request.sourceProcedureRef,
         rangeFeet: 60,
+        reactorCanSeeSource: true,
       },
       {
-        kind: "retaliationDamagerWithinFiveFeet",
-        damagedId: spellTargetId,
+        kind: "damageSourceWithinReactionRange",
+        reactorId: spellTargetId,
         damageSourceId: request.casterId,
+        sourceProcedureRef: request.sourceProcedureRef,
+        rangeFeet: 5,
+        reactorCanSeeSource: false,
       },
       {
         kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",

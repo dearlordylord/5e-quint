@@ -785,7 +785,7 @@ function spellAllocationSpatialFacts(
   const allocationFacts = facts.filter(
     (fact): fact is BattleSpellTargetAllocationSpatialFact =>
       fact.kind === "spellTarget" ||
-      fact.kind === "reactionSpellDamagerVisibleWithinRange",
+      fact.kind === "damageSourceWithinReactionRange",
   );
   return allocationFacts.length === facts.length ? allocationFacts : null;
 }

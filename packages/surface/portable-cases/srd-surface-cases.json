@@ -20757,7 +20757,8 @@
                     "V",
                     "S",
                     "M"
-                  ]
+                  ],
+                  "requiresVisibleCaster": true
                 }
               },
               "family": "triggered_reaction",

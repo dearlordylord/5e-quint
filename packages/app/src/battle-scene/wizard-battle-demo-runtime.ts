@@ -28,7 +28,7 @@ const SPELL_CAST_INTERRUPTION_REACTION_PROCEDURE = "spellCastInterruptionReactio
 
 export type CounterspellTriggerFact = Extract<
   Extract<BattleFill, { readonly kind: "targetSpatialFacts" }>["spatialFacts"][number],
-  { readonly kind: "spellCastInterruptionTriggerCasterVisibleWithinRange" }
+  { readonly kind: "spellCasterWithinReactionRange" }
 >
 
 type CounterspellReactionChoice = Extract<BattleInterruptProcedureChoice, { readonly kind: "nestedProcedure" }> & {
@@ -120,11 +120,12 @@ export function counterspellTriggerFact(input: {
   readonly rangeFeet: number
 }): CounterspellTriggerFact {
   return {
-    kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+    kind: "spellCasterWithinReactionRange",
     reactorId: input.reactorId,
     casterId: input.casterId,
     sourceProcedureRef: input.sourceProcedureRef,
-    rangeFeet: movementFeet(input.rangeFeet)
+    rangeFeet: movementFeet(input.rangeFeet),
+    reactorCanSeeCaster: true
   }
 }
 

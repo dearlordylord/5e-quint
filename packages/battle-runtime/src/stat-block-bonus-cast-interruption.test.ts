@@ -71,7 +71,7 @@ it.each(["each", "shared"] as const)(
           holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
           spatialFacts: [
             {
-              kind: "spellCastInterruptionTriggerCasterVisibleWithinRange",
+              kind: "spellCasterWithinReactionRange",
               reactorId: longCastingReactorId,
               casterId: longCastingActorId,
               sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -84,6 +84,7 @@ it.each(["each", "shared"] as const)(
                 ),
               ),
               rangeFeet: movementFeet(60),
+              reactorCanSeeCaster: true,
             },
           ],
         },

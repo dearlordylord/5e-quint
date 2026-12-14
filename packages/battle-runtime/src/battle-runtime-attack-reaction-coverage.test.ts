@@ -103,11 +103,12 @@ describe("battle runtime: attack reaction coverage", () => {
       spatialFacts: [
         ...(baseTargetFill.spatialFacts ?? []),
         {
-          kind: "reactionSpellDamagerVisibleWithinRange" as const,
+          kind: "damageSourceWithinReactionRange" as const,
           reactorId: casterId,
           damageSourceId: damagerId,
           sourceProcedureRef: hellishProcedureRef,
           rangeFeet: movementFeet(60),
+          reactorCanSeeSource: true,
         },
       ],
     } satisfies Extract<BattleFill, { readonly kind: "targetChoice" }>;

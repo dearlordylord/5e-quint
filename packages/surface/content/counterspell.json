@@ -10,7 +10,8 @@
           "S",
           "M"
         ],
-        "kind": "creature_casts_spell"
+        "kind": "creature_casts_spell",
+        "requiresVisibleCaster": true
       }
     },
     "components": {

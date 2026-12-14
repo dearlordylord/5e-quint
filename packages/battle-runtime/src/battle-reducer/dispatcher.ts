@@ -1,3 +1,7 @@
+import {
+  continueWithObjectOutcomes,
+  stateWithCurrentInterruptFrame,
+} from "./retained-object-outcomes.ts";
 import { resolveHeldHealingPotion } from "./held-healing-potion.ts";
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
 import type { BattleBlindsight } from "../battle-state-execution.ts";
@@ -641,6 +645,26 @@ function resolvePendingInterruptSubject(input: {
 }
 
 function resolveFallInterruptCheckpoint(
+  input: AdmittedBattleResolutionInput,
+  frame: Extract<
+    NonNullable<ReturnType<typeof currentInterruptFrame>>,
+    { kind: "grantedFlightEndFallCleanup" | "fallDamageLandingMitigation" }
+  >,
+): BattleResolutionResult {
+  if (frame.objectOutcomes === undefined) {
+    return resolveFallInterruptCheckpointWork(input, frame);
+  }
+  const { objectOutcomes, ...work } = frame;
+  const result = resolveFallInterruptCheckpointWork(
+    { ...input, state: stateWithCurrentInterruptFrame(input.state, work) },
+    work,
+  );
+  return result.tag === "invalid"
+    ? invalidResult(input.state, result.reason, result.message)
+    : continueWithObjectOutcomes(result, objectOutcomes);
+}
+
+function resolveFallInterruptCheckpointWork(
   { state, subject, fills }: AdmittedBattleResolutionInput,
   frame: Extract<
     NonNullable<ReturnType<typeof currentInterruptFrame>>,

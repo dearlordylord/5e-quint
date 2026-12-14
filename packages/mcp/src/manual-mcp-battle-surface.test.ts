@@ -817,7 +817,7 @@ describe("manual MCP battle surface coverage", () => {
         spatialFacts: [
           ...selectedPrimary.spatialFacts,
           {
-            kind: "reactionSpellDamagerVisibleWithinRange",
+            kind: "damageSourceWithinReactionRange",
             reactorId: "goblin",
             damageSourceId: "fighter",
             sourceProcedureRef: spellProcedureRef(
@@ -827,6 +827,7 @@ describe("manual MCP battle surface coverage", () => {
               1,
             ),
             rangeFeet: 60,
+            reactorCanSeeSource: true,
           },
         ],
       },
@@ -1329,11 +1330,12 @@ describe("manual MCP battle surface coverage", () => {
         spatialFacts: [
           ...attackTarget.spatialFacts,
           {
-            kind: "reactionSpellDamagerVisibleWithinRange",
+            kind: "damageSourceWithinReactionRange",
             reactorId: "fighter",
             damageSourceId: "goblin",
             sourceProcedureRef: hellishRebukeProcedureRef,
             rangeFeet: 60,
+            reactorCanSeeSource: true,
           },
         ],
       },

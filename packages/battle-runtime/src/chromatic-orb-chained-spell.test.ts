@@ -441,16 +441,20 @@ describe("Chromatic Orb chained spell attack", () => {
     const targetFill = spellTargetFill(targetHole, firstTargetId);
     const damageContextFacts = [
       {
-        kind: "reactionSpellDamagerVisibleWithinRange",
+        kind: "damageSourceWithinReactionRange",
         reactorId: firstTargetId,
         damageSourceId: spellCasterId,
         sourceProcedureRef: invocation.sourceProcedureRef,
         rangeFeet: movementFeet(60),
+        reactorCanSeeSource: true,
       },
       {
-        kind: "retaliationDamagerWithinFiveFeet",
-        damagedId: firstTargetId,
+        kind: "damageSourceWithinReactionRange",
+        reactorId: firstTargetId,
         damageSourceId: spellCasterId,
+        sourceProcedureRef: invocation.sourceProcedureRef,
+        rangeFeet: movementFeet(5),
+        reactorCanSeeSource: false,
       },
       {
         kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",

@@ -140,6 +140,7 @@ export function spellProcedureExecution(
         procedure: value.procedure,
         rangeFeet: value.rangeFeet,
         triggerComponents: value.triggerComponents,
+        triggerRequiresVisibleCaster: value.triggerRequiresVisibleCaster,
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),

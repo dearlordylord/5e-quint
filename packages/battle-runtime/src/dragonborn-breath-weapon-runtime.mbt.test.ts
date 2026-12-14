@@ -555,7 +555,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
         spellTargetId,
       );
       const reactionFact = (reactorId: CombatantId) => ({
-        kind: "reactionSpellDamagerVisibleWithinRange" as const,
+        kind: "damageSourceWithinReactionRange" as const,
         reactorId,
         damageSourceId: spellCasterId,
         sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -564,6 +564,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
           spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
         ),
         rangeFeet: movementFeet(60),
+        reactorCanSeeSource: true,
       });
       const target = {
         ...selectedPrimary,
@@ -1496,7 +1497,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
       };
     }
     const reactionFact = (reactorId: CombatantId) => ({
-      kind: "reactionSpellDamagerVisibleWithinRange" as const,
+      kind: "damageSourceWithinReactionRange" as const,
       reactorId,
       damageSourceId: spellCasterId,
       sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -1505,6 +1506,7 @@ describe("Dragonborn Breath Weapon runtime", () => {
         spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
       ),
       rangeFeet: movementFeet(60),
+      reactorCanSeeSource: true,
     });
     const selected = pending(
       settleBattleRuntimeTransaction({
@@ -3048,7 +3050,7 @@ test.each([false, true])(
           spatialFacts: [
             ...(selectedPrimary.spatialFacts ?? []),
             {
-              kind: "reactionSpellDamagerVisibleWithinRange" as const,
+              kind: "damageSourceWithinReactionRange" as const,
               reactorId: spellTargetId,
               damageSourceId: spellCasterId,
               sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -3057,6 +3059,7 @@ test.each([false, true])(
                 spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
               ),
               rangeFeet: movementFeet(60),
+              reactorCanSeeSource: true,
             },
           ],
         }

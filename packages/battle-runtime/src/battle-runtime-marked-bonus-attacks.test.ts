@@ -431,7 +431,7 @@ test.each([
     const apply = (fills: readonly BattleFill[]) =>
       resolveBattleSubject({ state, subject, fills });
     const reactionFact = (reactorId: CombatantId) => ({
-      kind: "reactionSpellDamagerVisibleWithinRange" as const,
+      kind: "damageSourceWithinReactionRange" as const,
       reactorId,
       damageSourceId: fighterId,
       sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
@@ -440,6 +440,7 @@ test.each([
         spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
       ),
       rangeFeet: movementFeet(60),
+      reactorCanSeeSource: true,
     });
     const primaryTarget = targetFill(
       findHole(act.initialHoles, "targetChoice"),
