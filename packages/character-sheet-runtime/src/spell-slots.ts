@@ -19,7 +19,7 @@ import {
 } from "@dnd/shared/types";
 import { Result } from "effect";
 
-import { exchangeCreatedSpellSlotLevels } from "./resource-exchange-records.ts";
+import { exchangeCreatedSpellSlotAllowance } from "./resource-exchange-records.ts";
 import {
   characterSheetResources,
   replacePointPoolResourceExpenditure,
@@ -36,6 +36,7 @@ import {
   type SheetBuildHistory,
   type CharacterSheetIssue,
   type CharacterSheetPactSlotState,
+  type CharacterSheetRestFeatureUse,
   type CharacterSheetSorceryPointPoolResourceState,
   type CharacterSheetSpellSlotSourceState,
   type CharacterSheetSpellSlotState,
@@ -82,6 +83,7 @@ export function replaceCharacterSheetSpellSlotSourceState<
     build: input.sheet.build,
     unitLibrary: input.unitLibrary,
     spellSlotState: input.spellSlotState,
+    restFeatureUses: input.sheet.restFeatureUses,
   });
   /* v8 ignore start -- @preserve -- Malformed retained slot state: ordinary or created expenditure disagrees with build capacity. */
   if (Result.isFailure(spellSlotState)) {
@@ -326,6 +328,7 @@ export function spellSlotStateFromInput(
       ordinarySpellSlotExpenditures: input.spellSlotExpenditures ?? [],
       createdSpellSlots: [],
     },
+    restFeatureUses: [],
   });
 }
 
@@ -333,6 +336,8 @@ export function validateSpellSlotSourceState(input: {
   readonly build: SpellcastingCharacterBuild<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
   readonly spellSlotState: CharacterSheetSpellSlotSourceState;
+  /** The rest feature uses that account for exchange-created Spell Slots. */
+  readonly restFeatureUses: readonly CharacterSheetRestFeatureUse[];
 }): Result.Result<CharacterSheetSpellSlotSourceState, CharacterSheetIssue> {
   const buildSlots = characterBuildSpellcastingSlotCapacity(input.build);
   const expenditureLevels = new Set<number>();
@@ -364,6 +369,7 @@ export function validateSpellSlotSourceState(input: {
     build: input.build,
     unitLibrary: input.unitLibrary,
     createdSpellSlots: input.spellSlotState.createdSpellSlots,
+    restFeatureUses: input.restFeatureUses,
   });
   /* v8 ignore start -- @preserve -- Malformed created-slot state failed correlation with the admitted Font of Magic table. */
   if (Result.isFailure(createdSpellSlots)) {
@@ -592,15 +598,16 @@ function validateCreatedSpellSlots(input: {
   readonly build: SpellcastingCharacterBuild<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
   readonly createdSpellSlots: readonly CharacterSheetCreatedSpellSlotState[];
+  readonly restFeatureUses: readonly CharacterSheetRestFeatureUse[];
 }): Result.Result<
   readonly CharacterSheetCreatedSpellSlotState[],
   CharacterSheetIssue
 > {
   if (input.createdSpellSlots.length === 0) return Result.succeed([]);
-  const creatableLevels = creatableSpellSlotLevels(input);
+  const creatable = creatableSpellSlots(input);
   /* v8 ignore start -- @preserve -- Malformed build/catalog correlation: created-slot state cannot project Font of Magic facts. */
-  if (Result.isFailure(creatableLevels)) {
-    return Result.fail(creatableLevels.failure);
+  if (Result.isFailure(creatable)) {
+    return Result.fail(creatable.failure);
   }
   /* v8 ignore stop -- @preserve */
   const levels = new Set<number>();
@@ -613,37 +620,56 @@ function validateCreatedSpellSlots(input: {
     }
     /* v8 ignore stop -- @preserve */
     levels.add(createdSlot.spellLevel);
-    if (!creatableLevels.success.has(createdSlot.spellLevel)) {
-      return characterSheetIssue(
-        "Created Spell Slot state must match a Spell Slot level an earned feature creates.",
-      );
-    }
+    const issue = createdSpellSlotCountIssue(creatable.success, createdSlot);
+    if (issue !== undefined) return characterSheetIssue(issue);
   }
   return Result.succeed(input.createdSpellSlots);
 }
 
-/** Levels Font of Magic's table or an earned resource exchange can create. */
-function creatableSpellSlotLevels(input: {
+type CreatableSpellSlots = {
+  /** Levels created in any number: Font of Magic, or an exchange without a rest limit. */
+  readonly unbounded: ReadonlySet<number>;
+  /** Levels created at most once per recorded use of a rest-limited exchange. */
+  readonly recordedUses: ReadonlyMap<number, number>;
+};
+
+function createdSpellSlotCountIssue(
+  creatable: CreatableSpellSlots,
+  createdSlot: CharacterSheetCreatedSpellSlotState,
+): string | undefined {
+  if (creatable.unbounded.has(createdSlot.spellLevel)) return undefined;
+  const recordedUses = creatable.recordedUses.get(createdSlot.spellLevel);
+  if (recordedUses === undefined) {
+    return "Created Spell Slot state must match a Spell Slot level an earned feature creates.";
+  }
+  return createdSlot.count > recordedUses
+    ? "Created Spell Slot state must not exceed the recorded uses of the exchange that creates it."
+    : undefined;
+}
+
+/** Spell Slots Font of Magic's table or an earned resource exchange can create. */
+function creatableSpellSlots(input: {
   readonly build: SpellcastingCharacterBuild<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
-}): Result.Result<ReadonlySet<number>, CharacterSheetIssue> {
+  readonly restFeatureUses: readonly CharacterSheetRestFeatureUse[];
+}): Result.Result<CreatableSpellSlots, CharacterSheetIssue> {
   const fontOfMagicFacts = characterBuildSorcererFontOfMagicFacts(input);
   /* v8 ignore start -- @preserve -- Malformed build/catalog correlation: created-slot state cannot project Font of Magic facts. */
   if (Result.isFailure(fontOfMagicFacts)) {
     return characterSheetIssue(fontOfMagicFacts.failure.message);
   }
   /* v8 ignore stop -- @preserve */
-  const levels = new Set(
-    exchangeCreatedSpellSlotLevels(input.build, input.unitLibrary),
-  );
+  const exchanges = exchangeCreatedSpellSlotAllowance(input);
+  const unbounded = new Set(exchanges.unbounded);
   const facts = fontOfMagicFacts.success;
-  if (facts === undefined) return Result.succeed(levels);
-  for (const option of facts.spellSlotCreation.operation.options) {
-    if (facts.spellSlotCreation.ownerClassLevel >= option.minimumClassLevel) {
-      levels.add(option.spellSlotLevel);
+  if (facts !== undefined) {
+    for (const option of facts.spellSlotCreation.operation.options) {
+      if (facts.spellSlotCreation.ownerClassLevel >= option.minimumClassLevel) {
+        unbounded.add(option.spellSlotLevel);
+      }
     }
   }
-  return Result.succeed(levels);
+  return Result.succeed({ unbounded, recordedUses: exchanges.recordedUses });
 }
 
 export function addCreatedSpellSlot(input: {

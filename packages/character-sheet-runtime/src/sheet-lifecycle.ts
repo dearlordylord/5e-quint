@@ -615,6 +615,7 @@ function rebuildRetainedCharacterSheet(input: {
     unitLibrary,
     spellSlotExpenditures,
     createdSpellSlots,
+    restFeatureUses,
   });
   if (Result.isFailure(slots)) return Result.fail(slots.failure);
   return rebuildCharacterSheet(
@@ -669,6 +670,7 @@ function retainedSpellSlots(input: {
   readonly unitLibrary: UnitCatalog;
   readonly spellSlotExpenditures: StoredCharacterSheet["spellSlotExpenditures"];
   readonly createdSpellSlots: StoredCharacterSheet["createdSpellSlots"];
+  readonly restFeatureUses: readonly CharacterSheetRestFeatureUse[];
 }): Result.Result<
   CharacterSheetSpellSlotSourceState | undefined,
   CharacterSheetIssue
@@ -695,6 +697,7 @@ function retainedSpellSlots(input: {
       ordinarySpellSlotExpenditures: spellSlotExpenditures,
       createdSpellSlots,
     },
+    restFeatureUses: input.restFeatureUses,
   });
 }
 

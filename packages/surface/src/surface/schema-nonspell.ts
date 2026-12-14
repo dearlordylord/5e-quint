@@ -2483,7 +2483,6 @@ const ResourceExchangesSchema = Schema.NonEmptyArray(
 ).pipe(
   Schema.check(
     Schema.makeFilter(distinctResourceExchangeSpends, {
-      /* v8 ignore next 2 -- @preserve -- this annotation formats the diagnostic after malformed exchanges repeat a spend */
       message: "A feature's resource exchanges must have distinct spends.",
     }),
   ),

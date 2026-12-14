@@ -172,7 +172,7 @@ describe("Wild Resurgence: a Wild Shape use for a level 1 Spell Slot", () => {
     );
     expect(levelOneSlot(shortRested)?.count).toBe((before?.count ?? 0) + 1);
     expect(
-      Result.isFailure(
+      issueMessage(
         exchangeCharacterSheetResource({
           sheet: shortRested,
           unitLibrary,
@@ -180,7 +180,7 @@ describe("Wild Resurgence: a Wild Shape use for a level 1 Spell Slot", () => {
           spend: spendWildShape,
         }),
       ),
-    ).toBe(true);
+    ).toBe("Resource exchange is already used until a Long Rest is finished.");
 
     const longRested = requireSuccess(
       completeLongRest({
@@ -248,36 +248,128 @@ describe("Wild Resurgence: a Wild Shape use for a level 1 Spell Slot", () => {
     ).toEqual(retained);
   });
 
-  test("a saved lockout or created slot needs the earned feature", () => {
-    const exchanged = requireSuccess(
-      exchangeCharacterSheetResource({
-        sheet: druidSheet({ druidLevel: 5, wildShapeExpended: 0 }),
-        unitLibrary,
-        featureUnitId: WILD_RESURGENCE,
-        spend: spendWildShape,
+  test.each([
+    {
+      name: "a Long Rest lockout",
+      sheet: (saved: SavedSheet) => ({
+        restFeatureUses: saved.restFeatureUses,
       }),
-    );
-    const retained = requireSuccess(
-      retainCharacterSheet({ sheet: exchanged, unitLibrary }),
-    );
+      message: "Resource exchange requires an earned exchange feature.",
+    },
+    {
+      name: "a created slot",
+      sheet: (saved: SavedSheet) => ({
+        createdSpellSlots: saved.createdSpellSlots,
+      }),
+      message:
+        "Created Spell Slot state must match a Spell Slot level an earned feature creates.",
+    },
+  ])("a saved $name needs the earned feature", ({ sheet, message }) => {
+    const saved = savedExchange();
     const levelFour = requireSuccess(
       retainCharacterSheet({
         sheet: druidSheet({ druidLevel: 4, wildShapeExpended: 0 }),
         unitLibrary,
       }),
     );
-    for (const sheet of [
-      { ...levelFour.sheet, restFeatureUses: retained.sheet.restFeatureUses },
-      {
-        ...levelFour.sheet,
-        createdSpellSlots: retained.sheet.createdSpellSlots,
-      },
-    ]) {
-      expect(
-        Result.isFailure(
-          parseCharacterSheet({ ...levelFour, sheet }, unitLibrary),
+    expect(
+      issueMessage(
+        parseCharacterSheet(
+          {
+            ...levelFour,
+            sheet: { ...levelFour.sheet, ...sheet(saved.sheet) },
+          },
+          unitLibrary,
         ),
-      ).toBe(true);
-    }
+      ),
+    ).toBe(message);
+  });
+
+  test.each([
+    {
+      name: "more created slots than recorded exchange uses",
+      sheet: (saved: SavedSheet) => ({
+        createdSpellSlots: [{ spellLevel: 1, count: 2, expended: 0 }],
+        restFeatureUses: saved.restFeatureUses,
+      }),
+      message:
+        "Created Spell Slot state must not exceed the recorded uses of the exchange that creates it.",
+    },
+    {
+      name: "a created slot without its exchange's recorded use",
+      sheet: (saved: SavedSheet) => ({
+        createdSpellSlots: saved.createdSpellSlots,
+        restFeatureUses: [],
+      }),
+      message:
+        "Created Spell Slot state must not exceed the recorded uses of the exchange that creates it.",
+    },
+    {
+      name: "a lockout naming the once-per-turn exchange",
+      sheet: () => ({
+        createdSpellSlots: [],
+        restFeatureUses: [
+          {
+            tag: "resourceExchange",
+            featureUnitId: "druid_wild_resurgence",
+            spend: { kind: "spell_slot" },
+            usedSinceLongRest: true,
+          },
+        ],
+      }),
+      message:
+        "Resource exchange use state requires an exchange limited until a Long Rest.",
+    },
+    {
+      name: "a lockout with an extra key",
+      sheet: (saved: SavedSheet) => ({
+        restFeatureUses: [{ ...saved.restFeatureUses[0], extra: true }],
+      }),
+      message:
+        "Resource exchange use must contain exactly tag, feature Unit id, spend, and Long Rest use flag.",
+    },
+    {
+      name: "a lockout with an unreadable feature Unit id",
+      sheet: (saved: SavedSheet) => ({
+        restFeatureUses: [{ ...saved.restFeatureUses[0], featureUnitId: "" }],
+      }),
+      message: "Expected a value with a length of at least 1",
+    },
+    {
+      name: "a lockout with an unreadable spend",
+      sheet: (saved: SavedSheet) => ({
+        restFeatureUses: [
+          { ...saved.restFeatureUses[0], spend: { kind: "hit_point" } },
+        ],
+      }),
+      message:
+        'Expected { readonly "kind": "spell_slot", ... } | { readonly "kind": "one_class_feature_use", ... }',
+    },
+  ])("a saved sheet rejects $name", ({ sheet, message }) => {
+    const saved = savedExchange();
+    expect(
+      issueMessage(
+        parseCharacterSheet(
+          { ...saved, sheet: { ...saved.sheet, ...sheet(saved.sheet) } },
+          unitLibrary,
+        ),
+      ),
+    ).toBe(message);
   });
 });
+
+type SavedSheet = ReturnType<typeof savedExchange>["sheet"];
+
+function savedExchange() {
+  const exchanged = requireSuccess(
+    exchangeCharacterSheetResource({
+      sheet: druidSheet({ druidLevel: 5, wildShapeExpended: 0 }),
+      unitLibrary,
+      featureUnitId: WILD_RESURGENCE,
+      spend: spendWildShape,
+    }),
+  );
+  return requireSuccess(
+    retainCharacterSheet({ sheet: exchanged, unitLibrary }),
+  );
+}

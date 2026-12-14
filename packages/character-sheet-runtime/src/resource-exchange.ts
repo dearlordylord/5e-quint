@@ -17,7 +17,10 @@ import {
   type SpellSlotLevel,
 } from "@dnd/shared/types";
 import { Match, Result } from "effect";
-import { featureResourceExchanges } from "./resource-exchange-records.ts";
+import {
+  featureResourceExchanges,
+  isResourceExchangeRestUse,
+} from "./resource-exchange-records.ts";
 import {
   characterSheetResources,
   replaceUseCountResourceExpenditure,
@@ -89,15 +92,15 @@ export function exchangeCharacterSheetResource<
   if (Result.isFailure(exchange)) return Result.fail(exchange.failure);
   const limitIssue = exchangeLimitIssue(input, exchange.success);
   if (limitIssue !== undefined) return characterSheetIssue(limitIssue);
-  const gainIssue = exchangeGainIssue(input, exchange.success);
-  if (Result.isFailure(gainIssue)) return Result.fail(gainIssue.failure);
-  const spent = spendExchangeResource(input);
-  if (Result.isFailure(spent)) return Result.fail(spent.failure);
-  const gained = gainExchangeResource(spent.success, exchange.success);
+  // The gain is checked and applied first, so its condition reads the sheet
+  // as it was before the trade; no exchange spends what it gains.
+  const gained = gainExchangeResource(input, exchange.success);
   if (Result.isFailure(gained)) return Result.fail(gained.failure);
+  const spent = spendExchangeResource({ ...input, sheet: gained.success });
+  if (Result.isFailure(spent)) return Result.fail(spent.failure);
   return Result.succeed(
     recordExchangeLimitUse({
-      sheet: gained.success,
+      sheet: spent.success,
       featureUnitId: input.featureUnitId,
       exchange: exchange.success,
     }),
@@ -181,33 +184,8 @@ function exchangeUsedSinceLongRest(
   featureUnitId: UnitRecord["id"],
   exchange: ResourceExchange,
 ): boolean {
-  const spendKey = resourceExchangeSpendKey(exchange.spend);
-  return sheet.restFeatureUses.some(
-    (use) =>
-      use.tag === RESOURCE_EXCHANGE_REST_FEATURE_TAG &&
-      use.featureUnitId === featureUnitId &&
-      resourceExchangeSpendKey(use.spend) === spendKey,
-  );
-}
-
-function exchangeGainIssue(
-  input: CharacterSheetResourceExchangeInput<SheetBuildHistory>,
-  exchange: ResourceExchange,
-): Result.Result<void, CharacterSheetIssue> {
-  return Match.value(exchange.gain).pipe(
-    Match.when({ kind: "one_expended_class_feature_use" }, (gain) =>
-      Result.flatMap(useCountResource(input, gain.resourceUnitId), (resource) =>
-        expendedUseGainIssue(resource, gain.condition),
-      ),
-    ),
-    Match.when({ kind: "created_spell_slot" }, () =>
-      isCharacterSheetWithSpellSlots(input.sheet)
-        ? Result.succeed(undefined)
-        : characterSheetIssue(
-            "Resource exchange gaining a Spell Slot requires Spell Slot state.",
-          ),
-    ),
-    Match.exhaustive,
+  return sheet.restFeatureUses.some((use) =>
+    isResourceExchangeRestUse(use, featureUnitId, exchange),
   );
 }
 
@@ -286,21 +264,22 @@ function spendExchangeResource<History extends SheetBuildHistory>(
 }
 
 function gainExchangeResource<History extends SheetBuildHistory>(
-  sheet: CharacterSheet<History>,
+  input: CharacterSheetResourceExchangeInput<History>,
   exchange: ResourceExchange,
 ): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
+  const sheet = input.sheet;
   return Match.value(exchange.gain).pipe(
     Match.when({ kind: "one_expended_class_feature_use" }, (gain) =>
-      Result.succeed({
-        ...sheet,
-        resourceExpenditures: replaceUseCountResourceExpenditure({
-          expenditures: sheet.resourceExpenditures,
-          unitId: gain.resourceUnitId,
-          expended: resourceCount(
-            useCountExpended(sheet, gain.resourceUnitId) - 1,
-          ),
-        }),
-      }),
+      Result.flatMap(useCountResource(input, gain.resourceUnitId), (resource) =>
+        Result.map(expendedUseGainIssue(resource, gain.condition), () => ({
+          ...sheet,
+          resourceExpenditures: replaceUseCountResourceExpenditure({
+            expenditures: sheet.resourceExpenditures,
+            unitId: resource.unitId,
+            expended: resourceCount(resource.expended - 1),
+          }),
+        })),
+      ),
     ),
     Match.when({ kind: "created_spell_slot" }, (gain) =>
       isCharacterSheetWithSpellSlots(sheet)
@@ -311,24 +290,13 @@ function gainExchangeResource<History extends SheetBuildHistory>(
               spellLevel: spellSlotLevel(gain.spellLevel),
             }),
           })
-        : /* v8 ignore next -- @preserve -- Internal invariant: the gain check above admitted only a sheet with Spell Slot state. */
+        : /* v8 ignore next 3 -- @preserve -- Unsupported authored data: only a spellcasting class's feature gains a Spell Slot. */
           characterSheetIssue(
             "Resource exchange gaining a Spell Slot requires Spell Slot state.",
           ),
     ),
     Match.exhaustive,
   );
-}
-
-function useCountExpended(
-  sheet: CharacterSheet<SheetBuildHistory>,
-  unitId: UnitRecord["id"],
-): number {
-  const expenditure = sheet.resourceExpenditures.find(
-    (candidate) =>
-      candidate.tag === "useCountResource" && candidate.unitId === unitId,
-  );
-  return expenditure?.tag === "useCountResource" ? expenditure.expended : 0;
 }
 
 function recordExchangeLimitUse<History extends SheetBuildHistory>(input: {

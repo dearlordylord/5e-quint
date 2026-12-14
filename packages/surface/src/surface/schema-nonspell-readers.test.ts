@@ -10,6 +10,7 @@ import warlockInput from "../../content/class_warlock.json";
 import wizardInput from "../../content/class_wizard.json";
 import monkDeflectAttacksInput from "../../content/monk_deflect_attacks.json";
 import wizardArcaneRecoveryInput from "../../content/wizard_arcane_recovery.json";
+import druidWildResurgenceInput from "../../content/druid_wild_resurgence.json";
 import { traceMagicItemUnit } from "../interpreter/tracer-feature-sources.ts";
 import {
   BarbarianClassFeatureRecordSchema,
@@ -22,6 +23,7 @@ import {
   NonWizardClassRecordSchema,
   PactMagicClassRecordSchema,
   ReactionRollOrDamageReductionMechanicsSchema,
+  ResourceExchangesMechanicsSchema,
   SpellcastingClassRecordSchema,
   WizardClassFeatureRecordSchema,
   WizardClassRecordSchema,
@@ -419,5 +421,20 @@ describe("Surface non-spell schema readers", () => {
         ],
       }),
     ).toThrow();
+  });
+
+  test("rejects resource exchanges that repeat a spend", () => {
+    const decodeExchanges = Schema.decodeUnknownSync(
+      ResourceExchangesMechanicsSchema,
+    );
+    const mechanics = druidWildResurgenceInput.mechanics;
+    const [slotExchange] = mechanics.exchanges;
+    expect(decodeExchanges(mechanics)).toEqual(mechanics);
+    expect(() =>
+      decodeExchanges({
+        ...mechanics,
+        exchanges: [slotExchange, slotExchange],
+      }),
+    ).toThrow("A feature's resource exchanges must have distinct spends.");
   });
 });
