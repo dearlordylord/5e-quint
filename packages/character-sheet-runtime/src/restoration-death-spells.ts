@@ -19,7 +19,7 @@ import {
   type CharacterSheet,
   type SheetBuildHistory,
   type CharacterSheetCondition,
-  type CharacterSheetFontOfMagicSpellSlotSource,
+  type CharacterSheetSpellSlotSource,
   type CharacterSheetIssue,
 } from "./sheet-types.ts";
 import { spendCharacterSheetSpellSlot } from "./spell-slots.ts";
@@ -65,7 +65,7 @@ export type CharacterSheetGreaterRestorationInput<
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
   readonly castLevel: SpellSlotLevel | undefined;
-  readonly spellSlotSource?: CharacterSheetFontOfMagicSpellSlotSource;
+  readonly spellSlotSource?: CharacterSheetSpellSlotSource;
   readonly casting: CharacterSheetCompletedTouchSpellCasting;
   readonly effect: CharacterSheetGreaterRestorationEffect;
 };
@@ -95,7 +95,7 @@ export type CharacterSheetRaiseDeadInput<
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
   readonly castLevel: SpellSlotLevel | undefined;
-  readonly spellSlotSource?: CharacterSheetFontOfMagicSpellSlotSource;
+  readonly spellSlotSource?: CharacterSheetSpellSlotSource;
   readonly casting: CharacterSheetCompletedTouchSpellCasting;
   readonly eligibility: CharacterSheetRaiseDeadEligibility;
 };
@@ -108,7 +108,7 @@ export type CharacterSheetReincarnateInput<
   readonly unitLibrary: UnitCatalog;
   readonly spellId: UnitRecord["id"];
   readonly castLevel?: SpellSlotLevel;
-  readonly spellSlotSource?: CharacterSheetFontOfMagicSpellSlotSource;
+  readonly spellSlotSource?: CharacterSheetSpellSlotSource;
   readonly casting: CharacterSheetCompletedTouchSpellCasting;
   readonly eligibility: CharacterSheetReincarnateEligibility;
 };
@@ -398,9 +398,7 @@ function prepareRestorationDeathCasting<
   readonly caster: CharacterSheet<History>;
   readonly castLevel: SpellSlotLevel;
   readonly minimumCastLevel: SpellSlotLevel;
-  readonly spellSlotSource:
-    | CharacterSheetFontOfMagicSpellSlotSource
-    | undefined;
+  readonly spellSlotSource: CharacterSheetSpellSlotSource | undefined;
   readonly casting: CharacterSheetCompletedTouchSpellCasting;
   readonly materialCostGp: number;
 }): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {

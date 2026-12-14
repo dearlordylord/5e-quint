@@ -29,6 +29,10 @@
       "unitId": "druid_ability_score_improvement_l4"
     },
     {
+      "level": 5,
+      "unitId": "druid_wild_resurgence"
+    },
+    {
       "level": 8,
       "unitId": "druid_ability_score_improvement_l4"
     }

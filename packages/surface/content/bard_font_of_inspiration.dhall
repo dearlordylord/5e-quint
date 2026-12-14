@@ -7,6 +7,11 @@
 , mechanics = { family = "use_count_resource_recovery"
           , resourceUnitId = "bard_bardic_inspiration"
           , restRecovery = { resetCadence = { kind = "short_or_long_rest" }, amount = "all_expended" }
-          , spellSlotExchange = { actionCost = "none", spellSlotCount = 1, restoredUses = 1, requiresExpendedUse = True }
+          , exchanges =
+            [ { actionCost = "none"
+              , spend = { kind = "spell_slot" }
+              , gain = { kind = "one_expended_class_feature_use", resourceUnitId = "bard_bardic_inspiration" }
+              }
+            ]
           }
 }

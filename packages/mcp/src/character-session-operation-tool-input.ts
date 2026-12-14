@@ -2,7 +2,7 @@ import {
   CHARACTER_SHEET_REST_ACTIVITY_INTERRUPTION_VALUES,
   CharacterSheetIdSchema,
   CharacterSheetRetainedCompanionId,
-  FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES,
+  SPELL_SLOT_SOURCE_VALUES,
 } from "@dnd/character-sheet-runtime";
 import type { CharacterSheetId } from "@dnd/character-sheet-runtime";
 import { CharacterBuildClassLevelGainSchema } from "@dnd/character-creation-runtime";
@@ -83,7 +83,7 @@ const SpellRestBenefitOperationArgsSchema = Schema.Struct({
     Schema.check(Schema.isLessThanOrEqualTo(9)),
   ),
   spellSlotSource: Schema.optionalKey(
-    Schema.Literals(FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES),
+    Schema.Literals(SPELL_SLOT_SOURCE_VALUES),
   ),
   recipients: Schema.NonEmptyArray(SpellRestBenefitRecipientArgsSchema),
 });
@@ -333,7 +333,7 @@ const ConvertFontOfMagicSpellSlotToSorceryPointsOperationArgsSchema =
     kind: Schema.Literal("convertFontOfMagicSpellSlotToSorceryPoints"),
     spellLevel: SpellSlotLevelSchema,
     spellSlotSource: Schema.optionalKey(
-      Schema.Literals(FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES),
+      Schema.Literals(SPELL_SLOT_SOURCE_VALUES),
     ),
   });
 const ConvertFontOfMagicSorceryPointsToSpellSlotOperationArgsSchema =

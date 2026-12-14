@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.resource-exchange
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FEATURE-571 bard_magical_discoveries
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FEATURE-558 bard_font_of_inspiration
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FEATURE-567 bard_bonus_proficiencies
@@ -30,7 +31,7 @@ import {
 import {
   characterSheetSpellSlotSourceState,
   replaceCharacterSheetSpellSlotSourceState,
-  restoreUseCountResourceWithSpellSlot,
+  exchangeCharacterSheetResource,
   characterSheetResources,
   characterSheetSpellSlots,
   characterSheetClassFeaturePreparedSpellAccessesForBuild,
@@ -337,11 +338,11 @@ describe("Bard real-catalog SDK creation and class-level gain", () => {
     );
     const sheet = fixture(build, 1).sheet;
     const exchanged = success(
-      restoreUseCountResourceWithSpellSlot({
+      exchangeCharacterSheetResource({
         sheet,
         unitLibrary,
         featureUnitId: unitId("bard_font_of_inspiration"),
-        spellLevel: spellSlotLevel(1),
+        spend: { tag: "spellSlot", spellLevel: spellSlotLevel(1) },
       }),
     );
     for (const currentSheet of [sheet, exchanged]) {
@@ -380,11 +381,11 @@ describe("Bard real-catalog SDK creation and class-level gain", () => {
       }),
     );
     expect(
-      restoreUseCountResourceWithSpellSlot({
+      exchangeCharacterSheetResource({
         sheet: depleted,
         unitLibrary,
         featureUnitId: unitId("bard_font_of_inspiration"),
-        spellLevel: spellSlotLevel(1),
+        spend: { tag: "spellSlot", spellLevel: spellSlotLevel(1) },
       })._tag,
     ).toBe("Failure");
     expect(expenditure(depleted)).toBe(1);
@@ -413,19 +414,19 @@ describe("Bard real-catalog SDK creation and class-level gain", () => {
       ),
     ).toBe(0);
     expect(
-      restoreUseCountResourceWithSpellSlot({
+      exchangeCharacterSheetResource({
         sheet: exchanged,
         unitLibrary,
         featureUnitId: unitId("bard_font_of_inspiration"),
-        spellLevel: spellSlotLevel(1),
+        spend: { tag: "spellSlot", spellLevel: spellSlotLevel(1) },
       })._tag,
     ).toBe("Failure");
     expect(
-      restoreUseCountResourceWithSpellSlot({
+      exchangeCharacterSheetResource({
         sheet,
         unitLibrary,
         featureUnitId: unitId("bard_bardic_inspiration"),
-        spellLevel: spellSlotLevel(1),
+        spend: { tag: "spellSlot", spellLevel: spellSlotLevel(1) },
       })._tag,
     ).toBe("Failure");
   });

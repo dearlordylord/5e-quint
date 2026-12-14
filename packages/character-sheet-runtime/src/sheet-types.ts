@@ -80,6 +80,7 @@ import {
   type DamageType,
   type DruidCircleLandChoice,
   type PointPoolResource,
+  type ResourceExchangeSpend,
   type RestResetCadence,
   type UnitRecord,
   type UseCountResource,
@@ -145,6 +146,7 @@ export const SPELL_RECIPIENT_REST_LOCKOUT_TAG =
   "spellRecipientRestLockout" as const;
 export const COMMUNE_CASTING_REST_FEATURE_TAG =
   "communeCastingSinceLongRest" as const;
+export const RESOURCE_EXCHANGE_REST_FEATURE_TAG = "resourceExchange" as const;
 export const JACK_OF_ALL_TRADES_PROFICIENCY_BONUS_DIVISOR = 2;
 export const LAY_ON_HANDS_POISONED_REMOVAL_COST = resourceCount(5);
 export const RITUAL_ADDITIONAL_CASTING_TIME_MINUTES = 10;
@@ -207,12 +209,9 @@ export const CHARACTER_SHEET_CONDITIONS = CONDITIONS.filter(
   (condition): condition is CharacterSheetCondition =>
     condition !== "unconscious",
 );
-export const FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES = [
-  "ordinary",
-  "created",
-] as const;
-export type CharacterSheetFontOfMagicSpellSlotSource =
-  (typeof FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES)[number];
+export const SPELL_SLOT_SOURCE_VALUES = ["ordinary", "created"] as const;
+export type CharacterSheetSpellSlotSource =
+  (typeof SPELL_SLOT_SOURCE_VALUES)[number];
 
 const NonEmptyTrimmedStringSchema = Schema.Trimmed.pipe(
   Schema.check(Schema.isNonEmpty()),
@@ -911,6 +910,12 @@ export type CharacterSheetRestFeatureUse =
       readonly tag: typeof COMMUNE_CASTING_REST_FEATURE_TAG;
       readonly usedSinceLongRest: true;
       readonly castCount: ResourceCount;
+    }
+  | {
+      readonly tag: typeof RESOURCE_EXCHANGE_REST_FEATURE_TAG;
+      readonly featureUnitId: UnitRecord["id"];
+      readonly spend: ResourceExchangeSpend;
+      readonly usedSinceLongRest: true;
     };
 
 export type CharacterSheetTaggedResourceExpenditure = {
@@ -1037,7 +1042,7 @@ export type CharacterSheetFontOfMagicSlotToSorceryPointsInput<
   readonly sheet: CharacterSheet<History>;
   readonly unitLibrary: UnitCatalog;
   readonly spellLevel: SpellSlotLevel;
-  readonly spellSlotSource?: CharacterSheetFontOfMagicSpellSlotSource;
+  readonly spellSlotSource?: CharacterSheetSpellSlotSource;
 };
 
 export type CharacterSheetFontOfMagicSorceryPointsToSpellSlotInput<
@@ -1399,7 +1404,7 @@ export type CharacterSheetSpellRestBenefitInput<
   readonly spellId: UnitRecord["id"];
   readonly unitLibrary: UnitCatalog;
   readonly castLevel: SpellSlotLevel;
-  readonly spellSlotSource?: CharacterSheetFontOfMagicSpellSlotSource;
+  readonly spellSlotSource?: CharacterSheetSpellSlotSource;
   readonly recipients: ReadonlyNonEmptyArray<
     CharacterSheetSpellRestBenefitRecipient<History>
   >;

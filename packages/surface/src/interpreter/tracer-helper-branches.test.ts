@@ -31,7 +31,20 @@ describe("Surface trace helper branches", () => {
   test.each([
     [
       "use_count_resource_recovery",
-      ["bard_bardic_inspiration", "short_or_long_rest", "1 spell slot → 1 use"],
+      [
+        "bard_bardic_inspiration",
+        "short_or_long_rest",
+        "1 spell slot → 1 expended bard_bardic_inspiration use",
+      ],
+    ],
+    [
+      "resource_exchanges",
+      [
+        "1 spell slot → 1 expended druid_wild_shape use (no_unexpended_uses)",
+        "once per own turn",
+        "1 druid_wild_shape use → created level 1 spell slot until long_rest",
+        "once until long rest finished",
+      ],
     ],
     [
       "chosen_prepared_spell_access",

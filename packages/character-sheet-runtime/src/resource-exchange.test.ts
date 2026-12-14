@@ -1,11 +1,12 @@
 // KERNEL-COVERAGE: parity-witness SHEET.FEATURE_RESOURCES.USE_COUNT_RECOVERY
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.use-count-resource-recovery
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.resource-exchange
 import { describe, expect, test } from "vitest";
 import { Option, Result } from "effect";
 import { projectFixtureCatalog } from "./class-feature-catalog.test-support.ts";
 import { unitId } from "@dnd/shared/game-facts";
 import { spellSlotLevel } from "@dnd/shared/types";
-import { restoreUseCountResourceWithSpellSlot } from "./use-count-resource-recovery.ts";
+import { exchangeCharacterSheetResource } from "./resource-exchange.ts";
 import {
   completeShortRest,
   completeLongRest,
@@ -38,11 +39,11 @@ describe("source-linked use-count recovery", () => {
   test("a slot exchange atomically spends one slot and restores one use", () => {
     const sheet = bardSheet(5);
     const result = requireSuccess(
-      restoreUseCountResourceWithSpellSlot({
+      exchangeCharacterSheetResource({
         sheet,
         unitLibrary,
         featureUnitId: unitId("bard_font_of_inspiration"),
-        spellLevel: spellSlotLevel(2),
+        spend: { tag: "spellSlot", spellLevel: spellSlotLevel(2) },
       }),
     );
     expect(inspirationExpended(result)).toBe(0);
@@ -70,11 +71,11 @@ describe("source-linked use-count recovery", () => {
   ])(
     "rejects missing feature, full pool, or forged owner %#",
     ({ level, expended, featureUnitId }) => {
-      const result = restoreUseCountResourceWithSpellSlot({
+      const result = exchangeCharacterSheetResource({
         sheet: bardSheet(level, expended),
         unitLibrary,
         featureUnitId: unitId(featureUnitId),
-        spellLevel: spellSlotLevel(1),
+        spend: { tag: "spellSlot", spellLevel: spellSlotLevel(1) },
       });
       expect(result._tag).toBe("Failure");
     },
@@ -84,12 +85,15 @@ describe("source-linked use-count recovery", () => {
 test("unavailable Spell Slots reject recovery without changing the pool", () => {
   const sheet = bardSheet(5);
   for (const spellSlotSource of [undefined, "ordinary", "created"] as const) {
-    const result = restoreUseCountResourceWithSpellSlot({
+    const result = exchangeCharacterSheetResource({
       sheet,
       unitLibrary,
       featureUnitId: unitId("bard_font_of_inspiration"),
-      spellLevel: spellSlotLevel(9),
-      ...(spellSlotSource === undefined ? {} : { spellSlotSource }),
+      spend: {
+        tag: "spellSlot",
+        spellLevel: spellSlotLevel(9),
+        ...(spellSlotSource === undefined ? {} : { spellSlotSource }),
+      },
     });
     expect(Result.isFailure(result)).toBe(true);
     expect(inspirationExpended(sheet)).toBe(1);
@@ -108,18 +112,18 @@ test("unreadable recovery and resource records return typed errors", () => {
     const catalog = projectFixtureCatalog(unitLibrary, (unit) =>
       unit.id === missing ? Option.none() : Option.some(unit),
     );
-    const result = restoreUseCountResourceWithSpellSlot({
+    const result = exchangeCharacterSheetResource({
       sheet,
       unitLibrary: catalog,
       featureUnitId: unitId("bard_font_of_inspiration"),
-      spellLevel: spellSlotLevel(1),
+      spend: { tag: "spellSlot", spellLevel: spellSlotLevel(1) },
     });
     expect(Result.isFailure(result)).toBe(true);
     expect(inspirationExpended(sheet)).toBe(1);
   }
 });
 
-test("a recovery declaration cannot spend a slot without its linked pool", () => {
+test("an exchange cannot spend a slot without the pool it gains", () => {
   const sheet = bardSheet(5);
   const catalog = projectFixtureCatalog(unitLibrary, (unit) =>
     unit.kind === "class_feature" &&
@@ -129,24 +133,51 @@ test("a recovery declaration cannot spend a slot without its linked pool", () =>
           ...unit,
           mechanics: {
             ...unit.mechanics,
-            resourceUnitId: unitId("synthetic_absent_use_pool"),
-            family: "use_count_resource_recovery" as const,
+            exchanges: [
+              {
+                actionCost: "none" as const,
+                spend: { kind: "spell_slot" as const },
+                gain: {
+                  kind: "one_expended_class_feature_use" as const,
+                  resourceUnitId: unitId("synthetic_absent_use_pool"),
+                },
+              },
+            ] as const,
           },
         })
       : Option.some(unit),
   );
   expect(
-    restoreUseCountResourceWithSpellSlot({
+    exchangeCharacterSheetResource({
       sheet,
       unitLibrary: catalog,
       featureUnitId: unitId("bard_font_of_inspiration"),
-      spellLevel: spellSlotLevel(1),
+      spend: { tag: "spellSlot", spellLevel: spellSlotLevel(1) },
     }),
   ).toMatchObject({
     _tag: "Failure",
     failure: {
-      message: "Recovery feature requires its linked use-count resource.",
+      message: "Resource exchange requires its linked use-count resource.",
     },
   });
   expect(inspirationExpended(sheet)).toBe(1);
+});
+
+test("Font of Inspiration has no exchange that spends a class feature use", () => {
+  expect(
+    exchangeCharacterSheetResource({
+      sheet: bardSheet(5),
+      unitLibrary,
+      featureUnitId: unitId("bard_font_of_inspiration"),
+      spend: {
+        tag: "classFeatureUse",
+        resourceUnitId: unitId("bard_bardic_inspiration"),
+      },
+    }),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: {
+      message: "Selected feature has no resource exchange for that spend.",
+    },
+  });
 });

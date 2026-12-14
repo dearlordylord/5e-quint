@@ -4,6 +4,7 @@ import type {
   PassiveMechanics,
   PassiveOperation,
   PassiveSuppressor,
+  ResourceExchange,
 } from "../surface/types.ts";
 import type { TraceEdge, TraceNode, TraceNodeId } from "./tracer-model.ts";
 import {
@@ -591,9 +592,19 @@ export function traceClassFeatureMechanics(
           id: recoveryId,
           category: "procedure",
           atomKind: m.family,
-          label: `${m.family}\n${m.resourceUnitId}\n${m.restRecovery.resetCadence.kind}: ${m.restRecovery.amount}\n${m.spellSlotExchange.spellSlotCount} spell slot → ${m.spellSlotExchange.restoredUses} use\n${m.spellSlotExchange.actionCost} action cost\nrequires expended use: ${m.spellSlotExchange.requiresExpendedUse}`,
+          label: `${m.family}\n${m.resourceUnitId}\n${m.restRecovery.resetCadence.kind}: ${m.restRecovery.amount}\n${m.exchanges.map(describeResourceExchange).join("\n")}`,
         });
         return [recoveryId];
+      },
+      resource_exchanges: (m) => {
+        const exchangesId = ids("resource-exchanges");
+        nodes.push({
+          id: exchangesId,
+          category: "procedure",
+          atomKind: m.family,
+          label: `${m.family}\n${m.exchanges.map(describeResourceExchange).join("\n")}`,
+        });
+        return [exchangesId];
       },
       chosen_prepared_spell_access: (m) => {
         const accessId = ids("chosen-prepared-spell-access");
@@ -951,6 +962,45 @@ function describeDruidWildCompanionSpendOption(
     ),
     Match.exhaustive,
   );
+}
+
+function describeResourceExchange(exchange: ResourceExchange): string {
+  const spend = Match.value(exchange.spend).pipe(
+    Match.when({ kind: "spell_slot" }, () => "1 spell slot"),
+    Match.when(
+      { kind: "one_class_feature_use" },
+      (spent) => `1 ${spent.resourceUnitId} use`,
+    ),
+    Match.exhaustive,
+  );
+  const gain = Match.value(exchange.gain).pipe(
+    Match.when(
+      { kind: "one_expended_class_feature_use" },
+      (gained) =>
+        `1 expended ${gained.resourceUnitId} use${gained.condition === undefined ? "" : ` (${gained.condition})`}`,
+    ),
+    Match.when(
+      { kind: "created_spell_slot" },
+      (gained) =>
+        `created level ${gained.spellLevel} spell slot until ${gained.createdSlotExpiry.kind}`,
+    ),
+    Match.exhaustive,
+  );
+  const limit =
+    exchange.limit === undefined
+      ? ""
+      : Match.value(exchange.limit).pipe(
+          Match.when(
+            { kind: "once_per_own_turn" },
+            () => ", once per own turn",
+          ),
+          Match.when(
+            { kind: "once_until_rest_finished" },
+            (limited) => `, once until ${limited.rest} rest finished`,
+          ),
+          Match.exhaustive,
+        );
+  return `${spend} → ${gain}, ${exchange.actionCost} action cost${limit}`;
 }
 
 export function traceFeatureChoiceMechanics(

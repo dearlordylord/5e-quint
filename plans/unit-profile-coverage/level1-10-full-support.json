@@ -10095,7 +10095,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 221,
+      "count": 222,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10160,6 +10160,7 @@
         "druid_natural_recovery",
         "druid_natures_ward",
         "druid_primal_order",
+        "druid_wild_resurgence",
         "eldritch_blast",
         "enhance_ability",
         "ensnaring_strike",
@@ -10524,8 +10525,8 @@
       "numerator": 1095,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted": 665,
-        "accepted-no-battle-effect": 430
+        "accepted": 666,
+        "accepted-no-battle-effect": 429
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -10539,9 +10540,9 @@
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 210,
-      "numerator": 167,
-      "percent": "79.5%"
+      "denominator": 211,
+      "numerator": 168,
+      "percent": "79.6%"
     },
     "strictFinalSupport": {
       "denominator": 399,
@@ -10549,13 +10550,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 374,
-      "numerator": 221,
-      "percent": "59.1%"
+      "denominator": 375,
+      "numerator": 222,
+      "percent": "59.2%"
     },
     "strictTargetClosure": {
-      "denominator": 374,
-      "numerator": 374,
+      "denominator": 375,
+      "numerator": 375,
       "percent": "100%"
     }
   },
@@ -10855,47 +10856,6 @@
           }
         ],
         "unitId": "druid_elemental_fury"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "character-fact-and-runtime-detached-split",
-              "owner": "future character-sheet-runtime Wild Resurgence resource-restoration owner plus existing Druid Wild Shape and Spell Slot state owners",
-              "reason": "SRD Wild Resurgence lets a Druid once on each turn expend a Spell Slot with no action to regain one Wild Shape use only when no Wild Shape uses remain, and separately lets the Druid expend one Wild Shape use with no action to gain one level 1 Spell Slot once per Long Rest. The future Character Sheet owner must consume the existing druid_wild_shape use-count resource, existing Spell Slot state, and a Long Rest-cleared Wild Resurgence use marker instead of adding a battle action, duplicate Wild Shape pool, duplicate Spell Slot pool, or authored-identity dispatch.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Druid Wild Resurgence",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-5",
-            "rowId": "srd521:classes:level-5:class-feature-grant:druid_wild_resurgence",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-5 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Druid Wild Resurgence",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-5:class-feature-grant:druid_wild_resurgence",
-            "levelBand": "level-5",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 3605,
-              "lineStart": 3600,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "druid_wild_resurgence"
       },
       {
         "inventoryAccounting": [
@@ -15993,9 +15953,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 210,
-        "numerator": 167,
-        "percent": "79.5%"
+        "denominator": 211,
+        "numerator": 168,
+        "percent": "79.6%"
       }
     },
     "units": [
@@ -17711,6 +17671,29 @@
           }
         ],
         "unitId": "druid_primal_order"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+              }
+            ],
+            "profileId": "character-sheet.class-feature-use-count-resource",
+            "profileKind": "character-sheet",
+            "qntOwners": [
+              "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+              "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+            ]
+          }
+        ],
+        "unitId": "druid_wild_resurgence"
       },
       {
         "joinStatus": "covered",
@@ -22098,16 +22081,16 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 283,
-      "numerator": 283,
+      "denominator": 284,
+      "numerator": 284,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 39,
+      "not-applicable": 40,
       "witness-present": 244
     },
     "rowsByStatus": {
-      "not-applicable": 39,
+      "not-applicable": 40,
       "not-required": 91,
       "witness-present": 244
     }
@@ -22702,8 +22685,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 10",
         "metrics": {
-          "denominator": 110,
-          "numerator": 110,
+          "denominator": 111,
+          "numerator": 111,
           "percent": "100%"
         },
         "rows": [
@@ -22985,6 +22968,15 @@
             "sourceRecordPath": "packages/surface/content/druid_ability_score_improvement_l4.json",
             "status": "installed",
             "unitId": "druid_ability_score_improvement_l4"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_druid",
+            "ready": true,
+            "relation": "class.featureGrants.level-5",
+            "sourceRecordPath": "packages/surface/content/druid_wild_resurgence.json",
+            "status": "installed",
+            "unitId": "druid_wild_resurgence"
           },
           {
             "kind": "class_feature",
@@ -23699,7 +23691,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 110
+          "installed": 111
         }
       },
       {
@@ -23995,8 +23987,8 @@
       }
     ],
     "metrics": {
-      "denominator": 186,
-      "numerator": 186,
+      "denominator": 187,
+      "numerator": 187,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -24006,7 +23998,7 @@
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
       "profile-subset-supported": 62,
-      "supported-profile": 221,
+      "supported-profile": 222,
       "unsupported-profile": 91
     },
     "groupsByStatus": {
@@ -24016,9 +24008,9 @@
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 44,
       "closed-runtime-detached-table-adjudication": 88,
-      "supported-profile": 221
+      "supported-profile": 222
     },
     "nonSupportedFrontier": 153,
-    "strictDenominator": 374
+    "strictDenominator": 375
   }
 }

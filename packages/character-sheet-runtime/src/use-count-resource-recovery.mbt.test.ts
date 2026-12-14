@@ -15,7 +15,7 @@ import {
   requireSuccess,
   unitLibrary,
 } from "./test-support.test-support.ts";
-import { restoreUseCountResourceWithSpellSlot } from "./use-count-resource-recovery.ts";
+import { exchangeCharacterSheetResource } from "./resource-exchange.ts";
 import { characterSheetSpellSlots } from "./spell-slots.ts";
 
 const actions = { init: {}, exchange: {}, shortRest: {}, step: {} } as const;
@@ -53,11 +53,11 @@ test("replays linked recovery slot exchange and Short Rest against rule core", a
       },
       exchange: () => {
         sheet = requireSuccess(
-          restoreUseCountResourceWithSpellSlot({
+          exchangeCharacterSheetResource({
             sheet,
             unitLibrary,
             featureUnitId: unitId("bard_font_of_inspiration"),
-            spellLevel: spellSlotLevel(1),
+            spend: { tag: "spellSlot", spellLevel: spellSlotLevel(1) },
           }),
         );
         phase = 1;

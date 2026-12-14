@@ -38,6 +38,20 @@
     },
     {
       "sourceKind": "unit",
+      "path": "mechanics.exchanges[].gain.resourceUnitId",
+      "fieldName": "resourceUnitId",
+      "targetKind": "unit",
+      "relation": "resource-link"
+    },
+    {
+      "sourceKind": "unit",
+      "path": "mechanics.exchanges[].spend.resourceUnitId",
+      "fieldName": "resourceUnitId",
+      "targetKind": "unit",
+      "relation": "resource-link"
+    },
+    {
+      "sourceKind": "unit",
       "path": "mechanics.grants[].spellId",
       "fieldName": "spellId",
       "targetKind": "unit",

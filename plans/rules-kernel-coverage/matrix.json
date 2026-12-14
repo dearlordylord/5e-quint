@@ -6319,7 +6319,7 @@
       "parityWitnesses": [
         {
           "kind": "runtime-test",
-          "ownerPath": "packages/character-sheet-runtime/src/use-count-resource-recovery.test.ts"
+          "ownerPath": "packages/character-sheet-runtime/src/resource-exchange.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -6340,7 +6340,7 @@
       "reason": "Typed Surface facts alter recovery of the existing Bardic Inspiration pool. Atomic no-action recovery spends an existing Spell Slot and reduces expended uses without storing a second pool.",
       "runtime": "character-sheet",
       "runtimeOwners": [
-        "packages/character-sheet-runtime/src/use-count-resource-recovery.ts",
+        "packages/character-sheet-runtime/src/resource-exchange.ts",
         "packages/character-sheet-runtime/src/resources.ts"
       ],
       "status": "covered",
@@ -25292,6 +25292,7 @@
     "character-sheet.passwall-session-invocation",
     "character-sheet.prepared-spell-rest-replacement",
     "character-sheet.ranger-tireless",
+    "character-sheet.resource-exchange",
     "character-sheet.rest-triggered-heroic-inspiration",
     "character-sheet.restoration-death-spell-session",
     "character-sheet.scrying-session-invocation",

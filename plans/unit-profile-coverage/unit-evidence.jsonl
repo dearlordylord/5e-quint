@@ -701,3 +701,4 @@
 {"unitId":"mastery_vex","evidence":{"tag":"deterministic-admission-projection","taskId":"GH529-WEAPON-MASTERY-VEX","ownerPath":"packages/battle-runtime/src/procedure-admission/weapon-mastery.test.ts"}}
 {"unitId":"death_ward","evidence":{"tag":"deterministic-admission-projection","taskId":"GH-944","ownerPath":"packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts"}}
 {"unitId":"death_ward","evidence":{"tag":"selected-identity-replay","taskId":"GH-944","ownerPath":"packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts"}}
+{"unitId":"druid_wild_resurgence","evidence":{"tag":"deterministic-admission-projection","taskId":"GH560-DRUID-WILD-RESURGENCE","ownerPath":"packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts"}}

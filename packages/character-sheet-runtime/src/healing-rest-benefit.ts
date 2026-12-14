@@ -71,7 +71,7 @@ import {
   type CharacterSheetSpellSlotRecoveryChoice,
   type CharacterSheetSpellSlotRecoveryRefund,
   type CharacterSheetCreatedSpellSlotState,
-  type CharacterSheetFontOfMagicSpellSlotSource,
+  type CharacterSheetSpellSlotSource,
   type CharacterSheetHitDieSpend,
   type CharacterSheetHitDieState,
   type CharacterSheetIssue,
@@ -727,9 +727,7 @@ function spendCharacterSheetSpellSlot<
 >(input: {
   readonly sheet: CharacterSheet<History>;
   readonly spellLevel: SpellSlotLevel;
-  readonly spellSlotSource:
-    | CharacterSheetFontOfMagicSpellSlotSource
-    | undefined;
+  readonly spellSlotSource: CharacterSheetSpellSlotSource | undefined;
 }): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   /* v8 ignore start -- @preserve -- Malformed spell-rest input: the caster has no ordinary or created Spell Slot state. */
   if (!isCharacterSheetWithSpellSlots(input.sheet)) {
@@ -756,9 +754,7 @@ function spendCharacterSheetSpellSlot<
 function spendCharacterSheetSpellSlotSource(input: {
   readonly sheet: CharacterSheetWithSpellSlots<SheetBuildHistory>;
   readonly spellLevel: SpellSlotLevel;
-  readonly spellSlotSource:
-    | CharacterSheetFontOfMagicSpellSlotSource
-    | undefined;
+  readonly spellSlotSource: CharacterSheetSpellSlotSource | undefined;
 }): Result.Result<CharacterSheetSpellSlotSourceState, CharacterSheetIssue> {
   const ordinarySlot = ordinarySpellSlotStates(input.sheet).find(
     (slot) => slot.spellLevel === input.spellLevel,
@@ -800,17 +796,12 @@ function spendCharacterSheetSpellSlotSource(input: {
 }
 
 function characterSheetSpellSlotSpendSource(input: {
-  readonly spellSlotSource:
-    | CharacterSheetFontOfMagicSpellSlotSource
-    | undefined;
+  readonly spellSlotSource: CharacterSheetSpellSlotSource | undefined;
   readonly ordinarySlot: CharacterSheetSpellSlotState | undefined;
   readonly ordinaryAvailable: boolean;
   readonly createdSlot: CharacterSheetCreatedSpellSlotState | undefined;
   readonly createdAvailable: boolean;
-}): Result.Result<
-  CharacterSheetFontOfMagicSpellSlotSource,
-  CharacterSheetIssue
-> {
+}): Result.Result<CharacterSheetSpellSlotSource, CharacterSheetIssue> {
   if (input.spellSlotSource === "ordinary") {
     /* v8 ignore start -- @preserve -- Malformed slot-spend input: ordinary was selected but no unexpended ordinary slot exists at this level. */
     if (!input.ordinaryAvailable) {

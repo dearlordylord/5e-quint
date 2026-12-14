@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner CHARACTER.LIFECYCLE.LAYER_PROJECTION
+// UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.resource-exchange
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.sorcerous-restoration-sorcery-point-recovery
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.passive-defense-projection
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.ranger-tireless
@@ -28,6 +29,10 @@ import {
   type ResourceCount,
 } from "@dnd/shared/types";
 import type { UnitRecord } from "@dnd/surface/surface/types";
+import {
+  ResourceExchangeSpendSchema,
+  resourceExchangeSpendKey,
+} from "@dnd/surface/surface/schema";
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import { Match, Result, Schema } from "effect";
@@ -52,6 +57,7 @@ import {
   sorcerousRestorationProfileForBuild,
 } from "./resources.ts";
 import { pactSlotRecoveryProfileForBuild } from "./rests.ts";
+import { characterSheetResourceExchange } from "./resource-exchange.ts";
 import {
   pactSlotExpenditureFromInput,
   spellSlotStateFromInput,
@@ -73,6 +79,7 @@ import {
 import {
   SPELL_SLOT_RECOVERY_REST_FEATURE_TAG,
   COMMUNE_CASTING_REST_FEATURE_TAG,
+  RESOURCE_EXCHANGE_REST_FEATURE_TAG,
   CHARACTER_SHEET_CONDITIONS,
   MAGICAL_CUNNING_REST_FEATURE_TAG,
   SORCEROUS_RESTORATION_REST_FEATURE_TAG,
@@ -1078,6 +1085,11 @@ function restFeatureUseStateKey(use: CharacterSheetRestFeatureUse): string {
       { tag: SPELL_SLOT_RECOVERY_REST_FEATURE_TAG },
       ({ tag, featureUnitId }) => `${tag}:${featureUnitId}`,
     ),
+    Match.when(
+      { tag: RESOURCE_EXCHANGE_REST_FEATURE_TAG },
+      ({ tag, featureUnitId, spend }) =>
+        `${tag}:${featureUnitId}:${resourceExchangeSpendKey(spend)}`,
+    ),
     Match.whenOr(
       { tag: MAGICAL_CUNNING_REST_FEATURE_TAG },
       { tag: UNCANNY_METABOLISM_REST_FEATURE_TAG },
@@ -1163,8 +1175,8 @@ function restFeatureUseStateMatchesBuild(
     /* v8 ignore stop -- @preserve */
     return Result.succeed(undefined);
   }
-  /* v8 ignore start -- @preserve -- Malformed retained state: this final range contains only a Sorcerous Restoration use without its admitted profile or an unknown tag outside the closed CharacterSheetRestFeatureUse union. */
   if (use.tag === SORCEROUS_RESTORATION_REST_FEATURE_TAG) {
+    /* v8 ignore start -- @preserve -- Malformed retained state: a Sorcerous Restoration use without its admitted profile. */
     if (
       Result.isFailure(
         sorcerousRestorationProfileForBuild(input.build, input.unitLibrary),
@@ -1174,10 +1186,31 @@ function restFeatureUseStateMatchesBuild(
         "Sorcerous Restoration rest feature use requires the Sorcerer level 5 feature.",
       );
     }
+    /* v8 ignore stop -- @preserve */
     return Result.succeed(undefined);
   }
-  return characterSheetIssue("Expected supported rest feature use state.");
-  /* v8 ignore stop -- @preserve */
+  return resourceExchangeUseMatchesBuild(input, use);
+}
+
+function resourceExchangeUseMatchesBuild(
+  input: Pick<CharacterSheetInput<SheetBuildHistory>, "build" | "unitLibrary">,
+  use: Extract<
+    CharacterSheetRestFeatureUse,
+    { readonly tag: typeof RESOURCE_EXCHANGE_REST_FEATURE_TAG }
+  >,
+): Result.Result<void, CharacterSheetIssue> {
+  const exchange = characterSheetResourceExchange({
+    build: input.build,
+    unitLibrary: input.unitLibrary,
+    featureUnitId: use.featureUnitId,
+    spend: use.spend,
+  });
+  if (Result.isFailure(exchange)) return Result.fail(exchange.failure);
+  return exchange.success.limit?.kind === "once_until_rest_finished"
+    ? Result.succeed(undefined)
+    : characterSheetIssue(
+        "Resource exchange use state requires an exchange limited until a Long Rest.",
+      );
 }
 
 function conditionsFromInput(
@@ -1264,6 +1297,56 @@ function parseStoredConditions(
   return Result.succeed(conditions);
 }
 
+type StoredRestFeatureUseParser = (
+  use: Readonly<Record<string, unknown>>,
+) => Result.Result<CharacterSheetRestFeatureUse, CharacterSheetIssue>;
+
+type SimpleRestFeatureUseTag =
+  | typeof MAGICAL_CUNNING_REST_FEATURE_TAG
+  | typeof UNCANNY_METABOLISM_REST_FEATURE_TAG
+  | typeof SORCEROUS_RESTORATION_REST_FEATURE_TAG;
+
+function parseStoredSimpleRestFeatureUse(
+  tag: SimpleRestFeatureUseTag,
+): StoredRestFeatureUseParser {
+  return (use) =>
+    /* v8 ignore next 4 -- @preserve -- Malformed stored sheet: a simple rest-feature use record carries fields beyond its tag and Long-Rest flag. */
+    recordHasExactKeys(use, ["tag", "usedSinceLongRest"])
+      ? Result.succeed({ tag, usedSinceLongRest: true })
+      : characterSheetIssue(
+          "Character Sheet rest feature use state must contain exactly tag and Long Rest use flag.",
+        );
+}
+
+const STORED_REST_FEATURE_USE_PARSERS: {
+  readonly [Tag in CharacterSheetRestFeatureUse["tag"]]: StoredRestFeatureUseParser;
+} = {
+  [SPELL_RECIPIENT_REST_LOCKOUT_TAG]: parseStoredSpellRecipientRestLockout,
+  [SPELL_SLOT_RECOVERY_REST_FEATURE_TAG]: parseStoredSpellSlotRecoveryUse,
+  [RESOURCE_EXCHANGE_REST_FEATURE_TAG]: parseStoredResourceExchangeUse,
+  [COMMUNE_CASTING_REST_FEATURE_TAG]: parseStoredCommuneCastingUse,
+  [MAGICAL_CUNNING_REST_FEATURE_TAG]: parseStoredSimpleRestFeatureUse(
+    MAGICAL_CUNNING_REST_FEATURE_TAG,
+  ),
+  [UNCANNY_METABOLISM_REST_FEATURE_TAG]: parseStoredSimpleRestFeatureUse(
+    UNCANNY_METABOLISM_REST_FEATURE_TAG,
+  ),
+  [SORCEROUS_RESTORATION_REST_FEATURE_TAG]: parseStoredSimpleRestFeatureUse(
+    SORCEROUS_RESTORATION_REST_FEATURE_TAG,
+  ),
+};
+
+function storedRestFeatureUseParser(
+  tag: unknown,
+): StoredRestFeatureUseParser | undefined {
+  return typeof tag === "string" &&
+    Object.hasOwn(STORED_REST_FEATURE_USE_PARSERS, tag)
+    ? STORED_REST_FEATURE_USE_PARSERS[
+        tag as CharacterSheetRestFeatureUse["tag"]
+      ]
+    : undefined;
+}
+
 function parseStoredRestFeatureUses(
   value: unknown,
 ): Result.Result<readonly CharacterSheetRestFeatureUse[], CharacterSheetIssue> {
@@ -1276,44 +1359,14 @@ function parseStoredRestFeatureUses(
     if (!isRecord(use)) {
       return characterSheetIssue("Expected Character Sheet rest feature use.");
     }
-    if (
-      (use.tag !== SPELL_SLOT_RECOVERY_REST_FEATURE_TAG &&
-        use.tag !== MAGICAL_CUNNING_REST_FEATURE_TAG &&
-        use.tag !== UNCANNY_METABOLISM_REST_FEATURE_TAG &&
-        use.tag !== SORCEROUS_RESTORATION_REST_FEATURE_TAG &&
-        use.tag !== COMMUNE_CASTING_REST_FEATURE_TAG &&
-        use.tag !== SPELL_RECIPIENT_REST_LOCKOUT_TAG) ||
-      use.usedSinceLongRest !== true
-    ) {
+    const parser = storedRestFeatureUseParser(use.tag);
+    if (parser === undefined || use.usedSinceLongRest !== true) {
       return characterSheetIssue("Expected supported rest feature use state.");
     }
-    if (use.tag === SPELL_RECIPIENT_REST_LOCKOUT_TAG) {
-      /* v8 ignore stop -- @preserve */
-      const parsed = parseStoredSpellRecipientRestLockout(use);
-      if (Result.isFailure(parsed)) return Result.fail(parsed.failure);
-      uses.push(parsed.success);
-      continue;
-    }
-    if (use.tag === SPELL_SLOT_RECOVERY_REST_FEATURE_TAG) {
-      const parsed = parseStoredSpellSlotRecoveryUse(use);
-      if (Result.isFailure(parsed)) return Result.fail(parsed.failure);
-      uses.push(parsed.success);
-      continue;
-    }
-    if (use.tag === COMMUNE_CASTING_REST_FEATURE_TAG) {
-      const parsed = parseStoredCommuneCastingUse(use);
-      if (Result.isFailure(parsed)) return Result.fail(parsed.failure);
-      uses.push(parsed.success);
-      continue;
-    }
-    /* v8 ignore start -- @preserve -- Malformed stored sheet: a simple rest-feature use record carries fields beyond its tag and Long-Rest flag. */
-    if (!recordHasExactKeys(use, ["tag", "usedSinceLongRest"])) {
-      return characterSheetIssue(
-        "Character Sheet rest feature use state must contain exactly tag and Long Rest use flag.",
-      );
-    }
     /* v8 ignore stop -- @preserve */
-    uses.push({ tag: use.tag, usedSinceLongRest: true });
+    const parsed = parser(use);
+    if (Result.isFailure(parsed)) return Result.fail(parsed.failure);
+    uses.push(parsed.success);
   }
   return Result.succeed(uses);
 }
@@ -1369,6 +1422,44 @@ function parseStoredSpellSlotRecoveryUse(
   return Result.succeed({
     tag: SPELL_SLOT_RECOVERY_REST_FEATURE_TAG,
     featureUnitId: featureUnitId.success,
+    usedSinceLongRest: true,
+  });
+}
+
+function parseStoredResourceExchangeUse(
+  use: Readonly<Record<string, unknown>>,
+): Result.Result<
+  Extract<
+    CharacterSheetRestFeatureUse,
+    { readonly tag: typeof RESOURCE_EXCHANGE_REST_FEATURE_TAG }
+  >,
+  CharacterSheetIssue
+> {
+  if (
+    !recordHasExactKeys(use, [
+      "tag",
+      "featureUnitId",
+      "spend",
+      "usedSinceLongRest",
+    ])
+  ) {
+    return characterSheetIssue(
+      "Resource exchange use must contain exactly tag, feature Unit id, spend, and Long Rest use flag.",
+    );
+  }
+  const featureUnitId = Schema.decodeUnknownResult(UnitId)(use.featureUnitId);
+  if (Result.isFailure(featureUnitId))
+    return characterSheetIssue(featureUnitId.failure.message);
+  const spend = Schema.decodeUnknownResult(ResourceExchangeSpendSchema)(
+    use.spend,
+    STRICT_OBJECT_PARSE_OPTIONS,
+  );
+  if (Result.isFailure(spend))
+    return characterSheetIssue(spend.failure.message);
+  return Result.succeed({
+    tag: RESOURCE_EXCHANGE_REST_FEATURE_TAG,
+    featureUnitId: featureUnitId.success,
+    spend: spend.success,
     usedSinceLongRest: true,
   });
 }

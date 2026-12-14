@@ -50,14 +50,14 @@
       "spell-level": 833
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 666,
-      "accepted-no-battle-effect": 545,
+      "accepted": 667,
+      "accepted-no-battle-effect": 544,
       "battle-runtime-required": 60,
       "owner-evidence-required": 104
     },
     "rowsByCatalogAdmission": {
-      "installed": 1112,
-      "not-installed": 263
+      "installed": 1113,
+      "not-installed": 262
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 280,
@@ -72,9 +72,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 52,
-      "catalog-installed-owner-evidence-present": 670,
+      "catalog-installed-owner-evidence-present": 671,
       "catalog-installed-owner-evidence-required": 1,
-      "catalog-only/dead-for-now": 338,
+      "catalog-only/dead-for-now": 337,
       "class-progression-follow-up-required": 51,
       "missing-authored-record": 60,
       "missing-authored-runtime-closed": 11,
@@ -124,8 +124,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 174,
       "profile-subset-supported": 142,
-      "supported-profile": 395,
-      "unsupported-profile": 664
+      "supported-profile": 396,
+      "unsupported-profile": 663
     }
   },
   "rows": [
@@ -21096,26 +21096,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/druid_wild_resurgence.json",
+          "state": "authored-record-present",
+          "unitId": "druid_wild_resurgence"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
-          "owner": "future character-sheet-runtime Wild Resurgence resource-restoration owner plus existing Druid Wild Shape and Spell Slot state owners",
-          "reason": "SRD Wild Resurgence lets a Druid once on each turn expend a Spell Slot with no action to regain one Wild Shape use only when no Wild Shape uses remain, and separately lets the Druid expend one Wild Shape use with no action to gain one level 1 Spell Slot once per Long Rest. The future Character Sheet owner must consume the existing druid_wild_shape use-count resource, existing Spell Slot state, and a Long Rest-cleared Wild Resurgence use marker instead of adding a battle action, duplicate Wild Shape pool, duplicate Spell Slot pool, or authored-identity dispatch.",
+          "owner": "character-sheet.resource-exchange",
+          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state on the Character Sheet; it adds no battle action, second pool, or authored-identity dispatch.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "druid_wild_resurgence"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

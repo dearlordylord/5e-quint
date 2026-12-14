@@ -4,7 +4,7 @@ import { EquippedWeaponBattleBlockersSchema } from "./equipped-weapon-battle-blo
 import { CharacterBattleSpellSupportSchema } from "./character-battle-spell-support-schema.ts";
 import {
   CHARACTER_SHEET_REST_ACTIVITY_INTERRUPTION_VALUES,
-  FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES,
+  SPELL_SLOT_SOURCE_VALUES,
   type CharacterSheetRetainedCompanionManifestation,
 } from "@dnd/character-sheet-runtime";
 import {
@@ -90,7 +90,7 @@ const CharacterSessionResourceOperationResultSchema = Schema.Union([
     tag: Schema.Literal("fontOfMagicSpellSlotConvertedToSorceryPoints"),
     spellLevel: SpellSlotLevelSchema,
     spellSlotSource: Schema.optionalKey(
-      Schema.Literals(FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES),
+      Schema.Literals(SPELL_SLOT_SOURCE_VALUES),
     ),
   }),
   Schema.Struct({

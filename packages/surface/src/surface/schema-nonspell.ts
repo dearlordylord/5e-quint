@@ -2421,6 +2421,86 @@ export const PassiveMechanicsSchema: PassiveMechanicsCodec = Schema.Struct(
   passiveMechanicsFields,
 );
 
+export const ResourceExchangeSpendSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("spell_slot") }),
+  Schema.Struct({
+    kind: Schema.Literal("one_class_feature_use"),
+    resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
+  }),
+]);
+export type ResourceExchangeSpend = Schema.Schema.Type<
+  typeof ResourceExchangeSpendSchema
+>;
+
+const ResourceExchangeGainSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("one_expended_class_feature_use"),
+    resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
+    condition: exactOptional(Schema.Literal("no_unexpended_uses")),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("created_spell_slot"),
+    spellLevel: Schema.Literals([...SPELL_SLOT_LEVELS]),
+    createdSlotExpiry: Schema.Struct({ kind: Schema.Literal("long_rest") }),
+  }),
+]);
+
+const ResourceExchangeLimitSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("once_per_own_turn") }),
+  Schema.Struct({
+    kind: Schema.Literal("once_until_rest_finished"),
+    rest: Schema.Literal("long"),
+  }),
+]);
+
+/** One no-action trade of one resource for another, read from the record. */
+export const ResourceExchangeSchema = Schema.Struct({
+  actionCost: Schema.Literal("none"),
+  spend: ResourceExchangeSpendSchema,
+  gain: ResourceExchangeGainSchema,
+  limit: exactOptional(ResourceExchangeLimitSchema),
+});
+export type ResourceExchange = Schema.Schema.Type<
+  typeof ResourceExchangeSchema
+>;
+
+/** The spend an exchange is selected by; one feature never repeats one. */
+export const resourceExchangeSpendKey = (
+  spend: ResourceExchangeSpend,
+): string =>
+  spend.kind === "spell_slot"
+    ? spend.kind
+    : `${spend.kind}:${spend.resourceUnitId}`;
+
+const distinctResourceExchangeSpends = (
+  exchanges: readonly ResourceExchange[],
+): boolean =>
+  new Set(exchanges.map((exchange) => resourceExchangeSpendKey(exchange.spend)))
+    .size === exchanges.length;
+
+const ResourceExchangesSchema = Schema.NonEmptyArray(
+  ResourceExchangeSchema,
+).pipe(
+  Schema.check(
+    Schema.makeFilter(distinctResourceExchangeSpends, {
+      /* v8 ignore next 2 -- @preserve -- this annotation formats the diagnostic after malformed exchanges repeat a spend */
+      message: "A feature's resource exchanges must have distinct spends.",
+    }),
+  ),
+);
+
+const resourceExchangesMechanicsFields = codecFields({
+  family: Schema.Literal("resource_exchanges"),
+  exchanges: ResourceExchangesSchema,
+});
+type ResourceExchangesMechanicsCodec = Schema.Struct<
+  typeof resourceExchangesMechanicsFields
+>;
+export type ResourceExchangesMechanics =
+  Schema.Schema.Type<ResourceExchangesMechanicsCodec>;
+export const ResourceExchangesMechanicsSchema: ResourceExchangesMechanicsCodec =
+  Schema.Struct(resourceExchangesMechanicsFields);
+
 const useCountResourceRecoveryMechanicsFields = codecFields({
   family: Schema.Literal("use_count_resource_recovery"),
   resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
@@ -2428,12 +2508,7 @@ const useCountResourceRecoveryMechanicsFields = codecFields({
     resetCadence: Schema.Struct({ kind: Schema.Literal("short_or_long_rest") }),
     amount: Schema.Literal("all_expended"),
   }),
-  spellSlotExchange: Schema.Struct({
-    actionCost: Schema.Literal("none"),
-    spellSlotCount: Schema.Literal(1),
-    restoredUses: Schema.Literal(1),
-    requiresExpendedUse: Schema.Literal(true),
-  }),
+  exchanges: ResourceExchangesSchema,
 });
 type UseCountResourceRecoveryMechanicsCodec = Schema.Struct<
   typeof useCountResourceRecoveryMechanicsFields
@@ -2584,6 +2659,7 @@ const classFeatureMechanicsMembers = codecMembers(
   PotentCantripMechanicsSchema,
   PreparedSpellListExpansionMechanicsSchema,
   UseCountResourceRecoveryMechanicsSchema,
+  ResourceExchangesMechanicsSchema,
   ChosenPreparedSpellAccessMechanicsSchema,
   PreparedSpellRestReplacementMechanicsSchema,
   SpellDamageRollAbilityModifierMechanicsSchema,
@@ -2648,6 +2724,7 @@ const druidClassFeatureMechanicsMembers = codecMembers(
   DruidWildCompanionSpellCastMechanicsSchema,
   MagicActionAreaSaveDamageHealingMechanicsSchema,
   CircleSpellRecoveryMechanicsSchema,
+  ResourceExchangesMechanicsSchema,
 );
 type DruidClassFeatureMechanicsCodec = Schema.Union<
   typeof druidClassFeatureMechanicsMembers

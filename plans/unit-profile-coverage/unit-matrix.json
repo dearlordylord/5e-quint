@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 567,
-      "numerator": 425,
+      "denominator": 568,
+      "numerator": 426,
       "percent": "75%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 655,
-      "numerator": 498,
-      "percent": "76%"
+      "denominator": 656,
+      "numerator": 499,
+      "percent": "76.1%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,16 +135,16 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 499
+      "value": 500
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 265,
-      "numerator": 253,
+      "denominator": 266,
+      "numerator": 254,
       "percent": "95.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 499,
-      "numerator": 499,
+      "denominator": 500,
+      "numerator": 500,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -168,9 +168,9 @@
       "percent": "99.1%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 249,
-      "numerator": 204,
-      "percent": "81.9%"
+      "denominator": 250,
+      "numerator": 205,
+      "percent": "82%"
     },
     "runtimeMappingCoverage": {
       "denominator": 187,
@@ -188,9 +188,9 @@
       "percent": "92.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 426,
-      "numerator": 265,
-      "percent": "62.2%"
+      "denominator": 427,
+      "numerator": 266,
+      "percent": "62.3%"
     }
   },
   "profiles": [
@@ -8119,7 +8119,7 @@
         "packages/shared-algebras/proofs/rule-core/use-count-resource-recovery.qnt"
       ],
       "runtimeOwners": [
-        "packages/character-sheet-runtime/src/use-count-resource-recovery.ts",
+        "packages/character-sheet-runtime/src/resource-exchange.ts",
         "packages/character-sheet-runtime/src/resources.ts"
       ],
       "sourceBoundary": "Typed Surface facts alter recovery of the existing Bardic Inspiration pool. Atomic no-action recovery spends an existing Spell Slot and reduces expended uses without storing a second pool.",
@@ -8134,7 +8134,7 @@
         },
         {
           "kind": "runtime-test",
-          "ownerPath": "packages/character-sheet-runtime/src/use-count-resource-recovery.test.ts"
+          "ownerPath": "packages/character-sheet-runtime/src/resource-exchange.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -8143,6 +8143,35 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/character-sheet-runtime/src/use-count-resource-recovery.mbt.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "character-sheet.resource-exchange",
+      "profileKind": "character-sheet",
+      "qntOwners": [],
+      "runtimeOwners": [
+        "packages/character-sheet-runtime/src/resource-exchange.ts",
+        "packages/character-sheet-runtime/src/spell-slots.ts",
+        "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+      ],
+      "sourceBoundary": "Typed Surface resource exchanges on an earned class feature name the spend (one Spell Slot or one use of a named use-count resource), the gain (one expended use of a named use-count resource, optionally only when none are unexpended, or one created Spell Slot of a named level that vanishes on a Long Rest), and an optional limit (once on each of the character's own turns, or once until a Long Rest). The caller names the spend, which selects the exchange; the caller says whether it is the character's own turn and whether the exchange was made this turn, since the Character Sheet has no turns. A Long Rest limit is kept as rest feature use state. Created slots reuse the existing created Spell Slot state; no second pool or battle action is added.",
+      "taskRefs": [
+        "GH560-DRUID-WILD-RESURGENCE"
+      ],
+      "title": "Character Sheet makes a feature's no-action resource exchange: spend a Spell Slot or a class feature use, gain an expended use or a created Spell Slot",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/resource-exchange.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/bard-feature-sdk.test.ts"
         }
       ]
     },
@@ -13033,9 +13062,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 249,
-          "numerator": 204,
-          "percent": "81.9%"
+          "denominator": 250,
+          "numerator": 205,
+          "percent": "82%"
         }
       },
       "units": [
@@ -14795,6 +14824,29 @@
             }
           ],
           "unitId": "druid_primal_order"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            }
+          ],
+          "unitId": "druid_wild_resurgence"
         },
         {
           "joinStatus": "covered",
@@ -25549,6 +25601,14 @@
         "spell.invocation-damage-zero-hit-point-protection"
       ],
       "taskId": "GH-944"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused Character Sheet runtime tests cover the feature-owned resource exchanges: Font of Inspiration spends a Spell Slot to regain one expended Bardic Inspiration use; Wild Resurgence spends a Spell Slot to regain one Wild Shape use only with none left, once on each of the Druid's own turns (caller-supplied turn facts), and spends one Wild Shape use to create one extra level 1 Spell Slot once until a Long Rest, with the created slot and lockout kept across save and cleared by a Long Rest.",
+      "profileIds": [
+        "character-sheet.resource-exchange"
+      ],
+      "taskId": "GH560-DRUID-WILD-RESURGENCE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -25609,17 +25669,17 @@
         "unsupportedOrOtherUnits": 79
       },
       {
-        "executableUnitDenominator": 140,
-        "installedUnitDenominator": 140,
+        "executableUnitDenominator": 141,
+        "installedUnitDenominator": 141,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 198,
+        "profileFactDenominator": 201,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 103,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 97,
-        "supportedProfileUnits": 128,
+        "supportedProfileUnits": 129,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -28705,7 +28765,8 @@
           "reason": "The existing Bardic Inspiration pool regains expended uses after a Short Rest or Long Rest. An atomic no-action exchange spends one available Spell Slot to regain one expended use."
         },
         "profileIds": [
-          "character-sheet.use-count-resource-recovery"
+          "character-sheet.use-count-resource-recovery",
+          "character-sheet.resource-exchange"
         ],
         "selectedIdentityEvidenceDisposition": {
           "owner": "character-sheet.use-count-resource-recovery",
@@ -28735,7 +28796,7 @@
             "packages/shared-algebras/proofs/rule-core/use-count-resource-recovery.qnt"
           ],
           "runtimeOwners": [
-            "packages/character-sheet-runtime/src/use-count-resource-recovery.ts",
+            "packages/character-sheet-runtime/src/resource-exchange.ts",
             "packages/character-sheet-runtime/src/resources.ts"
           ],
           "sourceBoundary": "Typed Surface facts alter recovery of the existing Bardic Inspiration pool. Atomic no-action recovery spends an existing Spell Slot and reduces expended uses without storing a second pool.",
@@ -28750,7 +28811,7 @@
             },
             {
               "kind": "runtime-test",
-              "ownerPath": "packages/character-sheet-runtime/src/use-count-resource-recovery.test.ts"
+              "ownerPath": "packages/character-sheet-runtime/src/resource-exchange.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -28759,6 +28820,35 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-sheet-runtime/src/use-count-resource-recovery.mbt.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "character-sheet.resource-exchange",
+          "profileKind": "character-sheet",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resource-exchange.ts",
+            "packages/character-sheet-runtime/src/spell-slots.ts",
+            "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+          ],
+          "sourceBoundary": "Typed Surface resource exchanges on an earned class feature name the spend (one Spell Slot or one use of a named use-count resource), the gain (one expended use of a named use-count resource, optionally only when none are unexpended, or one created Spell Slot of a named level that vanishes on a Long Rest), and an optional limit (once on each of the character's own turns, or once until a Long Rest). The caller names the spend, which selects the exchange; the caller says whether it is the character's own turn and whether the exchange was made this turn, since the Character Sheet has no turns. A Long Rest limit is kept as rest feature use state. Created slots reuse the existing created Spell Slot state; no second pool or battle action is added.",
+          "taskRefs": [
+            "GH560-DRUID-WILD-RESURGENCE"
+          ],
+          "title": "Character Sheet makes a feature's no-action resource exchange: spend a Spell Slot or a class feature use, gain an expended use or a created Spell Slot",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resource-exchange.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/bard-feature-sdk.test.ts"
             }
           ]
         }
@@ -30646,6 +30736,121 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_wild_companion.json",
       "unitId": "druid_wild_companion"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "character-sheet.resource-exchange",
+          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state on the Character Sheet; it adds no battle action, second pool, or authored-identity dispatch."
+        },
+        "profileIds": [
+          "character-sheet.resource-exchange",
+          "character-sheet.class-feature-use-count-resource"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "character-sheet.resource-exchange",
+          "reason": "This record owns resource exchanges only. Its source-scoped runtime witnesses cover that boundary; any spell cast with a created slot owns its separate invocation behavior.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Druid grants Wild Resurgence at level 5.",
+          "Once on each of the Druid's own turns, with no Wild Shape uses left, one no-action exchange spends one Spell Slot to regain one Wild Shape use.",
+          "A second no-action exchange spends one Wild Shape use to create one extra level 1 Spell Slot, which vanishes on a Long Rest; it cannot be made again until a Long Rest."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH560-DRUID-WILD-RESURGENCE"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-sheet.resource-exchange",
+          "profileKind": "character-sheet",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resource-exchange.ts",
+            "packages/character-sheet-runtime/src/spell-slots.ts",
+            "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+          ],
+          "sourceBoundary": "Typed Surface resource exchanges on an earned class feature name the spend (one Spell Slot or one use of a named use-count resource), the gain (one expended use of a named use-count resource, optionally only when none are unexpended, or one created Spell Slot of a named level that vanishes on a Long Rest), and an optional limit (once on each of the character's own turns, or once until a Long Rest). The caller names the spend, which selects the exchange; the caller says whether it is the character's own turn and whether the exchange was made this turn, since the Character Sheet has no turns. A Long Rest limit is kept as rest feature use state. Created slots reuse the existing created Spell Slot state; no second pool or battle action is added.",
+          "taskRefs": [
+            "GH560-DRUID-WILD-RESURGENCE"
+          ],
+          "title": "Character Sheet makes a feature's no-action resource exchange: spend a Spell Slot or a class feature use, gain an expended use or a created Spell Slot",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resource-exchange.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/bard-feature-sdk.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/druid_wild_resurgence.json",
+      "unitId": "druid_wild_resurgence"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

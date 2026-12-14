@@ -15,6 +15,26 @@
 damage: "halfSpellDamageIfAny", additionalEffect }`; saved battles and Play
   Session continuations that hold one must be migrated by hand.
 
+- Breaking: feature-owned resource exchanges. A `ResourceExchange` record
+  (`ResourceExchangeSchema`) names a no-action trade: the spend (a Spell Slot,
+  or one use of a named use-count resource), the gain (one expended use of a
+  named use-count resource, optionally only when none are unexpended, or a
+  created Spell Slot of a named level that vanishes on a Long Rest) and an
+  optional limit (once on each of the character's own turns, or once until a
+  Long Rest). Font of Inspiration's `spellSlotExchange` becomes `exchanges`,
+  and the new `resource_exchanges` family carries Druid Wild Resurgence
+  (level 5, ASSUMPTIONS.md A93). `exchangeCharacterSheetResource` replaces
+  `restoreUseCountResourceWithSpellSlot`: the caller names the spend
+  (`{ tag: "spellSlot", spellLevel, spellSlotSource? }` or
+  `{ tag: "classFeatureUse", resourceUnitId }`), which selects the exchange,
+  and passes `ownTurn: { exchangedThisTurn }` for an exchange limited to the
+  character's own turns. A Long Rest limit is kept as a `resourceExchange` rest
+  feature use. Created Spell Slot state now accepts any level an earned
+  feature can create, not only Font of Magic's, so
+  `FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES` and
+  `CharacterSheetFontOfMagicSpellSlotSource` are renamed
+  `SPELL_SLOT_SOURCE_VALUES` and `CharacterSheetSpellSlotSource`.
+
 - Rest-triggered features fire at the rest their record names. The
   `finish_rest` trigger of `rest_triggered_exhaustion_reduction` (Tireless) and
   `rest_triggered_heroic_inspiration` (Resourceful) accepts either rest

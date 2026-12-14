@@ -31,7 +31,7 @@ export {
   CHARACTER_SHEET_NO_OTHER_PROFICIENCY_BONUS,
   CHARACTER_SHEET_OTHER_PROFICIENCY_BONUS_APPLIES,
   CHARACTER_SHEET_SHORT_REST_TICKS,
-  FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES,
+  SPELL_SLOT_SOURCE_VALUES,
   CharacterSheetIdSchema,
   CharacterSheetIssueSchema,
   CharacterSheetRetainedCompanionId,
@@ -225,7 +225,7 @@ export type {
   CharacterSheetElapsedTimeResult,
   CharacterSheetFontOfMagicSlotToSorceryPointsInput,
   CharacterSheetFontOfMagicSorceryPointsToSpellSlotInput,
-  CharacterSheetFontOfMagicSpellSlotSource,
+  CharacterSheetSpellSlotSource,
   CharacterSheetHitDieSpend,
   CharacterSheetHitDieState,
   CharacterSheetHitPointMaximumProjection,
@@ -330,7 +330,11 @@ export type {
   FreshSpellcastingCharacterSheet,
 } from "./fresh-character-sheet.ts";
 
-export { restoreUseCountResourceWithSpellSlot } from "./use-count-resource-recovery.ts";
+export {
+  exchangeCharacterSheetResource,
+  type CharacterSheetResourceExchangeInput,
+  type CharacterSheetResourceExchangeSpend,
+} from "./resource-exchange.ts";
 
 export {
   applyCharacterSheetOwnedItemDawnRecharge,

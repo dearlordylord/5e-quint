@@ -747,7 +747,6 @@
       "module/binding:seemingTargetIssue": 11
     },
     "packages/character-sheet-runtime/src/sheet-lifecycle.ts": {
-      "module/binding:parseStoredRestFeatureUses": 18,
       "module/binding:rebuildCharacterSheet": 24,
       "module/binding:restFeatureUseStateMatchesBuild": 15,
       "module/binding:spentHitDiceFromInput": 11
@@ -756,7 +755,7 @@
       "module/binding:characterSheetSpellbookRitualAccessesForBuild": 10
     },
     "packages/character-sheet-runtime/src/spell-slots.ts": {
-      "module/binding:fontOfMagicSpellSlotSourceForSorceryPointConversion": 13
+      "module/binding:selectedSpellSlotSource": 13
     },
     "packages/character-sheet-runtime/src/summoned-object-lifecycle-spells.ts": {
       "module/binding:animateObjectsInvocationFromSpell": 13,

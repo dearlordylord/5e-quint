@@ -909,3 +909,24 @@ Reaction used to cast it is wasted. If that spell was cast with a spell slot,
 the slot isn't expended" (`.references/srd-5.2.1/spells.md`, "Counterspell"):
 a countered smite's extra damage never joins the attack's, while the attack's
 own damage, which the smite didn't cause, is still dealt.
+
+## A93: Wild Resurgence's level 1 Spell Slot is an extra slot that vanishes on a Long Rest
+
+**Assumption:** When a Druid expends a Wild Shape use to "give yourself a level 1
+spell slot", the Druid gains a created level 1 Spell Slot on top of the ordinary
+maximum, even when no level 1 slot is expended. Like a slot Font of Magic
+creates, it vanishes when the Druid finishes a Long Rest.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 5: Wild
+Resurgence": "you can expend one use of Wild Shape (no action required) to give
+yourself a level 1 spell slot, but you can't do so again until you finish a Long
+Rest." Unlike Font of Inspiration's "regain one expended use", the text says
+"give", not "regain", and names no expended slot, so the model creates a slot.
+The rules don't say when a given slot goes away. "Finishing a Long Rest
+restores any expended spell slots" ("Spell Slots",
+`.references/srd-5.2.1/spells.md`), and "Any spell slot you create with this
+feature vanishes when you finish a Long Rest" (`classes.md`, "Font of Magic"),
+so the model ends a given slot there too.
+
+[Created slot and Long Rest lockout](packages/character-sheet-runtime/src/resource-exchange.ts) ·
+[Wild Resurgence witnesses](packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts).
