@@ -73,9 +73,10 @@ import {
   isEffectAtom,
 } from "@dnd/surface/surface/types";
 import type { BattleUnitRef } from "./battle-init.ts";
-import type {
-  CharacterBattleClassLevel,
-  CharacterBattleClassLevelInit,
+import {
+  findCharacterClassLevel,
+  type CharacterBattleClassLevel,
+  type CharacterBattleClassLevelInit,
 } from "./character-class-level.ts";
 import { type BrutalStrikeProfile } from "./procedure-execution/brutal-strike.ts";
 import {
@@ -9092,14 +9093,6 @@ function parseLightExtraAttackDamageAbilityModifierUnitFeatureProfile(
         unit,
         damageAbilityModifier,
       };
-}
-
-export function findCharacterClassLevel(
-  classLevels: readonly CharacterBattleClassLevel[],
-  className: ClassName,
-): ClassLevel | undefined {
-  return classLevels.find((classLevel) => classLevel.className === className)
-    ?.level;
 }
 
 export function requireCharacterClassLevel(

@@ -26,15 +26,15 @@ import type {
   BattleTemporaryHitPointChoiceFill,
   BattleTemporaryHitPointChoiceHole,
 } from "../battle-state-execution.ts";
+import { classCantripModifierBindings } from "../character-execution-queries.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { SpellRuleExecutionFacts } from "../procedure-execution/spell-rule-facts.ts";
-import { findCharacterClassLevel } from "../unit-feature-support.ts";
+import { findCharacterClassLevel } from "../character-class-level.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
 import { scoreModifier } from "./domain-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { classCantripModifierBindings } from "./spell-procedure-profiles/profile.ts";
 
 /** The fills a cast received for its cantrip damage Temporary Hit Points. */
 export type CantripDamageTemporaryHitPointsFills = {
@@ -163,29 +163,30 @@ function castGrants(
   const classLevel =
     findCharacterClassLevel(caster.origin.classLevels, source.className) ?? 0;
   const abilityScores = caster.origin.d20Statistics.abilityScores;
-  return classCantripModifierBindings(caster, source.className).flatMap(
-    ({ procedureRef, modifier }) => {
-      const improvement = modifier.improvement;
-      if (
-        improvement?.kind !== "damageTemporaryHitPoints" ||
-        classLevel < improvement.atClassLevel
-      ) {
-        return [];
-      }
-      const temporaryHitPoints =
-        improvement.abilityModifierMultiplier *
-        scoreModifier(abilityScores[modifier.ability]);
-      return temporaryHitPoints > 0
-        ? [
-            {
-              procedureRef,
-              temporaryHitPoints: Hp(temporaryHitPoints),
-              recipientRangeFeet: improvement.recipientRangeFeet,
-            },
-          ]
-        : [];
-    },
-  );
+  return classCantripModifierBindings(
+    caster.origin.execution,
+    source.className,
+  ).flatMap(({ procedureRef, modifier }) => {
+    const improvement = modifier.improvement;
+    if (
+      improvement?.kind !== "damageTemporaryHitPoints" ||
+      classLevel < improvement.atClassLevel
+    ) {
+      return [];
+    }
+    const temporaryHitPoints =
+      improvement.abilityModifierMultiplier *
+      scoreModifier(abilityScores[modifier.ability]);
+    return temporaryHitPoints > 0
+      ? [
+          {
+            procedureRef,
+            temporaryHitPoints: Hp(temporaryHitPoints),
+            recipientRangeFeet: improvement.recipientRangeFeet,
+          },
+        ]
+      : [];
+  });
 }
 
 function settleGrant(

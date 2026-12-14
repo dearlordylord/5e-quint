@@ -52,6 +52,7 @@ export {
   parseCharacterBattleClassLevels,
   type CharacterBattleClassLevelsIssue,
 } from "./character-class-level.ts";
+import { findCharacterClassLevel } from "./character-class-level.ts";
 import {
   battleBardicInspirationGrantSupportForUnit,
   battleReactionRollOrDamageReductionSupportForUnit,
@@ -59,7 +60,6 @@ import {
   d20TestFeatureDieOwnUseResource,
   speciesTraitHasOngoingFeatureMechanics,
   requireCharacterClassLevel,
-  findCharacterClassLevel,
   parseSupportedUnitFeatureProfile,
   unitHasAttackActionAreaSaveDamageReplacementResourceShape,
   type BattleUnitSupportProfile,

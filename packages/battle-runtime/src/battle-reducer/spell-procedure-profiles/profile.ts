@@ -46,19 +46,16 @@ import {
   isThresholdTierPointRange,
   type Range,
 } from "@dnd/surface/surface/types";
-import type { UnitFeatureProcedureExecution } from "../../character-execution-vocabulary.ts";
 import type { SpellLevel } from "@dnd/surface/surface/types";
 import type { SpellSlotLevel } from "@dnd/shared/types";
 import type {
   BattleMagicSuppressionOngoingSpellEffectRef,
   BattleCreatureState,
-  CharacterBattleCreatureState,
   BattleState,
   SupportedSpellInvocation,
 } from "../../battle-state-execution.ts";
 export { SpellRuleExecutionFactsSchema } from "../../procedure-execution/spell-rule-facts.ts";
 import type {
-  BattleProcedureExecutionRef,
   BattleResourcePoolExecutionRef,
   CombatantId,
 } from "../../identity.ts";
@@ -79,9 +76,12 @@ import {
   ongoingSpellEffectRefKey,
 } from "../magic-suppression-ongoing-effect.ts";
 import { characterBattleLevel } from "../../character-class-level.ts";
-import { characterUnitProcedureBindings } from "../../character-execution-queries.ts";
+import {
+  classCantripModifierBindings,
+  type ClassCantripModifier,
+} from "../../character-execution-queries.ts";
 import { scoreModifier } from "../domain-helpers.ts";
-import { findCharacterClassLevel } from "../../unit-feature-support.ts";
+import { findCharacterClassLevel } from "../../character-class-level.ts";
 import type { SpellProcedureExecutionDeclaration } from "./execution-profile.ts";
 import type {
   SpellProcedureAdmissionIssue,
@@ -191,43 +191,11 @@ export function cantripSpellInvocationScalingFacts<
     : null;
 }
 
-type ClassCantripModifier = Extract<
-  UnitFeatureProcedureExecution,
-  { readonly kind: "classCantripDamageModifier" }
->["classCantripDamageModifier"];
-
-/**
- * The caster's class cantrip modifiers for cantrips of the class, each with
- * the feature procedure it belongs to (SRD 5.2.1 classes.md: Potent
- * Spellcasting).
- */
-export function classCantripModifierBindings(
-  actor: CharacterBattleCreatureState,
-  className: ClassName,
-): readonly {
-  readonly procedureRef: BattleProcedureExecutionRef;
-  readonly modifier: ClassCantripModifier;
-}[] {
-  return characterUnitProcedureBindings(actor.origin.execution).flatMap(
-    ({ procedureRef, procedure }) =>
-      procedure.kind === "unitFeature" &&
-      procedure.execution.kind === "classCantripDamageModifier" &&
-      procedure.execution.classCantripDamageModifier.className === className
-        ? [
-            {
-              procedureRef,
-              modifier: procedure.execution.classCantripDamageModifier,
-            },
-          ]
-        : [],
-  );
-}
-
 function classCantripModifiersFor(
-  actor: CharacterBattleCreatureState,
+  actor: CharacterSpellAdmissionActor,
   className: ClassName,
 ): readonly ClassCantripModifier[] {
-  return classCantripModifierBindings(actor, className).map(
+  return classCantripModifierBindings(actor.origin.execution, className).map(
     ({ modifier }) => modifier,
   );
 }
