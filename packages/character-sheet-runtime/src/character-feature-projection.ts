@@ -71,7 +71,7 @@ export const CHARACTER_SHEET_FEATURE_EVIDENCE_BRANCHES = [
   "clockwork-device procedure",
   "character-level lineage grants",
   "lineage cantrip replacement",
-  "long-rest trigger",
+  "rest-finished trigger",
   "heroic-inspiration grant",
 ] as const;
 export type CharacterSheetFeatureEvidenceBranch =
@@ -426,7 +426,7 @@ function partialHeroicInspirationEvidence(
 ): PartialCharacterSheetFeatureProjection["evidence"] | undefined {
   if (heroicInspirationBranchIssues(mechanics).length > 0) return undefined;
   return [
-    evidence("consumed", "generalFact", 1, "long-rest trigger"),
+    evidence("consumed", "generalFact", 1, "rest-finished trigger"),
     evidence("consumed", "effect", 1, "heroic-inspiration grant"),
   ];
 }
@@ -707,17 +707,6 @@ function heroicInspirationBranchIssues(
   >,
 ): readonly PartialCharacterSheetFeatureProjectionIssue[] {
   const issues: PartialCharacterSheetFeatureProjectionIssue[] = [];
-  if (
-    mechanics.trigger.kind !== "finish_rest" ||
-    mechanics.trigger.rest !== "long"
-  )
-    issues.push(
-      branchIssue(
-        "generalFact",
-        1,
-        "Heroic Inspiration requires a Long Rest completion trigger.",
-      ),
-    );
   if (mechanics.grant.kind !== "heroic_inspiration")
     issues.push(
       branchIssue(

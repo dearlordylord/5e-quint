@@ -36,6 +36,7 @@ import {
   NON_SPELLCASTING_CLASS_NAMES,
   ProficiencyGrantSchema,
   ProvenanceSchema,
+  RestFinishedTriggerSchema,
   RollKindSchema,
   SkillSchema,
   SpeciesRecordKindSchema,
@@ -1210,12 +1211,9 @@ type WarlockPactSlotRecoveryMechanicsCodec = Schema.Struct<
 export const WarlockPactSlotRecoveryMechanicsSchema: WarlockPactSlotRecoveryMechanicsCodec =
   Schema.Struct(warlockPactSlotRecoveryMechanicsFields);
 
-const ShortRestExhaustionReductionMechanicsSchema = Schema.Struct({
+const RestTriggeredExhaustionReductionMechanicsSchema = Schema.Struct({
   family: Schema.Literal("rest_triggered_exhaustion_reduction"),
-  trigger: Schema.Struct({
-    kind: Schema.Literal("finish_rest"),
-    rest: Schema.Literal("short"),
-  }),
+  trigger: RestFinishedTriggerSchema,
   effect: Schema.Struct({
     kind: Schema.Literal("decrease_exhaustion"),
     levels: Schema.Literal(1),
@@ -1223,7 +1221,7 @@ const ShortRestExhaustionReductionMechanicsSchema = Schema.Struct({
 });
 
 const classFeatureComponentMechanicsMembers = codecMembers(
-  ShortRestExhaustionReductionMechanicsSchema,
+  RestTriggeredExhaustionReductionMechanicsSchema,
   Schema.suspend(() => PassiveMechanicsSchema).pipe(
     Schema.annotate({ identifier: "PassiveMechanics" }),
   ),
@@ -5258,10 +5256,7 @@ export const HideActionObscurementPermissionMechanicsSchema: HideActionObscureme
 
 const restTriggeredHeroicInspirationMechanicsFields = codecFields({
   family: Schema.Literal("rest_triggered_heroic_inspiration"),
-  trigger: Schema.Struct({
-    kind: Schema.Literal("finish_rest"),
-    rest: Schema.Literal("long"),
-  }),
+  trigger: RestFinishedTriggerSchema,
   grant: Schema.Struct({ kind: Schema.Literal("heroic_inspiration") }),
 });
 type RestTriggeredHeroicInspirationMechanicsCodec = Schema.Struct<

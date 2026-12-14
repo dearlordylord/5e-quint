@@ -8,6 +8,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.spell-rest-benefit-application
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.sorcerous-restoration-sorcery-point-recovery
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.ranger-tireless
+// UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.rest-triggered-heroic-inspiration
 import {
   characterBuildFeatureUnitIds,
   characterBuildHitPoints,
@@ -46,6 +47,7 @@ import {
   characterSheetCurrentHp,
   recoverCharacterSheetHitPoints,
 } from "./hit-points.ts";
+import { characterSheetAfterRestFinishedFeatures } from "./rest-finished-features.ts";
 import {
   characterSheetResources,
   recoverSorceryPointsWithSorcerousRestoration,
@@ -62,7 +64,6 @@ import {
   LAY_ON_HANDS_POISONED_REMOVAL_COST,
   SPELL_RECIPIENT_REST_LOCKOUT_TAG,
   characterSheetIssue,
-  decreaseExhaustionLevel,
   getRequiredUnit,
   type CharacterSheet,
   type SheetBuildHistory,
@@ -573,41 +574,11 @@ function completeShortRestBenefitsBeforeSpellSlotRecovery<
   if (Result.isFailure(sorceryPointsRecovered)) {
     return Result.fail(sorceryPointsRecovered.failure);
   }
-  return Result.succeed(
-    recoverShortRestExhaustion(
-      sorceryPointsRecovered.success,
-      input.unitLibrary,
-    ),
-  );
-}
-
-function recoverShortRestExhaustion<History extends SheetBuildHistory>(
-  rested: CharacterSheet<History>,
-  unitLibrary: UnitCatalog,
-): CharacterSheet<History> {
-  for (const unitId of characterBuildFeatureUnitIds(
-    rested.build,
-    unitLibrary,
-  )) {
-    const unit = unitLibrary.getUnit(unitId);
-    if (Option.isNone(unit)) continue;
-    const projection = projectCharacterSheetClassFeature(unit.value);
-    if (Option.isNone(projection)) continue;
-    const { mechanics } = projection.value;
-    if (
-      mechanics.family === "rest_triggered_exhaustion_reduction" ||
-      (mechanics.family === "composite" &&
-        mechanics.parts.some(
-          (part) => part.family === "rest_triggered_exhaustion_reduction",
-        ))
-    ) {
-      return {
-        ...rested,
-        exhaustionLevel: decreaseExhaustionLevel(rested.exhaustionLevel),
-      };
-    }
-  }
-  return rested;
+  return characterSheetAfterRestFinishedFeatures({
+    sheet: sorceryPointsRecovered.success,
+    unitLibrary: input.unitLibrary,
+    rest: "short",
+  });
 }
 
 export function characterSheetHitDice(

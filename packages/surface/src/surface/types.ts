@@ -249,6 +249,9 @@ export type SpeciesRecordKind = Schema.Schema.Type<
   typeof SurfaceSchema.SpeciesRecordKindSchema
 >;
 export type RestKind = Schema.Schema.Type<typeof SurfaceSchema.RestKindSchema>;
+export type RestFinishedTrigger = Schema.Schema.Type<
+  typeof SurfaceSchema.RestFinishedTriggerSchema
+>;
 export type FeatCategory = Schema.Schema.Type<
   typeof SurfaceSchema.FeatCategorySchema
 >;

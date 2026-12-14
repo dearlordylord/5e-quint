@@ -295,6 +295,7 @@ export {
   ProficiencyGrantSubjectSchema,
   ProvenanceSchema,
   ResistanceSourceFilterSchema,
+  RestFinishedTriggerSchema,
   RestKindSchema,
   RollKindSchema,
   SavingThrowSourceFilterSchema,

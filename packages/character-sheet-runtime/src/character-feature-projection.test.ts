@@ -93,7 +93,7 @@ const expectedEvidenceByRootId = {
     "unowned|clockwork-device procedure|recordMechanics/procedure:1",
   ],
   species_human_resourceful: [
-    "consumed|long-rest trigger|recordMechanics/generalFact:1",
+    "consumed|rest-finished trigger|recordMechanics/generalFact:1",
     "consumed|heroic-inspiration grant|recordMechanics/effect:1",
   ],
 } as const satisfies Record<PartialRootId, readonly string[]>;

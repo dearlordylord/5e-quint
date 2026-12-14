@@ -4067,17 +4067,23 @@
       "profileKind": "character-sheet",
       "qntOwners": [],
       "runtimeOwners": [
+        "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
+        "packages/character-sheet-runtime/src/rest-finished-features.ts",
         "packages/character-sheet-runtime/src/rests.ts"
       ],
-      "sourceBoundary": "Character Sheet consumes selected species trait Unit refs, installed Surface rest_triggered_heroic_inspiration mechanics with finish_rest/long and heroic_inspiration grant facts, Long Rest completion, and current Heroic Inspiration state. It sets the sheet state to available after a qualifying Long Rest, preserves existing state for non-qualifying builds, treats duplicate gains as the same single available state because the Character Sheet owns no transfer recipient path, and does not store species-owned rest or inspiration state.",
+      "sourceBoundary": "Character Sheet consumes selected species trait Unit refs, installed Surface rest_triggered_heroic_inspiration mechanics with a finish_rest trigger naming the rest and heroic_inspiration grant facts, Short and Long Rest completion, and current Heroic Inspiration state. It sets the sheet state to available after the rest its trigger names, preserves existing state for non-qualifying builds, treats duplicate gains as the same single available state because the Character Sheet owns no transfer recipient path, and does not store species-owned rest or inspiration state.",
       "taskRefs": [
         "L3-FOLLOWUP-HUMAN-RESOURCEFUL-RUNTIME"
       ],
-      "title": "Character Sheet grants Heroic Inspiration from Long Rest triggered feature facts",
+      "title": "Character Sheet grants Heroic Inspiration from rest-triggered feature facts",
       "verificationOwners": [
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-sheet-runtime/src/rests.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/rest-finished-features.test.ts"
         }
       ]
     },
@@ -6949,11 +6955,12 @@
         "packages/character-creation-runtime/src/finalization.ts",
         "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
         "packages/character-sheet-runtime/src/resources.ts",
+        "packages/character-sheet-runtime/src/rest-finished-features.ts",
         "packages/character-sheet-runtime/src/rests.ts",
         "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
         "packages/surface/src/surface/mechanics-admission.ts"
       ],
-      "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
+      "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion at the rest its finish_rest trigger names (Short Rest for Tireless) only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
       "taskRefs": [
         "L10-SHEET-RANGER-TIRELESS"
       ],
@@ -32680,11 +32687,12 @@
             "packages/character-creation-runtime/src/finalization.ts",
             "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
             "packages/character-sheet-runtime/src/resources.ts",
+            "packages/character-sheet-runtime/src/rest-finished-features.ts",
             "packages/character-sheet-runtime/src/rests.ts",
             "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
             "packages/surface/src/surface/mechanics-admission.ts"
           ],
-          "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
+          "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion at the rest its finish_rest trigger names (Short Rest for Tireless) only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
           "taskRefs": [
             "L10-SHEET-RANGER-TIRELESS"
           ],
@@ -40750,17 +40758,23 @@
           "profileKind": "character-sheet",
           "qntOwners": [],
           "runtimeOwners": [
+            "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
+            "packages/character-sheet-runtime/src/rest-finished-features.ts",
             "packages/character-sheet-runtime/src/rests.ts"
           ],
-          "sourceBoundary": "Character Sheet consumes selected species trait Unit refs, installed Surface rest_triggered_heroic_inspiration mechanics with finish_rest/long and heroic_inspiration grant facts, Long Rest completion, and current Heroic Inspiration state. It sets the sheet state to available after a qualifying Long Rest, preserves existing state for non-qualifying builds, treats duplicate gains as the same single available state because the Character Sheet owns no transfer recipient path, and does not store species-owned rest or inspiration state.",
+          "sourceBoundary": "Character Sheet consumes selected species trait Unit refs, installed Surface rest_triggered_heroic_inspiration mechanics with a finish_rest trigger naming the rest and heroic_inspiration grant facts, Short and Long Rest completion, and current Heroic Inspiration state. It sets the sheet state to available after the rest its trigger names, preserves existing state for non-qualifying builds, treats duplicate gains as the same single available state because the Character Sheet owns no transfer recipient path, and does not store species-owned rest or inspiration state.",
           "taskRefs": [
             "L3-FOLLOWUP-HUMAN-RESOURCEFUL-RUNTIME"
           ],
-          "title": "Character Sheet grants Heroic Inspiration from Long Rest triggered feature facts",
+          "title": "Character Sheet grants Heroic Inspiration from rest-triggered feature facts",
           "verificationOwners": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/rests.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/rest-finished-features.test.ts"
             }
           ]
         }

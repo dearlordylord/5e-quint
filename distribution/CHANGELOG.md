@@ -15,6 +15,15 @@
 damage: "halfSpellDamageIfAny", additionalEffect }`; saved battles and Play
   Session continuations that hold one must be migrated by hand.
 
+- Rest-triggered features fire at the rest their record names. The
+  `finish_rest` trigger of `rest_triggered_exhaustion_reduction` (Tireless) and
+  `rest_triggered_heroic_inspiration` (Resourceful) accepts either rest
+  (`RestFinishedTriggerSchema`), and both Short and Long Rest completion read
+  it, so a record naming a Long Rest reduces Exhaustion at a Long Rest and one
+  naming a Short Rest grants Heroic Inspiration at a Short Rest. A Short Rest
+  now reads the character's species traits, so it reports a missing species
+  trait Unit as a Long Rest already did.
+
 - Preserve object damage, ignition and dropped-object outcomes while an attack
   resumes after a Reaction, including a further question or saved continuation.
   Conflicting Reaction visibility facts for one procedure and range are now

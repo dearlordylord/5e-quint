@@ -18,7 +18,6 @@ import {
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.sorcerous-restoration-sorcery-point-recovery
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.passive-defense-projection
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.ranger-tireless
-import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
   characterBuildFeatureUnitIds,
   classLevelForUnit,
@@ -38,23 +37,22 @@ import {
   type ElapsedTimeTicks,
 } from "@dnd/shared/elapsed-time";
 import type {
-  RestTriggeredHeroicInspirationMechanics,
   SleeplessTranceMechanics,
   UnitRecord,
 } from "@dnd/surface/surface/types";
-import {
-  readClassCreationFacts,
-  readSpeciesCreationFacts,
-} from "@dnd/surface/surface/character-creation-readers";
+import { readClassCreationFacts } from "@dnd/surface/surface/character-creation-readers";
 import { Result, Option } from "effect";
 
 import {
   projectCharacterSheetClassFeature,
-  projectCharacterSheetSpeciesTrait,
   type CharacterSheetClassFeatureFacts,
   type CharacterSheetSpeciesTraitFacts,
 } from "./character-feature-projection.ts";
 import { companionAfterLongRest } from "./companions.ts";
+import {
+  characterSheetAfterRestFinishedFeatures,
+  findCharacterSheetRestSpeciesTrait,
+} from "./rest-finished-features.ts";
 import {
   druidCircleLandAfterLongRest,
   druidWildShapeKnownFormsAfterLongRest,
@@ -77,7 +75,6 @@ import {
   CHARACTER_SHEET_LONG_REST_WAIT_TICKS,
   CHARACTER_SHEET_SHORT_REST_TICKS,
   SPELL_SLOT_RECOVERY_REST_FEATURE_TAG,
-  CHARACTER_SHEET_HEROIC_INSPIRATION_AVAILABLE,
   MAGICAL_CUNNING_REST_FEATURE_TAG,
   characterSheetIssue,
   decreaseExhaustionLevel,
@@ -88,7 +85,6 @@ import {
   getRequiredUnit,
   type CharacterSheet,
   type SheetBuildHistory,
-  type CharacterSheetHeroicInspiration,
   type CharacterSheetIssue,
   type CharacterSheetSpellSlotRecoveryRestRouteResult,
   type CharacterSheetLongRestCalendarGate,
@@ -134,10 +130,6 @@ type CharacterSheetPactSlotRecoveryProfile = {
   readonly classUnitId: UnitRecord["id"];
   readonly classLevel: ReturnType<typeof classLevelForUnit>;
 };
-type CharacterSheetRestTriggeredHeroicInspirationFeature =
-  CharacterSheetSpeciesTraitFacts & {
-    readonly mechanics: RestTriggeredHeroicInspirationMechanics;
-  };
 
 export function startShortRest<History extends SheetBuildHistory>(
   input: CharacterSheetShortRestStartInput<History>,
@@ -386,7 +378,13 @@ export function completeLongRest<History extends SheetBuildHistory>(
 ): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
   const preparation = characterSheetWithLongRestPreparedSpells(input);
   if (Result.isFailure(preparation)) return Result.fail(preparation.failure);
-  const sheet = preparation.success;
+  const restFinished = characterSheetAfterRestFinishedFeatures({
+    sheet: preparation.success,
+    unitLibrary: input.unitLibrary,
+    rest: "long",
+  });
+  if (Result.isFailure(restFinished)) return Result.fail(restFinished.failure);
+  const sheet = restFinished.success;
   /* v8 ignore start -- @preserve -- Malformed Long Rest input: a rest cannot complete while the character has zero HP. */
   if (characterSheetCurrentHp(sheet) < Hp(1)) {
     return characterSheetIssue(
@@ -395,15 +393,6 @@ export function completeLongRest<History extends SheetBuildHistory>(
   }
   /* v8 ignore stop -- @preserve */
   const companion = companionAfterLongRest(sheet.companion);
-  const heroicInspiration = heroicInspirationAfterLongRest({
-    sheet,
-    unitLibrary: input.unitLibrary,
-  });
-  /* v8 ignore start -- @preserve -- Malformed sheet/catalog correlation: Long Rest reprojects Heroic Inspiration only from class units admitted when the build was created. */
-  if (Result.isFailure(heroicInspiration)) {
-    return Result.fail(heroicInspiration.failure);
-  }
-  /* v8 ignore stop -- @preserve */
   const features = characterSheetLongRestFeatures(input, sheet.build);
   if (Result.isFailure(features)) return Result.fail(features.failure);
   if (isCharacterSheetWithSpellSlots(sheet)) {
@@ -447,7 +436,6 @@ export function completeLongRest<History extends SheetBuildHistory>(
       spentHitDice: [],
       restFeatureUses: [],
       resourceExpenditures: [],
-      heroicInspiration: heroicInspiration.success,
       companion,
       ...(druidWildShapeKnownForms.success === undefined
         ? {}
@@ -501,7 +489,6 @@ export function completeLongRest<History extends SheetBuildHistory>(
     spentHitDice: [],
     restFeatureUses: [],
     resourceExpenditures: [],
-    heroicInspiration: heroicInspiration.success,
     companion,
     ...(druidWildShapeKnownForms.success === undefined
       ? {}
@@ -613,79 +600,6 @@ function characterSheetLongRestHitPoints(input: {
     currentHp: hitPointMaximum.success,
     tempHp: Hp(0),
   });
-}
-
-function heroicInspirationAfterLongRest(input: {
-  readonly sheet: CharacterSheet<SheetBuildHistory>;
-  readonly unitLibrary: UnitCatalog;
-}): Result.Result<CharacterSheetHeroicInspiration, CharacterSheetIssue> {
-  const grantsHeroicInspiration =
-    characterSheetHasLongRestHeroicInspirationGrant(input);
-  if (Result.isFailure(grantsHeroicInspiration)) {
-    return Result.fail(grantsHeroicInspiration.failure);
-  }
-  return Result.succeed(
-    grantsHeroicInspiration.success
-      ? CHARACTER_SHEET_HEROIC_INSPIRATION_AVAILABLE
-      : input.sheet.heroicInspiration,
-  );
-}
-
-function characterSheetHasLongRestHeroicInspirationGrant(input: {
-  readonly sheet: CharacterSheet<SheetBuildHistory>;
-  readonly unitLibrary: UnitCatalog;
-}): Result.Result<boolean, CharacterSheetIssue> {
-  return Result.map(
-    findCharacterSheetRestSpeciesTrait({
-      ...input,
-      matches: isLongRestHeroicInspirationFeature,
-    }),
-    Option.isSome,
-  );
-}
-
-function findCharacterSheetRestSpeciesTrait<
-  Facts extends CharacterSheetSpeciesTraitFacts,
->(input: {
-  readonly sheet: CharacterSheet<SheetBuildHistory>;
-  readonly unitLibrary: UnitCatalog;
-  readonly matches: (facts: CharacterSheetSpeciesTraitFacts) => facts is Facts;
-}): Result.Result<Option.Option<Facts>, CharacterSheetIssue> {
-  const species = getRequiredUnit(input.unitLibrary, input.sheet.build.species);
-  /* v8 ignore start -- @preserve -- Malformed build/catalog correlation: the retained species is missing or has unreadable creation facts. */
-  if (Result.isFailure(species)) {
-    return Result.fail(species.failure);
-  }
-  const speciesFacts = readSpeciesCreationFacts(species.success);
-  if (speciesFacts.tag !== "readable") {
-    return Result.succeed(Option.none());
-  }
-  /* v8 ignore stop -- @preserve */
-  for (const traitUnitId of Object.values(speciesFacts.value.traits)) {
-    const trait = getRequiredUnit(
-      input.unitLibrary,
-      authoredUnitId(traitUnitId),
-    );
-    if (Result.isFailure(trait)) {
-      return Result.fail(trait.failure);
-    }
-    const projection = projectCharacterSheetSpeciesTrait(trait.success);
-    if (Option.isSome(projection) && input.matches(projection.value)) {
-      return Result.succeed(Option.some(projection.value));
-    }
-  }
-  return Result.succeed(Option.none());
-}
-
-function isLongRestHeroicInspirationFeature(
-  facts: CharacterSheetSpeciesTraitFacts,
-): facts is CharacterSheetRestTriggeredHeroicInspirationFeature {
-  return (
-    facts.mechanics.family === "rest_triggered_heroic_inspiration" &&
-    facts.mechanics.trigger.kind === "finish_rest" &&
-    facts.mechanics.trigger.rest === "long" &&
-    facts.mechanics.grant.kind === "heroic_inspiration"
-  );
 }
 
 function completeSpellSlotRecoveryRestRouteEvent(): CharacterSheetRouteEvent {
