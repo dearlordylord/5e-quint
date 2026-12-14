@@ -30,7 +30,9 @@ damage: "halfSpellDamageIfAny", additionalEffect }`; saved battles and Play
   and passes `ownTurn: { exchangedThisTurn }` for an exchange limited to the
   character's own turns. A Long Rest limit is kept as a `resourceExchange` rest
   feature use. Created Spell Slot state now accepts any level an earned
-  feature can create, not only Font of Magic's, so
+  feature can create, not only Font of Magic's; a level that only a Long
+  Rest-limited exchange creates is capped at that exchange's recorded uses.
+  Because created slots are no longer only Font of Magic's,
   `FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES` and
   `CharacterSheetFontOfMagicSpellSlotSource` are renamed
   `SPELL_SLOT_SOURCE_VALUES` and `CharacterSheetSpellSlotSource`.
