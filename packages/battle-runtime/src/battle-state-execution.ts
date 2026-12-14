@@ -1579,6 +1579,8 @@ type BattleActiveInterruptProcedure = {
   readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
 };
 type BattleInterruptCheckpointBase = {
+  /** Outcomes already produced before the work this checkpoint resumes. */
+  readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
   readonly eligibleResponders: readonly CombatantId[];
   readonly offeredResponders: readonly CombatantId[];
   readonly choices: readonly BattleInterruptProcedureChoice[];
@@ -1705,16 +1707,21 @@ export type BattleInterruptFrame =
       readonly kind: "interruptCheckpoint";
       readonly frame: BattleInterruptCheckpoint;
     }
-  | BattleFlySpeedGrantEndFallCleanupFrame
-  | BattleFallDamageLandingMitigationFrame
-  | BattleReplayContinuationFrame
-  | BattleAttackDamageContinuationConcentrationFrame
-  | BattleAttackDamageContinuationRepeatSaveFrame
-  | BattleAttackDamageContinuationConsequencesFrame
-  | BattleAttackDamageContinuationCunningStrikeFrame
-  | BattleMarkedSecondaryAfterPrimaryFrame
-  | BattlePrimaryAttackFollowUpFrame
-  | BattleFollowUpAttackFrame;
+  | ((
+      | BattleFlySpeedGrantEndFallCleanupFrame
+      | BattleFallDamageLandingMitigationFrame
+      | BattleReplayContinuationFrame
+      | BattleAttackDamageContinuationConcentrationFrame
+      | BattleAttackDamageContinuationRepeatSaveFrame
+      | BattleAttackDamageContinuationConsequencesFrame
+      | BattleAttackDamageContinuationCunningStrikeFrame
+      | BattleMarkedSecondaryAfterPrimaryFrame
+      | BattlePrimaryAttackFollowUpFrame
+      | BattleFollowUpAttackFrame
+    ) & {
+      /** Outcomes retained until the suspended work finally resolves. */
+      readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
+    });
 export type BattleInterruptCheckpointFrame = Extract<
   BattleInterruptFrame,
   { readonly kind: "interruptCheckpoint" }

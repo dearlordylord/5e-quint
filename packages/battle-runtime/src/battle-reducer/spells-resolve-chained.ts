@@ -1,3 +1,4 @@
+import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 import { fromNullishOr } from "effect/Array";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import {
@@ -1155,6 +1156,9 @@ export function chainedSpellFillSet(
       !isEnemyZeroHitPointTemporaryHitPointChoice(fill),
   );
   for (const fill of ordinaryFills) {
+    const reactionFactsIssue = reactionSpatialFactsFillIssue(fill);
+    if (reactionFactsIssue !== null)
+      return { tag: "invalid", message: reactionFactsIssue };
     if (fill.kind === "turnConstraintSomaticSpellFailureOutcome") {
       continue;
     }

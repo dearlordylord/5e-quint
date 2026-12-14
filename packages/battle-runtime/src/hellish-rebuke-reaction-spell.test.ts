@@ -204,6 +204,54 @@ describe("Hellish Rebuke Reaction spell", () => {
     );
   });
 
+  test("rejects contradictory damage-source visibility facts at the attack target boundary", () => {
+    const session = battleWithHellishRebuke(
+      srdSpellRecord(hellishRebukeUnitId),
+    );
+    const act = discoverBattleActs(session).find(
+      (candidate): candidate is AttackAct =>
+        candidate.subject.tag === "action" &&
+        candidate.subject.action === "attack" &&
+        candidate.subject.actorId === damagerId &&
+        candidate.summary === "Take the Attack action with Unarmed Strike.",
+    );
+    if (act === undefined) throw new Error("Expected Unarmed Strike.");
+    const target = attackTargetFill({
+      state: session.state,
+      hole: requireHole(act.initialHoles, "targetChoice"),
+      includeHellishRebukeTriggerFact: true,
+      includeReciprocalHellishRebukeTriggerFact: false,
+    });
+    const fact = target.spatialFacts.find(
+      (entry) => entry.kind === "damageSourceWithinReactionRange",
+    );
+    if (fact === undefined || fact.kind !== "damageSourceWithinReactionRange")
+      throw new Error("Expected damage-source fact.");
+    const resolve = (facts: typeof target.spatialFacts) =>
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [{ ...target, spatialFacts: facts }],
+      });
+    expect(resolve(target.spatialFacts)).toMatchObject({ tag: "needsHoles" });
+    expect(
+      resolve([
+        ...target.spatialFacts,
+        { ...fact, reactorCanSeeSource: false },
+      ]),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    expect(resolve([...target.spatialFacts, fact])).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+    });
+    expect(
+      resolve([
+        ...target.spatialFacts,
+        { ...fact, rangeFeet: movementFeet(30) },
+      ]),
+    ).toMatchObject({ tag: "needsHoles" });
+  });
+
   test("deals half Fire damage on a successful Dexterity saving throw", () => {
     const state = battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId));
     const awaitingReaction = resolveUnarmedStrikeAgainstCaster({

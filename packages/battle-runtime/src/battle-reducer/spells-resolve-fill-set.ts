@@ -1,3 +1,4 @@
+import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 import type { SpellSaveTargetSelection } from "./saving-throw-cover.ts";
 import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spell-created-held-object
@@ -575,6 +576,9 @@ export function spellFillSet(
   const { ordinaryFills, temporaryHitPointChoices } =
     partitionSpellTemporaryHitPointChoices(fills, invocation);
   for (const fill of ordinaryFills) {
+    const reactionFactsIssue = reactionSpatialFactsFillIssue(fill);
+    if (reactionFactsIssue !== null)
+      return { tag: "invalid", message: reactionFactsIssue };
     const enemyProximity = qualifySpellAttackFill({
       fill,
       invocation,

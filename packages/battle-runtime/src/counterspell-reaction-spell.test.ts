@@ -182,6 +182,57 @@ describe("Counterspell Reaction spell", () => {
     expect(start(false)).toEqual(withoutFact);
   });
 
+  test("rejects contradictory or duplicate sight facts for one spell-cast Reaction", () => {
+    const session = battleWithCounterspell();
+    const fact = spellCastInterruptionReactionTriggerFact({
+      session,
+      reactorId: spellCastInterruptionReactionerId,
+      casterId,
+    });
+    const subject = magicMissileSubject(session, 1);
+    const allocationResult = resolveBattleSubject({
+      state: session.state,
+      subject,
+      fills: [],
+    });
+    const allocation = requireHole(
+      battleResolutionHolesForTest(allocationResult),
+      "spellTargetAllocation",
+    );
+    const allocated = magicMissileTargetAllocationFill({
+      hole: allocation,
+      casterId,
+      targetId: spellCastInterruptionReactionerId,
+      dartCount: allocation.allocationCount,
+    });
+    const start = (facts: readonly CounterspellTriggerFact[]) =>
+      resolveBattleSubject({
+        state: session.state,
+        subject,
+        fills: [allocated, spellCastReactionFactsFill(facts)],
+      });
+    expect(start([fact])).toMatchObject({
+      tag: "needsHoles",
+      frontier: { kind: "interruptDecision" },
+    });
+    expect(start([{ ...fact, reactorCanSeeCaster: false }])).not.toMatchObject({
+      frontier: { kind: "interruptDecision" },
+    });
+    expect(
+      start([fact, { ...fact, reactorCanSeeCaster: false }]),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    expect(start([fact, fact])).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+    });
+    expect(
+      start([fact, { ...fact, rangeFeet: movementFeet(30) }]),
+    ).toMatchObject({
+      tag: "needsHoles",
+      frontier: { kind: "interruptDecision" },
+    });
+  });
+
   test("offers a spell-cast Reaction whose trigger needs no sight to a reactor that cannot see the caster", () => {
     const base = srdSpellRecord(spellCastInterruptionReactionUnitId);
     const unseenCasterReaction = decodeSpellRecordForTest({

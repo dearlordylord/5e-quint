@@ -2,6 +2,11 @@
 
 ## 0.2.0 — unreleased
 
+- Preserve object damage, ignition and dropped-object outcomes while an attack
+  resumes after a Reaction, including a further question or saved continuation.
+  Conflicting Reaction visibility facts for one procedure and range are now
+  rejected instead of selecting an arbitrary observation.
+
 - A creature failing the saving throw of a Cunning Strike effect (Poison or
   Trip) at a weapon attack's hit now opens a `saveFailed` Reaction window, so a spell
   Readied for a failed save can be released there (ASSUMPTIONS.md A90). The

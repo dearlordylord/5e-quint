@@ -1,3 +1,4 @@
+import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 import type {
   BattleFill,
   BattleHoleId,
@@ -27,6 +28,9 @@ export function parseSpellCastReactionFactsFill(
   if (fill.kind !== "targetSpatialFacts" || fill.holeId !== holeId) {
     return { tag: "notSpellCastReactionFactsFill" };
   }
+  const reactionFactsIssue = reactionSpatialFactsFillIssue(fill);
+  if (reactionFactsIssue !== null)
+    return { tag: "invalid", message: reactionFactsIssue };
   return fill.spatialFacts.every(isSpellCastReactionFact)
     ? { tag: "ok", facts: fill.spatialFacts }
     : {

@@ -1,3 +1,5 @@
+import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
+import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
 import {
   settleDeferredMarkedSecondaryDamage,
   type BattleDeferredMarkedSecondaryDamage,
@@ -394,31 +396,41 @@ function openAfterDamageSequenceInterruptWindowInternal(
       byAfterDamageSequenceContinuationKind(
         "primaryAttackFollowUp",
         (continuation) =>
-          continuation.attackResolvers.resolvePrimaryAttackFollowUp({
-            state: input.state,
-            work: {
-              subject: continuation.subject,
-              firstTargetId: continuation.firstTargetId,
-              attack: continuation.attack,
-              fills: continuation.fills,
-              ...optionalProperty(
-                "hordeBreakerDamage",
-                continuation.hordeBreakerDamage,
+          continueWithObjectOutcomes(
+            continuation.attackResolvers.resolvePrimaryAttackFollowUp({
+              state: input.state,
+              work: {
+                subject: continuation.subject,
+                firstTargetId: continuation.firstTargetId,
+                attack: continuation.attack,
+                fills: continuation.fills,
+                ...optionalProperty(
+                  "hordeBreakerDamage",
+                  continuation.hordeBreakerDamage,
+                ),
+                ...optionalProperty(
+                  "shovePushesBeforeDamage",
+                  continuation.shovePushesBeforeDamage,
+                ),
+                ...optionalProperty(
+                  "hitUsesAfterDamage",
+                  continuation.hitUsesAfterDamage,
+                ),
+              },
+              handledInterruptTrigger:
+                input.handledInterruptTrigger === "afterDamage"
+                  ? undefined
+                  : input.handledInterruptTrigger,
+            }),
+            appendObjectOutcomeAccumulation(undefined, {
+              ...nonEmptyArrayProperty("objectDamages", input.objectDamages),
+              ...nonEmptyArrayProperty(
+                "objectIgnitions",
+                input.objectIgnitions,
               ),
-              ...optionalProperty(
-                "shovePushesBeforeDamage",
-                continuation.shovePushesBeforeDamage,
-              ),
-              ...optionalProperty(
-                "hitUsesAfterDamage",
-                continuation.hitUsesAfterDamage,
-              ),
-            },
-            handledInterruptTrigger:
-              input.handledInterruptTrigger === "afterDamage"
-                ? undefined
-                : input.handledInterruptTrigger,
-          }),
+              ...nonEmptyArrayProperty("droppedObjects", input.droppedObjects),
+            }),
+          ),
       ),
       Match.exhaustive,
     );
