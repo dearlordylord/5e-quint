@@ -161,7 +161,7 @@ import {
   featureFailedSaveDamageRollOpenDecisionHoles,
   splitFeatureFailedSaveDamageRollFills,
 } from "./feature-failed-save-damage-roll.ts";
-import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
+import { participantIsDead } from "./turn-order-advance.ts";
 import type { BattleOrdinaryHole } from "../battle-state-execution.ts";
 import {
   magicActionAreaSaveDamageHealingSphereFactsHole,
@@ -1238,8 +1238,8 @@ function resolveMagicActionSaveGatedConditionFailures(
     input.actor.combatantId,
     input.unitFeature,
     input.input.subject.procedureRef,
-    failedTargetIds.filter((targetId) =>
-      combatantIsAlive(damaged.state, targetId),
+    failedTargetIds.filter(
+      (targetId) => !participantIsDead(damaged.state, targetId),
     ),
   );
   return {
@@ -1247,11 +1247,6 @@ function resolveMagicActionSaveGatedConditionFailures(
     state: stateAfterConditions,
     snapshot: snapshotBattle(stateAfterConditions),
   };
-}
-
-function combatantIsAlive(state: BattleState, targetId: CombatantId): boolean {
-  const target = state.combatants.get(targetId);
-  return target !== undefined && !zeroHpLifecycleIsTerminal(target);
 }
 
 function applyFeatureFailedSaveDamage(
@@ -1268,6 +1263,7 @@ function applyFeatureFailedSaveDamage(
     input.actor,
     input.input.subject.procedureRef,
     input.fills.failedSaveDamage,
+    failedTargetIds.length > 0,
   );
   if (plan.tag === "invalid") return plan;
   if (plan.tag === "needsHole")

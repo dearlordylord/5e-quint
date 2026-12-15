@@ -3,7 +3,10 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.feature-failed-save-damage-roll
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH695-CLERIC-SEAR-UNDEAD cleric_sear_undead
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
-import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
+import {
+  statBlockId,
+  unitId as parseSharedUnitId,
+} from "@dnd/shared/game-facts";
 import {
   applyCondition,
   hasCondition,
@@ -24,6 +27,7 @@ import {
   attackRollFill,
   battleEffectExecutionRefForTest,
   battleFrontierInterruptDecisionForState,
+  battleResolutionHolesForTest,
   battleProcedureExecutionRefForTest,
   characterAttackSubjectForTest,
   characterBattleFeatureInitForTest,
@@ -96,6 +100,7 @@ const skeletonId = combatantId("turn-undead-skeleton");
 const goblinId = combatantId("turn-undead-goblin");
 const allyId = combatantId("turn-undead-ally");
 const dyingAllyId = combatantId("turn-undead-dying-ally");
+const radiantResistantId = combatantId("turn-undead-radiant-resistant");
 
 type Outcome = {
   readonly targetId: CombatantId;
@@ -424,6 +429,84 @@ describe("Sear Undead on a use of Turn Undead", () => {
     const withoutSear = turnUndeadBattle();
     expect(
       searUndead(withoutSear, [failed(zombieId)], "use", []),
+    ).toMatchObject({ tag: "invalid" });
+  });
+
+  test("asks only for the decision once the saves are in", () => {
+    const session = turnUndeadBattle([], LEVEL_5_SEAR_CLERIC);
+    const act = turnUndeadAct(session);
+    const result = resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [
+        turnUndeadSavingThrowFill(
+          turnUndeadProcedureRef(session),
+          requireHole(act.initialHoles, "savingThrowOutcome"),
+          [failed(zombieId)],
+        ),
+      ],
+    });
+
+    expect(
+      result.tag === "needsHoles"
+        ? battleResolutionHolesForTest(result).map((hole) => hole.kind)
+        : result.tag,
+    ).toEqual(["unitFeatureDecision"]);
+  });
+
+  test("asks for no roll when every creature succeeds", () => {
+    const session = turnUndeadBattle([], LEVEL_5_SEAR_CLERIC);
+    const zombieHp = requireCombatant(session.state, zombieId).hp;
+    const resolved = recordResolvedState(
+      searUndead(
+        session,
+        [{ targetId: zombieId, succeeded: true, withoutRoll: true }],
+        "use",
+        [],
+      ),
+    );
+
+    expect(requireCombatant(resolved, zombieId).hp).toBe(zombieHp);
+    expect(turned(resolved, zombieId)).toBe(false);
+  });
+
+  test("halves the damage to an Undead with Radiant Resistance", () => {
+    const session = turnUndeadBattle(
+      [
+        statBlockCreature({
+          combatantId: radiantResistantId,
+          statBlock: radiantResistantUndead(),
+          initiative: 3,
+        }),
+      ],
+      LEVEL_5_SEAR_CLERIC,
+    );
+    const hp = Number(requireCombatant(session.state, radiantResistantId).hp);
+    const resolved = recordResolvedState(
+      searUndead(session, [failed(radiantResistantId)], "use", [2, 2, 2]),
+    );
+
+    expect(Number(requireCombatant(resolved, radiantResistantId).hp)).toBe(
+      hp - 3,
+    );
+    expect(turned(resolved, radiantResistantId)).toBe(true);
+  });
+
+  test("rejects a repeat save fill when no failed-save damage is dealt", () => {
+    const session = turnUndeadBattle([], LEVEL_5_SEAR_CLERIC);
+    const stray = {
+      ...turnUndeadSavingThrowFill(
+        turnUndeadProcedureRef(session),
+        requireHole(turnUndeadAct(session).initialHoles, "savingThrowOutcome"),
+        [failed(zombieId)],
+      ),
+      holeId: featureFailedSaveDamageRollHoleId(
+        battleProcedureExecutionRefForTest("turn-undead-stray-repeat-save"),
+      ),
+    };
+
+    expect(
+      searUndead(session, [failed(zombieId)], "decline", [], [stray]),
     ).toMatchObject({ tag: "invalid" });
   });
 });
@@ -855,7 +938,10 @@ const LEVEL_2_CLERIC: TurnUndeadCleric = {
 };
 
 function turnUndeadBattle(
-  extraCombatants: readonly ReturnType<typeof characterCreature>[] = [],
+  extraCombatants: readonly (
+    | ReturnType<typeof characterCreature>
+    | ReturnType<typeof statBlockCreature>
+  )[] = [],
   cleric: TurnUndeadCleric = LEVEL_2_CLERIC,
 ): BattleRuntimeSession {
   const clericLevel = classLevel(cleric.level);
@@ -992,6 +1078,7 @@ function searUndead(
   outcomes: readonly Outcome[],
   decision: "use" | "decline",
   dice: readonly number[],
+  extraFills: readonly BattleFill[] = [],
 ): BattleResolutionResult {
   const act = turnUndeadAct(session);
   const procedureRef = turnUndeadProcedureRef(session);
@@ -1017,8 +1104,23 @@ function searUndead(
   return resolveBattleSubject({
     state: session.state,
     subject: act.subject,
-    fills,
+    fills: [...fills, ...extraFills],
   });
+}
+
+function radiantResistantUndead(): ReturnType<
+  typeof statBlockWithCreatureType
+> {
+  const undead = statBlockWithCreatureType("undead");
+  return {
+    ...undead,
+    id: statBlockId("stat_block_test_radiant_resistant_undead"),
+    name: "Test radiant-resistant undead",
+    statBlock: {
+      ...undead.statBlock,
+      resistances: { kind: "fixed", damageTypes: ["radiant"] },
+    },
+  };
 }
 
 function turnUndeadSavingThrowFill(

@@ -28,6 +28,7 @@ import {
   characterSheet,
   damageRollFillWithGroups,
   monsterBattleInput,
+  requireCharacterCombatant,
   requireHole,
   requireHoleFromList,
   srdStatBlock,
@@ -136,8 +137,10 @@ test("an earned level 5 Cleric sears the Undead that fail Turn Undead's save", (
     }),
     "rolledDice",
   );
-  const diceCount = Number(/(\d+)d8/.exec(roll.label)?.[1]);
-  expect(diceCount).toBeGreaterThanOrEqual(1);
+  const wisdom = requireCharacterCombatant(session.state, clericId).origin
+    .d20Statistics.abilityScores.wis;
+  const diceCount = Math.max(1, Math.floor((wisdom - 10) / 2));
+  expect(roll.label).toContain(`${diceCount}d8`);
 
   const resolved = resolveBattleRuntimeSubject({
     session,

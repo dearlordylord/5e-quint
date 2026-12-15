@@ -192,16 +192,23 @@ export type FeatureFailedSaveDamagePlan =
 /**
  * Settles the failed-save damage for this use of the feature: none without
  * the augment or after a decline, otherwise the rolled total once the roll is
- * in.
+ * in. When no creature failed, the roll can hit no one, so it isn't asked for.
  */
 export function featureFailedSaveDamagePlan(
   actor: CharacterBattleCreatureState,
   featureRef: BattleProcedureExecutionRef,
   fills: FeatureFailedSaveDamageRollFills,
+  anyCreatureFailed: boolean,
 ): FeatureFailedSaveDamagePlan {
   const roll = featureFailedSaveDamageRollForFeature(actor, featureRef);
   if (roll !== undefined) {
-    return featureFailedSaveDamagePlanForRoll(actor, featureRef, roll, fills);
+    return featureFailedSaveDamagePlanForRoll(
+      actor,
+      featureRef,
+      roll,
+      fills,
+      anyCreatureFailed,
+    );
   }
   return fills.decision === undefined && fills.roll === undefined
     ? { tag: "settled", damage: undefined }
@@ -217,6 +224,7 @@ function featureFailedSaveDamagePlanForRoll(
   featureRef: BattleProcedureExecutionRef,
   roll: FeatureFailedSaveDamageRoll,
   fills: FeatureFailedSaveDamageRollFills,
+  anyCreatureFailed: boolean,
 ): FeatureFailedSaveDamagePlan {
   if (fills.decision === undefined) {
     return {
@@ -235,10 +243,12 @@ function featureFailedSaveDamagePlanForRoll(
   }
   const dice = featureFailedSaveDamageRollDice(actor, roll);
   if (fills.roll === undefined) {
-    return {
-      tag: "needsHole",
-      hole: featureFailedSaveDamageRollHole(featureRef, roll, dice),
-    };
+    return anyCreatureFailed
+      ? {
+          tag: "needsHole",
+          hole: featureFailedSaveDamageRollHole(featureRef, roll, dice),
+        }
+      : { tag: "settled", damage: undefined };
   }
   const issue = validateRolledDiceFillForDiceExpr(fills.roll, dice);
   return issue === null
