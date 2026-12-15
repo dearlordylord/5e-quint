@@ -884,6 +884,14 @@ describe("L3MSPEC species battle support", () => {
         unit: unitLibrary.requireUnit(fighterActionSurgeUnitId),
       }),
     ).toBeNull();
+    // Fiendish Resilience's Resistance type is chosen each rest, which this
+    // reader doesn't admit yet, so it gives no profile rather than refusing
+    // battle for a level 10 Fiend Warlock.
+    expect(
+      battlePassiveDamageResistanceSupportForUnit({
+        unit: unitLibrary.requireUnit("warlock_fiendish_resilience"),
+      }),
+    ).toBeNull();
   });
 
   test("Damage Resistance halves matching spell damage through its reducer route", () => {
