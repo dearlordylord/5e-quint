@@ -174,6 +174,11 @@ import {
   settleCantripDamageTemporaryHitPoints,
 } from "./cantrip-damage-temporary-hit-points.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
+import {
+  selectedSpellDamageRollAbilityModifierAdditions,
+  spellDamageRollAbilityModifierOptions,
+  spellDamageWithRollAbilityModifiers,
+} from "./spell-damage-roll-ability-modifier.ts";
 
 type SaveMetamagicSelectionHole =
   | ReturnType<typeof carefulSpellProtectedTargetsHole>
@@ -1189,6 +1194,82 @@ function applyAbilityD20TestRollModeSaveGateEffects(
   }
   return { ...state, combatants };
 }
+type SaveGatedDamageInvocation = Extract<
+  BattleExecutableSpellInvocation,
+  { readonly procedure: "saveGatedDamage" }
+>;
+
+/**
+ * The ability modifiers the caster's features can add to one of an area
+ * save spell's damage rolls: Fireball's one roll, or either of Ice Storm's.
+ */
+function saveGatedDamageRollAbilityModifierOptions(
+  caster: BattleCreatureState | undefined,
+  invocation: SaveGatedDamageInvocation,
+): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
+  return spellDamageRollAbilityModifierOptions(caster, [
+    invocation.damage.damageType,
+    ...invocation.additionalDamageComponents.map(
+      (component) => component.damageType,
+    ),
+  ]);
+}
+
+/** The area save spell's damage roll hole, with the modifiers it offers. */
+function saveGatedDamageRollHole(
+  caster: BattleCreatureState | undefined,
+  invocation: SaveGatedDamageInvocation,
+): ReturnType<typeof spellDamageHole> {
+  const hole = spellDamageHole(invocation);
+  const modifiers = saveGatedDamageRollAbilityModifierOptions(
+    caster,
+    invocation,
+  );
+  return modifiers === null
+    ? hole
+    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+}
+
+/**
+ * The area save spell's damage with the ability modifiers the caster added to
+ * its damage rolls, or why the damage roll fill doesn't match its hole. The
+ * one roll applies to every creature and object the spell damages.
+ */
+function saveGatedDamageRollResolution(
+  caster: BattleCreatureState | undefined,
+  invocation: SaveGatedDamageInvocation,
+  damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+):
+  | { readonly tag: "invalid"; readonly message: string }
+  | {
+      readonly tag: "resolved";
+      readonly invocation: SaveGatedDamageInvocation;
+    } {
+  const additions = selectedSpellDamageRollAbilityModifierAdditions(
+    saveGatedDamageRollAbilityModifierOptions(caster, invocation) ?? [],
+    damageRoll,
+  );
+  if (additions.tag === "invalid") return additions;
+  // The modifiers are this owner's choice; the shared validation checks the
+  // rolled dice and rejects choices no area save offers.
+  const { spellDamageRollAbilityModifiers: _modifiers, ...rolledDamage } =
+    damageRoll;
+  const validation = validateSpellDamageFill(rolledDamage, invocation, false);
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (validation !== null) {
+    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered save-gate holes or current spell constraints. */
+    return { tag: "invalid", message: validation };
+  }
+  /* v8 ignore stop -- @preserve */
+  return {
+    tag: "resolved",
+    invocation: spellDamageWithRollAbilityModifiers(
+      invocation,
+      additions.additions,
+    ),
+  };
+}
+
 export function resolveSaveGateDamageSpellRelease(input: {
   readonly input: ActionSpellBattleResolutionInput;
   readonly actorId: CombatantId;
@@ -1653,35 +1734,39 @@ export function resolveSaveGateDamageSpellAct(input: {
     }
     /* v8 ignore stop -- @preserve */
     return needsHolesResult(input.input.state, input.input.subject, [
-      spellDamageHole(damageInvocation),
+      saveGatedDamageRollHole(
+        stateAfterCastConcentrationBreak.combatants.get(input.actorId),
+        damageInvocation,
+      ),
     ]);
   }
   const damageRoll = input.fillSet.damageRoll;
-  const damageValidation = validateSpellDamageFill(
-    damageRoll,
-    damageInvocation,
-    false,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (damageValidation !== null) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered save-gate holes or current spell constraints. */
-    return invalidResult(input.input.state, "invalidFill", damageValidation);
-  }
-  /* v8 ignore stop -- @preserve */
-  const objectDamageByType =
-    objectDamageFacts.length === 0
-      ? undefined
-      : spellObjectDamageByType(damageInvocation, damageRoll);
   const sourceCombatant = stateAfterCastConcentrationBreak.combatants.get(
     input.actorId,
   );
+  const damageRollResolution = saveGatedDamageRollResolution(
+    sourceCombatant,
+    damageInvocation,
+    damageRoll,
+  );
+  if (damageRollResolution.tag === "invalid") {
+    return invalidResult(
+      input.input.state,
+      "invalidFill",
+      damageRollResolution.message,
+    );
+  }
+  const objectDamageByType =
+    objectDamageFacts.length === 0
+      ? undefined
+      : spellObjectDamageByType(damageRollResolution.invocation, damageRoll);
   const targetDamageInputs = damagingTargetOutcomes.map(
     ({ target, saveDamageResult }) => ({
       target,
       saveDamageResult,
       damageByType: spellDamageByTypeForTarget(
         target,
-        damageInvocation,
+        damageRollResolution.invocation,
         damageRoll,
         "full",
       ),

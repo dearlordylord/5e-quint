@@ -2406,7 +2406,25 @@ export function spellObjectRolledDamage(
       ),
     0,
   );
-  return diceTotal + (invocation.damage.expr.flat ?? 0);
+  return diceTotal + spellObjectDamageFlat(invocation);
+}
+
+/**
+ * The flat bonuses of the spell's damage rolls that an object takes: every
+ * roll of an area save spell, such as an ability modifier added to Ice
+ * Storm's Bludgeoning roll.
+ */
+function spellObjectDamageFlat(
+  invocation: SpellObjectDamageInvocation,
+): number {
+  const additionalFlat =
+    invocation.procedure === "saveGatedDamage"
+      ? invocation.additionalDamageComponents.reduce(
+          (total, component) => total + (component.expr.flat ?? 0),
+          0,
+        )
+      : 0;
+  return (invocation.damage.expr.flat ?? 0) + additionalFlat;
 }
 
 export function repeatedDamageAllocationNegatedForTarget(

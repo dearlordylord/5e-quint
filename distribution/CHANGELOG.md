@@ -19,15 +19,18 @@ spellSourceClassName, school }` (Empowered Evocation) or `{ kind:
   suppressor), as it already did a species trait's. A Draconic Sorcerer's
   Elemental Affinity Resistance applies in battle.
 
-- A spell attack's damage roll hole (`rolledDice` with `sourceProcedureRef`)
-  may offer `spellDamageRollAbilityModifiers`: each names a feature procedure,
-  its ability, damage type and current modifier. A `rolledDice` fill may add
-  any of them once with `spellDamageRollAbilityModifiers: [{ procedureRef }]`;
-  the modifier is added to the roll once, not doubled by a Critical Hit. Battle
-  offers Elemental Affinity's Charisma modifier on the initial damage roll of a
-  cast spell attack that deals the chosen type (Fire Bolt for Fire). Other
-  damage-roll owners reject the field. Area spells and spell attack sequences
-  don't offer it yet.
+- A spell's damage roll hole (`rolledDice` with `sourceProcedureRef`) may
+  offer `spellDamageRollAbilityModifiers`: each names a feature procedure, the
+  `groupIndex` of the spell's damage roll it adds to, its ability, damage type
+  and current modifier. A `rolledDice` fill may add a feature's modifier to one
+  of the offered rolls once with `spellDamageRollAbilityModifiers: [{
+procedureRef, groupIndex }]`; the modifier is added to that roll once, not
+  doubled by a Critical Hit. Battle offers Elemental Affinity's Charisma
+  modifier on the initial damage roll of a cast spell attack that deals the
+  chosen type (Fire Bolt for Fire), and on either damage roll of a cast area
+  save spell that deals it (Fireball's one roll, which every creature in the
+  area takes; Flame Strike's Fire or Radiant roll). Other damage-roll owners
+  reject the field. Spell attack sequences don't offer it yet.
 
 - Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
   Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and

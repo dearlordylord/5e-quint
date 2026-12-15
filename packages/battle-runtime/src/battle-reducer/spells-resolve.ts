@@ -247,8 +247,9 @@ import {
 import { metamagicOptionsPerSpell } from "./ongoing-feature-augment.ts";
 import type { RuntimeSpellProcedureExecution as RuntimeSpellProcedure } from "../character-execution.ts";
 import {
-  selectedSpellDamageRollAbilityModifierTotal,
+  selectedSpellDamageRollAbilityModifierAdditions,
   spellDamageRollAbilityModifierOptions,
+  spellDamageWithRollAbilityModifiers,
   type BattleSpellDamageRollAbilityModifierOption,
 } from "./spell-damage-roll-ability-modifier.ts";
 import {
@@ -1910,33 +1911,7 @@ function spellAttackDamageRollAbilityModifierOptions(
 }
 
 /**
- * The spell attack's damage with the caster's chosen ability modifiers added
- * to its one damage roll. A critical hit doubles only the dice.
- */
-function spellAttackDamageWithAbilityModifiers<I extends RuntimeSpellProcedure>(
-  invocation: I,
-  total: number,
-): I {
-  if (total === 0 || invocation.procedure !== "spellAttackDamage") {
-    return invocation;
-  }
-  // The procedure guard establishes the spell attack damage member, and the
-  // spread changes only its damage expression's flat bonus; object spread
-  // loses that generic correlation, so the assertion restates it.
-  return {
-    ...invocation,
-    damage: {
-      ...invocation.damage,
-      expr: {
-        ...invocation.damage.expr,
-        flat: (invocation.damage.expr.flat ?? 0) + total,
-      },
-    },
-  } as I;
-}
-
-/**
- * The total of the ability modifiers the caster added to a spell attack's
+ * The amounts the ability modifiers the caster added give a spell attack's
  * damage roll, or why the roll's Empowered Spell reroll or added modifiers
  * don't match what the roll offered.
  */
@@ -1945,7 +1920,7 @@ function spellDamageRollOptionsResolution(input: {
   readonly caster: BattleCreatureState | undefined;
   readonly invocation: RuntimeSpellProcedure;
   readonly damageRoll: BattleRolledDiceFill;
-}): ReturnType<typeof selectedSpellDamageRollAbilityModifierTotal> {
+}): ReturnType<typeof selectedSpellDamageRollAbilityModifierAdditions> {
   if (input.empoweredRerollIssue !== null) {
     return { tag: "invalid", message: input.empoweredRerollIssue };
   }
@@ -1954,7 +1929,10 @@ function spellDamageRollOptionsResolution(input: {
       input.caster,
       input.invocation,
     ) ?? [];
-  return selectedSpellDamageRollAbilityModifierTotal(offered, input.damageRoll);
+  return selectedSpellDamageRollAbilityModifierAdditions(
+    offered,
+    input.damageRoll,
+  );
 }
 
 function spellDamageHoleWithEmpoweredOption(
@@ -3488,7 +3466,7 @@ function resolveSpellActInternal(
     spellDamageBaseState,
     spellDamageCaster,
   );
-  const abilityModifierTotal = spellDamageRollOptionsResolution({
+  const abilityModifierAdditions = spellDamageRollOptionsResolution({
     empoweredRerollIssue: empoweredSpellDamageRerollValidationIssue({
       actor: spellDamageCaster,
       optionsPerSpell: spellDamageMetamagicOptionsPerSpell,
@@ -3501,11 +3479,11 @@ function resolveSpellActInternal(
     invocation: damageInvocation,
     damageRoll,
   });
-  if (abilityModifierTotal.tag === "invalid") {
+  if (abilityModifierAdditions.tag === "invalid") {
     return invalidResult(
       input.state,
       "invalidFill",
-      abilityModifierTotal.message,
+      abilityModifierAdditions.message,
     );
   }
   const empoweredApplication =
@@ -3541,9 +3519,9 @@ function resolveSpellActInternal(
     return invalidResult(input.state, "invalidFill", effectiveDamageValidation);
   }
   /* v8 ignore stop -- @preserve */
-  const modifiedDamageInvocation = spellAttackDamageWithAbilityModifiers(
+  const modifiedDamageInvocation = spellDamageWithRollAbilityModifiers(
     damageInvocation,
-    abilityModifierTotal.total,
+    abilityModifierAdditions.additions,
   );
   const spellDamageByType = spellDamageByTypeForTarget(
     target,

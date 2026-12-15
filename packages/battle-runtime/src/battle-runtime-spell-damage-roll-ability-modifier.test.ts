@@ -1,5 +1,5 @@
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
-import type { DamageType } from "@dnd/shared/types";
+import { Index, type DamageType } from "@dnd/shared/types";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import elementalAffinityInput from "../../surface/content/sorcerer_elemental_affinity.json";
@@ -8,6 +8,8 @@ import { attackRollFill } from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import { spellDamageRollAbilityModifierBindings } from "./character-execution-queries.ts";
 import {
+  fireballUnitId,
+  flameStrikeUnitId,
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
@@ -19,11 +21,16 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
+  savingThrowOutcomeFill,
   spellAct,
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
-import { resolveBattleSubject } from "./unit-profile-admission.test-support.ts";
+import {
+  combatantId,
+  resolveBattleSubject,
+} from "./unit-profile-admission.test-support.ts";
+import type { CombatantId } from "./identity.ts";
 import { BattleFillSchema, BattleHoleSchema } from "./index.ts";
 import {
   battleUnitRefWithSupportProfiles,
@@ -42,8 +49,7 @@ function elementalAffinityRecord() {
   return record;
 }
 
-/** A Sorcerer 6 (Charisma 16) who chose the damage type, with Fire Bolt. */
-function affinityCaster(damageType: DamageType) {
+function affinityUnitRef(damageType: DamageType) {
   const unitRef = battleUnitRefWithSupportProfiles({
     unitRef: {
       unitId: elementalAffinityRecord().id,
@@ -53,14 +59,20 @@ function affinityCaster(damageType: DamageType) {
     classLevels: CLASS_LEVELS,
   });
   if (Result.isFailure(unitRef)) throw new Error(unitRef.failure.message);
+  return unitRef.success;
+}
+
+/** A Sorcerer 6 (Charisma 16) who chose the damage type, with Fire Bolt. */
+function affinityCaster(damageType: DamageType) {
+  const unitRef = affinityUnitRef(damageType);
   return {
-    unitRef: unitRef.success,
+    unitRef,
     session: spellBattle({
       cantrips: [spellRecord(FIRE_BOLT_UNIT_ID)],
       casterClassLevels: CLASS_LEVELS,
       casterSpellcastingSourceClassName: "sorcerer",
       casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-      casterUnitRefs: [unitRef.success],
+      casterUnitRefs: [unitRef],
       targetHp: TARGET_HP,
       targetMaxHp: TARGET_HP,
     }),
@@ -131,6 +143,8 @@ describe("battle runtime: Elemental Affinity's spell damage roll modifier", () =
     const { hole } = fireBoltDamageRoll(affinityCaster("fire").session, 15);
     expect(offeredModifiers(hole)).toEqual([
       expect.objectContaining({
+        groupIndex: 0,
+        label: "Add CHA modifier to the fire damage roll",
         ability: "cha",
         damageType: "fire",
         abilityModifier: 3,
@@ -151,7 +165,10 @@ describe("battle runtime: Elemental Affinity's spell damage roll modifier", () =
         resolve({
           ...damageRollFillWithGroups(hole, [[5, 5]]),
           spellDamageRollAbilityModifiers: [
-            { procedureRef: option.procedureRef },
+            {
+              procedureRef: option.procedureRef,
+              groupIndex: option.groupIndex,
+            },
           ],
         }),
       ),
@@ -164,7 +181,9 @@ describe("battle runtime: Elemental Affinity's spell damage roll modifier", () =
     if (option === undefined) throw new Error("Expected an offered modifier.");
     const fill = {
       ...damageRollFillWithGroups(hole, [[5, 5]]),
-      spellDamageRollAbilityModifiers: [{ procedureRef: option.procedureRef }],
+      spellDamageRollAbilityModifiers: [
+        { procedureRef: option.procedureRef, groupIndex: option.groupIndex },
+      ],
     } as const;
     expect(
       Schema.decodeUnknownSync(BattleHoleSchema)(
@@ -201,7 +220,10 @@ describe("battle runtime: Elemental Affinity's spell damage roll modifier", () =
         resolve({
           ...damageRollFillWithGroups(hole, [[5, 5, 5, 5]]),
           spellDamageRollAbilityModifiers: [
-            { procedureRef: option.procedureRef },
+            {
+              procedureRef: option.procedureRef,
+              groupIndex: option.groupIndex,
+            },
           ],
         }),
       ),
@@ -224,7 +246,9 @@ describe("battle runtime: Elemental Affinity's spell damage roll modifier", () =
     expect(
       resolve({
         ...damageRollFillWithGroups(hole, [[5, 5]]),
-        spellDamageRollAbilityModifiers: [{ procedureRef: cold.procedureRef }],
+        spellDamageRollAbilityModifiers: [
+          { procedureRef: cold.procedureRef, groupIndex: Index(0) },
+        ],
       }),
     ).toMatchObject({
       tag: "invalid",
@@ -243,13 +267,216 @@ describe("battle runtime: Elemental Affinity's spell damage roll modifier", () =
       resolve({
         ...damageRollFillWithGroups(hole, [[5, 5]]),
         spellDamageRollAbilityModifiers: [
-          { procedureRef: option.procedureRef },
-          { procedureRef: option.procedureRef },
+          { procedureRef: option.procedureRef, groupIndex: option.groupIndex },
+          { procedureRef: option.procedureRef, groupIndex: option.groupIndex },
         ],
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: "A spell damage roll ability modifier can be added only once.",
+      message:
+        "A spell damage roll ability modifier can be added to only one damage roll, once.",
+    });
+  });
+});
+
+const SECOND_TARGET_ID = combatantId("elemental-affinity-second-target");
+const AREA_TARGET_HP = 50;
+
+/**
+ * A Sorcerer 6 (Charisma 16) with Fire affinity casting an area save spell at
+ * two creatures, up to its damage roll hole.
+ */
+function areaSpellDamageRoll(input: {
+  readonly spellId: string;
+  readonly slotLevel: 3 | 5;
+  readonly outcomes: readonly {
+    readonly targetId: CombatantId;
+    readonly succeeded: boolean;
+  }[];
+}) {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(input.spellId)],
+    spellSlots: [{ spellLevel: input.slotLevel, count: 1 }],
+    casterClassLevels: CLASS_LEVELS,
+    casterSpellcastingSourceClassName: "sorcerer",
+    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    casterUnitRefs: [affinityUnitRef("fire")],
+    targetHp: AREA_TARGET_HP,
+    targetMaxHp: AREA_TARGET_HP,
+    extraTargetIds: [SECOND_TARGET_ID],
+    extraTargetHp: AREA_TARGET_HP,
+    extraTargetMaxHp: AREA_TARGET_HP,
+  });
+  const act = spellAct({
+    session,
+    spellId: input.spellId,
+    slotLevel: input.slotLevel,
+  });
+  const savingThrow = requireHole(act.initialHoles, "savingThrowOutcome");
+  const outcomes = input.outcomes.map((outcome) => ({
+    ...outcome,
+    withoutRoll: true as const,
+  }));
+  const saveFill: Extract<BattleFill, { kind: "savingThrowOutcome" }> =
+    "areaInput" in savingThrow &&
+    savingThrow.areaInput?.kind === "pointOriginSphereSaveDamageArea"
+      ? {
+          kind: "savingThrowOutcome",
+          holeId: savingThrow.holeId,
+          value: {
+            area: {
+              kind: "pointOriginSphereSaveDamageArea",
+              originAnchor: { kind: "combatant", combatantId: spellCasterId },
+              affectedTargetIds: outcomes.map((outcome) => outcome.targetId),
+              objectIgnitionFacts: [],
+            },
+            outcomes,
+          },
+        }
+      : savingThrowOutcomeFill(savingThrow, outcomes);
+  const hole = requireResultHole(
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [saveFill],
+    }),
+    "rolledDice",
+  );
+  const resolve = (damageRoll: Extract<BattleFill, { kind: "rolledDice" }>) =>
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [saveFill, damageRoll],
+    });
+  return { hole, resolve };
+}
+
+function hpAfter(
+  result: ReturnType<typeof resolveBattleSubject>,
+  targetId: CombatantId,
+): number {
+  if (result.tag !== "resolved") {
+    throw new Error(`Expected the spell to resolve, got ${result.tag}.`);
+  }
+  return Number(requireCombatant(result.state, targetId).hp);
+}
+
+describe("battle runtime: Elemental Affinity on an area save spell", () => {
+  test("adds the Charisma modifier to Fireball's one roll for every creature", () => {
+    const { hole, resolve } = areaSpellDamageRoll({
+      spellId: fireballUnitId,
+      slotLevel: 3,
+      outcomes: [
+        { targetId: spellTargetId, succeeded: false },
+        { targetId: SECOND_TARGET_ID, succeeded: true },
+      ],
+    });
+    const [option, ...others] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({ groupIndex: 0, damageType: "fire" });
+    // 8d6 rolled as 4s is 32, plus Charisma +3: 35 on a failed save, 17 on a
+    // successful one.
+    const result = resolve({
+      ...damageRollFillWithGroups(hole, [[4, 4, 4, 4, 4, 4, 4, 4]]),
+      spellDamageRollAbilityModifiers: [
+        { procedureRef: option.procedureRef, groupIndex: option.groupIndex },
+      ],
+    });
+    expect(hpAfter(result, spellTargetId)).toBe(AREA_TARGET_HP - 35);
+    expect(hpAfter(result, SECOND_TARGET_ID)).toBe(AREA_TARGET_HP - 17);
+  });
+
+  test.each([
+    // Fire 5d6 as 1s is 5 and Radiant 5d6 as 2s is 10; each roll is halved on
+    // a successful save.
+    { groupIndex: 0, failedDamage: 8 + 10, succeededDamage: 4 + 5 },
+    { groupIndex: 1, failedDamage: 5 + 13, succeededDamage: 2 + 6 },
+  ])(
+    "lets the caster add the modifier to either of Flame Strike's rolls (roll $groupIndex)",
+    ({ groupIndex, failedDamage, succeededDamage }) => {
+      const { hole, resolve } = areaSpellDamageRoll({
+        spellId: flameStrikeUnitId,
+        slotLevel: 5,
+        outcomes: [
+          { targetId: spellTargetId, succeeded: false },
+          { targetId: SECOND_TARGET_ID, succeeded: true },
+        ],
+      });
+      const offered = offeredModifiers(hole) ?? [];
+      expect(offered.map((option) => option.label)).toEqual([
+        "Add CHA modifier to the fire damage roll",
+        "Add CHA modifier to the radiant damage roll",
+      ]);
+      const option = offered[groupIndex];
+      if (option === undefined) throw new Error("Expected the roll's option.");
+      const result = resolve({
+        ...damageRollFillWithGroups(hole, [
+          [1, 1, 1, 1, 1],
+          [2, 2, 2, 2, 2],
+        ]),
+        spellDamageRollAbilityModifiers: [
+          { procedureRef: option.procedureRef, groupIndex: option.groupIndex },
+        ],
+      });
+      expect(hpAfter(result, spellTargetId)).toBe(
+        AREA_TARGET_HP - failedDamage,
+      );
+      expect(hpAfter(result, SECOND_TARGET_ID)).toBe(
+        AREA_TARGET_HP - succeededDamage,
+      );
+    },
+  );
+
+  test("rejects the modifier added to both of Flame Strike's rolls", () => {
+    const { hole, resolve } = areaSpellDamageRoll({
+      spellId: flameStrikeUnitId,
+      slotLevel: 5,
+      outcomes: [{ targetId: spellTargetId, succeeded: false }],
+    });
+    const [fire, radiant] = offeredModifiers(hole) ?? [];
+    if (fire === undefined || radiant === undefined) {
+      throw new Error("Expected both rolls' options.");
+    }
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, [
+          [1, 1, 1, 1, 1],
+          [2, 2, 2, 2, 2],
+        ]),
+        spellDamageRollAbilityModifiers: [
+          { procedureRef: fire.procedureRef, groupIndex: fire.groupIndex },
+          {
+            procedureRef: radiant.procedureRef,
+            groupIndex: radiant.groupIndex,
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A spell damage roll ability modifier can be added to only one damage roll, once.",
+    });
+  });
+
+  test("rejects a roll the spell doesn't have", () => {
+    const { hole, resolve } = areaSpellDamageRoll({
+      spellId: fireballUnitId,
+      slotLevel: 3,
+      outcomes: [{ targetId: spellTargetId, succeeded: false }],
+    });
+    const [option] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, [[4, 4, 4, 4, 4, 4, 4, 4]]),
+        spellDamageRollAbilityModifiers: [
+          { procedureRef: option.procedureRef, groupIndex: Index(1) },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "The spell damage roll doesn't offer that ability modifier.",
     });
   });
 });

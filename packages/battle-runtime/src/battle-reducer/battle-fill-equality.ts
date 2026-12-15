@@ -778,7 +778,9 @@ function spellDamageRollAbilityModifiersEqual(
   return sameMultisetBy(
     a,
     b,
-    (left, right) => left.procedureRef === right.procedureRef,
+    (left, right) =>
+      left.procedureRef === right.procedureRef &&
+      left.groupIndex === right.groupIndex,
   );
 }
 
