@@ -62,6 +62,7 @@ import { Result, Match } from "effect";
 import {
   belongsToMarkedSecondaryDamage,
   settleAttributedCreatureDamage,
+  type BattleDeferredMarkedSecondaryDamage,
 } from "./marked-secondary-damage.ts";
 import {
   applyLinkedSpellSelfHealing,
@@ -69,12 +70,18 @@ import {
   spellDamageApplication,
 } from "./spells-damage-fills.ts";
 import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
+import {
+  cantripDamageTemporaryHitPointsFillsReceived,
+  creaturesDealtDamage,
+  settleCantripDamageTemporaryHitPoints,
+} from "./cantrip-damage-temporary-hit-points.ts";
 import { battleSubjectForReplay } from "../battle-subjects.ts";
 import {
   type AdmittedActionSpellBattleResolutionInput,
   type AdmittedBonusActionDashSpellBattleResolutionInput,
   type AdmittedBonusActionSpellBattleResolutionInput,
   type ActionSpellBattleResolutionInput,
+  type BattleAfterDamageEvent,
   type BattleAttackRollResult,
   type BattleSpellAttackRerollDecision,
   type BattleCreatureState,
@@ -2152,6 +2159,23 @@ function spellAttackHitReplayContinuation(
   });
 }
 
+/**
+ * Whether the cast received fills that only a damaging hit answers: damage
+ * dispositions, source damage roll penalties, and the Temporary Hit Points a
+ * cantrip's damage grants.
+ */
+function spellDamageOnlyFillsReceived(
+  fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>,
+): boolean {
+  return (
+    fillSet.damageDispositions.length > 0 ||
+    fillSet.sourceDamageRollPenaltyRolls.length > 0 ||
+    cantripDamageTemporaryHitPointsFillsReceived(
+      fillSet.cantripDamageTemporaryHitPoints,
+    )
+  );
+}
+
 function resolveSpellActInternal(
   unresolvedInput: SpellActInternalInput,
   executionRegistry: SpellProcedureExecutionRegistry,
@@ -3200,10 +3224,7 @@ function resolveSpellActInternal(
         ]);
       }
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (
-        fillSet.damageDispositions.length > 0 ||
-        fillSet.sourceDamageRollPenaltyRolls.length > 0
-      ) {
+      if (spellDamageOnlyFillsReceived(fillSet)) {
         /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
         return invalidResult(
           input.state,
@@ -3723,47 +3744,72 @@ function resolveSpellActInternal(
   if (spentResources.tag !== "resolved") {
     return spentResources;
   }
-  const nextState = spentResources.state;
-  const primaryEvent = {
-    damageSourceId: subject.actorId,
-    damagedId: target.combatantId,
-    damageAmount: toDamageAmount(spellDamageAmount),
-    reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
-      facts: fillSet.targetSpatialFacts,
-      damagedId: target.combatantId,
+  const granted = settleCantripDamageTemporaryHitPoints({
+    state: spentResources.state,
+    checkpointState: input.state,
+    subject: input.subject,
+    casterId: subject.actorId,
+    procedure: invocationForResolution.procedure,
+    spellRuleFacts: invocationForResolution.spellRuleFacts,
+    damagedCreatureIds: creaturesDealtDamage([
+      { targetId: target.combatantId, damageAmount: spellDamageAmount },
+    ]),
+    fills: fillSet.cantripDamageTemporaryHitPoints,
+  });
+  if (granted.tag === "result") return granted.result;
+  return openSpellAttackAfterDamageWindow({
+    input,
+    state: granted.state,
+    primaryEvent: {
       damageSourceId: subject.actorId,
-    }),
-  };
-  if (applied.deferredMarkedSecondary !== undefined) {
+      damagedId: target.combatantId,
+      damageAmount: toDamageAmount(spellDamageAmount),
+      reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
+        facts: fillSet.targetSpatialFacts,
+        damagedId: target.combatantId,
+        damageSourceId: subject.actorId,
+      }),
+    },
+    deferredMarkedSecondary: applied.deferredMarkedSecondary,
+  });
+}
+
+/** The reactions to a resolved spell attack's damage, or the resolved cast. */
+function openSpellAttackAfterDamageWindow(after: {
+  readonly input: Pick<
+    SpellActInternalInput,
+    "subject" | "handledInterruptTrigger"
+  >;
+  readonly state: BattleState;
+  readonly primaryEvent: BattleAfterDamageEvent;
+  readonly deferredMarkedSecondary:
+    | BattleDeferredMarkedSecondaryDamage
+    | undefined;
+}): BattleResolutionResult {
+  const { input, state, primaryEvent } = after;
+  if (after.deferredMarkedSecondary !== undefined) {
     return openAfterDamageSequenceInterruptWindow({
-      state: nextState,
+      state,
       subject: input.subject,
       events: [primaryEvent],
-      deferredMarkedSecondary: applied.deferredMarkedSecondary,
+      deferredMarkedSecondary: after.deferredMarkedSecondary,
       objectDamages: [],
       objectIgnitions: [],
       droppedObjects: [],
       handledInterruptTrigger: input.handledInterruptTrigger,
     });
   }
-  const afterDamageReactionWindow = maybeOpenInterruptWindow(
-    nextState,
-    {
-      trigger: "afterDamage",
-      ...primaryEvent,
-      continuation: { kind: "resolved", subject: input.subject },
-    },
-    input.handledInterruptTrigger,
+  return (
+    maybeOpenInterruptWindow(
+      state,
+      {
+        trigger: "afterDamage",
+        ...primaryEvent,
+        continuation: { kind: "resolved", subject: input.subject },
+      },
+      input.handledInterruptTrigger,
+    ) ?? { tag: "resolved", state, snapshot: snapshotBattle(state) }
   );
-  if (afterDamageReactionWindow !== null) {
-    return afterDamageReactionWindow;
-  }
-
-  return {
-    tag: "resolved",
-    state: nextState,
-    snapshot: snapshotBattle(nextState),
-  };
 }
 
 function spellMissToHitReplacementIssue(

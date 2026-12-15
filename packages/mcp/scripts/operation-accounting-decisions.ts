@@ -1962,6 +1962,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    cantripDamageTemporaryHitPointsRecipient: account(
+      "continuation",
+      "cantripDamageTemporaryHitPointsRecipient",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     temporaryHitPointChoice: account(
       "continuation",
       "temporaryHitPointChoice",
@@ -2137,12 +2146,39 @@ export const OPERATION_ACCOUNTING = {
     ),
   },
   triggeredUseDecisionChoices: {
+    acid: account(
+      "continuation",
+      "acid",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
     applyConditionOnFailedSave: account(
       "continuation",
       "applyConditionOnFailedSave",
       at(
         "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
         "openHandTechniqueHitUseEntry",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    bludgeoning: account(
+      "continuation",
+      "bludgeoning",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    cold: account(
+      "continuation",
+      "cold",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
       ),
       REASONS.triggeredUseDecision,
     ),
@@ -2164,6 +2200,24 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.triggeredUseDecision,
     ),
+    fire: account(
+      "continuation",
+      "fire",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    force: account(
+      "continuation",
+      "force",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
     forceful_blow: account(
       "continuation",
       "forceful_blow",
@@ -2182,12 +2236,84 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.triggeredUseDecision,
     ),
+    lightning: account(
+      "continuation",
+      "lightning",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    necrotic: account(
+      "continuation",
+      "necrotic",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    piercing: account(
+      "continuation",
+      "piercing",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    poison: account(
+      "continuation",
+      "poison",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    psychic: account(
+      "continuation",
+      "psychic",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
     pushAwayOnFailedSave: account(
       "continuation",
       "pushAwayOnFailedSave",
       at(
         "packages/battle-runtime/src/battle-reducer/open-hand-technique.ts",
         "openHandTechniqueHitUseEntry",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    radiant: account(
+      "continuation",
+      "radiant",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    slashing: account(
+      "continuation",
+      "slashing",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
+      ),
+      REASONS.triggeredUseDecision,
+    ),
+    thunder: account(
+      "continuation",
+      "thunder",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts",
+        "attackDamageRiderUseChoices",
       ),
       REASONS.triggeredUseDecision,
     ),
@@ -3881,6 +4007,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitActivation,
     ),
+    classCantripDamageModifier: account(
+      "internal",
+      "classCantripDamageModifier",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
+        "classCantripDamageBonus",
+      ),
+      REASONS.unitFact,
+    ),
     creatureSpaceMovementPermission: account(
       "internal",
       "creatureSpaceMovementPermission",
@@ -4336,6 +4471,15 @@ export const OPERATION_ACCOUNTING = {
         "resolveSupportedAlternateActionCost",
       ),
       REASONS.unitActivation,
+    ),
+    classCantripDamageModifier: account(
+      "internal",
+      "classCantripDamageModifier",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
+        "classCantripDamageBonus",
+      ),
+      REASONS.unitFact,
     ),
     ongoingFeatureConditionImmunity: account(
       "internal",

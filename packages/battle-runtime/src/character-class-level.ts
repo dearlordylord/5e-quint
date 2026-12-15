@@ -95,3 +95,12 @@ export function characterBattleLevel(
     ),
   );
 }
+
+/** The character's level in the class, if they have any levels in it. */
+export function findCharacterClassLevel(
+  classLevels: readonly CharacterBattleClassLevel[],
+  className: ClassName,
+): ClassLevel | undefined {
+  return classLevels.find((classLevel) => classLevel.className === className)
+    ?.level;
+}

@@ -66,7 +66,10 @@ import {
   spellProcedureExecutionSchema,
   spellProcedureResolutionContext,
 } from "./profile.ts";
-import { sameStringSet } from "../spells-execution-facts.ts";
+import {
+  cantripDamageExprWithFeatureBonus,
+  sameStringSet,
+} from "../spells-execution-facts.ts";
 import type {
   Attachment,
   DiceAmount,
@@ -1266,7 +1269,10 @@ function admitSpellAttackSequence(
           attackCount,
         },
         damage: {
-          expr: facts.damageAmount.expr,
+          expr: cantripDamageExprWithFeatureBonus(
+            facts.damageAmount.expr,
+            cantripScaling,
+          ),
           damageType: facts.damageType,
         },
         rangeFeet: facts.rangeFeet,

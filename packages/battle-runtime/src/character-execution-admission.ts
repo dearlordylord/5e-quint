@@ -1478,6 +1478,7 @@ export function unitFeatureProcedureExecution(
             eligibility: variant.eligibility,
             classLevel: variant.classLevel,
             dice: variant.dice,
+            damageType: variant.damageType,
           })),
           Match.when({ optional: false }, (variant) => ({
             kind: variant.kind,
@@ -1907,6 +1908,10 @@ export function unitFeatureProcedureExecution(
         kind: value.kind,
         potentCantrip: value.potentCantrip,
       }),
+      classCantripDamageModifier: (value) => ({
+        kind: value.kind,
+        classCantripDamageModifier: value.classCantripDamageModifier,
+      }),
       grappler: (value) => ({
         kind: value.kind,
         grappler: value.grappler,
@@ -2045,6 +2050,10 @@ export function unitSupportProcedureExecution(
       potentCantrip: (value) => ({
         kind: value.kind,
         potentCantrip: value.potentCantrip,
+      }),
+      classCantripDamageModifier: (value) => ({
+        kind: value.kind,
+        classCantripDamageModifier: value.classCantripDamageModifier,
       }),
       grappler: (value) => ({
         kind: value.kind,

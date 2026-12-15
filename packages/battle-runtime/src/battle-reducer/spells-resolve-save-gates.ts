@@ -168,6 +168,11 @@ import {
   spendReaction,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
+import {
+  cantripDamageTemporaryHitPointsFillsReceived,
+  creaturesDealtDamage,
+  settleCantripDamageTemporaryHitPoints,
+} from "./cantrip-damage-temporary-hit-points.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 
 type SaveMetamagicSelectionHole =
@@ -1588,11 +1593,7 @@ export function resolveSaveGateDamageSpellAct(input: {
   }
   if (damageTargets.length === 0 && objectDamageFacts.length === 0) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (
-      input.fillSet.damageRoll !== undefined ||
-      input.fillSet.damageDispositions.length > 0 ||
-      input.fillSet.sourceDamageRollPenaltyRolls.length > 0
-    ) {
+    if (saveGateDamageOnlyFillsReceived(input.fillSet)) {
       /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered save-gate holes or current spell constraints. */
       return invalidResult(
         input.input.state,
@@ -2154,7 +2155,67 @@ export function resolveSaveGateDamageSpellAct(input: {
   if (spentResources.tag !== "resolved") {
     return spentResources;
   }
-  const nextState = spentResources.state;
+  return settleSaveGateDamageCast({
+    input,
+    state: spentResources.state,
+    resolvedTargetDamages,
+    failedTargets,
+    objectDamages,
+    objectIgnitions,
+  });
+}
+
+/**
+ * Whether the cast received fills that only damage answers: a damage roll,
+ * damage dispositions, source damage roll penalties, and the Temporary Hit
+ * Points a cantrip's damage grants.
+ */
+function saveGateDamageOnlyFillsReceived(
+  fillSet: Parameters<typeof resolveSaveGateDamageSpellAct>[0]["fillSet"],
+): boolean {
+  return (
+    fillSet.damageRoll !== undefined ||
+    fillSet.damageDispositions.length > 0 ||
+    fillSet.sourceDamageRollPenaltyRolls.length > 0 ||
+    cantripDamageTemporaryHitPointsFillsReceived(
+      fillSet.cantripDamageTemporaryHitPoints,
+    )
+  );
+}
+
+/**
+ * The rest of a save-gated damage cast once its damage is dealt and its
+ * resources are spent: the Temporary Hit Points its damage grants, then the
+ * failed-save forced movement or the reactions to its damage.
+ */
+function settleSaveGateDamageCast(cast: {
+  readonly input: Parameters<typeof resolveSaveGateDamageSpellAct>[0];
+  readonly state: BattleState;
+  readonly resolvedTargetDamages: readonly {
+    readonly target: BattleCreatureState;
+    readonly damageAmount: number;
+  }[];
+  readonly failedTargets: readonly CombatantId[];
+  readonly objectDamages: readonly BattleObjectDamageOutcome[];
+  readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
+}): BattleResolutionResult {
+  const { input, resolvedTargetDamages } = cast;
+  const granted = settleCantripDamageTemporaryHitPoints({
+    state: cast.state,
+    checkpointState: input.input.state,
+    subject: input.input.subject,
+    casterId: input.actorId,
+    procedure: input.invocation.procedure,
+    spellRuleFacts: input.invocation.spellRuleFacts,
+    damagedCreatureIds: creaturesDealtDamage(
+      resolvedTargetDamages.map(({ target, damageAmount }) => ({
+        targetId: target.combatantId,
+        damageAmount,
+      })),
+    ),
+    fills: input.fillSet.cantripDamageTemporaryHitPoints,
+  });
+  if (granted.tag === "result") return granted.result;
   const afterDamageEvents = resolvedTargetDamages.map(
     ({ target, damageAmount }) => ({
       damageSourceId: input.actorId,
@@ -2168,14 +2229,14 @@ export function resolveSaveGateDamageSpellAct(input: {
     }),
   );
   const forcedMovement = resolveFailedSaveForcedReactionMovement({
-    state: nextState,
+    state: granted.state,
     subject: input.input.subject,
-    failedTargets,
+    failedTargets: cast.failedTargets,
     invocation: input.invocation,
     movementFill: input.fillSet.movement,
     afterDamageEvents,
-    objectDamages,
-    objectIgnitions,
+    objectDamages: cast.objectDamages,
+    objectIgnitions: cast.objectIgnitions,
     ...optionalProperty(
       "handledInterruptTrigger",
       input.input.handledInterruptTrigger,
@@ -2184,13 +2245,12 @@ export function resolveSaveGateDamageSpellAct(input: {
   if (forcedMovement !== null) {
     return forcedMovement;
   }
-
   return openAfterDamageSequenceInterruptWindow({
-    state: nextState,
+    state: granted.state,
     subject: input.input.subject,
     events: afterDamageEvents,
-    objectDamages,
-    objectIgnitions,
+    objectDamages: cast.objectDamages,
+    objectIgnitions: cast.objectIgnitions,
     droppedObjects: [],
     handledInterruptTrigger: input.input.handledInterruptTrigger,
   });

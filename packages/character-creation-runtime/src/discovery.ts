@@ -28,7 +28,10 @@ import {
   classSpellListForClassName,
   type ClassSpellListName,
 } from "@dnd/surface/surface/unit-catalog-core";
-import { SKILLS } from "@dnd/surface/surface/types";
+import {
+  classFeatureAcquisitionOptionPassiveGrants,
+  SKILLS,
+} from "@dnd/surface/surface/types";
 import type {
   BackgroundToolProficiency,
   ClassFeatureRecord,
@@ -905,7 +908,7 @@ function selectedClassFeatureGrantChoiceHoles(
   return mechanics.options
     .filter((option) => optionIds.has(creationChoiceOptionId(option.id)))
     .flatMap((option) =>
-      option.mechanics.grants.flatMap((grant) =>
+      classFeatureAcquisitionOptionPassiveGrants(option).flatMap((grant) =>
         selectedClassFeatureGrantHole(grant, selection, input, primaryCantrips),
       ),
     );

@@ -720,6 +720,7 @@ describe("battle runtime: attack rolls and damage", () => {
         dieSize: 6,
         diceByLevel: [{ atLevel: 5, count: 1 }],
       },
+      damageType: { kind: "sameAsAttack" },
     } satisfies Extract<
       UnitFeatureProcedureExecution,
       { readonly kind: "attackDamageRider" }

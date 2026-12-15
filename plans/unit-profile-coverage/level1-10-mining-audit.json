@@ -36,13 +36,13 @@
       "spell-level": 667
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 657,
-      "accepted-no-battle-effect": 420,
+      "accepted": 659,
+      "accepted-no-battle-effect": 418,
       "owner-evidence-required": 2
     },
     "rowsByCatalogAdmission": {
-      "installed": 987,
-      "not-installed": 92
+      "installed": 989,
+      "not-installed": 90
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 208,
@@ -56,9 +56,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 661,
+      "catalog-installed-owner-evidence-present": 663,
       "catalog-installed-owner-evidence-required": 2,
-      "catalog-only/dead-for-now": 285,
+      "catalog-only/dead-for-now": 283,
       "missing-authored-runtime-closed": 11,
       "non-runtime": 120
     },
@@ -97,8 +97,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
       "profile-subset-supported": 140,
-      "supported-profile": 389,
-      "unsupported-profile": 539
+      "supported-profile": 391,
+      "unsupported-profile": 537
     }
   },
   "rows": [
@@ -15860,26 +15860,24 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/cleric_blessed_strikes.json",
+          "state": "authored-record-present",
+          "unitId": "cleric_blessed_strikes"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future Blessed Strikes selected-option owner plus unit-feature weapon-hit damage rider and cantrip damage ability-modifier owners",
-          "reason": "A future owner must represent the character's Blessed Strikes option choice as a durable selected feature fact, admit Divine Strike through a generic optional once-per-turn weapon-hit damage rider with caller-chosen Necrotic or Radiant damage, and admit Potent Spellcasting through a generic Cleric-cantrip damage ability-modifier owner. The closure must not store both options as simultaneously executable, collapse the option into inert metadata, copy selected cantrip or weapon damage state, or dispatch on Cleric, Blessed Strikes, Divine Strike, Potent Spellcasting, spell names, or class names in reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "cleric_blessed_strikes"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -15905,26 +15903,24 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/druid_elemental_fury.json",
+          "state": "authored-record-present",
+          "unitId": "druid_elemental_fury"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future Elemental Fury selected-option owner plus cantrip damage ability-modifier, weapon-hit damage rider, and Wild Shape active-form attack rider owners",
-          "reason": "A future owner must represent the character's Elemental Fury option choice as a durable selected feature fact, admit Potent Spellcasting through a generic Druid-cantrip damage ability-modifier owner, and admit Primal Strike through a generic optional once-per-turn attack-hit damage rider that consumes either existing weapon-hit facts or existing active Wild Shape Beast form attack facts with caller-chosen Cold, Fire, Lightning, or Thunder damage. The closure must not store both options as simultaneously executable, collapse the option into inert metadata, copy Wild Shape form or attack identity state, reimplement Wild Shape attack projection, or dispatch on Druid, Elemental Fury, Potent Spellcasting, Primal Strike, Beast form, spell names, or class names in reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "druid_elemental_fury"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

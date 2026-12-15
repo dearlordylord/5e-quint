@@ -1826,13 +1826,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 226,
-              "numerator": 226,
+              "denominator": 228,
+              "numerator": 228,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 161,
-              "numerator": 161,
+              "denominator": 163,
+              "numerator": 163,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1841,8 +1841,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 317,
-              "numerator": 317,
+              "denominator": 319,
+              "numerator": 319,
               "percent": "100%"
             }
           },
@@ -2088,13 +2088,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 227,
-              "numerator": 227,
+              "denominator": 229,
+              "numerator": 229,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 173,
-              "numerator": 173,
+              "denominator": 175,
+              "numerator": 175,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2103,8 +2103,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 318,
-              "numerator": 318,
+              "denominator": 320,
+              "numerator": 320,
               "percent": "100%"
             }
           },
@@ -2350,13 +2350,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 273,
-              "numerator": 273,
+              "denominator": 275,
+              "numerator": 275,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 181,
-              "numerator": 181,
+              "denominator": 183,
+              "numerator": 183,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2365,8 +2365,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 364,
-              "numerator": 364,
+              "denominator": 366,
+              "numerator": 366,
               "percent": "100%"
             }
           },
@@ -2600,13 +2600,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 285,
-              "numerator": 285,
+              "denominator": 287,
+              "numerator": 287,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 188,
-              "numerator": 188,
+              "denominator": 190,
+              "numerator": 190,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2615,8 +2615,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 376,
-              "numerator": 376,
+              "denominator": 378,
+              "numerator": 378,
               "percent": "100%"
             }
           },
@@ -2956,15 +2956,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 185,
-            "numerator": 185
+            "denominator": 187,
+            "numerator": 187
           },
           "joinedEvidenceRows": {
-            "denominator": 185,
-            "numerator": 185
+            "denominator": 187,
+            "numerator": 187
           },
           "missingJoinRows": {
-            "denominator": 185,
+            "denominator": 187,
             "numerator": 0
           }
         },
@@ -2975,15 +2975,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 186,
-            "numerator": 186
+            "denominator": 188,
+            "numerator": 188
           },
           "joinedEvidenceRows": {
-            "denominator": 186,
-            "numerator": 186
+            "denominator": 188,
+            "numerator": 188
           },
           "missingJoinRows": {
-            "denominator": 186,
+            "denominator": 188,
             "numerator": 0
           }
         },
@@ -2994,15 +2994,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 194,
-            "numerator": 194
+            "denominator": 196,
+            "numerator": 196
           },
           "joinedEvidenceRows": {
-            "denominator": 194,
-            "numerator": 193
+            "denominator": 196,
+            "numerator": 195
           },
           "missingJoinRows": {
-            "denominator": 194,
+            "denominator": 196,
             "numerator": 1
           }
         },
@@ -3040,15 +3040,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 199,
-            "numerator": 199
+            "denominator": 201,
+            "numerator": 201
           },
           "joinedEvidenceRows": {
-            "denominator": 199,
-            "numerator": 198
+            "denominator": 201,
+            "numerator": 200
           },
           "missingJoinRows": {
-            "denominator": 199,
+            "denominator": 201,
             "numerator": 1
           }
         },

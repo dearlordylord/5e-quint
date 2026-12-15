@@ -210,6 +210,18 @@ function describeOnHitConditions(m: OnHitTriggerMechanics): string {
   return conditions.length === 0 ? "" : `\n(${conditions.join(", ")})`;
 }
 
+/** The type of an on-hit rider's extra damage, as its trace label names it. */
+function describeAttackDamageRiderType(
+  damageType: Extract<
+    OnHitRiderEffect,
+    { readonly kind: "add_attack_damage_dice" }
+  >["damageType"],
+): string {
+  return damageType === "same_as_attack"
+    ? damageType
+    : `chosen from ${damageType.options.join(" | ")}`;
+}
+
 export function traceOnHitRiderEffect(
   e: OnHitRiderEffect,
   winId: TraceNodeId,
@@ -330,7 +342,7 @@ export function traceOnHitRiderEffect(
         label:
           `add_attack_damage_dice\n` +
           `class level table d${e.dice.dieSize}\n` +
-          `type ${e.damageType}`,
+          `type ${describeAttackDamageRiderType(e.damageType)}`,
       });
       edges.push({ from: winId, to: damageId, relation: "grants" });
       edges.push({ from: damageId, to: targetId, relation: "attaches_to" });

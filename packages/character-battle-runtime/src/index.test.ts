@@ -9,6 +9,11 @@ import {
 import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
 import { battleRuntimeSessionWithState } from "../../battle-runtime/src/battle-runtime-context.ts";
 import { ownedChargedItemFixture } from "../../character-creation-runtime/src/owned-charged-item.test-support.ts";
+import {
+  SYNTHETIC_CANTRIP_OPTION_ID,
+  SYNTHETIC_STRIKE_OPTION_ID,
+  syntheticStrikeOptionCatalog,
+} from "../../character-creation-runtime/src/synthetic-feature-option.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay GH797-MONK-WHOLENESS-OF-BODY monk_wholeness_of_body
 // UNIT-IDENTITY-REPLAY: GH797-MONK-WHOLENESS-OF-BODY monk_wholeness_of_body doUseWholenessOfBody
 import { defineSelectedIdentityReplayWitness } from "../../battle-runtime/src/selected-identity-witness.test-support.ts";
@@ -43,6 +48,8 @@ import { attackActionOptionsForActor } from "../../battle-runtime/src/battle-red
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-SENSE-LANGUAGE-PROJECTION druid_wild_shape
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-DRUID-WILD-SHAPE-BEAST-SPELLS-CASTING druid_wild_shape
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L3-FOLLOWUP-HALFLING-BRAVE-RUNTIME species_halfling_brave
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection U581-582 cleric_blessed_strikes
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection U581-582 druid_elemental_fury
 import {
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
@@ -2303,6 +2310,162 @@ describe("Character Sheet battle handoff", () => {
       ],
     });
   });
+
+  test("runs a class feature option chosen for its on-hit mechanics, and rejects one its record lacks", () => {
+    const { divineOrderId, catalog } =
+      syntheticStrikeOptionCatalog(unitLibrary);
+    const buildChoosing = (optionId: string) =>
+      ({
+        ...build,
+        features: [
+          {
+            kind: "selectedClassChoice",
+            selectedFromUnitId: divineOrderId,
+            unitId: divineOrderId,
+            selectedOption: {
+              kind: "classFeatureOption",
+              optionId: creationChoiceOptionId(optionId),
+            },
+          },
+        ],
+      }) satisfies FixtureBuild;
+
+    const projection = characterBattleSupportProjection(
+      buildChoosing(SYNTHETIC_STRIKE_OPTION_ID),
+      catalog,
+      [],
+    );
+    if (Result.isFailure(projection)) {
+      throw new Error("Expected the chosen option to be admitted.");
+    }
+    expect(
+      projection.success.unitRefs.find(({ unit }) => unit.id === divineOrderId),
+    ).toMatchObject({
+      unit: { mechanics: { family: "on_hit_trigger" } },
+      supportProfiles: expect.arrayContaining(["attackDamageRider"]),
+    });
+    const cantripProjection = characterBattleSupportProjection(
+      buildChoosing(SYNTHETIC_CANTRIP_OPTION_ID),
+      catalog,
+      [],
+    );
+    if (Result.isFailure(cantripProjection)) {
+      throw new Error("Expected the chosen cantrip option to be admitted.");
+    }
+    expect(
+      cantripProjection.success.unitRefs.find(
+        ({ unit }) => unit.id === divineOrderId,
+      ),
+    ).toMatchObject({
+      unit: { mechanics: { family: "class_cantrip_damage_ability_modifier" } },
+      supportProfiles: expect.arrayContaining([
+        {
+          kind: "classCantripDamageModifier",
+          classCantripDamageModifier: { className: "cleric", ability: "wis" },
+        },
+      ]),
+    });
+    expect(
+      characterBattleSupportProjection(
+        buildChoosing("synthetic_missing"),
+        catalog,
+        [],
+      ),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: [
+        {
+          message:
+            "Battle Unit cleric_divine_order has no option synthetic_missing.",
+        },
+      ],
+    });
+  });
+
+  test.each([
+    [
+      "cleric_blessed_strikes",
+      "divine_strike",
+      "on_hit_trigger",
+      "attackDamageRider",
+    ],
+    [
+      "cleric_blessed_strikes",
+      "potent_spellcasting",
+      "class_cantrip_damage_ability_modifier",
+      {
+        kind: "classCantripDamageModifier",
+        classCantripDamageModifier: {
+          className: "cleric",
+          ability: "wis",
+          improvement: {
+            kind: "damageTemporaryHitPoints",
+            atClassLevel: 14,
+            recipientRangeFeet: 60,
+            abilityModifierMultiplier: 2,
+          },
+        },
+      },
+    ],
+    [
+      "druid_elemental_fury",
+      "primal_strike",
+      "on_hit_trigger",
+      "attackDamageRider",
+    ],
+    [
+      "druid_elemental_fury",
+      "potent_spellcasting",
+      "class_cantrip_damage_ability_modifier",
+      {
+        kind: "classCantripDamageModifier",
+        classCantripDamageModifier: {
+          className: "druid",
+          ability: "wis",
+          improvement: {
+            kind: "rangeIncrease",
+            atClassLevel: 15,
+            minimumRangeFeet: 10,
+            rangeIncreaseFeet: 300,
+          },
+        },
+      },
+    ],
+  ] as const)(
+    "admits the SRD %s option %s with its own mechanics",
+    (featureId, optionId, family, supportProfile) => {
+      const chosenFeatureId = authoredUnitId(featureId);
+      const projection = characterBattleSupportProjection(
+        {
+          ...build,
+          features: [
+            {
+              kind: "selectedClassChoice",
+              selectedFromUnitId: chosenFeatureId,
+              unitId: chosenFeatureId,
+              selectedOption: {
+                kind: "classFeatureOption",
+                optionId: creationChoiceOptionId(optionId),
+              },
+            },
+          ],
+        } satisfies FixtureBuild,
+        unitLibrary,
+        [],
+      );
+      if (Result.isFailure(projection)) {
+        throw new Error("Expected the chosen option to be admitted.");
+      }
+      expect(
+        projection.success.unitRefs.find(
+          ({ unit }) => unit.id === chosenFeatureId,
+        ),
+      ).toMatchObject({
+        unit: { mechanics: { family } },
+        supportProfiles: expect.arrayContaining([supportProfile]),
+      });
+    },
+  );
 
   test("propagates support-profile selection, source-fact, and catalog failures", () => {
     const initBuild = (candidateBuild: FixtureBuild, catalog = unitLibrary) =>

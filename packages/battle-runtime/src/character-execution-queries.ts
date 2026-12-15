@@ -1,4 +1,5 @@
 import { Match } from "effect";
+import type { ClassName } from "@dnd/shared/game-facts";
 import { NonNegativeInteger } from "@dnd/shared/types";
 import {
   BONUS_ACTION_DASH_TEMPORARY_HIT_POINTS_SUPPORT_PROFILE,
@@ -212,6 +213,38 @@ export function characterUnitProcedureBindings(
     binding.procedure.kind === "unitSupportProfile"
       ? [{ procedureRef: binding.procedureRef, procedure: binding.procedure }]
       : [],
+  );
+}
+
+export type ClassCantripModifier = Extract<
+  UnitFeatureProcedureExecution,
+  { readonly kind: "classCantripDamageModifier" }
+>["classCantripDamageModifier"];
+
+/**
+ * The caster's class cantrip modifiers for cantrips of the class, each with
+ * the feature procedure it belongs to (SRD 5.2.1 classes.md: Potent
+ * Spellcasting).
+ */
+export function classCantripModifierBindings(
+  execution: CharacterExecutionState,
+  className: ClassName,
+): readonly {
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly modifier: ClassCantripModifier;
+}[] {
+  return characterUnitProcedureBindings(execution).flatMap(
+    ({ procedureRef, procedure }) =>
+      procedure.kind === "unitFeature" &&
+      procedure.execution.kind === "classCantripDamageModifier" &&
+      procedure.execution.classCantripDamageModifier.className === className
+        ? [
+            {
+              procedureRef,
+              modifier: procedure.execution.classCantripDamageModifier,
+            },
+          ]
+        : [],
   );
 }
 

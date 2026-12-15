@@ -396,7 +396,11 @@ describe("spellAttackDamage static admission", () => {
       facts: result.admitted.facts,
       spellcastingAbilityModifier: source.castingSource.abilityModifier,
       attackBonus: attackBonus(5),
-      cantripScaling: { kind: "characterLevel", level: characterLevel(1) },
+      cantripScaling: {
+        kind: "characterLevel",
+        level: characterLevel(1),
+        classCantripDamageBonus: 0,
+      },
     });
 
     expect(invocations).toHaveLength(1);

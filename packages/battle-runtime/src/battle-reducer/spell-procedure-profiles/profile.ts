@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.class-cantrip-damage-modifier
 import {
   admittedCantripCastingFacts,
   admittedLeveledCastingFacts,
@@ -30,10 +31,21 @@ import type { BattleSpellAdmissionSource } from "../../battle-state-execution.ts
 // a new profile is one file; changing how an existing profile behaves opens
 // exactly that file.
 
-import { Option } from "effect";
-import { attackBonus, type AttackBonus } from "@dnd/shared/types";
+import type { ClassName } from "@dnd/shared/game-facts";
+import { Array as Arr, Option } from "effect";
+import {
+  attackBonus,
+  DistanceFeet,
+  type AttackBonus,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { spellSlotLevel } from "@dnd/shared/types";
+import {
+  isFixedDistancePointRange,
+  isThresholdTierPointRange,
+  type Range,
+} from "@dnd/surface/surface/types";
 import type { SpellLevel } from "@dnd/surface/surface/types";
 import type { SpellSlotLevel } from "@dnd/shared/types";
 import type {
@@ -64,6 +76,12 @@ import {
   ongoingSpellEffectRefKey,
 } from "../magic-suppression-ongoing-effect.ts";
 import { characterBattleLevel } from "../../character-class-level.ts";
+import {
+  classCantripModifierBindings,
+  type ClassCantripModifier,
+} from "../../character-execution-queries.ts";
+import { scoreModifier } from "../domain-helpers.ts";
+import { findCharacterClassLevel } from "../../character-class-level.ts";
 import type { SpellProcedureExecutionDeclaration } from "./execution-profile.ts";
 import type {
   SpellProcedureAdmissionIssue,
@@ -167,9 +185,131 @@ export function cantripSpellInvocationScalingFacts<
         cantripScaling: {
           kind: "characterLevel",
           level: characterBattleLevel(ctx.actor.origin.classLevels),
+          classCantripDamageBonus: classCantripDamageBonus(ctx),
         },
       }
     : null;
+}
+
+function classCantripModifiersFor(
+  actor: CharacterSpellAdmissionActor,
+  className: ClassName,
+): readonly ClassCantripModifier[] {
+  return classCantripModifierBindings(actor.origin.execution, className).map(
+    ({ modifier }) => modifier,
+  );
+}
+
+/**
+ * The ability modifiers the caster's features add to the damage of a cantrip
+ * cast through their spellcasting for a class: "Add your Wisdom modifier to the
+ * damage you deal with any Cleric cantrip" (SRD 5.2.1 classes.md: Potent
+ * Spellcasting). Only the cantrip's own damage rolls take it, not a weapon
+ * attack the cantrip changes (ASSUMPTIONS.md A91).
+ */
+function classCantripDamageBonus(ctx: CharacterSpellAdmissionContext): number {
+  const source = ctx.castingSource;
+  if (source.tag !== "classSpellcasting") return 0;
+  const abilityScores = ctx.actor.origin.d20Statistics.abilityScores;
+  return classCantripModifiersFor(ctx.actor, source.className).reduce(
+    (bonus, modifier) => bonus + scoreModifier(abilityScores[modifier.ability]),
+    0,
+  );
+}
+
+/**
+ * The spell with its range increased by the caster's features when it is cast
+ * as a cantrip of their class: "When you cast a Druid cantrip with a range of
+ * 10 feet or greater, the spell's range increases by 300 feet" (SRD 5.2.1
+ * classes.md: Improved Elemental Fury). A range that grows with level grows
+ * at every tier. The increased range is the spell's range for every procedure
+ * that admits it.
+ */
+export function classCantripRangeIncreasedSpell<
+  S extends Pick<
+    BattleSpellAdmissionSource,
+    "castingSource" | "mechanics" | "spellDefinitionRuleFacts"
+  >,
+>(spell: S, actor: CharacterSpellAdmissionActor): S {
+  if (
+    spell.mechanics.level !== 0 ||
+    spell.castingSource.tag !== "classSpellcasting"
+  ) {
+    return spell;
+  }
+  const increases = activeClassCantripRangeIncreases(
+    actor,
+    spell.castingSource.className,
+  );
+  if (increases.length === 0) return spell;
+  const range = increasedPointRange(spell.mechanics.range, (feet) =>
+    DistanceFeet.make(
+      increases.reduce<number>(
+        (increased, increase) =>
+          feet >= increase.minimumRangeFeet
+            ? increased + increase.rangeIncreaseFeet
+            : increased,
+        feet,
+      ),
+    ),
+  );
+  if (range === null) return spell;
+  const mechanics = { ...spell.mechanics, range };
+  return {
+    ...spell,
+    mechanics,
+    spellDefinitionRuleFacts: { ...spell.spellDefinitionRuleFacts, range },
+  };
+}
+
+/** The point range with each of its distances increased; null for any other range. */
+function increasedPointRange(
+  range: Range,
+  increased: (feet: DistanceFeet) => DistanceFeet,
+): Range | null {
+  if (isFixedDistancePointRange(range)) {
+    return { kind: "point", feet: increased(range.feet) };
+  }
+  if (isThresholdTierPointRange(range)) {
+    return { ...range, feet: increasedThresholdTiers(range.feet, increased) };
+  }
+  return null;
+}
+
+/** The tiered distance with its base and every tier increased. */
+function increasedThresholdTiers<
+  Feet extends {
+    readonly base: DistanceFeet;
+    readonly tiers: ReadonlyNonEmptyArray<{ readonly value: DistanceFeet }>;
+  },
+>(feet: Feet, increased: (feet: DistanceFeet) => DistanceFeet): Feet {
+  return {
+    ...feet,
+    base: increased(feet.base),
+    tiers: Arr.map(feet.tiers, (tier) => ({
+      ...tier,
+      value: increased(tier.value),
+    })),
+  };
+}
+
+/** The range increases that apply at the caster's level in the class. */
+function activeClassCantripRangeIncreases(
+  actor: CharacterSpellAdmissionActor,
+  className: ClassName,
+): readonly Extract<
+  NonNullable<ClassCantripModifier["improvement"]>,
+  { readonly kind: "rangeIncrease" }
+>[] {
+  const classLevel =
+    findCharacterClassLevel(actor.origin.classLevels, className) ?? 0;
+  return classCantripModifiersFor(actor, className).flatMap(
+    ({ improvement }) =>
+      improvement?.kind === "rangeIncrease" &&
+      classLevel >= improvement.atClassLevel
+        ? [improvement]
+        : [],
+  );
 }
 
 export function cantripSpellInvocationFacts<

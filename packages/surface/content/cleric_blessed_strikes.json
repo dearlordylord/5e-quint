@@ -1,0 +1,81 @@
+{
+  "acquiredAtLevel": 7,
+  "className": "cleric",
+  "id": "cleric_blessed_strikes",
+  "kind": "class_feature",
+  "mechanics": {
+    "choiceKey": "blessed_strikes",
+    "family": "class_feature_acquisition_choice",
+    "options": [
+      {
+        "displayName": "Divine Strike",
+        "id": "divine_strike",
+        "mechanics": {
+          "effect": {
+            "damageType": {
+              "kind": "choose_one_from",
+              "options": [
+                "necrotic",
+                "radiant"
+              ]
+            },
+            "dice": {
+              "dice": [
+                {
+                  "atLevel": 7,
+                  "count": 1
+                },
+                {
+                  "atLevel": 14,
+                  "count": 2
+                }
+              ],
+              "dieSize": 8,
+              "kind": "class_level_table"
+            },
+            "kind": "add_attack_damage_dice"
+          },
+          "family": "on_hit_trigger",
+          "optional": true,
+          "trigger": {
+            "filter": {
+              "anyOf": [
+                {
+                  "attackSource": "weapon",
+                  "target": "creature",
+                  "turn": "your_turn"
+                }
+              ]
+            },
+            "kind": "attack_outcome",
+            "on": "attack_hit"
+          },
+          "usageLimit": {
+            "kind": "once_per_turn"
+          }
+        }
+      },
+      {
+        "displayName": "Potent Spellcasting",
+        "id": "potent_spellcasting",
+        "mechanics": {
+          "ability": "wis",
+          "cantripSourceClassName": "cleric",
+          "family": "class_cantrip_damage_ability_modifier",
+          "improvement": {
+            "abilityModifierMultiplier": 2,
+            "atClassLevel": 14,
+            "kind": "cantrip_damage_temporary_hit_points",
+            "recipientRangeFeet": 60
+          }
+        }
+      }
+    ],
+    "timing": "class_feature_acquisition"
+  },
+  "name": "Blessed Strikes",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md#Level 7: Blessed Strikes; classes.md#Level 14: Improved Blessed Strikes"
+  }
+}

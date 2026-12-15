@@ -417,6 +417,7 @@ export {
   PassiveMechanicsSchema,
   PreparedSpellListExpansionMechanicsSchema,
   SpellDamageRollAbilityModifierMechanicsSchema,
+  ClassCantripDamageAbilityModifierMechanicsSchema,
   PassiveOperationSchema,
   PassiveSuppressorSchema,
   PaladinClassFeatureMechanicsSchema,

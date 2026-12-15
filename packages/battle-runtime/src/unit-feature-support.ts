@@ -1,10 +1,13 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-slot-healing-caster-recovery
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode unit-feature.ongoing-feature-activation-movement-rider
-import type { AttackRollDefenseSelection as SharedAttackRollDefenseSelection } from "@dnd/shared/game-facts";
+import type {
+  AttackRollDefenseSelection as SharedAttackRollDefenseSelection,
+  CharacterClassLevel,
+} from "@dnd/shared/game-facts";
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bonus-action-healing-movement-rider
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.alternate-action-cost unit-feature.ongoing-feature-fly-speed-grant unit-feature.ongoing-feature-size-change unit-feature.action-surge-resource unit-feature.acrobatic-movement unit-feature.attack-action-area-save-damage-replacement unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-damage-die-floor unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bardic-inspiration-grant unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-delegated-standard-actions unit-feature.bonus-action-ongoing-rage unit-feature.brutal-strike unit-feature.creature-space-movement-permission unit-feature.cunning-strike unit-feature.druid-wild-shape-known-form unit-feature.enemy-zero-hit-point-temporary-hit-points unit-feature.d20-test-feature-die unit-feature.failed-saving-throw-reroll unit-feature.first-attack-roll-reckless-advantage unit-feature.grappler unit-feature.hide-action-obscurement-permission unit-feature.hunters-prey unit-feature.initiative-proficiency-and-swap unit-feature.innate-sorcery-activation unit-feature.light-extra-attack-damage-ability-modifier unit-feature.magic-action-area-save-damage-healing unit-feature.magic-action-healing-pool unit-feature.magic-action-save-gated-condition unit-feature.martial-arts-attack-projection unit-feature.monk-focus-battle-options unit-feature.open-hand-technique unit-feature.paladin-sacred-weapon unit-feature.passive-ability-check-roll-mode unit-feature.passive-armor-class-bonus unit-feature.passive-damage-resistance unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-saving-throw-roll-mode unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.potent-cantrip unit-feature.reaction-roll-or-damage-reduction unit-feature.retaliation-reaction-attack unit-feature.remarkable-athlete unit-feature.rogue-steady-aim unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.spell-slot-healing-modifier unit-feature.stunning-strike unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master unit-feature.zero-hit-point-replacement
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.alternate-action-cost unit-feature.ongoing-feature-fly-speed-grant unit-feature.ongoing-feature-size-change unit-feature.action-surge-resource unit-feature.acrobatic-movement unit-feature.attack-action-area-save-damage-replacement unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-damage-die-floor unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bardic-inspiration-grant unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-delegated-standard-actions unit-feature.bonus-action-ongoing-rage unit-feature.brutal-strike unit-feature.creature-space-movement-permission unit-feature.cunning-strike unit-feature.druid-wild-shape-known-form unit-feature.enemy-zero-hit-point-temporary-hit-points unit-feature.d20-test-feature-die unit-feature.failed-saving-throw-reroll unit-feature.first-attack-roll-reckless-advantage unit-feature.grappler unit-feature.hide-action-obscurement-permission unit-feature.hunters-prey unit-feature.initiative-proficiency-and-swap unit-feature.innate-sorcery-activation unit-feature.light-extra-attack-damage-ability-modifier unit-feature.magic-action-area-save-damage-healing unit-feature.magic-action-healing-pool unit-feature.magic-action-save-gated-condition unit-feature.martial-arts-attack-projection unit-feature.monk-focus-battle-options unit-feature.open-hand-technique unit-feature.paladin-sacred-weapon unit-feature.passive-ability-check-roll-mode unit-feature.passive-armor-class-bonus unit-feature.passive-damage-resistance unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-saving-throw-roll-mode unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.potent-cantrip unit-feature.reaction-roll-or-damage-reduction unit-feature.retaliation-reaction-attack unit-feature.remarkable-athlete unit-feature.rogue-steady-aim unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.spell-slot-healing-modifier unit-feature.stunning-strike unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master unit-feature.zero-hit-point-replacement unit-feature.class-cantrip-damage-modifier
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike-option-grant
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
@@ -55,6 +58,7 @@ import type {
   AttackDamageRiderMechanics,
   ActionRestriction,
   AreaShapeSpec,
+  ClassCantripDamageAbilityModifierMechanics,
   ClassName,
   DiceAmount,
   DiceDelta,
@@ -73,9 +77,10 @@ import {
   isEffectAtom,
 } from "@dnd/surface/surface/types";
 import type { BattleUnitRef } from "./battle-init.ts";
-import type {
-  CharacterBattleClassLevel,
-  CharacterBattleClassLevelInit,
+import {
+  findCharacterClassLevel,
+  type CharacterBattleClassLevel,
+  type CharacterBattleClassLevelInit,
 } from "./character-class-level.ts";
 import { type BrutalStrikeProfile } from "./procedure-execution/brutal-strike.ts";
 import {
@@ -224,6 +229,8 @@ import {
   type PassiveSpeedBonusProfile,
   type PassiveSpeedKindGrantKind,
   type PassiveSpeedKindGrantProfile,
+  type AttackDamageRiderDamageType,
+  type AttackDamageRiderRollEligibility,
 } from "./unit-feature-execution-constants.ts";
 export const ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE =
   "zeroHitPointReplacement";
@@ -261,6 +268,8 @@ export const STUNNING_STRIKE_SUPPORT_PROFILE = "stunningStrike";
 export const PALADIN_SACRED_WEAPON_SUPPORT_PROFILE = "paladinSacredWeapon";
 export const ROGUE_STEADY_AIM_SUPPORT_PROFILE = "rogueSteadyAim";
 export const POTENT_CANTRIP_SUPPORT_PROFILE = "potentCantrip";
+export const CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE =
+  "classCantripDamageModifier";
 export const GRAPPLER_SUPPORT_PROFILE = "grappler";
 export const RETALIATION_REACTION_ATTACK_SUPPORT_PROFILE =
   "retaliationReactionAttack";
@@ -358,6 +367,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   HUNTERS_PREY_SUPPORT_PROFILE,
   ROGUE_STEADY_AIM_SUPPORT_PROFILE,
   POTENT_CANTRIP_SUPPORT_PROFILE,
+  CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE,
   GRAPPLER_SUPPORT_PROFILE,
   BRUTAL_STRIKE_SUPPORT_PROFILE,
   RETALIATION_REACTION_ATTACK_SUPPORT_PROFILE,
@@ -1061,6 +1071,10 @@ export type BattleUnitSupportProfileSelectedOption =
   | {
       readonly kind: "huntersPrey";
       readonly selection: HuntersPreyProfile["kind"];
+    }
+  | {
+      readonly kind: "classFeatureOption";
+      readonly optionId: string;
     };
 type HuntersPreyAdmittedMechanicsProfile = {
   readonly woundedTargetWeaponDamage: HuntersPreyWoundedTargetWeaponDamageProfile;
@@ -1107,6 +1121,47 @@ export type PotentCantripProfile = {
 export type BattlePotentCantripSupportProfile = {
   readonly kind: typeof POTENT_CANTRIP_SUPPORT_PROFILE;
   readonly potentCantrip: PotentCantripProfile;
+};
+/**
+ * The ability whose modifier is added to the damage the class's cantrips deal
+ * (SRD 5.2.1 classes.md: Potent Spellcasting).
+ */
+export type ClassCantripDamageModifierProfile = {
+  readonly className: ClassName;
+  readonly ability: Ability;
+  /** What the feature adds from a higher level in the class. */
+  readonly improvement?: ClassCantripImprovementProfile;
+};
+export type ClassCantripImprovementProfile =
+  | ClassCantripRangeIncreaseProfile
+  | ClassCantripDamageTemporaryHitPointsProfile;
+/**
+ * From a class level, the class's cantrips with a range of at least the
+ * minimum have their range increased (SRD 5.2.1 classes.md: Improved Elemental
+ * Fury, Potent Spellcasting).
+ */
+export type ClassCantripRangeIncreaseProfile = {
+  readonly kind: "rangeIncrease";
+  readonly atClassLevel: CharacterClassLevel;
+  readonly minimumRangeFeet: 10;
+  readonly rangeIncreaseFeet: 300;
+};
+/**
+ * From a class level, dealing damage to a creature with one of the class's
+ * cantrips lets the caster grant Temporary Hit Points equal to a multiple of
+ * the ability's modifier to themselves or another creature within range of
+ * themselves (SRD 5.2.1 classes.md: Improved Blessed Strikes, Potent
+ * Spellcasting).
+ */
+export type ClassCantripDamageTemporaryHitPointsProfile = {
+  readonly kind: "damageTemporaryHitPoints";
+  readonly atClassLevel: CharacterClassLevel;
+  readonly recipientRangeFeet: 60;
+  readonly abilityModifierMultiplier: 2;
+};
+export type BattleClassCantripDamageModifierSupportProfile = {
+  readonly kind: typeof CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE;
+  readonly classCantripDamageModifier: ClassCantripDamageModifierProfile;
 };
 export type GrapplerProfile = {
   readonly punchAndGrab: {
@@ -1199,6 +1254,7 @@ export type BattleUnitSupportProfile =
   | BattleAttackRollDefenseSupportProfile
   | BattleRogueSteadyAimSupportProfile
   | BattlePotentCantripSupportProfile
+  | BattleClassCantripDamageModifierSupportProfile
   | BattleGrapplerSupportProfile
   | BattleBrutalStrikeSupportProfile
   | BattleRetaliationReactionAttackSupportProfile
@@ -1249,6 +1305,7 @@ export type BattleUnitSupportProfile =
       | "attackRollDefense"
       | "rogueSteadyAim"
       | "potentCantrip"
+      | "classCantripDamageModifier"
       | "brutalStrike"
       | "retaliationReactionAttack"
       | "grappler"
@@ -2080,6 +2137,10 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   if (Result.isFailure(potentCantripSupport))
     return Result.fail(potentCantripSupport.failure);
   supportProfiles.push(...potentCantripSupport.success);
+  const modifierSupport = battleClassCantripDamageModifierSupportForUnit(
+    input.unit,
+  );
+  if (modifierSupport !== null) supportProfiles.push(modifierSupport);
 
   const grapplerSupport = battleGrapplerSupportForUnit(input.unit);
   if (grapplerSupport !== null) {
@@ -2237,20 +2298,118 @@ function parsedBattleUnitSupportClassLevelsProperty(
     : { classLevels: parseBattleUnitSupportClassLevels(classLevels) };
 }
 
-export function battleUnitRefWithSupportProfiles(input: {
+type ClassFeatureUnit = Extract<
+  AuthoredUnitSource,
+  { readonly kind: "class_feature" }
+>;
+
+type ClassFeatureAcquisitionChoiceUnit = Extract<
+  AuthoredUnitSource,
+  { readonly kind: "class_feature" }
+> & {
+  readonly mechanics: Extract<
+    Extract<
+      AuthoredUnitSource,
+      { readonly kind: "class_feature" }
+    >["mechanics"],
+    { readonly family: "class_feature_acquisition_choice" }
+  >;
+};
+
+function isClassFeatureAcquisitionChoiceUnit(
+  unit: BattleUnitSupportSource,
+): unit is ClassFeatureAcquisitionChoiceUnit {
+  return (
+    unit.kind === "class_feature" &&
+    unit.mechanics.family === "class_feature_acquisition_choice"
+  );
+}
+
+/**
+ * The Unit the battle runs for a class feature whose option was chosen when
+ * the feature was gained. A chosen on-hit trigger takes the place of the
+ * choice (SRD 5.2.1 classes.md: Blessed Strikes, Elemental Fury). A passive
+ * option stays with the character build, which folds its grants in.
+ */
+export function battleUnitForSelectedFeatureOption<
+  Unit extends BattleUnitSupportSource,
+>(
+  unit: Unit,
+  selectedOption: BattleUnitSupportProfileSelectedOption | undefined,
+): Result.Result<Unit | ClassFeatureUnit, BattleUnitSupportProfileIssue> {
+  if (!isClassFeatureAcquisitionChoiceUnit(unit)) {
+    return selectedOption?.kind === "classFeatureOption"
+      ? battleUnitSupportProfileIssue(
+          `Battle Unit ${unit.id} has a chosen feature option but no acquisition choice.`,
+        )
+      : Result.succeed(unit);
+  }
+  // The build retains only an option whose mechanics it cannot fold in; a
+  // passive option chosen leaves the choice to the build.
+  if (selectedOption?.kind !== "classFeatureOption")
+    return Result.succeed(unit);
+  const option = unit.mechanics.options.find(
+    (candidate) => candidate.id === selectedOption.optionId,
+  );
+  if (option === undefined) {
+    return battleUnitSupportProfileIssue(
+      `Battle Unit ${unit.id} has no option ${selectedOption.optionId}.`,
+    );
+  }
+  const chosenOptionUnit = Match.value(option.mechanics).pipe(
+    Match.discriminatorsExhaustive("family")({
+      passive: () => null,
+      on_hit_trigger: (mechanics): ClassFeatureUnit => ({ ...unit, mechanics }),
+      class_cantrip_damage_ability_modifier: (mechanics): ClassFeatureUnit => ({
+        ...unit,
+        mechanics,
+      }),
+    }),
+  );
+  return Result.succeed(chosenOptionUnit ?? unit);
+}
+
+type BattleUnitRefSupportInput<Unit extends BattleUnitSupportSource> = {
   readonly unitRef: {
     readonly unitId: AuthoredUnitSource["id"];
     readonly selectedOption?: BattleUnitSupportProfileSelectedOption;
   };
-  readonly unit: BattleUnitSupportSource;
+  readonly unit: Unit;
   readonly classLevels?: readonly CharacterBattleClassLevelInit[];
   readonly sourceFacts?: BattleUnitSupportProfileSourceFacts;
-}): Result.Result<BattleUnitRef, BattleUnitSupportProfileIssue> {
+};
+
+/**
+ * The Battle Unit ref for an authored Unit. Its `unit` is the one the battle
+ * runs: a chosen on-hit feature option in place of its acquisition choice.
+ */
+export function battleUnitRefWithSupportProfiles<
+  Unit extends BattleUnitSupportSource,
+>(
+  input: BattleUnitRefSupportInput<Unit>,
+): Result.Result<
+  BattleUnitRef & { readonly unit: Unit | ClassFeatureUnit },
+  BattleUnitSupportProfileIssue
+> {
   if (input.unitRef.unitId !== input.unit.id) {
     return battleUnitSupportProfileIssue(
       `Battle Unit ref ${input.unitRef.unitId} does not match Unit ${input.unit.id}.`,
     );
   }
+  const unit = battleUnitForSelectedFeatureOption(
+    input.unit,
+    input.unitRef.selectedOption,
+  );
+  if (Result.isFailure(unit)) return Result.fail(unit.failure);
+  return Result.map(
+    battleUnitRefWithSupportProfilesForUnit({ ...input, unit: unit.success }),
+    ({ supportProfiles }) => ({ unit: unit.success, supportProfiles }),
+  );
+}
+
+function battleUnitRefWithSupportProfilesForUnit(
+  input: BattleUnitRefSupportInput<BattleUnitSupportSource>,
+): Result.Result<BattleUnitRef, BattleUnitSupportProfileIssue> {
   const defenseSupport = battleAttackRollDefenseRefSupport(input);
   if (defenseSupport !== null) return defenseSupport;
   const huntersPreyAdmission = huntersPreyAdmissionForUnit(input.unit);
@@ -2269,19 +2428,12 @@ export function battleUnitRefWithSupportProfiles(input: {
     admittedHuntersPrey,
     input.unitRef.selectedOption,
   );
-  if (admittedHuntersPrey.tag === "admitted" && huntersPreySupport === null) {
-    return battleUnitSupportProfileIssue(
-      `Battle Unit ref ${input.unitRef.unitId} requires a retained Hunter's Prey selection before battle initialization.`,
-    );
-  }
-  if (
-    input.unitRef.selectedOption?.kind === "huntersPrey" &&
-    huntersPreySupport === null
-  ) {
-    return battleUnitSupportProfileIssue(
-      `Battle Unit ref ${input.unitRef.unitId} selected Hunter's Prey option requires Hunter's Prey support.`,
-    );
-  }
+  const huntersPreyIssue = retainedHuntersPreySelectionIssue(
+    input.unitRef,
+    admittedHuntersPrey,
+    huntersPreySupport,
+  );
+  if (huntersPreyIssue !== null) return huntersPreyIssue;
   return Result.succeed({
     unit: input.unit,
     supportProfiles:
@@ -2292,6 +2444,28 @@ export function battleUnitRefWithSupportProfiles(input: {
             huntersPreySupport,
           ],
   });
+}
+
+/**
+ * Hunter's Prey and its retained selection come together: an admitted Hunter's
+ * Prey needs one, and a selection needs Hunter's Prey support.
+ */
+function retainedHuntersPreySelectionIssue(
+  unitRef: BattleUnitRefSupportInput<BattleUnitSupportSource>["unitRef"],
+  admittedHuntersPrey: SupportedHuntersPreyAdmission,
+  huntersPreySupport: BattleHuntersPreySupportProfile | null,
+): Result.Result<never, BattleUnitSupportProfileIssue> | null {
+  if (huntersPreySupport !== null) return null;
+  if (admittedHuntersPrey.tag === "admitted") {
+    return battleUnitSupportProfileIssue(
+      `Battle Unit ref ${unitRef.unitId} requires a retained Hunter's Prey selection before battle initialization.`,
+    );
+  }
+  return unitRef.selectedOption?.kind === "huntersPrey"
+    ? battleUnitSupportProfileIssue(
+        `Battle Unit ref ${unitRef.unitId} selected Hunter's Prey option requires Hunter's Prey support.`,
+      )
+    : null;
 }
 
 export type OngoingFeatureSpellModifier = {
@@ -2660,7 +2834,7 @@ export type SupportedUnitFeatureFacts =
       readonly optional: true;
       readonly usageLimit: "oncePerTurn";
       readonly trigger: AttackOutcomeTrigger;
-      readonly eligibility: "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage";
+      readonly eligibility: AttackDamageRiderRollEligibility;
       readonly classLevel: ClassLevel;
       readonly dice: {
         readonly kind: "classLevelTable";
@@ -2670,6 +2844,7 @@ export type SupportedUnitFeatureFacts =
           readonly count: number;
         }[];
       };
+      readonly damageType: AttackDamageRiderDamageType;
     }
   | {
       readonly kind: "attackDamageRider";
@@ -2857,6 +3032,7 @@ export type SupportedUnitFeatureFacts =
       readonly kind: "potentCantrip";
       readonly potentCantrip: PotentCantripProfile;
     }
+  | BattleClassCantripDamageModifierSupportProfile
   | {
       readonly kind: "grappler";
       readonly grappler: GrapplerProfile;
@@ -3144,32 +3320,103 @@ const isAttackDamageRiderMechanics = Schema.is(
   AttackDamageRiderMechanicsSchema,
 );
 
-/** Sneak Attack's shape: optional, with its roll requirement. */
+/**
+ * The attacks an optional attack damage rider's trigger may name, by its roll
+ * requirement. Sneak Attack deals its damage to "one creature you hit" when
+ * "the attack uses a Finesse or a Ranged weapon"; a rider with no roll
+ * requirement adds to the damage of a hit on a creature on its owner's turn,
+ * with a weapon (Divine Strike) or with a Wild Shape form's attack (Primal
+ * Strike).
+ */
+const OPTIONAL_ATTACK_DAMAGE_RIDER_ATTACKS = {
+  advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage:
+    FINESSE_OR_RANGED_WEAPON_HIT_ON_A_CREATURE,
+  // Divine Strike and Primal Strike: "once on each of your turns", so the
+  // trigger must also fire only on its owner's turn. Primal Strike also names
+  // "a Beast form's attack in Wild Shape".
+  anyMatchingHit: [
+    { attackSource: "weapon", target: "creature", turn: "attackersTurn" },
+    {
+      attackSource: "wildShapeFormAttack",
+      target: "creature",
+      turn: "attackersTurn",
+    },
+  ],
+} as const satisfies Record<
+  AttackDamageRiderRollEligibility,
+  ReadonlyNonEmptyArray<AttackOutcomeFacets>
+>;
+
+type OptionalAttackDamageRiderMechanics = Extract<
+  AttackDamageRiderMechanics,
+  { readonly optional: true }
+>;
+
+/**
+ * An optional rider's shape: its roll requirement, if any, beside a trigger
+ * that fires only for the attacks that requirement names, and the type of its
+ * extra damage.
+ */
 function rollEligibilityAttackDamageRiderProjection(
-  mechanics: Extract<AttackDamageRiderMechanics, { readonly optional: true }>,
+  mechanics: OptionalAttackDamageRiderMechanics,
 ): AttackDamageRiderMechanicsProjection | null {
   const trigger = attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger);
   const dice = mechanics.effect.dice;
-  return mechanics.eligibility ===
-    "advantage_or_non_incapacitated_ally_within_5ft_of_target_without_disadvantage" &&
-    dice.kind === "class_level_table" &&
+  const eligibility =
+    mechanics.eligibility === undefined
+      ? "anyMatchingHit"
+      : "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage";
+  const damageType = attackDamageRiderDamageType(mechanics.effect.damageType);
+  return damageType !== null &&
+    attackDamageRiderDamageTypeHasSource(damageType, trigger) &&
     attackOutcomeTriggerFiresOnlyForAnyOf(
       trigger,
       "attackHit",
-      FINESSE_OR_RANGED_WEAPON_HIT_ON_A_CREATURE,
+      OPTIONAL_ATTACK_DAMAGE_RIDER_ATTACKS[eligibility],
     )
     ? {
         optional: true,
         trigger,
-        eligibility:
-          "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage",
+        eligibility,
         dice: {
           kind: "classLevelTable",
           dieSize: dice.dieSize,
           diceByLevel: dice.dice,
         },
+        damageType,
       }
     : null;
+}
+
+/**
+ * The type of an optional rider's extra damage: the attack's own, or one of
+ * two or more distinct types its owner chooses from.
+ */
+function attackDamageRiderDamageType(
+  damageType: OptionalAttackDamageRiderMechanics["effect"]["damageType"],
+): AttackDamageRiderDamageType | null {
+  if (damageType === "same_as_attack") return { kind: "sameAsAttack" };
+  const [first, second, ...rest] = damageType.options;
+  return second === undefined ||
+    new Set(damageType.options).size !== damageType.options.length
+    ? null
+    : { kind: "chosenAtHit", options: [first, second, ...rest] };
+}
+
+/**
+ * Extra damage of the attack's own type takes its type from the weapon, so a
+ * rider of that type admits only a trigger that fires only for weapon attacks.
+ */
+function attackDamageRiderDamageTypeHasSource(
+  damageType: AttackDamageRiderDamageType,
+  trigger: AttackOutcomeTrigger,
+): boolean {
+  return (
+    damageType.kind === "chosenAtHit" ||
+    attackOutcomeTriggerFiresOnlyFor(trigger, "attackHit", {
+      attackSource: "weapon",
+    })
+  );
 }
 
 /** Frenzy's shape: mandatory, with its prerequisite and first-target limit. */
@@ -4029,6 +4276,18 @@ export function battlePotentCantripSupportForUnit(
     : {
         kind: POTENT_CANTRIP_SUPPORT_PROFILE,
         potentCantrip: profile.potentCantrip,
+      };
+}
+
+function battleClassCantripDamageModifierSupportForUnit(
+  unit: AuthoredUnitSource,
+): BattleClassCantripDamageModifierSupportProfile | null {
+  const profile = classCantripDamageModifierProfileForUnit(unit);
+  return profile === null
+    ? null
+    : {
+        kind: CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE,
+        classCantripDamageModifier: profile.classCantripDamageModifier,
       };
 }
 
@@ -6211,7 +6470,7 @@ export function parseSupportedUnitFeatureProfile(
     cunningStrikeOptionGrantProfileForUnit(unit) ??
     paladinSacredWeaponProfileForUnit(unit) ??
     rogueSteadyAimProfileForUnit(unit) ??
-    potentCantripProfileForUnit(unit) ??
+    cantripFeatureProfileForUnit(unit) ??
     grapplerProfileForUnit(unit)
   );
 }
@@ -7176,6 +7435,60 @@ function potentCantripProfileForUnit(
   return isPotentCantripUnit(unit)
     ? potentCantripProfileForAdmittedUnit(unit)
     : null;
+}
+
+function cantripFeatureProfileForUnit(
+  unit: AuthoredUnitSource,
+): SupportedUnitFeatureProfile | null {
+  return (
+    potentCantripProfileForUnit(unit) ??
+    classCantripDamageModifierProfileForUnit(unit)
+  );
+}
+
+function classCantripDamageModifierProfileForUnit(
+  unit: AuthoredUnitSource,
+): Extract<
+  SupportedUnitFeatureProfile,
+  { readonly kind: "classCantripDamageModifier" }
+> | null {
+  return unit.kind === "class_feature" &&
+    unit.mechanics.family === "class_cantrip_damage_ability_modifier"
+    ? {
+        kind: CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE,
+        unit,
+        classCantripDamageModifier: {
+          className: unit.mechanics.cantripSourceClassName,
+          ability: unit.mechanics.ability,
+          ...(unit.mechanics.improvement === undefined
+            ? {}
+            : {
+                improvement: classCantripImprovementProfile(
+                  unit.mechanics.improvement,
+                ),
+              }),
+        },
+      }
+    : null;
+}
+
+function classCantripImprovementProfile(
+  improvement: NonNullable<
+    ClassCantripDamageAbilityModifierMechanics["improvement"]
+  >,
+): ClassCantripImprovementProfile {
+  return Match.value(improvement).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      cantrip_range_increase: ({ kind: _kind, ...range }) => ({
+        kind: "rangeIncrease" as const,
+        ...range,
+      }),
+      cantrip_damage_temporary_hit_points: ({ kind: _kind, ...grant }) => ({
+        kind: "damageTemporaryHitPoints" as const,
+        ...grant,
+      }),
+    }),
+  );
 }
 
 const GRAPPLER_PUNCH_AND_GRAB_TRIGGER = {
@@ -8443,6 +8756,7 @@ function parseAttackDamageRiderUnitFeatureProfile(
       eligibility: mechanics.eligibility,
       classLevel,
       dice: mechanics.dice,
+      damageType: mechanics.damageType,
     };
   }
   return {
@@ -8758,14 +9072,6 @@ function parseLightExtraAttackDamageAbilityModifierUnitFeatureProfile(
         unit,
         damageAbilityModifier,
       };
-}
-
-export function findCharacterClassLevel(
-  classLevels: readonly CharacterBattleClassLevel[],
-  className: ClassName,
-): ClassLevel | undefined {
-  return classLevels.find((classLevel) => classLevel.className === className)
-    ?.level;
 }
 
 export function requireCharacterClassLevel(

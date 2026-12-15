@@ -19,11 +19,11 @@ import type {
   BattleRuntimeSession,
 } from "./battle-runtime-context.ts";
 import type { CombatantId } from "./identity.ts";
-import type { CharacterBattleClassLevel } from "./character-class-level.ts";
 import {
   findCharacterClassLevel,
-  type BattleUnitSupportSource,
-} from "./unit-feature-support.ts";
+  type CharacterBattleClassLevel,
+} from "./character-class-level.ts";
+import type { BattleUnitSupportSource } from "./unit-feature-support.ts";
 import {
   activeDruidWildShapeForm,
   combatantSkillModifier,

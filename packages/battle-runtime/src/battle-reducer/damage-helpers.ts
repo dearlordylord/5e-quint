@@ -53,6 +53,7 @@ import {
 } from "../unit-feature-execution-constants.ts";
 import {
   type AttackDamageRider,
+  type OfferedAttackDamageRider,
   type BattleCreatureState,
   type BattleState,
   type BattleFill,
@@ -201,7 +202,7 @@ export function prospectiveAttackDamageTypes(
   attack: SupportedAttackActionOption,
   critical: boolean,
   attackRoll: AttackRollResult,
-  eligibleAttackDamageRiders: readonly AttackDamageRider[],
+  eligibleAttackDamageRiders: readonly OfferedAttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
   spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
 ): readonly DamageType[] {

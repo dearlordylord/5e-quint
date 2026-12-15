@@ -126,11 +126,19 @@ export function traceClassFeatureMechanics(
           label: `class_feature_acquisition_choice\n${m.choiceKey}\n${m.options.map((option) => option.displayName).join(" | ")}`,
         });
         for (const option of m.options) {
-          const optionId = tracePassiveMechanics(
-            option.mechanics,
-            nodes,
-            edges,
-            ids,
+          const optionId = Match.value(option.mechanics).pipe(
+            Match.discriminatorsExhaustive("family")({
+              passive: (value) =>
+                tracePassiveMechanics(value, nodes, edges, ids),
+              on_hit_trigger: (value) =>
+                traceOnHitTriggerMechanics(value, nodes, edges, ids),
+              class_cantrip_damage_ability_modifier: (value) =>
+                traceClassCantripDamageAbilityModifierMechanics(
+                  value,
+                  nodes,
+                  ids,
+                ),
+            }),
           );
           edges.push({ from: choiceId, to: optionId, relation: option.id });
         }
@@ -507,6 +515,9 @@ export function traceClassFeatureMechanics(
         });
         return [minimumId];
       },
+      class_cantrip_damage_ability_modifier: (m) => [
+        traceClassCantripDamageAbilityModifierMechanics(m, nodes, ids),
+      ],
       potent_cantrip: (m) => {
         const cantripId = ids("potent-cantrip");
         nodes.push({
@@ -1222,6 +1233,50 @@ export function traceAlternateActionCostMechanics(
     label: `alternate_action_cost\n${m.from.actions.join(", ")}\nas ${m.to.kind}`,
   });
   return alternateCostId;
+}
+
+function traceClassCantripDamageAbilityModifierMechanics(
+  m: Extract<
+    ClassFeatureMechanics,
+    { readonly family: "class_cantrip_damage_ability_modifier" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): TraceNodeId {
+  const modifierId = ids("class-cantrip-damage-ability-modifier");
+  nodes.push({
+    id: modifierId,
+    category: "procedure",
+    atomKind: "class_cantrip_damage_ability_modifier",
+    label:
+      `class_cantrip_damage_ability_modifier\n${m.cantripSourceClassName} cantrips\n` +
+      `${m.ability} to damage` +
+      (m.improvement === undefined
+        ? ""
+        : `\nfrom level ${m.improvement.atClassLevel}: ` +
+          classCantripImprovementLabel(m.improvement)),
+  });
+  return modifierId;
+}
+
+function classCantripImprovementLabel(
+  improvement: NonNullable<
+    Extract<
+      ClassFeatureMechanics,
+      { readonly family: "class_cantrip_damage_ability_modifier" }
+    >["improvement"]
+  >,
+): string {
+  return Match.value(improvement).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      cantrip_range_increase: (range) =>
+        `range ${range.minimumRangeFeet}+ ft increased by ` +
+        `${range.rangeIncreaseFeet} ft`,
+      cantrip_damage_temporary_hit_points: (grant) =>
+        `damage grants ${grant.abilityModifierMultiplier}x modifier ` +
+        `Temporary Hit Points within ${grant.recipientRangeFeet} ft`,
+    }),
+  );
 }
 
 export function traceSaveDamageReplacementMechanics(

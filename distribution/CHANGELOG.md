@@ -105,6 +105,86 @@ resourceUnitId, points: { kind: "equal_to_spent_spell_slot_level" } }` or
   now reads the character's species traits, so it reports a missing species
   trait Unit as a Long Rest already did.
 
+- A `class_cantrip_damage_ability_modifier` mechanic's `improvement` may also
+  be of kind `cantrip_damage_temporary_hit_points`: from `atClassLevel`, when
+  a cantrip of the class deals damage to a creature, the caster can grant
+  Temporary Hit Points equal to `abilityModifierMultiplier` times the
+  ability's modifier to themselves or another creature within
+  `recipientRangeFeet`. Cleric Blessed Strikes' Potent Spellcasting carries it
+  from Cleric level 14 (Improved Blessed Strikes: twice the Wisdom modifier,
+  60 feet). Battle asks the caster once per cast with a new
+  `cantripDamageTemporaryHitPointsRecipient` hole (decline, self, or another
+  creature with the table's distance), then a `temporaryHitPointChoice` hole
+  when the recipient already has Temporary Hit Points. The Battle profile
+  carries either improvement as `improvement`, with a `kind`.
+
+- A `class_cantrip_damage_ability_modifier` mechanic may carry an
+  `improvement` of kind `cantrip_range_increase`: from `atClassLevel`, the
+  class's cantrips with a range of at least `minimumRangeFeet` have their range
+  increased by `rangeIncreaseFeet`. Druid Elemental Fury's Potent Spellcasting
+  carries it from Druid level 15 (Improved Elemental Fury: +300 feet for
+  ranges of 10 feet or greater), and Battle admits those cantrips at the
+  increased range. A range that grows with level (Spare the Dying) grows at
+  every tier.
+
+- SRD Druid Elemental Fury (`druid_elemental_fury`, level 7) is in the Unit
+  catalog, with choice key `elemental_fury`: Potent Spellcasting (Wisdom
+  modifier added to Druid cantrip damage) or Primal Strike (an optional
+  once-per-turn rider of 1d8 Cold, Fire, Lightning or Thunder damage, 2d8 from
+  Druid level 15, on a hit with a weapon or with a Wild Shape Beast form's
+  attack). Drafts of a Druid at level 7 or above report the new open choice; a
+  build finalized before this change must be rebuilt, or advanced again from
+  level 6, to choose one.
+
+- An attack outcome filter may name `attackSource: "wild_shape_form_attack"`:
+  the attack of the Beast form its attacker assumed with Wild Shape, which has
+  no weapon facets. Battle's attack outcome facts report such an attack as
+  `wildShapeFormAttack`, apart from another creature's `statBlockAttack`. An
+  attack damage rider of the attack's own damage type still needs a trigger
+  that fires only for weapon attacks.
+
+- SRD Cleric Blessed Strikes (`cleric_blessed_strikes`, level 7) is in the
+  Unit catalog, with choice key `blessed_strikes`: Divine Strike (an optional
+  once-per-turn weapon-hit rider of 1d8 Necrotic or Radiant damage, 2d8 from
+  Cleric level 14) or Potent Spellcasting (Wisdom modifier added to Cleric
+  cantrip damage). Character creation offers both options, and a class level
+  gain now admits a class feature acquisition choice whose options are all
+  retained in the build, so the Cleric level 7 gain must choose one. Drafts of a
+  Cleric at level 7 or above report the new open choice. A build finalized
+  before this change carries neither option and nothing reports it: rebuild
+  it, or advance it again from level 6, to choose one.
+
+- New class feature mechanics `class_cantrip_damage_ability_modifier`
+  (`cantripSourceClassName`, `ability`): add the ability's modifier to the
+  damage a class's cantrips deal (Potent Spellcasting). It may be a
+  `class_feature_acquisition_choice` option's mechanics, retained and run in
+  battle like an on-hit option. Battle runs it as the `classCantripDamageModifier`
+  unit feature profile: a cantrip cast through that class's spellcasting adds
+  the caster's modifier to the flat of its primary damage, for attack, save,
+  held-light and multi-beam damage cantrips. The character-level cantrip
+  scaling facts gain `classCantripDamageBonus`.
+
+- A `class_feature_acquisition_choice` option's `mechanics` may be an
+  `on_hit_trigger` as well as `passive`. A character build retains such a
+  chosen option as a `selectedClassChoice` of the feature itself, with
+  `selectedOption: { kind: "classFeatureOption", optionId }`; a passive option
+  is folded into the build as before and retains nothing. Battle admission
+  runs the chosen on-hit option in place of the choice, and rejects an option
+  id its record does not have. `classFeatureAcquisitionOptionPassiveGrants`
+  reads an option's passive grants.
+
+- An optional attack damage rider (`on_hit_trigger` with class level dice)
+  may leave out Sneak Attack's roll `eligibility`, and its `damageType` may be
+  `{ kind: "choose_one_from", options }` with two or more distinct types.
+  Admission requires such a rider's trigger to fire only for a weapon hit on a
+  creature on its owner's turn. The hit offers it as a `triggeredUseDecision` hole whose choices
+  are its damage types and `decline`; the chosen type is the rider's damage
+  type. The attack damage rider execution profile gains `damageType`
+  (`sameAsAttack` or `chosenAtHit`) and an `anyMatchingHit` eligibility, and a
+  hit's saved work after its damage keeps each damage use's offered choices
+  (`damageUses` replaces `damageUseRefs`). Saved battles, character
+  executions and continuations that store `damageUseRefs`, or an optional
+  attack damage rider profile without `damageType`, must be migrated by hand.
 - Preserve object damage, ignition and dropped-object outcomes while an attack
   resumes after a Reaction, including a further question or saved continuation.
   Conflicting Reaction visibility facts for one procedure and range are now

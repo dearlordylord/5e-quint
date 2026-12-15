@@ -27,6 +27,7 @@ export const BATTLE_TRACE_HOLE_KINDS = [
   "compelledDropPosition",
   "weaponDropPosition",
   "consumableHealingRecipient",
+  "cantripDamageTemporaryHitPointsRecipient",
   "spawnedCompanionConnection",
   "companionReappearancePlacement",
   "companionReappearanceInitiative",

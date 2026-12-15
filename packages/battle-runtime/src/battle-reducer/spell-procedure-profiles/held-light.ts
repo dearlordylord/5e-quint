@@ -65,6 +65,7 @@ import {
 } from "../codec-building-blocks.ts";
 import { DiceExprSchema } from "@dnd/surface/surface/schema";
 import {
+  cantripDamageExprWithFeatureBonus,
   diceExprWithDelta,
   supportedDamageAmountExpr,
 } from "../spells-execution-facts.ts";
@@ -826,9 +827,12 @@ function admitHeldLight(
 
   const casterAttackBonus = spellAdmissionAttackBonus(ctx);
   if (casterAttackBonus === null) return [];
-  const damageExpr = heldLightDamageExpr(
-    facts.hurl.damageAmount,
-    cantripScaling.kind === "characterLevel" ? cantripScaling.level : null,
+  const damageExpr = cantripDamageExprWithFeatureBonus(
+    heldLightDamageExpr(
+      facts.hurl.damageAmount,
+      cantripScaling.kind === "characterLevel" ? cantripScaling.level : null,
+    ),
+    cantripScaling,
   );
   return [
     {

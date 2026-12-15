@@ -43,6 +43,7 @@ import {
   type CreationHole,
   type CreationHoleIdText,
   type NonEmptyReadonlyArray,
+  type UnitRefSelectedOption,
 } from "./types.ts";
 import {
   AbilityScoreAssignmentSchema,
@@ -921,9 +922,31 @@ function choiceOptionFact(option: ChoiceOption): ChoiceOptionFact {
   noUnprojectedFields(unprojectedUnitRef);
   if (selectedOption === undefined) return { optionId, unitRef: { unitId } };
 
-  const { kind, selection, ...unprojectedSelectedOption } = selectedOption;
-  noUnprojectedFields(unprojectedSelectedOption);
-  return { optionId, unitRef: { unitId, selectedOption } };
+  return {
+    optionId,
+    unitRef: { unitId, selectedOption: selectedOptionFact(selectedOption) },
+  };
+}
+
+function selectedOptionFact(
+  selectedOption: UnitRefSelectedOption,
+): UnitRefSelectedOption {
+  return Match.value(selectedOption).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      huntersPrey: ({ kind, selection, ...unprojected }) => {
+        noUnprojectedFields(unprojected);
+        return { kind, selection };
+      },
+      attackRollDefense: ({ kind, selection, ...unprojected }) => {
+        noUnprojectedFields(unprojected);
+        return { kind, selection };
+      },
+      classFeatureOption: ({ kind, optionId, ...unprojected }) => {
+        noUnprojectedFields(unprojected);
+        return { kind, optionId };
+      },
+    }),
+  );
 }
 
 function abilityScoreAssignmentFact(
@@ -1223,12 +1246,6 @@ function featureFact(
               : { selectedFromGrantLevel }),
           };
         }
-        const {
-          kind: selectedOptionKind,
-          selection,
-          ...unprojectedSelectedOption
-        } = selectedOption;
-        noUnprojectedFields(unprojectedSelectedOption);
         return {
           kind,
           selectedFromUnitId,
@@ -1236,7 +1253,7 @@ function featureFact(
             ? {}
             : { selectedFromGrantLevel }),
           unitId,
-          selectedOption,
+          selectedOption: selectedOptionFact(selectedOption),
         };
       },
     ),

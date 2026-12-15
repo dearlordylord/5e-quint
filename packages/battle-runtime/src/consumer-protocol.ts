@@ -168,6 +168,7 @@ export type {
 } from "./battle-action-options.ts";
 export {
   INITIATIVE_PROFICIENCY_AND_SWAP_SUPPORT_PROFILE,
+  battleUnitForSelectedFeatureOption,
   battleUnitRefWithSupportProfiles,
   martialArtsAttackProjectionProfileForUnit,
   parseSupportedUnitFeatureProfile,

@@ -27,6 +27,7 @@ const ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET = {
   attackSource: {
     weapon: "weapon",
     unarmed_strike: "unarmedStrike",
+    wild_shape_form_attack: "wildShapeFormAttack",
   },
   attackRange: { melee: "melee", ranged: "ranged" },
   target: { creature: "creature", object: "object" },
@@ -151,22 +152,10 @@ function attackOutcomeFacetsForAuthoredFacets(
   const common = Object.values(COMMON_ATTACK_OUTCOME_FACET_PARSERS).reduce<
     Pick<AttackOutcomeFacets, CommonFacet>
   >((parsed, parseFacet) => ({ ...parsed, ...parseFacet(facets) }), {});
-  const { attackSource, weaponMastery } = facets;
-  if (attackSource === "unarmed_strike") {
-    return {
-      ...common,
-      attackSource:
-        ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.attackSource[attackSource],
-      ...(weaponMastery === undefined
-        ? {}
-        : {
-            weaponMastery:
-              ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.weaponMastery[
-                weaponMastery
-              ],
-          }),
-    };
+  if (isNonWeaponAuthoredFacets(facets)) {
+    return nonWeaponAttackOutcomeFacets(common, facets);
   }
+  const { attackSource, weaponMastery } = facets;
   const { weaponCategory, weaponUsage, weaponProperties } = facets;
   return {
     ...common,
@@ -208,6 +197,44 @@ function attackOutcomeFacetsForAuthoredFacets(
                   ATTACK_WEAPON_PROPERTY_BY_WEAPON_PROPERTY[property],
               ),
           ],
+        }),
+  };
+}
+
+type NonWeaponAuthoredFacets = Extract<
+  AuthoredAttackOutcomeFacets,
+  { readonly attackSource: "unarmed_strike" | "wild_shape_form_attack" }
+>;
+
+/** Whether an alternative names an attack made with no weapon. */
+function isNonWeaponAuthoredFacets(
+  facets: AuthoredAttackOutcomeFacets,
+): facets is NonWeaponAuthoredFacets {
+  return (
+    facets.attackSource === "unarmed_strike" ||
+    facets.attackSource === "wild_shape_form_attack"
+  );
+}
+
+/**
+ * An alternative naming an Unarmed Strike or a Wild Shape form's attack: it
+ * has no weapon facets, and only a mastery facet of "none".
+ */
+function nonWeaponAttackOutcomeFacets(
+  common: Pick<AttackOutcomeFacets, CommonFacet>,
+  facets: NonWeaponAuthoredFacets,
+): AttackOutcomeFacets {
+  return {
+    ...common,
+    attackSource:
+      ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.attackSource[facets.attackSource],
+    ...(facets.weaponMastery === undefined
+      ? {}
+      : {
+          weaponMastery:
+            ATTACK_OUTCOME_FACET_BY_AUTHORED_FACET.weaponMastery[
+              facets.weaponMastery
+            ],
         }),
   };
 }

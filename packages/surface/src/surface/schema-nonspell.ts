@@ -701,6 +701,25 @@ const FeatureChoiceSelectionRepeatabilitySchema = Schema.Union([
   }),
 ]);
 
+/**
+ * What a chosen class feature option does: passive grants the character build
+ * folds in, or an on-hit trigger or cantrip damage modifier the battle runs
+ * (SRD 5.2.1 classes.md: Blessed Strikes, Elemental Fury).
+ */
+const ClassFeatureAcquisitionOptionMechanicsSchema = Schema.Union([
+  Schema.suspend(() => PassiveMechanicsSchema).pipe(
+    Schema.annotate({ identifier: "PassiveMechanics" }),
+  ),
+  Schema.suspend(() => OnHitTriggerMechanicsSchema).pipe(
+    Schema.annotate({ identifier: "OnHitTriggerMechanics" }),
+  ),
+  Schema.suspend(() => ClassCantripDamageAbilityModifierMechanicsSchema).pipe(
+    Schema.annotate({
+      identifier: "ClassCantripDamageAbilityModifierMechanics",
+    }),
+  ),
+]);
+
 const classFeatureAcquisitionChoiceMechanicsFields = codecFields({
   family: Schema.Literal("class_feature_acquisition_choice"),
   choiceKey: surfaceProtocol(NonEmptyStringSchema, "choiceKey"),
@@ -709,9 +728,7 @@ const classFeatureAcquisitionChoiceMechanicsFields = codecFields({
     Schema.Struct({
       id: surfaceIdentity(NonEmptyStringSchema, "id"),
       displayName: surfaceIdentity(NonEmptyStringSchema, "displayName"),
-      mechanics: Schema.suspend(() => PassiveMechanicsSchema).pipe(
-        Schema.annotate({ identifier: "PassiveMechanics" }),
-      ),
+      mechanics: ClassFeatureAcquisitionOptionMechanicsSchema,
     }),
   ),
 });
@@ -1139,6 +1156,54 @@ const RestTriggeredExhaustionReductionMechanicsSchema = Schema.Struct({
     levels: Schema.Literal(1),
   }),
 });
+
+/**
+ * From a class level, the class's cantrips with a range of 10 feet or greater
+ * have their range increased by 300 feet (SRD 5.2.1 classes.md: Improved
+ * Elemental Fury, Potent Spellcasting).
+ */
+const ClassCantripRangeIncreaseSchema = Schema.Struct({
+  kind: Schema.Literal("cantrip_range_increase"),
+  atClassLevel: CharacterClassLevelSchema,
+  minimumRangeFeet: Schema.Literal(10),
+  rangeIncreaseFeet: Schema.Literal(300),
+});
+
+/**
+ * From a class level, when the caster deals damage to a creature with one of
+ * the class's cantrips, they can grant Temporary Hit Points equal to a
+ * multiple of the ability's modifier to themselves or another creature within
+ * range of themselves (SRD 5.2.1 classes.md: Improved Blessed Strikes,
+ * Potent Spellcasting).
+ */
+const ClassCantripDamageTemporaryHitPointsSchema = Schema.Struct({
+  kind: Schema.Literal("cantrip_damage_temporary_hit_points"),
+  atClassLevel: CharacterClassLevelSchema,
+  recipientRangeFeet: Schema.Literal(60),
+  abilityModifierMultiplier: Schema.Literal(2),
+});
+
+/**
+ * Adds an ability modifier to the damage a class's cantrips deal (SRD 5.2.1
+ * classes.md: Potent Spellcasting, a Blessed Strikes and Elemental Fury
+ * option).
+ */
+const classCantripDamageAbilityModifierMechanicsFields = codecFields({
+  family: Schema.Literal("class_cantrip_damage_ability_modifier"),
+  cantripSourceClassName: ClassNameSchema,
+  ability: AbilitySchema,
+  improvement: exactOptional(
+    Schema.Union([
+      ClassCantripRangeIncreaseSchema,
+      ClassCantripDamageTemporaryHitPointsSchema,
+    ]),
+  ),
+});
+type ClassCantripDamageAbilityModifierMechanicsCodec = Schema.Struct<
+  typeof classCantripDamageAbilityModifierMechanicsFields
+>;
+export const ClassCantripDamageAbilityModifierMechanicsSchema: ClassCantripDamageAbilityModifierMechanicsCodec =
+  Schema.Struct(classCantripDamageAbilityModifierMechanicsFields);
 
 const classFeatureComponentMechanicsMembers = codecMembers(
   RestTriggeredExhaustionReductionMechanicsSchema,
@@ -2689,6 +2754,7 @@ const classFeatureMechanicsMembers = codecMembers(
   D20TestDieMinimumMechanicsSchema,
   SavingThrowProficiencyGrantMechanicsSchema,
   PotentCantripMechanicsSchema,
+  ClassCantripDamageAbilityModifierMechanicsSchema,
   PreparedSpellListExpansionMechanicsSchema,
   ResourceExchangesMechanicsSchema,
   ActivationAlternateCostMechanicsSchema,
@@ -2708,6 +2774,7 @@ export const ClassFeatureMechanicsSchema: ClassFeatureMechanicsCodec =
 const classGeneralFeatureMechanicsMembers = codecMembers(
   ClassFeatureComponentMechanicsSchema,
   CompositeClassFeatureMechanicsSchema,
+  ClassCantripDamageAbilityModifierMechanicsSchema,
   OngoingFeatureActivationMovementRiderMechanicsSchema,
   ClassFeatureAcquisitionChoiceMechanicsSchema,
   ClassFeatureResourceContainerMechanicsSchema,
@@ -2938,16 +3005,31 @@ export const RageDamageBonusDiceSchema = Schema.Struct({
   dieSize: Schema.Literal(6),
 });
 
+/**
+ * Extra attack damage of one type its owner chooses from the options when the
+ * hit lands (Divine Strike's "Necrotic or Radiant damage (your choice)").
+ */
+export const ChooseOneAttackDamageTypeSchema = Schema.Struct({
+  kind: Schema.Literal("choose_one_from"),
+  options: Schema.NonEmptyArray(DamageTypeSchema),
+});
+
+/** The type of extra attack damage: the attack's own, or one chosen at the hit. */
+export const AttackDamageRiderDamageTypeSchema = Schema.Union([
+  Schema.Literal("same_as_attack"),
+  ChooseOneAttackDamageTypeSchema,
+]);
+
 export const AddAttackDamageDiceRiderSchema = Schema.Struct({
   kind: Schema.Literal("add_attack_damage_dice"),
   dice: Schema.Union([ClassLevelDamageDiceSchema, RageDamageBonusDiceSchema]),
-  damageType: Schema.Literal("same_as_attack"),
+  damageType: AttackDamageRiderDamageTypeSchema,
 });
 
 const ClassLevelAttackDamageDiceRiderSchema = Schema.Struct({
   kind: Schema.Literal("add_attack_damage_dice"),
   dice: ClassLevelDamageDiceSchema,
-  damageType: Schema.Literal("same_as_attack"),
+  damageType: AttackDamageRiderDamageTypeSchema,
 });
 
 const RageAttackDamageDiceRiderSchema = Schema.Struct({
@@ -3342,14 +3424,14 @@ export const MasteryMechanicsSchema: MasteryMechanicsCodec = Schema.Union(
 
 /**
  * Extra attack damage dice whose count comes from a class level table, offered
- * once per turn on a matching hit that meets the roll requirement (Sneak
- * Attack).
+ * once per turn on a matching hit: with a roll requirement beside the trigger
+ * (Sneak Attack), or on the hit alone (Divine Strike).
  */
 export const ClassLevelAttackDamageRiderMechanicsSchema = Schema.Struct({
   ...OnHitTriggerMechanicsBaseFields,
   optional: Schema.Literal(true),
   trigger: AttackHitTriggerSchema,
-  eligibility: AttackDamageRiderRollEligibilitySchema,
+  eligibility: exactOptional(AttackDamageRiderRollEligibilitySchema),
   effect: ClassLevelAttackDamageDiceRiderSchema,
   usageLimit: OncePerTurnUsageLimitSchema,
 });

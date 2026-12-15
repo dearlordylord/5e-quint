@@ -657,8 +657,8 @@ describe("attack outcome trigger algebra", () => {
     on: "attackHit",
     filter: { anyOf: [strengthAttackOnYourTurn] },
   };
-  // A Wild Shape form's Bite: a stat block's own attack, neither a weapon nor
-  // an Unarmed Strike.
+  // A monster's Bite: a stat block's own attack, neither a weapon, an Unarmed
+  // Strike nor a Wild Shape form's attack.
   const statBlockBiteOnACreature: AttackOutcomeFacts = {
     attackSource: "statBlockAttack",
     attackRange: "melee",
@@ -722,6 +722,59 @@ describe("attack outcome trigger algebra", () => {
       attackOutcomeFilterMatches(
         { anyOf: [{ weaponMastery: "none" }] },
         statBlockBiteOnACreature,
+      ),
+    ).toBe(true);
+  });
+
+  // The Bite of the Beast form a Druid assumed with Wild Shape.
+  const wildShapeFormBiteOnACreature: AttackOutcomeFacts = {
+    ...statBlockBiteOnACreature,
+    attackSource: "wildShapeFormAttack",
+  };
+  // Primal Strike: "when you hit a creature with an attack roll using a weapon
+  // or a Beast form's attack in Wild Shape", "once on each of your turns".
+  const primalStrikeTrigger: AttackOutcomeTrigger = {
+    on: "attackHit",
+    filter: {
+      anyOf: [
+        { attackSource: "weapon", target: "creature", turn: "attackersTurn" },
+        {
+          attackSource: "wildShapeFormAttack",
+          target: "creature",
+          turn: "attackersTurn",
+        },
+      ],
+    },
+  };
+
+  test("a Wild Shape form's attack matches a filter that names its source", () => {
+    const fires = (facts: AttackOutcomeFacts) =>
+      attackOutcomeTriggerFires(primalStrikeTrigger, "attackHit", facts);
+    expect(fires(wildShapeFormBiteOnACreature)).toBe(true);
+    expect(fires(meleeWeaponAttackOnACreature)).toBe(true);
+    expect(fires(statBlockBiteOnACreature)).toBe(false);
+    expect(fires(unarmedStrikeOnACreature)).toBe(false);
+    expect(
+      fires({ ...wildShapeFormBiteOnACreature, turn: "anotherTurn" }),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFires(
+        savageAttackerTrigger,
+        "attackHit",
+        wildShapeFormBiteOnACreature,
+      ),
+    ).toBe(false);
+    expect(
+      attackOutcomeTriggerFires(
+        stunningStrikeTrigger,
+        "attackHit",
+        wildShapeFormBiteOnACreature,
+      ),
+    ).toBe(false);
+    expect(
+      attackOutcomeFilterMatches(
+        { anyOf: [{ weaponMastery: "none" }] },
+        wildShapeFormBiteOnACreature,
       ),
     ).toBe(true);
   });

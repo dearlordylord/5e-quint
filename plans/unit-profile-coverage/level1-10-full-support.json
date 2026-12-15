@@ -10133,7 +10133,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 222,
+      "count": 224,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10176,6 +10176,7 @@
         "chromatic_orb",
         "cleric_ability_score_improvement_l4",
         "cleric_blessed_healer",
+        "cleric_blessed_strikes",
         "cleric_channel_divinity",
         "cleric_disciple_of_life",
         "cleric_divine_intervention",
@@ -10194,6 +10195,7 @@
         "dragons_breath",
         "druid_ability_score_improvement_l4",
         "druid_circle_of_the_land_spells",
+        "druid_elemental_fury",
         "druid_lands_aid",
         "druid_natural_recovery",
         "druid_natures_ward",
@@ -10564,25 +10566,25 @@
       "numerator": 1093,
       "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 665,
-        "accepted-no-battle-effect": 428,
+        "accepted": 667,
+        "accepted-no-battle-effect": 426,
         "owner-evidence-required": 2
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 142,
-      "numerator": 130,
-      "percent": "91.5%"
+      "denominator": 143,
+      "numerator": 131,
+      "percent": "91.6%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 142,
-      "numerator": 142,
+      "denominator": 143,
+      "numerator": 143,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 211,
+      "denominator": 213,
       "numerator": 168,
-      "percent": "79.6%"
+      "percent": "78.9%"
     },
     "strictFinalSupport": {
       "denominator": 399,
@@ -10590,13 +10592,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 376,
-      "numerator": 222,
-      "percent": "59%"
+      "denominator": 378,
+      "numerator": 224,
+      "percent": "59.3%"
     },
     "strictTargetClosure": {
-      "denominator": 376,
-      "numerator": 376,
+      "denominator": 378,
+      "numerator": 378,
       "percent": "100%"
     }
   },
@@ -10713,47 +10715,6 @@
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Blessed Strikes selected-option owner plus unit-feature weapon-hit damage rider and cantrip damage ability-modifier owners",
-              "reason": "A future owner must represent the character's Blessed Strikes option choice as a durable selected feature fact, admit Divine Strike through a generic optional once-per-turn weapon-hit damage rider with caller-chosen Necrotic or Radiant damage, and admit Potent Spellcasting through a generic Cleric-cantrip damage ability-modifier owner. The closure must not store both options as simultaneously executable, collapse the option into inert metadata, copy selected cantrip or weapon damage state, or dispatch on Cleric, Blessed Strikes, Divine Strike, Potent Spellcasting, spell names, or class names in reducers.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Cleric Blessed Strikes",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-7",
-            "rowId": "srd521:classes:level-7:class-feature-grant:cleric_blessed_strikes",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-7 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Cleric Blessed Strikes",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-7:class-feature-grant:cleric_blessed_strikes",
-            "levelBand": "level-7",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 2246,
-              "lineStart": 2239,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "cleric_blessed_strikes"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
               "kind": "resource-option-rider-boundary",
               "owner": "future Turn Undead Channel Divinity option execution owner",
               "reason": "SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule.",
@@ -10855,47 +10816,6 @@
           }
         ],
         "unitId": "create_or_destroy_water"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Elemental Fury selected-option owner plus cantrip damage ability-modifier, weapon-hit damage rider, and Wild Shape active-form attack rider owners",
-              "reason": "A future owner must represent the character's Elemental Fury option choice as a durable selected feature fact, admit Potent Spellcasting through a generic Druid-cantrip damage ability-modifier owner, and admit Primal Strike through a generic optional once-per-turn attack-hit damage rider that consumes either existing weapon-hit facts or existing active Wild Shape Beast form attack facts with caller-chosen Cold, Fire, Lightning, or Thunder damage. The closure must not store both options as simultaneously executable, collapse the option into inert metadata, copy Wild Shape form or attack identity state, reimplement Wild Shape attack projection, or dispatch on Druid, Elemental Fury, Potent Spellcasting, Primal Strike, Beast form, spell names, or class names in reducers.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Druid Elemental Fury",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-7",
-            "rowId": "srd521:classes:level-7:class-feature-grant:druid_elemental_fury",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-7 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Druid Elemental Fury",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-7:class-feature-grant:druid_elemental_fury",
-            "levelBand": "level-7",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 3613,
-              "lineStart": 3606,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "druid_elemental_fury"
       },
       {
         "inventoryAccounting": [
@@ -15952,9 +15872,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 211,
+        "denominator": 213,
         "numerator": 168,
-        "percent": "79.6%"
+        "percent": "78.9%"
       }
     },
     "units": [
@@ -17065,6 +16985,59 @@
             "joinStatus": "mapped-open",
             "obligations": [
               {
+                "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
+                "runtime": "character-creation",
+                "status": "covered",
+                "title": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior"
+              }
+            ],
+            "profileId": "character-creation.class-feature-option-projection",
+            "profileKind": "character-creation",
+            "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.attack-damage-rider",
+            "profileKind": "persistent-effect",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+              "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.class-cantrip-damage-modifier",
+            "profileKind": "battle-procedure",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+            ]
+          }
+        ],
+        "unitId": "cleric_blessed_strikes"
+      },
+      {
+        "joinStatus": "mapped-open",
+        "profiles": [
+          {
+            "joinStatus": "mapped-open",
+            "obligations": [
+              {
                 "obligationId": "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
                 "runtime": "character-creation",
                 "status": "covered",
@@ -17561,6 +17534,59 @@
           }
         ],
         "unitId": "druid_circle_of_the_land_spells"
+      },
+      {
+        "joinStatus": "mapped-open",
+        "profiles": [
+          {
+            "joinStatus": "mapped-open",
+            "obligations": [
+              {
+                "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
+                "runtime": "character-creation",
+                "status": "covered",
+                "title": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior"
+              }
+            ],
+            "profileId": "character-creation.class-feature-option-projection",
+            "profileKind": "character-creation",
+            "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.attack-damage-rider",
+            "profileKind": "persistent-effect",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+              "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.class-cantrip-damage-modifier",
+            "profileKind": "battle-procedure",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+            ]
+          }
+        ],
+        "unitId": "druid_elemental_fury"
       },
       {
         "joinStatus": "covered",
@@ -22080,18 +22106,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 285,
-      "numerator": 285,
+      "denominator": 287,
+      "numerator": 287,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 41,
-      "witness-present": 244
+      "witness-present": 246
     },
     "rowsByStatus": {
       "not-applicable": 41,
       "not-required": 91,
-      "witness-present": 244
+      "witness-present": 246
     }
   },
   "sourceArtifacts": {
@@ -22684,8 +22710,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 10",
         "metrics": {
-          "denominator": 112,
-          "numerator": 112,
+          "denominator": 114,
+          "numerator": 114,
           "percent": "100%"
         },
         "rows": [
@@ -22909,6 +22935,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_cleric",
             "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/cleric_blessed_strikes.json",
+            "status": "installed",
+            "unitId": "cleric_blessed_strikes"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_cleric",
+            "ready": true,
             "relation": "class.featureGrants.level-8",
             "sourceRecordPath": "packages/surface/content/cleric_ability_score_improvement_l4.json",
             "status": "installed",
@@ -22976,6 +23011,15 @@
             "sourceRecordPath": "packages/surface/content/druid_wild_resurgence.json",
             "status": "installed",
             "unitId": "druid_wild_resurgence"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_druid",
+            "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/druid_elemental_fury.json",
+            "status": "installed",
+            "unitId": "druid_elemental_fury"
           },
           {
             "kind": "class_feature",
@@ -23699,7 +23743,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 112
+          "installed": 114
         }
       },
       {
@@ -23995,8 +24039,8 @@
       }
     ],
     "metrics": {
-      "denominator": 188,
-      "numerator": 188,
+      "denominator": 190,
+      "numerator": 190,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -24006,7 +24050,7 @@
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
       "profile-subset-supported": 63,
-      "supported-profile": 222,
+      "supported-profile": 224,
       "unsupported-profile": 91
     },
     "groupsByStatus": {
@@ -24016,9 +24060,9 @@
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 45,
       "closed-runtime-detached-table-adjudication": 88,
-      "supported-profile": 222
+      "supported-profile": 224
     },
     "nonSupportedFrontier": 154,
-    "strictDenominator": 376
+    "strictDenominator": 378
   }
 }
