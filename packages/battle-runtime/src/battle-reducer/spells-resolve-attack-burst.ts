@@ -128,6 +128,7 @@ import {
   spellDamageRollAbilityModifierOptions,
   spellDamageRollAbilityModifierOptionsNotTaken,
   spellDamageRollAbilityModifierResolution,
+  spellDamageRollWithAbilityModifiers,
   type SpellDamageRollAbilityModifierAddition,
 } from "./spell-damage-roll-ability-modifier.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
@@ -350,24 +351,23 @@ function attackBurstAttackDamageRollResolution(input: {
   });
 }
 
-/** The spell with the added modifiers' amounts on its burst's damage roll. */
+/**
+ * The spell with the added modifiers' amounts on its burst's damage roll, the
+ * one roll group its hole offers.
+ */
 function attackBurstWithBurstRollAbilityModifiers(
   invocation: AttackBurstInvocation,
   additions: readonly SpellDamageRollAbilityModifierAddition[],
 ): AttackBurstInvocation {
-  const bonus = additions.reduce(
-    (total, addition) => total + addition.amount,
-    0,
-  );
-  const damage = invocation.burst.damage;
   return {
     ...invocation,
     burst: {
       ...invocation.burst,
-      damage: {
-        ...damage,
-        expr: { ...damage.expr, flat: (damage.expr.flat ?? 0) + bonus },
-      },
+      damage: spellDamageRollWithAbilityModifiers(
+        invocation.burst.damage,
+        additions,
+        0,
+      ),
     },
   };
 }

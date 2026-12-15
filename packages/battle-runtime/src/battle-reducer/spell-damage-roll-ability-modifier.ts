@@ -190,6 +190,21 @@ function withFlatBonus<D extends { readonly expr: { readonly flat?: number } }>(
 }
 
 /**
+ * One damage roll with the chosen modifiers that address its roll group
+ * (`groupIndex` in its hole) added to its flat bonus. A Critical Hit doubles
+ * only the dice.
+ */
+export function spellDamageRollWithAbilityModifiers<
+  D extends { readonly expr: { readonly flat?: number } },
+>(
+  damage: D,
+  additions: readonly SpellDamageRollAbilityModifierAddition[],
+  groupIndex: number,
+): D {
+  return withFlatBonus(damage, additionAmountForGroup(additions, groupIndex));
+}
+
+/**
  * The spell's damage with the caster's chosen ability modifiers added to its
  * damage rolls' flat bonuses: a spell attack's one roll, an attack
  * sequence part's, attack-burst attack's or chained attack's roll, or an area
@@ -209,9 +224,10 @@ export function spellDamageWithRollAbilityModifiers<
     // loses that generic correlation, so the assertion restates it.
     return {
       ...invocation,
-      damage: withFlatBonus(
+      damage: spellDamageRollWithAbilityModifiers(
         invocation.damage,
-        additionAmountForGroup(additions, 0),
+        additions,
+        0,
       ),
     } as I;
   }
@@ -225,9 +241,10 @@ export function spellDamageWithRollAbilityModifiers<
     // roll flat bonus.
     return {
       ...invocation,
-      damage: withFlatBonus(
+      damage: spellDamageRollWithAbilityModifiers(
         invocation.damage,
-        additionAmountForGroup(additions, 0),
+        additions,
+        0,
       ),
     } as I;
   }
@@ -236,16 +253,14 @@ export function spellDamageWithRollAbilityModifiers<
     // changes only its damage rolls' flat bonuses.
     return {
       ...invocation,
-      damage: withFlatBonus(
+      damage: spellDamageRollWithAbilityModifiers(
         invocation.damage,
-        additionAmountForGroup(additions, 0),
+        additions,
+        0,
       ),
       additionalDamageComponents: invocation.additionalDamageComponents.map(
         (component, index) =>
-          withFlatBonus(
-            component,
-            additionAmountForGroup(additions, index + 1),
-          ),
+          spellDamageRollWithAbilityModifiers(component, additions, index + 1),
       ),
     } as I;
   }
