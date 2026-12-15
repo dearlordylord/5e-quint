@@ -1397,43 +1397,6 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
-      "closureKinds": [
-        "follow-up-split"
-      ],
-      "collectionId": "srd-5.2.1",
-      "executableMechanics": true,
-      "kind": "class_feature",
-      "reason": "L12G-FOLLOWUP-CLERIC-SEAR-UNDEAD-BATTLE: Offer the optional Sear Undead roll when the Cleric uses Turn Undead, ask for Wisdom-modifier d8s (minimum 1d8) and deal the total as Radiant damage to each creature that failed the save, without that damage ending the Turn Undead effect. Owner: battle-runtime Magic action save-gated condition owner. Required output: Supported-profile or profile-subset-supported Sear Undead claim with deterministic admission evidence, focused runtime tests, and Turn Undead runtime parity, derived from the feature_augment record without dispatching on Cleric, Turn Undead or Sear Undead authored identity.",
-      "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
-      },
-      "sourceRecordPath": "packages/surface/content/cleric_sear_undead.json",
-      "sourceRows": [
-        {
-          "battleReadinessStatus": "owner-evidence-required",
-          "catalogAdmissionState": "installed",
-          "category": "class feature",
-          "concept": "Cleric Sear Undead",
-          "finalDisposition": "catalog-installed-owner-evidence-required",
-          "id": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
-          "levelBand": "level-5",
-          "rowKind": "class-feature-grant",
-          "source": {
-            "lineEnd": 2238,
-            "lineStart": 2235,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "unitProfileDisposition": "unsupported-profile"
-        }
-      ],
-      "status": "blocked-follow-up-split",
-      "strictTargetClosed": true,
-      "unitId": "cleric_sear_undead"
-    },
-    {
-      "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
         "table-spatial-derivation"
@@ -10170,7 +10133,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 225,
+      "count": 226,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10220,6 +10183,7 @@
         "cleric_divine_order",
         "cleric_life_domain_spells",
         "cleric_preserve_life",
+        "cleric_sear_undead",
         "color_spray",
         "command",
         "cone_of_cold",
@@ -10549,12 +10513,11 @@
       ]
     },
     {
-      "count": 10,
+      "count": 9,
       "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
       "status": "blocked-follow-up-split",
       "unitIds": [
         "blink",
-        "cleric_sear_undead",
         "conjure_animals",
         "dispel_magic",
         "gaseous_form",
@@ -10602,28 +10565,28 @@
   "metrics": {
     "productReadiness": {
       "denominator": 1095,
-      "numerator": 1092,
-      "percent": "99.7%",
+      "numerator": 1093,
+      "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 668,
+        "accepted": 669,
         "accepted-no-battle-effect": 424,
-        "owner-evidence-required": 3
+        "owner-evidence-required": 2
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 145,
-      "numerator": 133,
-      "percent": "91.7%"
+      "denominator": 146,
+      "numerator": 134,
+      "percent": "91.8%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 145,
-      "numerator": 145,
+      "denominator": 146,
+      "numerator": 146,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 214,
-      "numerator": 169,
-      "percent": "79%"
+      "denominator": 215,
+      "numerator": 170,
+      "percent": "79.1%"
     },
     "strictFinalSupport": {
       "denominator": 399,
@@ -10632,8 +10595,8 @@
     },
     "strictRuntimeProfileSupport": {
       "denominator": 380,
-      "numerator": 225,
-      "percent": "59.2%"
+      "numerator": 226,
+      "percent": "59.5%"
     },
     "strictTargetClosure": {
       "denominator": 380,
@@ -15829,9 +15792,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 214,
-        "numerator": 169,
-        "percent": "79%"
+        "denominator": 215,
+        "numerator": 170,
+        "percent": "79.1%"
       }
     },
     "units": [
@@ -17091,6 +17054,28 @@
           }
         ],
         "unitId": "cleric_preserve_life"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "A feature augment's optional damage roll on a save-gated feature use hits only the creatures that fail that use's save, without ending the effect that use gives"
+              }
+            ],
+            "profileId": "unit-feature.feature-failed-save-damage-roll",
+            "profileKind": "battle-procedure",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+            ]
+          }
+        ],
+        "unitId": "cleric_sear_undead"
       },
       {
         "joinStatus": "covered",
@@ -22101,17 +22086,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 288,
-      "numerator": 288,
+      "denominator": 289,
+      "numerator": 289,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 42,
+      "not-applicable": 43,
       "witness-present": 246
     },
     "rowsByStatus": {
-      "not-applicable": 42,
-      "not-required": 92,
+      "not-applicable": 43,
+      "not-required": 91,
       "witness-present": 246
     }
   },
@@ -24063,19 +24048,19 @@
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
       "profile-subset-supported": 63,
-      "supported-profile": 225,
-      "unsupported-profile": 92
+      "supported-profile": 226,
+      "unsupported-profile": 91
     },
     "groupsByStatus": {
-      "blocked-follow-up-split": 10,
+      "blocked-follow-up-split": 9,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 45,
       "closed-runtime-detached-table-adjudication": 88,
-      "supported-profile": 225
+      "supported-profile": 226
     },
-    "nonSupportedFrontier": 155,
+    "nonSupportedFrontier": 154,
     "strictDenominator": 380
   }
 }

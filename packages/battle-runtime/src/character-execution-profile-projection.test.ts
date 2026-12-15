@@ -154,6 +154,10 @@ const UNIT_SUPPORT_EMPTY_CONTEXT_ADDITIONAL_FAILURES = [
     kind: "ongoingFeatureAugment",
   },
   {
+    unitId: unitId("cleric_sear_undead"),
+    kind: "featureFailedSaveDamageRoll",
+  },
+  {
     unitId: unitId("fighter_tactical_shift"),
     kind: "bonusActionHealingMovementRider",
   },

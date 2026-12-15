@@ -261,13 +261,31 @@
       "category": "class feature",
       "className": "Cleric",
       "concept": "Cleric Sear Undead",
-      "finalDisposition": "catalog-installed-owner-evidence-required",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "level-5",
+      "ownerBoundaryEvidence": {
+        "claimTag": "supported-profile",
+        "evidenceTags": ["deterministic-admission-projection"],
+        "profileIds": ["unit-feature.feature-failed-save-damage-roll"],
+        "profileOwnerBoundaries": ["character-battle-to-battle"],
+        "rowEvidenceOwnerBoundaries": [],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.feature-failed-save-damage-roll",
+          "reason": "This record augments the existing Turn Undead use with an optional damage roll. Its source-scoped runtime witnesses cover the roll; Turn Undead's own evidence covers the use it augments.",
+          "tag": "not-applicable"
+        },
+        "source": "unit-profile-owner-evidence",
+        "unclassifiedProfileIds": [],
+        "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
+        "unitEvidenceOwnerPaths": [
+          "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
+        ]
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
       "rowKind": "class-feature-grant",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2238,
         "lineStart": 2235,
@@ -281,12 +299,12 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "resource-option-rider-boundary",
-          "owner": "future-owner-before-SDK battle-runtime Turn Undead augment owner",
-          "reason": "SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule.",
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.feature-failed-save-damage-roll",
+          "reason": "Sear Undead's augment is carried onto the character's battle init as a binding to the Turn Undead procedure; the existing Turn Undead use asks for the decision and roll and deals the damage through the shared damage owner. It adds no battle action, resource, target list or authored-identity dispatch.",
           "source": "unit-claim",
           "state": "recorded"
         },
@@ -294,9 +312,9 @@
           "state": "installed",
           "unitId": "cleric_sear_undead"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -8195,6 +8213,40 @@
   ],
   "level5ScenarioGroups": [
     {
+      "candidateUnitIds": ["cleric_sear_undead"],
+      "categories": ["class feature"],
+      "classNames": ["Cleric"],
+      "groupId": "l15-sdk-raw-07:battle-feature-sdk:cleric-sear-undead",
+      "lane": "battle-feature-sdk",
+      "levelBands": ["level-5"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-feature-sdk\",\"cleric_sear_undead\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:2235"],
+      "rowCount": 1,
+      "rowKinds": ["class-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "cleric_sear_undead",
+          "className": "Cleric",
+          "concept": "Cleric Sear Undead",
+          "levelBand": "level-5",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2238,
+            "lineStart": 2235,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Cleric Sear Undead"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["vampiric_touch"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Sorcerer", "Warlock", "Wizard"],
@@ -9093,40 +9145,6 @@
         }
       ],
       "sampleConcepts": ["Druid spell list Call Lightning"],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["cleric_sear_undead"],
-      "categories": ["class feature"],
-      "classNames": ["Cleric"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:cleric-sear-undead",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["level-5"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"cleric_sear_undead\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:2235"],
-      "rowCount": 1,
-      "rowKinds": ["class-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "cleric_sear_undead",
-          "className": "Cleric",
-          "concept": "Cleric Sear Undead",
-          "levelBand": "level-5",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2238,
-            "lineStart": 2235,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Cleric Sear Undead"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },
@@ -25482,13 +25500,31 @@
       "category": "class feature",
       "className": "Cleric",
       "concept": "Cleric Sear Undead",
-      "finalDisposition": "catalog-installed-owner-evidence-required",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "level-5",
+      "ownerBoundaryEvidence": {
+        "claimTag": "supported-profile",
+        "evidenceTags": ["deterministic-admission-projection"],
+        "profileIds": ["unit-feature.feature-failed-save-damage-roll"],
+        "profileOwnerBoundaries": ["character-battle-to-battle"],
+        "rowEvidenceOwnerBoundaries": [],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.feature-failed-save-damage-roll",
+          "reason": "This record augments the existing Turn Undead use with an optional damage roll. Its source-scoped runtime witnesses cover the roll; Turn Undead's own evidence covers the use it augments.",
+          "tag": "not-applicable"
+        },
+        "source": "unit-profile-owner-evidence",
+        "unclassifiedProfileIds": [],
+        "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
+        "unitEvidenceOwnerPaths": [
+          "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
+        ]
+      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
       "rowKind": "class-feature-grant",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 2238,
         "lineStart": 2235,
@@ -25502,12 +25538,12 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "resource-option-rider-boundary",
-          "owner": "future-owner-before-SDK battle-runtime Turn Undead augment owner",
-          "reason": "SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule.",
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.feature-failed-save-damage-roll",
+          "reason": "Sear Undead's augment is carried onto the character's battle init as a binding to the Turn Undead procedure; the existing Turn Undead use asks for the decision and roll and deals the damage through the shared damage owner. It adds no battle action, resource, target list or authored-identity dispatch.",
           "source": "unit-claim",
           "state": "recorded"
         },
@@ -25515,9 +25551,9 @@
           "state": "installed",
           "unitId": "cleric_sear_undead"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -62109,9 +62145,9 @@
     },
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
-      "character-battle-to-battle": 50,
+      "character-battle-to-battle": 51,
       "character-sheet": 4,
-      "future-runtime-owner-before-sdk": 57,
+      "future-runtime-owner-before-sdk": 56,
       "table-only-closure": 15
     },
     "level5CompletionRowsByOwnerBoundaryStatus": {
@@ -62119,17 +62155,18 @@
     },
     "level5CompletionRowsBySdkInventoryDisposition": {
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 57,
-      "sdk-scenario-needed": 6,
+      "future-owner-before-sdk": 56,
+      "sdk-scenario-needed": 7,
       "seed-scenario-present": 48,
       "table-only-closure-needed": 15
     },
     "level5ScenarioGroups": 95,
     "level5ScenarioGroupsByLane": {
+      "battle-feature-sdk": 1,
       "battle-spell-sdk": 1,
       "character-sheet-sdk": 3,
       "explicit-closure": 12,
-      "future-owner-before-sdk": 27,
+      "future-owner-before-sdk": 26,
       "seed-present": 48,
       "table-only-closure": 4
     },
@@ -62148,13 +62185,13 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 332,
+      "character-battle-to-battle": 333,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 10,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 63,
+      "future-runtime-owner-before-sdk": 62,
       "multi-owner-sdk-split": 7,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
@@ -62181,22 +62218,22 @@
       "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 63,
-      "sdk-scenario-needed": 406,
+      "future-owner-before-sdk": 62,
+      "sdk-scenario-needed": 407,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 26
     },
     "levelOneFourRows": 635,
     "scenarioGroups": 435,
     "scenarioGroupsByLane": {
-      "battle-feature-sdk": 27,
+      "battle-feature-sdk": 28,
       "battle-spell-sdk": 72,
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
       "character-sheet-sdk": 9,
       "explicit-closure": 60,
-      "future-owner-before-sdk": 31,
+      "future-owner-before-sdk": 30,
       "multi-owner-feature-sdk": 6,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
@@ -81575,6 +81612,40 @@
       "taskId": "L15-SDK-RAW-06"
     },
     {
+      "candidateUnitIds": ["cleric_sear_undead"],
+      "categories": ["class feature"],
+      "classNames": ["Cleric"],
+      "groupId": "l15-sdk-raw-07:battle-feature-sdk:cleric-sear-undead",
+      "lane": "battle-feature-sdk",
+      "levelBands": ["level-5"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-feature-sdk\",\"cleric_sear_undead\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:2235"],
+      "rowCount": 1,
+      "rowKinds": ["class-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "cleric_sear_undead",
+          "className": "Cleric",
+          "concept": "Cleric Sear Undead",
+          "levelBand": "level-5",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 2238,
+            "lineStart": 2235,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Cleric Sear Undead"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["vampiric_touch"],
       "categories": ["spell Unit pressure"],
       "classNames": ["Sorcerer", "Warlock", "Wizard"],
@@ -82473,40 +82544,6 @@
         }
       ],
       "sampleConcepts": ["Druid spell list Call Lightning"],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["cleric_sear_undead"],
-      "categories": ["class feature"],
-      "classNames": ["Cleric"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:cleric-sear-undead",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["level-5"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"cleric_sear_undead\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:2235"],
-      "rowCount": 1,
-      "rowKinds": ["class-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "cleric_sear_undead",
-          "className": "Cleric",
-          "concept": "Cleric Sear Undead",
-          "levelBand": "level-5",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 2238,
-            "lineStart": 2235,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Cleric Sear Undead"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },

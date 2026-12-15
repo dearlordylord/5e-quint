@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.feature-failed-save-damage-roll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-slot-healing-caster-recovery
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
@@ -252,7 +253,10 @@ export {
   DRUID_WILD_SHAPE_KNOWN_FORM_SUPPORT_PROFILE,
   type BattleDruidWildShapeKnownFormSupportProfile,
 } from "./druid-wild-shape-support-execution.ts";
-import type { OngoingFeatureAugmentAddition } from "./battle-reducer/procedure-execution-codecs.ts";
+import type {
+  FeatureFailedSaveDamageRoll,
+  OngoingFeatureAugmentAddition,
+} from "./battle-reducer/procedure-execution-codecs.ts";
 import {
   DRUID_WILD_SHAPE_KNOWN_FORM_SUPPORT_PROFILE,
   type BattleDruidWildShapeKnownFormSupportProfile,
@@ -359,6 +363,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   BONUS_ACTION_DASH_TEMPORARY_HIT_POINTS_SUPPORT_PROFILE,
   D20_TEST_FEATURE_DIE_SUPPORT_PROFILE,
   "ongoingFeatureAugment",
+  "featureFailedSaveDamageRoll",
   FAILED_SAVING_THROW_REROLL_SUPPORT_PROFILE,
   MONK_FOCUS_BATTLE_OPTIONS_SUPPORT_PROFILE,
   SPELL_SLOT_HEALING_MODIFIER_SUPPORT_PROFILE,
@@ -574,6 +579,15 @@ export type BattleOngoingFeatureAugmentSupportProfile = {
   readonly kind: "ongoingFeatureAugment";
   readonly featureUnitId: AuthoredUnitSource["id"];
   readonly additions: ReadonlyNonEmptyArray<OngoingFeatureAugmentAddition>;
+};
+/**
+ * A damage roll the user may make when using the named feature, dealt to each
+ * creature that fails its save against that use (Sear Undead on Turn Undead).
+ */
+export type BattleFeatureFailedSaveDamageRollSupportProfile = {
+  readonly kind: "featureFailedSaveDamageRoll";
+  readonly featureUnitId: AuthoredUnitSource["id"];
+  readonly roll: FeatureFailedSaveDamageRoll;
 };
 export type BattleOngoingFeatureActivationMovementRiderSupportProfile = {
   readonly kind: "ongoingFeatureActivationMovementRider";
@@ -1289,6 +1303,7 @@ export type BattleUnitSupportProfile =
   | BattleD20TestFeatureDieSupportProfile
   | BattleOngoingFeatureActivationMovementRiderSupportProfile
   | BattleOngoingFeatureAugmentSupportProfile
+  | BattleFeatureFailedSaveDamageRollSupportProfile
   | BattlePassiveInitiativeRollModeSupportProfile
   | BattleBonusActionHealingMovementRiderSupportProfile
   | BattleFailedSavingThrowRerollSupportProfile
@@ -1342,6 +1357,7 @@ export type BattleUnitSupportProfile =
       | "bonusActionDashTemporaryHitPoints"
       | "d20TestFeatureDie"
       | "ongoingFeatureAugment"
+      | "featureFailedSaveDamageRoll"
       | "bonusActionHealingMovementRider"
       | "failedSavingThrowReroll"
       | "spellSlotHealingModifier"
@@ -1517,6 +1533,38 @@ function ongoingFeatureAugmentSupportProfiles(
     : [];
 }
 
+function featureFailedSaveDamageRollSupportProfiles(
+  unit: BattleUnitSupportSource,
+): readonly BattleFeatureFailedSaveDamageRollSupportProfile[] {
+  if (
+    unit.kind !== "class_feature" ||
+    unit.mechanics.family !== "feature_augment"
+  ) {
+    return [];
+  }
+  const { featureUnitId } = unit.mechanics;
+  return unit.mechanics.additions.flatMap((addition) =>
+    addition.kind === "optional_damage_roll_on_failed_save"
+      ? [
+          {
+            kind: "featureFailedSaveDamageRoll" as const,
+            featureUnitId,
+            roll: {
+              dice: {
+                count: {
+                  ability: addition.dice.count.ability,
+                  minimum: addition.dice.count.minimum,
+                },
+                dieSize: addition.dice.dieSize,
+              },
+              damageType: addition.damageType,
+            },
+          },
+        ]
+      : [],
+  );
+}
+
 function markedCreatureDisclosureSupportProfiles(
   unit: BattleUnitSupportSource,
 ): BattleUnitSupportProfile[] {
@@ -1634,6 +1682,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     ...combatTurnStartHeroicInspirationSupportProfiles(input.unit),
     ...selfRestorationSupportProfiles(input.unit),
     ...ongoingFeatureAugmentSupportProfiles(input.unit),
+    ...featureFailedSaveDamageRollSupportProfiles(input.unit),
   ];
 
   const bonusActionStandardActionSupport =

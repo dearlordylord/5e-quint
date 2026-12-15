@@ -138,9 +138,9 @@
       "value": 506
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 269,
-      "numerator": 257,
-      "percent": "95.5%"
+      "denominator": 270,
+      "numerator": 258,
+      "percent": "95.6%"
     },
     "profileClassificationCoverage": {
       "denominator": 506,
@@ -148,38 +148,38 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 191,
-      "numerator": 186,
+      "denominator": 192,
+      "numerator": 187,
       "percent": "97.4%"
     },
     "qntProofCoverage": {
-      "denominator": 191,
-      "numerator": 180,
-      "percent": "94.2%"
+      "denominator": 192,
+      "numerator": 181,
+      "percent": "94.3%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 237,
-      "numerator": 212,
+      "denominator": 238,
+      "numerator": 213,
       "percent": "89.5%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 237,
-      "numerator": 235,
+      "denominator": 238,
+      "numerator": 236,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 253,
-      "numerator": 206,
-      "percent": "81.4%"
+      "denominator": 254,
+      "numerator": 207,
+      "percent": "81.5%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 191,
-      "numerator": 186,
+      "denominator": 192,
+      "numerator": 187,
       "percent": "97.4%"
     },
     "runtimeParityCoverage": {
-      "denominator": 191,
-      "numerator": 186,
+      "denominator": 192,
+      "numerator": 187,
       "percent": "97.4%"
     },
     "selectedIdentityReplayCoverage": {
@@ -189,8 +189,8 @@
     },
     "supportedProfileCoverage": {
       "denominator": 433,
-      "numerator": 269,
-      "percent": "62.1%"
+      "numerator": 270,
+      "percent": "62.4%"
     }
   },
   "profiles": [
@@ -7106,6 +7106,35 @@
       ]
     },
     {
+      "id": "unit-feature.feature-failed-save-damage-roll",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/feature-failed-save-damage-roll.ts",
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts"
+      ],
+      "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and an optional damage roll on failed saves: dice counted by an ability modifier with a minimum, a die size and a damage type. Battle binds the earned augment to the character's authored procedure for that feature, which must be a Magic action save-gated condition. Each use offers a use-or-decline decision with the saves; on use it asks for the dice, deals the total to each creature that failed, through the shared damage owner, before giving the failed-save conditions, so the damage can't end them, and gives them only to creatures still alive.",
+      "taskRefs": [
+        "GH695-CLERIC-SEAR-UNDEAD-QNT",
+        "GH695-CLERIC-SEAR-UNDEAD"
+      ],
+      "title": "An earned feature lets the user roll damage when using a save-gated feature, dealt to each creature that fails that use's save",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
+        }
+      ]
+    },
+    {
       "id": "character-sheet.dream-session-invocation",
       "profileKind": "character-sheet",
       "qntOwners": [],
@@ -9116,13 +9145,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 237,
-        "numerator": 212,
+        "denominator": 238,
+        "numerator": 213,
         "percent": "89.5%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 237,
-        "numerator": 235,
+        "denominator": 238,
+        "numerator": 236,
         "percent": "99.2%"
       }
     },
@@ -12419,6 +12448,22 @@
         ]
       },
       {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A feature augment's optional damage roll on a save-gated feature use hits only the creatures that fail that use's save, without ending the effect that use gives"
+          }
+        ],
+        "profileId": "unit-feature.feature-failed-save-damage-roll",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+        ]
+      },
+      {
         "joinStatus": "unmapped",
         "obligations": [],
         "profileId": "unit-feature.acrobatic-movement",
@@ -13282,9 +13327,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 253,
-          "numerator": 206,
-          "percent": "81.4%"
+          "denominator": 254,
+          "numerator": 207,
+          "percent": "81.5%"
         }
       },
       "units": [
@@ -14566,6 +14611,28 @@
             }
           ],
           "unitId": "cleric_preserve_life"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A feature augment's optional damage roll on a save-gated feature use hits only the creatures that fail that use's save, without ending the effect that use gives"
+                }
+              ],
+              "profileId": "unit-feature.feature-failed-save-damage-roll",
+              "profileKind": "battle-procedure",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+              ]
+            }
+          ],
+          "unitId": "cleric_sear_undead"
         },
         {
           "joinStatus": "covered",
@@ -26061,6 +26128,22 @@
         "unit-feature.magic-action-save-gated-condition"
       ],
       "taskId": "GH695-CLERIC-TURN-UNDEAD"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples settle a Turn Undead use with Sear Undead rolled, declined and at the one-die minimum, reject a roll with the wrong dice count, and keep the use's Sear damage from ending its own effect while other damage ends it.",
+      "profileIds": [
+        "unit-feature.feature-failed-save-damage-roll"
+      ],
+      "taskId": "GH695-CLERIC-SEAR-UNDEAD-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests offer a level-5 Cleric's Sear Undead decision with Turn Undead's saves, deal no damage on a decline, ask for Wisdom-modifier d8s (at least 1d8) on use and deal the total as Radiant damage only to creatures that failed, keep the Turn Undead effect on those it damages, and don't turn a creature the damage destroys.",
+      "profileIds": [
+        "unit-feature.feature-failed-save-damage-roll"
+      ],
+      "taskId": "GH695-CLERIC-SEAR-UNDEAD"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -26125,14 +26208,14 @@
         "installedUnitDenominator": 147,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 213,
+        "profileFactDenominator": 214,
         "profileSubsetSupportedUnits": 12,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
-        "supportedProfileUnits": 132,
-        "unsupportedOrOtherUnits": 3
+        "supportedProfileUnits": 133,
+        "unsupportedOrOtherUnits": 2
       }
     ]
   },
@@ -30491,14 +30574,6 @@
               "reason": "The save hole needs at least one target, since the rules don't say whether a use with no targets spends Channel Divinity."
             },
             "mechanic": "using Turn Undead with no Undead chosen"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Sear Undead owner",
-              "reason": "Sear Undead isn't battle supported yet, so all damage to a turned creature ends the effect."
-            },
-            "mechanic": "Sear Undead's Radiant damage from the same use, which doesn't end the effect"
           }
         ],
         "profileIds": [
@@ -30574,27 +30649,70 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "resource-option-rider-boundary",
-          "owner": "future-owner-before-SDK battle-runtime Turn Undead augment owner",
-          "reason": "SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule."
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.feature-failed-save-damage-roll",
+          "reason": "Sear Undead's augment is carried onto the character's battle init as a binding to the Turn Undead procedure; the existing Turn Undead use asks for the decision and roll and deals the damage through the shared damage owner. It adds no battle action, resource, target list or authored-identity dispatch."
         },
-        "followUpTasks": [
-          {
-            "id": "L12G-FOLLOWUP-CLERIC-SEAR-UNDEAD-BATTLE",
-            "mechanic": "Offer the optional Sear Undead roll when the Cleric uses Turn Undead, ask for Wisdom-modifier d8s (minimum 1d8) and deal the total as Radiant damage to each creature that failed the save, without that damage ending the Turn Undead effect.",
-            "owner": "battle-runtime Magic action save-gated condition owner",
-            "requiredOutput": "Supported-profile or profile-subset-supported Sear Undead claim with deterministic admission evidence, focused runtime tests, and Turn Undead runtime parity, derived from the feature_augment record without dispatching on Cleric, Turn Undead or Sear Undead authored identity.",
-            "title": "Sear Undead in battle"
-          }
+        "profileIds": [
+          "unit-feature.feature-failed-save-damage-roll"
         ],
-        "reason": "Sear Undead is the Cleric's level-5 augment of Turn Undead. The installed cleric_sear_undead record is a feature_augment naming cleric_turn_undead with an optional_damage_roll_on_failed_save addition: an optional roll of d8s equal to the Wisdom modifier (minimum 1), dealt as Radiant damage to each creature that fails its save against that use, without ending the effect. Battle doesn't run the roll yet.",
-        "tag": "unsupported-profile"
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.feature-failed-save-damage-roll",
+          "reason": "This record augments the existing Turn Undead use with an optional damage roll. Its source-scoped runtime witnesses cover the roll; Turn Undead's own evidence covers the use it augments.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Cleric grants Sear Undead at level 5, as a feature augment of Turn Undead.",
+          "Each use of Turn Undead offers the choice to roll Sear Undead alongside the saves; declining deals no damage.",
+          "On use the table rolls d8s equal to the Cleric's Wisdom modifier, at least one, and each creature that failed that use's save takes the total as Radiant damage.",
+          "That damage is dealt before the use's Frightened and Incapacitated effect, so it doesn't end the effect; a creature the damage destroys isn't turned."
+        ],
+        "tag": "supported-profile"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CLERIC-SEAR-UNDEAD"
+        }
+      ],
       "executableMechanics": true,
       "kind": "class_feature",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "unit-feature.feature-failed-save-damage-roll",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/feature-failed-save-damage-roll.ts",
+            "packages/battle-runtime/src/battle-reducer/unit-features.ts"
+          ],
+          "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and an optional damage roll on failed saves: dice counted by an ability modifier with a minimum, a die size and a damage type. Battle binds the earned augment to the character's authored procedure for that feature, which must be a Magic action save-gated condition. Each use offers a use-or-decline decision with the saves; on use it asks for the dice, deals the total to each creature that failed, through the shared damage owner, before giving the failed-save conditions, so the damage can't end them, and gives them only to creatures still alive.",
+          "taskRefs": [
+            "GH695-CLERIC-SEAR-UNDEAD-QNT",
+            "GH695-CLERIC-SEAR-UNDEAD"
+          ],
+          "title": "An earned feature lets the user roll damage when using a save-gated feature, dealt to each creature that fails that use's save",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/cleric_sear_undead.json",
       "unitId": "cleric_sear_undead"
     },

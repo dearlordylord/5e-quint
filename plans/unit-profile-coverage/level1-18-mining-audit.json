@@ -54,10 +54,10 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 679,
+      "accepted": 680,
       "accepted-no-battle-effect": 568,
       "battle-runtime-required": 82,
-      "owner-evidence-required": 134
+      "owner-evidence-required": 133
     },
     "rowsByCatalogAdmission": {
       "installed": 1156,
@@ -76,8 +76,8 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 64,
-      "catalog-installed-owner-evidence-present": 683,
-      "catalog-installed-owner-evidence-required": 4,
+      "catalog-installed-owner-evidence-present": 684,
+      "catalog-installed-owner-evidence-required": 3,
       "catalog-only/dead-for-now": 337,
       "class-progression-follow-up-required": 66,
       "missing-authored-record": 82,
@@ -131,8 +131,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 223,
       "profile-subset-supported": 151,
-      "supported-profile": 401,
-      "unsupported-profile": 688
+      "supported-profile": 402,
+      "unsupported-profile": 687
     }
   },
   "rows": [
@@ -23892,12 +23892,12 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "resource-option-rider-boundary",
-          "owner": "future-owner-before-SDK battle-runtime Turn Undead augment owner",
-          "reason": "SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule.",
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.feature-failed-save-damage-roll",
+          "reason": "Sear Undead's augment is carried onto the character's battle init as a binding to the Turn Undead procedure; the existing Turn Undead use asks for the decision and roll and deals the damage through the shared damage owner. It adds no battle action, resource, target list or authored-identity dispatch.",
           "source": "unit-claim",
           "state": "recorded"
         },
@@ -23905,9 +23905,9 @@
           "state": "installed",
           "unitId": "cleric_sear_undead"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

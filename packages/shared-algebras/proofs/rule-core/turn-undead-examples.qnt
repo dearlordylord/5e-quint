@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof unit-feature.feature-failed-save-damage-roll
 // -*- mode: Bluespec; -*-
 
 module turnUndeadExamples {

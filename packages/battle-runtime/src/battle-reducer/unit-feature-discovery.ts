@@ -71,6 +71,10 @@ import {
 import { attackActionOptionName } from "./statblock-attacks.ts";
 import { attackTargetHole } from "./hole-helpers.ts";
 import { characterEffectiveLoadout } from "./character-effective-loadout.ts";
+import {
+  featureFailedSaveDamageRollOpenDecisionHoles,
+  NO_FEATURE_FAILED_SAVE_DAMAGE_ROLL_FILLS,
+} from "./feature-failed-save-damage-roll.ts";
 import type {
   BattleActDiscoveryCandidate,
   BattleCreatureState,
@@ -419,6 +423,11 @@ function magicActionSaveGatedConditionActs(
                   unitFeature,
                   procedureRef,
                   spellSaveDc,
+                ),
+                ...featureFailedSaveDamageRollOpenDecisionHoles(
+                  actor,
+                  procedureRef,
+                  NO_FEATURE_FAILED_SAVE_DAMAGE_ROLL_FILLS,
                 ),
               ],
             },

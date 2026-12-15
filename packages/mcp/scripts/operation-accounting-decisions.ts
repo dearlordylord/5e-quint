@@ -4490,6 +4490,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    featureFailedSaveDamageRoll: account(
+      "internal",
+      "featureFailedSaveDamageRoll",
+      at(
+        "packages/battle-runtime/src/battle-reducer/feature-failed-save-damage-roll.ts",
+        "featureFailedSaveDamageRollForFeature",
+      ),
+      REASONS.unitFact,
+    ),
     ongoingFeatureActivationMovementRider: account(
       "continuation",
       "ongoingFeatureActivationMovementRider",

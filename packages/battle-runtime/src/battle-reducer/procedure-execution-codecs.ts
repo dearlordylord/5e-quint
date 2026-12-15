@@ -85,6 +85,27 @@ export const OngoingFeatureAugmentAdditionSchema = Schema.Union([
 export type OngoingFeatureAugmentAddition =
   typeof OngoingFeatureAugmentAdditionSchema.Type;
 
+/**
+ * A damage roll the user may make when using another feature: its dice count
+ * is an ability modifier with a minimum, and each creature that fails its
+ * save against that use takes the total as damage (Sear Undead).
+ */
+export const FeatureFailedSaveDamageRollSchema = Schema.Struct({
+  dice: Schema.Struct({
+    count: Schema.Struct({
+      ability: AbilitySchema,
+      minimum: Schema.Number.check(
+        Schema.isInt(),
+        Schema.isGreaterThanOrEqualTo(1),
+      ),
+    }),
+    dieSize: DamageDieSizeSchema,
+  }),
+  damageType: DamageTypeSchema,
+});
+export type FeatureFailedSaveDamageRoll =
+  typeof FeatureFailedSaveDamageRollSchema.Type;
+
 export const LiteralUnitSupportProcedureExecutionSchema = Schema.Literals([
   "markedCreatureDefensesDisclosure",
   "combatTurnStartHeroicInspiration",
@@ -1521,6 +1542,11 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
     kind: Schema.Literal("ongoingFeatureAugment"),
     ongoingFeatureRef: BattleProcedureExecutionRef,
     additions: Schema.NonEmptyArray(OngoingFeatureAugmentAdditionSchema),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("featureFailedSaveDamageRoll"),
+    featureRef: BattleProcedureExecutionRef,
+    roll: FeatureFailedSaveDamageRollSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("ongoingFeatureActivationMovementRider"),

@@ -2,13 +2,20 @@
 
 ## 0.2.0 — unreleased
 
+- Battle runs Sear Undead. A level-5 Cleric's Turn Undead asks, with its
+  saves, whether to roll Sear Undead (`unitFeatureDecision`, use or decline);
+  on use it asks for the Wisdom-modifier d8s (at least one, `rolledDice`) and
+  deals the total as Radiant damage to each creature that failed the save,
+  before giving the Frightened and Incapacitated effect, so the damage doesn't
+  end it. A creature the damage destroys isn't turned.
+
 - `feature_augment` additions gain `optional_damage_roll_on_failed_save`: a
   roll of `dice` (a `count` from an ability modifier with a `minimum`, and a
   `dieSize`) the user may make when using the named feature, dealt as
   `damageType` damage to each creature that fails its save against that use
   without ending the feature's effect on it. Clerics gain Sear Undead
   (`cleric_sear_undead`) at level 5, adding Wisdom-modifier d8s (minimum 1) of
-  Radiant damage to Turn Undead. Battle doesn't make the roll yet.
+  Radiant damage to Turn Undead.
 
 - Breaking: the `abjure_foes` mechanics family is now
   `magic_action_save_gated_condition`. Its `targetSelection` is either

@@ -26,6 +26,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   bonusActionHealingMovementRider: boundContinuation(),
   ongoingFeatureActivationMovementRider: boundContinuation(),
   ongoingFeatureAugment: internal(),
+  featureFailedSaveDamageRoll: internal(),
   passiveInitiativeRollMode: internal(),
   brutalStrike: boundContinuation(),
   combatTurnStartHeroicInspiration: internal(),
@@ -191,6 +192,8 @@ export const UNIT_SUPPORT_EXPOSURE = {
   ongoingFeatureActivationMovementRider:
     UNIT_PROCEDURE_EXPOSURE["ongoingFeatureActivationMovementRider"],
   ongoingFeatureAugment: UNIT_PROCEDURE_EXPOSURE["ongoingFeatureAugment"],
+  featureFailedSaveDamageRoll:
+    UNIT_PROCEDURE_EXPOSURE["featureFailedSaveDamageRoll"],
   passiveInitiativeRollMode:
     UNIT_PROCEDURE_EXPOSURE["passiveInitiativeRollMode"],
   ...SHARED_UNIT_PROCEDURE_EXPOSURE,
