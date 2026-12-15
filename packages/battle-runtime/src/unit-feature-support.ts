@@ -4423,9 +4423,9 @@ function hasPassiveAbilityCheckRollModeMechanics(
 }
 
 function hasPassiveDamageResistanceMechanics(
-  input: SpeciesTraitPassiveGrantsInput,
+  input: PassiveGrantsInput,
 ): boolean {
-  const grants = speciesTraitPassiveGrants(input);
+  const grants = unitPassiveGrants(input);
   return (grants ?? []).some(
     (effect) =>
       effect.kind === "grant_resistance" &&
@@ -5634,22 +5634,25 @@ function speciesChoiceSourceFactValues(
   };
 }
 
-type SpeciesTraitPassiveGrantsInput = {
+type PassiveGrantsInput = {
   readonly unit: AuthoredUnitSource;
   readonly speciesLineageId?: BattleSpeciesLineageId | undefined;
 };
 
-type SpeciesTraitPassiveGrant = PassiveMechanics["grants"][number];
+type PassiveGrant = PassiveMechanics["grants"][number];
 
 /**
- * The passive grants a species trait gives this character. A lineage choice
- * trait gives the passive grants of the lineage the character chose; without
- * that choice it gives none this reader can claim.
+ * The unconditional passive grants a Unit gives this character. A lineage
+ * choice trait gives the passive grants of the lineage the character chose;
+ * without that choice it gives none this reader can claim. A class feature
+ * gives its own passive grants, or those of its composite parts that no
+ * equipment condition or suppressor limits.
  */
-function speciesTraitPassiveGrants(
-  input: SpeciesTraitPassiveGrantsInput,
-): readonly SpeciesTraitPassiveGrant[] | null {
+function unitPassiveGrants(
+  input: PassiveGrantsInput,
+): readonly PassiveGrant[] | null {
   const { unit } = input;
+  if (unit.kind === "class_feature") return classFeaturePassiveGrants(unit);
   if (unit.kind !== "species_trait") return null;
   if (unit.mechanics.family === "passive") return unit.mechanics.grants;
   if (unit.mechanics.family !== "species_lineage_choice") return null;
@@ -5659,12 +5662,30 @@ function speciesTraitPassiveGrants(
   return option === undefined ? null : option.mechanics.grants;
 }
 
+function classFeaturePassiveGrants(
+  unit: Extract<AuthoredUnitSource, { readonly kind: "class_feature" }>,
+): readonly PassiveGrant[] | null {
+  const parts =
+    unit.mechanics.family === "composite"
+      ? unit.mechanics.parts
+      : [unit.mechanics];
+  const passiveParts = parts.filter(
+    (part): part is PassiveMechanics =>
+      part.family === "passive" &&
+      part.condition === undefined &&
+      part.suppressedBy === undefined,
+  );
+  return passiveParts.length === 0
+    ? null
+    : passiveParts.flatMap((part) => part.grants);
+}
+
 export function passiveDamageResistanceProfileForUnit(input: {
   readonly unit: AuthoredUnitSource;
   readonly draconicAncestryDamageType?: DraconicAncestryDamageType | undefined;
   readonly speciesLineageId?: BattleSpeciesLineageId | undefined;
 }): PassiveDamageResistanceProfile | null {
-  const grants = speciesTraitPassiveGrants(input);
+  const grants = unitPassiveGrants(input);
   if (grants === null) {
     return null;
   }

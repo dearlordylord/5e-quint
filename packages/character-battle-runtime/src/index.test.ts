@@ -2467,7 +2467,7 @@ describe("Character Sheet battle handoff", () => {
     },
   );
 
-  test("admits the chosen SRD Elemental Affinity damage type as its composite option", () => {
+  test("admits the chosen SRD Elemental Affinity damage type and its Resistance", () => {
     const elementalAffinityId = authoredUnitId("sorcerer_elemental_affinity");
     const projection = characterBattleSupportProjection(
       {
@@ -2511,6 +2511,12 @@ describe("Character Sheet battle handoff", () => {
           ],
         },
       },
+      supportProfiles: expect.arrayContaining([
+        {
+          kind: "passiveDamageResistance",
+          resistance: { damageType: { kind: "fixed", value: "fire" } },
+        },
+      ]),
     });
   });
 

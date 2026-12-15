@@ -11,8 +11,13 @@ spellSourceClassName, school }` (Empowered Evocation) or `{ kind:
   Lightning or Poison, and each option is a `composite` of Resistance to that
   type and that filter with Charisma. A class feature acquisition option may
   now be a `composite`; the build retains it as a selected class choice and
-  folds in its passive parts' grants. Battles don't run Elemental Affinity
-  yet.
+  folds in its passive parts' grants. Battles don't run Elemental Affinity's
+  spell damage modifier yet.
+
+- Battle admits a class feature's passive damage Resistance (its own passive
+  grants, or a composite's passive parts without an equipment condition or a
+  suppressor), as it already did a species trait's. A Draconic Sorcerer's
+  Elemental Affinity Resistance applies in battle.
 
 - Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
   Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and

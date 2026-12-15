@@ -820,6 +820,72 @@ describe("L3MSPEC species battle support", () => {
     }
   });
 
+  test("Damage Resistance profile reads a class feature's unconditional passive parts", () => {
+    const classFeature = (
+      id: string,
+      mechanics: Record<string, unknown>,
+    ): UnitRecord =>
+      decodeUnitRecordSync({
+        kind: "class_feature",
+        id,
+        name: id,
+        className: "sorcerer",
+        acquiredAtLevel: 6,
+        provenance: {
+          kind: "synthetic-test",
+          section: "Class feature Damage Resistance admission",
+        },
+        mechanics,
+      });
+    const resistance = (damageType: string) => ({
+      kind: "grant_resistance",
+      damageType,
+    });
+    const profileFor = (unit: UnitRecord) =>
+      passiveDamageResistanceProfileForUnit({ unit });
+
+    expect(
+      profileFor(
+        classFeature("synthetic_passive_resistance", {
+          family: "passive",
+          grants: [resistance("cold")],
+        }),
+      ),
+    ).toEqual({ damageType: { kind: "fixed", value: "cold" } });
+    // An equipment-conditioned part doesn't count; the unconditional part does.
+    expect(
+      profileFor(
+        classFeature("synthetic_composite_resistance", {
+          family: "composite",
+          parts: [
+            {
+              family: "passive",
+              condition: { kind: "unarmored" },
+              grants: [resistance("cold")],
+            },
+            { family: "passive", grants: [resistance("fire")] },
+          ],
+        }),
+      ),
+    ).toEqual({ damageType: { kind: "fixed", value: "fire" } });
+    expect(
+      profileFor(
+        classFeature("synthetic_suppressed_resistance", {
+          family: "passive",
+          grants: [resistance("fire")],
+          suppressedBy: [
+            { kind: "condition_active", conditions: ["incapacitated"] },
+          ],
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      battlePassiveDamageResistanceSupportForUnit({
+        unit: unitLibrary.requireUnit(fighterActionSurgeUnitId),
+      }),
+    ).toBeNull();
+  });
+
   test("Damage Resistance halves matching spell damage through its reducer route", () => {
     const unit = unitLibrary.requireUnit(
       speciesDragonbornDamageResistanceUnitId,
