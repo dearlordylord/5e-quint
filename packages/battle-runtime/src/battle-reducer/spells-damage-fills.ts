@@ -1685,10 +1685,11 @@ export function validateSpellDamageFill(
     return attackDamageChoiceIssue;
   }
   if (invocation.procedure !== "spellAttackDamage") {
-    const spellDamageRerollIssue = spellDamageRollOptionsUnsupportedIssue(fill);
-    /* v8 ignore start -- @preserve -- Malformed spell-damage fill: non-attack damage discovery never offers attack-only reroll choices, so any reported choice issue contradicts the discovered hole. */
-    if (spellDamageRerollIssue !== null) {
-      return spellDamageRerollIssue;
+    const spellDamageRollOptionsIssue =
+      spellDamageRollOptionsUnsupportedIssue(fill);
+    /* v8 ignore start -- @preserve -- Malformed spell-damage fill: non-attack damage discovery never offers the Empowered Spell reroll, and an owner that offers ability modifiers consumes that field before this shared check, so any reported choice issue contradicts the discovered hole. */
+    if (spellDamageRollOptionsIssue !== null) {
+      return spellDamageRollOptionsIssue;
     }
     /* v8 ignore stop -- @preserve */
   }
@@ -1876,9 +1877,10 @@ export function validateSpellAttackSequencePartDamageFill(
   if (attackDamageChoiceIssue !== null) {
     return attackDamageChoiceIssue;
   }
-  const spellDamageRerollIssue = spellDamageRollOptionsUnsupportedIssue(fill);
-  if (spellDamageRerollIssue !== null) {
-    return spellDamageRerollIssue;
+  const spellDamageRollOptionsIssue =
+    spellDamageRollOptionsUnsupportedIssue(fill);
+  if (spellDamageRollOptionsIssue !== null) {
+    return spellDamageRollOptionsIssue;
   }
   if (
     fill.holeId !==

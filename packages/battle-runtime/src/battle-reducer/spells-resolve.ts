@@ -87,7 +87,6 @@ import {
   type BattleSpellAttackRerollDecision,
   type BattleCreatureState,
   type BattleFill,
-  type BattleRolledDiceFill,
   type BattleResolutionResult,
   type BattleSpatialMeleeSpellAttackProxyCommitCheckpoint,
   type BattleSiphoningSpellCastCommitCheckpoint,
@@ -245,12 +244,10 @@ import {
   twinnedSpellTargetCountInvocation,
 } from "./metamagic.ts";
 import { metamagicOptionsPerSpell } from "./ongoing-feature-augment.ts";
-import type { RuntimeSpellProcedureExecution as RuntimeSpellProcedure } from "../character-execution.ts";
 import {
-  selectedSpellDamageRollAbilityModifierAdditions,
-  spellDamageRollAbilityModifierOptions,
+  spellAttackDamageRollAbilityModifierOptions,
+  spellAttackDamageRollOptionsResolution,
   spellDamageWithRollAbilityModifiers,
-  type BattleSpellDamageRollAbilityModifierOption,
 } from "./spell-damage-roll-ability-modifier.ts";
 import {
   SEEKING_METAMAGIC_EFFECT_KIND,
@@ -1892,49 +1889,6 @@ function spellAttackRollHoleWithSeekingOption(
   return seeking === null ? hole : { ...hole, spellAttackRerolls: [seeking] };
 }
 
-/**
- * The ability modifiers the caster's features can add to the one damage roll
- * of a cast spell attack: its initial damage roll, while its damage type is
- * settled. A repeated attack of a spell's lasting effect isn't a cast.
- */
-function spellAttackDamageRollAbilityModifierOptions(
-  caster: BattleCreatureState | undefined,
-  invocation: RuntimeSpellProcedure,
-): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
-  return invocation.procedure === "spellAttackDamage" &&
-    invocation.access.tag !== "spellEffect" &&
-    spellAttackDamagePayloadIsResolved(invocation.damage)
-    ? spellDamageRollAbilityModifierOptions(caster, [
-        invocation.damage.damageType,
-      ])
-    : null;
-}
-
-/**
- * The amounts the ability modifiers the caster added give a spell attack's
- * damage roll, or why the roll's Empowered Spell reroll or added modifiers
- * don't match what the roll offered.
- */
-function spellDamageRollOptionsResolution(input: {
-  readonly empoweredRerollIssue: string | null;
-  readonly caster: BattleCreatureState | undefined;
-  readonly invocation: RuntimeSpellProcedure;
-  readonly damageRoll: BattleRolledDiceFill;
-}): ReturnType<typeof selectedSpellDamageRollAbilityModifierAdditions> {
-  if (input.empoweredRerollIssue !== null) {
-    return { tag: "invalid", message: input.empoweredRerollIssue };
-  }
-  const offered: readonly BattleSpellDamageRollAbilityModifierOption[] =
-    spellAttackDamageRollAbilityModifierOptions(
-      input.caster,
-      input.invocation,
-    ) ?? [];
-  return selectedSpellDamageRollAbilityModifierAdditions(
-    offered,
-    input.damageRoll,
-  );
-}
-
 function spellDamageHoleWithEmpoweredOption(
   state: BattleState,
   attackerId: CombatantId,
@@ -3466,7 +3420,7 @@ function resolveSpellActInternal(
     spellDamageBaseState,
     spellDamageCaster,
   );
-  const abilityModifierAdditions = spellDamageRollOptionsResolution({
+  const abilityModifierAdditions = spellAttackDamageRollOptionsResolution({
     empoweredRerollIssue: empoweredSpellDamageRerollValidationIssue({
       actor: spellDamageCaster,
       optionsPerSpell: spellDamageMetamagicOptionsPerSpell,

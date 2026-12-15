@@ -27,7 +27,8 @@ spellSourceClassName, school }` (Empowered Evocation) or `{ kind:
 procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   doubled by a Critical Hit. Battle offers Elemental Affinity's Charisma
   modifier on the initial damage roll of a cast spell attack that deals the
-  chosen type (Fire Bolt for Fire), and on either damage roll of a cast area
+  chosen type (Fire Bolt for Fire, also when a readied one is released), and
+  on either damage roll of a cast area
   save spell that deals it (Fireball's one roll, which every creature in the
   area takes; Flame Strike's Fire or Radiant roll). Other damage-roll owners
   reject the field. Spell attack sequences don't offer it yet.

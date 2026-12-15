@@ -199,7 +199,7 @@
       "module/binding:monkFocusResourceForActor": 11
     },
     "packages/battle-runtime/src/battle-reducer/monk-focus.ts": {
-      "module/binding:heightenedPatientDefenseTemporaryHitPointsRollRequest": 12,
+      "module/binding:heightenedPatientDefenseTemporaryHitPointsRollRequest": 9,
       "module/binding:heightenedStepOfTheWindCarryRequestForInput": 14,
       "module/binding:resolveMonkFocusOption": 11
     },

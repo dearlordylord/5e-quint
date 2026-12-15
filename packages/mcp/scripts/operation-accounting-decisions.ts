@@ -4803,8 +4803,8 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "spellDamageRollAbilityModifier",
       at(
-        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
-        "spellAttackDamageRollAbilityModifierOptions",
+        "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts",
+        "spellDamageRollAbilityModifierOptions",
       ),
       REASONS.unitFact,
     ),

@@ -1,5 +1,5 @@
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
-import { Index, type DamageType } from "@dnd/shared/types";
+import { DieRollResult, Index, type DamageType } from "@dnd/shared/types";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import elementalAffinityInput from "../../surface/content/sorcerer_elemental_affinity.json";
@@ -8,6 +8,7 @@ import { attackRollFill } from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import { spellDamageRollAbilityModifierBindings } from "./character-execution-queries.ts";
 import {
+  acidArrowUnitId,
   fireballUnitId,
   flameStrikeUnitId,
   spellCasterId,
@@ -28,10 +29,15 @@ import {
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   combatantId,
+  endTurn,
   resolveBattleSubject,
 } from "./unit-profile-admission.test-support.ts";
 import type { CombatantId } from "./identity.ts";
 import { BattleFillSchema, BattleHoleSchema } from "./index.ts";
+import { battleMechanicalFrontier } from "./battle-mechanical-frontier.ts";
+import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
+import type { BattleSubject } from "./battle-subjects.ts";
+import { requireResolved } from "./battle-runtime.test-support.ts";
 import {
   battleUnitRefWithSupportProfiles,
   SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
@@ -62,13 +68,18 @@ function affinityUnitRef(damageType: DamageType) {
   return unitRef.success;
 }
 
-/** A Sorcerer 6 (Charisma 16) who chose the damage type, with Fire Bolt. */
+/**
+ * A Sorcerer 6 (Charisma 16) who chose the damage type, with Fire Bolt and
+ * Acid Arrow.
+ */
 function affinityCaster(damageType: DamageType) {
   const unitRef = affinityUnitRef(damageType);
   return {
     unitRef,
     session: spellBattle({
       cantrips: [spellRecord(FIRE_BOLT_UNIT_ID)],
+      preparedSpells: [spellRecord(acidArrowUnitId)],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
       casterClassLevels: CLASS_LEVELS,
       casterSpellcastingSourceClassName: "sorcerer",
       casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
@@ -81,12 +92,24 @@ function affinityCaster(damageType: DamageType) {
 
 type Session = ReturnType<typeof affinityCaster>["session"];
 
-/** Fire Bolt hitting the target, up to its damage roll hole. */
-function fireBoltDamageRoll(session: Session, natural: number) {
-  const act = spellAct({ session, spellId: FIRE_BOLT_UNIT_ID });
+/** A spell attack at the target, up to its damage roll hole. */
+function spellAttackDamageRoll(
+  session: Session,
+  input: {
+    readonly spellId: string;
+    readonly slotLevel?: number;
+    readonly total: number;
+    readonly natural: number;
+  },
+) {
+  const act = spellAct({
+    session,
+    spellId: input.spellId,
+    ...(input.slotLevel === undefined ? {} : { slotLevel: input.slotLevel }),
+  });
   const targetFill = spellTargetFill(
     requireHole(act.initialHoles, "targetChoice"),
-    FIRE_BOLT_UNIT_ID,
+    input.spellId,
     spellCasterId,
     spellTargetId,
   );
@@ -99,23 +122,30 @@ function fireBoltDamageRoll(session: Session, natural: number) {
       }),
       "attackRoll",
     ),
-    { total: 25, naturalD20: natural },
+    { total: input.total, naturalD20: input.natural },
   );
-  const hole = requireResultHole(
-    resolveBattleSubject({
-      state: session.state,
-      subject: act.subject,
-      fills: [targetFill, attackRoll],
-    }),
-    "rolledDice",
-  );
+  const result = resolveBattleSubject({
+    state: session.state,
+    subject: act.subject,
+    fills: [targetFill, attackRoll],
+  });
+  const hole = requireResultHole(result, "rolledDice");
   const resolve = (damageRoll: Extract<BattleFill, { kind: "rolledDice" }>) =>
     resolveBattleSubject({
       state: session.state,
       subject: act.subject,
       fills: [targetFill, attackRoll, damageRoll],
     });
-  return { hole, resolve };
+  return { act, result, hole, resolve };
+}
+
+/** Fire Bolt hitting the target, up to its damage roll hole. */
+function fireBoltDamageRoll(session: Session, natural: number) {
+  return spellAttackDamageRoll(session, {
+    spellId: FIRE_BOLT_UNIT_ID,
+    total: 25,
+    natural,
+  });
 }
 
 function offeredModifiers(hole: Extract<BattleHole, { kind: "rolledDice" }>) {
@@ -478,5 +508,161 @@ describe("battle runtime: Elemental Affinity on an area save spell", () => {
       tag: "invalid",
       message: "The spell damage roll doesn't offer that ability modifier.",
     });
+  });
+});
+
+describe("battle runtime: Elemental Affinity's modifier beyond the cast hit", () => {
+  test("halves the modifier with the roll when Acid Arrow misses", () => {
+    const { hole, resolve } = spellAttackDamageRoll(
+      affinityCaster("acid").session,
+      { spellId: acidArrowUnitId, slotLevel: 2, total: 1, natural: 1 },
+    );
+    const [option] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    // 4d4 rolled as 4s is 16, plus Charisma +3, halved on the miss: 9.
+    expect(
+      targetHp(
+        resolve({
+          ...damageRollFillWithGroups(hole, [[4, 4, 4, 4]]),
+          spellDamageRollAbilityModifiers: [
+            {
+              procedureRef: option.procedureRef,
+              groupIndex: option.groupIndex,
+            },
+          ],
+        }),
+      ),
+    ).toBe(TARGET_HP - 9);
+  });
+
+  test("offers and adds the modifier when a readied Fire Bolt is released", () => {
+    const { session } = affinityCaster("fire");
+    const fireBolt = spellAct({ session, spellId: FIRE_BOLT_UNIT_ID });
+    const readied = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: {
+          ...fireBolt.subject,
+          mode: { tag: "ready", trigger: "attackHit" },
+        },
+        fills: [],
+      }),
+    ).state;
+    const targetTurn = requireResolved(
+      endTurn({ state: readied, actorId: spellCasterId }),
+    ).state;
+    const release: BattleSubject = {
+      tag: "runtimeCommand",
+      actorId: spellTargetId,
+      command: "releaseReadiedSpell",
+      readiedSpellCasterId: spellCasterId,
+      procedureRef: fireBolt.subject.procedureRef,
+    };
+    const targetFill = spellTargetFill(
+      requireResultHole(
+        resolveBattleSubject({
+          state: targetTurn,
+          subject: release,
+          fills: [],
+        }),
+        "targetChoice",
+      ),
+      FIRE_BOLT_UNIT_ID,
+      spellCasterId,
+      spellTargetId,
+    );
+    const attackRoll = attackRollFill(
+      requireResultHole(
+        resolveBattleSubject({
+          state: targetTurn,
+          subject: release,
+          fills: [targetFill],
+        }),
+        "attackRoll",
+      ),
+      { total: 25, naturalD20: 15 },
+    );
+    const resolveRelease = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: targetTurn,
+        subject: release,
+        fills: [targetFill, attackRoll, ...fills],
+      });
+    const hole = requireResultHole(resolveRelease([]), "rolledDice");
+    const [option] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    const damageRoll = damageRollFillWithGroups(hole, [[5, 5]]);
+    expect(
+      targetHp(
+        resolveRelease([
+          {
+            ...damageRoll,
+            spellDamageRollAbilityModifiers: [
+              {
+                procedureRef: option.procedureRef,
+                groupIndex: option.groupIndex,
+              },
+            ],
+          },
+        ]),
+      ),
+    ).toBe(TARGET_HP - 13);
+    // The release offers no Empowered Spell reroll, so it rejects one.
+    expect(
+      resolveRelease([
+        {
+          ...damageRoll,
+          spellDamageReroll: {
+            kind: "reroll",
+            effectKind: "damage_dice_reroll",
+            dice: [
+              { original: DieRollResult(5), replacement: DieRollResult(9) },
+            ],
+          },
+        },
+      ]),
+    ).toMatchObject({ tag: "invalid" });
+  });
+
+  test("keeps the offered modifiers but not their labels on the mechanical frontier", () => {
+    const { result } = fireBoltDamageRoll(affinityCaster("fire").session, 15);
+    if (result.tag !== "needsHoles") throw new Error("Expected a damage hole.");
+    const frontier = battleMechanicalFrontier({
+      result: result.frontier,
+      acceptedFills: [],
+    });
+    if (
+      Result.isFailure(frontier) ||
+      frontier.success.kind !== "ordinaryHoles"
+    ) {
+      throw new Error("Expected an ordinary mechanical frontier.");
+    }
+    const [hole] = frontier.success.holes;
+    const [option] =
+      hole !== undefined && "spellDamageRollAbilityModifiers" in hole
+        ? (hole.spellDamageRollAbilityModifiers ?? [])
+        : [];
+    expect(option).toMatchObject({ groupIndex: 0, abilityModifier: 3 });
+    expect(option).not.toHaveProperty("label");
+  });
+
+  test("compares chosen modifiers as a multiset of rolls", () => {
+    const { hole } = fireBoltDamageRoll(affinityCaster("fire").session, 15);
+    const [option] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    const damageRoll = damageRollFillWithGroups(hole, [[5, 5]]);
+    const chosen = { procedureRef: option.procedureRef, groupIndex: Index(0) };
+    const withChoice = {
+      ...damageRoll,
+      spellDamageRollAbilityModifiers: [chosen],
+    } as const;
+    expect(battleContinuationFillEquals(withChoice, withChoice)).toBe(true);
+    expect(battleContinuationFillEquals(withChoice, damageRoll)).toBe(false);
+    expect(
+      battleContinuationFillEquals(withChoice, {
+        ...damageRoll,
+        spellDamageRollAbilityModifiers: [{ ...chosen, groupIndex: Index(1) }],
+      }),
+    ).toBe(false);
   });
 });
