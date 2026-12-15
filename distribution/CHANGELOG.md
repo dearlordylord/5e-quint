@@ -39,7 +39,8 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   reject the field. Elemental Affinity is now supported as a profile subset;
   its deferred mechanics are spell attacks against objects, other spell damage
   owners such as Cloudkill's cast damage, a lasting spell's later-turn damage
-  rolls and reaction spells' damage rolls.
+  rolls and reaction spells' damage rolls. ASSUMPTIONS.md A95 records which
+  rolls count as the casting's.
 
 - Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
   Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and

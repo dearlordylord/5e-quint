@@ -74,6 +74,8 @@ export function spellDamageRollAbilityModifierOptions(
   rollDamageTypes: readonly DamageType[],
   spellDamageTypes: readonly DamageType[] = rollDamageTypes,
 ): ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption> | null {
+  // Only a casting's own rolls offer these, with the damage type the spell
+  // deals after Transmuted Spell (ASSUMPTIONS.md A95).
   if (caster?.origin.kind !== "character") return null;
   const abilityScores = caster.origin.d20Statistics.abilityScores;
   const options = spellDamageRollAbilityModifierBindings(
