@@ -268,14 +268,14 @@ function admitCompelledFleeMovement(
     };
   }
   /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed fill: a compelled flee behavior Movement value must carry the fastest-available moving-away route facts required by that command. */
+  /* v8 ignore start -- @preserve -- Malformed fill: a compelled flee behavior Movement value must carry the table's moving-away route facts. */
   if (movementFill.value.compelledFlee === undefined) {
     return {
       tag: "invalid",
       result: invalidResult(
         input.state,
         "invalidFill",
-        "compelled flee behavior requires caller-supplied fastest-available moving-away route facts.",
+        "compelled flee behavior requires caller-supplied moving-away route facts.",
       ),
     };
   }
@@ -299,7 +299,7 @@ function admitCompelledFleeMovement(
     };
   }
   /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed fill: compelled flee behavior requires the route to consume the selected remaining Movement budget exactly. */
+  /* v8 ignore start -- @preserve -- Malformed fill: Command's Flee requires the route to consume the selected remaining Movement budget exactly. */
   if (
     routeLength === "remainingMovement" &&
     movement.movement.movementCostFeet !== movementBudgetFeet
@@ -309,7 +309,7 @@ function admitCompelledFleeMovement(
       result: invalidResult(
         input.state,
         "invalidFill",
-        "compelled flee behavior must spend the selected remaining Movement budget.",
+        "Command's Flee must spend the selected remaining Movement budget.",
       ),
     };
   }
@@ -400,7 +400,7 @@ export function pendingCompelledBehaviorObligationIssue(
   state: BattleState,
   subject: BattleSubject,
 ): string | null {
-  if (isActiveInterruptSubject(state, subject)) return null;
+  if (compelledBehaviorObligationDoesNotBind(state, subject)) return null;
   const actorId = battleSubjectActorId(subject);
   const pendingEffects = compelledNextTurnBehaviorEffectsForActor(
     state,
@@ -418,6 +418,33 @@ export function pendingCompelledBehaviorObligationIssue(
     : "A pending compelled behavior effect must be resolved before other battle subjects.";
 }
 
+/**
+ * Subjects discovery offers beside a compelled turn's follow-up: the table's
+ * report of another creature's readied trigger, and the creature's
+ * start-of-turn save to escape a persistent area's condition.
+ */
+const COMPELLED_TURN_SIDE_COMMANDS = [
+  "reportReadyTrigger",
+  "persistentAreaSaveConditionEscapeSave",
+] as const;
+
+/**
+ * A compelled behavior binds only once its creature's turn has started (until
+ * then Start Turn is the only subject), and it leaves the active interrupt and
+ * the side subjects offered with the compelled follow-up free.
+ */
+function compelledBehaviorObligationDoesNotBind(
+  state: BattleState,
+  subject: BattleSubject,
+): boolean {
+  return (
+    state.currentTurnStart !== "started" ||
+    isActiveInterruptSubject(state, subject) ||
+    (subject.tag === "runtimeCommand" &&
+      COMPELLED_TURN_SIDE_COMMANDS.some((side) => side === subject.command))
+  );
+}
+
 function isActiveInterruptSubject(
   state: BattleState,
   subject: BattleSubject,
@@ -430,6 +457,11 @@ function isActiveInterruptSubject(
   );
 }
 
+/**
+ * Whether the follow-up answers a pending effect. Command's orders come first:
+ * a move-away condition is answered only on a turn with no Command order
+ * pending, as discovery offers it.
+ */
 function followUpAnswersPendingEffect(
   subject: CompelledBehaviorFollowUpSubject,
   pendingEffects: readonly CompelledNextTurnBehaviorEffect[],
@@ -444,6 +476,7 @@ function followUpAnswersPendingEffect(
           subject.command && answersEffect(effect),
     ) ||
     (subject.command === "executeCompelledFlee" &&
+      pendingEffects.length === 0 &&
       moveAwayEffects.some(answersEffect))
   );
 }

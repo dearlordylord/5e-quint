@@ -1004,7 +1004,9 @@ may be shorter than its remaining movement when that is as far as it can get,
 and the table may give no route when it can get no farther. Its turn then
 ends. Damage that ends the effect partway, such as an Opportunity Attack,
 lets it finish the route and keep the rest of its turn. Its targets need no
-sight: any Undead of the Cleric's choice within 30 feet qualifies.
+sight: any Undead of the Cleric's choice within 30 feet qualifies. A turned
+creature that also has a Command order for that turn follows the order
+instead, and moves away again on its next turn.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 2: Channel
 Divinity", Turn Undead: "Each Undead of your choice within 30 feet of you must
@@ -1018,6 +1020,11 @@ takes the table's route. Since an Incapacitated creature has nothing else to
 do with its turn, the model ends it after the move. The rules don't say what
 happens to a move in progress when the effect ends; the model completes the
 declared route, as it does for other movement an Opportunity Attack
-interrupts.
+interrupts. The rules don't say which wins when a turned creature is also
+under Command (`.references/srd-5.2.1/spells.md`, Command: the target must
+"follow the command on its next turn", for example Flee: "The target spends
+its turn moving away from you by the fastest available means"); the two can
+pull toward different casters. The model lets Command's one-turn order win,
+as it already handles Command's orders before any other turn behavior.
 
 [Move-away resolution](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).

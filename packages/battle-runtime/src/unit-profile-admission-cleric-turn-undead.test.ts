@@ -17,20 +17,27 @@ import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-red
 import { combatantCanSee } from "./battle-reducer/creature-state-leaves.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
+  applyIsolatedHpDamageForTest,
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
+  battleEffectExecutionRefForTest,
   battleFrontierInterruptDecisionForState,
+  battleProcedureExecutionRefForTest,
   characterAttackSubjectForTest,
   characterBattleFeatureInitForTest,
   characterSeed,
+  deathSavingThrowFill,
   opportunityAttackProcedureSelectionForTest,
   reactionChoiceWithSubject,
+  readyDeclarationFillForTest,
   requireCharacterUnitProcedureRefForTest,
   savingThrowOutcomeFill,
+  startTurn,
   testCharacterD20Statistics,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import type {
+  BattleActiveEffect,
   BattleFill,
   BattleHole,
   BattleProcedureExecutionRef,
@@ -80,6 +87,7 @@ const unseenGhoulId = combatantId("turn-undead-unseen-ghoul");
 const skeletonId = combatantId("turn-undead-skeleton");
 const goblinId = combatantId("turn-undead-goblin");
 const allyId = combatantId("turn-undead-ally");
+const dyingAllyId = combatantId("turn-undead-dying-ally");
 
 type Outcome = {
   readonly targetId: CombatantId;
@@ -476,7 +484,173 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
       movementFeet(30),
     );
   });
+
+  test("lets a turned Undead start a turn that follows a death", () => {
+    const session = turnUndeadBattle([
+      characterCreature({
+        combatantId: dyingAllyId,
+        displayName: "Dying ally",
+        initiative: 15,
+        currentHp: 20,
+        maxHp: 20,
+      }),
+    ]);
+    const resolved = withDyingCombatant(
+      turnUndead(session, [failed(zombieId)]),
+      dyingAllyId,
+    );
+    const waiting = endTurn({ state: resolved, actorId: spellCasterId });
+    if (waiting.tag !== "needsHoles") {
+      throw new Error("Expected the dying ally's Death Saving Throw.");
+    }
+    const afterDeath = recordResolvedState(
+      endTurn({
+        state: waiting.state,
+        actorId: spellCasterId,
+        fills: [
+          deathSavingThrowFill(
+            requireResultHole(waiting, "deathSavingThrow"),
+            6,
+          ),
+        ],
+      }),
+    );
+    const started = recordResolvedState(
+      startTurn({ state: afterDeath, actorId: zombieId }),
+    );
+
+    expect(snapshotBattle(afterDeath).currentActorId).toBe(zombieId);
+    expect(
+      discoverBattleActCandidates(afterDeath).map(({ subject }) => subject),
+    ).toEqual([
+      { tag: "runtimeCommand", actorId: zombieId, command: "startTurn" },
+    ]);
+    expect(requireFleeAct(started).subject.actorId).toBe(zombieId);
+  });
+
+  test("lets the table report a readied trigger on a turned Undead's turn", () => {
+    let state = fleeAll(turnedZombieTurn());
+    for (const actorId of [unseenGhoulId, skeletonId, goblinId]) {
+      state = recordResolvedState(endTurn({ state, actorId }));
+    }
+    state = recordResolvedState(
+      endTurn({ state: readyDodge(state), actorId: allyId }),
+    );
+    const zombieTurn = recordResolvedState(
+      endTurn({ state, actorId: spellCasterId }),
+    );
+    const report = {
+      tag: "runtimeCommand" as const,
+      actorId: zombieId,
+      command: "reportReadyTrigger" as const,
+      readiedActorId: allyId,
+    };
+
+    expect(
+      discoverBattleActCandidates(zombieTurn).map(({ subject }) => subject),
+    ).toEqual([report, requireFleeAct(zombieTurn).subject]);
+    expect(
+      resolveBattleSubject({ state: zombieTurn, subject: report, fills: [] }),
+    ).toMatchObject({ tag: "needsHoles" });
+  });
+
+  test("follows a Command order before the move away", () => {
+    const zombieTurn = turnedZombieTurn();
+    const commanded = withCommandFlee(zombieTurn, zombieId);
+    const turnUndeadFlee = requireFleeAct(zombieTurn);
+    const flee = requireFleeAct(commanded);
+
+    expect(
+      discoverBattleActCandidates(commanded).map(({ subject }) => subject),
+    ).toEqual([flee.subject]);
+    expect(flee.subject.effectRef).toBe(
+      battleEffectExecutionRefForTest("turn-undead-command-flee"),
+    );
+    expect(
+      resolveBattleSubject({
+        state: commanded,
+        subject: turnUndeadFlee.subject,
+        fills: [
+          executeCompelledFleeMovementFill(
+            requireHole(turnUndeadFlee.initialHoles, "movement"),
+            { distanceFeet: 10, provokedOpportunityAttacks: [] },
+          ),
+        ],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+  });
 });
+
+function withDyingCombatant(
+  state: BattleState,
+  targetId: CombatantId,
+): BattleState {
+  const target = requireCombatant(state, targetId);
+  const atZero = applyIsolatedHpDamageForTest(target, Number(target.hp), {
+    deathFailuresAtZeroHp: 1,
+  });
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(
+      targetId,
+      applyIsolatedHpDamageForTest(atZero, 1, { deathFailuresAtZeroHp: 2 }),
+    ),
+  };
+}
+
+function readyDodge(state: BattleState): BattleState {
+  const ready = discoverBattleActCandidates(state).find(
+    ({ subject }) => subject.tag === "action" && subject.action === "ready",
+  );
+  const declaration = ready?.initialHoles[0];
+  if (ready === undefined || declaration?.kind !== "readyDeclaration") {
+    throw new Error("Expected the ally's Ready declaration.");
+  }
+  const dodge = declaration.responseChoices.find(
+    (response) =>
+      response.kind === "action" &&
+      response.subject.tag === "action" &&
+      response.subject.action === "dodge",
+  );
+  if (dodge === undefined) throw new Error("Expected a Dodge response.");
+  return recordResolvedState(
+    resolveBattleSubject({
+      state,
+      subject: ready.subject,
+      fills: [
+        readyDeclarationFillForTest(declaration, "the zombie moves", dodge),
+      ],
+    }),
+  );
+}
+
+function withCommandFlee(
+  state: BattleState,
+  targetId: CombatantId,
+): BattleState {
+  const target = requireCombatant(state, targetId);
+  const effect = {
+    kind: "compelledNextTurnBehavior",
+    effectRef: battleEffectExecutionRefForTest("turn-undead-command-flee"),
+    sourceCombatantId: allyId,
+    sourceProcedureRef: battleProcedureExecutionRefForTest(
+      "turn-undead-command-flee",
+    ),
+    option: "flee",
+    expiresAt: {
+      kind: "endOfTurn",
+      combatantId: targetId,
+      round: state.initiative.round,
+    },
+  } as const satisfies BattleActiveEffect;
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(targetId, {
+      ...target,
+      activeEffects: [...target.activeEffects, effect],
+    }),
+  };
+}
 
 function turnedZombieTurn(): BattleState {
   const session = turnUndeadBattle();
@@ -537,7 +711,9 @@ function turned(state: BattleState, targetId: CombatantId): boolean {
   );
 }
 
-function turnUndeadBattle(): BattleRuntimeSession {
+function turnUndeadBattle(
+  extraCombatants: readonly ReturnType<typeof characterCreature>[] = [],
+): BattleRuntimeSession {
   const clericLevel = classLevel(2);
   const undead = statBlockWithCreatureType("undead");
   const unseenGhoul = statBlockCreature({
@@ -594,6 +770,7 @@ function turnUndeadBattle(): BattleRuntimeSession {
         currentHp: 20,
         maxHp: 20,
       }),
+      ...extraCombatants,
     ],
   });
   if (Result.isFailure(result)) {

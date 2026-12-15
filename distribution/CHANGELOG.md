@@ -27,7 +27,8 @@ creatureTypes }`; `onFail` names its `conditions`, a `duration` with the
   from the Cleric as it can get (any length up to its remaining movement, or
   no fill when it can get no farther), and its turn then ends. Damage that
   ends the effect mid-route, such as an Opportunity Attack, lets the creature
-  finish the route and keep the rest of its turn. ASSUMPTIONS.md A96 records
+  finish the route and keep the rest of its turn. A turned creature that also
+  has a Command order follows the order that turn. ASSUMPTIONS.md A96 records
   these readings. Dead creatures are no longer offered as targets of either
   feature.
 

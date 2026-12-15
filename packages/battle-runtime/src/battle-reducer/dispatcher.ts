@@ -908,7 +908,7 @@ function battleSubjectObligationAdmissionResult(
   }
   const compelledBehaviorObligationIssue =
     pendingCompelledBehaviorObligationIssue(input.state, input.subject);
-  /* v8 ignore start -- @preserve -- Defensive stale-subject rejection: rediscovery exposes the pending Command obligation instead of unrelated subjects. */
+  /* v8 ignore start -- @preserve -- Defensive stale-subject rejection: rediscovery exposes only the pending compelled follow-up and the side subjects it leaves free. */
   if (compelledBehaviorObligationIssue !== null) {
     return invalidResult(
       input.state,
