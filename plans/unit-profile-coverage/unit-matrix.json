@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 571,
-      "numerator": 429,
-      "percent": "75.1%"
+      "denominator": 572,
+      "numerator": 430,
+      "percent": "75.2%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 659,
-      "numerator": 502,
+      "denominator": 660,
+      "numerator": 503,
       "percent": "76.2%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 503
+      "value": 504
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 269,
@@ -143,8 +143,8 @@
       "percent": "95.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 503,
-      "numerator": 503,
+      "denominator": 504,
+      "numerator": 504,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -188,9 +188,9 @@
       "percent": "92.6%"
     },
     "supportedProfileCoverage": {
-      "denominator": 430,
+      "denominator": 431,
       "numerator": 269,
-      "percent": "62.6%"
+      "percent": "62.4%"
     }
   },
   "profiles": [
@@ -26033,8 +26033,8 @@
         "unsupportedOrOtherUnits": 79
       },
       {
-        "executableUnitDenominator": 144,
-        "installedUnitDenominator": 144,
+        "executableUnitDenominator": 145,
+        "installedUnitDenominator": 145,
         "kind": "class_feature",
         "label": "Class-feature Units",
         "profileFactDenominator": 209,
@@ -26044,7 +26044,7 @@
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
         "supportedProfileUnits": 132,
-        "unsupportedOrOtherUnits": 2
+        "unsupportedOrOtherUnits": 3
       }
     ]
   },
@@ -35924,6 +35924,29 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerer_draconic_spells.json",
       "unitId": "sorcerer_draconic_spells"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "future-owner-before-SDK character-sheet-runtime selected Elemental Affinity damage-type owner plus battle-runtime passive Resistance and spell damage-roll modifier owners",
+          "reason": "SRD Elemental Affinity chooses one of Acid, Cold, Fire, Lightning, or Poison, grants Resistance to that chosen damage type, and lets the Sorcerer add Charisma modifier to one damage roll of a spell that deals that damage type. The local SRD 5.2.1 text does not spend Sorcery Points for this feature. Existing passive damage Resistance support is scoped to fixed or species Draconic Ancestry facts, and existing spell damage owners do not admit a selected class-feature damage-type filter, one-roll-per-spell accounting, or a shared build-time damage-type binding across Resistance and the spell damage rider. A future owner must consume typed Surface facts for the selected Elemental Affinity feature, retain the single chosen damage type as a character-owned source fact, project target-side Resistance through the shared damage adjustment boundary, and project the optional Charisma modifier through the spell damage-roll owner without duplicating Spell Slot state, spell damage dice or totals, character ability state, damage adjustment state, Sorcery Point state, subclass selection state, or dispatching on Sorcerer, Draconic Sorcery, Elemental Affinity, or selected spell authored identity."
+        },
+        "reason": "Elemental Affinity is a level-6 Draconic Sorcery selected class-feature damage-type choice with two linked battle projections. The Surface catalog has no installed sorcerer_elemental_affinity feature record, selected Draconic Sorcery grants no level-6 feature Unit, and promoted owners do not yet bind one chosen Acid/Cold/Fire/Lightning/Poison damage type to both passive Resistance and the optional one-damage-roll Charisma modifier for qualifying spells. Keep this not-installed row closed as future-owner-before-SDK until that typed class-feature damage-affinity owner is promoted.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/sorcerer_elemental_affinity.json",
+      "unitId": "sorcerer_elemental_affinity"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

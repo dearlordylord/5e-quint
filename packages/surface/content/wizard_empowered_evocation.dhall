@@ -9,8 +9,11 @@ let empoweredEvocation =
 
       , mechanics =
           { family = "spell_damage_roll_ability_modifier"
-          , spellSourceClassName = "wizard"
-          , school = "evocation"
+          , spellFilter =
+              { kind = "class_spell_school"
+              , spellSourceClassName = "wizard"
+              , school = "evocation"
+              }
           , ability = "int"
           , damageRollCount = 1
           }

@@ -2397,6 +2397,7 @@ export function battleUnitForSelectedFeatureOption<
         ...unit,
         mechanics,
       }),
+      composite: (mechanics): ClassFeatureUnit => ({ ...unit, mechanics }),
     }),
   );
   return Result.succeed(chosenOptionUnit ?? unit);

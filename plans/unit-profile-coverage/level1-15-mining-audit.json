@@ -55,8 +55,8 @@
       "owner-evidence-required": 94
     },
     "rowsByCatalogAdmission": {
-      "installed": 1104,
-      "not-installed": 247
+      "installed": 1105,
+      "not-installed": 246
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 268,
@@ -21859,7 +21859,9 @@
       "subclassUnitId": "subclass_sorcerer_draconic_sorcery",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/sorcerer_elemental_affinity.json",
+          "state": "authored-record-present",
+          "unitId": "sorcerer_elemental_affinity"
         },
         "battleReadiness": {
           "state": "recorded",
@@ -21873,7 +21875,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "sorcerer_elemental_affinity"
         },
         "finalDisposition": "catalog-only/dead-for-now",

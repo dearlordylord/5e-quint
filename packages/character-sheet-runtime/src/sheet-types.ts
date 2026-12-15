@@ -82,6 +82,7 @@ import {
   type PointPoolResource,
   type ResourceExchangeSpend,
   type RestResetCadence,
+  type SpellDamageRollAbilityModifierMechanics,
   type UnitRecord,
   type UseCountResource,
 } from "@dnd/surface/surface/types";
@@ -693,9 +694,12 @@ export type CharacterSheetSelfRestoration = {
 export type CharacterSheetEmpoweredEvocation = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly spellSourceUnitId: UnitRecord["id"];
-  readonly school: "evocation";
-  readonly damageRollAbility: "int";
-  readonly damageRollCount: 1;
+  readonly school: Extract<
+    SpellDamageRollAbilityModifierMechanics["spellFilter"],
+    { readonly kind: "class_spell_school" }
+  >["school"];
+  readonly damageRollAbility: SpellDamageRollAbilityModifierMechanics["ability"];
+  readonly damageRollCount: SpellDamageRollAbilityModifierMechanics["damageRollCount"];
   readonly damageRollModifier: AbilityModifier;
 };
 

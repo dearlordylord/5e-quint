@@ -2467,6 +2467,53 @@ describe("Character Sheet battle handoff", () => {
     },
   );
 
+  test("admits the chosen SRD Elemental Affinity damage type as its composite option", () => {
+    const elementalAffinityId = authoredUnitId("sorcerer_elemental_affinity");
+    const projection = characterBattleSupportProjection(
+      {
+        ...build,
+        features: [
+          {
+            kind: "selectedClassChoice",
+            selectedFromUnitId: elementalAffinityId,
+            unitId: elementalAffinityId,
+            selectedOption: {
+              kind: "classFeatureOption",
+              optionId: creationChoiceOptionId("fire"),
+            },
+          },
+        ],
+      } satisfies FixtureBuild,
+      unitLibrary,
+      [],
+    );
+    if (Result.isFailure(projection)) {
+      throw new Error("Expected the chosen Elemental Affinity to be admitted.");
+    }
+    expect(
+      projection.success.unitRefs.find(
+        ({ unit }) => unit.id === elementalAffinityId,
+      ),
+    ).toMatchObject({
+      unit: {
+        mechanics: {
+          family: "composite",
+          parts: [
+            {
+              family: "passive",
+              grants: [{ kind: "grant_resistance", damageType: "fire" }],
+            },
+            {
+              family: "spell_damage_roll_ability_modifier",
+              spellFilter: { kind: "deals_damage_type", damageType: "fire" },
+              ability: "cha",
+            },
+          ],
+        },
+      },
+    });
+  });
+
   test("propagates support-profile selection, source-fact, and catalog failures", () => {
     const initBuild = (candidateBuild: FixtureBuild, catalog = unitLibrary) =>
       battleCreatureInitFromCharacterBuild({

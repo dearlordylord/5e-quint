@@ -351,6 +351,55 @@ test("Cleric level 7 gains Blessed Strikes and retains the chosen non-passive op
   }
 });
 
+test("Draconic Sorcerer level 6 gains Elemental Affinity and retains the chosen damage type", () => {
+  const sorcerer = success(
+    classUnitIdFromUnitId({
+      unitLibrary,
+      classUnitId: unitId("class_sorcerer"),
+    }),
+  );
+  const five = buildFor("sorcerer", 5);
+  // The level 6 gain must make the choice, from the five dragon damage types.
+  expect(listPreparedClassLevelGain(sorcerer, five, [])).toMatchObject({
+    _tag: "Failure",
+    failure: { code: "invalidClassLevelChoices" },
+  });
+  expect(
+    listPreparedClassLevelGain(sorcerer, five, [
+      {
+        kind: "unitChoice",
+        featureUnitId: unitId("sorcerer_elemental_affinity"),
+        choiceKey: "elemental_affinity",
+        optionIds: [creationChoiceOptionId("thunder")],
+      },
+    ]),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { code: "invalidClassLevelChoices" },
+  });
+  for (const optionId of ["acid", "cold", "fire", "lightning", "poison"]) {
+    const six = success(
+      listPreparedClassLevelGain(sorcerer, five, [
+        {
+          kind: "unitChoice",
+          featureUnitId: unitId("sorcerer_elemental_affinity"),
+          choiceKey: "elemental_affinity",
+          optionIds: [creationChoiceOptionId(optionId)],
+        },
+      ]),
+    );
+    expect(six.features).toContainEqual({
+      kind: "selectedClassChoice",
+      unitId: unitId("sorcerer_elemental_affinity"),
+      selectedFromUnitId: unitId("sorcerer_elemental_affinity"),
+      selectedOption: {
+        kind: "classFeatureOption",
+        optionId: creationChoiceOptionId(optionId),
+      },
+    });
+  }
+});
+
 test("plain list-prepared class gains reject an omitted newly earned spell", () => {
   const cleric = success(
     classUnitIdFromUnitId({ unitLibrary, classUnitId: unitId("class_cleric") }),

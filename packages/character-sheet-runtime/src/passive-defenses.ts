@@ -14,6 +14,7 @@ import {
 import type {
   DamageType,
   DruidCircleLandChoice,
+  SpellDamageRollAbilityModifierMechanics,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import { Result, Option } from "effect";
@@ -229,6 +230,24 @@ export function removeSelfRestorationConditionAtTurnEnd<
   });
 }
 
+type ClassSpellSchoolDamageRollModifier = {
+  readonly mechanics: SpellDamageRollAbilityModifierMechanics;
+  readonly spellFilter: Extract<
+    SpellDamageRollAbilityModifierMechanics["spellFilter"],
+    { readonly kind: "class_spell_school" }
+  >;
+};
+
+/** A spell damage roll modifier that names a class's spells of one school. */
+function classSpellSchoolDamageRollModifier(
+  mechanics: CharacterSheetClassFeatureFacts["mechanics"],
+): ClassSpellSchoolDamageRollModifier | null {
+  return mechanics.family === "spell_damage_roll_ability_modifier" &&
+    mechanics.spellFilter.kind === "class_spell_school"
+    ? { mechanics, spellFilter: mechanics.spellFilter }
+    : null;
+}
+
 export function empoweredEvocationDamageRollModifier(input: {
   readonly sheet: CharacterSheet<SheetBuildHistory>;
   readonly unitLibrary: UnitCatalog;
@@ -248,28 +267,28 @@ export function empoweredEvocationDamageRollModifier(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
+  const modifier = classSpellSchoolDamageRollModifier(
+    featureOwned.success.mechanics,
+  );
   /* v8 ignore start -- @preserve -- The owned feature Unit failed the exact spell-damage modifier profile used to admit this operation. */
-  if (
-    featureOwned.success.mechanics.family !==
-    "spell_damage_roll_ability_modifier"
-  ) {
+  if (modifier === null) {
     return characterSheetIssue(
       "Empowered Evocation requires supported spell damage roll modifier facts.",
     );
   }
   /* v8 ignore stop -- @preserve */
-  const mechanics = featureOwned.success.mechanics;
+  const { mechanics, spellFilter } = modifier;
   const spellSourceUnit = input.unitLibrary.getUnit(input.spellSourceUnitId);
   if (
     Option.isNone(spellSourceUnit) ||
     spellSourceUnit.value.kind !== "class" ||
-    spellSourceUnit.value.className !== mechanics.spellSourceClassName
+    spellSourceUnit.value.className !== spellFilter.spellSourceClassName
   ) {
     return characterSheetIssue(
       "Empowered Evocation requires Wizard Spell Access.",
     );
   }
-  if (input.spell.mechanics.school !== mechanics.school) {
+  if (input.spell.mechanics.school !== spellFilter.school) {
     return characterSheetIssue(
       "Empowered Evocation requires an Evocation Spell Definition.",
     );
@@ -306,7 +325,7 @@ export function empoweredEvocationDamageRollModifier(input: {
   return Result.succeed({
     sourceUnitId: EMPOWERED_EVOCATION_UNIT_ID,
     spellSourceUnitId: input.spellSourceUnitId,
-    school: mechanics.school,
+    school: spellFilter.school,
     damageRollAbility: mechanics.ability,
     damageRollCount: mechanics.damageRollCount,
     damageRollModifier: abilityModifier(

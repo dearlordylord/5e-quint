@@ -706,8 +706,9 @@ const FeatureChoiceSelectionRepeatabilitySchema = Schema.Union([
 
 /**
  * What a chosen class feature option does: passive grants the character build
- * folds in, or an on-hit trigger or cantrip damage modifier the battle runs
- * (SRD 5.2.1 classes.md: Blessed Strikes, Elemental Fury).
+ * folds in, an on-hit trigger or cantrip damage modifier the battle runs, or
+ * several such parts together (SRD 5.2.1 classes.md: Blessed Strikes,
+ * Elemental Fury, Elemental Affinity).
  */
 const ClassFeatureAcquisitionOptionMechanicsSchema = Schema.Union([
   Schema.suspend(() => PassiveMechanicsSchema).pipe(
@@ -720,6 +721,9 @@ const ClassFeatureAcquisitionOptionMechanicsSchema = Schema.Union([
     Schema.annotate({
       identifier: "ClassCantripDamageAbilityModifierMechanics",
     }),
+  ),
+  Schema.suspend(() => CompositeClassFeatureMechanicsSchema).pipe(
+    Schema.annotate({ identifier: "CompositeClassFeatureMechanics" }),
   ),
 ]);
 
@@ -1208,6 +1212,40 @@ type ClassCantripDamageAbilityModifierMechanicsCodec = Schema.Struct<
 export const ClassCantripDamageAbilityModifierMechanicsSchema: ClassCantripDamageAbilityModifierMechanicsCodec =
   Schema.Struct(classCantripDamageAbilityModifierMechanicsFields);
 
+/**
+ * The spells whose damage rolls a spell damage roll ability modifier applies
+ * to: a class's spells of one school (SRD 5.2.1 classes.md: Empowered
+ * Evocation), or any spell that deals one damage type (Elemental Affinity).
+ */
+export const SpellDamageRollAbilityModifierSpellFilterSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("class_spell_school"),
+    spellSourceClassName: ClassNameSchema,
+    school: SpellSchoolSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("deals_damage_type"),
+    damageType: DamageTypeSchema,
+  }),
+]);
+
+/**
+ * When the caster casts a spell the filter admits, they can add an ability
+ * modifier to one damage roll of that spell (SRD 5.2.1 classes.md: Empowered
+ * Evocation, Elemental Affinity).
+ */
+const spellDamageRollAbilityModifierMechanicsFields = codecFields({
+  family: Schema.Literal("spell_damage_roll_ability_modifier"),
+  spellFilter: SpellDamageRollAbilityModifierSpellFilterSchema,
+  ability: AbilitySchema,
+  damageRollCount: Schema.Literal(1),
+});
+type SpellDamageRollAbilityModifierMechanicsCodec = Schema.Struct<
+  typeof spellDamageRollAbilityModifierMechanicsFields
+>;
+export const SpellDamageRollAbilityModifierMechanicsSchema: SpellDamageRollAbilityModifierMechanicsCodec =
+  Schema.Struct(spellDamageRollAbilityModifierMechanicsFields);
+
 const classFeatureComponentMechanicsMembers = codecMembers(
   RestTriggeredExhaustionReductionMechanicsSchema,
   Schema.suspend(() => PassiveMechanicsSchema).pipe(
@@ -1224,6 +1262,7 @@ const classFeatureComponentMechanicsMembers = codecMembers(
   Schema.suspend(() => ReactionRollOrDamageReductionMechanicsSchema).pipe(
     Schema.annotate({ identifier: "ReactionRollOrDamageReductionMechanics" }),
   ),
+  SpellDamageRollAbilityModifierMechanicsSchema,
 );
 type ClassFeatureComponentMechanicsCodec = Schema.Union<
   typeof classFeatureComponentMechanicsMembers
@@ -2715,19 +2754,6 @@ type PreparedSpellListExpansionMechanicsCodec = Schema.Struct<
 export const PreparedSpellListExpansionMechanicsSchema: PreparedSpellListExpansionMechanicsCodec =
   Schema.Struct(preparedSpellListExpansionMechanicsFields);
 
-const spellDamageRollAbilityModifierMechanicsFields = codecFields({
-  family: Schema.Literal("spell_damage_roll_ability_modifier"),
-  spellSourceClassName: Schema.Literal("wizard"),
-  school: Schema.Literal("evocation"),
-  ability: Schema.Literal("int"),
-  damageRollCount: Schema.Literal(1),
-});
-type SpellDamageRollAbilityModifierMechanicsCodec = Schema.Struct<
-  typeof spellDamageRollAbilityModifierMechanicsFields
->;
-export const SpellDamageRollAbilityModifierMechanicsSchema: SpellDamageRollAbilityModifierMechanicsCodec =
-  Schema.Struct(spellDamageRollAbilityModifierMechanicsFields);
-
 const combatTurnStartHeroicInspirationMechanicsFields = codecFields({
   family: Schema.Literal("combat_turn_start_heroic_inspiration"),
   trigger: Schema.Struct({
@@ -2803,7 +2829,6 @@ const classFeatureMechanicsMembers = codecMembers(
   FeatureAugmentMechanicsSchema,
   ChosenPreparedSpellAccessMechanicsSchema,
   PreparedSpellRestReplacementMechanicsSchema,
-  SpellDamageRollAbilityModifierMechanicsSchema,
   CombatTurnStartHeroicInspirationMechanicsSchema,
 );
 type ClassFeatureMechanicsCodec = Schema.Union<
@@ -2883,7 +2908,6 @@ const wizardClassFeatureMechanicsMembers = codecMembers(
   ResourceRecoveryMechanicsSchema,
   WizardSpellbookLearningMechanicsSchema,
   PotentCantripMechanicsSchema,
-  SpellDamageRollAbilityModifierMechanicsSchema,
 );
 type WizardClassFeatureMechanicsCodec = Schema.Union<
   typeof wizardClassFeatureMechanicsMembers

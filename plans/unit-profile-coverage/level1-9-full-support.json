@@ -8336,6 +8336,43 @@
     },
     {
       "catalogStatus": "installed",
+      "claimTag": "unsupported-profile",
+      "closureKinds": [
+        "character-fact-and-runtime-detached-split"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "SRD Elemental Affinity chooses one of Acid, Cold, Fire, Lightning, or Poison, grants Resistance to that chosen damage type, and lets the Sorcerer add Charisma modifier to one damage roll of a spell that deals that damage type. The local SRD 5.2.1 text does not spend Sorcery Points for this feature. Existing passive damage Resistance support is scoped to fixed or species Draconic Ancestry facts, and existing spell damage owners do not admit a selected class-feature damage-type filter, one-roll-per-spell accounting, or a shared build-time damage-type binding across Resistance and the spell damage rider. A future owner must consume typed Surface facts for the selected Elemental Affinity feature, retain the single chosen damage type as a character-owned source fact, project target-side Resistance through the shared damage adjustment boundary, and project the optional Charisma modifier through the spell damage-roll owner without duplicating Spell Slot state, spell damage dice or totals, character ability state, damage adjustment state, Sorcery Point state, subclass selection state, or dispatching on Sorcerer, Draconic Sorcery, Elemental Affinity, or selected spell authored identity.",
+      "selectedIdentity": {
+        "reason": "Selected identity replay evidence is only required for supported profile claims.",
+        "status": "not-required"
+      },
+      "sourceRecordPath": "packages/surface/content/sorcerer_elemental_affinity.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted-no-battle-effect",
+          "catalogAdmissionState": "installed",
+          "category": "subclass feature",
+          "concept": "Sorcerer Elemental Affinity",
+          "finalDisposition": "catalog-only/dead-for-now",
+          "id": "srd521:classes:level-6:subclass-feature-grant:sorcerer_elemental_affinity",
+          "levelBand": "level-6",
+          "rowKind": "subclass-feature-grant",
+          "source": {
+            "lineEnd": 8677,
+            "lineStart": 8672,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        }
+      ],
+      "status": "closed-character-fact-and-runtime-detached-split",
+      "strictTargetClosed": true,
+      "unitId": "sorcerer_elemental_affinity"
+    },
+    {
+      "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
         "character-fact-and-runtime-detached-split"
@@ -10475,13 +10512,14 @@
       ]
     },
     {
-      "count": 4,
+      "count": 5,
       "description": "Character facts are owned while only runtime-detached adjudication remains.",
       "status": "closed-character-fact-and-runtime-detached-split",
       "unitIds": [
         "druid_druidic",
         "druid_wild_shape",
         "rogue_thieves_cant",
+        "sorcerer_elemental_affinity",
         "sorcerer_font_of_magic"
       ]
     },
@@ -10526,13 +10564,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 366,
+      "denominator": 367,
       "numerator": 213,
-      "percent": "58.2%"
+      "percent": "58%"
     },
     "strictTargetClosure": {
-      "denominator": 366,
-      "numerator": 366,
+      "denominator": 367,
+      "numerator": 367,
       "percent": "100%"
     }
   },
@@ -11495,47 +11533,6 @@
           }
         ],
         "unitId": "secret_chest"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "character-fact-and-runtime-detached-split",
-              "owner": "future-owner-before-SDK character-sheet-runtime selected Elemental Affinity damage-type owner plus battle-runtime passive Resistance and spell damage-roll modifier owners",
-              "reason": "SRD Elemental Affinity chooses one of Acid, Cold, Fire, Lightning, or Poison, grants Resistance to that chosen damage type, and lets the Sorcerer add Charisma modifier to one damage roll of a spell that deals that damage type. The local SRD 5.2.1 text does not spend Sorcery Points for this feature. Existing passive damage Resistance support is scoped to fixed or species Draconic Ancestry facts, and existing spell damage owners do not admit a selected class-feature damage-type filter, one-roll-per-spell accounting, or a shared build-time damage-type binding across Resistance and the spell damage rider. A future owner must consume typed Surface facts for the selected Elemental Affinity feature, retain the single chosen damage type as a character-owned source fact, project target-side Resistance through the shared damage adjustment boundary, and project the optional Charisma modifier through the spell damage-roll owner without duplicating Spell Slot state, spell damage dice or totals, character ability state, damage adjustment state, Sorcery Point state, subclass selection state, or dispatching on Sorcerer, Draconic Sorcery, Elemental Affinity, or selected spell authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Sorcerer Elemental Affinity",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-6",
-            "rowId": "srd521:classes:level-6:subclass-feature-grant:sorcerer_elemental_affinity",
-            "rowKind": "subclass-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-6 SRD pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "subclass feature",
-            "concept": "Sorcerer Elemental Affinity",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-6:subclass-feature-grant:sorcerer_elemental_affinity",
-            "levelBand": "level-6",
-            "rowKind": "subclass-feature-grant",
-            "source": {
-              "lineEnd": 8677,
-              "lineStart": 8672,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "sorcerer_elemental_affinity"
       },
       {
         "decision": "catalog-only/no-runtime-profile",
@@ -21809,7 +21806,7 @@
     },
     "rowsByStatus": {
       "not-applicable": 34,
-      "not-required": 91,
+      "not-required": 92,
       "witness-present": 241
     }
   },
@@ -23681,18 +23678,18 @@
     "groupsByClaimTag": {
       "profile-subset-supported": 62,
       "supported-profile": 213,
-      "unsupported-profile": 91
+      "unsupported-profile": 92
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
-      "closed-character-fact-and-runtime-detached-split": 4,
+      "closed-character-fact-and-runtime-detached-split": 5,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 44,
       "closed-runtime-detached-table-adjudication": 88,
       "supported-profile": 213
     },
-    "nonSupportedFrontier": 153,
-    "strictDenominator": 366
+    "nonSupportedFrontier": 154,
+    "strictDenominator": 367
   }
 }

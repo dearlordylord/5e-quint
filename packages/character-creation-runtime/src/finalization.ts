@@ -4917,7 +4917,7 @@ function selectedSorcererMetamagicOptionFeatures(input: {
 
 /**
  * The option chosen for a class feature acquisition choice whose mechanics the
- * build cannot fold in (an on-hit trigger or a cantrip damage modifier),
+ * build cannot fold in (an on-hit trigger, a damage modifier or a composite),
  * retained as a selected class choice so that they reach the battle. A passive
  * option's grants are folded into the build where it is finalized, and nothing
  * more is retained.
@@ -4950,8 +4950,9 @@ export function classFeatureAcquisitionOptionFeatures(
 
 /**
  * Whether a chosen acquisition option is retained in the build as a selected
- * class choice: its mechanics (an on-hit trigger or a cantrip damage modifier)
- * run in battle. A passive option's grants are folded into the build instead.
+ * class choice: its mechanics (an on-hit trigger, a damage modifier or a
+ * composite with such a part) run in battle. A passive option's grants are
+ * folded into the build instead.
  */
 function isRetainedClassFeatureAcquisitionOption(
   option: ClassFeatureAcquisitionChoiceMechanics["options"][number],
@@ -4961,6 +4962,7 @@ function isRetainedClassFeatureAcquisitionOption(
       passive: () => false,
       on_hit_trigger: () => true,
       class_cantrip_damage_ability_modifier: () => true,
+      composite: () => true,
     }),
   );
 }

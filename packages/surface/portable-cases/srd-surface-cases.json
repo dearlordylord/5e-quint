@@ -6981,6 +6981,10 @@
               {
                 "unitId": "sorcerer_draconic_spells",
                 "level": 3
+              },
+              {
+                "unitId": "sorcerer_elemental_affinity",
+                "level": 6
               }
             ],
             "provenance": {
@@ -11783,6 +11787,160 @@
             "rulesExcerpt": "# Classes\n## Sorcerer\n### Sorcerer Subclass: Draconic Sorcery\n#### Level 3: Draconic Spells\n\nWhen you reach a Sorcerer level specified in the Draconic Spells table, you thereafter always have the listed spells prepared.\n\n**Draconic Spells**\n\n<table>\n  <thead>\n    <tr>\n      <th>Sorcerer Level</th>\n      <th>Spells</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>3</td>\n      <td>Alter Self, Chromatic Orb, Command, Dragon's Breath</td>\n    </tr>\n    <tr>\n      <td>5</td>\n      <td>Fear, Fly</td>\n    </tr>\n    <tr>\n      <td>7</td>\n      <td>Arcane Eye, Charm Monster</td>\n    </tr>\n    <tr>\n      <td>9</td>\n      <td>Legend Lore, Summon Dragon</td>\n    </tr>\n  </tbody>\n</table>"
           },
           {
+            "id": "sorcerer_elemental_affinity",
+            "name": "Elemental Affinity",
+            "kind": "class_feature",
+            "acquiredAtLevel": 6,
+            "className": "sorcerer",
+            "mechanics": {
+              "family": "class_feature_acquisition_choice",
+              "choiceKey": "elemental_affinity",
+              "timing": "class_feature_acquisition",
+              "options": [
+                {
+                  "id": "acid",
+                  "displayName": "Acid",
+                  "mechanics": {
+                    "family": "composite",
+                    "parts": [
+                      {
+                        "family": "passive",
+                        "grants": [
+                          {
+                            "kind": "grant_resistance",
+                            "damageType": "acid"
+                          }
+                        ]
+                      },
+                      {
+                        "family": "spell_damage_roll_ability_modifier",
+                        "spellFilter": {
+                          "kind": "deals_damage_type",
+                          "damageType": "acid"
+                        },
+                        "ability": "cha",
+                        "damageRollCount": 1
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "cold",
+                  "displayName": "Cold",
+                  "mechanics": {
+                    "family": "composite",
+                    "parts": [
+                      {
+                        "family": "passive",
+                        "grants": [
+                          {
+                            "kind": "grant_resistance",
+                            "damageType": "cold"
+                          }
+                        ]
+                      },
+                      {
+                        "family": "spell_damage_roll_ability_modifier",
+                        "spellFilter": {
+                          "kind": "deals_damage_type",
+                          "damageType": "cold"
+                        },
+                        "ability": "cha",
+                        "damageRollCount": 1
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "fire",
+                  "displayName": "Fire",
+                  "mechanics": {
+                    "family": "composite",
+                    "parts": [
+                      {
+                        "family": "passive",
+                        "grants": [
+                          {
+                            "kind": "grant_resistance",
+                            "damageType": "fire"
+                          }
+                        ]
+                      },
+                      {
+                        "family": "spell_damage_roll_ability_modifier",
+                        "spellFilter": {
+                          "kind": "deals_damage_type",
+                          "damageType": "fire"
+                        },
+                        "ability": "cha",
+                        "damageRollCount": 1
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "lightning",
+                  "displayName": "Lightning",
+                  "mechanics": {
+                    "family": "composite",
+                    "parts": [
+                      {
+                        "family": "passive",
+                        "grants": [
+                          {
+                            "kind": "grant_resistance",
+                            "damageType": "lightning"
+                          }
+                        ]
+                      },
+                      {
+                        "family": "spell_damage_roll_ability_modifier",
+                        "spellFilter": {
+                          "kind": "deals_damage_type",
+                          "damageType": "lightning"
+                        },
+                        "ability": "cha",
+                        "damageRollCount": 1
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "poison",
+                  "displayName": "Poison",
+                  "mechanics": {
+                    "family": "composite",
+                    "parts": [
+                      {
+                        "family": "passive",
+                        "grants": [
+                          {
+                            "kind": "grant_resistance",
+                            "damageType": "poison"
+                          }
+                        ]
+                      },
+                      {
+                        "family": "spell_damage_roll_ability_modifier",
+                        "spellFilter": {
+                          "kind": "deals_damage_type",
+                          "damageType": "poison"
+                        },
+                        "ability": "cha",
+                        "damageRollCount": 1
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "classes.md#Level 6: Elemental Affinity"
+            },
+            "rulesExcerpt": "# Classes\n## Sorcerer\n### Sorcerer Subclass: Draconic Sorcery\n#### Level 6: Elemental Affinity\n\nYour draconic magic has an affinity with a damage type associated with dragons. Choose one of those types: Acid, Cold, Fire, Lightning, or Poison.\n\nYou have Resistance to that damage type, and when you cast a spell that deals damage of that type, you can add your Charisma modifier to one damage roll of that spell."
+          },
+          {
             "id": "warlock_eldritch_invocations",
             "name": "Eldritch Invocations",
             "kind": "class_feature",
@@ -12246,8 +12404,11 @@
             "className": "wizard",
             "mechanics": {
               "family": "spell_damage_roll_ability_modifier",
-              "spellSourceClassName": "wizard",
-              "school": "evocation",
+              "spellFilter": {
+                "kind": "class_spell_school",
+                "spellSourceClassName": "wizard",
+                "school": "evocation"
+              },
               "ability": "int",
               "damageRollCount": 1
             },
@@ -112770,6 +112931,10 @@
               {
                 "unitId": "sorcerer_draconic_spells",
                 "level": 3
+              },
+              {
+                "unitId": "sorcerer_elemental_affinity",
+                "level": 6
               }
             ],
             "provenance": {
@@ -116388,6 +116553,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[25].featureGrants[2].unitId",
+              "targetKind": "unit",
+              "targetId": "sorcerer_elemental_affinity",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[26].featureGrants[0].unitId",
               "targetKind": "unit",
               "targetId": "warlock_fiend_spells",
@@ -117663,6 +117835,13 @@
               "path": "$.units[25].featureGrants[1].unitId",
               "targetKind": "unit",
               "targetId": "sorcerer_draconic_spells",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[25].featureGrants[2].unitId",
+              "targetKind": "unit",
+              "targetId": "sorcerer_elemental_affinity",
               "relation": "unit-reference"
             },
             {

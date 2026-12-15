@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "c79ff629fd9fec399bba9aba969b3f5487e0d46fcc5ee35f7651c3c189c71c3b",
+  "schemaSha256": "1b424a26632dd4c8706bf81c96526e90f8884c3d9a68809bf31e2bd7d4e26711",
   "dependencyContractSha256": "0c4bd2e3e907456580b352eed7dd7080c82fb09ef710c53574530fca24def618",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "a9258daa04e2c764d939de2b24c3b4c368a1c1b49bbbc4e075ccdeabcd27b4ae",
+      "inputSha256": "f1734f7b797372141d573ca8effeb0548f296ffa5c4ed709b6737cfddc28e6af",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "64da634dba05a2b2986af52f9824473ae9eb0778c87fd7769089ffdc88092b31",
+      "inputSha256": "4e29942b80ee66b548b1e7ee3a30598b2b0483e563d0e6e0430ddf635d39a194",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -915,6 +915,13 @@
             "path": "$.units[25].featureGrants[1].unitId",
             "targetKind": "unit",
             "targetId": "sorcerer_draconic_spells",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[25].featureGrants[2].unitId",
+            "targetKind": "unit",
+            "targetId": "sorcerer_elemental_affinity",
             "relation": "unit-reference"
           },
           {

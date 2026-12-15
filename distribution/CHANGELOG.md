@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: the `spell_damage_roll_ability_modifier` family names the spells
+  it applies to as a `spellFilter`: `{ kind: "class_spell_school",
+spellSourceClassName, school }` (Empowered Evocation) or `{ kind:
+"deals_damage_type", damageType }`, and its `ability` may be any ability.
+  Draconic Sorcery gains Elemental Affinity (`sorcerer_elemental_affinity`) at
+  Sorcerer level 6: the `elemental_affinity` choice picks Acid, Cold, Fire,
+  Lightning or Poison, and each option is a `composite` of Resistance to that
+  type and that filter with Charisma. A class feature acquisition option may
+  now be a `composite`; the build retains it as a selected class choice and
+  folds in its passive parts' grants. Battles don't run Elemental Affinity
+  yet.
+
 - Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
   Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and
   `{ kind: "spell_outcome", on: "saving_throw_succeeded" }`, each with the

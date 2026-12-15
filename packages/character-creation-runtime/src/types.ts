@@ -173,6 +173,7 @@ export const UNIT_CHOICE_KEYS = [
   "primal_order",
   "blessed_strikes",
   "elemental_fury",
+  "elemental_affinity",
   "paladin_fighting_style",
   "ranger_fighting_style",
   "hunters_prey",
