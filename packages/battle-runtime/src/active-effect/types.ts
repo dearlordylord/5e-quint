@@ -490,7 +490,12 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
     readonly turnRestriction:
       | null
       | { readonly kind: "moveActionOrBonusAction" }
-      | { readonly kind: "cannotEndProneOnItself" };
+      | { readonly kind: "cannotEndProneOnItself" }
+      /**
+       * On each of its turns the creature moves as far from the effect's
+       * source as it can, and then its turn ends (Turn Undead).
+       */
+      | { readonly kind: "moveAwayFromSource" };
     /** The linked Incapacitated and Speed 0 consequences of Charmed. */
     readonly speed: null | { readonly kind: "zeroWhileCharmed" };
   };

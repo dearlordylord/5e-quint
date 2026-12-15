@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.magic-action-save-gated-condition
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH695-CLERIC-TURN-UNDEAD cleric_turn_undead
 import { combatantConditions } from "./active-effect/condition-ledger.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import {
@@ -15,8 +17,14 @@ import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-red
 import { combatantCanSee } from "./battle-reducer/creature-state-leaves.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
+  attackExecutionSelectionForSubjectForTest,
+  attackRollFill,
+  battleFrontierInterruptDecisionForState,
+  characterAttackSubjectForTest,
   characterBattleFeatureInitForTest,
   characterSeed,
+  opportunityAttackProcedureSelectionForTest,
+  reactionChoiceWithSubject,
   requireCharacterUnitProcedureRefForTest,
   savingThrowOutcomeFill,
   testCharacterD20Statistics,
@@ -38,18 +46,26 @@ import {
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   characterCreature,
+  interruptDecisionFill,
   requireHole,
+  requireResultHole,
   statBlockCreature,
   statBlockWithCreatureType,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { executeCompelledFleeMovementFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   battleId,
   battleUnitRefWithSupportProfiles,
   classLevel,
   combatantId,
+  difficultyClass,
+  discoverBattleActCandidates,
   discoverBattleActs,
   endTurn,
+  movementFeet,
+  resolveBattleInterrupt,
   resolveBattleSubject,
+  snapshotBattle,
   startBattle,
 } from "./unit-profile-admission.test-support.ts";
 import { battleMagicActionSaveGatedConditionSupportForUnit } from "./unit-feature-support.ts";
@@ -139,7 +155,7 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
         sourceCombatantId: spellCasterId,
         conditions: ["frightened", "incapacitated"],
         end: { kind: "anyDamageOrSourceIncapacitatedOrDead" },
-        turnRestriction: null,
+        turnRestriction: { kind: "moveAwayFromSource" },
         expiresAt: { kind: "duration", durationTicks: 10 },
       }),
     );
@@ -272,6 +288,243 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
     ).toBe("unsupported");
   });
 });
+
+describe("Turned Undead move away from the Cleric on their turns", () => {
+  test("offers a turned Undead only the move away, which ends its turn", () => {
+    const zombieTurn = turnedZombieTurn();
+    const flee = requireFleeAct(zombieTurn);
+    const fled = recordResolvedState(
+      resolveBattleSubject({
+        state: zombieTurn,
+        subject: flee.subject,
+        fills: [
+          executeCompelledFleeMovementFill(
+            requireHole(flee.initialHoles, "movement"),
+            { distanceFeet: 30, provokedOpportunityAttacks: [] },
+          ),
+        ],
+      }),
+    );
+
+    expect(
+      discoverBattleActCandidates(zombieTurn).map(({ subject }) => subject),
+    ).toEqual([flee.subject]);
+    expect(snapshotBattle(fled).currentActorId).toBe(unseenGhoulId);
+    expect(requireCombatant(fled, zombieId).movementSpentFeet).toBe(
+      movementFeet(30),
+    );
+    expect(turned(fled, zombieId)).toBe(true);
+  });
+
+  test("rejects any other subject", () => {
+    expect(
+      endTurn({ state: turnedZombieTurn(), actorId: zombieId }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "staleSubject",
+      message:
+        "A pending compelled behavior effect must be resolved before other battle subjects.",
+    });
+  });
+
+  test("accepts a shorter route when that is as far as the Undead can get", () => {
+    const zombieTurn = turnedZombieTurn();
+    const flee = requireFleeAct(zombieTurn);
+    const fled = recordResolvedState(
+      resolveBattleSubject({
+        state: zombieTurn,
+        subject: flee.subject,
+        fills: [
+          executeCompelledFleeMovementFill(
+            requireHole(flee.initialHoles, "movement"),
+            { distanceFeet: 10, provokedOpportunityAttacks: [] },
+          ),
+        ],
+      }),
+    );
+
+    expect(snapshotBattle(fled).currentActorId).toBe(unseenGhoulId);
+    expect(requireCombatant(fled, zombieId).movementSpentFeet).toBe(
+      movementFeet(10),
+    );
+    expect(turned(fled, zombieId)).toBe(true);
+  });
+
+  test("ends the turn in place when the table gives no route away", () => {
+    const zombieTurn = turnedZombieTurn();
+    const stayed = recordResolvedState(
+      resolveBattleSubject({
+        state: zombieTurn,
+        subject: requireFleeAct(zombieTurn).subject,
+        fills: [],
+      }),
+    );
+
+    expect(snapshotBattle(stayed).currentActorId).toBe(unseenGhoulId);
+    expect(requireCombatant(stayed, zombieId).movementSpentFeet).toBe(
+      movementFeet(0),
+    );
+    expect(turned(stayed, zombieId)).toBe(true);
+  });
+
+  test("ends the turn in place when the Undead can't move", () => {
+    const zombieTurn = turnedZombieTurn();
+    const grappled: BattleState = {
+      ...zombieTurn,
+      grapples: [
+        {
+          grapplerId: allyId,
+          targetId: zombieId,
+          escapeDc: difficultyClass(12),
+          reachFeet: movementFeet(5),
+          hand: "left",
+        },
+      ],
+    };
+    const flee = requireFleeAct(grappled);
+    const stayed = recordResolvedState(
+      resolveBattleSubject({
+        state: grappled,
+        subject: flee.subject,
+        fills: [],
+      }),
+    );
+
+    expect(flee.initialHoles).toEqual([]);
+    expect(snapshotBattle(stayed).currentActorId).toBe(unseenGhoulId);
+    expect(requireCombatant(stayed, zombieId).movementSpentFeet).toBe(
+      movementFeet(0),
+    );
+    expect(turned(stayed, zombieId)).toBe(true);
+  });
+
+  test("compels the Undead again on its next turn", () => {
+    let state = fleeAll(turnedZombieTurn());
+    for (const actorId of [unseenGhoulId, skeletonId, goblinId, allyId]) {
+      state = recordResolvedState(endTurn({ state, actorId }));
+    }
+    state = recordResolvedState(endTurn({ state, actorId: spellCasterId }));
+
+    expect(snapshotBattle(state).currentActorId).toBe(zombieId);
+    expect(requireFleeAct(state).subject).toMatchObject({
+      command: "executeCompelledFlee",
+      actorId: zombieId,
+    });
+  });
+
+  test("lets an Undead hit by an Opportunity Attack finish its move and keep its turn", () => {
+    const zombieTurn = turnedZombieTurn();
+    const flee = requireFleeAct(zombieTurn);
+    const fled = resolveBattleSubject({
+      state: zombieTurn,
+      subject: flee.subject,
+      fills: [
+        executeCompelledFleeMovementFill(
+          requireHole(flee.initialHoles, "movement"),
+          {
+            distanceFeet: 30,
+            provokedOpportunityAttacks: [
+              {
+                reactorId: allyId,
+                distanceFeet: movementFeet(5),
+                ...attackExecutionSelectionForSubjectForTest(
+                  characterAttackSubjectForTest(
+                    zombieTurn,
+                    allyId,
+                    "Unarmed Strike",
+                  ),
+                ),
+              },
+            ],
+          },
+        ),
+      ],
+    });
+    if (fled.tag !== "needsHoles") {
+      throw new Error("Expected the move away to open an Opportunity Attack.");
+    }
+    const reaction = requireResultHole(fled, "interruptDecision");
+    const choice = reactionChoiceWithSubject(
+      requireInterruptDecision(fled.state).choices,
+    );
+    const attack = resolveBattleInterrupt({
+      state: fled.state,
+      fill: interruptDecisionFill(reaction, {
+        kind: "resolve",
+        responderId: allyId,
+        choice: opportunityAttackProcedureSelectionForTest(choice),
+      }),
+    });
+    if (attack.tag !== "needsHoles") {
+      throw new Error("Expected the Opportunity Attack roll.");
+    }
+    const hit = resolveBattleSubject({
+      state: attack.state,
+      subject: choice.subject,
+      fills: [
+        attackRollFill(requireResultHole(attack, "attackRoll"), {
+          total: 20,
+          naturalD20: 15,
+        }),
+      ],
+    });
+    const afterHit = recordResolvedState(hit);
+
+    expect(turned(afterHit, zombieId)).toBe(false);
+    expect(snapshotBattle(afterHit).currentActorId).toBe(zombieId);
+    expect(requireCombatant(afterHit, zombieId).movementSpentFeet).toBe(
+      movementFeet(30),
+    );
+  });
+});
+
+function turnedZombieTurn(): BattleState {
+  const session = turnUndeadBattle();
+  const resolved = turnUndead(session, [failed(zombieId)]);
+  return recordResolvedState(
+    endTurn({ state: resolved, actorId: spellCasterId }),
+  );
+}
+
+function requireFleeAct(state: BattleState) {
+  const act = discoverBattleActCandidates(state).find(
+    (candidate) =>
+      candidate.subject.tag === "runtimeCommand" &&
+      candidate.subject.command === "executeCompelledFlee",
+  );
+  if (
+    act === undefined ||
+    act.subject.tag !== "runtimeCommand" ||
+    act.subject.command !== "executeCompelledFlee"
+  ) {
+    throw new Error("Expected the turned Undead's move away.");
+  }
+  return { ...act, subject: act.subject };
+}
+
+function fleeAll(state: BattleState): BattleState {
+  const flee = requireFleeAct(state);
+  return recordResolvedState(
+    resolveBattleSubject({
+      state,
+      subject: flee.subject,
+      fills: [
+        executeCompelledFleeMovementFill(
+          requireHole(flee.initialHoles, "movement"),
+          { distanceFeet: 30, provokedOpportunityAttacks: [] },
+        ),
+      ],
+    }),
+  );
+}
+
+function requireInterruptDecision(state: BattleState) {
+  const decision = battleFrontierInterruptDecisionForState(state);
+  if (decision === null || decision === undefined) {
+    throw new Error("Expected an interrupt decision.");
+  }
+  return decision;
+}
 
 function failed(targetId: CombatantId): Outcome {
   return { targetId, succeeded: false, withoutRoll: true };

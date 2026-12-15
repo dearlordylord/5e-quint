@@ -53,7 +53,10 @@ import {
   canSpendUnarmedStrikeActionResource,
   spendActionResourceAtIndex,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
+import {
+  type ReplayAddressableActiveEffect,
+  spellActiveEffectExecutionRef,
+} from "../effect-execution-ref.ts";
 import { Match, Result } from "effect";
 import type {
   BattleMovementSpeedKind,
@@ -175,7 +178,7 @@ import {
   compelledDropPositionHole,
   executeCompelledDropHeldObjectFactsHole,
   compelledNextTurnBehaviorEffectsForActor,
-  type CompelledNextTurnBehaviorEffect,
+  moveAwayConditionEffectsForActor,
 } from "./compelled-behavior-discovery.ts";
 import { dropProneAvailable } from "./drop-prone-policy.ts";
 import { weaponGripChangeActs } from "./weapon-grip.ts";
@@ -378,7 +381,10 @@ function compelledBehaviorPendingActs(input: {
   if (approachEffects.length > 0) {
     return compelledMovementActs(input, approachEffects, "approach");
   }
-  const fleeEffects = compelledBehaviorEffects("flee");
+  const fleeEffects = [
+    ...compelledBehaviorEffects("flee"),
+    ...moveAwayConditionEffectsForActor(input.state, input.actorId),
+  ];
   return fleeEffects.length > 0
     ? compelledMovementActs(input, fleeEffects, "flee")
     : null;
@@ -391,7 +397,7 @@ function compelledMovementActs(
     readonly tableEventActs: readonly BattleActDiscoveryCandidate[];
     readonly startTurnAreaControlActs: readonly BattleActDiscoveryCandidate[];
   },
-  effects: readonly CompelledNextTurnBehaviorEffect[],
+  effects: readonly ReplayAddressableActiveEffect[],
   option: "approach" | "flee",
 ): readonly BattleActDiscoveryCandidate[] {
   return [

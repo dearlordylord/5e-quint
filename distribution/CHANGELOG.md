@@ -21,8 +21,15 @@ creatureTypes }`; `onFail` names its `conditions`, a `duration` with the
   failed save gives Frightened and Incapacitated for 1 minute through a
   condition effect ending `anyDamageOrSourceIncapacitatedOrDead`: it ends when
   the creature takes damage, or once the Cleric has the Incapacitated
-  condition or is dead. The turned creature isn't yet made to move away on its
-  turns.
+  condition or is dead. The effect carries the new `moveAwayFromSource` turn
+  restriction: on each of its turns the creature is offered only
+  `executeCompelledFlee`, whose Movement fill gives the table's route as far
+  from the Cleric as it can get (any length up to its remaining movement, or
+  no fill when it can get no farther), and its turn then ends. Damage that
+  ends the effect mid-route, such as an Opportunity Attack, lets the creature
+  finish the route and keep the rest of its turn. ASSUMPTIONS.md A96 records
+  these readings. Dead creatures are no longer offered as targets of either
+  feature.
 
 - Breaking: the `spell_damage_roll_ability_modifier` family names the spells
   it applies to as a `spellFilter`: `{ kind: "class_spell_school",

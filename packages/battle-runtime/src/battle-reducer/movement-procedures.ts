@@ -1407,6 +1407,26 @@ export function resolveMoveAfterMovement(input: {
   if (movementEffects.tag !== "resolved") {
     return movementEffects;
   }
+  return settledMoveResult({
+    state: input.state,
+    movement: input.movement,
+    movementEffects,
+  });
+}
+
+/**
+ * The resolved result of a move whose movement effects have settled, with no
+ * other fills left to answer.
+ */
+export function settledMoveResult(input: {
+  readonly state: BattleState;
+  readonly movement: BattleResolvedMovement;
+  readonly movementEffects: Extract<
+    MovementEffectsAfterMovementResult,
+    { readonly tag: "resolved" }
+  >;
+}): BattleResolutionResult {
+  const { movementEffects } = input;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (movementEffects.remainingFills.length > 0) {
     return invalidResult(

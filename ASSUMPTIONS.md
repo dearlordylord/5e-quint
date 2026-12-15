@@ -995,3 +995,29 @@ reads the casting's own rolls, with the damage type the spell then deals, and
 leaves later turns' rolls out.
 
 [Offered modifiers and their resolution](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts).
+
+## A96: A turned creature moves as far as the table rules it can, then its turn ends
+
+**Assumption:** On each of its turns, a creature turned by Turn Undead must
+first move away from the Cleric along a route the table supplies. The route
+may be shorter than its remaining movement when that is as far as it can get,
+and the table may give no route when it can get no farther. Its turn then
+ends. Damage that ends the effect partway, such as an Opportunity Attack,
+lets it finish the route and keep the rest of its turn. Its targets need no
+sight: any Undead of the Cleric's choice within 30 feet qualifies.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 2: Channel
+Divinity", Turn Undead: "Each Undead of your choice within 30 feet of you must
+make a Wisdom saving throw. If the creature fails its save, it has the
+Frightened and Incapacitated conditions for 1 minute. For that duration, it
+tries to move as far from you as it can on its turns. This effect ends early
+on the creature if it takes any damage". `.references/srd-5.2.1/rules-glossary.md`,
+"Incapacitated": "You can't take any action, Bonus Action, or Reaction." The
+rules don't say how "as far from you as it can" is measured, so the model
+takes the table's route. Since an Incapacitated creature has nothing else to
+do with its turn, the model ends it after the move. The rules don't say what
+happens to a move in progress when the effect ends; the model completes the
+declared route, as it does for other movement an Opportunity Attack
+interrupts.
+
+[Move-away resolution](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).

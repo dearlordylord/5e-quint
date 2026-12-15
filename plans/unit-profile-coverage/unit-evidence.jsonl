@@ -708,3 +708,4 @@
 {"unitId":"cleric_blessed_strikes","evidence":{"tag":"selected-identity-replay","taskId":"U581-582","ownerPath":"packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts"}}
 {"unitId":"druid_elemental_fury","evidence":{"tag":"deterministic-admission-projection","taskId":"U581-582","ownerPath":"packages/character-battle-runtime/src/index.test.ts"}}
 {"unitId":"druid_elemental_fury","evidence":{"tag":"selected-identity-replay","taskId":"U581-582","ownerPath":"packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts"}}
+{"unitId":"cleric_turn_undead","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-CLERIC-TURN-UNDEAD","ownerPath":"packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"}}

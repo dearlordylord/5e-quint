@@ -1,8 +1,12 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-command-approach-route spell.invocation-command-drop-held-object spell.invocation-command-flee-route
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-command-approach-route spell.invocation-command-drop-held-object spell.invocation-command-flee-route unit-feature.magic-action-save-gated-condition
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMMAND.OPTION_AND_NEXT_TURN
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.TURN_UNDEAD
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE
 
-import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
+import {
+  type ReplayAddressableActiveEffect,
+  spellActiveEffectExecutionRef,
+} from "../effect-execution-ref.ts";
 import { Match } from "effect";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import type {
@@ -35,6 +39,7 @@ import { movementHole } from "./movement-holes.ts";
 import {
   parseBattleMovement,
   resolveMovementEffectsAfterMovement,
+  settledMoveResult,
 } from "./movement-procedures.ts";
 import {
   isEndTurnFillKind,
@@ -48,13 +53,17 @@ import {
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { applyExecuteCompelledGrovelProneToTarget } from "./spells-active-effects.ts";
-import type { CompelledNextTurnBehaviorEffect } from "./compelled-behavior-discovery.ts";
+import type {
+  CompelledNextTurnBehaviorEffect,
+  MoveAwayConditionEffect,
+} from "./compelled-behavior-discovery.ts";
 import {
   canonicalHeldObjectIdsForActor,
   compelledDropPositionHole,
   executeCompelledDropHeldObjectFactsHole,
   executeCompelledDropHeldObjectFactsHoleId,
   compelledNextTurnBehaviorEffectsForActor,
+  moveAwayConditionEffectsForActor,
 } from "./compelled-behavior-discovery.ts";
 
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
@@ -213,9 +222,26 @@ type CompelledFleeMovementAdmission =
       >;
     };
 
+/**
+ * How much of its remaining movement a compelled flee route spends: Command's
+ * Flee spends the turn moving away by the fastest available means, while a
+ * move-away condition (Turn Undead) moves as far from its source as it can,
+ * which the table's route may show is less, down to not moving at all.
+ */
+type CompelledFleeRouteLength = "remainingMovement" | "asFarAsItCan";
+
+function compelledFleeRouteLength(
+  fleeEffect: CompelledFleeEffect | null,
+): CompelledFleeRouteLength {
+  return fleeEffect?.kind === "nextTurnFlee"
+    ? "remainingMovement"
+    : "asFarAsItCan";
+}
+
 function admitCompelledFleeMovement(
   input: CompelledFleeInput,
   movementFills: NonEmptyCompelledMovementFills,
+  routeLength: CompelledFleeRouteLength,
 ): CompelledFleeMovementAdmission {
   /* v8 ignore start -- @preserve -- Malformed fill set: compelled flee behavior exposes exactly one Movement hole. */
   if (movementFills.length > 1) {
@@ -274,7 +300,10 @@ function admitCompelledFleeMovement(
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed fill: compelled flee behavior requires the route to consume the selected remaining Movement budget exactly. */
-  if (movement.movement.movementCostFeet !== movementBudgetFeet) {
+  if (
+    routeLength === "remainingMovement" &&
+    movement.movement.movementCostFeet !== movementBudgetFeet
+  ) {
     return {
       tag: "invalid",
       result: invalidResult(
@@ -371,14 +400,7 @@ export function pendingCompelledBehaviorObligationIssue(
   state: BattleState,
   subject: BattleSubject,
 ): string | null {
-  const activeInterruptSubject =
-    currentInterruptCheckpoint(state)?.activeInterrupt?.subject;
-  if (
-    activeInterruptSubject !== undefined &&
-    sameBattleSubject(subject, activeInterruptSubject)
-  ) {
-    return null;
-  }
+  if (isActiveInterruptSubject(state, subject)) return null;
   const actorId = battleSubjectActorId(subject);
   const pendingEffects = compelledNextTurnBehaviorEffectsForActor(
     state,
@@ -386,18 +408,97 @@ export function pendingCompelledBehaviorObligationIssue(
   ).filter(
     (effect) => COMPELLED_BEHAVIOR_FOLLOW_UP_BY_OPTION[effect.option] !== null,
   );
-  if (pendingEffects.length === 0) return null;
-  if (!isCompelledBehaviorFollowUpSubject(subject)) {
-    return "A pending compelled behavior effect must be resolved before other battle subjects.";
+  const moveAwayEffects = moveAwayConditionEffectsForActor(state, actorId);
+  if (pendingEffects.length === 0 && moveAwayEffects.length === 0) {
+    return null;
   }
-  return pendingEffects.some(
-    (effect) =>
-      COMPELLED_BEHAVIOR_FOLLOW_UP_BY_OPTION[effect.option] ===
-        subject.command &&
-      spellActiveEffectExecutionRef(effect) === subject.effectRef,
-  )
+  return isCompelledBehaviorFollowUpSubject(subject) &&
+    followUpAnswersPendingEffect(subject, pendingEffects, moveAwayEffects)
     ? null
     : "A pending compelled behavior effect must be resolved before other battle subjects.";
+}
+
+function isActiveInterruptSubject(
+  state: BattleState,
+  subject: BattleSubject,
+): boolean {
+  const activeInterruptSubject =
+    currentInterruptCheckpoint(state)?.activeInterrupt?.subject;
+  return (
+    activeInterruptSubject !== undefined &&
+    sameBattleSubject(subject, activeInterruptSubject)
+  );
+}
+
+function followUpAnswersPendingEffect(
+  subject: CompelledBehaviorFollowUpSubject,
+  pendingEffects: readonly CompelledNextTurnBehaviorEffect[],
+  moveAwayEffects: readonly MoveAwayConditionEffect[],
+): boolean {
+  const answersEffect = (effect: ReplayAddressableActiveEffect) =>
+    spellActiveEffectExecutionRef(effect) === subject.effectRef;
+  return (
+    pendingEffects.some(
+      (effect) =>
+        COMPELLED_BEHAVIOR_FOLLOW_UP_BY_OPTION[effect.option] ===
+          subject.command && answersEffect(effect),
+    ) ||
+    (subject.command === "executeCompelledFlee" &&
+      moveAwayEffects.some(answersEffect))
+  );
+}
+
+/**
+ * The effect a compelled flee subject answers: Command's one-turn Flee, which
+ * the flee uses up, or a move-away condition (Turn Undead), which lasts and
+ * compels the creature again on each of its turns.
+ */
+type CompelledFleeEffect =
+  | {
+      readonly kind: "nextTurnFlee";
+      readonly effect: CompelledNextTurnBehaviorEffect;
+    }
+  | {
+      readonly kind: "moveAwayCondition";
+      readonly effect: MoveAwayConditionEffect;
+    };
+
+function compelledFleeEffectForSubject(
+  state: BattleState,
+  subject: CompelledFleeSubject,
+): CompelledFleeEffect | null {
+  const nextTurnFlee = compelledNextTurnBehaviorEffectForSubject(
+    state,
+    subject,
+    "flee",
+  );
+  if (nextTurnFlee !== null) {
+    return { kind: "nextTurnFlee", effect: nextTurnFlee };
+  }
+  const moveAway = moveAwayConditionEffectsForActor(
+    state,
+    subject.actorId,
+  ).find(
+    (effect) => spellActiveEffectExecutionRef(effect) === subject.effectRef,
+  );
+  return moveAway === undefined
+    ? null
+    : { kind: "moveAwayCondition", effect: moveAway };
+}
+
+/** The state once the flee is done: Command's Flee is used up, a condition stays. */
+function stateAfterCompelledFlee(
+  state: BattleState,
+  actorId: CombatantId,
+  fleeEffect: CompelledFleeEffect,
+): BattleState {
+  return Match.value(fleeEffect).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      nextTurnFlee: ({ effect }) =>
+        stateWithoutCompelledNextTurnBehaviorEffect(state, actorId, effect),
+      moveAwayCondition: () => state,
+    }),
+  );
 }
 
 function compelledNextTurnBehaviorEffectForSubject(
@@ -881,54 +982,76 @@ function resolveCompelledApproachAfterMovement(input: {
   );
 }
 
+function staleCompelledFleeResult(state: BattleState): BattleResolutionResult {
+  return invalidResult(
+    state,
+    "staleSubject",
+    "compelled flee behavior is no longer pending for this actor.",
+  );
+}
+
+function resolveCompelledFleeWithoutRoute(
+  input: CompelledFleeInput,
+  fleeEffect: CompelledFleeEffect,
+): BattleResolutionResult {
+  // A move-away condition submitted without a route is the table's ruling
+  // that the creature can get no farther from its source.
+  if (
+    compelledFleeRouteLength(fleeEffect) === "asFarAsItCan" ||
+    !combatantCanMoveInState(input.state, input.subject.actorId)
+  ) {
+    return resolveDelegatedEndTurnCommand(input, {
+      state: stateAfterCompelledFlee(
+        input.state,
+        input.subject.actorId,
+        fleeEffect,
+      ),
+      subject: {
+        tag: "runtimeCommand",
+        actorId: input.subject.actorId,
+        command: "endTurn",
+      },
+      fills: input.fills,
+    });
+  }
+  return needsHolesResult(input.state, input.subject, [
+    movementHole(input.state, input.subject.actorId),
+  ]);
+}
+
 function resolveCompelledFleeCommand(
   input: CompelledFleeInput,
 ): BattleResolutionResult {
-  const effect = compelledNextTurnBehaviorEffectForSubject(
-    input.state,
-    input.subject,
-    "flee",
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution request: discovery creates compelled flee behavior subjects only from the pending effect retained in this same battle state. */
-  if (effect === null) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "compelled flee behavior is no longer pending for this actor.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
+  const fleeEffect = compelledFleeEffectForSubject(input.state, input.subject);
   const movementFills = input.fills.filter(
     (fill): fill is Extract<BattleFill, { readonly kind: "movement" }> =>
       fill.kind === "movement",
   );
   const nonEmptyMovementFills = nonEmptyCompelledMovementFills(movementFills);
   if (nonEmptyMovementFills === null) {
-    if (!combatantCanMoveInState(input.state, input.subject.actorId)) {
-      const withoutPending = stateWithoutCompelledNextTurnBehaviorEffect(
-        input.state,
-        input.subject.actorId,
-        effect,
-      );
-      return resolveDelegatedEndTurnCommand(input, {
-        state: withoutPending,
-        subject: {
-          tag: "runtimeCommand",
-          actorId: input.subject.actorId,
-          command: "endTurn",
-        },
-        fills: input.fills,
-      });
-    }
-    return needsHolesResult(input.state, input.subject, [
-      movementHole(input.state, input.subject.actorId),
-    ]);
+    /* v8 ignore start -- @preserve -- Malformed resolution request: discovery creates compelled flee behavior subjects only from the pending effect retained in this same battle state, and a replay always carries its Movement fill. */
+    if (fleeEffect === null) return staleCompelledFleeResult(input.state);
+    /* v8 ignore stop -- @preserve */
+    return resolveCompelledFleeWithoutRoute(input, fleeEffect);
   }
+  /* v8 ignore start -- @preserve -- Malformed resolution request: outside an interrupted replay, discovery creates compelled flee behavior subjects only from the pending effect retained in this same battle state. */
+  if (fleeEffect === null && input.handledInterruptTrigger === undefined) {
+    return staleCompelledFleeResult(input.state);
+  }
+  /* v8 ignore stop -- @preserve */
+  // An Opportunity Attack's damage can end a move-away condition before the
+  // interrupted route replays: the declared route still completes. A replay
+  // whose route no longer fits has nothing left pending.
   const movementAdmission = admitCompelledFleeMovement(
     input,
     nonEmptyMovementFills,
+    compelledFleeRouteLength(fleeEffect),
   );
-  if (movementAdmission.tag === "invalid") return movementAdmission.result;
+  if (movementAdmission.tag === "invalid") {
+    return fleeEffect === null
+      ? staleCompelledFleeResult(input.state)
+      : movementAdmission.result;
+  }
   const extraFills = input.fills.filter((fill) => fill.kind !== "movement");
   const reactionWindow = compelledMovementOpportunityReactionWindow(
     input,
@@ -956,20 +1079,6 @@ function resolveCompelledFleeAfterMovement(input: {
   readonly endTurnFills: readonly BattleFill[];
   readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
 }): BattleResolutionResult {
-  const effect = compelledNextTurnBehaviorEffectForSubject(
-    input.state,
-    input.subject,
-    "flee",
-  );
-  /* v8 ignore start -- @preserve -- Malformed continuation: an interrupted compelled flee behavior continuation retains the pending effect from the state that opened its interrupt window. */
-  if (effect === null) {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "compelled flee behavior is no longer pending for this actor.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
   const movementEffects = resolveMovementEffectsAfterMovement({
     state: input.state,
     subject: input.subject,
@@ -979,10 +1088,24 @@ function resolveCompelledFleeAfterMovement(input: {
   if (movementEffects.tag !== "resolved") {
     return movementEffects;
   }
-  const withoutPending = stateWithoutCompelledNextTurnBehaviorEffect(
+  const fleeEffect = compelledFleeEffectForSubject(
+    movementEffects.state,
+    input.subject,
+  );
+  // Damage can end a move-away condition before or during the route (an
+  // Opportunity Attack, a damaging area): the creature finishes its move and,
+  // no longer compelled, keeps the rest of its turn.
+  if (fleeEffect === null) {
+    return settledMoveResult({
+      state: input.state,
+      movement: input.movement,
+      movementEffects,
+    });
+  }
+  const withoutPending = stateAfterCompelledFlee(
     movementEffects.state,
     input.subject.actorId,
-    effect,
+    fleeEffect,
   );
   return resolveDelegatedEndTurnCommand(
     {

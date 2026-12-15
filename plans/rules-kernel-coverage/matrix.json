@@ -8088,9 +8088,12 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
       ],
-      "reason": "The rule core models one admitted nonempty use, the associated per-target Wisdom saves, linked effects and ending causes, and the optional Sear dice shared across failed targets. The authored Turn Undead and Sear executions, exact Battle continuation and an earned Cleric SDK witness are pending; whether a deliberately empty selection spends a use remains unresolved.",
+      "reason": "The rule core models one admitted nonempty use, the associated per-target Wisdom saves, linked effects and ending causes, and the optional Sear dice shared across failed targets. Battle runs the authored Turn Undead use: Channel Divinity and Magic action spend, Wisdom saves against the spell save DC, the linked Frightened and Incapacitated effect with its damage and source-linked ends, and the move-away turns. Sear Undead's damage from the same use, an exact Battle continuation witness and an earned Cleric SDK witness are pending; whether a deliberately empty selection spends a use remains unresolved.",
       "runtime": "battle",
-      "runtimeOwners": [],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+        "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts"
+      ],
       "status": "needs-parity-witness",
       "surfaceEvidence": [
         ".references/srd-5.2.1/classes.md#Level 2: Channel Divinity",

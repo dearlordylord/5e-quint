@@ -7085,17 +7085,23 @@
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/unit-feature-support.ts",
-        "packages/battle-runtime/src/battle-state-execution.ts"
+        "packages/battle-runtime/src/battle-state-execution.ts",
+        "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts"
       ],
-      "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
+      "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction or move-away turns. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
       "taskRefs": [
-        "L19D-06-PALADIN-ABJURE-FOES"
+        "L19D-06-PALADIN-ABJURE-FOES",
+        "GH695-CLERIC-TURN-UNDEAD"
       ],
       "title": "Unit feature spends a Magic Action and resource to apply save-gated conditions and turn restrictions",
       "verificationOwners": [
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-abjure-foes.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
         }
       ]
     },
@@ -26047,6 +26053,14 @@
         "unit-feature.attack-damage-rider"
       ],
       "taskId": "U581-582"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests offer Turn Undead's save on every living Undead within the table's 30-foot evidence, seen or not, give failed saves Frightened and Incapacitated that end on damage or once the Cleric is Incapacitated or at 0 Hit Points, and make each turned creature move away on its turns, ending its turn, until damage frees it mid-route.",
+      "profileIds": [
+        "unit-feature.magic-action-save-gated-condition"
+      ],
+      "taskId": "GH695-CLERIC-TURN-UNDEAD"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -26111,14 +26125,14 @@
         "installedUnitDenominator": 146,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 212,
-        "profileSubsetSupportedUnits": 11,
+        "profileFactDenominator": 213,
+        "profileSubsetSupportedUnits": 12,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
         "supportedProfileUnits": 132,
-        "unsupportedOrOtherUnits": 3
+        "unsupportedOrOtherUnits": 2
       }
     ]
   },
@@ -30457,18 +30471,98 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "resource-option-rider-boundary",
-          "owner": "future-owner-before-SDK battle-runtime save-gated condition activation owner",
-          "reason": "The Magic action save-gated condition owner spends the Channel Divinity use, offers every Undead within 30 feet on table range evidence, asks for Wisdom saves against the class spell save DC, and applies Frightened and Incapacitated as one condition effect that ends on damage or once its source has the Incapacitated condition or is dead. A future owner must require the moving-away route on the target's turns, without duplicating Channel Divinity state, condition state or target lists, or dispatching on Cleric or Turn Undead authored identity."
+          "kind": "outside-battle-runtime",
+          "owner": "battle-runtime magic-action save-gated condition feature owner plus compelled flee owner and table/spatial range owner",
+          "reason": "The promoted runtime owns resource spend, save resolution, the linked condition lifecycle and its early ends, and the move-away turns. Range and the route away from the Cleric remain table spatial evidence. The deferred mechanics below are not checked."
         },
-        "reason": "Turn Undead is the Cleric's level-2 Channel Divinity option. The installed cleric_turn_undead record spends one Cleric Channel Divinity use as a Magic action; each Undead of the Cleric's choice within 30 feet makes a Wisdom saving throw against the Cleric's spell save DC, and on a failure has the Frightened and Incapacitated conditions for 1 minute, moves away from the Cleric on its turns, and is freed early when it takes any damage or the Cleric is Incapacitated or dies. Battle admits it through the magic_action_save_gated_condition owner it shares with Abjure Foes: the Undead filter without sight, both conditions as one effect, and the damage and source-linked early ends run, but the move-away turn behavior does not. Keep this row closed as future-owner-before-SDK until that turn behavior is promoted.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future held or worn item requirement owner",
+              "reason": "Battle doesn't track whether the Cleric holds, wears or bears a Holy Symbol, so the table rules on it."
+            },
+            "mechanic": "presenting a Holy Symbol as part of the Magic action"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future empty-selection ruling",
+              "reason": "The save hole needs at least one target, since the rules don't say whether a use with no targets spends Channel Divinity."
+            },
+            "mechanic": "using Turn Undead with no Undead chosen"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Sear Undead owner",
+              "reason": "Sear Undead isn't battle supported yet, so all damage to a turned creature ends the effect."
+            },
+            "mechanic": "Sear Undead's Radiant damage from the same use, which doesn't end the effect"
+          }
+        ],
+        "profileIds": [
+          "unit-feature.magic-action-save-gated-condition"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime magic-action save-gated condition feature owner",
+          "reason": "Turn Undead is admitted from its typed Surface save-gated condition mechanics and runs through the shared resource spend, saving throw, condition effect and compelled flee owners. Focused runtime tests bind the authored SRD Unit record to the executable Magic Action profile; no separate selected Unit identity replay was run for this finite feature procedure.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Battle Unit admission consumes the authored Turn Undead Surface shape without Cleric authored-identity dispatch, from Cleric level 2",
+          "the feature is discovered as a Magic Action that spends one Channel Divinity use and the actor's Action",
+          "the save hole offers every living Undead other than the Cleric, seen or not, and asks the table for within-30-feet range evidence for each chosen target",
+          "chosen targets make Wisdom Saving Throws against the Cleric's spell save DC",
+          "a failed save gives Frightened and Incapacitated for 1 minute as one condition effect that ends when the creature takes any damage, or once the Cleric has the Incapacitated condition or is dead",
+          "on each of its turns a turned creature is offered only a compelled flee whose table-supplied route takes it as far from the Cleric as it can, after which its turn ends",
+          "damage that ends the effect partway through the route lets the creature finish it and keep the rest of its turn"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CLERIC-TURN-UNDEAD"
+        }
+      ],
       "executableMechanics": true,
       "kind": "class_feature",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "unit-feature.magic-action-save-gated-condition",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-feature-bridge.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts",
+            "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts"
+          ],
+          "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction or move-away turns. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
+          "taskRefs": [
+            "L19D-06-PALADIN-ABJURE-FOES",
+            "GH695-CLERIC-TURN-UNDEAD"
+          ],
+          "title": "Unit feature spends a Magic Action and resource to apply save-gated conditions and turn restrictions",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-abjure-foes.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/cleric_turn_undead.json",
       "unitId": "cleric_turn_undead"
     },
@@ -38816,17 +38910,23 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/unit-feature-support.ts",
-            "packages/battle-runtime/src/battle-state-execution.ts"
+            "packages/battle-runtime/src/battle-state-execution.ts",
+            "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts"
           ],
-          "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
+          "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction or move-away turns. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
           "taskRefs": [
-            "L19D-06-PALADIN-ABJURE-FOES"
+            "L19D-06-PALADIN-ABJURE-FOES",
+            "GH695-CLERIC-TURN-UNDEAD"
           ],
           "title": "Unit feature spends a Magic Action and resource to apply save-gated conditions and turn restrictions",
           "verificationOwners": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-abjure-foes.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
             }
           ]
         }

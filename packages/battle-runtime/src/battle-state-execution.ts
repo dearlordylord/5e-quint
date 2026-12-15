@@ -2128,6 +2128,11 @@ export type BattleCompelledApproachMovementFact = {
   readonly kind: "compelledApproachShortestDirectRouteTowardSource";
   readonly movedWithinFiveFeetOfSource: boolean;
 };
+/**
+ * The table's ruling that the route moves the creature away from the source
+ * compelling it: by the fastest available means (Command's Flee), or as far
+ * from the source as it can get (a move-away condition such as Turn Undead's).
+ */
 export type BattleCompelledFleeMovementFact = {
   readonly kind: "compelledFleeFastestAvailableRouteAwayFromSource";
 };
