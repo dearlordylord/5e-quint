@@ -40,7 +40,8 @@ module battleRuntimeMetamagicQuickenedSaveEffectsTests {
       }
     },
     // Sorcery Incarnate's two options: Quickened with Careful is admitted
-    // within a limit of two and pays for both, and rejected at one.
+    // within a limit of two and pays for both, and rejected at one. Careful's
+    // own admission and protection are the Careful model's.
     {
       val known = Set(quickenedSpellMetamagicFact, carefulSpellMetamagicFact)
       val pair = resolveQuickenedBurningHands(

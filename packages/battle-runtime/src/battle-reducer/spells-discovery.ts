@@ -608,14 +608,23 @@ export function spellCastMetamagicPairing(
   const invocations = supportedSpellActs(state, actor);
   const interruptionReactors =
     spellCastInterruptionReactionCapableReactors(state);
+  const selectionsByProcedure = new Map<
+    BattleExecutableSpellInvocation["sourceProcedureRef"],
+    readonly SpellMetamagicSelection[]
+  >();
   return {
     optionSelections: (procedureRef) => {
+      const cached = selectionsByProcedure.get(procedureRef);
+      if (cached !== undefined) return cached;
       const invocation = invocations.find(
         (candidate) => candidate.sourceProcedureRef === procedureRef,
       );
-      return invocation === undefined
-        ? []
-        : discoverSpellMetamagicOptionSelections({ actor, invocation });
+      const selections =
+        invocation === undefined
+          ? []
+          : discoverSpellMetamagicOptionSelections({ actor, invocation });
+      selectionsByProcedure.set(procedureRef, selections);
+      return selections;
     },
     withSpellCastHoles: (act) =>
       spellCastReactionFactsAct(

@@ -14,6 +14,9 @@ module battleRuntimeMetamagicQuickenedCommon {
     state: BattleState,
     sorceryPointsRemaining: int,
   }
+  // Admits Quickened Spell within the options-per-spell limit and charges the
+  // whole selection's cost. Another selected option is checked and applied by
+  // its own option's model (Careful, Heightened, ...), not here.
   pure def quickenedActionSpellAdmission(
     state: BattleState,
     procedure: BattleRuntimeQuickenedActionSpellProcedure,

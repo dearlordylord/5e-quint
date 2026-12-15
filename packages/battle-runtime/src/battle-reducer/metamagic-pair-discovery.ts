@@ -6,7 +6,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import {
-  sameBattleSubject,
+  battleSubjectIdentityKey,
   type BattleSubject,
   type SpellMetamagicSelection,
 } from "../battle-subjects.ts";
@@ -107,9 +107,10 @@ function pairedSubjects(
 function distinctSubjects(
   subjects: readonly MetamagicSpellSubject[],
 ): readonly MetamagicSpellSubject[] {
-  return subjects.filter(
-    (subject, index) =>
-      subjects.findIndex((other) => sameBattleSubject(other, subject)) ===
-      index,
-  );
+  const byKey = new Map<string, MetamagicSpellSubject>();
+  for (const subject of subjects) {
+    const key = battleSubjectIdentityKey(subject);
+    if (!byKey.has(key)) byKey.set(key, subject);
+  }
+  return [...byKey.values()];
 }
