@@ -65,7 +65,8 @@ test("a legally finalized level-five Druid earns and uses both Wild Resurgence e
     }),
   );
   const resource = success(characterSheetResources(regained, unitLibrary)).find(
-    (r) => r.unitId === unitId("druid_wild_shape"),
+    (r) =>
+      r.tag === "useCountResource" && r.unitId === unitId("druid_wild_shape"),
   );
   expect(resource).toMatchObject({ tag: "useCountResource", expended: 1 });
   expect(
@@ -88,7 +89,8 @@ test("a legally finalized level-five Druid earns and uses both Wild Resurgence e
   ]);
   expect(
     success(characterSheetResources(created, unitLibrary)).find(
-      (r) => r.unitId === unitId("druid_wild_shape"),
+      (r) =>
+        r.tag === "useCountResource" && r.unitId === unitId("druid_wild_shape"),
     ),
   ).toMatchObject({ expended: 2 });
   expect(
