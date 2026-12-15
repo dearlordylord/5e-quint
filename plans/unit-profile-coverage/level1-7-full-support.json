@@ -1183,6 +1183,43 @@
       "unitId": "clairvoyance"
     },
     {
+      "catalogStatus": "installed",
+      "claimTag": "unsupported-profile",
+      "closureKinds": [
+        "follow-up-split"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "L12G-FOLLOWUP-CLERIC-SEAR-UNDEAD-BATTLE: Offer the optional Sear Undead roll when the Cleric uses Turn Undead, ask for Wisdom-modifier d8s (minimum 1d8) and deal the total as Radiant damage to each creature that failed the save, without that damage ending the Turn Undead effect. Owner: battle-runtime Magic action save-gated condition owner. Required output: Supported-profile or profile-subset-supported Sear Undead claim with deterministic admission evidence, focused runtime tests, and Turn Undead runtime parity, derived from the feature_augment record without dispatching on Cleric, Turn Undead or Sear Undead authored identity.",
+      "selectedIdentity": {
+        "reason": "Selected identity replay evidence is only required for supported profile claims.",
+        "status": "not-required"
+      },
+      "sourceRecordPath": "packages/surface/content/cleric_sear_undead.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "owner-evidence-required",
+          "catalogAdmissionState": "installed",
+          "category": "class feature",
+          "concept": "Cleric Sear Undead",
+          "finalDisposition": "catalog-installed-owner-evidence-required",
+          "id": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
+          "levelBand": "level-5",
+          "rowKind": "class-feature-grant",
+          "source": {
+            "lineEnd": 2238,
+            "lineStart": 2235,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "unsupported-profile"
+        }
+      ],
+      "status": "blocked-follow-up-split",
+      "strictTargetClosed": true,
+      "unitId": "cleric_sear_undead"
+    },
+    {
       "catalogDisposition": {
         "category": "srd-candidate",
         "planningLane": "QMBT14-QMBT16",
@@ -8328,11 +8365,12 @@
       ]
     },
     {
-      "count": 9,
+      "count": 10,
       "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
       "status": "blocked-follow-up-split",
       "unitIds": [
         "blink",
+        "cleric_sear_undead",
         "conjure_animals",
         "dispel_magic",
         "gaseous_form",
@@ -8377,12 +8415,12 @@
   "metrics": {
     "productReadiness": {
       "denominator": 930,
-      "numerator": 928,
-      "percent": "99.8%",
+      "numerator": 927,
+      "percent": "99.7%",
       "rowsByStatus": {
         "accepted": 539,
-        "accepted-no-battle-effect": 389,
-        "owner-evidence-required": 2
+        "accepted-no-battle-effect": 388,
+        "owner-evidence-required": 3
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -8406,13 +8444,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 320,
+      "denominator": 321,
       "numerator": 201,
-      "percent": "62.8%"
+      "percent": "62.6%"
     },
     "strictTargetClosure": {
-      "denominator": 320,
-      "numerator": 320,
+      "denominator": 321,
+      "numerator": 321,
       "percent": "100%"
     }
   },
@@ -8524,47 +8562,6 @@
           }
         ],
         "unitId": "black_tentacles"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "resource-option-rider-boundary",
-              "owner": "future Turn Undead Channel Divinity option execution owner",
-              "reason": "SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Cleric Sear Undead",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-5",
-            "rowId": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-5 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Cleric Sear Undead",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
-            "levelBand": "level-5",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 2238,
-              "lineStart": 2235,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "cleric_sear_undead"
       },
       {
         "decision": "catalog-only/no-runtime-profile",
@@ -19000,7 +18997,7 @@
     },
     "rowsByStatus": {
       "not-applicable": 26,
-      "not-required": 91,
+      "not-required": 92,
       "witness-present": 203
     }
   },
@@ -19594,8 +19591,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 7",
         "metrics": {
-          "denominator": 88,
-          "numerator": 88,
+          "denominator": 89,
+          "numerator": 89,
           "percent": "100%"
         },
         "rows": [
@@ -19778,6 +19775,15 @@
             "sourceRecordPath": "packages/surface/content/cleric_ability_score_improvement_l4.json",
             "status": "installed",
             "unitId": "cleric_ability_score_improvement_l4"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_cleric",
+            "ready": true,
+            "relation": "class.featureGrants.level-5",
+            "sourceRecordPath": "packages/surface/content/cleric_sear_undead.json",
+            "status": "installed",
+            "unitId": "cleric_sear_undead"
           },
           {
             "kind": "class_feature",
@@ -20393,7 +20399,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 88
+          "installed": 89
         }
       },
       {
@@ -20689,8 +20695,8 @@
       }
     ],
     "metrics": {
-      "denominator": 164,
-      "numerator": 164,
+      "denominator": 165,
+      "numerator": 165,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -20701,10 +20707,10 @@
     "groupsByClaimTag": {
       "profile-subset-supported": 28,
       "supported-profile": 201,
-      "unsupported-profile": 91
+      "unsupported-profile": 92
     },
     "groupsByStatus": {
-      "blocked-follow-up-split": 9,
+      "blocked-follow-up-split": 10,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
@@ -20712,7 +20718,7 @@
       "closed-runtime-detached-table-adjudication": 62,
       "supported-profile": 201
     },
-    "nonSupportedFrontier": 119,
-    "strictDenominator": 320
+    "nonSupportedFrontier": 120,
+    "strictDenominator": 321
   }
 }

@@ -47,13 +47,13 @@
     },
     "rowsByBattleReadinessStatus": {
       "accepted": 666,
-      "accepted-no-battle-effect": 509,
+      "accepted-no-battle-effect": 508,
       "battle-runtime-required": 47,
-      "owner-evidence-required": 67
+      "owner-evidence-required": 68
     },
     "rowsByCatalogAdmission": {
-      "installed": 1083,
-      "not-installed": 206
+      "installed": 1084,
+      "not-installed": 205
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 256,
@@ -69,8 +69,8 @@
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 32,
       "catalog-installed-owner-evidence-present": 670,
-      "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 326,
+      "catalog-installed-owner-evidence-required": 4,
+      "catalog-only/dead-for-now": 325,
       "class-progression-follow-up-required": 32,
       "missing-authored-record": 47,
       "missing-authored-runtime-closed": 11,
@@ -18541,24 +18541,26 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/cleric_sear_undead.json",
+          "state": "authored-record-present",
+          "unitId": "cleric_sear_undead"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "owner-evidence-required"
         },
         "battleReadinessClosure": {
           "kind": "resource-option-rider-boundary",
-          "owner": "future Turn Undead Channel Divinity option execution owner",
+          "owner": "future-owner-before-SDK battle-runtime Turn Undead augment owner",
           "reason": "SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "cleric_sear_undead"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-required",
         "unitProfile": {
           "disposition": "unsupported-profile",
           "state": "recorded"

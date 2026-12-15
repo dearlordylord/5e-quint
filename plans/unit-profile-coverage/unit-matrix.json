@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 573,
-      "numerator": 431,
-      "percent": "75.2%"
+      "denominator": 574,
+      "numerator": 432,
+      "percent": "75.3%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 661,
-      "numerator": 504,
-      "percent": "76.2%"
+      "denominator": 662,
+      "numerator": 505,
+      "percent": "76.3%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 505
+      "value": 506
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 269,
@@ -143,8 +143,8 @@
       "percent": "95.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 505,
-      "numerator": 505,
+      "denominator": 506,
+      "numerator": 506,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -188,9 +188,9 @@
       "percent": "92.6%"
     },
     "supportedProfileCoverage": {
-      "denominator": 432,
+      "denominator": 433,
       "numerator": 269,
-      "percent": "62.3%"
+      "percent": "62.1%"
     }
   },
   "profiles": [
@@ -26121,8 +26121,8 @@
         "unsupportedOrOtherUnits": 79
       },
       {
-        "executableUnitDenominator": 146,
-        "installedUnitDenominator": 146,
+        "executableUnitDenominator": 147,
+        "installedUnitDenominator": 147,
         "kind": "class_feature",
         "label": "Class-feature Units",
         "profileFactDenominator": 213,
@@ -26132,7 +26132,7 @@
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
         "supportedProfileUnits": 132,
-        "unsupportedOrOtherUnits": 2
+        "unsupportedOrOtherUnits": 3
       }
     ]
   },
@@ -30565,6 +30565,38 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_turn_undead.json",
       "unitId": "cleric_turn_undead"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "resource-option-rider-boundary",
+          "owner": "future-owner-before-SDK battle-runtime Turn Undead augment owner",
+          "reason": "SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule."
+        },
+        "followUpTasks": [
+          {
+            "id": "L12G-FOLLOWUP-CLERIC-SEAR-UNDEAD-BATTLE",
+            "mechanic": "Offer the optional Sear Undead roll when the Cleric uses Turn Undead, ask for Wisdom-modifier d8s (minimum 1d8) and deal the total as Radiant damage to each creature that failed the save, without that damage ending the Turn Undead effect.",
+            "owner": "battle-runtime Magic action save-gated condition owner",
+            "requiredOutput": "Supported-profile or profile-subset-supported Sear Undead claim with deterministic admission evidence, focused runtime tests, and Turn Undead runtime parity, derived from the feature_augment record without dispatching on Cleric, Turn Undead or Sear Undead authored identity.",
+            "title": "Sear Undead in battle"
+          }
+        ],
+        "reason": "Sear Undead is the Cleric's level-5 augment of Turn Undead. The installed cleric_sear_undead record is a feature_augment naming cleric_turn_undead with an optional_damage_roll_on_failed_save addition: an optional roll of d8s equal to the Wisdom modifier (minimum 1), dealt as Radiant damage to each creature that fails its save against that use, without ending the effect. Battle doesn't run the roll yet.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/cleric_sear_undead.json",
+      "unitId": "cleric_sear_undead"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

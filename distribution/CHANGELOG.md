@@ -2,6 +2,14 @@
 
 ## 0.2.0 — unreleased
 
+- `feature_augment` additions gain `optional_damage_roll_on_failed_save`: a
+  roll of `dice` (a `count` from an ability modifier with a `minimum`, and a
+  `dieSize`) the user may make when using the named feature, dealt as
+  `damageType` damage to each creature that fails its save against that use
+  without ending the feature's effect on it. Clerics gain Sear Undead
+  (`cleric_sear_undead`) at level 5, adding Wisdom-modifier d8s (minimum 1) of
+  Radiant damage to Turn Undead. Battle doesn't make the roll yet.
+
 - Breaking: the `abjure_foes` mechanics family is now
   `magic_action_save_gated_condition`. Its `targetSelection` is either
   `{ kind: "visible_creatures_within_range", rangeFeet, count }` (Abjure Foes)

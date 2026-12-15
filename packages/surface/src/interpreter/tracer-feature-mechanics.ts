@@ -970,6 +970,8 @@ function describeFeatureAugmentAddition(
         `${value.conditions.join(", ")} end on activation`,
       metamagic_options_per_spell_while_active: (value) =>
         `${value.count} Metamagic options per spell while active`,
+      optional_damage_roll_on_failed_save: (value) =>
+        `optional ${value.dice.count.ability} modifier (min ${value.dice.count.minimum})d${value.dice.dieSize} ${value.damageType} to failed saves`,
     }),
   );
 }

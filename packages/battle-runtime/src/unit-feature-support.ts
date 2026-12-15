@@ -1489,6 +1489,7 @@ function ongoingFeatureAugmentAddition(
       metamagic_options_per_spell_while_active: ({ count }) => [
         { kind: "metamagicOptionsPerSpellWhileActive" as const, count },
       ],
+      optional_damage_roll_on_failed_save: () => [],
     }),
   );
 }
