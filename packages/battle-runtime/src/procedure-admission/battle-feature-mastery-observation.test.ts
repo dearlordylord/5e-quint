@@ -47,6 +47,7 @@ const EXPECTED_OBSERVED_ROOT_IDS = [
   "cleric_blessed_healer",
   "cleric_disciple_of_life",
   "cleric_preserve_life",
+  "cleric_turn_undead",
   "defense",
   "druid_lands_aid",
   "druid_wild_companion",

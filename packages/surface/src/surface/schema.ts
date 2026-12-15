@@ -388,6 +388,7 @@ export {
   MagicEquipmentTraitSchema,
   MagicActionAreaSaveDamageHealingMechanicsSchema,
   MagicActionHealingPoolMechanicsSchema,
+  MAGIC_ACTION_SAVE_GATED_CONDITION_EARLY_ENDS,
   MagicActionSaveGatedConditionMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
   BrutalStrikeMechanicsSchema,

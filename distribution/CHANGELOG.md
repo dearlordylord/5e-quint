@@ -12,7 +12,17 @@ creatureTypes }`; `onFail` names its `conditions`, a `duration` with the
   `move_away_from_source`). Clerics gain Turn Undead (`cleric_turn_undead`) at
   level 2, spending a Channel Divinity use: each Undead of the Cleric's choice
   within 30 feet makes a Wisdom save or has the Frightened and Incapacitated
-  conditions for 1 minute and moves away. Battle doesn't run Turn Undead yet.
+  conditions for 1 minute and moves away.
+
+- Battle runs Turn Undead as a Magic action that spends a Channel Divinity
+  use: its saving throw hole offers every Undead, seen or not, and asks the
+  table for `unitFeatureTargetWithinRange` evidence (within 30 feet, no sight
+  needed) instead of Abjure Foes' `unitFeatureVisibleTargetWithinRange`. A
+  failed save gives Frightened and Incapacitated for 1 minute through a
+  condition effect ending `anyDamageOrSourceIncapacitatedOrDead`: it ends when
+  the creature takes damage, or once the Cleric has the Incapacitated
+  condition or is dead. The turned creature isn't yet made to move away on its
+  turns.
 
 - Breaking: the `spell_damage_roll_ability_modifier` family names the spells
   it applies to as a `spellFilter`: `{ kind: "class_spell_school",

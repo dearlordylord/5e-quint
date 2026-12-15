@@ -893,6 +893,10 @@ const UnitFeatureVisibleTargetFactRequestFields = {
   sourceProcedureRef: BattleProcedureExecutionRef,
   rangeFeet: MovementFeet,
 };
+const UnitFeatureTargetWithinRangeFactRequestFields = {
+  ...UnitFeatureVisibleTargetFactRequestFields,
+  kind: Schema.Literal("unitFeatureTargetWithinRange"),
+};
 const VisibleSecondaryDamageTargetRequest = Schema.Struct({
   observerId: CombatantId,
   originalTargetId: CombatantId,
@@ -1028,6 +1032,10 @@ const BattleTargetSpatialFactSchema = Schema.Union([
   ThrownWeaponLandingFactSchema,
   Schema.Struct({
     ...UnitFeatureVisibleTargetFactRequestFields,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    ...UnitFeatureTargetWithinRangeFactRequestFields,
     targetId: CombatantId,
   }),
   Schema.Struct({
@@ -4062,9 +4070,10 @@ const BattleHolePayloadMembers = [
       ability: AbilitySchema,
       dc: DcSourceSchema,
       areaInput: Schema.optionalKey(Schema.Never),
-      targetSpatialFactRequest: Schema.Struct(
-        UnitFeatureVisibleTargetFactRequestFields,
-      ),
+      targetSpatialFactRequest: Schema.Union([
+        Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
+        Schema.Struct(UnitFeatureTargetWithinRangeFactRequestFields),
+      ]),
       targetIds: Schema.Array(CombatantId),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
       targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),

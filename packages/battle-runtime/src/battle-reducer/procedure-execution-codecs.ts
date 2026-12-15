@@ -1276,25 +1276,45 @@ export const MagicActionSaveGatedConditionProcedureExecutionSchema =
         action: Schema.Literal("magic"),
       }),
       spends: MechanicalSingleResourceSpendSchema,
-      targetSelection: Schema.Struct({
-        kind: Schema.Literal("visibleCreaturesWithinRange"),
-        rangeFeet: MovementFeet,
-        count: Schema.Struct({
-          kind: Schema.Literal("abilityModifier"),
-          ability: Schema.Literal("cha"),
-          minimum: Schema.Literal(1),
+      targetSelection: Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("visibleCreaturesWithinRange"),
+          rangeFeet: MovementFeet,
+          count: Schema.Struct({
+            kind: Schema.Literal("abilityModifier"),
+            ability: Schema.Literal("cha"),
+            minimum: Schema.Literal(1),
+          }),
         }),
-      }),
+        Schema.Struct({
+          kind: Schema.Literal("chosenCreaturesOfTypeWithinRange"),
+          rangeFeet: MovementFeet,
+          creatureTypes: Schema.NonEmptyArray(Schema.Literals(CREATURE_TYPES)),
+        }),
+      ]),
       save: Schema.Struct({
         ability: Schema.Literal("wis"),
         dc: Schema.Literal("classSpellcastingSpellSaveDc"),
       }),
-      onFail: Schema.Struct({
-        condition: Schema.Literal("frightened"),
-        durationTicks: ElapsedTimeTicksSchema,
-        earlyEnd: Schema.Literal("targetTakesAnyDamage"),
-        turnRestriction: Schema.Literal("moveActionOrBonusAction"),
-      }),
+      onFail: Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("frightenedOneOfMoveActionOrBonusAction"),
+          durationTicks: ElapsedTimeTicksSchema,
+          conditions: Schema.Tuple([Schema.Literal("frightened")]),
+          earlyEnd: Schema.Literal("targetTakesAnyDamage"),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("frightenedIncapacitatedMovingAway"),
+          durationTicks: ElapsedTimeTicksSchema,
+          conditions: Schema.Tuple([
+            Schema.Literal("frightened"),
+            Schema.Literal("incapacitated"),
+          ]),
+          earlyEnd: Schema.Literal(
+            "targetTakesAnyDamageOrSourceIncapacitatedOrDead",
+          ),
+        }),
+      ]),
     }),
   });
 

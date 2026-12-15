@@ -411,6 +411,13 @@ export type ConditionEffectShakerReach = "within5Feet" | "physicalReach";
 export type ConditionEffectAnyDamageEnd = { readonly kind: "anyDamage" };
 /**
  * A condition effect that ends when the creature takes any damage, or when
+ * its source has the Incapacitated condition or dies.
+ */
+export type ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd = {
+  readonly kind: "anyDamageOrSourceIncapacitatedOrDead";
+};
+/**
+ * A condition effect that ends when the creature takes any damage, or when
  * another creature takes an action to shake it out.
  */
 export type ConditionEffectShakeEnd = {
@@ -467,6 +474,7 @@ export type ConditionEffectEnd =
   | ConditionEffectExpiryEnd
   | ConditionEffectEscapeEnd
   | ConditionEffectAnyDamageEnd
+  | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
   | ConditionEffectShakeEnd
   | ConditionEffectTargetActionEnd
   | ConditionEffectRepeatSaveEnd
@@ -499,6 +507,7 @@ export type ConditionActiveEffect = ConditionActiveEffectFields &
           | ConditionEffectExpiryEnd
           | ConditionEffectEscapeEnd
           | ConditionEffectAnyDamageEnd
+          | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
           | ConditionEffectShakeEnd
           | ConditionEffectEndTurnSaveEnd
           | ConditionEffectCountedEndTurnSaveEnd;

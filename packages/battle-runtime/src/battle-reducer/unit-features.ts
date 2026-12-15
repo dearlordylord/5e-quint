@@ -4,7 +4,6 @@
 import {
   battleCreatureWithActiveEffects,
   combatantConditions,
-  givesCondition,
 } from "../active-effect/condition-ledger.ts";
 import { conditionsEndedOnOngoingFeatureEntry } from "./ongoing-feature-augment.ts";
 import { battleAfterEndingConditionContributions } from "./spell-condition-effects-helpers.ts";
@@ -44,7 +43,12 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import type { DamageType, DifficultyClass } from "@dnd/shared/types";
+import type {
+  Condition,
+  DamageType,
+  DifficultyClass,
+  ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import type { DiceExpr } from "@dnd/surface/surface/types";
 import * as Result from "effect/Result";
 import * as Match from "effect/Match";
@@ -133,9 +137,14 @@ import type {
   BattleUnitFeatureSphereFactsHole,
   BattleUnitFeatureRollHole,
   BattleUnitFeatureSavingThrowOutcomeHole,
+  BattleUnitFeatureTargetSpatialFactRequest,
   CharacterBattleCreatureState,
   UnitFeatureBattleResolutionInput,
 } from "../battle-state-execution.ts";
+import type {
+  ConditionActiveEffect,
+  ConditionEffectEnd,
+} from "../active-effect/types.ts";
 import { characterAfterHeroicInspirationSpend } from "./heroic-inspiration-reroll.ts";
 import { resolveSelfHealingRoll } from "./self-healing-heroic-inspiration.ts";
 import type { UnitFeatureRolledDiceFill } from "./battle-runtime-protocol.ts";
@@ -2502,9 +2511,11 @@ function validateMagicActionSaveGatedCondition(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
+  const choices = new Set(hole.targetIds);
   const maxTargets = magicActionSaveGatedConditionMaxTargets(
     input.actor,
     input.unitFeature,
+    choices.size,
   );
   const outcomes = input.savingThrows.value.outcomes;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -2516,13 +2527,6 @@ function validateMagicActionSaveGatedCondition(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
-  const choices = new Set(
-    magicActionSaveGatedConditionTargetChoices(
-      input.state,
-      input.actor.combatantId,
-      input.unitFeature,
-    ),
-  );
   const seen = new Set<CombatantId>();
   for (const outcome of outcomes) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -2542,7 +2546,7 @@ function validateMagicActionSaveGatedCondition(input: {
       return {
         tag: "invalid",
         message:
-          "Magic Action condition target must be a visible creature within range.",
+          "Magic Action condition target must be one of the creatures it can target.",
       };
     }
     /* v8 ignore stop -- @preserve */
@@ -2550,17 +2554,15 @@ function validateMagicActionSaveGatedCondition(input: {
     if (
       !magicActionSaveGatedConditionHasTargetSpatialFact(
         input.savingThrows.spatialFacts ?? [],
-        input.actor.combatantId,
+        hole.targetSpatialFactRequest,
         outcome.targetId,
-        input.sourceProcedureRef,
-        input.unitFeature,
       )
     ) {
       /* v8 ignore next -- @preserve -- Malformed Unit-feature fill set: this validation result rejects duplicate, mismatched, out-of-range, or mechanically contradictory feature fills. */
       return {
         tag: "invalid",
         message:
-          "Magic Action condition target requires table-supplied visibility and range evidence.",
+          "Magic Action condition target requires the table-supplied target evidence its hole asks for.",
       };
     }
     /* v8 ignore stop -- @preserve */
@@ -2568,35 +2570,74 @@ function validateMagicActionSaveGatedCondition(input: {
   return { tag: "ok", outcomes };
 }
 
+/**
+ * The most creatures the activation can target: the ability modifier (at
+ * least the minimum) for a counted selection, or every chosen creature.
+ */
 function magicActionSaveGatedConditionMaxTargets(
   actor: CharacterBattleCreatureState,
   unitFeature: MagicActionSaveGatedConditionProfile,
+  choiceCount: number,
 ): number {
-  const modifier = scoreModifier(
-    actor.origin.d20Statistics.abilityScores[
-      unitFeature.condition.targetSelection.count.ability
-    ],
-  );
-  return Math.max(
-    unitFeature.condition.targetSelection.count.minimum,
-    modifier,
+  return Match.value(unitFeature.condition.targetSelection).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      visibleCreaturesWithinRange: (visible) =>
+        Math.max(
+          visible.count.minimum,
+          scoreModifier(
+            actor.origin.d20Statistics.abilityScores[visible.count.ability],
+          ),
+        ),
+      chosenCreaturesOfTypeWithinRange: () => choiceCount,
+    }),
   );
 }
 
 function magicActionSaveGatedConditionHasTargetSpatialFact(
   facts: readonly BattleTargetSpatialFact[],
-  actorId: CombatantId,
+  request: BattleUnitFeatureTargetSpatialFactRequest,
   targetId: CombatantId,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  unitFeature: MagicActionSaveGatedConditionProfile,
 ): boolean {
   return facts.some(
     (fact) =>
-      fact.kind === "unitFeatureVisibleTargetWithinRange" &&
-      fact.actorId === actorId &&
+      fact.kind === request.kind &&
+      fact.actorId === request.actorId &&
       fact.targetId === targetId &&
-      fact.sourceProcedureRef === sourceProcedureRef &&
-      fact.rangeFeet === unitFeature.condition.targetSelection.rangeFeet,
+      fact.sourceProcedureRef === request.sourceProcedureRef &&
+      fact.rangeFeet === request.rangeFeet,
+  );
+}
+
+/**
+ * The conditions a failed save gives, what ends them early, and the turn
+ * restriction they carry. A creature moving away from the source has no
+ * restriction here: Incapacitated already denies its actions.
+ */
+function magicActionSaveGatedConditionEffectFields(
+  onFail: MagicActionSaveGatedConditionProfile["condition"]["onFail"],
+): {
+  readonly conditions: ReadonlyNonEmptyArray<Condition>;
+  readonly end: Extract<
+    ConditionEffectEnd,
+    {
+      readonly kind: "anyDamage" | "anyDamageOrSourceIncapacitatedOrDead";
+    }
+  >;
+  readonly turnRestriction: ConditionActiveEffect["turnRestriction"];
+} {
+  return Match.value(onFail).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      frightenedOneOfMoveActionOrBonusAction: (failure) => ({
+        conditions: failure.conditions,
+        end: { kind: "anyDamage" as const },
+        turnRestriction: { kind: "moveActionOrBonusAction" as const },
+      }),
+      frightenedIncapacitatedMovingAway: (failure) => ({
+        conditions: failure.conditions,
+        end: { kind: "anyDamageOrSourceIncapacitatedOrDead" as const },
+        turnRestriction: null,
+      }),
+    }),
   );
 }
 
@@ -2618,10 +2659,10 @@ function applyMagicActionSaveGatedConditionFailures(
         kind: "condition",
         sourceProcedureRef,
         sourceCombatantId: actorId,
-        conditions: [unitFeature.condition.onFail.condition],
-        end: { kind: "anyDamage" },
+        ...magicActionSaveGatedConditionEffectFields(
+          unitFeature.condition.onFail,
+        ),
         turnStartDamage: null,
-        turnRestriction: { kind: "moveActionOrBonusAction" },
         speed: null,
         expiresAt: {
           kind: "duration",
@@ -2635,14 +2676,17 @@ function applyMagicActionSaveGatedConditionFailures(
           !(
             candidate.kind === "condition" &&
             candidate.sourceProcedureRef === sourceProcedureRef &&
-            candidate.sourceCombatantId === actorId &&
-            givesCondition(candidate, unitFeature.condition.onFail.condition)
+            candidate.sourceCombatantId === actorId
           ),
       ),
       allocation.effect,
     ]);
     combatants.set(targetId, nextTarget);
-    if (targetId === currentActorId(state)) {
+    if (
+      targetId === currentActorId(state) &&
+      unitFeature.condition.onFail.kind ===
+        "frightenedOneOfMoveActionOrBonusAction"
+    ) {
       currentTurnResources = enableMovementActionBonusActionExclusion(
         currentTurnResources,
         Number(target.movementSpentFeet) > 0,

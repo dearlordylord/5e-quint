@@ -2307,6 +2307,17 @@ export type BattleTargetSpatialFact =
       readonly rangeFeet: MovementFeet;
     }
   | {
+      /**
+       * Table-supplied evidence that a feature's target is within its range,
+       * whether or not the user sees it.
+       */
+      readonly kind: "unitFeatureTargetWithinRange";
+      readonly actorId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly rangeFeet: MovementFeet;
+    }
+  | {
       readonly kind: "visibleSecondaryDamageTarget";
       readonly observerId: CombatantId;
       readonly originalTargetId: CombatantId;
@@ -7766,16 +7777,29 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
     }
   | {
       readonly areaInput?: never;
-      readonly targetSpatialFactRequest: Omit<
-        Extract<
-          BattleTargetSpatialFact,
-          { readonly kind: "unitFeatureVisibleTargetWithinRange" }
-        >,
-        "targetId"
-      >;
+      readonly targetSpatialFactRequest: BattleUnitFeatureTargetSpatialFactRequest;
     }
   | { readonly areaInput?: never; readonly targetSpatialFactRequest?: never }
 );
+/**
+ * The target evidence a feature's saving throw hole asks the table for: each
+ * target visible and within range, or only within range.
+ */
+export type BattleUnitFeatureTargetSpatialFactRequest =
+  | Omit<
+      Extract<
+        BattleTargetSpatialFact,
+        { readonly kind: "unitFeatureVisibleTargetWithinRange" }
+      >,
+      "targetId"
+    >
+  | Omit<
+      Extract<
+        BattleTargetSpatialFact,
+        { readonly kind: "unitFeatureTargetWithinRange" }
+      >,
+      "targetId"
+    >;
 export type BattleUnitFeatureRollHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "rolledDice" }

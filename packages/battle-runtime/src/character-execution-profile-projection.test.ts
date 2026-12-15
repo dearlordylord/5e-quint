@@ -106,6 +106,10 @@ const SHARED_EMPTY_CONTEXT_PROJECTION_FAILURES = [
   },
   { unitId: unitId("cleric_preserve_life"), kind: "magicActionHealingPool" },
   {
+    unitId: unitId("cleric_turn_undead"),
+    kind: "magicActionSaveGatedCondition",
+  },
+  {
     unitId: unitId("druid_lands_aid"),
     kind: "magicActionAreaSaveDamageHealing",
   },

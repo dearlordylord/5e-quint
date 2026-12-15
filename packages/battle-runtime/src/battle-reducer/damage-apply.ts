@@ -1273,7 +1273,11 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
               decision.effectSourceId === effect.sourceCombatantId &&
               decision.sourceIsAlly,
           ))) ||
-      isConditionActiveEffectEndingBy(effect, "anyDamage"),
+      isConditionActiveEffectEndingBy(effect, "anyDamage") ||
+      isConditionActiveEffectEndingBy(
+        effect,
+        "anyDamageOrSourceIncapacitatedOrDead",
+      ),
   );
   if (expiring.length === 0) {
     return state;
