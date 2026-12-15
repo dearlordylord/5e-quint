@@ -62,21 +62,24 @@ export function spellDamageRollAbilityModifierUnsupportedIssue(
 }
 
 /**
- * The modifiers the caster can add to one damage roll of a spell whose own
- * damage rolls are of the given types, in roll order: each feature whose
- * damage type the spell deals offers every one of the spell's damage rolls.
+ * The modifiers the caster can add to one damage roll of a spell, offered on
+ * the rolls of one damage roll hole in roll order: each feature whose damage
+ * type the spell deals offers every one of those rolls. A spell whose rolls
+ * come in separate holes (Ice Knife's attack and burst) names all its damage
+ * types in `spellDamageTypes`.
  */
 export function spellDamageRollAbilityModifierOptions(
   caster: BattleCreatureState | undefined,
-  spellDamageRollTypes: readonly DamageType[],
+  rollDamageTypes: readonly DamageType[],
+  spellDamageTypes: readonly DamageType[] = rollDamageTypes,
 ): ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption> | null {
   if (caster?.origin.kind !== "character") return null;
   const abilityScores = caster.origin.d20Statistics.abilityScores;
   const options = spellDamageRollAbilityModifierBindings(
     caster.origin.execution,
   ).flatMap(({ procedureRef, modifier }) =>
-    spellDamageRollTypes.includes(modifier.damageType)
-      ? spellDamageRollTypes.map((rollDamageType, groupIndex) => ({
+    spellDamageTypes.includes(modifier.damageType)
+      ? rollDamageTypes.map((rollDamageType, groupIndex) => ({
           procedureRef,
           groupIndex: Index(groupIndex),
           label: `Add ${modifier.ability.toUpperCase()} modifier to the ${rollDamageType} damage roll`,
@@ -89,6 +92,31 @@ export function spellDamageRollAbilityModifierOptions(
       : [],
   );
   return isReadonlyArrayNonEmpty(options) ? options : null;
+}
+
+/**
+ * The options a feature's modifier hasn't already taken: a spell's later
+ * damage roll hole (a later attack of a sequence, Ice Knife's burst) doesn't
+ * offer a modifier an earlier damage roll of the same cast took.
+ */
+export function spellDamageRollAbilityModifierOptionsNotTaken(
+  options: readonly BattleSpellDamageRollAbilityModifierOption[] | null,
+  earlierDamageRolls: readonly (
+    | Pick<BattleRolledDiceFill, "spellDamageRollAbilityModifiers">
+    | undefined
+  )[],
+): ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption> | null {
+  const taken = new Set(
+    earlierDamageRolls.flatMap((damageRoll) =>
+      (damageRoll?.spellDamageRollAbilityModifiers ?? []).map(
+        (modifier) => modifier.procedureRef,
+      ),
+    ),
+  );
+  const remaining = (options ?? []).filter(
+    (option) => !taken.has(option.procedureRef),
+  );
+  return isReadonlyArrayNonEmpty(remaining) ? remaining : null;
 }
 
 /**
@@ -163,9 +191,10 @@ function withFlatBonus<D extends { readonly expr: { readonly flat?: number } }>(
 
 /**
  * The spell's damage with the caster's chosen ability modifiers added to its
- * damage rolls' flat bonuses: a spell attack's one roll, an attack sequence
- * part's roll, or an area save's primary or additional damage roll. A
- * Critical Hit doubles only the dice.
+ * damage rolls' flat bonuses: a spell attack's one roll, an attack
+ * sequence part's, attack-burst attack's or chained attack's roll, or an area
+ * save's primary or additional damage roll. A Critical Hit doubles only the
+ * dice.
  */
 export function spellDamageWithRollAbilityModifiers<
   I extends RuntimeSpellProcedure,
@@ -186,9 +215,14 @@ export function spellDamageWithRollAbilityModifiers<
       ),
     } as I;
   }
-  if (invocation.procedure === "spellAttackSequence") {
-    // As above: the guard establishes the attack sequence member, and the
-    // spread changes only the part's damage roll flat bonus.
+  if (
+    invocation.procedure === "spellAttackSequence" ||
+    invocation.procedure === "attackBurstSaveDamage" ||
+    invocation.procedure === "chainedSpellAttackDamage"
+  ) {
+    // As above: the guard establishes the attack sequence, attack-burst or
+    // chained attack member, and the spread changes only its attack's damage
+    // roll flat bonus.
     return {
       ...invocation,
       damage: withFlatBonus(
@@ -239,6 +273,11 @@ export function spellDamageRollAbilityModifierResolution<
   readonly validateRolledDamage: (
     rolledDamage: SpellDamageRollFillWithoutAbilityModifiers,
   ) => string | null;
+  /** Adds the amounts to the roll's damage; by default the spell's rolls. */
+  readonly applyAdditions?: (
+    invocation: I,
+    additions: readonly SpellDamageRollAbilityModifierAddition[],
+  ) => I;
 }):
   | { readonly tag: "invalid"; readonly message: string }
   | { readonly tag: "resolved"; readonly invocation: I } {
@@ -258,7 +297,7 @@ export function spellDamageRollAbilityModifierResolution<
   /* v8 ignore stop -- @preserve */
   return {
     tag: "resolved",
-    invocation: spellDamageWithRollAbilityModifiers(
+    invocation: (input.applyAdditions ?? spellDamageWithRollAbilityModifiers)(
       input.invocation,
       additions.additions,
     ),

@@ -4,6 +4,7 @@ import {
   DieRollResult,
   Hp,
   Index,
+  movementFeet,
   resourceCount,
   type DamageType,
 } from "@dnd/shared/types";
@@ -12,15 +13,20 @@ import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import elementalAffinityInput from "../../surface/content/sorcerer_elemental_affinity.json";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
-import { attackRollFill } from "./battle-runtime.test-support.ts";
+import {
+  attackRollFill,
+  battleProcedureExecutionRefForSpellHoleForTest,
+} from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import { spellDamageRollAbilityModifierBindings } from "./character-execution-queries.ts";
 import {
   acidArrowUnitId,
+  chromaticOrbUnitId,
   fireballUnitId,
   scorchingRayUnitId,
   shatterUnitId,
   flameStrikeUnitId,
+  iceKnifeUnitId,
   spellCasterId,
   spellTargetId,
   unitLibrary,
@@ -33,6 +39,7 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
+  damageTypeChoiceFill,
   savingThrowOutcomeFill,
   spellAct,
   spellTargetFill,
@@ -980,5 +987,315 @@ describe("battle runtime: Elemental Affinity on an area spell's object damage", 
         },
       ],
     });
+  });
+});
+
+type IceKnifeChoice = "attack" | "burst" | "both" | "none";
+
+/**
+ * A Cold affinity Sorcerer 6 casting Ice Knife: the shard hits (1d10 rolled
+ * as 5 Piercing), the target fails the burst save (2d6 rolled as 3s, Cold),
+ * and the caster adds the Charisma modifier to the chosen roll.
+ */
+function iceKnife(choice: IceKnifeChoice) {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(iceKnifeUnitId)],
+    spellSlots: [{ spellLevel: 1, count: 1 }],
+    casterClassLevels: CLASS_LEVELS,
+    casterSpellcastingSourceClassName: "sorcerer",
+    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    casterUnitRefs: [affinityUnitRef("cold")],
+    targetHp: TARGET_HP,
+    targetMaxHp: TARGET_HP,
+  });
+  const act = spellAct({ session, spellId: iceKnifeUnitId, slotLevel: 1 });
+  const resolve = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state: session.state, subject: act.subject, fills });
+  const withModifier = (
+    hole: Extract<BattleHole, { kind: "rolledDice" }>,
+    rolls: readonly (readonly number[])[],
+    take: boolean,
+  ): Extract<BattleFill, { kind: "rolledDice" }> => {
+    const [option] = offeredModifiers(hole) ?? [];
+    const roll = damageRollFillWithGroups(
+      hole,
+      rolls.map((group) => [...group]),
+    );
+    return take && option !== undefined
+      ? {
+          ...roll,
+          spellDamageRollAbilityModifiers: [
+            {
+              procedureRef: option.procedureRef,
+              groupIndex: option.groupIndex,
+            },
+          ],
+        }
+      : roll;
+  };
+  const fills: BattleFill[] = [
+    spellTargetFill(
+      requireHole(act.initialHoles, "targetChoice"),
+      iceKnifeUnitId,
+      spellCasterId,
+      spellTargetId,
+    ),
+  ];
+  fills.push(
+    attackRollFill(requireResultHole(resolve(fills), "attackRoll"), {
+      total: 25,
+      naturalD20: 15,
+    }),
+  );
+  const attackDamage = requireResultHole(resolve(fills), "rolledDice");
+  fills.push(
+    withModifier(attackDamage, [[5]], choice === "attack" || choice === "both"),
+  );
+  const burstSave = requireResultHole(resolve(fills), "savingThrowOutcome");
+  fills.push({
+    kind: "savingThrowOutcome",
+    holeId: burstSave.holeId,
+    value: {
+      area: {
+        originAnchorId: spellTargetId,
+        affectedTargetIds: [spellTargetId],
+      },
+      outcomes: [
+        { targetId: spellTargetId, succeeded: false, withoutRoll: true },
+      ],
+    },
+  });
+  const burstDamage = requireResultHole(resolve(fills), "rolledDice");
+  const attackOptions = offeredModifiers(attackDamage);
+  const burstOptions = offeredModifiers(burstDamage);
+  const [attackOption] = attackOptions ?? [];
+  // "both" adds the attack roll's modifier to the burst roll as well.
+  const burstFill: Extract<BattleFill, { kind: "rolledDice" }> =
+    choice === "both" && attackOption !== undefined
+      ? {
+          ...damageRollFillWithGroups(burstDamage, [[3, 3]]),
+          spellDamageRollAbilityModifiers: [
+            {
+              procedureRef: attackOption.procedureRef,
+              groupIndex: attackOption.groupIndex,
+            },
+          ],
+        }
+      : withModifier(burstDamage, [[3, 3]], choice === "burst");
+  return {
+    attackOptions,
+    burstOptions,
+    result: resolve([...fills, burstFill]),
+  };
+}
+
+describe("battle runtime: Elemental Affinity on Ice Knife", () => {
+  test("offers the Cold modifier on the Piercing attack roll and adds it there", () => {
+    const { attackOptions, burstOptions, result } = iceKnife("attack");
+    expect(attackOptions?.map((option) => option.label)).toEqual([
+      "Add CHA modifier to the piercing damage roll",
+    ]);
+    expect(burstOptions).toBeUndefined();
+    // 5 + 3 Piercing and 6 Cold.
+    expect(hpAfter(result, spellTargetId)).toBe(TARGET_HP - 14);
+  });
+
+  test("lets the caster add it to the Cold burst roll instead", () => {
+    const { burstOptions, result } = iceKnife("burst");
+    expect(burstOptions?.map((option) => option.label)).toEqual([
+      "Add CHA modifier to the cold damage roll",
+    ]);
+    // 5 Piercing and 6 + 3 Cold.
+    expect(hpAfter(result, spellTargetId)).toBe(TARGET_HP - 14);
+  });
+
+  test("adds nothing when the caster declines both rolls", () => {
+    expect(hpAfter(iceKnife("none").result, spellTargetId)).toBe(
+      TARGET_HP - 11,
+    );
+  });
+
+  test("rejects the modifier on both rolls", () => {
+    expect(iceKnife("both").result).toMatchObject({
+      tag: "invalid",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
+  });
+});
+
+/**
+ * A Fire affinity Sorcerer 6 casting Fire Chromatic Orb at the target. The
+ * first orb's 3d8 is rolled as `firstRoll`; when it rolls a duplicate, the
+ * orb leaps to the second creature, whose 3d8 is rolled as 1, 2, 3.
+ */
+function chromaticOrb(input: {
+  readonly firstRoll: readonly number[];
+  readonly takeOnFirst: boolean;
+}) {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(chromaticOrbUnitId)],
+    spellSlots: [{ spellLevel: 1, count: 1 }],
+    casterClassLevels: CLASS_LEVELS,
+    casterSpellcastingSourceClassName: "sorcerer",
+    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    casterUnitRefs: [affinityUnitRef("fire")],
+    targetHp: TARGET_HP,
+    targetMaxHp: TARGET_HP,
+    extraTargetIds: [SECOND_TARGET_ID],
+    extraTargetHp: TARGET_HP,
+    extraTargetMaxHp: TARGET_HP,
+  });
+  const act = spellAct({ session, spellId: chromaticOrbUnitId, slotLevel: 1 });
+  const resolve = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state: session.state, subject: act.subject, fills });
+  const fills: BattleFill[] = [
+    damageTypeChoiceFill(
+      requireHole(act.initialHoles, "damageTypeChoice"),
+      "fire",
+    ),
+  ];
+  fills.push(
+    spellTargetFill(
+      requireResultHole(resolve(fills), "targetChoice"),
+      chromaticOrbUnitId,
+      spellCasterId,
+      spellTargetId,
+    ),
+  );
+  fills.push(
+    attackRollFill(requireResultHole(resolve(fills), "attackRoll"), {
+      total: 25,
+      naturalD20: 15,
+    }),
+  );
+  const firstDamage = requireResultHole(resolve(fills), "rolledDice");
+  const firstOptions = offeredModifiers(firstDamage);
+  const [firstOption] = firstOptions ?? [];
+  const firstRoll = damageRollFillWithGroups(firstDamage, [
+    [...input.firstRoll],
+  ]);
+  fills.push(
+    input.takeOnFirst && firstOption !== undefined
+      ? {
+          ...firstRoll,
+          spellDamageRollAbilityModifiers: [
+            {
+              procedureRef: firstOption.procedureRef,
+              groupIndex: firstOption.groupIndex,
+            },
+          ],
+        }
+      : firstRoll,
+  );
+  const afterFirst = resolve(fills);
+  if (afterFirst.tag === "resolved") {
+    return { firstOptions, firstOption, leapOptions: undefined, afterFirst };
+  }
+  const leapTarget = requireResultHole(afterFirst, "targetChoice");
+  const leapTargetFill = spellTargetFill(
+    leapTarget,
+    chromaticOrbUnitId,
+    spellCasterId,
+    SECOND_TARGET_ID,
+  );
+  fills.push({
+    ...leapTargetFill,
+    spatialFacts: [
+      ...(leapTargetFill.spatialFacts ?? []),
+      {
+        kind: "spellLeapTargetWithinRange",
+        previousTargetId: spellTargetId,
+        targetId: SECOND_TARGET_ID,
+        sourceProcedureRef:
+          battleProcedureExecutionRefForSpellHoleForTest(leapTarget),
+        rangeFeet: movementFeet(30),
+      },
+    ],
+  });
+  fills.push(
+    attackRollFill(requireResultHole(resolve(fills), "attackRoll"), {
+      total: 25,
+      naturalD20: 15,
+    }),
+  );
+  const leapDamage = requireResultHole(resolve(fills), "rolledDice");
+  const leapRoll = damageRollFillWithGroups(leapDamage, [[1, 2, 3]]);
+  return {
+    firstOptions,
+    firstOption,
+    leapOptions: offeredModifiers(leapDamage),
+    resolveLeap: (
+      modifier: Extract<
+        BattleFill,
+        { kind: "rolledDice" }
+      >["spellDamageRollAbilityModifiers"],
+    ) =>
+      resolve([
+        ...fills,
+        modifier === undefined
+          ? leapRoll
+          : { ...leapRoll, spellDamageRollAbilityModifiers: modifier },
+      ]),
+  };
+}
+
+describe("battle runtime: Elemental Affinity on Chromatic Orb", () => {
+  test("offers the modifier on the Fire orb's damage roll and adds it", () => {
+    const { firstOptions, afterFirst } = chromaticOrb({
+      firstRoll: [1, 2, 3],
+      takeOnFirst: true,
+    });
+    expect(firstOptions?.map((option) => option.label)).toEqual([
+      "Add CHA modifier to the fire damage roll",
+    ]);
+    expect(afterFirst).toBeDefined();
+    if (afterFirst === undefined) return;
+    // 6 + 3 Fire.
+    expect(hpAfter(afterFirst, spellTargetId)).toBe(TARGET_HP - 9);
+  });
+
+  test("doesn't offer it on a leap once the first orb's roll took it", () => {
+    const orb = chromaticOrb({ firstRoll: [4, 4, 1], takeOnFirst: true });
+    expect(orb.leapOptions).toBeUndefined();
+    const result = orb.resolveLeap?.(undefined);
+    expect(result).toBeDefined();
+    if (result === undefined) return;
+    expect(hpAfter(result, spellTargetId)).toBe(TARGET_HP - 12);
+    expect(hpAfter(result, SECOND_TARGET_ID)).toBe(TARGET_HP - 6);
+  });
+
+  test("rejects the modifier the first orb took on the leap's roll", () => {
+    const orb = chromaticOrb({ firstRoll: [4, 4, 1], takeOnFirst: true });
+    const { firstOption } = orb;
+    expect(firstOption).toBeDefined();
+    if (firstOption === undefined) return;
+    expect(
+      orb.resolveLeap?.([
+        {
+          procedureRef: firstOption.procedureRef,
+          groupIndex: firstOption.groupIndex,
+        },
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
+  });
+
+  test("offers it on the leap when the first orb's roll declined it", () => {
+    const orb = chromaticOrb({ firstRoll: [4, 4, 1], takeOnFirst: false });
+    const [leapOption] = orb.leapOptions ?? [];
+    expect(leapOption).toBeDefined();
+    if (leapOption === undefined) return;
+    const result = orb.resolveLeap?.([
+      {
+        procedureRef: leapOption.procedureRef,
+        groupIndex: leapOption.groupIndex,
+      },
+    ]);
+    expect(result).toBeDefined();
+    if (result === undefined) return;
+    expect(hpAfter(result, spellTargetId)).toBe(TARGET_HP - 9);
+    expect(hpAfter(result, SECOND_TARGET_ID)).toBe(TARGET_HP - 9);
   });
 });

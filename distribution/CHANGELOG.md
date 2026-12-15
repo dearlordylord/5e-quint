@@ -32,8 +32,12 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   save spell that deals it (Fireball's one roll, which every creature in the
   area takes; Flame Strike's Fire or Radiant roll), and on one attack's damage
   roll of a spell attack sequence (one Scorching Ray ray: later rays stop
-  offering it once a roll takes it). Other damage-roll owners reject the
-  field.
+  offering it once a roll takes it), on either damage roll of an
+  attack-then-burst spell (Ice Knife's Piercing attack roll or Cold burst
+  roll, once a Cold caster's spell deals Cold), and on one attack's damage
+  roll of a chained spell attack (Chromatic Orb's first orb or a leap; a leap
+  doesn't offer what an earlier orb's roll took). Other damage-roll owners
+  reject the field.
 
 - Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
   Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and

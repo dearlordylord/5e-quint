@@ -1,5 +1,5 @@
 import { spellDamageApplication } from "./spells-damage-fills.ts";
-import { fromNullishOr, isReadonlyArrayNonEmpty } from "effect/Array";
+import { fromNullishOr } from "effect/Array";
 import { Match, Result } from "effect";
 import { armorClassBehindCover } from "@dnd/shared-algebras/cover-algebra";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
@@ -133,6 +133,7 @@ import type {
 import { spellFillSet } from "./spells-resolve-fill-set.ts";
 import {
   spellDamageRollAbilityModifierOptions,
+  spellDamageRollAbilityModifierOptionsNotTaken,
   spellDamageRollAbilityModifierResolution,
 } from "./spell-damage-roll-ability-modifier.ts";
 import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
@@ -1330,21 +1331,14 @@ type SpellAttackSequencePartDamageRollInput = {
 function spellAttackSequencePartDamageRollAbilityModifierOptions(
   input: SpellAttackSequencePartDamageRollInput,
 ): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
-  const usedProcedureRefs = new Set(
-    input.fillSet.attackSequencePartFills
-      .slice(0, input.partIndex)
-      .flatMap((partFill) =>
-        (partFill.damageRoll?.spellDamageRollAbilityModifiers ?? []).map(
-          (modifier) => modifier.procedureRef,
-        ),
-      ),
-  );
-  const options = (
+  return spellDamageRollAbilityModifierOptionsNotTaken(
     spellDamageRollAbilityModifierOptions(input.caster, [
       input.invocation.damage.damageType,
-    ]) ?? []
-  ).filter((option) => !usedProcedureRefs.has(option.procedureRef));
-  return isReadonlyArrayNonEmpty(options) ? options : null;
+    ]),
+    input.fillSet.attackSequencePartFills
+      .slice(0, input.partIndex)
+      .map((partFill) => partFill.damageRoll),
+  );
 }
 
 /** This attack's damage roll hole, with the modifiers it offers. */
