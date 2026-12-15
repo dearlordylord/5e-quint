@@ -87,6 +87,7 @@ import {
   type BattleSpellAttackRerollDecision,
   type BattleCreatureState,
   type BattleFill,
+  type BattleRolledDiceFill,
   type BattleResolutionResult,
   type BattleSpatialMeleeSpellAttackProxyCommitCheckpoint,
   type BattleSiphoningSpellCastCommitCheckpoint,
@@ -244,6 +245,12 @@ import {
   twinnedSpellTargetCountInvocation,
 } from "./metamagic.ts";
 import { metamagicOptionsPerSpell } from "./ongoing-feature-augment.ts";
+import type { RuntimeSpellProcedureExecution as RuntimeSpellProcedure } from "../character-execution.ts";
+import {
+  selectedSpellDamageRollAbilityModifierTotal,
+  spellDamageRollAbilityModifierOptions,
+  type BattleSpellDamageRollAbilityModifierOption,
+} from "./spell-damage-roll-ability-modifier.ts";
 import {
   SEEKING_METAMAGIC_EFFECT_KIND,
   type SpellMetamagicApplicationFact,
@@ -1884,6 +1891,72 @@ function spellAttackRollHoleWithSeekingOption(
   return seeking === null ? hole : { ...hole, spellAttackRerolls: [seeking] };
 }
 
+/**
+ * The ability modifiers the caster's features can add to the one damage roll
+ * of a cast spell attack: its initial damage roll, while its damage type is
+ * settled. A repeated attack of a spell's lasting effect isn't a cast.
+ */
+function spellAttackDamageRollAbilityModifierOptions(
+  caster: BattleCreatureState | undefined,
+  invocation: RuntimeSpellProcedure,
+): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
+  return invocation.procedure === "spellAttackDamage" &&
+    invocation.access.tag !== "spellEffect" &&
+    spellAttackDamagePayloadIsResolved(invocation.damage)
+    ? spellDamageRollAbilityModifierOptions(caster, [
+        invocation.damage.damageType,
+      ])
+    : null;
+}
+
+/**
+ * The spell attack's damage with the caster's chosen ability modifiers added
+ * to its one damage roll. A critical hit doubles only the dice.
+ */
+function spellAttackDamageWithAbilityModifiers<I extends RuntimeSpellProcedure>(
+  invocation: I,
+  total: number,
+): I {
+  if (total === 0 || invocation.procedure !== "spellAttackDamage") {
+    return invocation;
+  }
+  // The procedure guard establishes the spell attack damage member, and the
+  // spread changes only its damage expression's flat bonus; object spread
+  // loses that generic correlation, so the assertion restates it.
+  return {
+    ...invocation,
+    damage: {
+      ...invocation.damage,
+      expr: {
+        ...invocation.damage.expr,
+        flat: (invocation.damage.expr.flat ?? 0) + total,
+      },
+    },
+  } as I;
+}
+
+/**
+ * The total of the ability modifiers the caster added to a spell attack's
+ * damage roll, or why the roll's Empowered Spell reroll or added modifiers
+ * don't match what the roll offered.
+ */
+function spellDamageRollOptionsResolution(input: {
+  readonly empoweredRerollIssue: string | null;
+  readonly caster: BattleCreatureState | undefined;
+  readonly invocation: RuntimeSpellProcedure;
+  readonly damageRoll: BattleRolledDiceFill;
+}): ReturnType<typeof selectedSpellDamageRollAbilityModifierTotal> {
+  if (input.empoweredRerollIssue !== null) {
+    return { tag: "invalid", message: input.empoweredRerollIssue };
+  }
+  const offered: readonly BattleSpellDamageRollAbilityModifierOption[] =
+    spellAttackDamageRollAbilityModifierOptions(
+      input.caster,
+      input.invocation,
+    ) ?? [];
+  return selectedSpellDamageRollAbilityModifierTotal(offered, input.damageRoll);
+}
+
 function spellDamageHoleWithEmpoweredOption(
   state: BattleState,
   attackerId: CombatantId,
@@ -1893,7 +1966,18 @@ function spellDamageHoleWithEmpoweredOption(
   spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
   castApplicationsAlreadyPaid = false,
 ): ReturnType<typeof spellDamageHole> {
-  const hole = spellDamageHole(invocation, critical, spellMarkedDamageRiders);
+  const actor = state.combatants.get(attackerId);
+  const modifiers = spellAttackDamageRollAbilityModifierOptions(
+    actor,
+    invocation,
+  );
+  const hole =
+    modifiers === null
+      ? spellDamageHole(invocation, critical, spellMarkedDamageRiders)
+      : {
+          ...spellDamageHole(invocation, critical, spellMarkedDamageRiders),
+          spellDamageRollAbilityModifiers: modifiers,
+        };
   if (
     invocation.procedure !== "spellAttackDamage" ||
     invocation.access.tag === "spellEffect" ||
@@ -1901,7 +1985,6 @@ function spellDamageHoleWithEmpoweredOption(
   ) {
     return hole;
   }
-  const actor = state.combatants.get(attackerId);
   const empowered = empoweredSpellDamageRerollOption({
     actor,
     optionsPerSpell: metamagicOptionsPerSpell(state, actor),
@@ -3405,20 +3488,26 @@ function resolveSpellActInternal(
     spellDamageBaseState,
     spellDamageCaster,
   );
-  const empoweredRerollIssue = empoweredSpellDamageRerollValidationIssue({
-    actor: spellDamageCaster,
-    optionsPerSpell: spellDamageMetamagicOptionsPerSpell,
+  const abilityModifierTotal = spellDamageRollOptionsResolution({
+    empoweredRerollIssue: empoweredSpellDamageRerollValidationIssue({
+      actor: spellDamageCaster,
+      optionsPerSpell: spellDamageMetamagicOptionsPerSpell,
+      invocation: damageInvocation,
+      damageRoll,
+      castApplications: metamagicApplicationsForDamageAndSpend ?? [],
+      castApplicationsAlreadyPaid: siphoningInitialCast,
+    }),
+    caster: spellDamageCaster,
     invocation: damageInvocation,
     damageRoll,
-    castApplications: metamagicApplicationsForDamageAndSpend ?? [],
-    castApplicationsAlreadyPaid: siphoningInitialCast,
   });
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (empoweredRerollIssue !== null) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", empoweredRerollIssue);
+  if (abilityModifierTotal.tag === "invalid") {
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      abilityModifierTotal.message,
+    );
   }
-  /* v8 ignore stop -- @preserve */
   const empoweredApplication =
     damageRoll.spellDamageReroll?.kind === "reroll"
       ? empoweredSpellRerollApplicationForDamageRoll({
@@ -3452,9 +3541,13 @@ function resolveSpellActInternal(
     return invalidResult(input.state, "invalidFill", effectiveDamageValidation);
   }
   /* v8 ignore stop -- @preserve */
+  const modifiedDamageInvocation = spellAttackDamageWithAbilityModifiers(
+    damageInvocation,
+    abilityModifierTotal.total,
+  );
   const spellDamageByType = spellDamageByTypeForTarget(
     target,
-    damageInvocation,
+    modifiedDamageInvocation,
     effectiveDamageRoll,
     spellDamageResult,
     spellMarkedDamageRiders,
@@ -3673,7 +3766,7 @@ function resolveSpellActInternal(
       ? spellDamageApplication(
           spellDamageBaseState,
           target.combatantId,
-          damageInvocation,
+          modifiedDamageInvocation,
           effectiveDamageRoll,
           spellAttackHit && critical,
           damageContext,

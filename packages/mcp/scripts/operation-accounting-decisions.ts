@@ -4799,6 +4799,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    spellDamageRollAbilityModifier: account(
+      "internal",
+      "spellDamageRollAbilityModifier",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+        "spellAttackDamageRollAbilityModifierOptions",
+      ),
+      REASONS.unitFact,
+    ),
     passiveRangedAttackRollBonus: account(
       "internal",
       "passiveRangedAttackRollBonus",

@@ -1975,6 +1975,10 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         resistance: value.resistance,
       }),
+      spellDamageRollAbilityModifier: (value) => ({
+        kind: value.kind,
+        spellDamageRollAbilityModifier: value.spellDamageRollAbilityModifier,
+      }),
       passiveSpeedBonus: (value) => ({
         kind: value.kind,
         deltaFeet: value.deltaFeet,

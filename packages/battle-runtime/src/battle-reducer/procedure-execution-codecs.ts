@@ -501,6 +501,15 @@ export const PassiveAbilityCheckRollModeProcedureExecutionSchema =
     }),
   });
 
+export const SpellDamageRollAbilityModifierProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("spellDamageRollAbilityModifier"),
+    spellDamageRollAbilityModifier: Schema.Struct({
+      ability: AbilitySchema,
+      damageType: DamageTypeSchema,
+    }),
+  });
+
 export const PassiveDamageResistanceProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("passiveDamageResistance"),
   resistance: Schema.Struct({
@@ -1533,6 +1542,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   PassiveSavingThrowRollModeProcedureExecutionSchema,
   PassiveAbilityCheckRollModeProcedureExecutionSchema,
   PassiveDamageResistanceProcedureExecutionSchema,
+  SpellDamageRollAbilityModifierProcedureExecutionSchema,
   PassiveSpeedBonusProcedureExecutionSchema,
   PassiveSpeedKindGrantsProcedureExecutionSchema,
   AcrobaticMovementProcedureExecutionSchema,

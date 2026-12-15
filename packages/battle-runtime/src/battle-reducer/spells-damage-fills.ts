@@ -138,6 +138,10 @@ import {
   EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
 } from "./spell-reroll-issues.ts";
 import {
+  SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
+  spellDamageRollOptionsUnsupportedIssue,
+} from "./spell-damage-roll-ability-modifier.ts";
+import {
   characterUnitProcedureBindings,
   type UnitFeatureProcedureExecution,
 } from "../character-execution-queries.ts";
@@ -1681,7 +1685,7 @@ export function validateSpellDamageFill(
     return attackDamageChoiceIssue;
   }
   if (invocation.procedure !== "spellAttackDamage") {
-    const spellDamageRerollIssue = spellDamageRerollUnsupportedIssue(fill);
+    const spellDamageRerollIssue = spellDamageRollOptionsUnsupportedIssue(fill);
     /* v8 ignore start -- @preserve -- Malformed spell-damage fill: non-attack damage discovery never offers attack-only reroll choices, so any reported choice issue contradicts the discovered hole. */
     if (spellDamageRerollIssue !== null) {
       return spellDamageRerollIssue;
@@ -1872,7 +1876,7 @@ export function validateSpellAttackSequencePartDamageFill(
   if (attackDamageChoiceIssue !== null) {
     return attackDamageChoiceIssue;
   }
-  const spellDamageRerollIssue = spellDamageRerollUnsupportedIssue(fill);
+  const spellDamageRerollIssue = spellDamageRollOptionsUnsupportedIssue(fill);
   if (spellDamageRerollIssue !== null) {
     return spellDamageRerollIssue;
   }
@@ -1980,6 +1984,11 @@ export const ALLOCATED_SPELL_DAMAGE_CHOICE_REJECTION_PRIORITY = [
   {
     field: "spellDamageReroll",
     message: EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
+  },
+  {
+    field: "spellDamageRollAbilityModifiers",
+    message:
+      SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
   },
 ] as const satisfies readonly {
   readonly field: keyof Extract<BattleFill, { readonly kind: "rolledDice" }>;

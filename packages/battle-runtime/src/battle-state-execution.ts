@@ -479,7 +479,11 @@ import type {
   KnockedOutConditionState,
   KnockedOutOneHp,
 } from "./battle-reducer/knocked-out-state.ts";
-import { spellDamageRerollUnsupportedIssue } from "./battle-reducer/spell-reroll-issues.ts";
+import {
+  spellDamageRollOptionsUnsupportedIssue,
+  type BattleSpellDamageRollAbilityModifierFill,
+  type BattleSpellDamageRollAbilityModifierOption,
+} from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
 import type {
   BattleEffectExecutionOrdinal,
   BattleEffectExecutionRef,
@@ -6678,6 +6682,8 @@ type BattleSpellDamageRollContext = Extract<
 export type BattleSpellDamageRollHole = BattleSpellDamageRollContext & {
   readonly spellMarkedDamageRiders?: readonly SpellMarkedDamageRider[];
   readonly spellDamageRerolls?: readonly BattleSpellDamageRerollOption[];
+  /** The ability modifiers the caster's features can add to this roll. */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
   readonly allocatedDamageDice?: never;
 };
 export type BattleAllocatedSpellDamageRollHole =
@@ -8622,6 +8628,7 @@ export type BattleRolledDiceFill = {
   readonly attackDamageDieFloorChoice?: AttackDamageDieFloorChoiceFill;
   readonly attackDamageAbilityModifierChoice?: AttackDamageAbilityModifierChoiceFill;
   readonly spellDamageReroll?: BattleSpellDamageRerollDecision;
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierFill>;
 };
 export const ATTACK_DAMAGE_DIE_FLOOR_CHOICE_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE =
   "Attack damage die floor choices are not available for this damage-roll owner.";
@@ -8645,9 +8652,10 @@ export function validateRolledDiceFillForDiceExpr(
   fill: BattleRolledDiceFill,
   expr: DiceExpr,
 ): string | null {
-  const spellDamageRerollIssue = spellDamageRerollUnsupportedIssue(fill);
-  if (spellDamageRerollIssue !== null) {
-    return spellDamageRerollIssue;
+  const spellDamageRollOptionsIssue =
+    spellDamageRollOptionsUnsupportedIssue(fill);
+  if (spellDamageRollOptionsIssue !== null) {
+    return spellDamageRollOptionsIssue;
   }
   const attackDamageDieFloorChoiceIssue =
     attackDamageDieFloorChoiceUnsupportedIssue(fill);

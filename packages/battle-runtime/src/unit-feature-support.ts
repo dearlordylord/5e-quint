@@ -155,6 +155,8 @@ export const PASSIVE_ABILITY_CHECK_ROLL_MODE_SUPPORT_PROFILE =
   "passiveAbilityCheckRollMode";
 export const PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE =
   "passiveDamageResistance";
+export const SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE =
+  "spellDamageRollAbilityModifier";
 export const ACROBATIC_MOVEMENT_SUPPORT_PROFILE = "acrobaticMovement";
 export const D20_TEST_DIE_MINIMUM_SUPPORT_PROFILE = "d20TestDieMinimum";
 export const CREATURE_SPACE_MOVEMENT_PERMISSION_SUPPORT_PROFILE =
@@ -371,6 +373,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   ROGUE_STEADY_AIM_SUPPORT_PROFILE,
   POTENT_CANTRIP_SUPPORT_PROFILE,
   CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE,
+  SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
   GRAPPLER_SUPPORT_PROFILE,
   BRUTAL_STRIKE_SUPPORT_PROFILE,
   RETALIATION_REACTION_ATTACK_SUPPORT_PROFILE,
@@ -1171,6 +1174,19 @@ export type BattleClassCantripDamageModifierSupportProfile = {
   readonly kind: typeof CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE;
   readonly classCantripDamageModifier: ClassCantripDamageModifierProfile;
 };
+/**
+ * The ability whose modifier the caster can add to one damage roll of a spell
+ * they cast that deals the damage type (SRD 5.2.1 classes.md: Elemental
+ * Affinity).
+ */
+export type SpellDamageRollAbilityModifierProfile = {
+  readonly ability: Ability;
+  readonly damageType: DamageType;
+};
+export type BattleSpellDamageRollAbilityModifierSupportProfile = {
+  readonly kind: typeof SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE;
+  readonly spellDamageRollAbilityModifier: SpellDamageRollAbilityModifierProfile;
+};
 export type GrapplerProfile = {
   readonly punchAndGrab: {
     readonly trigger: "attackActionUnarmedStrikeHitOnTurn";
@@ -1263,6 +1279,7 @@ export type BattleUnitSupportProfile =
   | BattleRogueSteadyAimSupportProfile
   | BattlePotentCantripSupportProfile
   | BattleClassCantripDamageModifierSupportProfile
+  | BattleSpellDamageRollAbilityModifierSupportProfile
   | BattleGrapplerSupportProfile
   | BattleBrutalStrikeSupportProfile
   | BattleRetaliationReactionAttackSupportProfile
@@ -1314,6 +1331,7 @@ export type BattleUnitSupportProfile =
       | "rogueSteadyAim"
       | "potentCantrip"
       | "classCantripDamageModifier"
+      | "spellDamageRollAbilityModifier"
       | "brutalStrike"
       | "retaliationReactionAttack"
       | "grappler"
@@ -1876,6 +1894,9 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   if (passiveDamageResistanceSupport !== null) {
     supportProfiles.push(passiveDamageResistanceSupport);
   }
+  supportProfiles.push(
+    ...battleSpellDamageRollAbilityModifierSupportsForUnit(input.unit),
+  );
 
   const passiveSpeedBonusSupport = battlePassiveSpeedBonusSupportForUnit(
     input.unit,
@@ -5679,6 +5700,35 @@ function classFeaturePassiveGrants(
   return passiveParts.length === 0
     ? null
     : passiveParts.flatMap((part) => part.grants);
+}
+
+/**
+ * The spell damage roll ability modifiers a class feature gives, as its own
+ * mechanics or as parts of a chosen composite option. A modifier for a class's
+ * spells of one school has no battle owner yet, so it gives none.
+ */
+export function battleSpellDamageRollAbilityModifierSupportsForUnit(
+  unit: AuthoredUnitSource,
+): readonly BattleSpellDamageRollAbilityModifierSupportProfile[] {
+  if (unit.kind !== "class_feature") return [];
+  const parts =
+    unit.mechanics.family === "composite"
+      ? unit.mechanics.parts
+      : [unit.mechanics];
+  return parts.flatMap((part) =>
+    part.family === "spell_damage_roll_ability_modifier" &&
+    part.spellFilter.kind === "deals_damage_type"
+      ? [
+          {
+            kind: SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
+            spellDamageRollAbilityModifier: {
+              ability: part.ability,
+              damageType: part.spellFilter.damageType,
+            },
+          },
+        ]
+      : [],
+  );
 }
 
 export function passiveDamageResistanceProfileForUnit(input: {

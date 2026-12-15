@@ -317,10 +317,8 @@ import {
   ATTACK_ROLL_HOLE_ID,
   ATTACK_TARGET_HOLE_ID,
 } from "./battle-runtime-protocol.ts";
-import {
-  spellAttackRerollUnsupportedIssue,
-  spellDamageRerollUnsupportedIssue,
-} from "./spell-reroll-issues.ts";
+import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
+import { spellDamageRollOptionsUnsupportedIssue } from "./spell-damage-roll-ability-modifier.ts";
 import type {
   AttackBattleResolutionInput,
   BattleAttackDamageDisposition,
@@ -6799,7 +6797,7 @@ function followUpAttackDamageRollIssue(input: {
   /* v8 ignore start -- @preserve -- Malformed fill: any damage-die floor selection must reference an eligible procedure attached to this follow-up attack's damage hole and select for each rolled die. */
   if (floorIssue !== null) return floorIssue;
   /* v8 ignore stop -- @preserve */
-  return spellDamageRerollUnsupportedIssue(input.damageRoll);
+  return spellDamageRollOptionsUnsupportedIssue(input.damageRoll);
 }
 
 /** A follow-up attack's damage roll as damage, after a source-side penalty. */

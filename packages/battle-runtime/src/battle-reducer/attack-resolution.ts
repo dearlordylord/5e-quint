@@ -258,7 +258,7 @@ import {
   spendEscapeGrappleActionResource,
   statBlockMultiattackActionResourceMatchesProcedure,
 } from "./action-resource-kinds.ts";
-import { spellDamageRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
+import { spellDamageRollOptionsUnsupportedIssue } from "./spell-damage-roll-ability-modifier.ts";
 import {
   SHOVE_PUSH_DISTANCE_FEET,
   UNCONSCIOUS_ATTACK_CRITICAL_DISTANCE_FEET,
@@ -2177,9 +2177,10 @@ export function validateAttackDamageFill(
         : "Attack damage must use the normal hit damage hole.",
     );
   }
-  const spellDamageRerollIssue = spellDamageRerollUnsupportedIssue(fill);
-  if (spellDamageRerollIssue !== null) {
-    return Result.fail(spellDamageRerollIssue);
+  const spellDamageRollOptionsIssue =
+    spellDamageRollOptionsUnsupportedIssue(fill);
+  if (spellDamageRollOptionsIssue !== null) {
+    return Result.fail(spellDamageRollOptionsIssue);
   }
 
   const weaponDamageDiceRollChoiceResult = takenWeaponDamageDiceRollChoice(
