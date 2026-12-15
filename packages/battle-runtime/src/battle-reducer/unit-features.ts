@@ -176,7 +176,6 @@ import {
   magicActionHealingPoolSize,
   magicActionSaveGatedConditionSavingThrowHole,
   magicActionSaveGatedConditionSavingThrowHoleId,
-  magicActionSaveGatedConditionTargetChoices,
   ongoingFeatureIsAvailable,
   sacredWeaponHeldMeleeWeapons,
   selfBonusActionHealingRollHole,
@@ -2650,6 +2649,9 @@ function applyMagicActionSaveGatedConditionFailures(
 ): BattleState {
   const combatants = new Map(state.combatants);
   let currentTurnResources = state.currentTurnResources;
+  const effectFields = magicActionSaveGatedConditionEffectFields(
+    unitFeature.condition.onFail,
+  );
   for (const targetId of targetIds) {
     const target = combatants.get(targetId);
     if (target === undefined) continue;
@@ -2659,9 +2661,7 @@ function applyMagicActionSaveGatedConditionFailures(
         kind: "condition",
         sourceProcedureRef,
         sourceCombatantId: actorId,
-        ...magicActionSaveGatedConditionEffectFields(
-          unitFeature.condition.onFail,
-        ),
+        ...effectFields,
         turnStartDamage: null,
         speed: null,
         expiresAt: {
@@ -2684,8 +2684,7 @@ function applyMagicActionSaveGatedConditionFailures(
     combatants.set(targetId, nextTarget);
     if (
       targetId === currentActorId(state) &&
-      unitFeature.condition.onFail.kind ===
-        "frightenedOneOfMoveActionOrBonusAction"
+      effectFields.turnRestriction?.kind === "moveActionOrBonusAction"
     ) {
       currentTurnResources = enableMovementActionBonusActionExclusion(
         currentTurnResources,

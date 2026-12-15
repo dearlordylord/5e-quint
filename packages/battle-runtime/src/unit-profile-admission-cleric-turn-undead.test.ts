@@ -83,15 +83,7 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
       false,
     );
     expect(save).toMatchObject({
-      targetIds: expect.arrayContaining([zombieId, unseenGhoulId, skeletonId]),
-    });
-    expect(save).not.toMatchObject({
-      targetIds: expect.arrayContaining([goblinId]),
-    });
-    expect(save).not.toMatchObject({
-      targetIds: expect.arrayContaining([spellCasterId]),
-    });
-    expect(save).toMatchObject({
+      targetIds: [zombieId, unseenGhoulId, skeletonId],
       ability: "wis",
       dc: { kind: "fixed", dc: 13 },
       targetSpatialFactRequest: {
@@ -100,6 +92,26 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
         rangeFeet: 30,
       },
     });
+  });
+
+  test("doesn't offer a destroyed Undead", () => {
+    const session = turnUndeadBattle();
+    const destroyed = applyBattleHitPointDamage({
+      saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+      state: session.state,
+      target: requireCombatant(session.state, skeletonId),
+      damageAmount: damageAmount(100),
+      deathFailuresAtZeroHp: 1,
+      damageSourceId: allyId,
+    });
+    const save = requireHole(
+      turnUndeadAct(
+        battleRuntimeSessionForTest({ ...session, state: destroyed }),
+      ).initialHoles,
+      "savingThrowOutcome",
+    );
+
+    expect(save).toMatchObject({ targetIds: [zombieId, unseenGhoulId] });
   });
 
   test("gives each Undead that fails Frightened and Incapacitated for 1 minute", () => {

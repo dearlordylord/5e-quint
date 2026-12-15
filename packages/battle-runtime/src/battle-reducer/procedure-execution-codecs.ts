@@ -1301,7 +1301,6 @@ export const MagicActionSaveGatedConditionProcedureExecutionSchema =
           kind: Schema.Literal("frightenedOneOfMoveActionOrBonusAction"),
           durationTicks: ElapsedTimeTicksSchema,
           conditions: Schema.Tuple([Schema.Literal("frightened")]),
-          earlyEnd: Schema.Literal("targetTakesAnyDamage"),
         }),
         Schema.Struct({
           kind: Schema.Literal("frightenedIncapacitatedMovingAway"),
@@ -1310,9 +1309,6 @@ export const MagicActionSaveGatedConditionProcedureExecutionSchema =
             Schema.Literal("frightened"),
             Schema.Literal("incapacitated"),
           ]),
-          earlyEnd: Schema.Literal(
-            "targetTakesAnyDamageOrSourceIncapacitatedOrDead",
-          ),
         }),
       ]),
     }),

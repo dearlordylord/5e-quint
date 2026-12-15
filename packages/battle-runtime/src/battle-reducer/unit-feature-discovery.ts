@@ -40,6 +40,7 @@ import {
 import {
   combatantCanSee,
   combatantWearingArmorCategory,
+  zeroHpLifecycleIsTerminal,
 } from "./creature-state-leaves.ts";
 import {
   activeOngoingFeatureOccurrencesForCombatant,
@@ -1041,6 +1042,7 @@ export function magicActionSaveGatedConditionTargetChoices(
 ): readonly CombatantId[] {
   const selection = unitFeature.condition.targetSelection;
   return [...state.combatants].flatMap(([targetId, target]) =>
+    !zeroHpLifecycleIsTerminal(target) &&
     magicActionSaveGatedConditionTargetQualifies(
       state,
       actorId,

@@ -748,12 +748,10 @@ export type MagicActionSaveGatedConditionFailure = {
   | {
       readonly kind: "frightenedOneOfMoveActionOrBonusAction";
       readonly conditions: readonly ["frightened"];
-      readonly earlyEnd: "targetTakesAnyDamage";
     }
   | {
       readonly kind: "frightenedIncapacitatedMovingAway";
       readonly conditions: readonly ["frightened", "incapacitated"];
-      readonly earlyEnd: "targetTakesAnyDamageOrSourceIncapacitatedOrDead";
     }
 );
 export type BattleMagicActionSaveGatedConditionSupportProfile = {
@@ -5146,7 +5144,6 @@ function magicActionSaveGatedConditionFailure(
               kind: "frightenedOneOfMoveActionOrBonusAction" as const,
               durationTicks: durationTicks.success,
               conditions: ["frightened"] as const,
-              earlyEnd: "targetTakesAnyDamage" as const,
             }
           : null,
       move_away_from_source: () =>
@@ -5159,8 +5156,6 @@ function magicActionSaveGatedConditionFailure(
               kind: "frightenedIncapacitatedMovingAway" as const,
               durationTicks: durationTicks.success,
               conditions: ["frightened", "incapacitated"] as const,
-              earlyEnd:
-                "targetTakesAnyDamageOrSourceIncapacitatedOrDead" as const,
             }
           : null,
     }),
