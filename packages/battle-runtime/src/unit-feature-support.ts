@@ -2126,9 +2126,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   }
 
   const rogueSteadyAimSupport = battleRogueSteadyAimSupportForUnit(input.unit);
-  if (rogueSteadyAimSupport !== null) {
-    supportProfiles.push(rogueSteadyAimSupport);
-  }
+  supportProfiles.push(...presentSupportProfiles(rogueSteadyAimSupport));
 
   const potentCantripSupport = focusedUnitHookSupportProfiles(
     battlePotentCantripSupportForUnit(input.unit),
@@ -2140,7 +2138,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   const modifierSupport = battleClassCantripDamageModifierSupportForUnit(
     input.unit,
   );
-  if (modifierSupport !== null) supportProfiles.push(modifierSupport);
+  supportProfiles.push(...presentSupportProfiles(modifierSupport));
 
   const grapplerSupport = battleGrapplerSupportForUnit(input.unit);
   if (grapplerSupport !== null) {
