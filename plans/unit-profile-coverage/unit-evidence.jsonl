@@ -703,6 +703,7 @@
 {"unitId":"death_ward","evidence":{"tag":"selected-identity-replay","taskId":"GH-944","ownerPath":"packages/battle-runtime/src/spell-damage-zero-hit-point-protection.mbt.test.ts"}}
 {"unitId":"druid_wild_resurgence","evidence":{"tag":"deterministic-admission-projection","taskId":"GH560-DRUID-WILD-RESURGENCE","ownerPath":"packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts"}}
 {"unitId":"sorcerer_sorcery_incarnate","evidence":{"tag":"deterministic-admission-projection","taskId":"GH584-SORCERY-INCARNATE-ALTERNATE-COST","ownerPath":"packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"}}
+{"unitId":"sorcerer_elemental_affinity","evidence":{"tag":"deterministic-admission-projection","taskId":"GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER","ownerPath":"packages/battle-runtime/src/battle-runtime-spell-damage-roll-ability-modifier.test.ts"}}
 {"unitId":"cleric_blessed_strikes","evidence":{"tag":"deterministic-admission-projection","taskId":"U581-582","ownerPath":"packages/character-battle-runtime/src/index.test.ts"}}
 {"unitId":"cleric_blessed_strikes","evidence":{"tag":"selected-identity-replay","taskId":"U581-582","ownerPath":"packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts"}}
 {"unitId":"druid_elemental_fury","evidence":{"tag":"deterministic-admission-projection","taskId":"U581-582","ownerPath":"packages/character-battle-runtime/src/index.test.ts"}}

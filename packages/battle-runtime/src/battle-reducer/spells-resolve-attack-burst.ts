@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import * as Result from "effect/Result";
 import { isReadonlyArrayNonEmpty } from "effect/Array";

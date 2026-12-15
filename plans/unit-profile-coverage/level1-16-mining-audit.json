@@ -50,8 +50,8 @@
       "spell-level": 833
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 668,
-      "accepted-no-battle-effect": 541,
+      "accepted": 669,
+      "accepted-no-battle-effect": 540,
       "battle-runtime-required": 60,
       "owner-evidence-required": 106
     },
@@ -72,9 +72,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 52,
-      "catalog-installed-owner-evidence-present": 672,
+      "catalog-installed-owner-evidence-present": 673,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 334,
+      "catalog-only/dead-for-now": 333,
       "class-progression-follow-up-required": 51,
       "missing-authored-record": 60,
       "missing-authored-runtime-closed": 11,
@@ -123,9 +123,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 174,
-      "profile-subset-supported": 142,
+      "profile-subset-supported": 143,
       "supported-profile": 399,
-      "unsupported-profile": 660
+      "unsupported-profile": 659
     }
   },
   "rows": [
@@ -23128,22 +23128,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "character-fact-and-runtime-detached-split",
-          "owner": "future-owner-before-SDK character-sheet-runtime selected Elemental Affinity damage-type owner plus battle-runtime passive Resistance and spell damage-roll modifier owners",
-          "reason": "SRD Elemental Affinity chooses one of Acid, Cold, Fire, Lightning, or Poison, grants Resistance to that chosen damage type, and lets the Sorcerer add Charisma modifier to one damage roll of a spell that deals that damage type. The local SRD 5.2.1 text does not spend Sorcery Points for this feature. The Surface record binds the chosen type to both parts as an acquisition-choice option, the build retains that option, battle admits a class feature's unconditional passive Resistance, and the single spell attack damage, area save damage, spell attack sequence, attack-then-burst and chained attack owners offer the modifier on one of the spell's damage rolls (a later roll of the same cast offers it until an earlier roll takes it), but object targets and other spell damage owners do not admit the modifier. A future owner must project the optional Charisma modifier through the spell damage-roll owner without duplicating Spell Slot state, spell damage dice or totals, character ability state, damage adjustment state, Sorcery Point state, subclass selection state, or dispatching on Sorcerer, Draconic Sorcery, Elemental Affinity, or selected spell authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future spell attack object-target damage owner; future spell damage roll owners; future ongoing spell damage owner; future reaction spell damage owner",
+          "reason": "Spell attacks against objects are rejected before a damage roll hole exists, so there is no roll to offer the modifier on.; Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper.; Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier.; Reaction spell damage resolves through reaction owners that don't yet offer the modifier.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "sorcerer_elemental_affinity"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

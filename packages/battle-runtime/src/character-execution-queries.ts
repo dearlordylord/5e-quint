@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { Match } from "effect";
 import type { ClassName } from "@dnd/shared/game-facts";
 import { NonNegativeInteger } from "@dnd/shared/types";

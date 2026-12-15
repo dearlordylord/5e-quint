@@ -624,7 +624,8 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
         "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -11645,6 +11646,10 @@
     },
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.spell-damage-roll-ability-modifier"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.cunning-strike"
     },
     {
@@ -14049,6 +14054,24 @@
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-breath-weapon-core-examples.qnt is proof/example evidence for the shared rule-core facts of unit-feature.attack-action-area-save-damage-replacement.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-breath-weapon-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt carries shared rule-core facts for unit-feature.spell-damage-roll-ability-modifier without importing authored Unit catalog rows or battle-runtime reducers.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.spell-damage-roll-ability-modifier"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt is proof/example evidence for the shared rule-core facts of unit-feature.spell-damage-roll-ability-modifier.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -18956,6 +18979,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-studied-attacks-core.qnt",
       "role": "semantic-core"
     },
@@ -19604,6 +19637,16 @@
       ]
     },
     {
+      "profileId": "unit-feature.spell-damage-roll-ability-modifier",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.spell-slot-healing-modifier",
       "qntOwners": [
         {
@@ -20138,7 +20181,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
@@ -20179,7 +20223,8 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
         "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -25699,6 +25744,7 @@
     "unit-feature.self-bonus-action-healing",
     "unit-feature.self-restoration-end-turn",
     "unit-feature.spell-concentration-damage-protection",
+    "unit-feature.spell-damage-roll-ability-modifier",
     "unit-feature.spell-slot-healing-caster-recovery",
     "unit-feature.spell-slot-healing-modifier",
     "unit-feature.stunning-strike",

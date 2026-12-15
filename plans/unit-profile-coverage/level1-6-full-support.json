@@ -4972,26 +4972,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "character-fact-and-runtime-detached-split"
+        "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "SRD Elemental Affinity chooses one of Acid, Cold, Fire, Lightning, or Poison, grants Resistance to that chosen damage type, and lets the Sorcerer add Charisma modifier to one damage roll of a spell that deals that damage type. The local SRD 5.2.1 text does not spend Sorcery Points for this feature. The Surface record binds the chosen type to both parts as an acquisition-choice option, the build retains that option, battle admits a class feature's unconditional passive Resistance, and the single spell attack damage, area save damage, spell attack sequence, attack-then-burst and chained attack owners offer the modifier on one of the spell's damage rolls (a later roll of the same cast offers it until an earlier roll takes it), but object targets and other spell damage owners do not admit the modifier. A future owner must project the optional Charisma modifier through the spell damage-roll owner without duplicating Spell Slot state, spell damage dice or totals, character ability state, damage adjustment state, Sorcery Point state, subclass selection state, or dispatching on Sorcerer, Draconic Sorcery, Elemental Affinity, or selected spell authored identity.",
+      "reason": "Spell attacks against objects are rejected before a damage roll hole exists, so there is no roll to offer the modifier on.; Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper.; Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier.; Reaction spell damage resolves through reaction owners that don't yet offer the modifier.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "unit-feature.spell-damage-roll-ability-modifier",
+        "reason": "Elemental Affinity is a class feature acquisition choice whose option is retained on the build. Deterministic battle tests decode the authored SRD Unit record and admit its chosen option's Resistance and damage roll modifier through the generic passive Resistance and spell damage roll modifier owners; the feature has no activation or invocation of its own to replay.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/sorcerer_elemental_affinity.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "subclass feature",
           "concept": "Sorcerer Elemental Affinity",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:level-6:subclass-feature-grant:sorcerer_elemental_affinity",
           "levelBand": "level-6",
           "rowKind": "subclass-feature-grant",
@@ -5000,10 +5001,10 @@
             "lineStart": 8672,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-character-fact-and-runtime-detached-split",
+      "status": "closed-outside-battle-runtime-boundary",
       "strictTargetClosed": true,
       "unitId": "sorcerer_elemental_affinity"
     },
@@ -6342,7 +6343,7 @@
       ]
     },
     {
-      "count": 20,
+      "count": 21,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -6362,6 +6363,7 @@
         "revivify",
         "rogue_fast_hands",
         "sleet_storm",
+        "sorcerer_elemental_affinity",
         "sorcerer_metamagic",
         "spirit_guardians",
         "stinking_cloud",
@@ -6385,14 +6387,13 @@
       ]
     },
     {
-      "count": 5,
+      "count": 4,
       "description": "Character facts are owned while only runtime-detached adjudication remains.",
       "status": "closed-character-fact-and-runtime-detached-split",
       "unitIds": [
         "druid_druidic",
         "druid_wild_shape",
         "rogue_thieves_cant",
-        "sorcerer_elemental_affinity",
         "sorcerer_font_of_magic"
       ]
     },
@@ -6421,8 +6422,8 @@
       "numerator": 814,
       "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 526,
-        "accepted-no-battle-effect": 288,
+        "accepted": 527,
+        "accepted-no-battle-effect": 287,
         "owner-evidence-required": 2
       }
     },
@@ -16052,17 +16053,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 217,
-      "numerator": 217,
+      "denominator": 218,
+      "numerator": 218,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 23,
+      "not-applicable": 24,
       "witness-present": 194
     },
     "rowsByStatus": {
-      "not-applicable": 23,
-      "not-required": 67,
+      "not-applicable": 24,
+      "not-required": 66,
       "witness-present": 194
     }
   },
@@ -17680,16 +17681,16 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 307,
     "groupsByClaimTag": {
-      "profile-subset-supported": 25,
+      "profile-subset-supported": 26,
       "supported-profile": 192,
-      "unsupported-profile": 67
+      "unsupported-profile": 66
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
-      "closed-character-fact-and-runtime-detached-split": 5,
+      "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 3,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 20,
+      "closed-outside-battle-runtime-boundary": 21,
       "closed-runtime-detached-table-adjudication": 54,
       "supported-profile": 192
     },

@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 190,
-      "numerator": 185,
+      "denominator": 191,
+      "numerator": 186,
       "percent": "97.4%"
     },
     "qntProofCoverage": {
-      "denominator": 190,
-      "numerator": 179,
+      "denominator": 191,
+      "numerator": 180,
       "percent": "94.2%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 236,
-      "numerator": 211,
-      "percent": "89.4%"
+      "denominator": 237,
+      "numerator": 212,
+      "percent": "89.5%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 236,
-      "numerator": 234,
+      "denominator": 237,
+      "numerator": 235,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.4%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 190,
-      "numerator": 185,
+      "denominator": 191,
+      "numerator": 186,
       "percent": "97.4%"
     },
     "runtimeParityCoverage": {
-      "denominator": 190,
-      "numerator": 185,
+      "denominator": 191,
+      "numerator": 186,
       "percent": "97.4%"
     },
     "selectedIdentityReplayCoverage": {
@@ -957,11 +957,12 @@
         "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
         "packages/character-battle-runtime/src/battle-support-profiles.ts"
       ],
-      "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field.",
+      "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field. A class feature acquisition option's passive Resistance, such as Elemental Affinity's chosen damage type, comes from the passive grants of the option retained on the build.",
       "taskRefs": [
         "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE",
         "L3MSPEC-05-DWARVEN-RESILIENCE-RESISTANCE",
-        "SPECIES-LINEAGES"
+        "SPECIES-LINEAGES",
+        "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
       ],
       "title": "Unit feature passively grants target-side Resistance keyed to a typed or fixed damage fact",
       "verificationOwners": [
@@ -8966,6 +8967,39 @@
       ]
     },
     {
+      "id": "unit-feature.spell-damage-roll-ability-modifier",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-queries.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-attack-damage-roll-options.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts"
+      ],
+      "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter (a damage type the spell deals). Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when the spell deals that type: a single spell attack's roll, any roll of an area save spell, one attack of a sequence or chain, or Ice Knife's attack or burst roll. The fill names the procedure and roll group it takes; a later roll of the same cast no longer offers a modifier an earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+      "taskRefs": [
+        "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER"
+      ],
+      "title": "Unit feature adds an ability modifier to one damage roll of a spell that deals a typed damage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-damage-roll-ability-modifier.test.ts"
+        }
+      ]
+    },
+    {
       "id": "unit-feature.weapon-mastery-vex",
       "profileKind": "persistent-effect",
       "qntOwners": [
@@ -9076,13 +9110,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 236,
-        "numerator": 211,
-        "percent": "89.4%"
+        "denominator": 237,
+        "numerator": 212,
+        "percent": "89.5%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 236,
-        "numerator": 234,
+        "denominator": 237,
+        "numerator": 235,
         "percent": "99.2%"
       }
     },
@@ -13166,6 +13200,22 @@
         "profileKind": "resource",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.spell-damage-roll-ability-modifier",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
         ]
       },
       {
@@ -25952,6 +26002,30 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The damage roll modifier core admits the modifier on any one roll of a spell that deals the feature's damage type, rejects a spell without that type or a missing roll, adds it once on a Critical Hit, and halves it with the roll.",
+      "profileIds": [
+        "unit-feature.spell-damage-roll-ability-modifier"
+      ],
+      "taskId": "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests offer and add the Charisma modifier on Fire Bolt, every creature and object Fireball or Shatter damages, either Flame Strike roll, one Scorching Ray ray, Ice Knife's attack or burst roll, and one Chromatic Orb orb or leap, and reject a second roll of the same cast.",
+      "profileIds": [
+        "unit-feature.spell-damage-roll-ability-modifier"
+      ],
+      "taskId": "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "The character battle tests admit the chosen SRD Elemental Affinity option's damage type and its passive Resistance from the class feature acquisition option retained on the build.",
+      "profileIds": [
+        "unit-feature.passive-damage-resistance"
+      ],
+      "taskId": "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "Rule-core examples model the ability modifier added to cantrip damage only for cantrips cast through the feature's class, including a negative modifier, and no bonus for another class's cantrips or for leveled spells.",
       "profileIds": [
         "unit-feature.class-cantrip-damage-modifier"
@@ -26037,14 +26111,14 @@
         "installedUnitDenominator": 145,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 209,
-        "profileSubsetSupportedUnits": 10,
+        "profileFactDenominator": 212,
+        "profileSubsetSupportedUnits": 11,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
         "supportedProfileUnits": 132,
-        "unsupportedOrOtherUnits": 3
+        "unsupportedOrOtherUnits": 2
       }
     ]
   },
@@ -35934,17 +36008,164 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
-          "owner": "future-owner-before-SDK character-sheet-runtime selected Elemental Affinity damage-type owner plus battle-runtime passive Resistance and spell damage-roll modifier owners",
-          "reason": "SRD Elemental Affinity chooses one of Acid, Cold, Fire, Lightning, or Poison, grants Resistance to that chosen damage type, and lets the Sorcerer add Charisma modifier to one damage roll of a spell that deals that damage type. The local SRD 5.2.1 text does not spend Sorcery Points for this feature. The Surface record binds the chosen type to both parts as an acquisition-choice option, the build retains that option, battle admits a class feature's unconditional passive Resistance, and the single spell attack damage, area save damage, spell attack sequence, attack-then-burst and chained attack owners offer the modifier on one of the spell's damage rolls (a later roll of the same cast offers it until an earlier roll takes it), but object targets and other spell damage owners do not admit the modifier. A future owner must project the optional Charisma modifier through the spell damage-roll owner without duplicating Spell Slot state, spell damage dice or totals, character ability state, damage adjustment state, Sorcery Point state, subclass selection state, or dispatching on Sorcerer, Draconic Sorcery, Elemental Affinity, or selected spell authored identity."
+          "owner": "character-creation-runtime class feature option owner plus battle-runtime passive Resistance and spell damage roll modifier owners",
+          "reason": "The retained option, its passive Resistance and the damage roll modifier on cast spell damage are promoted through generic owners without dispatching on Sorcerer, Draconic Sorcery, Elemental Affinity or spell identity. The deferred mechanics below are damage rolls whose owners don't yet offer the modifier."
         },
-        "reason": "Elemental Affinity is a level-6 Draconic Sorcery class feature acquisition choice of Acid, Cold, Fire, Lightning or Poison. The installed sorcerer_elemental_affinity record makes each option a composite of passive Resistance to that type and a spell damage roll ability modifier (Charisma, spells that deal that type), the build retains the chosen option, the battle admits its Resistance as passive damage Resistance, and the battle offers the optional Charisma modifier on the initial damage roll of a cast single-target spell attack of that type on one damage roll of a cast area save damage spell that deals that type (the one roll applies to every creature and object it damages), on one attack's damage roll of a spell attack sequence such as Scorching Ray (once per cast), on either the attack or the burst damage roll of Ice Knife, and on one orb's damage roll of Chromatic Orb including its leaps (once per cast), but object targets and other spell damage owners don't offer it yet. Keep this row closed as future-owner-before-SDK until those owners are promoted or deferred.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future spell attack object-target damage owner",
+              "reason": "Spell attacks against objects are rejected before a damage roll hole exists, so there is no roll to offer the modifier on."
+            },
+            "mechanic": "the modifier on a spell's damage roll against an object target of a spell attack"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future spell damage roll owners",
+              "reason": "Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper."
+            },
+            "mechanic": "the modifier on damage rolls of spell damage owners other than cast spell attacks, area saves, attack sequences, attack-then-burst and chained attacks (for example Cloudkill's cast damage)"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future ongoing spell damage owner",
+              "reason": "Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier."
+            },
+            "mechanic": "the modifier on a lasting spell's later-turn damage rolls"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future reaction spell damage owner",
+              "reason": "Reaction spell damage resolves through reaction owners that don't yet offer the modifier."
+            },
+            "mechanic": "the modifier on reaction spells' damage rolls"
+          }
+        ],
+        "profileIds": [
+          "character-creation.class-feature-option-projection",
+          "unit-feature.passive-damage-resistance",
+          "unit-feature.spell-damage-roll-ability-modifier"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.spell-damage-roll-ability-modifier",
+          "reason": "Elemental Affinity is a class feature acquisition choice whose option is retained on the build. Deterministic battle tests decode the authored SRD Unit record and admit its chosen option's Resistance and damage roll modifier through the generic passive Resistance and spell damage roll modifier owners; the feature has no activation or invocation of its own to replay.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Character Creation retains the chosen Acid, Cold, Fire, Lightning or Poison option of the class feature acquisition choice on the build",
+          "battle admits the chosen option's passive Resistance to that damage type",
+          "battle offers the Charisma modifier on one damage roll of a cast spell that deals the chosen type: a single spell attack, any roll of an area save spell (applied to every creature and object it damages), one attack of a spell attack sequence, Ice Knife's attack or burst roll, and one Chromatic Orb orb or leap",
+          "a later damage roll of the same cast no longer offers the modifier once an earlier roll took it",
+          "the modifier is added once to the roll's flat bonus, so a Critical Hit doubles only the dice and a halved save damage halves it with the roll"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-damage-roll-ability-modifier.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER"
+        }
+      ],
       "executableMechanics": true,
       "kind": "class_feature",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "character-creation.class-feature-option-projection",
+          "profileKind": "character-creation",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "Surface class-feature option records such as Divine Order and Primal Order projected from accepted Character Draft selections into CharacterBuild facts.",
+          "taskRefs": [
+            "AT-L1-03S"
+          ],
+          "title": "Character Creation projects class-feature option choices into build facts",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.passive-damage-resistance",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt",
+            "packages/battle-runtime/battle-runtime-damage-type-adjustment.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+            "packages/character-battle-runtime/src/battle-support-profiles.ts"
+          ],
+          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field. A class feature acquisition option's passive Resistance, such as Elemental Affinity's chosen damage type, comes from the passive grants of the option retained on the build.",
+          "taskRefs": [
+            "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE",
+            "L3MSPEC-05-DWARVEN-RESILIENCE-RESISTANCE",
+            "SPECIES-LINEAGES",
+            "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
+          ],
+          "title": "Unit feature passively grants target-side Resistance keyed to a typed or fixed damage fact",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.spell-damage-roll-ability-modifier",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-queries.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-attack-damage-roll-options.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts"
+          ],
+          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter (a damage type the spell deals). Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when the spell deals that type: a single spell attack's roll, any roll of an area save spell, one attack of a sequence or chain, or Ice Knife's attack or burst roll. The fill names the procedure and roll group it takes; a later roll of the same cast no longer offers a modifier an earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+          "taskRefs": [
+            "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER"
+          ],
+          "title": "Unit feature adds an ability modifier to one damage roll of a spell that deals a typed damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-damage-roll-ability-modifier.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/sorcerer_elemental_affinity.json",
       "unitId": "sorcerer_elemental_affinity"
     },
@@ -40767,11 +40988,12 @@
             "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
             "packages/character-battle-runtime/src/battle-support-profiles.ts"
           ],
-          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field.",
+          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field. A class feature acquisition option's passive Resistance, such as Elemental Affinity's chosen damage type, comes from the passive grants of the option retained on the build.",
           "taskRefs": [
             "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE",
             "L3MSPEC-05-DWARVEN-RESILIENCE-RESISTANCE",
-            "SPECIES-LINEAGES"
+            "SPECIES-LINEAGES",
+            "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
           ],
           "title": "Unit feature passively grants target-side Resistance keyed to a typed or fixed damage fact",
           "verificationOwners": [
@@ -40946,11 +41168,12 @@
             "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
             "packages/character-battle-runtime/src/battle-support-profiles.ts"
           ],
-          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field.",
+          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field. A class feature acquisition option's passive Resistance, such as Elemental Affinity's chosen damage type, comes from the passive grants of the option retained on the build.",
           "taskRefs": [
             "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE",
             "L3MSPEC-05-DWARVEN-RESILIENCE-RESISTANCE",
-            "SPECIES-LINEAGES"
+            "SPECIES-LINEAGES",
+            "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
           ],
           "title": "Unit feature passively grants target-side Resistance keyed to a typed or fixed damage fact",
           "verificationOwners": [
@@ -42157,11 +42380,12 @@
             "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
             "packages/character-battle-runtime/src/battle-support-profiles.ts"
           ],
-          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field.",
+          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field. A class feature acquisition option's passive Resistance, such as Elemental Affinity's chosen damage type, comes from the passive grants of the option retained on the build.",
           "taskRefs": [
             "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE",
             "L3MSPEC-05-DWARVEN-RESILIENCE-RESISTANCE",
-            "SPECIES-LINEAGES"
+            "SPECIES-LINEAGES",
+            "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
           ],
           "title": "Unit feature passively grants target-side Resistance keyed to a typed or fixed damage fact",
           "verificationOwners": [

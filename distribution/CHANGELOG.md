@@ -11,8 +11,7 @@ spellSourceClassName, school }` (Empowered Evocation) or `{ kind:
   Lightning or Poison, and each option is a `composite` of Resistance to that
   type and that filter with Charisma. A class feature acquisition option may
   now be a `composite`; the build retains it as a selected class choice and
-  folds in its passive parts' grants. Battles don't run Elemental Affinity's
-  spell damage modifier yet.
+  folds in its passive parts' grants.
 
 - Battle admits a class feature's passive damage Resistance (its own passive
   grants, or a composite's passive parts without an equipment condition or a
@@ -37,7 +36,10 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   roll, once a Cold caster's spell deals Cold), and on one attack's damage
   roll of a chained spell attack (Chromatic Orb's first orb or a leap; a leap
   doesn't offer what an earlier orb's roll took). Other damage-roll owners
-  reject the field.
+  reject the field. Elemental Affinity is now supported as a profile subset;
+  its deferred mechanics are spell attacks against objects, other spell damage
+  owners such as Cloudkill's cast damage, a lasting spell's later-turn damage
+  rolls and reaction spells' damage rolls.
 
 - Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
   Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and

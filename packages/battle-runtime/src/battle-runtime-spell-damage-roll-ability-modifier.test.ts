@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.spell-damage-roll-ability-modifier
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER sorcerer_elemental_affinity
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import {
   battleObjectId,
