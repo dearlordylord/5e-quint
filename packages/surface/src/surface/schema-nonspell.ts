@@ -229,7 +229,7 @@ const AbilityModifierCapSchema = Schema.Struct({
 
 /**
  * A count set by an ability modifier, never below the minimum: how many
- * creatures Turn Undead's user may pick, or how many dice Sear Undead rolls.
+ * creatures Abjure Foes's user may pick, or how many dice Sear Undead rolls.
  */
 const AbilityModifierCountSchema = Schema.Struct({
   kind: Schema.Literal("ability_modifier"),
