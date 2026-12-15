@@ -6,7 +6,7 @@ import {
   combatantConditions,
   givesCondition,
 } from "../active-effect/condition-ledger.ts";
-import { conditionsEndedOnOngoingFeatureEntry } from "./ongoing-feature-condition-immunity.ts";
+import { conditionsEndedOnOngoingFeatureEntry } from "./ongoing-feature-augment.ts";
 import { battleAfterEndingConditionContributions } from "./spell-condition-effects-helpers.ts";
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-activation-movement-rider

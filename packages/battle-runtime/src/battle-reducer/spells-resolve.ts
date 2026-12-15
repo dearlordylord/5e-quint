@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SIPHONING_ATTACK_REPEAT
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-siphoning-attack-repeat
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-metamagic-options-per-spell
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
@@ -242,6 +243,7 @@ import {
   transmutedSpellDamageInvocation,
   twinnedSpellTargetCountInvocation,
 } from "./metamagic.ts";
+import { metamagicOptionsPerSpell } from "./ongoing-feature-augment.ts";
 import {
   SEEKING_METAMAGIC_EFFECT_KIND,
   type SpellMetamagicApplicationFact,
@@ -451,6 +453,8 @@ type InitialSpellAttackRollResolution =
   | {
       readonly tag: "admitted";
       readonly actor: BattleCreatureState | undefined;
+      /** How many Metamagic options the caster could use on this spell when it rolled. */
+      readonly metamagicOptionsPerSpell: number;
       readonly attackRoll: BattleAttackRollResult;
       /** The roll after its reroll and added-die decisions, the one that hits or misses. */
       readonly effectiveAttackRoll: BattleAttackRollResult;
@@ -563,11 +567,13 @@ function resolveInitialSpellAttackRoll(input: {
   }
   /* v8 ignore stop -- @preserve */
   const actor = input.castingState.combatants.get(input.actorId);
+  const optionsPerSpell = metamagicOptionsPerSpell(input.castingState, actor);
   const missedSpellAttackReroll =
     input.seekingSpell === undefined
       ? undefined
       : missedSpellAttackRerollSource({
           actor,
+          optionsPerSpell,
           invocation: input.invocation,
           requiredRollMode,
           targetArmorClass: input.targetArmorClass,
@@ -610,6 +616,7 @@ function resolveInitialSpellAttackRoll(input: {
   return {
     tag: "admitted",
     actor,
+    metamagicOptionsPerSpell: optionsPerSpell,
     attackRoll: attackRoll,
     effectiveAttackRoll: afterRoll.roll,
     afterRollUses: afterRoll.uses,
@@ -1741,6 +1748,7 @@ export const SEEKING_SPELL_REPLACEMENT_MODIFIER_MESSAGE =
  */
 function missedSpellAttackRerollSource(input: {
   readonly actor: BattleCreatureState | undefined;
+  readonly optionsPerSpell: number;
   readonly invocation: BattleExecutableSpellInvocation;
   readonly requiredRollMode: Exclude<
     ReturnType<typeof requiredSpellAttackRollMode>,
@@ -1769,6 +1777,7 @@ function missedSpellAttackRerollSource(input: {
 /* v8 ignore start -- @preserve -- Malformed Seeking Spell decision: discovery offers reroll or decline only for an eligible missed single spell attack with compatible Metamagic and roll-mode facts. */
 function spellAttackRerollDecisionIssue(input: {
   readonly actor: BattleCreatureState | undefined;
+  readonly optionsPerSpell: number;
   readonly invocation: BattleExecutableSpellInvocation;
   readonly roll: BattleAttackRollResult;
   readonly decision: BattleSpellAttackRerollDecision;
@@ -1792,6 +1801,7 @@ function spellAttackRerollDecisionIssue(input: {
   if (input.paidSeekingReroll !== true) {
     const application = seekingSpellRerollApplication({
       actor: input.actor,
+      optionsPerSpell: input.optionsPerSpell,
       castApplications: input.castMetamagicApplications,
     });
     if (typeof application === "string") return application;
@@ -1830,6 +1840,7 @@ function spellAttackRerollReplacementIssue(
 
 function spellAttackSeekingRerollAvailable(input: {
   readonly actor: BattleCreatureState | undefined;
+  readonly optionsPerSpell: number;
   readonly invocation: BattleExecutableSpellInvocation;
   readonly hit: boolean;
   readonly castMetamagicApplications: readonly SpellMetamagicApplicationFact[];
@@ -1841,6 +1852,7 @@ function spellAttackSeekingRerollAvailable(input: {
     seekingApplication !== null &&
     seekingSpellCombinedUseIssue({
       actor: input.actor,
+      optionsPerSpell: input.optionsPerSpell,
       castApplications: input.castMetamagicApplications,
       seekingApplication: seekingApplication,
     }) === null
@@ -1892,6 +1904,7 @@ function spellDamageHoleWithEmpoweredOption(
   const actor = state.combatants.get(attackerId);
   const empowered = empoweredSpellDamageRerollOption({
     actor,
+    optionsPerSpell: metamagicOptionsPerSpell(state, actor),
     castApplications,
     castApplicationsAlreadyPaid,
   });
@@ -2114,6 +2127,7 @@ function spellAttackMetamagicAfterSeeking(
     ? (paidSeekingApplication ??
       seekingSpellRerollApplication({
         actor: initialAttackRoll.actor,
+        optionsPerSpell: initialAttackRoll.metamagicOptionsPerSpell,
         castApplications: metamagicApplicationsForResolution ?? [],
       }))
     : null;
@@ -3384,8 +3398,16 @@ function resolveSpellActInternal(
       "A repeat spell effect attack does not admit a Metamagic damage reroll.",
     );
   }
+  const spellDamageCaster = spellDamageBaseState.combatants.get(
+    subject.actorId,
+  );
+  const spellDamageMetamagicOptionsPerSpell = metamagicOptionsPerSpell(
+    spellDamageBaseState,
+    spellDamageCaster,
+  );
   const empoweredRerollIssue = empoweredSpellDamageRerollValidationIssue({
-    actor: spellDamageBaseState.combatants.get(subject.actorId),
+    actor: spellDamageCaster,
+    optionsPerSpell: spellDamageMetamagicOptionsPerSpell,
     invocation: damageInvocation,
     damageRoll,
     castApplications: metamagicApplicationsForDamageAndSpend ?? [],
@@ -3400,7 +3422,8 @@ function resolveSpellActInternal(
   const empoweredApplication =
     damageRoll.spellDamageReroll?.kind === "reroll"
       ? empoweredSpellRerollApplicationForDamageRoll({
-          actor: spellDamageBaseState.combatants.get(subject.actorId),
+          actor: spellDamageCaster,
+          optionsPerSpell: spellDamageMetamagicOptionsPerSpell,
           damageRoll,
           castApplications: metamagicApplicationsForDamageAndSpend ?? [],
           castApplicationsAlreadyPaid: siphoningInitialCast,

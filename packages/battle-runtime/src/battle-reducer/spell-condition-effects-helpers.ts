@@ -28,7 +28,7 @@ import {
 import type { CreatureType } from "@dnd/shared/game-facts";
 import type { Condition } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
-import { conditionApplicationPreventedByOngoingFeatureImmunity } from "./ongoing-feature-condition-immunity.ts";
+import { conditionApplicationPreventedByOngoingFeatureImmunity } from "./ongoing-feature-augment.ts";
 import { Match } from "effect";
 import {
   creatureTypeProtectionGrantsExistingEffectSaveAdvantage,

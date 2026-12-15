@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
+import barbarianMindlessRageInput from "../../content/barbarian_mindless_rage.json";
 import barbarianRageInput from "../../content/barbarian_rage.json";
 import bardicInspirationInput from "../../content/bard_bardic_inspiration.json";
 import fighterActionSurgeInput from "../../content/fighter_action_surge.json";
@@ -18,6 +19,7 @@ import {
   BardClassFeatureRecordSchema,
   ClassContainerOnlyRecordSchema,
   ClassRecordSchema,
+  FeatureAugmentMechanicsSchema,
   FighterClassFeatureRecordSchema,
   ListPreparedSpellcastingClassRecordSchema,
   NonSpellcastingClassRecordSchema,
@@ -457,5 +459,17 @@ describe("Surface non-spell schema readers", () => {
     expect(() =>
       decodeExchange({ ...slotForPoints, gain: pointsForSlot.gain }),
     ).toThrow(message);
+  });
+
+  test("rejects a feature augment that repeats an addition kind", () => {
+    const decodeAugment = Schema.decodeUnknownSync(
+      FeatureAugmentMechanicsSchema,
+    );
+    const mechanics = barbarianMindlessRageInput.mechanics;
+    const [immunity] = mechanics.additions;
+    expect(decodeAugment(mechanics)).toEqual(mechanics);
+    expect(() =>
+      decodeAugment({ ...mechanics, additions: [immunity, immunity] }),
+    ).toThrow("A feature augment must not repeat an addition kind.");
   });
 });

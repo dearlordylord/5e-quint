@@ -148,24 +148,24 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 189,
-      "numerator": 184,
+      "denominator": 190,
+      "numerator": 185,
       "percent": "97.4%"
     },
     "qntProofCoverage": {
-      "denominator": 189,
-      "numerator": 178,
+      "denominator": 190,
+      "numerator": 179,
       "percent": "94.2%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 235,
+      "denominator": 236,
       "numerator": 209,
-      "percent": "88.9%"
+      "percent": "88.6%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 235,
+      "denominator": 236,
       "numerator": 232,
-      "percent": "98.7%"
+      "percent": "98.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
       "denominator": 252,
@@ -173,13 +173,13 @@
       "percent": "81.3%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 189,
-      "numerator": 184,
+      "denominator": 190,
+      "numerator": 185,
       "percent": "97.4%"
     },
     "runtimeParityCoverage": {
-      "denominator": 189,
-      "numerator": 184,
+      "denominator": 190,
+      "numerator": 185,
       "percent": "97.4%"
     },
     "selectedIdentityReplayCoverage": {
@@ -8912,10 +8912,10 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/character-execution-admission.ts",
         "packages/battle-runtime/src/battle-reducer/unit-features.ts",
-        "packages/battle-runtime/src/battle-reducer/ongoing-feature-condition-immunity.ts",
+        "packages/battle-runtime/src/battle-reducer/ongoing-feature-augment.ts",
         "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
       ],
-      "sourceBoundary": "Battle binds the earned feature to the character's authored Rage procedure. Rage entry ends Charmed and Frightened contributions and preserves independent siblings. Condition admission checks the same active Rage occurrence.",
+      "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and lists condition immunity while active and conditions ended on activation. Battle binds the earned augment to the character's authored Rage procedure. Rage entry ends Charmed and Frightened contributions and preserves independent siblings. Condition admission checks the same active Rage occurrence.",
       "taskRefs": [
         "GH570-BARBARIAN-MINDLESS-RAGE-QNT",
         "GH570-BARBARIAN-MINDLESS-RAGE-RUNTIME"
@@ -8929,6 +8929,38 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/mindless-rage-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.ongoing-feature-metamagic-options-per-spell",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/ongoing-feature-augment.ts",
+        "packages/battle-runtime/src/battle-reducer/metamagic.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts"
+      ],
+      "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a Metamagic options per spell count. Battle binds the earned augment to the character's authored Innate Sorcery procedure; while that occurrence is active, Metamagic admission allows that many options on a spell, Empowered Spell and Seeking Spell excepted from the count.",
+      "taskRefs": [
+        "GH584-SORCERY-INCARNATE-METAMAGIC-LIMIT"
+      ],
+      "title": "An earned feature raises the Metamagic options allowed on each spell while its linked Ongoing Feature is active",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/sorcery-incarnate-metamagic-sdk-handoff.test.ts"
         }
       ]
     },
@@ -9019,7 +9051,7 @@
         "packages/battle-runtime/src/character-battle-resources.ts",
         "packages/character-battle-runtime/src/battle-creature-init.ts"
       ],
-      "sourceBoundary": "Typed Surface activation alternate cost on an earned class feature names the activated feature's Unit, the no-unexpended-uses condition, and the point-pool resource and point count; the battle offers and resolves the activation through the activated feature's own action and lifecycle, paying the points instead of a use.",
+      "sourceBoundary": "A typed Surface feature augment addition on an earned class feature names the activated feature's Unit, the no-unexpended-uses condition, and the point-pool resource and point count; the battle offers and resolves the activation through the activated feature's own action and lifecycle, paying the points instead of a use.",
       "taskRefs": [
         "GH584-SORCERY-INCARNATE-ALTERNATE-COST"
       ],
@@ -9043,14 +9075,14 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 235,
+        "denominator": 236,
         "numerator": 209,
-        "percent": "88.9%"
+        "percent": "88.6%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 235,
+        "denominator": 236,
         "numerator": 232,
-        "percent": "98.7%"
+        "percent": "98.3%"
       }
     },
     "profileKinds": [
@@ -13117,6 +13149,15 @@
         "profileKind": "passive",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/mindless-rage.qnt"
+        ]
+      },
+      {
+        "joinStatus": "unmapped",
+        "obligations": [],
+        "profileId": "unit-feature.ongoing-feature-metamagic-options-per-spell",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core.qnt"
         ]
       },
       {
@@ -25842,6 +25883,22 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The Metamagic admission core counts only one-per-spell options against the per-spell limit, admits a pair under a raised limit when Sorcery Points cover both costs, and rejects it otherwise.",
+      "profileIds": [
+        "unit-feature.ongoing-feature-metamagic-options-per-spell"
+      ],
+      "taskId": "GH584-SORCERY-INCARNATE-METAMAGIC-LIMIT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "The Sorcerer SDK handoff proves one option per spell before Innate Sorcery and two while it is active at level 7, one at level 6; focused Metamagic tests let Seeking Spell and Empowered Spell join a Quickened spell.",
+      "profileIds": [
+        "unit-feature.ongoing-feature-metamagic-options-per-spell"
+      ],
+      "taskId": "GH584-SORCERY-INCARNATE-METAMAGIC-LIMIT"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "Rule-core examples model the ability modifier added to cantrip damage only for cantrips cast through the feature's class, including a negative modifier, and no bonus for another class's cantrips or for leveled spells.",
       "profileIds": [
         "unit-feature.class-cantrip-damage-modifier"
@@ -25927,7 +25984,7 @@
         "installedUnitDenominator": 144,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 208,
+        "profileFactDenominator": 209,
         "profileSubsetSupportedUnits": 11,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
@@ -28063,10 +28120,10 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/character-execution-admission.ts",
             "packages/battle-runtime/src/battle-reducer/unit-features.ts",
-            "packages/battle-runtime/src/battle-reducer/ongoing-feature-condition-immunity.ts",
+            "packages/battle-runtime/src/battle-reducer/ongoing-feature-augment.ts",
             "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
           ],
-          "sourceBoundary": "Battle binds the earned feature to the character's authored Rage procedure. Rage entry ends Charmed and Frightened contributions and preserves independent siblings. Condition admission checks the same active Rage occurrence.",
+          "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and lists condition immunity while active and conditions ended on activation. Battle binds the earned augment to the character's authored Rage procedure. Rage entry ends Charmed and Frightened contributions and preserves independent siblings. Condition admission checks the same active Rage occurrence.",
           "taskRefs": [
             "GH570-BARBARIAN-MINDLESS-RAGE-QNT",
             "GH570-BARBARIAN-MINDLESS-RAGE-RUNTIME"
@@ -35473,33 +35530,35 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
-          "owner": "unit-feature.activation-alternate-cost",
-          "reason": "Sorcery Incarnate's alternate cost is carried onto the character's battle init as pool references and paid by the existing Innate Sorcery activation; it adds no battle action, second pool, or authored-identity dispatch."
+          "owner": "unit-feature.ongoing-feature-metamagic-options-per-spell",
+          "reason": "Sorcery Incarnate's augment is carried onto the character's battle init as pool references and an Innate Sorcery procedure binding; the alternate cost is paid by the existing Innate Sorcery activation and the raised limit is read by Metamagic admission from the active occurrence. It adds no battle action, second pool, or authored-identity dispatch."
         },
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
-              "owner": "future active-Innate-Sorcery Metamagic option-limit owner",
-              "reason": "A sibling Metamagic governor owner must consume the existing Innate Sorcery active ongoing feature occurrence and the selected sorcerer_metamagic option facts to allow up to two Metamagic options on each spell while Innate Sorcery is active, while still enforcing known-option, affordability, option-specific support, and explicit stacking rules."
+              "owner": "future combined cast-time Metamagic owner",
+              "reason": "Each cast-time Metamagic option's support gate admits only a spell that uses that option alone, so a pair of cast-time options is rejected as unsupported for the spell procedure even though the raised limit admits it. A sibling owner must compose the cast-time option effects with per-pair evidence."
             },
-            "mechanic": "While Innate Sorcery is active, up to two Metamagic options can apply to each spell."
+            "mechanic": "Two Metamagic options chosen when the spell is cast (for example Quickened Spell with Distant Spell) applied to the same spell together."
           }
         ],
         "profileIds": [
-          "unit-feature.activation-alternate-cost"
+          "unit-feature.activation-alternate-cost",
+          "unit-feature.ongoing-feature-metamagic-options-per-spell"
         ],
         "rawRequirementIds": [
           "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
         ],
         "selectedIdentityEvidenceDisposition": {
           "owner": "unit-feature.activation-alternate-cost",
-          "reason": "This record only adds a point-pool cost to the existing Innate Sorcery activation. Its source-scoped runtime witnesses cover that cost; Innate Sorcery's own selected-identity evidence covers the activated feature's invocation.",
+          "reason": "This record augments the existing Innate Sorcery activation with a point-pool cost and a raised Metamagic limit while active. Its source-scoped runtime witnesses cover both; Innate Sorcery's own selected-identity evidence covers the activated feature's invocation.",
           "tag": "not-applicable"
         },
         "supportedMechanics": [
           "Sorcerer grants Sorcery Incarnate at level 7.",
-          "With no Innate Sorcery uses left, the Sorcerer can still activate Innate Sorcery with its Bonus Action by spending 2 Sorcery Points from the shared Font of Magic point pool; the activation is offered only while the pool has 2 points, and a remaining use is spent first."
+          "With no Innate Sorcery uses left, the Sorcerer can still activate Innate Sorcery with its Bonus Action by spending 2 Sorcery Points from the shared Font of Magic point pool; the activation is offered only while the pool has 2 points, and a remaining use is spent first.",
+          "While Innate Sorcery is active, up to two Metamagic options can apply to each spell; Empowered Spell and Seeking Spell join on top of that limit."
         ],
         "tag": "profile-subset-supported"
       },
@@ -35526,7 +35585,7 @@
             "packages/battle-runtime/src/character-battle-resources.ts",
             "packages/character-battle-runtime/src/battle-creature-init.ts"
           ],
-          "sourceBoundary": "Typed Surface activation alternate cost on an earned class feature names the activated feature's Unit, the no-unexpended-uses condition, and the point-pool resource and point count; the battle offers and resolves the activation through the activated feature's own action and lifecycle, paying the points instead of a use.",
+          "sourceBoundary": "A typed Surface feature augment addition on an earned class feature names the activated feature's Unit, the no-unexpended-uses condition, and the point-pool resource and point count; the battle offers and resolves the activation through the activated feature's own action and lifecycle, paying the points instead of a use.",
           "taskRefs": [
             "GH584-SORCERY-INCARNATE-ALTERNATE-COST"
           ],
@@ -35543,6 +35602,38 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.ongoing-feature-metamagic-options-per-spell",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/ongoing-feature-augment.ts",
+            "packages/battle-runtime/src/battle-reducer/metamagic.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts"
+          ],
+          "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a Metamagic options per spell count. Battle binds the earned augment to the character's authored Innate Sorcery procedure; while that occurrence is active, Metamagic admission allows that many options on a spell, Empowered Spell and Seeking Spell excepted from the count.",
+          "taskRefs": [
+            "GH584-SORCERY-INCARNATE-METAMAGIC-LIMIT"
+          ],
+          "title": "An earned feature raises the Metamagic options allowed on each spell while its linked Ongoing Feature is active",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/sorcery-incarnate-metamagic-sdk-handoff.test.ts"
             }
           ]
         }

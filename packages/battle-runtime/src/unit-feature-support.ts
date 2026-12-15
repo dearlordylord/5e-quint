@@ -16,6 +16,7 @@ import type {
 import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import { optionalProperty } from "./optional-property.ts";
 import { Match, Result, Schema } from "effect";
+import { isReadonlyArrayNonEmpty } from "effect/Array";
 import { AttackDamageRiderMechanicsSchema } from "@dnd/surface/surface/schema";
 import { sameStringSet } from "./same-string-set.ts";
 import {
@@ -66,6 +67,7 @@ import type {
   EffectAtom,
   EquipmentPredicate,
   DragonbornSpeciesSource,
+  FeatureAugmentAddition,
   PassiveMechanics,
   SpeciesLineageChoiceMechanics,
   StandardActionKind,
@@ -243,6 +245,7 @@ export {
   DRUID_WILD_SHAPE_KNOWN_FORM_SUPPORT_PROFILE,
   type BattleDruidWildShapeKnownFormSupportProfile,
 } from "./druid-wild-shape-support-execution.ts";
+import type { OngoingFeatureAugmentAddition } from "./battle-reducer/procedure-execution-codecs.ts";
 import {
   DRUID_WILD_SHAPE_KNOWN_FORM_SUPPORT_PROFILE,
   type BattleDruidWildShapeKnownFormSupportProfile,
@@ -348,7 +351,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   DRUID_WILD_COMPANION_SPELL_CAST_SUPPORT_PROFILE,
   BONUS_ACTION_DASH_TEMPORARY_HIT_POINTS_SUPPORT_PROFILE,
   D20_TEST_FEATURE_DIE_SUPPORT_PROFILE,
-  "ongoingFeatureConditionImmunity",
+  "ongoingFeatureAugment",
   FAILED_SAVING_THROW_REROLL_SUPPORT_PROFILE,
   MONK_FOCUS_BATTLE_OPTIONS_SUPPORT_PROFILE,
   SPELL_SLOT_HEALING_MODIFIER_SUPPORT_PROFILE,
@@ -554,10 +557,15 @@ export type BattleD20TestFeatureDieSupportProfile = {
   readonly kind: typeof D20_TEST_FEATURE_DIE_SUPPORT_PROFILE;
   readonly d20Test: D20TestFeatureDieProfile;
 };
-export type BattleOngoingFeatureConditionImmunitySupportProfile = {
-  readonly kind: "ongoingFeatureConditionImmunity";
-  readonly sourceUnitId: AuthoredUnitSource["id"];
-  readonly conditions: readonly ["charmed", "frightened"];
+/**
+ * An augment's additions that hold while the feature it names is active, or
+ * when that feature starts. Its activation cost additions are read at battle
+ * creation instead.
+ */
+export type BattleOngoingFeatureAugmentSupportProfile = {
+  readonly kind: "ongoingFeatureAugment";
+  readonly featureUnitId: AuthoredUnitSource["id"];
+  readonly additions: ReadonlyNonEmptyArray<OngoingFeatureAugmentAddition>;
 };
 export type BattleOngoingFeatureActivationMovementRiderSupportProfile = {
   readonly kind: "ongoingFeatureActivationMovementRider";
@@ -1233,7 +1241,7 @@ export type BattleUnitSupportProfile =
   | BattleBonusActionDashTemporaryHitPointsSupportProfile
   | BattleD20TestFeatureDieSupportProfile
   | BattleOngoingFeatureActivationMovementRiderSupportProfile
-  | BattleOngoingFeatureConditionImmunitySupportProfile
+  | BattleOngoingFeatureAugmentSupportProfile
   | BattlePassiveInitiativeRollModeSupportProfile
   | BattleBonusActionHealingMovementRiderSupportProfile
   | BattleFailedSavingThrowRerollSupportProfile
@@ -1285,7 +1293,7 @@ export type BattleUnitSupportProfile =
       | "attackActionAttackCountScaling"
       | "bonusActionDashTemporaryHitPoints"
       | "d20TestFeatureDie"
-      | "ongoingFeatureConditionImmunity"
+      | "ongoingFeatureAugment"
       | "bonusActionHealingMovementRider"
       | "failedSavingThrowReroll"
       | "spellSlotHealingModifier"
@@ -1417,16 +1425,43 @@ function bonusActionHealingMovementRiderProfilesForUnit(
   ];
 }
 
-function ongoingFeatureConditionImmunitySupportProfiles(
+function ongoingFeatureAugmentAddition(
+  addition: FeatureAugmentAddition,
+): readonly OngoingFeatureAugmentAddition[] {
+  return Match.value(addition).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      activation_alternate_cost: () => [],
+      condition_immunity_while_active: ({ conditions }) => [
+        { kind: "conditionImmunityWhileActive" as const, conditions },
+      ],
+      conditions_end_on_activation: ({ conditions }) => [
+        { kind: "conditionsEndOnActivation" as const, conditions },
+      ],
+      metamagic_options_per_spell_while_active: ({ count }) => [
+        { kind: "metamagicOptionsPerSpellWhileActive" as const, count },
+      ],
+    }),
+  );
+}
+
+function ongoingFeatureAugmentSupportProfiles(
   unit: BattleUnitSupportSource,
-): readonly BattleOngoingFeatureConditionImmunitySupportProfile[] {
-  return unit.kind === "class_feature" &&
-    unit.mechanics.family === "ongoing_feature_condition_immunity"
+): readonly BattleOngoingFeatureAugmentSupportProfile[] {
+  if (
+    unit.kind !== "class_feature" ||
+    unit.mechanics.family !== "feature_augment"
+  ) {
+    return [];
+  }
+  const additions = unit.mechanics.additions.flatMap(
+    ongoingFeatureAugmentAddition,
+  );
+  return isReadonlyArrayNonEmpty(additions)
     ? [
         {
-          kind: "ongoingFeatureConditionImmunity",
-          sourceUnitId: unit.mechanics.sourceUnitId,
-          conditions: unit.mechanics.conditions,
+          kind: "ongoingFeatureAugment",
+          featureUnitId: unit.mechanics.featureUnitId,
+          additions,
         },
       ]
     : [];
@@ -1548,7 +1583,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     ...markedCreatureDisclosureSupportProfiles(input.unit),
     ...combatTurnStartHeroicInspirationSupportProfiles(input.unit),
     ...selfRestorationSupportProfiles(input.unit),
-    ...ongoingFeatureConditionImmunitySupportProfiles(input.unit),
+    ...ongoingFeatureAugmentSupportProfiles(input.unit),
   ];
 
   const bonusActionStandardActionSupport =

@@ -22,7 +22,7 @@ import { advanceToActorNextTurnForTest } from "./spell-effect-fixture.test-suppo
 import { spellProcedureExecutionRegistry } from "./battle-reducer/spell-procedure-profiles/execution-composition.ts";
 import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
 import { resolveBonusActionSpellAct } from "./battle-reducer/spells-resolve.ts";
-// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.metamagic-battle-resource-bridge unit-feature.metamagic-cast-governor-quickened unit-feature.metamagic-careful-save-protection unit-feature.metamagic-heightened-save-disadvantage unit-feature.metamagic-damage-type-substitution unit-feature.metamagic-effective-level-extra-target unit-feature.metamagic-cast-component-suppression unit-feature.metamagic-missed-spell-attack-reroll unit-feature.metamagic-damage-dice-reroll
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.metamagic-battle-resource-bridge unit-feature.metamagic-cast-governor-quickened unit-feature.metamagic-careful-save-protection unit-feature.metamagic-heightened-save-disadvantage unit-feature.metamagic-damage-type-substitution unit-feature.metamagic-effective-level-extra-target unit-feature.metamagic-cast-component-suppression unit-feature.metamagic-missed-spell-attack-reroll unit-feature.metamagic-damage-dice-reroll unit-feature.ongoing-feature-metamagic-options-per-spell
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L14G-D03-SORCERER-METAMAGIC-PARTIAL-PROFILE sorcerer_metamagic
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR BATTLE.FEATURE.METAMAGIC_CAREFUL_SAVE_PROTECTION BATTLE.FEATURE.METAMAGIC_HEIGHTENED_SAVE_DISADVANTAGE BATTLE.FEATURE.METAMAGIC_TRANSMUTED_DAMAGE_TYPE_SUBSTITUTION BATTLE.FEATURE.METAMAGIC_TWINNED_EFFECTIVE_LEVEL_EXTRA_TARGET BATTLE.FEATURE.METAMAGIC_SUBTLE_COMPONENT_SUPPRESSION BATTLE.FEATURE.METAMAGIC_SEEKING_SPELL_ATTACK_REROLL BATTLE.FEATURE.METAMAGIC_EMPOWERED_DAMAGE_DICE_REROLL
 
@@ -1337,6 +1337,7 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
     expect(seekingSpellAttackRerollOption({ actor: skeleton })).toBeNull();
     expect(
       empoweredSpellDamageRerollOption({
+        optionsPerSpell: 1,
         actor: skeleton,
         castApplications: [],
       }),
@@ -2551,12 +2552,14 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
 
     expect(
       empoweredSpellStackingIssue({
+        optionsPerSpell: 1,
         castApplications: [application],
         empoweredApplication: application,
       }),
     ).toBe(issue);
     expect(
       empoweredSpellDamageRerollOption({
+        optionsPerSpell: 1,
         actor,
         castApplications: [application],
       }),
@@ -3137,12 +3140,14 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
 
     expect(
       seekingSpellStackingIssue({
+        optionsPerSpell: 1,
         castApplications: [application],
         seekingApplication: application,
       }),
     ).toBe(stackingIssue);
     expect(
       seekingSpellCombinedUseIssue({
+        optionsPerSpell: 1,
         actor,
         castApplications: [application],
         seekingApplication: application,
@@ -3150,6 +3155,7 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
     ).toBe(stackingIssue);
     expect(
       seekingSpellCombinedUseIssue({
+        optionsPerSpell: 1,
         actor: undefined,
         castApplications: [],
         seekingApplication: application,
@@ -3208,6 +3214,80 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
           target,
           rerolledAttack,
           damageRollFillWithGroups(damage, [[4, 3]]),
+        ],
+      }),
+    ).state;
+
+    expect(sorceryPointsRemaining(resolved)).toBe(resourceCount(1));
+  });
+
+  test("Seeking Spell and Empowered Spell both join a spell that already used a different Metamagic option", () => {
+    const session = saveMetamagicBattle({
+      sorceryPoints: 5,
+      knownOptions: [
+        quickenedMetamagicOption(),
+        seekingMetamagicOption(),
+        empoweredMetamagicOption(),
+      ],
+    });
+    const state = session.state;
+    const act = quickenedRayOfFrostAct(session);
+    const target = targetFill(
+      findHole(act.initialHoles, "targetChoice"),
+      skeletonId,
+    );
+    const attack = nextSpellHole(state, act.subject, [target], "attackRoll");
+    const missedAttack = attackRollFill(attack, { total: 5, naturalD20: 2 });
+    const seeking = resolveBattleSubject({
+      state,
+      subject: act.subject,
+      fills: [target, missedAttack],
+    });
+    const seekingHole = findHole(
+      seeking.tag === "needsHoles" ? battleResolutionHolesForTest(seeking) : [],
+      "attackRoll",
+    );
+    const rerolledAttack = attackRollFill(seekingHole, {
+      total: 5,
+      naturalD20: 2,
+      d20TestRerolls: [
+        {
+          kind: "reroll",
+          effectKind: SEEKING_METAMAGIC_EFFECT_KIND,
+          replacement: {
+            total: 15,
+            d20TestRoll: { tag: "single", naturalD20: DieRollResult(12) },
+          },
+        },
+      ],
+    });
+    const damage = nextSpellHole(
+      state,
+      act.subject,
+      [target, rerolledAttack],
+      "rolledDice",
+    );
+    expect(damage).toMatchObject({
+      spellDamageRerolls: [{ effectKind: EMPOWERED_METAMAGIC_EFFECT_KIND }],
+    });
+
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [
+          target,
+          rerolledAttack,
+          empoweredDamageRollFill(damage, [[8, 8]], {
+            kind: "reroll",
+            effectKind: EMPOWERED_METAMAGIC_EFFECT_KIND,
+            dice: [
+              {
+                original: DieRollResult(8),
+                replacement: DieRollResult(1),
+              },
+            ],
+          }),
         ],
       }),
     ).state;

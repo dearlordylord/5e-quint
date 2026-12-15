@@ -890,7 +890,7 @@ function characterBattleMetamagicFromBuild(
   });
 }
 
-// A feature such as Sorcery Incarnate names another way to pay for
+// An augment such as Sorcery Incarnate names another way to pay for
 // activating an earned feature once its uses are gone.
 function characterBattleActivationAlternateCostsInit(
   build: CharacterBuildProjection,
@@ -902,19 +902,23 @@ function characterBattleActivationAlternateCostsInit(
     if (
       Option.isNone(unit) ||
       unit.value.kind !== "class_feature" ||
-      unit.value.mechanics.family !== "activation_alternate_cost" ||
+      unit.value.mechanics.family !== "feature_augment" ||
       !featureUnitIds.includes(unit.value.mechanics.featureUnitId)
     ) {
       return [];
     }
-    const { featureUnitId, spend } = unit.value.mechanics;
-    return [
-      {
-        featureUnitId,
-        pointResourceUnitId: spend.resourceUnitId,
-        points: resourceCount(spend.points),
-      },
-    ];
+    const { featureUnitId, additions } = unit.value.mechanics;
+    return additions.flatMap((addition) =>
+      addition.kind === "activation_alternate_cost"
+        ? [
+            {
+              featureUnitId,
+              pointResourceUnitId: addition.spend.resourceUnitId,
+              points: resourceCount(addition.spend.points),
+            },
+          ]
+        : [],
+    );
   });
   return activationAlternateCosts.length === 0
     ? {}

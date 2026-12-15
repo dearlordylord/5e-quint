@@ -66,9 +66,11 @@ describe("Surface trace helper branches", () => {
       ],
     ],
     [
-      "activation_alternate_cost",
+      "feature_augment",
       [
-        "activate sorcerer_innate_sorcery when no_unexpended_uses: spend 2 sorcerer_font_of_magic points",
+        "barbarian_rage",
+        "immune to charmed, frightened while active",
+        "charmed, frightened end on activation",
       ],
     ],
     ["marked_creature_defenses_disclosure", ["hunters_mark"]],
@@ -145,7 +147,15 @@ describe("Surface trace helper branches", () => {
         "finish short rest: expended spell slots, combined level up to half_class_level_rounded_up, slot level < 6 (optional), once until long rest finished",
       ],
     ],
-  ] as const)("traces %s's resource recovery", (unitId, facts) => {
+    [
+      "sorcerer_sorcery_incarnate",
+      [
+        "sorcerer_innate_sorcery",
+        "activate when no_unexpended_uses: spend 2 sorcerer_font_of_magic points",
+        "2 Metamagic options per spell while active",
+      ],
+    ],
+  ] as const)("traces %s's resource facts", (unitId, facts) => {
     const unit = srdUnitCollection.units.find(
       (candidate) => candidate.id === unitId,
     );

@@ -33,7 +33,7 @@ import { expect, test } from "vitest";
 import { battleRuntimeSessionForTest } from "../../battle-runtime/src/battle-runtime-session.test-support.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../../battle-runtime/src/effect-execution-ref.ts";
 import { combatantConditions } from "../../battle-runtime/src/active-effect/condition-ledger.ts";
-import { conditionApplicationPreventedByOngoingFeatureImmunity } from "../../battle-runtime/src/battle-reducer/ongoing-feature-condition-immunity.ts";
+import { conditionApplicationPreventedByOngoingFeatureImmunity } from "../../battle-runtime/src/battle-reducer/ongoing-feature-augment.ts";
 import { battleAfterEndingConditionContributions } from "../../battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts";
 import { defineSelectedIdentityReplayWitness } from "../../battle-runtime/src/selected-identity-witness.test-support.ts";
 import { spellTargetListFill } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";

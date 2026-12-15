@@ -143,7 +143,11 @@ const UNIT_SUPPORT_EMPTY_CONTEXT_ADDITIONAL_FAILURES = [
   },
   {
     unitId: unitId("barbarian_mindless_rage"),
-    kind: "ongoingFeatureConditionImmunity",
+    kind: "ongoingFeatureAugment",
+  },
+  {
+    unitId: unitId("sorcerer_sorcery_incarnate"),
+    kind: "ongoingFeatureAugment",
   },
   {
     unitId: unitId("fighter_tactical_shift"),

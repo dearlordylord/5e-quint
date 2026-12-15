@@ -84,17 +84,30 @@ resourceUnitId, points: { kind: "equal_to_spent_spell_slot_level" } }` or
   `WarlockPactSlotRecoveryMechanicsSchema` and their types. Each feature keeps
   its own sheet operation.
 
-- Feature activation alternate costs. An `activation_alternate_cost` record
-  (`ActivationAlternateCostMechanicsSchema`) names a feature that can still be
-  activated once it has no uses left, by spending points from a named point
-  pool. It carries Sorcerer Sorcery Incarnate (level 7): with no Innate Sorcery
-  uses left, Innate Sorcery's Bonus Action activation spends 2 Sorcery Points
-  instead. Character Battle init carries the cost as
+- Breaking: feature augments. A `feature_augment` record
+  (`FeatureAugmentMechanicsSchema`) names another feature by its Unit and
+  lists what it adds to it (`FeatureAugmentAdditionSchema`, one of each kind):
+  an `activation_alternate_cost` (activate it with no uses left by spending
+  points from a named point pool), `condition_immunity_while_active`,
+  `conditions_end_on_activation`, or `metamagic_options_per_spell_while_active`.
+  It replaces the `activation_alternate_cost` and
+  `ongoing_feature_condition_immunity` families and their schemas.
+  Barbarian Mindless Rage augments Rage (immune to and ends Charmed and
+  Frightened). Sorcerer Sorcery Incarnate (level 7) augments Innate Sorcery:
+  with no uses left, its Bonus Action activation spends 2 Sorcery Points
+  instead, and while it is active a spell can use two Metamagic options.
+  Character Battle init carries the cost as
   `activationAlternateCosts: [{ featureUnitId, pointResourceUnitId, points }]`,
   admitted only when the character has both resources; battle offers the
   activation only while the pool has enough points, and spends a use first
-  when one is left. Sorcery Incarnate's second benefit (two Metamagic options
-  on a spell while Innate Sorcery is active) is not modeled yet.
+  when one is left. Empowered Spell and Seeking Spell no longer count toward
+  the Metamagic options on a spell (ASSUMPTIONS.md A94), so either can join a
+  spell that already used another option even when two are allowed. Two options chosen when casting
+  (such as Quickened Spell with Distant Spell) still can't apply to the same
+  spell. The persisted procedure execution `ongoingFeatureConditionImmunity`
+  becomes `{ kind: "ongoingFeatureAugment", ongoingFeatureRef, additions }`;
+  saved battles and Play Session continuations that hold one must be migrated
+  by hand.
 
 - Rest-triggered features fire at the rest their record names. The
   `finish_rest` trigger of `rest_triggered_exhaustion_reduction` (Tireless) and

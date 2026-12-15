@@ -104,6 +104,7 @@ const EXPECTED_OBSERVED_ROOT_IDS = [
   "rogue_steady_aim",
   "rogue_supreme_sneak",
   "rogue_uncanny_dodge",
+  "sorcerer_sorcery_incarnate",
   "species_dragonborn_breath_weapon",
   "species_dragonborn_damage_resistance",
   "species_elf_fey_ancestry",
@@ -145,6 +146,7 @@ const EXPECTED_CONTEXTUAL_OR_SUPPORT_ONLY_ROOT_IDS = [
   "monk_self_restoration",
   "ranger_hunters_lore",
   "rogue_cunning_action",
+  "sorcerer_sorcery_incarnate",
   "species_dragonborn_damage_resistance",
   "species_elf_trance",
 ] as const;

@@ -6694,10 +6694,10 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "A sibling Metamagic governor owner must consume the existing Innate Sorcery active ongoing feature occurrence and the selected sorcerer_metamagic option facts to allow up to two Metamagic options on each spell while Innate Sorcery is active, while still enforcing known-option, affordability, option-specific support, and explicit stacking rules.",
+      "reason": "Each cast-time Metamagic option's support gate admits only a spell that uses that option alone, so a pair of cast-time options is rejected as unsupported for the spell procedure even though the raised limit admits it. A sibling owner must compose the cast-time option effects with per-pair evidence.",
       "selectedIdentity": {
         "owner": "unit-feature.activation-alternate-cost",
-        "reason": "This record only adds a point-pool cost to the existing Innate Sorcery activation. Its source-scoped runtime witnesses cover that cost; Innate Sorcery's own selected-identity evidence covers the activated feature's invocation.",
+        "reason": "This record augments the existing Innate Sorcery activation with a point-pool cost and a raised Metamagic limit while active. Its source-scoped runtime witnesses cover both; Innate Sorcery's own selected-identity evidence covers the activated feature's invocation.",
         "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/sorcerer_sorcery_incarnate.json",

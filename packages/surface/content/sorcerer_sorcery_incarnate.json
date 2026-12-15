@@ -4,18 +4,27 @@
   "id": "sorcerer_sorcery_incarnate",
   "kind": "class_feature",
   "mechanics": {
-    "condition": "no_unexpended_uses",
-    "family": "activation_alternate_cost",
-    "featureUnitId": "sorcerer_innate_sorcery",
-    "spend": {
-      "kind": "class_feature_point_pool",
-      "points": 2,
-      "resourceUnitId": "sorcerer_font_of_magic"
-    }
+    "additions": [
+      {
+        "condition": "no_unexpended_uses",
+        "kind": "activation_alternate_cost",
+        "spend": {
+          "kind": "class_feature_point_pool",
+          "points": 2,
+          "resourceUnitId": "sorcerer_font_of_magic"
+        }
+      },
+      {
+        "count": 2,
+        "kind": "metamagic_options_per_spell_while_active"
+      }
+    ],
+    "family": "feature_augment",
+    "featureUnitId": "sorcerer_innate_sorcery"
   },
   "name": "Sorcery Incarnate",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "classes.md#Level 7: Sorcery Incarnate; classes.md#Level 2: Font of Magic"
+    "section": "classes.md#Level 7: Sorcery Incarnate; classes.md#Level 2: Font of Magic; classes.md#Level 2: Metamagic"
   }
 }

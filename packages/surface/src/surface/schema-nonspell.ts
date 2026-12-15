@@ -56,7 +56,10 @@ import {
   WeaponUsageSchema,
 } from "./schema-base.ts";
 import { ForbiddenValueSchema, exactOptional } from "./schema-helpers.ts";
-import { SELF_RESTORATION_CONDITIONS } from "@dnd/shared/game-facts";
+import {
+  CONDITIONS,
+  SELF_RESTORATION_CONDITIONS,
+} from "@dnd/shared/game-facts";
 import { MAGIC_INITIATE_SPELL_LISTS } from "./nonspell-vocabulary.ts";
 import {
   AttackDamageDealtTriggerSchema,
@@ -1464,20 +1467,6 @@ type D20TestFeatureDieMechanicsCodec = Schema.Struct<
 export const D20TestFeatureDieMechanicsSchema: D20TestFeatureDieMechanicsCodec =
   Schema.Struct(d20TestFeatureDieMechanicsFields);
 
-const ongoingFeatureConditionImmunityMechanicsFields = codecFields({
-  family: Schema.Literal("ongoing_feature_condition_immunity"),
-  sourceUnitId: surfaceDependency(NonEmptyStringSchema, "unit-reference"),
-  conditions: Schema.Tuple([
-    Schema.Literal("charmed"),
-    Schema.Literal("frightened"),
-  ]),
-});
-type OngoingFeatureConditionImmunityMechanicsCodec = Schema.Struct<
-  typeof ongoingFeatureConditionImmunityMechanicsFields
->;
-const OngoingFeatureConditionImmunityMechanicsSchema: OngoingFeatureConditionImmunityMechanicsCodec =
-  Schema.Struct(ongoingFeatureConditionImmunityMechanicsFields);
-
 const ongoingFeatureActivationMovementRiderMechanicsFields = codecFields({
   family: Schema.Literal("ongoing_feature_activation_movement_rider"),
   activatesWith: Schema.Struct({
@@ -2582,27 +2571,82 @@ export type ResourceExchangesMechanics =
 export const ResourceExchangesMechanicsSchema: ResourceExchangesMechanicsCodec =
   Schema.Struct(resourceExchangesMechanicsFields);
 
+// The conditions an augment names: the standard conditions, without
+// Exhaustion, which has levels instead.
+const FeatureAugmentConditionsSchema = Schema.NonEmptyArray(
+  Schema.Literals(CONDITIONS),
+);
+
 /**
- * Another way to pay for activating a feature once it has no uses left: spend
- * points from a named point pool instead (Sorcery Incarnate).
+ * What an augment adds to the feature it names. Each kind says where it
+ * applies: when that feature is activated, or while it is active.
  */
-const activationAlternateCostMechanicsFields = codecFields({
-  family: Schema.Literal("activation_alternate_cost"),
-  featureUnitId: surfaceDependency(NonEmptyStringSchema, "unit-reference"),
-  condition: Schema.Literal("no_unexpended_uses"),
-  spend: Schema.Struct({
-    kind: Schema.Literal("class_feature_point_pool"),
-    resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
-    points: PositiveIntegerSchema,
+export const FeatureAugmentAdditionSchema = Schema.Union([
+  // Another way to pay for activating the feature once it has no uses left:
+  // spend points from a named point pool instead (Sorcery Incarnate).
+  Schema.Struct({
+    kind: Schema.Literal("activation_alternate_cost"),
+    condition: Schema.Literal("no_unexpended_uses"),
+    spend: Schema.Struct({
+      kind: Schema.Literal("class_feature_point_pool"),
+      resourceUnitId: surfaceDependency(NonEmptyStringSchema, "resource-link"),
+      points: PositiveIntegerSchema,
+    }),
   }),
-});
-type ActivationAlternateCostMechanicsCodec = Schema.Struct<
-  typeof activationAlternateCostMechanicsFields
+  // Immunity to conditions while the feature is active (Mindless Rage).
+  Schema.Struct({
+    kind: Schema.Literal("condition_immunity_while_active"),
+    conditions: FeatureAugmentConditionsSchema,
+  }),
+  // Conditions that end on the creature when it activates the feature
+  // (Mindless Rage).
+  Schema.Struct({
+    kind: Schema.Literal("conditions_end_on_activation"),
+    conditions: FeatureAugmentConditionsSchema,
+  }),
+  // How many Metamagic options can apply to each spell while the feature is
+  // active (Sorcery Incarnate).
+  Schema.Struct({
+    kind: Schema.Literal("metamagic_options_per_spell_while_active"),
+    count: PositiveIntegerSchema,
+  }),
+]);
+export type FeatureAugmentAddition = Schema.Schema.Type<
+  typeof FeatureAugmentAdditionSchema
 >;
-export type ActivationAlternateCostMechanics =
-  Schema.Schema.Type<ActivationAlternateCostMechanicsCodec>;
-export const ActivationAlternateCostMechanicsSchema: ActivationAlternateCostMechanicsCodec =
-  Schema.Struct(activationAlternateCostMechanicsFields);
+
+const distinctFeatureAugmentAdditionKinds = (
+  additions: readonly FeatureAugmentAddition[],
+): boolean =>
+  new Set(additions.map((addition) => addition.kind)).size === additions.length;
+
+const FeatureAugmentAdditionsSchema = Schema.NonEmptyArray(
+  FeatureAugmentAdditionSchema,
+).pipe(
+  Schema.check(
+    Schema.makeFilter(distinctFeatureAugmentAdditionKinds, {
+      /* v8 ignore next 2 -- @preserve -- this annotation formats the diagnostic after a malformed augment repeats an addition kind */
+      message: "A feature augment must not repeat an addition kind.",
+    }),
+  ),
+);
+
+/**
+ * A feature that changes another feature, named by reference: it adds a cost
+ * to its activation or grants that hold while it is active.
+ */
+const featureAugmentMechanicsFields = codecFields({
+  family: Schema.Literal("feature_augment"),
+  featureUnitId: surfaceDependency(NonEmptyStringSchema, "unit-reference"),
+  additions: FeatureAugmentAdditionsSchema,
+});
+type FeatureAugmentMechanicsCodec = Schema.Struct<
+  typeof featureAugmentMechanicsFields
+>;
+export type FeatureAugmentMechanics =
+  Schema.Schema.Type<FeatureAugmentMechanicsCodec>;
+export const FeatureAugmentMechanicsSchema: FeatureAugmentMechanicsCodec =
+  Schema.Struct(featureAugmentMechanicsFields);
 
 const resourceRecoveryMechanicsFields = codecFields({
   family: Schema.Literal("resource_recovery"),
@@ -2708,7 +2752,6 @@ const SavingThrowProficiencyGrantMechanicsSchema = Schema.Struct({
 const classFeatureMechanicsMembers = codecMembers(
   ClassFeatureComponentMechanicsSchema,
   CompositeClassFeatureMechanicsSchema,
-  OngoingFeatureConditionImmunityMechanicsSchema,
   OngoingFeatureActivationMovementRiderMechanicsSchema,
   FeatureChoiceMechanicsSchema,
   ClassFeatureAcquisitionChoiceMechanicsSchema,
@@ -2757,7 +2800,7 @@ const classFeatureMechanicsMembers = codecMembers(
   ClassCantripDamageAbilityModifierMechanicsSchema,
   PreparedSpellListExpansionMechanicsSchema,
   ResourceExchangesMechanicsSchema,
-  ActivationAlternateCostMechanicsSchema,
+  FeatureAugmentMechanicsSchema,
   ChosenPreparedSpellAccessMechanicsSchema,
   PreparedSpellRestReplacementMechanicsSchema,
   SpellDamageRollAbilityModifierMechanicsSchema,
@@ -2852,7 +2895,7 @@ export const WizardClassFeatureMechanicsSchema: WizardClassFeatureMechanicsCodec
 
 const barbarianClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
-  OngoingFeatureConditionImmunityMechanicsSchema,
+  FeatureAugmentMechanicsSchema,
   BrutalStrikeMechanicsSchema,
 );
 type BarbarianClassFeatureMechanicsCodec = Schema.Union<
@@ -2946,7 +2989,7 @@ const sorcererClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   SorcererMetamagicMechanicsSchema,
   ResourceRecoveryMechanicsSchema,
-  ActivationAlternateCostMechanicsSchema,
+  FeatureAugmentMechanicsSchema,
 );
 type SorcererClassFeatureMechanicsCodec = Schema.Union<
   typeof sorcererClassFeatureMechanicsMembers

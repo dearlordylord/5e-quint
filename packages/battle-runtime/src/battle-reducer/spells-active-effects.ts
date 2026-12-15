@@ -36,7 +36,7 @@ import {
   givesCondition,
 } from "../active-effect/condition-ledger.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
-import { conditionApplicationPreventedByOngoingFeatureImmunity } from "./ongoing-feature-condition-immunity.ts";
+import { conditionApplicationPreventedByOngoingFeatureImmunity } from "./ongoing-feature-augment.ts";
 import { Match } from "effect";
 import { persistentAreaSaveDamageRepositionKind } from "./persistent-area-save-damage-lifecycle.ts";
 import {

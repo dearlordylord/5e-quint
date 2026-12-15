@@ -1,6 +1,7 @@
 import { Match } from "effect";
 import type {
   ClassFeatureMechanics,
+  FeatureAugmentAddition,
   PassiveMechanics,
   PassiveOperation,
   PassiveSuppressor,
@@ -63,16 +64,6 @@ export function traceClassFeatureMechanics(
 
   return Match.value(m).pipe(
     Match.discriminatorsExhaustive("family")({
-      ongoing_feature_condition_immunity: (m) => {
-        const immunityId = ids("ongoing-feature-condition-immunity");
-        nodes.push({
-          id: immunityId,
-          category: "effect",
-          atomKind: m.family,
-          label: `Immunity to ${m.conditions.join(", ")} while ${m.sourceUnitId} is active; ends those conditions on entry`,
-        });
-        return [immunityId];
-      },
       ongoing_feature_activation_movement_rider: (m) => {
         const movementId = ids("activation-movement");
         nodes.push({
@@ -578,15 +569,15 @@ export function traceClassFeatureMechanics(
         });
         return [exchangesId];
       },
-      activation_alternate_cost: (m) => {
-        const costId = ids("activation-alternate-cost");
+      feature_augment: (m) => {
+        const augmentId = ids("feature-augment");
         nodes.push({
-          id: costId,
+          id: augmentId,
           category: "procedure",
           atomKind: m.family,
-          label: `${m.family}\nactivate ${m.featureUnitId} when ${m.condition}: spend ${m.spend.points} ${m.spend.resourceUnitId} points`,
+          label: `${m.family}\n${m.featureUnitId}\n${m.additions.map(describeFeatureAugmentAddition).join("\n")}`,
         });
-        return [costId];
+        return [augmentId];
       },
       chosen_prepared_spell_access: (m) => {
         const accessId = ids("chosen-prepared-spell-access");
@@ -976,6 +967,23 @@ function describeResourceRecovery(recovery: ResourceRecovery): string {
       ? ""
       : `, once until ${recovery.limit.rest} rest finished`;
   return `${when}: ${recovers}${recovery.optional ? " (optional)" : ""}${limit}`;
+}
+
+function describeFeatureAugmentAddition(
+  addition: FeatureAugmentAddition,
+): string {
+  return Match.value(addition).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      activation_alternate_cost: (value) =>
+        `activate when ${value.condition}: spend ${value.spend.points} ${value.spend.resourceUnitId} points`,
+      condition_immunity_while_active: (value) =>
+        `immune to ${value.conditions.join(", ")} while active`,
+      conditions_end_on_activation: (value) =>
+        `${value.conditions.join(", ")} end on activation`,
+      metamagic_options_per_spell_while_active: (value) =>
+        `${value.count} Metamagic options per spell while active`,
+    }),
+  );
 }
 
 function describeResourceExchange(exchange: ResourceExchange): string {

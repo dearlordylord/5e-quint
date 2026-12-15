@@ -4,12 +4,24 @@
   "id": "barbarian_mindless_rage",
   "kind": "class_feature",
   "mechanics": {
-    "conditions": [
-      "charmed",
-      "frightened"
+    "additions": [
+      {
+        "conditions": [
+          "charmed",
+          "frightened"
+        ],
+        "kind": "condition_immunity_while_active"
+      },
+      {
+        "conditions": [
+          "charmed",
+          "frightened"
+        ],
+        "kind": "conditions_end_on_activation"
+      }
     ],
-    "family": "ongoing_feature_condition_immunity",
-    "sourceUnitId": "barbarian_rage"
+    "family": "feature_augment",
+    "featureUnitId": "barbarian_rage"
   },
   "name": "Mindless Rage",
   "provenance": {

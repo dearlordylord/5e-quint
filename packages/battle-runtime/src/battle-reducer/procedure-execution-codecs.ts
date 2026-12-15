@@ -56,6 +56,35 @@ import {
   MovementFeet,
 } from "./codec-building-blocks.ts";
 
+const OngoingFeatureAugmentConditionsSchema = Schema.NonEmptyArray(
+  Schema.Literals(CONDITIONS),
+);
+
+/**
+ * What an augment adds to an Ongoing Feature while it is active, or when it
+ * starts: condition immunity, conditions that end on activation, and how
+ * many Metamagic options can apply to each spell.
+ */
+export const OngoingFeatureAugmentAdditionSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("conditionImmunityWhileActive"),
+    conditions: OngoingFeatureAugmentConditionsSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("conditionsEndOnActivation"),
+    conditions: OngoingFeatureAugmentConditionsSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("metamagicOptionsPerSpellWhileActive"),
+    count: Schema.Number.check(
+      Schema.isInt(),
+      Schema.isGreaterThanOrEqualTo(1),
+    ),
+  }),
+]);
+export type OngoingFeatureAugmentAddition =
+  typeof OngoingFeatureAugmentAdditionSchema.Type;
+
 export const LiteralUnitSupportProcedureExecutionSchema = Schema.Literals([
   "markedCreatureDefensesDisclosure",
   "combatTurnStartHeroicInspiration",
@@ -1464,12 +1493,9 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
     }),
   }),
   Schema.Struct({
-    kind: Schema.Literal("ongoingFeatureConditionImmunity"),
+    kind: Schema.Literal("ongoingFeatureAugment"),
     ongoingFeatureRef: BattleProcedureExecutionRef,
-    conditions: Schema.Tuple([
-      Schema.Literal("charmed"),
-      Schema.Literal("frightened"),
-    ]),
+    additions: Schema.NonEmptyArray(OngoingFeatureAugmentAdditionSchema),
   }),
   Schema.Struct({
     kind: Schema.Literal("ongoingFeatureActivationMovementRider"),
