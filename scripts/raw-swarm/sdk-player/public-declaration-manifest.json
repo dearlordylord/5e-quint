@@ -7,8 +7,8 @@
   },
   "measure": {
     "files": 435,
-    "bytes": 10401453
+    "bytes": 10401386
   },
   "pathLedgerSha256": "fa85ebf045bda96bbea6bf9d02321c0633787a4dd8c55104c508151d5ba3fa10",
-  "contentLedgerSha256": "84e245d415610795fce10894d620f5821d03645e45487eece4ec6bff57831b1f"
+  "contentLedgerSha256": "b73993d8686aba7e0ef6597c4354140900842208fa5cf4a848efdb409cdfaa8a"
 }

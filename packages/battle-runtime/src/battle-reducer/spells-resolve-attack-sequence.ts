@@ -132,9 +132,8 @@ import type {
 } from "./spells-resolve-fill-set.ts";
 import { spellFillSet } from "./spells-resolve-fill-set.ts";
 import {
-  selectedSpellDamageRollAbilityModifierAdditions,
   spellDamageRollAbilityModifierOptions,
-  spellDamageWithRollAbilityModifiers,
+  spellDamageRollAbilityModifierResolution,
 } from "./spell-damage-roll-ability-modifier.ts";
 import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
 import {
@@ -1311,11 +1310,6 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   };
 }
 
-/**
- * How much of its damage one sequence attack deals to a creature: all of it on
- * a hit; half of it on a miss when one of the caster's features says so, as
- * Potent Cantrip does for each Eldritch Blast beam; otherwise none.
- */
 type SpellAttackSequencePartDamageRollInput = {
   readonly caster: BattleCreatureState | undefined;
   readonly invocation: Extract<
@@ -1384,37 +1378,27 @@ function spellAttackSequencePartDamageRollResolution(
       readonly tag: "resolved";
       readonly invocation: SpellAttackSequencePartDamageRollInput["invocation"];
     } {
-  const additions = selectedSpellDamageRollAbilityModifierAdditions(
-    spellAttackSequencePartDamageRollAbilityModifierOptions(input) ?? [],
-    input.damageRoll,
-  );
-  if (additions.tag === "invalid") return additions;
-  // The modifiers are this owner's choice; the shared validation checks the
-  // rolled dice and rejects the choices no attack sequence offers.
-  const { spellDamageRollAbilityModifiers: _modifiers, ...rolledDamage } =
-    input.damageRoll;
-  const validation = validateSpellAttackSequencePartDamageFill(
-    rolledDamage,
-    input.invocation,
-    input.partIndex,
-    input.critical,
-    input.spellMarkedDamageRiders,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (validation !== null) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return { tag: "invalid", message: validation };
-  }
-  /* v8 ignore stop -- @preserve */
-  return {
-    tag: "resolved",
-    invocation: spellDamageWithRollAbilityModifiers(
-      input.invocation,
-      additions.additions,
-    ),
-  };
+  return spellDamageRollAbilityModifierResolution({
+    offered:
+      spellAttackSequencePartDamageRollAbilityModifierOptions(input) ?? [],
+    damageRoll: input.damageRoll,
+    invocation: input.invocation,
+    validateRolledDamage: (rolledDamage) =>
+      validateSpellAttackSequencePartDamageFill(
+        rolledDamage,
+        input.invocation,
+        input.partIndex,
+        input.critical,
+        input.spellMarkedDamageRiders,
+      ),
+  });
 }
 
+/**
+ * How much of its damage one sequence attack deals to a creature: all of it on
+ * a hit; half of it on a miss when one of the caster's features says so, as
+ * Potent Cantrip does for each Eldritch Blast beam; otherwise none.
+ */
 function spellAttackSequencePartDamageScale(input: {
   readonly hit: boolean;
   readonly caster: BattleCreatureState | undefined;

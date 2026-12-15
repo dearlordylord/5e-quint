@@ -175,9 +175,8 @@ import {
 } from "./cantrip-damage-temporary-hit-points.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import {
-  selectedSpellDamageRollAbilityModifierAdditions,
   spellDamageRollAbilityModifierOptions,
-  spellDamageWithRollAbilityModifiers,
+  spellDamageRollAbilityModifierResolution,
 } from "./spell-damage-roll-ability-modifier.ts";
 
 type SaveMetamagicSelectionHole =
@@ -1245,29 +1244,14 @@ function saveGatedDamageRollResolution(
       readonly tag: "resolved";
       readonly invocation: SaveGatedDamageInvocation;
     } {
-  const additions = selectedSpellDamageRollAbilityModifierAdditions(
-    saveGatedDamageRollAbilityModifierOptions(caster, invocation) ?? [],
+  return spellDamageRollAbilityModifierResolution({
+    offered:
+      saveGatedDamageRollAbilityModifierOptions(caster, invocation) ?? [],
     damageRoll,
-  );
-  if (additions.tag === "invalid") return additions;
-  // The modifiers are this owner's choice; the shared validation checks the
-  // rolled dice and rejects choices no area save offers.
-  const { spellDamageRollAbilityModifiers: _modifiers, ...rolledDamage } =
-    damageRoll;
-  const validation = validateSpellDamageFill(rolledDamage, invocation, false);
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (validation !== null) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered save-gate holes or current spell constraints. */
-    return { tag: "invalid", message: validation };
-  }
-  /* v8 ignore stop -- @preserve */
-  return {
-    tag: "resolved",
-    invocation: spellDamageWithRollAbilityModifiers(
-      invocation,
-      additions.additions,
-    ),
-  };
+    invocation,
+    validateRolledDamage: (rolledDamage) =>
+      validateSpellDamageFill(rolledDamage, invocation, false),
+  });
 }
 
 export function resolveSaveGateDamageSpellRelease(input: {

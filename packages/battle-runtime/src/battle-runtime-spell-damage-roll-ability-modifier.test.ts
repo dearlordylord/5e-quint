@@ -685,12 +685,38 @@ const RAY_ROLLS = [
   [1, 1],
 ] as const;
 
+type ScorchingRayAttack = "hit" | "miss" | "critical";
+
+type ScorchingRayShot = {
+  readonly targetId: CombatantId;
+  readonly attack: ScorchingRayAttack;
+};
+
+const THREE_HITS_AT_TARGET: readonly ScorchingRayShot[] = [0, 1, 2].map(() => ({
+  targetId: spellTargetId,
+  attack: "hit",
+}));
+
+const RAY_ATTACK_ROLLS = {
+  hit: { total: 25, naturalD20: 15 },
+  miss: { total: 5, naturalD20: 5 },
+  critical: { total: 25, naturalD20: 20 },
+} as const satisfies Record<
+  ScorchingRayAttack,
+  { readonly total: number; readonly naturalD20: number }
+>;
+
 /**
- * A Fire affinity Sorcerer 6 casting Scorching Ray's three rays at one
- * creature, each hitting; `takeOn` names the ray whose damage roll gets the
- * Charisma modifier. Returns each ray's offered modifiers and the result.
+ * A Fire affinity Sorcerer 6 casting Scorching Ray's three rays (all hitting
+ * the target unless `rays` says otherwise); `takeOn` names the ray whose
+ * damage roll gets the Charisma modifier. A Critical Hit rolls the ray's
+ * dice and then two 1s. Returns each ray's offered modifiers (none for a
+ * miss, which has no damage roll) and the result.
  */
-function scorchingRay(takeOn: number | null) {
+function scorchingRay(
+  takeOn: number | null,
+  rays: readonly ScorchingRayShot[] = THREE_HITS_AT_TARGET,
+) {
   const session = spellBattle({
     preparedSpells: [spellRecord(scorchingRayUnitId)],
     spellSlots: [{ spellLevel: 2, count: 1 }],
@@ -700,6 +726,9 @@ function scorchingRay(takeOn: number | null) {
     casterUnitRefs: [affinityUnitRef("fire")],
     targetHp: AREA_TARGET_HP,
     targetMaxHp: AREA_TARGET_HP,
+    extraTargetIds: [SECOND_TARGET_ID],
+    extraTargetHp: AREA_TARGET_HP,
+    extraTargetMaxHp: AREA_TARGET_HP,
   });
   const act = spellAct({ session, spellId: scorchingRayUnitId, slotLevel: 2 });
   const fills: BattleFill[] = act.initialHoles
@@ -707,8 +736,13 @@ function scorchingRay(takeOn: number | null) {
       (hole): hole is Extract<BattleHole, { kind: "targetChoice" }> =>
         hole.kind === "targetChoice",
     )
-    .map((hole) =>
-      spellTargetFill(hole, scorchingRayUnitId, spellCasterId, spellTargetId),
+    .map((hole, ray) =>
+      spellTargetFill(
+        hole,
+        scorchingRayUnitId,
+        spellCasterId,
+        rays[ray]?.targetId ?? spellTargetId,
+      ),
     );
   const resolveFills = (rayFills: readonly BattleFill[]) =>
     resolveBattleSubject({
@@ -719,20 +753,28 @@ function scorchingRay(takeOn: number | null) {
   const resolve = () => resolveFills(fills);
   const offeredPerRay: ReturnType<typeof offeredModifiers>[] = [];
   for (const [ray, rolls] of RAY_ROLLS.entries()) {
+    const attack = rays[ray]?.attack ?? "hit";
     fills.push(
-      attackRollFill(requireResultHole(resolve(), "attackRoll"), {
-        total: 25,
-        naturalD20: 15,
-      }),
+      attackRollFill(
+        requireResultHole(resolve(), "attackRoll"),
+        RAY_ATTACK_ROLLS[attack],
+      ),
     );
+    if (attack === "miss") {
+      offeredPerRay.push(undefined);
+      continue;
+    }
     const hole = requireResultHole(resolve(), "rolledDice");
     const offered = offeredModifiers(hole);
     offeredPerRay.push(offered);
     const [option] = offered ?? [];
+    const roll = damageRollFillWithGroups(hole, [
+      attack === "critical" ? [...rolls, 1, 1] : [...rolls],
+    ]);
     fills.push(
       ray === takeOn && option !== undefined
         ? {
-            ...damageRollFillWithGroups(hole, [[...rolls]]),
+            ...roll,
             spellDamageRollAbilityModifiers: [
               {
                 procedureRef: option.procedureRef,
@@ -740,7 +782,7 @@ function scorchingRay(takeOn: number | null) {
               },
             ],
           }
-        : damageRollFillWithGroups(hole, [[...rolls]]),
+        : roll,
     );
   }
   return { offeredPerRay, fills, resolve, resolveFills };
@@ -762,6 +804,43 @@ describe("battle runtime: Elemental Affinity on Scorching Ray", () => {
       1, 1, 0,
     ]);
     expect(hpAfter(resolve(), spellTargetId)).toBe(AREA_TARGET_HP - 17);
+  });
+
+  test("offers it on a later ray after an earlier ray misses", () => {
+    const { offeredPerRay, resolve } = scorchingRay(1, [
+      { targetId: spellTargetId, attack: "miss" },
+      { targetId: spellTargetId, attack: "hit" },
+      { targetId: spellTargetId, attack: "hit" },
+    ]);
+    expect(offeredPerRay.map((offered) => offered?.length ?? 0)).toEqual([
+      0, 1, 0,
+    ]);
+    // Rays of 5 + 3 and 2 Fire damage.
+    expect(hpAfter(resolve(), spellTargetId)).toBe(AREA_TARGET_HP - 10);
+  });
+
+  test("doesn't double the modifier on a Critical Hit ray", () => {
+    const { resolve } = scorchingRay(0, [
+      { targetId: spellTargetId, attack: "critical" },
+      { targetId: spellTargetId, attack: "hit" },
+      { targetId: spellTargetId, attack: "hit" },
+    ]);
+    // Rays of 9 + 3, 5 and 2 Fire damage.
+    expect(hpAfter(resolve(), spellTargetId)).toBe(AREA_TARGET_HP - 19);
+  });
+
+  test("offers it once across rays at different creatures", () => {
+    const { offeredPerRay, resolve } = scorchingRay(0, [
+      { targetId: spellTargetId, attack: "hit" },
+      { targetId: SECOND_TARGET_ID, attack: "hit" },
+      { targetId: SECOND_TARGET_ID, attack: "hit" },
+    ]);
+    expect(offeredPerRay.map((offered) => offered?.length ?? 0)).toEqual([
+      1, 0, 0,
+    ]);
+    const result = resolve();
+    expect(hpAfter(result, spellTargetId)).toBe(AREA_TARGET_HP - 10);
+    expect(hpAfter(result, SECOND_TARGET_ID)).toBe(AREA_TARGET_HP - 7);
   });
 
   test("rejects the modifier on a second ray", () => {
