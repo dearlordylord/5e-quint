@@ -1853,12 +1853,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 81,
-              "numerator": 81
+              "denominator": 83,
+              "numerator": 83
             },
             "qntCoveredObligations": {
-              "denominator": 92,
-              "numerator": 92
+              "denominator": 94,
+              "numerator": 94
             }
           },
           "generatorBlockingRows": [],
@@ -1870,11 +1870,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 92,
-              "numerator": 92
+              "denominator": 94,
+              "numerator": 94
             },
             "witnessKinds": {
-              "contract-test": 27,
+              "contract-test": 29,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 61
@@ -1979,8 +1979,10 @@
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
         "BATTLE.DAMAGE.SPELL_SAVE_ATTACK_BRANCHES",
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
+        "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
+        "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
@@ -2115,12 +2117,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 81,
-              "numerator": 81
+              "denominator": 83,
+              "numerator": 83
             },
             "qntCoveredObligations": {
-              "denominator": 92,
-              "numerator": 92
+              "denominator": 94,
+              "numerator": 94
             }
           },
           "generatorBlockingRows": [],
@@ -2132,11 +2134,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 92,
-              "numerator": 92
+              "denominator": 94,
+              "numerator": 94
             },
             "witnessKinds": {
-              "contract-test": 27,
+              "contract-test": 29,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 61
@@ -2241,8 +2243,10 @@
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
         "BATTLE.DAMAGE.SPELL_SAVE_ATTACK_BRANCHES",
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
+        "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
+        "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
@@ -2377,12 +2381,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 81,
-              "numerator": 81
+              "denominator": 83,
+              "numerator": 83
             },
             "qntCoveredObligations": {
-              "denominator": 92,
-              "numerator": 92
+              "denominator": 94,
+              "numerator": 94
             }
           },
           "generatorBlockingRows": [],
@@ -2394,11 +2398,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 92,
-              "numerator": 92
+              "denominator": 94,
+              "numerator": 94
             },
             "witnessKinds": {
-              "contract-test": 27,
+              "contract-test": 29,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 61
@@ -2491,8 +2495,10 @@
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
         "BATTLE.DAMAGE.SPELL_SAVE_ATTACK_BRANCHES",
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
+        "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
+        "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
@@ -2627,12 +2633,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 82,
-              "numerator": 82
+              "denominator": 84,
+              "numerator": 84
             },
             "qntCoveredObligations": {
-              "denominator": 93,
-              "numerator": 93
+              "denominator": 95,
+              "numerator": 95
             }
           },
           "generatorBlockingRows": [],
@@ -2644,11 +2650,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 93,
-              "numerator": 93
+              "denominator": 95,
+              "numerator": 95
             },
             "witnessKinds": {
-              "contract-test": 27,
+              "contract-test": 29,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 63
@@ -2741,8 +2747,10 @@
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
         "BATTLE.DAMAGE.SPELL_SAVE_ATTACK_BRANCHES",
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
+        "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
+        "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",

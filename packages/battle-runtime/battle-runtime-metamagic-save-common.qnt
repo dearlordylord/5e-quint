@@ -31,12 +31,14 @@ module battleRuntimeMetamagicSaveCommon {
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     requiredOption: BattleRuntimeMetamagicOptionFact,
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
-    selectedOptions == Set(requiredOption) and
-    selectedMetamagicSpellModificationAdmission(
+    selectedMetamagicOptionAdmission(
+      requiredOption,
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     ) and
     saveMetamagicProcedureSupportsSaveMetamagic(procedure)
 }

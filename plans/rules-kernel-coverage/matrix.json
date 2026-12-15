@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 220,
-    "covered": 204,
+    "total": 222,
+    "covered": 206,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 175,
+      "battle": 177,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 204,
+      "covered": 206,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8200,6 +8200,58 @@
         ".references/srd-5.2.1/playing-the-game.md#Dropping-to-0-Hit-Points"
       ],
       "title": "Spell-owned damage protection prevents a positive-to-zero drop and consumes one occurrence"
+    },
+    {
+      "id": "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
+      "kind": "resource-sequencing",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.activation-alternate-cost"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/activation-alternate-cost.ts",
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+        "packages/battle-runtime/src/character-battle-resources.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 7: Sorcery Incarnate",
+        ".references/srd-5.2.1/classes.md#Level 2: Font of Magic"
+      ],
+      "title": "A feature augment lets the battle activate a feature with no uses left by spending points from a point pool instead, spending a remaining use first"
+    },
+    {
+      "id": "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
+      "kind": "composition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/sorcery-incarnate-metamagic-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.ongoing-feature-metamagic-options-per-spell"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/ongoing-feature-augment.ts",
+        "packages/battle-runtime/src/battle-reducer/metamagic.ts",
+        "packages/battle-runtime/src/battle-reducer/metamagic-pair-discovery.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 7: Sorcery Incarnate",
+        ".references/srd-5.2.1/classes.md#Level 2: Metamagic"
+      ],
+      "title": "A feature augment raises the Metamagic options allowed on each spell while its linked Ongoing Feature is active; each selected option is checked by its own support gate and battle discovery offers the admitted pairs"
     }
   ],
   "battleHoleFrontier": [
@@ -11779,6 +11831,14 @@
     {
       "obligationIds": ["BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"],
       "profileId": "spell.invocation-damage-zero-hit-point-protection"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST"],
+      "profileId": "unit-feature.activation-alternate-cost"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL"],
+      "profileId": "unit-feature.ongoing-feature-metamagic-options-per-spell"
     }
   ],
   "qntOwnerRoles": [
@@ -12113,6 +12173,7 @@
         "BATTLE.FEATURE.METAMAGIC_EMPOWERED_DAMAGE_DICE_REROLL",
         "BATTLE.FEATURE.METAMAGIC_EXTENDED_CAST_DURATION_CONCENTRATION",
         "BATTLE.FEATURE.METAMAGIC_HEIGHTENED_SAVE_DISADVANTAGE",
+        "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
         "BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR",
         "BATTLE.FEATURE.METAMAGIC_SEEKING_SPELL_ATTACK_REROLL",
         "BATTLE.FEATURE.METAMAGIC_SUBTLE_COMPONENT_SUPPRESSION",
@@ -13052,7 +13113,10 @@
     },
     {
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt is the covered obligation QNT owner carrying feature Pool, Bonus Action turn-cost, self-healing, ability-check boost, innate activation, and Bonus Action Dash Temporary Hit Points semantics without importing authored Unit catalog rows.",
-      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "obligationIds": [
+        "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
+        "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"
+      ],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
       "profileScopes": [
         {
@@ -25133,6 +25197,61 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "all-block",
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "membership",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "variant"
+      ],
+      "obligationId": "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "filter",
+        "fold",
+        "forall",
+        "import",
+        "int",
+        "membership",
+        "pure-def",
+        "set",
+        "size"
+      ],
+      "obligationId": "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core-examples.qnt",
+        "packages/battle-runtime/battle-runtime-metamagic-options-and-quickened-restoration-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core.qnt"
       ],
       "status": "generation-subset-clean"
     }

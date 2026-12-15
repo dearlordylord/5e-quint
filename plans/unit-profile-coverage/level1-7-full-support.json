@@ -6687,44 +6687,6 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "profile-subset-supported",
-      "closureKinds": [
-        "outside-battle-runtime"
-      ],
-      "collectionId": "srd-5.2.1",
-      "executableMechanics": true,
-      "kind": "class_feature",
-      "reason": "Each other cast-time Metamagic option's support gate admits only a spell that uses that option alone (Careful and Heightened share one save gate), so such a pair is rejected as unsupported for the spell procedure even though the raised limit admits it. A sibling owner must compose the cast-time option effects with per-pair evidence.",
-      "selectedIdentity": {
-        "owner": "unit-feature.activation-alternate-cost",
-        "reason": "This record augments the existing Innate Sorcery activation with a point-pool cost and a raised Metamagic limit while active. Its source-scoped runtime witnesses cover both; Innate Sorcery's own selected-identity evidence covers the activated feature's invocation.",
-        "status": "not-applicable"
-      },
-      "sourceRecordPath": "packages/surface/content/sorcerer_sorcery_incarnate.json",
-      "sourceRows": [
-        {
-          "battleReadinessStatus": "accepted",
-          "catalogAdmissionState": "installed",
-          "category": "class feature",
-          "concept": "Sorcerer Sorcery Incarnate",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
-          "id": "srd521:classes:level-7:class-feature-grant:sorcerer_sorcery_incarnate",
-          "levelBand": "level-7",
-          "rowKind": "class-feature-grant",
-          "source": {
-            "lineEnd": 7713,
-            "lineStart": 7708,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "unitProfileDisposition": "profile-subset-supported"
-        }
-      ],
-      "status": "closed-outside-battle-runtime-boundary",
-      "strictTargetClosed": true,
-      "unitId": "sorcerer_sorcery_incarnate"
-    },
-    {
-      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "outside-runtime-presentation-exploration"
@@ -8005,7 +7967,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 200,
+      "count": 201,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -8186,6 +8148,7 @@
         "sorcerer_draconic_spells",
         "sorcerer_innate_sorcery",
         "sorcerer_sorcerous_restoration",
+        "sorcerer_sorcery_incarnate",
         "sorcerous_burst",
         "spare_the_dying",
         "spider_climb",
@@ -8281,7 +8244,7 @@
       ]
     },
     {
-      "count": 39,
+      "count": 38,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -8318,7 +8281,6 @@
         "rogue_reliable_talent",
         "sleet_storm",
         "sorcerer_metamagic",
-        "sorcerer_sorcery_incarnate",
         "spirit_guardians",
         "stinking_cloud",
         "stoneskin",
@@ -8385,19 +8347,19 @@
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 136,
-      "numerator": 124,
-      "percent": "91.2%"
+      "denominator": 138,
+      "numerator": 126,
+      "percent": "91.3%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 136,
-      "numerator": 136,
+      "denominator": 138,
+      "numerator": 138,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 198,
-      "numerator": 157,
-      "percent": "79.3%"
+      "denominator": 199,
+      "numerator": 158,
+      "percent": "79.4%"
     },
     "strictFinalSupport": {
       "denominator": 340,
@@ -8406,8 +8368,8 @@
     },
     "strictRuntimeProfileSupport": {
       "denominator": 319,
-      "numerator": 200,
-      "percent": "62.7%"
+      "numerator": 201,
+      "percent": "63%"
     },
     "strictTargetClosure": {
       "denominator": 319,
@@ -13109,9 +13071,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 198,
-        "numerator": 157,
-        "percent": "79.3%"
+        "denominator": 199,
+        "numerator": 158,
+        "percent": "79.4%"
       }
     },
     "units": [
@@ -18365,6 +18327,44 @@
             "joinStatus": "covered",
             "obligations": [
               {
+                "obligationId": "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "A feature augment lets the battle activate a feature with no uses left by spending points from a point pool instead, spending a remaining use first"
+              }
+            ],
+            "profileId": "unit-feature.activation-alternate-cost",
+            "profileKind": "resource",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "A feature augment raises the Metamagic options allowed on each spell while its linked Ongoing Feature is active; each selected option is checked by its own support gate and battle discovery offers the admitted pairs"
+              }
+            ],
+            "profileId": "unit-feature.ongoing-feature-metamagic-options-per-spell",
+            "profileKind": "resource",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core.qnt"
+            ]
+          }
+        ],
+        "unitId": "sorcerer_sorcery_incarnate"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
                 "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
                 "runtime": "battle",
                 "status": "covered",
@@ -20692,8 +20692,8 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 353,
     "groupsByClaimTag": {
-      "profile-subset-supported": 28,
-      "supported-profile": 200,
+      "profile-subset-supported": 27,
+      "supported-profile": 201,
       "unsupported-profile": 91
     },
     "groupsByStatus": {
@@ -20701,11 +20701,11 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 39,
+      "closed-outside-battle-runtime-boundary": 38,
       "closed-runtime-detached-table-adjudication": 62,
-      "supported-profile": 200
+      "supported-profile": 201
     },
-    "nonSupportedFrontier": 119,
+    "nonSupportedFrontier": 118,
     "strictDenominator": 319
   }
 }

@@ -1,7 +1,7 @@
 // -*- mode: Bluespec; -*-
 // RAW-COVERAGE: qnt-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.activation-alternate-cost unit-feature.alternate-action-cost unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-healing-movement-rider unit-feature.innate-sorcery-activation unit-feature.self-bonus-action-healing
-// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
+// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
 
 module unitFeaturePoolCostCore {
   import hitPointDamage.* from "./hit-point-damage"

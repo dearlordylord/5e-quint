@@ -440,25 +440,42 @@ export function transmutedSpellSelectionTargetDamageType(
   return selection?.targetDamageType;
 }
 
+/**
+ * A spell cast whose casting time is an action: an action spell, or a Bonus
+ * Action spell whose action casting time Quickened Spell changed. Options that
+ * modify an action-time cast also apply to that Quickened cast.
+ */
+function isMetamagicActionTimeCast(
+  subject: Pick<SpellMetamagicSubject, "tag" | "mode">,
+  effectKinds: ReadonlySet<CharacterBattleMetamagicEffectKind>,
+): boolean {
+  if (subject.mode.tag !== "cast") {
+    return false;
+  }
+  return (
+    subject.tag === "actionSpell" ||
+    effectKinds.has(QUICKENED_METAMAGIC_EFFECT_KIND)
+  );
+}
+
+function metamagicEffectKinds(
+  applications: readonly Pick<SpellMetamagicApplicationFact, "effectKind">[],
+): ReadonlySet<CharacterBattleMetamagicEffectKind> {
+  return new Set(applications.map((application) => application.effectKind));
+}
+
 export function saveMetamagicSupportIssue(input: {
   readonly effectKinds: ReadonlySet<CharacterBattleMetamagicEffectKind>;
   readonly invocation: RuntimeSpellProcedure;
   readonly subject: Pick<SpellMetamagicSubject, "tag" | "mode">;
 }): string | null {
-  const saveMetamagicOnly =
-    input.effectKinds.size > 0 &&
-    [...input.effectKinds].every(
-      (effectKind) =>
-        effectKind === CAREFUL_METAMAGIC_EFFECT_KIND ||
-        effectKind === HEIGHTENED_METAMAGIC_EFFECT_KIND,
-    );
-  if (!saveMetamagicOnly) {
+  const saveMetamagicSelected =
+    input.effectKinds.has(CAREFUL_METAMAGIC_EFFECT_KIND) ||
+    input.effectKinds.has(HEIGHTENED_METAMAGIC_EFFECT_KIND);
+  if (!saveMetamagicSelected) {
     return "Selected Metamagic option effect is not supported for this spell procedure.";
   }
-  if (
-    input.subject.tag !== "actionSpell" ||
-    input.subject.mode.tag !== "cast"
-  ) {
+  if (!isMetamagicActionTimeCast(input.subject, input.effectKinds)) {
     return "Save-affecting Metamagic is supported only for action-time spell casts.";
   }
   if (input.invocation.procedure === "stagedSaveCondition") {
@@ -530,16 +547,10 @@ export function transmutedSpellDamageTypeSubstitutionIssue(input: {
   readonly subject: Pick<SpellMetamagicSubject, "tag" | "mode">;
 }): string | null {
   if (
-    !input.applications.every(
-      (application) =>
-        application.effectKind === TRANSMUTED_METAMAGIC_EFFECT_KIND,
+    !isMetamagicActionTimeCast(
+      input.subject,
+      metamagicEffectKinds(input.applications),
     )
-  ) {
-    return "Selected Metamagic option effect is not supported for this spell procedure.";
-  }
-  if (
-    input.subject.tag !== "actionSpell" ||
-    input.subject.mode.tag !== "cast"
   ) {
     return "Transmuted Spell is supported only for action-time spell casts.";
   }
@@ -568,15 +579,10 @@ export function distantSpellRangeProjectionIssue(input: {
   readonly subject: Pick<SpellMetamagicSubject, "tag" | "mode">;
 }): string | null {
   if (
-    !input.applications.every(
-      (application) => application.effectKind === DISTANT_METAMAGIC_EFFECT_KIND,
+    !isMetamagicActionTimeCast(
+      input.subject,
+      metamagicEffectKinds(input.applications),
     )
-  ) {
-    return "Selected Metamagic option effect is not supported for this spell procedure.";
-  }
-  if (
-    input.subject.tag !== "actionSpell" ||
-    input.subject.mode.tag !== "cast"
   ) {
     return "Distant Spell is supported only for action-time spell casts.";
   }
@@ -636,16 +642,10 @@ export function extendedSpellDurationProjectionIssue(input: {
   readonly subject: Pick<SpellMetamagicSubject, "tag" | "mode">;
 }): string | null {
   if (
-    !input.applications.every(
-      (application) =>
-        application.effectKind === EXTENDED_METAMAGIC_EFFECT_KIND,
+    !isMetamagicActionTimeCast(
+      input.subject,
+      metamagicEffectKinds(input.applications),
     )
-  ) {
-    return "Selected Metamagic option effect is not supported for this spell procedure.";
-  }
-  if (
-    input.subject.tag !== "actionSpell" ||
-    input.subject.mode.tag !== "cast"
   ) {
     return "Extended Spell is supported only for action-time spell casts.";
   }
@@ -712,15 +712,10 @@ export function subtleSpellComponentProjectionIssue(input: {
   readonly subject: Pick<SpellMetamagicSubject, "tag" | "mode">;
 }): string | null {
   if (
-    !input.applications.every(
-      (application) => application.effectKind === SUBTLE_METAMAGIC_EFFECT_KIND,
+    !isMetamagicActionTimeCast(
+      input.subject,
+      metamagicEffectKinds(input.applications),
     )
-  ) {
-    return "Selected Metamagic option effect is not supported for this spell procedure.";
-  }
-  if (
-    input.subject.tag !== "actionSpell" ||
-    input.subject.mode.tag !== "cast"
   ) {
     return "Subtle Spell is supported only for action-time spell casts.";
   }
@@ -810,13 +805,6 @@ export function twinnedSpellTargetCountProjectionIssue(input: {
   readonly invocation: RuntimeSpellProcedure;
   readonly subject: Pick<SpellMetamagicSubject, "mode">;
 }): string | null {
-  if (
-    !input.applications.every(
-      (application) => application.effectKind === TWINNED_METAMAGIC_EFFECT_KIND,
-    )
-  ) {
-    return "Selected Metamagic option effect is not supported for this spell procedure.";
-  }
   if (input.subject.mode.tag !== "cast") {
     return "Twinned Spell is supported only while casting a spell.";
   }

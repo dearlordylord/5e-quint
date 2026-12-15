@@ -104,12 +104,21 @@ resourceUnitId, points: { kind: "equal_to_spent_spell_slot_level" } }` or
   the Metamagic options on a spell (ASSUMPTIONS.md A94), so either can join a
   spell that already used another option even when two are allowed. Careful
   Spell and Heightened Spell can now apply to the same save together (their
-  selections were exclusive before); other pairs of options chosen when
-  casting (such as Quickened Spell with Distant Spell) still can't apply to
-  the same spell. The persisted procedure execution `ongoingFeatureConditionImmunity`
+  selections were exclusive before). The persisted procedure execution `ongoingFeatureConditionImmunity`
   becomes `{ kind: "ongoingFeatureAugment", ongoingFeatureRef, additions }`;
   saved battles and Play Session continuations that hold one must be migrated
   by hand.
+
+- Two Metamagic options chosen when a spell is cast now combine when a feature
+  allows two on each spell (Sorcery Incarnate during Innate Sorcery). Each
+  selected option is checked by its own support for the spell, so for example
+  Quickened Spell with Careful Spell (as a Bonus Action cast), Transmuted
+  Spell with Heightened Spell, or Careful Spell with Subtle Spell. Subtle,
+  Transmuted, Distant, Extended, and Twinned Spell, and Careful and
+  Heightened Spell, also accept the Bonus Action cast that Quickened Spell
+  makes. Battle discovery offers each admitted pair as its own act, with the
+  holes resolution asks for first. Before, each of those options was admitted
+  only on a spell that used it alone.
 
 - Rest-triggered features fire at the rest their record names. The
   `finish_rest` trigger of `rest_triggered_exhaustion_reduction` (Tireless) and

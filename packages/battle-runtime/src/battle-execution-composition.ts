@@ -8,6 +8,7 @@ import type {
   AdmittedBattleResolutionInput,
   BattleFill,
   BattleHandledInterruptOccurrence,
+  BattleHole,
   BattleInterruptedProcedure,
   BattleResolutionInput,
   BattleResolutionResult,
@@ -47,6 +48,8 @@ import {
 import type { BattleInterruptTrigger } from "./battle-interrupt-triggers.ts";
 import { spellProcedureExecutionRegistry } from "./battle-reducer/spell-procedure-profiles/execution-composition.ts";
 import { discoverBattleActCandidatesWithExecutionRegistry } from "./battle-reducer/battle-discovery.ts";
+import { metamagicPairActCandidates } from "./battle-reducer/metamagic-pair-discovery.ts";
+import { admitBattleResolutionInput } from "./battle-reducer/resolution-admission.ts";
 import {
   battleSnapshotProjection as battleSnapshotProjectionFromState,
   snapshotBattle as snapshotBattleFromState,
@@ -388,10 +391,34 @@ export function discoverBattleActCandidates(
   state: BattleState,
 ): readonly BattleActDiscoveryCandidate[] {
   const executionRegistry = spellProcedureExecutionRegistry();
-  return discoverBattleActCandidatesWithExecutionRegistry(
+  const candidates = discoverBattleActCandidatesWithExecutionRegistry(
     state,
     executionRegistry,
   );
+  return [
+    ...candidates,
+    ...metamagicPairActCandidates({
+      state,
+      candidates,
+      initialHoles: (subject) => initialHolesForSubject(state, subject),
+    }),
+  ];
+}
+
+// The holes resolution asks for first, or null when it doesn't admit the
+// subject.
+function initialHolesForSubject(
+  state: BattleState,
+  subject: BattleSubject,
+): readonly BattleHole[] | null {
+  const admission = admitBattleResolutionInput({ state, subject, fills: [] });
+  if (admission.tag !== "admitted") return null;
+  const result = resolveAdmittedBattleSubject(admission.input);
+  if (result.tag === "invalid") return null;
+  if (result.tag !== "needsHoles") return [];
+  return result.frontier.kind === "holes"
+    ? result.frontier.holes
+    : [result.frontier.decisionHole];
 }
 
 export function battleSnapshotProjection(state: BattleState): {

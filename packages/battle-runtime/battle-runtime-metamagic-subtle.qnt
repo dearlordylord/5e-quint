@@ -56,12 +56,14 @@ module battleRuntimeMetamagicSubtle {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
-    selectedOptions == Set(subtleSpellMetamagicFact) and
-    selectedMetamagicSpellModificationAdmission(
+    selectedMetamagicOptionAdmission(
+      subtleSpellMetamagicFact,
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     ) and
     subtleSpellComponentRequirementsAdmitted(components)
   pure def resolveSubtleSpellComponentProjection(
@@ -69,6 +71,7 @@ module battleRuntimeMetamagicSubtle {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): BattleRuntimeSubtleComponentProjectionResult = {
     val selectedCost = selectedMetamagicSorceryPointCost(selectedOptions)
     if (
@@ -77,6 +80,7 @@ module battleRuntimeMetamagicSubtle {
         knownOptions,
         selectedOptions,
         sorceryPointsRemaining,
+        optionsPerSpell,
       )
     ) {
       {

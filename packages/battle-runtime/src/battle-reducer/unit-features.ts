@@ -1,5 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
-// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
 import {
   battleCreatureWithActiveEffects,

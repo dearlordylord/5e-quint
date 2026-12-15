@@ -1,4 +1,4 @@
-// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity unit-feature.ongoing-feature-metamagic-options-per-spell
 import type { Condition } from "@dnd/shared/types";
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";

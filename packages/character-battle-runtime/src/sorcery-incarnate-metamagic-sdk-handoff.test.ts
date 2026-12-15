@@ -1,8 +1,11 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.ongoing-feature-metamagic-options-per-spell
+// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL
 import {
   battleActSpellPresentation,
+  battleActSpellSlotPresentation,
   combatantId,
   discoverBattleActs,
+  endTurn,
   resolveBattleRuntimeSubject,
   resolveBattleSubject,
   type BattleFill,
@@ -10,6 +13,7 @@ import {
   type BattleRuntimeSession,
   type BattleSubject,
 } from "@dnd/battle-runtime";
+import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import {
   creationChoiceOptionId,
   finalizeCharacterDraft,
@@ -204,24 +208,187 @@ describe("Sorcery Incarnate's Metamagic limit", () => {
     expect(sorceryPointsSpent(session, resolved.state)).toBe(3);
   });
 
-  test("still rejects a pair the per-option support gates don't compose", () => {
+  test("Quickened Spell and Careful Spell both modify one Burning Hands on a later turn of Innate Sorcery", () => {
+    const session = nextSorcererTurn(
+      activateInnateSorcery(
+        sorcererBattle(7, [
+          "sorcerer_quickened_spell",
+          "sorcerer_careful_spell",
+        ]),
+      ),
+    );
+    const subject = quickenedBurningHandsWith(session, [
+      { effectKind: "saving_throw_protection" },
+    ]);
+    const resolveWith = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state: session.state, subject, fills });
+
+    const protectedTargets = requireHole(resolveWith([]), "spellTargetList");
+    const protectedFill: BattleFill = {
+      kind: "spellTargetList",
+      holeId: protectedTargets.holeId,
+      value: { targetIds: [skeletonA] },
+      spatialFacts: [],
+    };
+    const saveFill = areaSavingThrowOutcomeFill(
+      requireHole(resolveWith([protectedFill]), "savingThrowOutcome"),
+      sorcererId,
+      [
+        { targetId: skeletonA, succeeded: true, withoutRoll: true },
+        { targetId: skeletonB, succeeded: false, withoutRoll: true },
+      ],
+    );
+    const damageHole = requireHole(
+      resolveWith([protectedFill, saveFill]),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveWith([
+        protectedFill,
+        saveFill,
+        damageRollFillWithGroups(damageHole, [[4, 3, 2]]),
+      ]),
+    );
+
+    expect(resolved.state.combatants.get(skeletonA)?.hp).toBe(13);
+    expect(resolved.state.combatants.get(skeletonB)?.hp).toBe(4);
+    expect(sorceryPointsSpent(session, resolved.state)).toBe(3);
+    // Quickened: a Bonus Action cast that leaves the Magic action.
+    const turn = resolved.state.currentTurnResources;
+    expect(turn.currentHasBonusAction).toBe(false);
+    expect(turn.actionTakenThisTurn).toBe(false);
+    expect(turn.quickenedLevelOnePlusSpellCastsThisTurn).toContain(sorcererId);
+  });
+
+  test("Transmuted Spell and Heightened Spell both modify one Burning Hands while Innate Sorcery is active", () => {
+    const session = activateInnateSorcery(
+      sorcererBattle(7, [
+        "sorcerer_transmuted_spell",
+        "sorcerer_heightened_spell",
+      ]),
+    );
+    const subject = burningHandsWith(session, [
+      { effectKind: "damage_type_substitution", targetDamageType: "poison" },
+      { effectKind: "saving_throw_disadvantage" },
+    ]);
+    const resolveWith = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state: session.state, subject, fills });
+
+    const heightenedFill: BattleFill = {
+      kind: "targetChoice",
+      holeId: requireHole(resolveWith([]), "targetChoice").holeId,
+      value: skeletonB,
+    };
+    const saveHole = requireHole(
+      resolveWith([heightenedFill]),
+      "savingThrowOutcome",
+    );
+    expect(saveHole.targetRollModes).toContainEqual({
+      targetId: skeletonB,
+      rollMode: "disadvantage",
+    });
+    const saveFill = areaSavingThrowOutcomeFill(saveHole, sorcererId, [
+      { targetId: skeletonA, succeeded: false, withoutRoll: true },
+      { targetId: skeletonB, succeeded: false, withoutRoll: true },
+    ]);
+    const damageHole = requireHole(
+      resolveWith([heightenedFill, saveFill]),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveWith([
+        heightenedFill,
+        saveFill,
+        damageRollFillWithGroups(damageHole, [[4, 3, 2]]),
+      ]),
+    );
+
+    // Transmuted: Fire becomes Poison, to which Skeletons are immune.
+    expect(resolved.state.combatants.get(skeletonA)?.hp).toBe(13);
+    expect(resolved.state.combatants.get(skeletonB)?.hp).toBe(13);
+    expect(sorceryPointsSpent(session, resolved.state)).toBe(3);
+  });
+
+  test("Careful Spell and Subtle Spell both modify one Burning Hands while Innate Sorcery is active", () => {
     const session = activateInnateSorcery(
       sorcererBattle(7, ["sorcerer_careful_spell", "sorcerer_subtle_spell"]),
     );
-    expect(
-      resolveBattleSubject({
-        state: session.state,
-        subject: burningHandsWith(session, [
-          { effectKind: "saving_throw_protection" },
-          { effectKind: "component_suppression" },
+    const subject = burningHandsWith(session, [
+      { effectKind: "saving_throw_protection" },
+      { effectKind: "component_suppression" },
+    ]);
+    const resolveWith = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state: session.state, subject, fills });
+
+    const protectedFill: BattleFill = {
+      kind: "spellTargetList",
+      holeId: requireHole(resolveWith([]), "spellTargetList").holeId,
+      value: { targetIds: [skeletonA] },
+      spatialFacts: [],
+    };
+    const saveFill = areaSavingThrowOutcomeFill(
+      requireHole(resolveWith([protectedFill]), "savingThrowOutcome"),
+      sorcererId,
+      [
+        { targetId: skeletonA, succeeded: true, withoutRoll: true },
+        { targetId: skeletonB, succeeded: false, withoutRoll: true },
+      ],
+    );
+    const damageHole = requireHole(
+      resolveWith([protectedFill, saveFill]),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveWith([
+        protectedFill,
+        saveFill,
+        damageRollFillWithGroups(damageHole, [[4, 3, 2]]),
+      ]),
+    );
+
+    expect(resolved.state.combatants.get(skeletonA)?.hp).toBe(13);
+    expect(resolved.state.combatants.get(skeletonB)?.hp).toBe(4);
+    expect(sorceryPointsSpent(session, resolved.state)).toBe(2);
+  });
+
+  test("offers a Burning Hands act with two Metamagic options only while Innate Sorcery is active", () => {
+    const session = sorcererBattle(7, [
+      "sorcerer_careful_spell",
+      "sorcerer_heightened_spell",
+    ]);
+    expect(burningHandsPairActs(session)).toEqual([]);
+
+    const pairs = burningHandsPairActs(activateInnateSorcery(session));
+    expect(pairs.map(({ subject }) => metamagicKinds(subject))).toEqual([
+      ["saving_throw_protection", "saving_throw_disadvantage"],
+    ]);
+    expect(pairs[0]?.subject.tag).toBe("actionSpell");
+    // Careful's protected creatures and Heightened's target, asked together.
+    expect(pairs[0]?.initialHoles.map(({ kind }) => kind)).toEqual([
+      "spellTargetList",
+      "targetChoice",
+    ]);
+  });
+
+  test("offers a Quickened pair as a Bonus Action cast", () => {
+    const session = nextSorcererTurn(
+      activateInnateSorcery(
+        sorcererBattle(7, [
+          "sorcerer_quickened_spell",
+          "sorcerer_careful_spell",
         ]),
-        fills: [],
-      }),
-    ).toMatchObject({
-      tag: "invalid",
-      message:
-        "Selected Metamagic option effect is not supported for this spell procedure.",
-    });
+      ),
+    );
+    const pairs = burningHandsPairActs(session);
+    expect(
+      pairs.map(({ subject }) => [subject.tag, ...metamagicKinds(subject)]),
+    ).toEqual([
+      [
+        "bonusActionSpell",
+        "action_casting_time_to_bonus_action_with_spell_turn_limit",
+        "saving_throw_protection",
+      ],
+    ]);
   });
 
   test("rejects the same pair without Innate Sorcery", () => {
@@ -265,6 +432,56 @@ function burningHandsWith(
   if (act === undefined || act.subject.tag !== "actionSpell")
     throw new Error("Expected a Burning Hands action cast.");
   return { ...act.subject, metamagic };
+}
+
+// The level 1 Burning Hands cast that Quickened Spell made a Bonus Action,
+// with further Metamagic options.
+function quickenedBurningHandsWith(
+  session: BattleRuntimeSession,
+  metamagic: SpellMetamagic,
+): Extract<BattleSubject, { readonly tag: "bonusActionSpell" }> {
+  const act = discoverBattleActs(session).find(
+    (candidate) =>
+      candidate.subject.tag === "bonusActionSpell" &&
+      candidate.subject.metamagic?.length === 1 &&
+      battleActSpellPresentation(candidate)?.invocation.spellId ===
+        "burning_hands",
+  );
+  if (act === undefined || act.subject.tag !== "bonusActionSpell")
+    throw new Error("Expected a Quickened Burning Hands cast.");
+  return {
+    ...act.subject,
+    metamagic: [...(act.subject.metamagic ?? []), ...metamagic],
+  };
+}
+
+// The discovered Burning Hands casts with a level 1 slot that use two
+// Metamagic options.
+function burningHandsPairActs(session: BattleRuntimeSession) {
+  return discoverBattleActs(session).filter(
+    (act) =>
+      (act.subject.tag === "actionSpell" ||
+        act.subject.tag === "bonusActionSpell") &&
+      act.subject.metamagic?.length === 2 &&
+      battleActSpellSlotPresentation(act)?.invocation.spellId ===
+        "burning_hands" &&
+      battleActSpellSlotPresentation(act)?.invocation.slotLevel === 1,
+  );
+}
+
+function metamagicKinds(subject: BattleSubject): readonly string[] {
+  return subject.tag === "actionSpell" || subject.tag === "bonusActionSpell"
+    ? (subject.metamagic ?? []).map(({ effectKind }) => effectKind)
+    : [];
+}
+
+// Ends every turn until the Sorcerer's next one.
+function nextSorcererTurn(session: BattleRuntimeSession): BattleRuntimeSession {
+  let state = session.state;
+  for (const actorId of [sorcererId, wizardId, skeletonA, skeletonB]) {
+    state = requireResolved(endTurn({ state, actorId })).state;
+  }
+  return battleRuntimeSessionForTest({ state, context: session.context });
 }
 
 function sorceryPoints(state: BattleRuntimeSession["state"]): number {

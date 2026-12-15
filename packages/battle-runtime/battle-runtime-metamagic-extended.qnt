@@ -64,12 +64,14 @@ module battleRuntimeMetamagicExtended {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
-    selectedOptions == Set(extendedSpellMetamagicFact) and
-    selectedMetamagicSpellModificationAdmission(
+    selectedMetamagicOptionAdmission(
+      extendedSpellMetamagicFact,
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     ) and
     extendedSpellProcedureSupportsDurationProjection(procedure) and
     extendedSpellDurationShapeAdmitted(duration)
@@ -79,6 +81,7 @@ module battleRuntimeMetamagicExtended {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): BattleRuntimeExtendedDurationResult = {
     val selectedCost = selectedMetamagicSorceryPointCost(selectedOptions)
     if (
@@ -88,6 +91,7 @@ module battleRuntimeMetamagicExtended {
         knownOptions,
         selectedOptions,
         sorceryPointsRemaining,
+        optionsPerSpell,
       )
     ) {
       {

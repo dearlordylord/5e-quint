@@ -83,6 +83,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           known,
           Set(distantSpellMetamagicFact),
           2,
+          1,
         )
         val distanceResult = resolveDistantSpellRangeProjection(
           DistantRangeBearingTargetProcedure,
@@ -90,6 +91,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           known,
           Set(distantSpellMetamagicFact),
           2,
+          1,
         )
         all {
           assert(touchResult == { rangeFeet: 30, sorceryPointsRemaining: 1 }),
@@ -105,12 +107,14 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             known,
             Set(distantSpellMetamagicFact),
             1,
+            1,
           ))),
           assert(not(distantSpellCanModifyRangeSpell(
             DistantRangeBearingTargetProcedure,
             SpellRangeFeet({ feet: 4 }),
             known,
             Set(distantSpellMetamagicFact),
+            1,
             1,
           ))),
           assert(not(distantSpellCanModifyRangeSpell(
@@ -119,6 +123,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             known,
             Set(distantSpellMetamagicFact),
             1,
+            1,
           ))),
           assert(not(distantSpellCanModifyRangeSpell(
             DistantRangeBearingTargetProcedure,
@@ -126,6 +131,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             known,
             Set(distantSpellMetamagicFact),
             0,
+            1,
           ))),
         }
       },
@@ -326,6 +332,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           known,
           Set(extendedSpellMetamagicFact),
           2,
+          1,
         )
         val concentrationResult = resolveExtendedSpellDurationProjection(
           ExtendedDurationBearingProcedure,
@@ -333,6 +340,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           known,
           Set(extendedSpellMetamagicFact),
           2,
+          1,
         )
         all {
           assert(timedResult == {
@@ -355,6 +363,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           known,
           Set(extendedSpellMetamagicFact),
           2,
+          1,
         )
         all {
           assert(capped.durationTicks == 14400),
@@ -364,12 +373,14 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             known,
             Set(extendedSpellMetamagicFact),
             1,
+            1,
           ))),
           assert(not(extendedSpellCanModifyDurationSpell(
             ExtendedDurationBearingProcedure,
             SpellInstantaneousDuration,
             known,
             Set(extendedSpellMetamagicFact),
+            1,
             1,
           ))),
           assert(not(extendedSpellCanModifyDurationSpell(
@@ -378,6 +389,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             known,
             Set(extendedSpellMetamagicFact),
             1,
+            1,
           ))),
           assert(not(extendedSpellCanModifyDurationSpell(
             ExtendedDurationBearingProcedure,
@@ -385,6 +397,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             known,
             Set(extendedSpellMetamagicFact),
             0,
+            1,
           ))),
         }
       },
@@ -396,30 +409,58 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             known,
             Set(carefulSpellMetamagicFact),
             1,
+            1,
           )),
           assert(heightenedSpellCanModifySaveSpell(
             SaveGatedNonDamageProcedure,
             known,
             Set(heightenedSpellMetamagicFact),
             2,
+            1,
           )),
           assert(not(heightenedSpellCanModifySaveSpell(
             SleepTargetAdmissionProcedure,
             known,
             Set(heightenedSpellMetamagicFact),
             2,
+            1,
           ))),
           assert(not(carefulSpellCanModifySaveSpell(
             SaveGatedDamageProcedure({ success: HalfDamageOnSaveSuccess }),
             known,
             Set(carefulSpellMetamagicFact, heightenedSpellMetamagicFact),
             3,
+            1,
+          ))),
+          // Sorcery Incarnate's two options: each option's own admission
+          // takes the pair within the raised limit, paying for both.
+          assert(carefulSpellCanModifySaveSpell(
+            SaveGatedDamageProcedure({ success: HalfDamageOnSaveSuccess }),
+            known,
+            Set(carefulSpellMetamagicFact, heightenedSpellMetamagicFact),
+            3,
+            2,
+          )),
+          assert(heightenedSpellCanModifySaveSpell(
+            SaveGatedDamageProcedure({ success: HalfDamageOnSaveSuccess }),
+            known,
+            Set(carefulSpellMetamagicFact, heightenedSpellMetamagicFact),
+            3,
+            2,
+          )),
+          assert(not(heightenedSpellCanModifySaveSpell(
+            SaveGatedDamageProcedure({ success: HalfDamageOnSaveSuccess }),
+            known,
+            Set(carefulSpellMetamagicFact, heightenedSpellMetamagicFact),
+            2,
+            2,
           ))),
           assert(not(heightenedSpellCanModifySaveSpell(
             SaveGatedDamageProcedure({ success: HalfDamageOnSaveSuccess }),
             Set(carefulSpellMetamagicFact),
             Set(heightenedSpellMetamagicFact),
             2,
+            1,
           ))),
         }
       },
@@ -466,6 +507,12 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             Fighter,
             Goblin,
           ) == NormalSavingThrow),
+          assert(savingThrowRollModeWithHeightenedSpell(
+            NormalSavingThrow,
+            Set(carefulSpellMetamagicFact, heightenedSpellMetamagicFact),
+            Goblin,
+            Goblin,
+          ) == DisadvantageSavingThrow),
           assert(savingThrowRollModeWithHeightenedSpell(
             AdvantageSavingThrow,
             Set(heightenedSpellMetamagicFact),
@@ -705,12 +752,14 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           known,
           Set(subtleSpellMetamagicFact),
           2,
+          1,
         )
         val focusReplaceableMaterial = resolveSubtleSpellComponentProjection(
           { verbal: true, somatic: true, material: FocusReplaceableMaterialComponent },
           known,
           Set(subtleSpellMetamagicFact),
           2,
+          1,
         )
         all {
           assert(verbalSomatic == {
@@ -736,18 +785,21 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           known,
           Set(subtleSpellMetamagicFact),
           2,
+          1,
         )
         val consumed = resolveSubtleSpellComponentProjection(
           { verbal: true, somatic: true, material: ConsumedMaterialComponent },
           known,
           Set(subtleSpellMetamagicFact),
           2,
+          1,
         )
         val consumedPriced = resolveSubtleSpellComponentProjection(
           { verbal: false, somatic: false, material: ConsumedPricedMaterialComponent },
           known,
           Set(subtleSpellMetamagicFact),
           2,
+          1,
         )
         all {
           assert(priced == {
@@ -781,6 +833,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           known,
           Set(subtleSpellMetamagicFact),
           2,
+          1,
         )
         all {
           assert(rejected == {
@@ -795,18 +848,38 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             Set(),
             Set(subtleSpellMetamagicFact),
             1,
+            1,
           ))),
           assert(not(subtleSpellCanModifyComponentSpell(
             components,
             known,
             Set(subtleSpellMetamagicFact),
             0,
+            1,
           ))),
-          assert(not(subtleSpellCanModifyComponentSpell(
+          // Empowered Spell doesn't count toward the one-option limit
+          // (ASSUMPTIONS.md A94), and Subtle's own admission doesn't exclude it.
+          assert(subtleSpellCanModifyComponentSpell(
             components,
             Set(subtleSpellMetamagicFact, empoweredSpellMetamagicFact),
             Set(subtleSpellMetamagicFact, empoweredSpellMetamagicFact),
             2,
+            1,
+          )),
+          // Sorcery Incarnate's two options: Subtle with Careful.
+          assert(subtleSpellCanModifyComponentSpell(
+            components,
+            Set(subtleSpellMetamagicFact, carefulSpellMetamagicFact),
+            Set(subtleSpellMetamagicFact, carefulSpellMetamagicFact),
+            2,
+            2,
+          )),
+          assert(not(subtleSpellCanModifyComponentSpell(
+            components,
+            Set(subtleSpellMetamagicFact, carefulSpellMetamagicFact),
+            Set(subtleSpellMetamagicFact, carefulSpellMetamagicFact),
+            2,
+            1,
           ))),
         }
       },
@@ -820,6 +893,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             known,
             Set(transmutedSpellMetamagicFact),
             1,
+            1,
           )),
           assert(transmutedSpellCanModifyDamageSpell(
             TransmutedSpellAttackDamageProcedure,
@@ -827,6 +901,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             Thunder,
             known,
             Set(transmutedSpellMetamagicFact),
+            1,
             1,
           )),
           assert(not(transmutedSpellCanModifyDamageSpell(
@@ -836,6 +911,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             known,
             Set(transmutedSpellMetamagicFact),
             1,
+            1,
           ))),
           assert(not(transmutedSpellCanModifyDamageSpell(
             TransmutedSpellAttackDamageProcedure,
@@ -843,6 +919,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             Fire,
             known,
             Set(transmutedSpellMetamagicFact),
+            1,
             1,
           ))),
           assert(not(transmutedSpellCanModifyDamageSpell(
@@ -852,6 +929,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             known,
             Set(transmutedSpellMetamagicFact),
             1,
+            1,
           ))),
           assert(not(transmutedSpellCanModifyDamageSpell(
             TransmutedSaveGatedDamageProcedure,
@@ -859,6 +937,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             Cold,
             Set(carefulSpellMetamagicFact),
             Set(transmutedSpellMetamagicFact),
+            1,
             1,
           ))),
         }
@@ -873,6 +952,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             known,
             Set(transmutedSpellMetamagicFact),
             1,
+            1,
           ) == Lightning),
           assert(transmutedSpellDamageTypeProjection(
             TransmutedSpellAttackDamageProcedure,
@@ -881,6 +961,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             known,
             Set(transmutedSpellMetamagicFact),
             1,
+            1,
           ) == Acid),
           assert(transmutedSpellDamageTypeProjection(
             TransmutedSpellAttackSequenceProcedure,
@@ -888,6 +969,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
             Poison,
             known,
             Set(),
+            1,
             1,
           ) == Fire),
         }
@@ -902,6 +984,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           Set(twinnedSpellMetamagicFact),
           Set(twinnedSpellMetamagicFact),
           4,
+          1,
         )
         all {
           assert(result.actualSlotLevel == 1),
@@ -920,6 +1003,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           Set(twinnedSpellMetamagicFact),
           Set(twinnedSpellMetamagicFact),
           4,
+          1,
         )
         all {
           assert(result.actualSlotLevel == 1),

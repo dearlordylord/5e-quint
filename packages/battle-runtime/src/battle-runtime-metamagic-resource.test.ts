@@ -1552,8 +1552,7 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
       }),
     ).toMatchObject({
       tag: "invalid",
-      message:
-        "Selected Metamagic option effect is not supported for this spell procedure.",
+      message: EMPOWERED_METAMAGIC_UNSUPPORTED_MESSAGE,
     });
 
     expect(
@@ -1821,20 +1820,29 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
     });
   });
 
-  test("requires the admitted Subtle application before projecting components", () => {
+  test("accepts a Bonus Action Subtle cast only when Quickened Spell changed its casting time", () => {
     const { invocation } = burningHandsMetamagicContext({
-      knownOptions: [transmutedMetamagicOption()],
+      knownOptions: [subtleMetamagicOption(), quickenedMetamagicOption()],
     });
+    const bonusActionCast = {
+      tag: "bonusActionSpell",
+      mode: { tag: "cast" },
+    } as const;
 
     expect(
       subtleSpellComponentProjectionIssue({
-        applications: [transmutedMetamagicOption()],
+        applications: [subtleMetamagicOption()],
         invocation,
-        subject: { tag: "actionSpell", mode: { tag: "cast" } },
+        subject: bonusActionCast,
       }),
-    ).toBe(
-      "Selected Metamagic option effect is not supported for this spell procedure.",
-    );
+    ).toBe("Subtle Spell is supported only for action-time spell casts.");
+    expect(
+      subtleSpellComponentProjectionIssue({
+        applications: [quickenedMetamagicOption(), subtleMetamagicOption()],
+        invocation,
+        subject: bonusActionCast,
+      }),
+    ).toBeNull();
   });
 
   test("does not discover Subtle Spell without its Sorcery Point cost", () => {

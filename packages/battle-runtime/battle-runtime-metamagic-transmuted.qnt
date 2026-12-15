@@ -35,12 +35,14 @@ module battleRuntimeMetamagicTransmuted {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
-    selectedOptions == Set(transmutedSpellMetamagicFact) and
-    selectedMetamagicSpellModificationAdmission(
+    selectedMetamagicOptionAdmission(
+      transmutedSpellMetamagicFact,
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     ) and
     transmutedSpellProcedureSupportsDamageSubstitution(procedure) and
     transmutedSpellDamageTypeAllowed(sourceDamageType) and
@@ -53,6 +55,7 @@ module battleRuntimeMetamagicTransmuted {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): DamageType =
     if (
       transmutedSpellCanModifyDamageSpell(
@@ -62,6 +65,7 @@ module battleRuntimeMetamagicTransmuted {
         knownOptions,
         selectedOptions,
         sorceryPointsRemaining,
+        optionsPerSpell,
       )
     )
       targetDamageType

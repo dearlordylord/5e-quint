@@ -192,8 +192,7 @@
     "packages/battle-runtime/src/battle-reducer/metamagic.ts": {
       "module/binding:admitSpellMetamagicApplications": 14,
       "module/binding:empoweredSpellDamageRerollValidationIssue": 10,
-      "module/binding:metamagicApplicationForSelection": 9,
-      "module/binding:spellMetamagicSupportIssue": 12
+      "module/binding:metamagicApplicationForSelection": 9
     },
     "packages/battle-runtime/src/battle-reducer/monk-focus-discovery.ts": {
       "module/binding:monkFocusOptionActs": 10,

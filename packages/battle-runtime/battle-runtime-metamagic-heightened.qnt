@@ -13,6 +13,7 @@ module battleRuntimeMetamagicHeightened {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
     namedSaveMetamagicCanModifySaveSpell(
       procedure,
@@ -20,6 +21,7 @@ module battleRuntimeMetamagicHeightened {
       selectedOptions,
       heightenedSpellMetamagicFact,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
 
   pure def heightenedSpellTargetSelectionValid(
@@ -35,7 +37,7 @@ module battleRuntimeMetamagicHeightened {
     heightenedTarget: Actor,
   ): SavingThrowRollMode =
     if (
-      selectedOptions == Set(heightenedSpellMetamagicFact) and
+      selectedOptions.contains(heightenedSpellMetamagicFact) and
       target == heightenedTarget
     )
       combineSavingThrowRollModes(baseMode, DisadvantageSavingThrow)

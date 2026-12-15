@@ -138,8 +138,8 @@
       "value": 503
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 268,
-      "numerator": 256,
+      "denominator": 269,
+      "numerator": 257,
       "percent": "95.5%"
     },
     "profileClassificationCoverage": {
@@ -159,18 +159,18 @@
     },
     "rulesKernelCoveredProfileCoverage": {
       "denominator": 236,
-      "numerator": 209,
-      "percent": "88.6%"
+      "numerator": 211,
+      "percent": "89.4%"
     },
     "rulesKernelProfileJoinCoverage": {
       "denominator": 236,
-      "numerator": 232,
-      "percent": "98.3%"
+      "numerator": 234,
+      "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 252,
-      "numerator": 205,
-      "percent": "81.3%"
+      "denominator": 253,
+      "numerator": 206,
+      "percent": "81.4%"
     },
     "runtimeMappingCoverage": {
       "denominator": 190,
@@ -189,8 +189,8 @@
     },
     "supportedProfileCoverage": {
       "denominator": 430,
-      "numerator": 268,
-      "percent": "62.3%"
+      "numerator": 269,
+      "percent": "62.6%"
     }
   },
   "profiles": [
@@ -8942,6 +8942,7 @@
         "packages/battle-runtime/src/character-execution-admission.ts",
         "packages/battle-runtime/src/battle-reducer/ongoing-feature-augment.ts",
         "packages/battle-runtime/src/battle-reducer/metamagic.ts",
+        "packages/battle-runtime/src/battle-reducer/metamagic-pair-discovery.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve.ts"
       ],
       "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a Metamagic options per spell count. Battle binds the earned augment to the character's authored Innate Sorcery procedure; while that occurrence is active, Metamagic admission allows that many options on a spell, Empowered Spell and Seeking Spell excepted from the count.",
@@ -9076,13 +9077,13 @@
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
         "denominator": 236,
-        "numerator": 209,
-        "percent": "88.6%"
+        "numerator": 211,
+        "percent": "89.4%"
       },
       "rulesKernelProfileJoinCoverage": {
         "denominator": 236,
-        "numerator": 232,
-        "percent": "98.3%"
+        "numerator": 234,
+        "percent": "99.2%"
       }
     },
     "profileKinds": [
@@ -13152,8 +13153,15 @@
         ]
       },
       {
-        "joinStatus": "unmapped",
-        "obligations": [],
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A feature augment raises the Metamagic options allowed on each spell while its linked Ongoing Feature is active; each selected option is checked by its own support gate and battle discovery offers the admitted pairs"
+          }
+        ],
         "profileId": "unit-feature.ongoing-feature-metamagic-options-per-spell",
         "profileKind": "resource",
         "qntOwners": [
@@ -13195,8 +13203,15 @@
         ]
       },
       {
-        "joinStatus": "unmapped",
-        "obligations": [],
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A feature augment lets the battle activate a feature with no uses left by spending points from a point pool instead, spending a remaining use first"
+          }
+        ],
         "profileId": "unit-feature.activation-alternate-cost",
         "profileKind": "resource",
         "qntOwners": [
@@ -13211,9 +13226,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 252,
-          "numerator": 205,
-          "percent": "81.3%"
+          "denominator": 253,
+          "numerator": 206,
+          "percent": "81.4%"
         }
       },
       "units": [
@@ -19462,6 +19477,44 @@
             }
           ],
           "unitId": "sorcerer_innate_sorcery"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A feature augment lets the battle activate a feature with no uses left by spending points from a point pool instead, spending a remaining use first"
+                }
+              ],
+              "profileId": "unit-feature.activation-alternate-cost",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A feature augment raises the Metamagic options allowed on each spell while its linked Ongoing Feature is active; each selected option is checked by its own support gate and battle discovery offers the admitted pairs"
+                }
+              ],
+              "profileId": "unit-feature.ongoing-feature-metamagic-options-per-spell",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "sorcerer_sorcery_incarnate"
         },
         {
           "joinStatus": "covered",
@@ -25985,12 +26038,12 @@
         "kind": "class_feature",
         "label": "Class-feature Units",
         "profileFactDenominator": 209,
-        "profileSubsetSupportedUnits": 11,
+        "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
-        "supportedProfileUnits": 131,
+        "supportedProfileUnits": 132,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -35533,16 +35586,6 @@
           "owner": "unit-feature.ongoing-feature-metamagic-options-per-spell",
           "reason": "Sorcery Incarnate's augment is carried onto the character's battle init as pool references and an Innate Sorcery procedure binding; the alternate cost is paid by the existing Innate Sorcery activation and the raised limit is read by Metamagic admission from the active occurrence. It adds no battle action, second pool, or authored-identity dispatch."
         },
-        "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future combined cast-time Metamagic owner",
-              "reason": "Each other cast-time Metamagic option's support gate admits only a spell that uses that option alone (Careful and Heightened share one save gate), so such a pair is rejected as unsupported for the spell procedure even though the raised limit admits it. A sibling owner must compose the cast-time option effects with per-pair evidence."
-            },
-            "mechanic": "Other pairs of Metamagic options chosen when the spell is cast (for example Quickened Spell with Careful Spell) applied to the same spell together."
-          }
-        ],
         "profileIds": [
           "unit-feature.activation-alternate-cost",
           "unit-feature.ongoing-feature-metamagic-options-per-spell"
@@ -35558,9 +35601,9 @@
         "supportedMechanics": [
           "Sorcerer grants Sorcery Incarnate at level 7.",
           "With no Innate Sorcery uses left, the Sorcerer can still activate Innate Sorcery with its Bonus Action by spending 2 Sorcery Points from the shared Font of Magic point pool; the activation is offered only while the pool has 2 points, and a remaining use is spent first.",
-          "While Innate Sorcery is active, up to two Metamagic options can apply to each spell (Careful Spell with Heightened Spell on the same save); Empowered Spell and Seeking Spell join on top of that limit."
+          "While Innate Sorcery is active, up to two Metamagic options can apply to each spell, each checked by its own option's support for the spell (for example Careful Spell with Heightened Spell on one save, or Quickened Spell with Careful Spell on a Bonus Action cast), and battle discovery offers those pairs; Empowered Spell and Seeking Spell join on top of that limit."
         ],
-        "tag": "profile-subset-supported"
+        "tag": "supported-profile"
       },
       "collectionId": "srd-5.2.1",
       "evidence": [
@@ -35615,6 +35658,7 @@
             "packages/battle-runtime/src/character-execution-admission.ts",
             "packages/battle-runtime/src/battle-reducer/ongoing-feature-augment.ts",
             "packages/battle-runtime/src/battle-reducer/metamagic.ts",
+            "packages/battle-runtime/src/battle-reducer/metamagic-pair-discovery.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve.ts"
           ],
           "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a Metamagic options per spell count. Battle binds the earned augment to the character's authored Innate Sorcery procedure; while that occurrence is active, Metamagic admission allows that many options on a spell, Empowered Spell and Seeking Spell excepted from the count.",

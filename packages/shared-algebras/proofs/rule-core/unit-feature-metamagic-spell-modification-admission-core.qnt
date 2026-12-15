@@ -1,5 +1,5 @@
 // -*- mode: Bluespec; -*-
-// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR BATTLE.FEATURE.METAMAGIC_CAREFUL_SAVE_PROTECTION BATTLE.FEATURE.METAMAGIC_HEIGHTENED_SAVE_DISADVANTAGE BATTLE.FEATURE.METAMAGIC_TRANSMUTED_DAMAGE_TYPE_SUBSTITUTION BATTLE.FEATURE.METAMAGIC_TWINNED_EFFECTIVE_LEVEL_EXTRA_TARGET BATTLE.FEATURE.METAMAGIC_DISTANT_CAST_RANGE_INCREASE BATTLE.FEATURE.METAMAGIC_EXTENDED_CAST_DURATION_CONCENTRATION BATTLE.FEATURE.METAMAGIC_SUBTLE_COMPONENT_SUPPRESSION BATTLE.FEATURE.METAMAGIC_SEEKING_SPELL_ATTACK_REROLL BATTLE.FEATURE.METAMAGIC_EMPOWERED_DAMAGE_DICE_REROLL
+// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR BATTLE.FEATURE.METAMAGIC_CAREFUL_SAVE_PROTECTION BATTLE.FEATURE.METAMAGIC_HEIGHTENED_SAVE_DISADVANTAGE BATTLE.FEATURE.METAMAGIC_TRANSMUTED_DAMAGE_TYPE_SUBSTITUTION BATTLE.FEATURE.METAMAGIC_TWINNED_EFFECTIVE_LEVEL_EXTRA_TARGET BATTLE.FEATURE.METAMAGIC_DISTANT_CAST_RANGE_INCREASE BATTLE.FEATURE.METAMAGIC_EXTENDED_CAST_DURATION_CONCENTRATION BATTLE.FEATURE.METAMAGIC_SUBTLE_COMPONENT_SUPPRESSION BATTLE.FEATURE.METAMAGIC_SEEKING_SPELL_ATTACK_REROLL BATTLE.FEATURE.METAMAGIC_EMPOWERED_DAMAGE_DICE_REROLL BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL
 // UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.ongoing-feature-metamagic-options-per-spell
 
 module unitFeatureMetamagicSpellModificationAdmissionCore {
@@ -61,6 +61,24 @@ module unitFeatureMetamagicSpellModificationAdmissionCore {
     selectedMetamagicOptionsKnown(knownOptions, selectedOptions) and
     selectedMetamagicOptionsAffordable(selectedOptions, sorceryPointsRemaining) and
     selectedMetamagicOptionsWithinLimit(selectedOptions, optionsPerSpell)
+
+  // One option's own admission: it is among the selected options, and the
+  // selection as a whole is admitted at the caster's options-per-spell limit.
+  // The other selected options are checked by their own option's admission.
+  pure def selectedMetamagicOptionAdmission(
+    option: BattleRuntimeMetamagicOptionFact,
+    knownOptions: Set[BattleRuntimeMetamagicOptionFact],
+    selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
+    sorceryPointsRemaining: int,
+    optionsPerSpell: int,
+  ): bool =
+    selectedOptions.contains(option) and
+    selectedMetamagicSpellModificationAdmissionWithinLimit(
+      knownOptions,
+      selectedOptions,
+      sorceryPointsRemaining,
+      optionsPerSpell,
+    )
 
   pure def selectedMetamagicSpellModificationAdmission(
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],

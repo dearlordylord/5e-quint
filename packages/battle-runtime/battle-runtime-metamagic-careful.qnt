@@ -13,6 +13,7 @@ module battleRuntimeMetamagicCareful {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
     namedSaveMetamagicCanModifySaveSpell(
       procedure,
@@ -20,6 +21,7 @@ module battleRuntimeMetamagicCareful {
       selectedOptions,
       carefulSpellMetamagicFact,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
 
   pure def carefulSpellMaxProtectedTargets(charismaModifier: int): int =

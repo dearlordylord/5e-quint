@@ -43,12 +43,14 @@ module battleRuntimeMetamagicDistant {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
-    selectedOptions == Set(distantSpellMetamagicFact) and
-    selectedMetamagicSpellModificationAdmission(
+    selectedMetamagicOptionAdmission(
+      distantSpellMetamagicFact,
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     ) and
     distantSpellProcedureSupportsRangeProjection(procedure) and
     distantSpellRangeShapeAdmitted(spellRange)
@@ -58,6 +60,7 @@ module battleRuntimeMetamagicDistant {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): BattleRuntimeDistantRangeResult = {
     val selectedCost = selectedMetamagicSorceryPointCost(selectedOptions)
     if (
@@ -67,6 +70,7 @@ module battleRuntimeMetamagicDistant {
         knownOptions,
         selectedOptions,
         sorceryPointsRemaining,
+        optionsPerSpell,
       )
     ) {
       {
