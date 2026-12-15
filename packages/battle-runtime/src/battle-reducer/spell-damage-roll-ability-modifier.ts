@@ -164,8 +164,9 @@ function withFlatBonus<D extends { readonly expr: { readonly flat?: number } }>(
 
 /**
  * The spell's damage with the caster's chosen ability modifiers added to its
- * damage rolls' flat bonuses: a spell attack's one roll, or an area save's
- * primary or additional damage roll. A Critical Hit doubles only the dice.
+ * damage rolls' flat bonuses: a spell attack's one roll, an attack sequence
+ * part's roll, or an area save's primary or additional damage roll. A
+ * Critical Hit doubles only the dice.
  */
 export function spellDamageWithRollAbilityModifiers<
   I extends RuntimeSpellProcedure,
@@ -178,6 +179,17 @@ export function spellDamageWithRollAbilityModifiers<
     // The procedure guard establishes the spell attack damage member, and the
     // spread changes only its damage expression's flat bonus; object spread
     // loses that generic correlation, so the assertion restates it.
+    return {
+      ...invocation,
+      damage: withFlatBonus(
+        invocation.damage,
+        additionAmountForGroup(additions, 0),
+      ),
+    } as I;
+  }
+  if (invocation.procedure === "spellAttackSequence") {
+    // As above: the guard establishes the attack sequence member, and the
+    // spread changes only the part's damage roll flat bonus.
     return {
       ...invocation,
       damage: withFlatBonus(

@@ -1,5 +1,5 @@
 import { spellDamageApplication } from "./spells-damage-fills.ts";
-import { fromNullishOr } from "effect/Array";
+import { fromNullishOr, isReadonlyArrayNonEmpty } from "effect/Array";
 import { Match, Result } from "effect";
 import { armorClassBehindCover } from "@dnd/shared-algebras/cover-algebra";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
@@ -131,6 +131,11 @@ import type {
   SpellAttackSequencePartFillSet,
 } from "./spells-resolve-fill-set.ts";
 import { spellFillSet } from "./spells-resolve-fill-set.ts";
+import {
+  selectedSpellDamageRollAbilityModifierAdditions,
+  spellDamageRollAbilityModifierOptions,
+  spellDamageWithRollAbilityModifiers,
+} from "./spell-damage-roll-ability-modifier.ts";
 import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
 import {
   spellCastingTimeResourceForSpellCast,
@@ -1001,31 +1006,32 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   if (input.partFill.damageRoll === undefined) {
     return retainPendingAfterRoll(
       needsHolesResult(postAttackHitUsesState, input.input.subject, [
-        spellAttackSequencePartDamageHole(
-          input.invocation,
-          input.partIndex,
+        spellAttackSequencePartDamageHoleWithModifiers({
+          ...input,
+          caster: postAttackHitUsesState.combatants.get(input.actorId),
           critical,
           spellMarkedDamageRiders,
-        ),
+        }),
       ]),
     );
   }
-  const damageValidation = validateSpellAttackSequencePartDamageFill(
-    input.partFill.damageRoll,
-    input.invocation,
-    input.partIndex,
+  const damageRollResolution = spellAttackSequencePartDamageRollResolution({
+    ...input,
+    caster: postAttackHitUsesState.combatants.get(input.actorId),
+    damageRoll: input.partFill.damageRoll,
     critical,
     spellMarkedDamageRiders,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (damageValidation !== null) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.input.state, "invalidFill", damageValidation);
+  });
+  if (damageRollResolution.tag === "invalid") {
+    return invalidResult(
+      input.input.state,
+      "invalidFill",
+      damageRollResolution.message,
+    );
   }
-  /* v8 ignore stop -- @preserve */
   const spellDamageByType = spellDamageByTypeForTarget(
     target,
-    input.invocation,
+    damageRollResolution.invocation,
     input.partFill.damageRoll,
     damageScale,
     spellMarkedDamageRiders,
@@ -1229,7 +1235,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   const application = spellDamageApplication(
     postAttackHitUsesState,
     target.combatantId,
-    input.invocation,
+    damageRollResolution.invocation,
     input.partFill.damageRoll,
     critical,
     {
@@ -1310,6 +1316,105 @@ function resolveSpellAttackSequenceCreaturePart(input: {
  * a hit; half of it on a miss when one of the caster's features says so, as
  * Potent Cantrip does for each Eldritch Blast beam; otherwise none.
  */
+type SpellAttackSequencePartDamageRollInput = {
+  readonly caster: BattleCreatureState | undefined;
+  readonly invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "spellAttackSequence" }
+  >;
+  readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly partIndex: number;
+  readonly critical: boolean;
+  readonly spellMarkedDamageRiders: ReturnType<typeof activeMarkedDamageRiders>;
+};
+
+/**
+ * The ability modifiers the caster can add to this attack's damage roll: the
+ * sequence is one spell, so a feature's modifier an earlier attack's damage
+ * roll took ("one damage roll of that spell") isn't offered again.
+ */
+function spellAttackSequencePartDamageRollAbilityModifierOptions(
+  input: SpellAttackSequencePartDamageRollInput,
+): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
+  const usedProcedureRefs = new Set(
+    input.fillSet.attackSequencePartFills
+      .slice(0, input.partIndex)
+      .flatMap((partFill) =>
+        (partFill.damageRoll?.spellDamageRollAbilityModifiers ?? []).map(
+          (modifier) => modifier.procedureRef,
+        ),
+      ),
+  );
+  const options = (
+    spellDamageRollAbilityModifierOptions(input.caster, [
+      input.invocation.damage.damageType,
+    ]) ?? []
+  ).filter((option) => !usedProcedureRefs.has(option.procedureRef));
+  return isReadonlyArrayNonEmpty(options) ? options : null;
+}
+
+/** This attack's damage roll hole, with the modifiers it offers. */
+function spellAttackSequencePartDamageHoleWithModifiers(
+  input: SpellAttackSequencePartDamageRollInput,
+): ReturnType<typeof spellAttackSequencePartDamageHole> {
+  const hole = spellAttackSequencePartDamageHole(
+    input.invocation,
+    input.partIndex,
+    input.critical,
+    input.spellMarkedDamageRiders,
+  );
+  const modifiers =
+    spellAttackSequencePartDamageRollAbilityModifierOptions(input);
+  return modifiers === null
+    ? hole
+    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+}
+
+/**
+ * This attack's damage with the ability modifiers the caster added to its
+ * roll, or why the damage roll fill doesn't match its hole.
+ */
+function spellAttackSequencePartDamageRollResolution(
+  input: SpellAttackSequencePartDamageRollInput & {
+    readonly damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>;
+  },
+):
+  | { readonly tag: "invalid"; readonly message: string }
+  | {
+      readonly tag: "resolved";
+      readonly invocation: SpellAttackSequencePartDamageRollInput["invocation"];
+    } {
+  const additions = selectedSpellDamageRollAbilityModifierAdditions(
+    spellAttackSequencePartDamageRollAbilityModifierOptions(input) ?? [],
+    input.damageRoll,
+  );
+  if (additions.tag === "invalid") return additions;
+  // The modifiers are this owner's choice; the shared validation checks the
+  // rolled dice and rejects the choices no attack sequence offers.
+  const { spellDamageRollAbilityModifiers: _modifiers, ...rolledDamage } =
+    input.damageRoll;
+  const validation = validateSpellAttackSequencePartDamageFill(
+    rolledDamage,
+    input.invocation,
+    input.partIndex,
+    input.critical,
+    input.spellMarkedDamageRiders,
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (validation !== null) {
+    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+    return { tag: "invalid", message: validation };
+  }
+  /* v8 ignore stop -- @preserve */
+  return {
+    tag: "resolved",
+    invocation: spellDamageWithRollAbilityModifiers(
+      input.invocation,
+      additions.additions,
+    ),
+  };
+}
+
 function spellAttackSequencePartDamageScale(input: {
   readonly hit: boolean;
   readonly caster: BattleCreatureState | undefined;

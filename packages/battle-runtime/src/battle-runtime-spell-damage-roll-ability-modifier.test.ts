@@ -10,6 +10,7 @@ import { spellDamageRollAbilityModifierBindings } from "./character-execution-qu
 import {
   acidArrowUnitId,
   fireballUnitId,
+  scorchingRayUnitId,
   flameStrikeUnitId,
   spellCasterId,
   spellTargetId,
@@ -664,5 +665,117 @@ describe("battle runtime: Elemental Affinity's modifier beyond the cast hit", ()
         spellDamageRollAbilityModifiers: [{ ...chosen, groupIndex: Index(1) }],
       }),
     ).toBe(false);
+  });
+});
+
+const RAY_ROLLS = [
+  [3, 4],
+  [2, 3],
+  [1, 1],
+] as const;
+
+/**
+ * A Fire affinity Sorcerer 6 casting Scorching Ray's three rays at one
+ * creature, each hitting; `takeOn` names the ray whose damage roll gets the
+ * Charisma modifier. Returns each ray's offered modifiers and the result.
+ */
+function scorchingRay(takeOn: number | null) {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(scorchingRayUnitId)],
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+    casterClassLevels: CLASS_LEVELS,
+    casterSpellcastingSourceClassName: "sorcerer",
+    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    casterUnitRefs: [affinityUnitRef("fire")],
+    targetHp: AREA_TARGET_HP,
+    targetMaxHp: AREA_TARGET_HP,
+  });
+  const act = spellAct({ session, spellId: scorchingRayUnitId, slotLevel: 2 });
+  const fills: BattleFill[] = act.initialHoles
+    .filter(
+      (hole): hole is Extract<BattleHole, { kind: "targetChoice" }> =>
+        hole.kind === "targetChoice",
+    )
+    .map((hole) =>
+      spellTargetFill(hole, scorchingRayUnitId, spellCasterId, spellTargetId),
+    );
+  const resolveFills = (rayFills: readonly BattleFill[]) =>
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: rayFills,
+    });
+  const resolve = () => resolveFills(fills);
+  const offeredPerRay: ReturnType<typeof offeredModifiers>[] = [];
+  for (const [ray, rolls] of RAY_ROLLS.entries()) {
+    fills.push(
+      attackRollFill(requireResultHole(resolve(), "attackRoll"), {
+        total: 25,
+        naturalD20: 15,
+      }),
+    );
+    const hole = requireResultHole(resolve(), "rolledDice");
+    const offered = offeredModifiers(hole);
+    offeredPerRay.push(offered);
+    const [option] = offered ?? [];
+    fills.push(
+      ray === takeOn && option !== undefined
+        ? {
+            ...damageRollFillWithGroups(hole, [[...rolls]]),
+            spellDamageRollAbilityModifiers: [
+              {
+                procedureRef: option.procedureRef,
+                groupIndex: option.groupIndex,
+              },
+            ],
+          }
+        : damageRollFillWithGroups(hole, [[...rolls]]),
+    );
+  }
+  return { offeredPerRay, fills, resolve, resolveFills };
+}
+
+describe("battle runtime: Elemental Affinity on Scorching Ray", () => {
+  test("adds the Charisma modifier to one ray's damage roll and offers no other", () => {
+    const { offeredPerRay, resolve } = scorchingRay(0);
+    expect(offeredPerRay.map((offered) => offered?.length ?? 0)).toEqual([
+      1, 0, 0,
+    ]);
+    // Rays of 7, 5 and 2 Fire damage, plus Charisma +3 once.
+    expect(hpAfter(resolve(), spellTargetId)).toBe(AREA_TARGET_HP - 17);
+  });
+
+  test("lets the caster wait for a later ray", () => {
+    const { offeredPerRay, resolve } = scorchingRay(1);
+    expect(offeredPerRay.map((offered) => offered?.length ?? 0)).toEqual([
+      1, 1, 0,
+    ]);
+    expect(hpAfter(resolve(), spellTargetId)).toBe(AREA_TARGET_HP - 17);
+  });
+
+  test("rejects the modifier on a second ray", () => {
+    const { offeredPerRay, fills, resolveFills } = scorchingRay(0);
+    const [option] = offeredPerRay[0] ?? [];
+    const lastRoll = fills.at(-1);
+    if (option === undefined || lastRoll?.kind !== "rolledDice") {
+      throw new Error("Expected the first ray's option and a last ray roll.");
+    }
+    expect(
+      resolveFills([
+        ...fills.slice(0, -1),
+        {
+          ...lastRoll,
+          spellDamageRollAbilityModifiers: [
+            {
+              procedureRef: option.procedureRef,
+              groupIndex: option.groupIndex,
+            },
+          ],
+        },
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
   });
 });
