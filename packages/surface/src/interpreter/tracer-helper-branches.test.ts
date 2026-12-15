@@ -28,6 +28,24 @@ import type { TraceEdge, TraceNode } from "./tracer-model.ts";
 import { idGen } from "./tracer-rule-labels.ts";
 
 describe("Surface trace helper branches", () => {
+  test("traces a class cantrip damage modifier without inventing an improvement", () => {
+    const mechanics: Extract<
+      ClassFeatureMechanics,
+      { readonly family: "class_cantrip_damage_ability_modifier" }
+    > = {
+      family: "class_cantrip_damage_ability_modifier",
+      cantripSourceClassName: "cleric",
+      ability: "wis",
+    };
+    const nodes: TraceNode[] = [];
+    traceClassFeatureMechanics(mechanics, nodes, [], idGen());
+    expect(nodes).toHaveLength(1);
+    expect(nodes[0]?.atomKind).toBe("class_cantrip_damage_ability_modifier");
+    expect(nodes[0]?.label).toBe(
+      "class_cantrip_damage_ability_modifier\ncleric cantrips\nwis to damage",
+    );
+  });
+
   test.each([
     [
       "resource_exchanges",
