@@ -23,6 +23,8 @@ import {
   SubclassRecordKindSchema,
   ClassNameSchema,
   ConditionSchema,
+  ReadonlyNonEmptyArrayConditionSchema,
+  ReadonlyNonEmptyArrayCreatureTypeSchema,
   DamageTypeSchema,
   DiceAmountSchema,
   FeatCategorySchema,
@@ -2083,49 +2085,90 @@ type TacticalMasterMechanicsCodec = Schema.Struct<
 export const TacticalMasterMechanicsSchema: TacticalMasterMechanicsCodec =
   Schema.Struct(tacticalMasterMechanicsFields);
 
-const abjureFoesMechanicsFields = codecFields({
-  family: Schema.Literal("abjure_foes"),
+/**
+ * The creatures a save-gated condition activation targets: a number of
+ * visible creatures set by an ability modifier (Abjure Foes), or any
+ * creatures of the named types the user chooses (Turn Undead's Undead).
+ */
+const MagicActionSaveGatedConditionTargetSelectionSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("visible_creatures_within_range"),
+    rangeFeet: PositiveIntegerSchema,
+    count: Schema.Struct({
+      kind: Schema.Literal("ability_modifier"),
+      ability: AbilitySchema,
+      minimum: PositiveIntegerSchema,
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("chosen_creatures_of_type_within_range"),
+    rangeFeet: PositiveIntegerSchema,
+    creatureTypes: ReadonlyNonEmptyArrayCreatureTypeSchema,
+  }),
+]);
+
+/** What ends a save-gated condition activation's conditions early. */
+export const MAGIC_ACTION_SAVE_GATED_CONDITION_EARLY_ENDS = [
+  "target_takes_any_damage",
+  "source_has_incapacitated_condition",
+  "source_dies",
+] as const;
+
+/**
+ * What a creature under a save-gated condition activation does on its turns:
+ * only one of move, action or Bonus Action (Abjure Foes), or move as far from
+ * the source as it can (Turn Undead).
+ */
+const MagicActionSaveGatedConditionTurnBehaviorSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("choose_only_one"),
+    options: Schema.Tuple([
+      Schema.Literal("move"),
+      Schema.Literal("action"),
+      Schema.Literal("bonus_action"),
+    ]),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("move_away_from_source"),
+  }),
+]);
+
+const magicActionSaveGatedConditionMechanicsFields = codecFields({
+  family: Schema.Literal("magic_action_save_gated_condition"),
   activationCost: Schema.Struct({
     kind: Schema.Literal("standard_action"),
     action: Schema.Literal("magic"),
   }),
   spends: ReferencedResourceSpendSchema,
-  targetSelection: Schema.Struct({
-    kind: Schema.Literal("visible_creatures_within_range"),
-    rangeFeet: Schema.Literal(60),
-    count: Schema.Struct({
-      kind: Schema.Literal("ability_modifier"),
-      ability: Schema.Literal("cha"),
-      minimum: Schema.Literal(1),
-    }),
-  }),
+  targetSelection: MagicActionSaveGatedConditionTargetSelectionSchema,
   save: Schema.Struct({
-    ability: Schema.Literal("wis"),
+    ability: AbilitySchema,
     dc: Schema.Struct({
       kind: Schema.Literal("class_spellcasting_spell_save_dc"),
     }),
   }),
   onFail: Schema.Struct({
-    kind: Schema.Literal("apply_condition"),
-    condition: Schema.Literal("frightened"),
+    kind: Schema.Literal("apply_conditions"),
+    conditions: ReadonlyNonEmptyArrayConditionSchema,
     duration: Schema.Struct({
-      amount: Schema.Literal(1),
+      amount: PositiveIntegerSchema,
       unit: Schema.Literal("minute"),
-      endsOn: Schema.Tuple([Schema.Literal("target_takes_any_damage")]),
+      endsOn: Schema.NonEmptyArray(
+        Schema.Literals(MAGIC_ACTION_SAVE_GATED_CONDITION_EARLY_ENDS),
+      ),
     }),
-    turnRestriction: Schema.Struct({
-      kind: Schema.Literal("choose_only_one"),
-      options: Schema.Tuple([
-        Schema.Literal("move"),
-        Schema.Literal("action"),
-        Schema.Literal("bonus_action"),
-      ]),
-    }),
+    turnBehavior: MagicActionSaveGatedConditionTurnBehaviorSchema,
   }),
 });
-type AbjureFoesMechanicsCodec = Schema.Struct<typeof abjureFoesMechanicsFields>;
-export const AbjureFoesMechanicsSchema: AbjureFoesMechanicsCodec =
-  Schema.Struct(abjureFoesMechanicsFields);
+type MagicActionSaveGatedConditionMechanicsCodec = Schema.Struct<
+  typeof magicActionSaveGatedConditionMechanicsFields
+>;
+/**
+ * A class feature that spends a Magic action and a resource use to make
+ * chosen creatures save or take conditions for a duration.
+ */
+export const MagicActionSaveGatedConditionMechanicsSchema: MagicActionSaveGatedConditionMechanicsCodec =
+  Schema.Struct(magicActionSaveGatedConditionMechanicsFields);
 
 /* v8 ignore start -- @preserve -- declarative mechanics-schema construction initializes before full-suite V8 attribution; the canonical Monk feature is decoded by the catalog tests */
 const acrobaticMovementMechanicsFields = codecFields({
@@ -2809,7 +2852,7 @@ const classFeatureMechanicsMembers = codecMembers(
   BrutalStrikeMechanicsSchema,
   IndomitableMechanicsSchema,
   TacticalMasterMechanicsSchema,
-  AbjureFoesMechanicsSchema,
+  MagicActionSaveGatedConditionMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
   SelfRestorationMechanicsSchema,
   SupremeSneakMechanicsSchema,
@@ -2877,6 +2920,7 @@ const clericClassFeatureMechanicsMembers = codecMembers(
   SpellSlotHealingModifierMechanicsSchema,
   SpellSlotHealingCasterRecoveryMechanicsSchema,
   MagicActionHealingPoolMechanicsSchema,
+  MagicActionSaveGatedConditionMechanicsSchema,
 );
 type ClericClassFeatureMechanicsCodec = Schema.Union<
   typeof clericClassFeatureMechanicsMembers
@@ -2966,7 +3010,7 @@ export const MonkClassFeatureMechanicsSchema: MonkClassFeatureMechanicsCodec =
 
 const paladinClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
-  AbjureFoesMechanicsSchema,
+  MagicActionSaveGatedConditionMechanicsSchema,
   SacredWeaponMechanicsSchema,
 );
 type PaladinClassFeatureMechanicsCodec = Schema.Union<

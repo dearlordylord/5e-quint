@@ -5,6 +5,7 @@
 , featureGrants =
   [ { level = 1, unitId = "cleric_divine_order" }
   , { level = 2, unitId = "cleric_channel_divinity" }
+  , { level = 2, unitId = "cleric_turn_undead" }
   , { level = 4, unitId = "cleric_ability_score_improvement_l4" }
   , { level = 7, unitId = "cleric_blessed_strikes" }
   , { level = 8, unitId = "cleric_ability_score_improvement_l4" }

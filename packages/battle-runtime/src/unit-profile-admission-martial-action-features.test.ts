@@ -140,7 +140,10 @@ function d20RerollMechanics(unit: UnitRecord) {
 }
 
 function abjureFoesMechanics(unit: UnitRecord) {
-  if (unit.kind !== "class_feature" || unit.mechanics.family !== "abjure_foes")
+  if (
+    unit.kind !== "class_feature" ||
+    unit.mechanics.family !== "magic_action_save_gated_condition"
+  )
     throw new Error("Expected Abjure Foes mechanics.");
   return unit.mechanics;
 }

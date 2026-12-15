@@ -244,6 +244,24 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
     ).toBeNull();
   });
 
+  test("keeps the same family's creature-type selection with move-away behavior unsupported", () => {
+    const turnUndeadUnit = unitLibrary.requireUnit("cleric_turn_undead");
+
+    expect(turnUndeadUnit).toMatchObject({
+      mechanics: {
+        family: "magic_action_save_gated_condition",
+        targetSelection: { kind: "chosen_creatures_of_type_within_range" },
+        onFail: { turnBehavior: { kind: "move_away_from_source" } },
+      },
+    });
+    expect(
+      magicActionSaveGatedConditionProfileForUnit(turnUndeadUnit, undefined),
+    ).toBeNull();
+    expect(
+      battleMagicActionSaveGatedConditionSupportForUnit(turnUndeadUnit),
+    ).toBe("unsupported");
+  });
+
   test("admits the SRD Surface record and resolves failed Wisdom saves into runnable Frightened restrictions", () => {
     const session = abjureFoesBattle();
     const act = abjureFoesAct(session);

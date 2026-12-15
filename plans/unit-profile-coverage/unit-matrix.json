@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 572,
-      "numerator": 430,
+      "denominator": 573,
+      "numerator": 431,
       "percent": "75.2%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 660,
-      "numerator": 503,
+      "denominator": 661,
+      "numerator": 504,
       "percent": "76.2%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 504
+      "value": 505
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 269,
@@ -143,8 +143,8 @@
       "percent": "95.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 504,
-      "numerator": 504,
+      "denominator": 505,
+      "numerator": 505,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -188,9 +188,9 @@
       "percent": "92.6%"
     },
     "supportedProfileCoverage": {
-      "denominator": 431,
+      "denominator": 432,
       "numerator": 269,
-      "percent": "62.4%"
+      "percent": "62.3%"
     }
   },
   "profiles": [
@@ -26107,8 +26107,8 @@
         "unsupportedOrOtherUnits": 79
       },
       {
-        "executableUnitDenominator": 145,
-        "installedUnitDenominator": 145,
+        "executableUnitDenominator": 146,
+        "installedUnitDenominator": 146,
         "kind": "class_feature",
         "label": "Class-feature Units",
         "profileFactDenominator": 212,
@@ -26118,7 +26118,7 @@
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
         "supportedProfileUnits": 132,
-        "unsupportedOrOtherUnits": 2
+        "unsupportedOrOtherUnits": 3
       }
     ]
   },
@@ -30448,6 +30448,29 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_preserve_life.json",
       "unitId": "cleric_preserve_life"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "resource-option-rider-boundary",
+          "owner": "future-owner-before-SDK battle-runtime save-gated condition activation owner",
+          "reason": "The Magic action save-gated condition owner already spends a referenced feature resource, asks for Wisdom saves against the class spell save DC and applies a Frightened condition effect ended by any damage. A future owner must extend it to the record's creature-type target filter, apply Frightened and Incapacitated as one effect, end that effect when its source has the Incapacitated condition or dies, and require the moving-away route on the target's turns, without duplicating Channel Divinity state, condition state or target lists, or dispatching on Cleric or Turn Undead authored identity."
+        },
+        "reason": "Turn Undead is the Cleric's level-2 Channel Divinity option. The installed cleric_turn_undead record spends one Cleric Channel Divinity use as a Magic action; each Undead of the Cleric's choice within 30 feet makes a Wisdom saving throw against the Cleric's spell save DC, and on a failure has the Frightened and Incapacitated conditions for 1 minute, moves away from the Cleric on its turns, and is freed early when it takes any damage or the Cleric is Incapacitated or dies. It shares the magic_action_save_gated_condition family with Abjure Foes, but battle owners do not yet admit a creature-type target filter, several conditions, the source-linked early ends or the move-away turn behavior. Keep this row closed as future-owner-before-SDK until those battle owners are promoted.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/cleric_turn_undead.json",
+      "unitId": "cleric_turn_undead"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

@@ -2,6 +2,7 @@ import { Match } from "effect";
 import type {
   ClassFeatureMechanics,
   FeatureAugmentAddition,
+  MagicActionSaveGatedConditionMechanics,
   PassiveMechanics,
   PassiveOperation,
   PassiveSuppressor,
@@ -53,6 +54,19 @@ function traceRestExhaustionReduction(
     label: `${value.effect.kind}\n${value.effect.levels} after ${value.trigger.rest} rest`,
   });
   return effectId;
+}
+
+function describeSaveGatedConditionTargets(
+  targets: MagicActionSaveGatedConditionMechanics["targetSelection"],
+): string {
+  return Match.value(targets).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      visible_creatures_within_range: ({ rangeFeet, count }) =>
+        `${count.ability} targets min ${count.minimum} within ${rangeFeet} ft`,
+      chosen_creatures_of_type_within_range: ({ rangeFeet, creatureTypes }) =>
+        `chosen ${creatureTypes.join(" | ")} within ${rangeFeet} ft`,
+    }),
+  );
 }
 
 export function traceClassFeatureMechanics(
@@ -394,19 +408,21 @@ export function traceClassFeatureMechanics(
         });
         return [tacticalId];
       },
-      abjure_foes: (m) => {
-        const abjureId = ids("abjure-foes");
+      magic_action_save_gated_condition: (m) => {
+        const conditionId = ids("magic-action-save-gated-condition");
         nodes.push({
-          id: abjureId,
+          id: conditionId,
           category: "procedure",
-          atomKind: "abjure_foes",
+          atomKind: "magic_action_save_gated_condition",
           label:
-            `abjure_foes\n${m.activationCost.kind}:${m.activationCost.action}\n` +
+            `magic_action_save_gated_condition\n${m.activationCost.kind}:${m.activationCost.action}\n` +
             `spend ${m.spends.amount} ${m.spends.resourceUnitId}\n` +
-            `${m.targetSelection.count.ability} targets min ${m.targetSelection.count.minimum}\n` +
-            `${m.save.ability} save\n${m.onFail.condition}`,
+            `${describeSaveGatedConditionTargets(m.targetSelection)}\n` +
+            `${m.save.ability} save\n${m.onFail.conditions.join(" + ")}\n` +
+            `ends on ${m.onFail.duration.endsOn.join(" | ")}\n` +
+            m.onFail.turnBehavior.kind,
         });
-        return [abjureId];
+        return [conditionId];
       },
       self_restoration: (m) => {
         const conditionRemovalId = ids("self-restoration-condition-removal");

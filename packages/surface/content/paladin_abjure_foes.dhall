@@ -17,7 +17,7 @@ let abjureFoes =
           { kind = "srd-5.2.1", section = "classes.md:5704-5706" }
 
       , mechanics =
-          { family = "abjure_foes"
+          { family = "magic_action_save_gated_condition"
           , activationCost = { kind = "standard_action", action = "magic" }
           , spends = { resourceUnitId = "paladin_channel_divinity", amount = 1 }
           , targetSelection =
@@ -34,14 +34,14 @@ let abjureFoes =
               , dc = { kind = "class_spellcasting_spell_save_dc" }
               }
           , onFail =
-              { kind = "apply_condition"
-              , condition = "frightened"
+              { kind = "apply_conditions"
+              , conditions = [ "frightened" ]
               , duration =
                   { amount = 1
                   , unit = "minute"
                   , endsOn = [ "target_takes_any_damage" ]
                   }
-              , turnRestriction =
+              , turnBehavior =
                   { kind = "choose_only_one"
                   , options = [ "move", "action", "bonus_action" ]
                   }

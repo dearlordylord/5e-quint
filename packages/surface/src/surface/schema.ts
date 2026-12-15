@@ -388,7 +388,7 @@ export {
   MagicEquipmentTraitSchema,
   MagicActionAreaSaveDamageHealingMechanicsSchema,
   MagicActionHealingPoolMechanicsSchema,
-  AbjureFoesMechanicsSchema,
+  MagicActionSaveGatedConditionMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
   BrutalStrikeMechanicsSchema,
   CUNNING_STRIKE_OPTION_SELECTION_IDS,

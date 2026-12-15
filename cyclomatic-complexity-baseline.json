@@ -561,7 +561,7 @@
       "module/binding:lightExtraAttackDamageAbilityModifierProfileForUnit": 9,
       "module/binding:magicActionAreaSaveDamageHealingProfileForUnit": 22,
       "module/binding:magicActionHealingPoolProfileForUnit": 16,
-      "module/binding:magicActionSaveGatedConditionProfileForUnit": 24,
+      "module/binding:magicActionSaveGatedConditionProfileForUnit": 18,
       "module/binding:martialArtsAttackProjectionMechanicsForUnit": 25,
       "module/binding:openHandTechniqueProfileForUnit": 13,
       "module/binding:parseAuthoredAttackDamageReductionZeroDamageRedirect": 28,

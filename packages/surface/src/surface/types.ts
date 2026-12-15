@@ -1168,8 +1168,8 @@ export type IndomitableMechanics = Schema.Schema.Type<
 export type TacticalMasterMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.TacticalMasterMechanicsSchema
 >;
-export type AbjureFoesMechanics = Schema.Schema.Type<
-  typeof SurfaceSchema.AbjureFoesMechanicsSchema
+export type MagicActionSaveGatedConditionMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.MagicActionSaveGatedConditionMechanicsSchema
 >;
 export type AcrobaticMovementMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.AcrobaticMovementMechanicsSchema

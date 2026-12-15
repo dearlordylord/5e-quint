@@ -4600,7 +4600,8 @@ function hasMagicActionSaveGatedConditionMechanics(
   unit: AuthoredUnitSource,
 ): boolean {
   return (
-    unit.kind === "class_feature" && unit.mechanics.family === "abjure_foes"
+    unit.kind === "class_feature" &&
+    unit.mechanics.family === "magic_action_save_gated_condition"
   );
 }
 
@@ -5024,7 +5025,7 @@ export function magicActionSaveGatedConditionProfileForUnit(
 > | null {
   if (
     unit.kind !== "class_feature" ||
-    unit.mechanics.family !== "abjure_foes"
+    unit.mechanics.family !== "magic_action_save_gated_condition"
   ) {
     return null;
   }
@@ -5033,30 +5034,22 @@ export function magicActionSaveGatedConditionProfileForUnit(
     unit: mechanics.onFail.duration.unit,
     amount: mechanics.onFail.duration.amount,
   });
+  const targetSelection = mechanics.targetSelection;
+  const turnBehavior = mechanics.onFail.turnBehavior;
   if (
-    mechanics.activationCost.kind !== "standard_action" ||
-    mechanics.activationCost.action !== "magic" ||
     mechanics.spends.amount !== 1 ||
-    mechanics.targetSelection.kind !== "visible_creatures_within_range" ||
-    mechanics.targetSelection.rangeFeet !== 60 ||
-    mechanics.targetSelection.count.kind !== "ability_modifier" ||
-    mechanics.targetSelection.count.ability !== "cha" ||
-    mechanics.targetSelection.count.minimum !== 1 ||
+    targetSelection.kind !== "visible_creatures_within_range" ||
+    targetSelection.rangeFeet !== 60 ||
+    targetSelection.count.ability !== "cha" ||
+    targetSelection.count.minimum !== 1 ||
     mechanics.save.ability !== "wis" ||
-    mechanics.save.dc.kind !== "class_spellcasting_spell_save_dc" ||
-    mechanics.onFail.kind !== "apply_condition" ||
-    mechanics.onFail.condition !== "frightened" ||
-    mechanics.onFail.duration.unit !== "minute" ||
+    !sameStringSet(mechanics.onFail.conditions, ["frightened"]) ||
     mechanics.onFail.duration.amount !== 1 ||
     !sameStringSet(mechanics.onFail.duration.endsOn, [
       "target_takes_any_damage",
     ]) ||
-    mechanics.onFail.turnRestriction.kind !== "choose_only_one" ||
-    !sameStringSet(mechanics.onFail.turnRestriction.options, [
-      "move",
-      "action",
-      "bonus_action",
-    ]) ||
+    turnBehavior.kind !== "choose_only_one" ||
+    !sameStringSet(turnBehavior.options, ["move", "action", "bonus_action"]) ||
     Result.isFailure(durationTicks)
   ) {
     return null;
