@@ -87,6 +87,10 @@ import {
   webUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import { EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE } from "./battle-reducer/spell-reroll-issues.ts";
+import { SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
+import type { BattleFill } from "./battle-state-execution.ts";
+import type { BattleProcedureExecutionRef } from "./identity.ts";
+import { Index } from "@dnd/shared/types";
 import {
   addMovablePersistentAreaShapeShiftSuppression,
   markMovablePersistentAreaSavedThisTurn,
@@ -622,71 +626,38 @@ describe("L12G deterministic Moonbeam admission", () => {
   });
 
   test("end-turn damage rejects inert Empowered Spell reroll fills", () => {
-    const spell = spellRecord(moonbeamUnitId);
-    const state = spellBattle({
-      preparedSpells: [spell],
-      spellSlots: [{ spellLevel: 2, count: 1 }],
-    });
-    const act = spellAct({
-      session: state,
-      spellId: moonbeamUnitId,
-      slotLevel: 2,
-    });
-    const area = requireHole(act.initialHoles, "spellAreaChoice");
-    const cast = resolveBattleSubject({
-      state: state.state,
-      subject: act.subject,
-      fills: [moonbeamAreaFill(area)],
-    });
-    if (cast.tag !== "resolved") {
-      throw new Error("Expected Moonbeam cast to resolve.");
-    }
-    const targetTurn = endTurn({ state: cast.state, actorId: spellCasterId });
-    if (targetTurn.tag !== "resolved") {
-      throw new Error("Expected caster End Turn to resolve.");
-    }
-
-    const endTurnSave = moonbeamEndTurnSaveAct(
-      battleSessionWithState(state, targetTurn.state),
-    );
-    const save = requireHole(endTurnSave.initialHoles, "savingThrowOutcome");
-    const failedSave = singleTargetSavingThrowOutcomeFill(
-      save,
-      spellTargetId,
-      false,
-    );
-    const needsDamage = resolveBattleSubject({
-      state: targetTurn.state,
-      subject: endTurnSave.subject,
-      fills: [failedSave],
-    });
-    const damage = requireResultHole(needsDamage, "rolledDice");
-    const damageFill = damageRollFillWithGroups(damage, [[5, 8]]);
-
     expect(
-      resolveBattleSubject({
-        state: targetTurn.state,
-        subject: endTurnSave.subject,
-        fills: [
-          failedSave,
-          {
-            ...damageFill,
-            spellDamageReroll: {
-              kind: "reroll",
-              effectKind: "damage_dice_reroll",
-              dice: [
-                {
-                  original: DieRollResult(5),
-                  replacement: DieRollResult(1),
-                },
-              ],
+      moonbeamEndTurnDamageWithFeatureChoice(() => ({
+        spellDamageReroll: {
+          kind: "reroll",
+          effectKind: "damage_dice_reroll",
+          dice: [
+            {
+              original: DieRollResult(5),
+              replacement: DieRollResult(1),
             },
-          },
-        ],
-      }),
+          ],
+        },
+      })),
     ).toMatchObject({
       tag: "invalid",
       message: EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
+    });
+  });
+
+  // Elemental Affinity adds its modifier when the spell is cast, not to a
+  // lasting spell's damage on a later turn.
+  test("end-turn damage rejects a spell damage roll ability modifier", () => {
+    expect(
+      moonbeamEndTurnDamageWithFeatureChoice((procedureRef) => ({
+        spellDamageRollAbilityModifiers: [
+          { procedureRef, groupIndex: Index(0) },
+        ],
+      })),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
     });
   });
 
@@ -1690,4 +1661,66 @@ function requireMoonbeamEffect(state: BattleState): MoonbeamEffect {
     repositionMaxMoveFeet: binding.facts.repositionMaxMoveFeet,
     damage: binding.facts.damage,
   };
+}
+
+/**
+ * Moonbeam's end-turn damage roll on a failed save, rolled as 5 and 8, with a
+ * damage-roll feature choice the roll doesn't offer. The choice may name the
+ * Moonbeam cast's procedure.
+ */
+function moonbeamEndTurnDamageWithFeatureChoice(
+  choice: (
+    castProcedureRef: BattleProcedureExecutionRef,
+  ) => Partial<Extract<BattleFill, { readonly kind: "rolledDice" }>>,
+) {
+  const spell = spellRecord(moonbeamUnitId);
+  const state = spellBattle({
+    preparedSpells: [spell],
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+  });
+  const act = spellAct({
+    session: state,
+    spellId: moonbeamUnitId,
+    slotLevel: 2,
+  });
+  const area = requireHole(act.initialHoles, "spellAreaChoice");
+  const cast = resolveBattleSubject({
+    state: state.state,
+    subject: act.subject,
+    fills: [moonbeamAreaFill(area)],
+  });
+  if (cast.tag !== "resolved") {
+    throw new Error("Expected Moonbeam cast to resolve.");
+  }
+  const targetTurn = endTurn({ state: cast.state, actorId: spellCasterId });
+  if (targetTurn.tag !== "resolved") {
+    throw new Error("Expected caster End Turn to resolve.");
+  }
+
+  const endTurnSave = moonbeamEndTurnSaveAct(
+    battleSessionWithState(state, targetTurn.state),
+  );
+  const save = requireHole(endTurnSave.initialHoles, "savingThrowOutcome");
+  const failedSave = singleTargetSavingThrowOutcomeFill(
+    save,
+    spellTargetId,
+    false,
+  );
+  const needsDamage = resolveBattleSubject({
+    state: targetTurn.state,
+    subject: endTurnSave.subject,
+    fills: [failedSave],
+  });
+  const damage = requireResultHole(needsDamage, "rolledDice");
+  return resolveBattleSubject({
+    state: targetTurn.state,
+    subject: endTurnSave.subject,
+    fills: [
+      failedSave,
+      {
+        ...damageRollFillWithGroups(damage, [[5, 8]]),
+        ...choice(act.subject.procedureRef),
+      },
+    ],
+  });
 }

@@ -247,8 +247,8 @@ import { metamagicOptionsPerSpell } from "./ongoing-feature-augment.ts";
 import {
   spellAttackDamageRollAbilityModifierOptions,
   spellAttackDamageRollOptionsResolution,
-  spellDamageWithRollAbilityModifiers,
-} from "./spell-damage-roll-ability-modifier.ts";
+} from "./spell-attack-damage-roll-options.ts";
+import { spellDamageWithRollAbilityModifiers } from "./spell-damage-roll-ability-modifier.ts";
 import {
   SEEKING_METAMAGIC_EFFECT_KIND,
   type SpellMetamagicApplicationFact,

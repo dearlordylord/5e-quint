@@ -1,5 +1,13 @@
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
-import { DieRollResult, Index, type DamageType } from "@dnd/shared/types";
+import {
+  battleObjectId,
+  DieRollResult,
+  Hp,
+  Index,
+  resourceCount,
+  type DamageType,
+} from "@dnd/shared/types";
+import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import elementalAffinityInput from "../../surface/content/sorcerer_elemental_affinity.json";
@@ -11,9 +19,11 @@ import {
   acidArrowUnitId,
   fireballUnitId,
   scorchingRayUnitId,
+  shatterUnitId,
   flameStrikeUnitId,
   spellCasterId,
   spellTargetId,
+  unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   damageRollFillWithGroups,
@@ -36,6 +46,7 @@ import {
 import type { CombatantId } from "./identity.ts";
 import { BattleFillSchema, BattleHoleSchema } from "./index.ts";
 import { battleMechanicalFrontier } from "./battle-mechanical-frontier.ts";
+import { TRANSMUTED_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-transmuted-facts.ts";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import { requireResolved } from "./battle-runtime.test-support.ts";
@@ -776,6 +787,119 @@ describe("battle runtime: Elemental Affinity on Scorching Ray", () => {
     ).toMatchObject({
       tag: "invalid",
       message: "The spell damage roll doesn't offer that ability modifier.",
+    });
+  });
+});
+
+/**
+ * A Fire affinity Sorcerer 6 casting Shatter made Fire by Transmuted Spell,
+ * with only an object (20 HP) in the area and 3d8 rolled as 5, 5 and 4.
+ */
+function transmutedFireShatterAtObject(takeModifier: boolean) {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(shatterUnitId)],
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+    casterClassLevels: CLASS_LEVELS,
+    casterSpellcastingSourceClassName: "sorcerer",
+    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    casterUnitRefs: [affinityUnitRef("fire")],
+    casterResources: [
+      {
+        unit: unitLibrary.requireUnit("sorcerer_font_of_magic"),
+        pointsRemaining: resourceCount(6),
+      },
+    ],
+    casterMetamagic: {
+      sorceryPointResourceUnitId: parseSharedUnitId("sorcerer_font_of_magic"),
+      spellUseLimit: "one_per_spell_unless_option_allows_stacking",
+      knownOptions: [
+        {
+          effectKind: TRANSMUTED_METAMAGIC_EFFECT_KIND,
+          stackingMode: "one_per_spell",
+          sorceryPointCost: resourceCount(1),
+        },
+      ],
+    },
+  });
+  const act = spellAct({ session, spellId: shatterUnitId, slotLevel: 2 });
+  const subject: BattleSubject = {
+    ...act.subject,
+    metamagic: [
+      {
+        effectKind: TRANSMUTED_METAMAGIC_EFFECT_KIND,
+        targetDamageType: "fire",
+      },
+    ],
+  };
+  const objectId = battleObjectId("elemental-affinity-shatter-vase");
+  const savingThrow = requireHole(act.initialHoles, "savingThrowOutcome");
+  const saveFill: BattleFill = {
+    kind: "savingThrowOutcome",
+    holeId: savingThrow.holeId,
+    value: {
+      area: {
+        kind: "pointOriginSphereObjectDamageArea",
+        originAnchor: { kind: "combatant", combatantId: spellCasterId },
+        affectedTargetIds: [],
+        nonmagicalUnattendedObjectDamageFacts: [
+          { objectId, disposition: { kind: "hitPoints", hitPoints: Hp(20) } },
+        ],
+      },
+      outcomes: [],
+    },
+  };
+  const resolve = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state: session.state, subject, fills });
+  const hole = requireResultHole(resolve([saveFill]), "rolledDice");
+  const [option] = offeredModifiers(hole) ?? [];
+  const roll = damageRollFillWithGroups(hole, [[5, 5, 4]]);
+  return {
+    objectId,
+    option,
+    result: resolve([
+      saveFill,
+      takeModifier && option !== undefined
+        ? {
+            ...roll,
+            spellDamageRollAbilityModifiers: [
+              {
+                procedureRef: option.procedureRef,
+                groupIndex: option.groupIndex,
+              },
+            ],
+          }
+        : roll,
+    ]),
+  };
+}
+
+describe("battle runtime: Elemental Affinity on an area spell's object damage", () => {
+  test("adds the modifier to the Fire damage an object in the area takes", () => {
+    const { objectId, option, result } = transmutedFireShatterAtObject(true);
+    expect(option?.label).toBe("Add CHA modifier to the fire damage roll");
+    expect(result).toMatchObject({
+      tag: "resolved",
+      objectDamages: [
+        {
+          objectId,
+          components: [{ damageType: "fire", rolledDamage: 17 }],
+          nextHitPoints: 3,
+        },
+      ],
+    });
+  });
+
+  test("deals the dice alone when the caster declines it", () => {
+    const { objectId, result } = transmutedFireShatterAtObject(false);
+    expect(result).toMatchObject({
+      tag: "resolved",
+      objectDamages: [
+        {
+          objectId,
+          components: [{ damageType: "fire", rolledDamage: 14 }],
+          nextHitPoints: 6,
+        },
+      ],
     });
   });
 });

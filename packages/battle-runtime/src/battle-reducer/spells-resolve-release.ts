@@ -42,8 +42,8 @@ import {
 import {
   spellAttackDamageRollAbilityModifierOptions,
   spellAttackDamageRollOptionsResolution,
-  spellDamageWithRollAbilityModifiers,
-} from "./spell-damage-roll-ability-modifier.ts";
+} from "./spell-attack-damage-roll-options.ts";
+import { spellDamageWithRollAbilityModifiers } from "./spell-damage-roll-ability-modifier.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import { battleMovableLightId, type CombatantId } from "../identity.ts";
 import {
