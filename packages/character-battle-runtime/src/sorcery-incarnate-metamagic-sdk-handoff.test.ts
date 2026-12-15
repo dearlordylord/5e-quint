@@ -8,6 +8,7 @@ import {
   endTurn,
   resolveBattleRuntimeSubject,
   resolveBattleSubject,
+  type AvailableBattleAct,
   type BattleFill,
   type BattleRuntimeResolutionResult,
   type BattleRuntimeSession,
@@ -48,6 +49,7 @@ const skeletonB = combatantId("skeleton:sorcery-incarnate-b");
 function sorcererBattle(
   level: number,
   metamagicOptionIds: readonly string[] = [],
+  witnessPreparedSpellIds: readonly string[] = [],
 ) {
   const sorcerer = unitId("class_sorcerer");
   const draft = completeSupportedProgressionDraft({
@@ -88,7 +90,9 @@ function sorcererBattle(
         characterIdText: "character:sorcery-incarnate-witness",
         combatantId: wizardId,
         initiative: 10,
-        build: levelFiveWizardBuild({ preparedSpells: [] }),
+        build: levelFiveWizardBuild({
+          preparedSpells: witnessPreparedSpellIds.map((id) => unitId(id)),
+        }),
       }),
     ],
     monsters: [
@@ -389,6 +393,96 @@ describe("Sorcery Incarnate's Metamagic limit", () => {
         "saving_throw_protection",
       ],
     ]);
+  });
+
+  test("offers a Quickened pair once the Magic action is spent", () => {
+    const session = nextSorcererTurn(
+      activateInnateSorcery(
+        sorcererBattle(7, [
+          "sorcerer_quickened_spell",
+          "sorcerer_careful_spell",
+        ]),
+      ),
+    );
+    const dodge = discoverBattleActs(session).find(
+      ({ subject }) =>
+        subject.tag === "action" &&
+        subject.action === "dodge" &&
+        subject.actorId === sorcererId,
+    );
+    if (dodge === undefined) throw new Error("Expected the Sorcerer's Dodge.");
+    const afterDodge = resolve(
+      resolveBattleRuntimeSubject({
+        session,
+        subject: dodge.subject,
+        fills: [],
+      }),
+    );
+
+    expect(
+      burningHandsPairActs(afterDodge).map(({ subject }) => [
+        subject.tag,
+        ...metamagicKinds(subject),
+      ]),
+    ).toEqual([
+      [
+        "bonusActionSpell",
+        "action_casting_time_to_bonus_action_with_spell_turn_limit",
+        "saving_throw_protection",
+      ],
+    ]);
+  });
+
+  test("asks a pair for the spell-cast Reaction facts a single-option cast asks for", () => {
+    const session = activateInnateSorcery(
+      sorcererBattle(
+        7,
+        ["sorcerer_careful_spell", "sorcerer_heightened_spell"],
+        ["counterspell"],
+      ),
+    );
+    const reactionFactsHoles = (act: AvailableBattleAct) =>
+      act.initialHoles.filter(
+        (hole) =>
+          hole.kind === "targetSpatialFacts" &&
+          hole.label === "Spell-cast Reaction facts",
+      );
+    const careful = discoverBattleActs(session).find(
+      (act) =>
+        act.subject.tag === "actionSpell" &&
+        act.subject.metamagic?.length === 1 &&
+        act.subject.metamagic[0]?.effectKind === "saving_throw_protection" &&
+        battleActSpellSlotPresentation(act)?.invocation.spellId ===
+          "burning_hands" &&
+        battleActSpellSlotPresentation(act)?.invocation.slotLevel === 1,
+    );
+    if (careful === undefined)
+      throw new Error("Expected a Careful Burning Hands cast.");
+    expect(reactionFactsHoles(careful)).toHaveLength(1);
+
+    const pairs = burningHandsPairActs(session);
+    expect(pairs).toHaveLength(1);
+    expect(pairs.map(reactionFactsHoles)).toEqual([
+      reactionFactsHoles(careful),
+    ]);
+  });
+
+  test("pairs Transmuted Spell's damage types only with another option", () => {
+    const session = activateInnateSorcery(
+      sorcererBattle(7, [
+        "sorcerer_transmuted_spell",
+        "sorcerer_heightened_spell",
+      ]),
+    );
+    const pairs = burningHandsPairActs(session);
+    // One pair per damage type Fire can become, never two Transmuted options.
+    expect(pairs.length).toBeGreaterThan(1);
+    for (const { subject } of pairs) {
+      expect(metamagicKinds(subject)).toEqual([
+        "damage_type_substitution",
+        "saving_throw_disadvantage",
+      ]);
+    }
   });
 
   test("rejects the same pair without Innate Sorcery", () => {

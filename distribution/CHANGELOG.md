@@ -116,9 +116,13 @@ resourceUnitId, points: { kind: "equal_to_spent_spell_slot_level" } }` or
   Spell with Heightened Spell, or Careful Spell with Subtle Spell. Subtle,
   Transmuted, Distant, Extended, and Twinned Spell, and Careful and
   Heightened Spell, also accept the Bonus Action cast that Quickened Spell
-  makes. Battle discovery offers each admitted pair as its own act, with the
-  holes resolution asks for first. Before, each of those options was admitted
-  only on a spell that used it alone.
+  makes. Battle discovery offers each admitted pair as its own act: each
+  discovered single-option cast with each other option the caster could add,
+  so a Quickened cast pairs even once the Magic action is spent. A pair asks
+  for the holes resolution asks for first and the spell-cast holes discovery
+  adds to any cast (such as the Reaction facts that open a Counterspell
+  window). Before, each of those options was admitted only on a spell that
+  used it alone.
 
 - Rest-triggered features fire at the rest their record names. The
   `finish_rest` trigger of `rest_triggered_exhaustion_reduction` (Tireless) and

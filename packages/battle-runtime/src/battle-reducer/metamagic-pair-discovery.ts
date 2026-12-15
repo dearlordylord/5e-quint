@@ -5,28 +5,35 @@ import type {
   BattleHole,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { BattleSubject } from "../battle-subjects.ts";
+import {
+  sameBattleSubject,
+  type BattleSubject,
+  type SpellMetamagicSelection,
+} from "../battle-subjects.ts";
+import type { CombatantId } from "../identity.ts";
 import { metamagicOptionsPerSpell } from "./ongoing-feature-augment.ts";
+import {
+  spellCastMetamagicPairing,
+  type SpellCastMetamagicPairing,
+} from "./spells-discovery.ts";
 
 type MetamagicSpellSubject = Extract<
   BattleSubject,
   { readonly tag: "actionSpell" | "bonusActionSpell" }
 >;
 
-type SingleOptionSpellAct = {
-  readonly subject: MetamagicSpellSubject & {
-    readonly metamagic: readonly [
-      NonNullable<MetamagicSpellSubject["metamagic"]>[number],
-    ];
-  };
+type SingleOptionSpellSubject = MetamagicSpellSubject & {
+  readonly metamagic: readonly [SpellMetamagicSelection];
 };
 
 /**
- * The casts that combine two discovered single-option Metamagic casts of one
- * spell, for a caster who may use two options on a spell (Sorcery Incarnate
- * during Innate Sorcery). A Quickened option keeps its Bonus Action cast.
- * Each pair is kept only when resolution admits it, with the holes that
- * resolution asks for first.
+ * The casts that add a second Metamagic option to a discovered single-option
+ * cast, for a caster who may use two options on a spell (Sorcery Incarnate
+ * during Innate Sorcery). The second option is any other option the caster
+ * could add to that spell, so a Quickened cast pairs even once the Magic
+ * action is spent, and keeps its Bonus Action. Each pair is kept only when
+ * resolution admits it, with the holes resolution asks for first and the
+ * holes spell discovery adds to a cast.
  */
 export function metamagicPairActCandidates(input: {
   readonly state: BattleState;
@@ -35,49 +42,74 @@ export function metamagicPairActCandidates(input: {
     subject: MetamagicSpellSubject,
   ) => readonly BattleHole[] | null;
 }): readonly BattleActDiscoveryCandidate[] {
-  const singles = input.candidates.filter(isSingleOptionSpellAct);
-  return singles.flatMap((first, index) =>
-    singles.slice(index + 1).flatMap((second) => {
-      const subject = pairedSubject(input.state, first, second);
-      if (subject === null) return [];
-      const initialHoles = input.initialHoles(subject);
-      return initialHoles === null ? [] : [{ subject, initialHoles }];
+  const pairings = new Map<CombatantId, SpellCastMetamagicPairing | null>();
+  const pairingFor = (actorId: CombatantId) => {
+    if (!pairings.has(actorId)) {
+      pairings.set(actorId, pairingForCaster(input.state, actorId));
+    }
+    return pairings.get(actorId) ?? null;
+  };
+  const subjects = distinctSubjects(
+    input.candidates.flatMap((candidate) => {
+      const single = singleOptionSpellSubject(candidate.subject);
+      const pairing = single === null ? null : pairingFor(single.actorId);
+      return single === null || pairing === null
+        ? []
+        : pairedSubjects(single, pairing);
     }),
   );
+  return subjects.flatMap((subject) => {
+    const initialHoles = input.initialHoles(subject);
+    const pairing = pairingFor(subject.actorId);
+    return initialHoles === null || pairing === null
+      ? []
+      : [pairing.withSpellCastHoles({ subject, initialHoles })];
+  });
 }
 
-function isSingleOptionSpellAct(
-  act: BattleActDiscoveryCandidate,
-): act is BattleActDiscoveryCandidate & SingleOptionSpellAct {
-  const subject = act.subject;
-  return (
-    (subject.tag === "actionSpell" || subject.tag === "bonusActionSpell") &&
-    subject.mode.tag === "cast" &&
-    subject.metamagic?.length === 1
-  );
-}
-
-// The two casts as one, when they are the same spell of a caster allowed two
-// options and use different options.
-function pairedSubject(
+// Spell discovery's pairing facts, for a caster allowed two options.
+function pairingForCaster(
   state: BattleState,
-  first: SingleOptionSpellAct,
-  second: SingleOptionSpellAct,
-): MetamagicSpellSubject | null {
-  const [firstOption] = first.subject.metamagic;
-  const [secondOption] = second.subject.metamagic;
-  if (
-    first.subject.actorId !== second.subject.actorId ||
-    first.subject.procedureRef !== second.subject.procedureRef ||
-    firstOption.effectKind === secondOption.effectKind ||
-    metamagicOptionsPerSpell(
-      state,
-      state.combatants.get(first.subject.actorId),
-    ) < 2
-  ) {
+  actorId: CombatantId,
+): SpellCastMetamagicPairing | null {
+  return metamagicOptionsPerSpell(state, state.combatants.get(actorId)) < 2
+    ? null
+    : spellCastMetamagicPairing(state, actorId);
+}
+
+function singleOptionSpellSubject(
+  subject: BattleSubject,
+): SingleOptionSpellSubject | null {
+  if (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") {
     return null;
   }
-  const base =
-    second.subject.tag === "bonusActionSpell" ? second.subject : first.subject;
-  return { ...base, metamagic: [firstOption, secondOption] };
+  const [option, ...rest] = subject.metamagic ?? [];
+  return subject.mode.tag === "cast" &&
+    option !== undefined &&
+    rest.length === 0
+    ? { ...subject, metamagic: [option] }
+    : null;
+}
+
+// The single cast with each other option the caster could add to its spell.
+function pairedSubjects(
+  single: SingleOptionSpellSubject,
+  pairing: SpellCastMetamagicPairing,
+): readonly MetamagicSpellSubject[] {
+  const [option] = single.metamagic;
+  return pairing
+    .optionSelections(single.procedureRef)
+    .filter((second) => second.effectKind !== option.effectKind)
+    .map((second) => ({ ...single, metamagic: [option, second] }));
+}
+
+// One subject per pair: the same two options reached from either single cast.
+function distinctSubjects(
+  subjects: readonly MetamagicSpellSubject[],
+): readonly MetamagicSpellSubject[] {
+  return subjects.filter(
+    (subject, index) =>
+      subjects.findIndex((other) => sameBattleSubject(other, subject)) ===
+      index,
+  );
 }

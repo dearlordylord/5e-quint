@@ -198,6 +198,7 @@ module battleRuntimeSpellAttackProcedureTests {
         Set(quickenedSpellMetamagicFact),
         Set(quickenedSpellMetamagicFact),
         2,
+        1,
       )
       all {
         assert(result.state.actionAvailable),
@@ -219,6 +220,7 @@ module battleRuntimeSpellAttackProcedureTests {
         Set(quickenedSpellMetamagicFact),
         Set(quickenedSpellMetamagicFact),
         2,
+        1,
       )
       assert(result == { state: priorSpell, sorceryPointsRemaining: 2 })
     },

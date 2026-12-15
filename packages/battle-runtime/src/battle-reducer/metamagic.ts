@@ -57,6 +57,7 @@ import {
   HEIGHTENED_METAMAGIC_EFFECT_KIND,
   isSpellMetamagicApplicationFactWithoutSelectionPayload,
   metamagicApplicationsIncludeQuickened,
+  metamagicEffectKinds,
   metamagicSorceryPointCost,
   metamagicSorceryPointSpendIssue,
   QUICKENED_METAMAGIC_EFFECT_KIND,
@@ -76,6 +77,7 @@ export {
   CAREFUL_METAMAGIC_EFFECT_KIND,
   discoverDistantSpellMetamagicSelections,
   discoverExtendedSpellMetamagicSelections,
+  discoverSpellMetamagicOptionSelections,
   discoverSpellMetamagicSelections,
   discoverSubtleSpellMetamagicSelections,
   discoverTransmutedSpellMetamagicSelections,
@@ -737,9 +739,7 @@ function spellMetamagicSupportIssue(
 ): string | null {
   // Each selected option is checked on its own against the spell, so options
   // that each support the spell can modify it together.
-  const effectKinds = new Set(
-    input.applications.map((option) => option.effectKind),
-  );
+  const effectKinds = metamagicEffectKinds(input.applications);
   for (const effectKind of effectKinds) {
     const issue = metamagicOptionSupportIssue(effectKind, effectKinds, input);
     if (issue !== null) {

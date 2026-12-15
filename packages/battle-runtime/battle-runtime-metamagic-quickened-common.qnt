@@ -21,12 +21,14 @@ module battleRuntimeMetamagicQuickenedCommon {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
-    selectedOptions.contains(quickenedSpellMetamagicFact) and
-    selectedMetamagicSpellModificationAdmission(
+    selectedMetamagicOptionAdmission(
+      quickenedSpellMetamagicFact,
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     ) and
     selectedMetamagicOptionsSupportedByQuickenedActionSpell(procedure, selectedOptions) and
     hasMagicActionCastingTime and

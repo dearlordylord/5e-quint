@@ -61,11 +61,11 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
         val known = Set(quickenedSpellMetamagicFact, empoweredSpellMetamagicFact, heightenedSpellMetamagicFact)
         val priorSpell = commitActorLevelOnePlusSpellCast(initialState, Fighter)
         all {
-          assert(quickenedActionSpellAdmission(initialState, QuickenedDirectRestorationProcedure, true, known, Set(quickenedSpellMetamagicFact), 2)),
-          assert(not(quickenedActionSpellAdmission(initialState, QuickenedDirectRestorationProcedure, false, known, Set(quickenedSpellMetamagicFact), 2))),
-          assert(not(quickenedActionSpellAdmission({ ...initialState, bonusActionAvailable: false }, QuickenedDirectRestorationProcedure, true, known, Set(quickenedSpellMetamagicFact), 2))),
-          assert(not(quickenedActionSpellAdmission(priorSpell, QuickenedDirectRestorationProcedure, true, known, Set(quickenedSpellMetamagicFact), 2))),
-          assert(not(quickenedActionSpellAdmission(initialState, QuickenedDirectRestorationProcedure, true, known, Set(quickenedSpellMetamagicFact), 1))),
+          assert(quickenedActionSpellAdmission(initialState, QuickenedDirectRestorationProcedure, true, known, Set(quickenedSpellMetamagicFact), 2, 1)),
+          assert(not(quickenedActionSpellAdmission(initialState, QuickenedDirectRestorationProcedure, false, known, Set(quickenedSpellMetamagicFact), 2, 1))),
+          assert(not(quickenedActionSpellAdmission({ ...initialState, bonusActionAvailable: false }, QuickenedDirectRestorationProcedure, true, known, Set(quickenedSpellMetamagicFact), 2, 1))),
+          assert(not(quickenedActionSpellAdmission(priorSpell, QuickenedDirectRestorationProcedure, true, known, Set(quickenedSpellMetamagicFact), 2, 1))),
+          assert(not(quickenedActionSpellAdmission(initialState, QuickenedDirectRestorationProcedure, true, known, Set(quickenedSpellMetamagicFact), 1, 1))),
           assert(selectedMetamagicOptionsSupportedByQuickenedActionSpell(QuickenedSaveGatedDamageProcedure, Set(quickenedSpellMetamagicFact))),
           assert(selectedMetamagicOptionsSupportedByQuickenedActionSpell(QuickenedSpellAttackProcedure, Set(quickenedSpellMetamagicFact))),
           assert(selectedMetamagicOptionsSupportedByQuickenedActionSpell(QuickenedSaveGatedConditionProcedure, Set(quickenedSpellMetamagicFact))),
@@ -1026,6 +1026,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           Set(quickenedSpellMetamagicFact),
           Set(quickenedSpellMetamagicFact),
           4,
+          1,
         )
         all {
           assert(result.state.fighter.hp == 12),
@@ -1077,6 +1078,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           Set(quickenedSpellMetamagicFact),
           Set(quickenedSpellMetamagicFact),
           4,
+          1,
         )
         assert(result == { state: priorSpell, sorceryPointsRemaining: 4 })
       },
@@ -1091,6 +1093,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           Set(quickenedSpellMetamagicFact),
           Set(quickenedSpellMetamagicFact),
           4,
+          1,
         )
         assert(result == { state: priorFreeSpell, sorceryPointsRemaining: 4 })
       },
@@ -1106,6 +1109,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           Set(quickenedSpellMetamagicFact),
           Set(quickenedSpellMetamagicFact),
           4,
+          1,
         )
         all {
           assert(result.state.fighter.tempHp == 11),
@@ -1129,6 +1133,7 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           Set(quickenedSpellMetamagicFact),
           Set(quickenedSpellMetamagicFact),
           4,
+          1,
         )
         all {
           assert(result.state.fighter.activeEffects.contains(BlessD20RollBonus)),

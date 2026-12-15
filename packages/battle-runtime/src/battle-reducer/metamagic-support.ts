@@ -404,6 +404,29 @@ export function discoverSpellMetamagicSelections(input: {
   });
 }
 
+/**
+ * Each Metamagic option selection the actor could add to a cast of the
+ * invocation, one per option (Transmuted once per damage type it can
+ * substitute). Quickened Spell is left out: it changes the cast's action, so
+ * discovery offers it as its own Bonus Action cast.
+ */
+export function discoverSpellMetamagicOptionSelections(input: {
+  readonly actor: BattleCreatureState;
+  readonly invocation: RuntimeSpellProcedure;
+}): readonly SpellMetamagicSelection[] {
+  return [
+    ...discoverSpellMetamagicSelections(input),
+    ...discoverTransmutedSpellMetamagicSelections(input),
+    ...discoverTwinnedSpellMetamagicSelections(input),
+    ...discoverDistantSpellMetamagicSelections(input),
+    ...discoverExtendedSpellMetamagicSelections(input),
+    ...discoverSubtleSpellMetamagicSelections({
+      ...input,
+      subject: { tag: "actionSpell", mode: { tag: "cast" } },
+    }),
+  ].map(([selection]) => selection);
+}
+
 export function spellMetamagicApplications(
   actor: BattleCreatureState,
   metamagic: readonly Pick<SpellMetamagicSelection, "effectKind">[],
@@ -458,7 +481,8 @@ function isMetamagicActionTimeCast(
   );
 }
 
-function metamagicEffectKinds(
+/** The distinct Metamagic option effect kinds among the selected applications. */
+export function metamagicEffectKinds(
   applications: readonly Pick<SpellMetamagicApplicationFact, "effectKind">[],
 ): ReadonlySet<CharacterBattleMetamagicEffectKind> {
   return new Set(applications.map((application) => application.effectKind));
