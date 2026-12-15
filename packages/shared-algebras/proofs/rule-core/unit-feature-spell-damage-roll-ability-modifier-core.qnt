@@ -4,6 +4,8 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 
 module unitFeatureSpellDamageRollAbilityModifierCore {
+  import damageComponentAdjustments.* from "./damage-component-adjustments"
+  import spellDamageProjectionCore.* from "./spell-damage-projection-core"
   // RAW anchors:
   // - .references/srd-5.2.1/classes.md:8676: Elemental Affinity: "when you
   //   cast a spell that deals damage of that type, you can add your Charisma
@@ -15,13 +17,13 @@ module unitFeatureSpellDamageRollAbilityModifierCore {
   // One damage roll of the cast spell: its damage type, the total of its
   // rolled dice and its own flat bonus.
   type SpellDamageRoll = {
-    damageType: str,
+    damageType: RuleDamageType,
     diceTotal: int,
     flat: int,
   }
 
   type SpellDamageRollAbilityModifierFeature = {
-    damageType: str,
+    damageType: RuleDamageType,
     abilityModifier: int,
   }
 
@@ -81,15 +83,18 @@ module unitFeatureSpellDamageRollAbilityModifierCore {
     dice + roll.flat + spellDamageRollBonus(rolls, feature, choice, index)
   }
 
-  // Half damage (a successful save, or a miss that still deals half) halves
-  // the roll's total with the modifier in it, rounding down.
+  // A successful save's half damage halves the roll's total with the
+  // modifier in it, through the shared spell save halving rule.
   pure def halvedSpellDamageRollTotal(
     rolls: List[SpellDamageRoll],
     feature: SpellDamageRollAbilityModifierFeature,
     choice: SpellDamageRollChoice,
     index: int,
   ): int =
-    spellDamageRollTotal(rolls, feature, choice, index, false) / 2
+    spellSaveSuccessDamageAmount(
+      SpellHalfDamageOnSuccessfulSave,
+      spellDamageRollTotal(rolls, feature, choice, index, false),
+    )
 
   // The damage of every roll of the cast, none critical.
   pure def spellDamageTotal(

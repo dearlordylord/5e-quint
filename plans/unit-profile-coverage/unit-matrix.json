@@ -36016,7 +36016,7 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "future spell attack object-target damage owner",
-              "reason": "Spell attacks against objects are rejected before a damage roll hole exists, so there is no roll to offer the modifier on."
+              "reason": "The object-target spell attack owner opens a damage roll hole but doesn't offer the modifier, and it rejects a fill that names one, until it offers it through the shared resolution helper."
             },
             "mechanic": "the modifier on a spell's damage roll against an object target of a spell attack"
           },

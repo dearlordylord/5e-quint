@@ -24734,7 +24734,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future spell attack object-target damage owner; future spell damage roll owners; future ongoing spell damage owner; future reaction spell damage owner",
-          "reason": "Spell attacks against objects are rejected before a damage roll hole exists, so there is no roll to offer the modifier on.; Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper.; Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier.; Reaction spell damage resolves through reaction owners that don't yet offer the modifier.",
+          "reason": "The object-target spell attack owner opens a damage roll hole but doesn't offer the modifier, and it rejects a fill that names one, until it offers it through the shared resolution helper.; Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper.; Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier.; Reaction spell damage resolves through reaction owners that don't yet offer the modifier.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
