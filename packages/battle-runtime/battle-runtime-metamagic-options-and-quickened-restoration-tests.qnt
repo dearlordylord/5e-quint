@@ -309,8 +309,11 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           assert(quickenedCast.sorceryPointsRemaining == 1),
           assert(empoweredAlreadyCast.finalDamageTotal == 16),
           assert(empoweredAlreadyCast.sorceryPointsRemaining == 4),
-          assert(twoCastMetamagics.finalDamageTotal == 16),
-          assert(twoCastMetamagics.sorceryPointsRemaining == 4),
+          // Seeking Spell doesn't count toward the one-option limit
+          // (ASSUMPTIONS.md A94), so Empowered Spell joins Quickened and
+          // Seeking for 4 Sorcery Points.
+          assert(twoCastMetamagics.finalDamageTotal == 9),
+          assert(twoCastMetamagics.sorceryPointsRemaining == 0),
           assert(quickenedCastCombinedUnaffordable.finalDamageTotal == 16),
           assert(quickenedCastCombinedUnaffordable.sorceryPointsRemaining == 2),
         }
@@ -686,8 +689,11 @@ module battleRuntimeMetamagicOptionAndQuickenedRestorationTests {
           assert(quickenedCast.sorceryPointsRemaining == 1),
           assert(seekingAlreadyCast.finalTotal == 5),
           assert(seekingAlreadyCast.sorceryPointsRemaining == 4),
-          assert(twoCastMetamagics.finalTotal == 5),
-          assert(twoCastMetamagics.sorceryPointsRemaining == 4),
+          // Empowered Spell doesn't count toward the one-option limit
+          // (ASSUMPTIONS.md A94), so Seeking Spell joins Quickened and
+          // Empowered for 4 Sorcery Points.
+          assert(twoCastMetamagics.hit),
+          assert(twoCastMetamagics.sorceryPointsRemaining == 0),
           assert(quickenedCastCombinedUnaffordable.finalTotal == 5),
           assert(quickenedCastCombinedUnaffordable.sorceryPointsRemaining == 2),
         }

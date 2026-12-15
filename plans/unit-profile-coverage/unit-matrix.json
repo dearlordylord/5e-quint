@@ -35538,9 +35538,9 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "future combined cast-time Metamagic owner",
-              "reason": "Each cast-time Metamagic option's support gate admits only a spell that uses that option alone, so a pair of cast-time options is rejected as unsupported for the spell procedure even though the raised limit admits it. A sibling owner must compose the cast-time option effects with per-pair evidence."
+              "reason": "Each other cast-time Metamagic option's support gate admits only a spell that uses that option alone (Careful and Heightened share one save gate), so such a pair is rejected as unsupported for the spell procedure even though the raised limit admits it. A sibling owner must compose the cast-time option effects with per-pair evidence."
             },
-            "mechanic": "Two Metamagic options chosen when the spell is cast (for example Quickened Spell with Distant Spell) applied to the same spell together."
+            "mechanic": "Other pairs of Metamagic options chosen when the spell is cast (for example Quickened Spell with Careful Spell) applied to the same spell together."
           }
         ],
         "profileIds": [
@@ -35558,7 +35558,7 @@
         "supportedMechanics": [
           "Sorcerer grants Sorcery Incarnate at level 7.",
           "With no Innate Sorcery uses left, the Sorcerer can still activate Innate Sorcery with its Bonus Action by spending 2 Sorcery Points from the shared Font of Magic point pool; the activation is offered only while the pool has 2 points, and a remaining use is spent first.",
-          "While Innate Sorcery is active, up to two Metamagic options can apply to each spell; Empowered Spell and Seeking Spell join on top of that limit."
+          "While Innate Sorcery is active, up to two Metamagic options can apply to each spell (Careful Spell with Heightened Spell on the same save); Empowered Spell and Seeking Spell join on top of that limit."
         ],
         "tag": "profile-subset-supported"
       },

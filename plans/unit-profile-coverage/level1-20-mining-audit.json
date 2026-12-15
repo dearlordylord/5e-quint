@@ -29468,7 +29468,7 @@
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
           "owner": "future combined cast-time Metamagic owner",
-          "reason": "Each cast-time Metamagic option's support gate admits only a spell that uses that option alone, so a pair of cast-time options is rejected as unsupported for the spell procedure even though the raised limit admits it. A sibling owner must compose the cast-time option effects with per-pair evidence.",
+          "reason": "Each other cast-time Metamagic option's support gate admits only a spell that uses that option alone (Careful and Heightened share one save gate), so such a pair is rejected as unsupported for the spell procedure even though the raised limit admits it. A sibling owner must compose the cast-time option effects with per-pair evidence.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

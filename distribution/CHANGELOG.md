@@ -102,9 +102,11 @@ resourceUnitId, points: { kind: "equal_to_spent_spell_slot_level" } }` or
   activation only while the pool has enough points, and spends a use first
   when one is left. Empowered Spell and Seeking Spell no longer count toward
   the Metamagic options on a spell (ASSUMPTIONS.md A94), so either can join a
-  spell that already used another option even when two are allowed. Two options chosen when casting
-  (such as Quickened Spell with Distant Spell) still can't apply to the same
-  spell. The persisted procedure execution `ongoingFeatureConditionImmunity`
+  spell that already used another option even when two are allowed. Careful
+  Spell and Heightened Spell can now apply to the same save together (their
+  selections were exclusive before); other pairs of options chosen when
+  casting (such as Quickened Spell with Distant Spell) still can't apply to
+  the same spell. The persisted procedure execution `ongoingFeatureConditionImmunity`
   becomes `{ kind: "ongoingFeatureAugment", ongoingFeatureRef, additions }`;
   saved battles and Play Session continuations that hold one must be migrated
   by hand.
