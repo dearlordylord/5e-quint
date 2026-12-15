@@ -2360,8 +2360,9 @@ function isClassFeatureAcquisitionChoiceUnit(
 
 /**
  * The Unit the battle runs for a class feature whose option was chosen when
- * the feature was gained. A chosen on-hit trigger takes the place of the
- * choice (SRD 5.2.1 classes.md: Blessed Strikes, Elemental Fury). A passive
+ * the feature was gained. A chosen on-hit trigger, cantrip damage modifier or
+ * composite takes the place of the choice (SRD 5.2.1 classes.md: Blessed
+ * Strikes, Elemental Fury, Potent Spellcasting, Elemental Affinity). A passive
  * option stays with the character build, which folds its grants in.
  */
 export function battleUnitForSelectedFeatureOption<

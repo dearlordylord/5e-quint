@@ -76,6 +76,7 @@ import type {
 import type { SELF_RESTORATION_CONDITIONS } from "@dnd/shared/game-facts";
 import {
   type ChargePoolResource,
+  type ClassSpellSchoolSpellFilter,
   type CreatureType,
   type DamageType,
   type DruidCircleLandChoice,
@@ -694,10 +695,7 @@ export type CharacterSheetSelfRestoration = {
 export type CharacterSheetEmpoweredEvocation = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly spellSourceUnitId: UnitRecord["id"];
-  readonly school: Extract<
-    SpellDamageRollAbilityModifierMechanics["spellFilter"],
-    { readonly kind: "class_spell_school" }
-  >["school"];
+  readonly school: ClassSpellSchoolSpellFilter["school"];
   readonly damageRollAbility: SpellDamageRollAbilityModifierMechanics["ability"];
   readonly damageRollCount: SpellDamageRollAbilityModifierMechanics["damageRollCount"];
   readonly damageRollModifier: AbilityModifier;

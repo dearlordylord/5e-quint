@@ -12,6 +12,7 @@ import {
   type AbilityModifier,
 } from "@dnd/shared/types";
 import type {
+  ClassSpellSchoolSpellFilter,
   DamageType,
   DruidCircleLandChoice,
   SpellDamageRollAbilityModifierMechanics,
@@ -232,13 +233,14 @@ export function removeSelfRestorationConditionAtTurnEnd<
 
 type ClassSpellSchoolDamageRollModifier = {
   readonly mechanics: SpellDamageRollAbilityModifierMechanics;
-  readonly spellFilter: Extract<
-    SpellDamageRollAbilityModifierMechanics["spellFilter"],
-    { readonly kind: "class_spell_school" }
-  >;
+  readonly spellFilter: ClassSpellSchoolSpellFilter;
 };
 
-/** A spell damage roll modifier that names a class's spells of one school. */
+/**
+ * A spell damage roll modifier that names a class's spells of one school,
+ * with its filter narrowed. Kept out of its caller to hold that caller's
+ * cyclomatic complexity at its baseline.
+ */
 function classSpellSchoolDamageRollModifier(
   mechanics: CharacterSheetClassFeatureFacts["mechanics"],
 ): ClassSpellSchoolDamageRollModifier | null {

@@ -6550,10 +6550,17 @@ type ClassFeatureAcquisitionChoiceMechanics = Extract<
 >;
 
 /**
+ * Passive grant kinds that no build path folds in: the battle reads them from
+ * the retained feature itself, so a level-up need not carry them.
+ */
+const RETAINED_FEATURE_PASSIVE_GRANT_KINDS = ["grant_resistance"] as const;
+
+/**
  * Whether a choice source is a class feature acquisition choice whose every
  * option is retained in the build as a selected class choice (an on-hit
- * trigger or a cantrip damage modifier), rather than folded in as passive
- * grants. Such a choice can be gained on a class level-up as it stands.
+ * trigger, a damage modifier, or a composite of those), and whose options
+ * carry no passive grant that the build would have to fold in. Such a choice
+ * can be gained on a class level-up as it stands.
  */
 export function isRetainedClassFeatureAcquisitionChoice(
   source: Pick<UnitChoiceSelection["source"], "unitId" | "choiceKey">,
@@ -6565,7 +6572,15 @@ export function isRetainedClassFeatureAcquisitionChoice(
   );
   return (
     mechanics !== undefined &&
-    mechanics.options.every(isRetainedClassFeatureAcquisitionOption)
+    mechanics.options.every(
+      (option) =>
+        isRetainedClassFeatureAcquisitionOption(option) &&
+        classFeatureAcquisitionOptionPassiveGrants(option).every((grant) =>
+          RETAINED_FEATURE_PASSIVE_GRANT_KINDS.some(
+            (kind) => kind === grant.kind,
+          ),
+        ),
+    )
   );
 }
 

@@ -965,6 +965,11 @@ export type PreparedSpellListExpansionMechanics = Schema.Schema.Type<
 export type SpellDamageRollAbilityModifierMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.SpellDamageRollAbilityModifierMechanicsSchema
 >;
+/** A spell damage roll modifier's filter naming one class's spells of one school. */
+export type ClassSpellSchoolSpellFilter = Extract<
+  SpellDamageRollAbilityModifierMechanics["spellFilter"],
+  { readonly kind: "class_spell_school" }
+>;
 export type RiderExpiry = Schema.Schema.Type<
   typeof SurfaceSchema.RiderExpirySchema
 >;

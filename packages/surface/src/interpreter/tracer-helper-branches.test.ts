@@ -167,6 +167,33 @@ describe("Surface trace helper branches", () => {
     for (const fact of facts) expect(labels).toContain(fact);
   });
 
+  test("traces each part of a composite acquisition option under its option id", () => {
+    const unit = srdUnitCollection.units.find(
+      (candidate) => candidate.id === "sorcerer_elemental_affinity",
+    );
+    if (unit?.kind !== "class_feature")
+      throw new Error("Missing Elemental Affinity fixture");
+    const nodes: TraceNode[] = [];
+    const edges: TraceEdge[] = [];
+    const [choiceId] = traceClassFeatureMechanics(
+      unit.mechanics,
+      nodes,
+      edges,
+      idGen(),
+    );
+    const fireTargets = edges
+      .filter((edge) => edge.from === choiceId && edge.relation === "fire")
+      .map((edge) => nodes.find((node) => node.id === edge.to));
+    expect(fireTargets.map((node) => node?.atomKind)).toEqual([
+      "grant",
+      "spell_damage_roll_ability_modifier",
+    ]);
+    expect(fireTargets[1]?.label).toBe(
+      "spell_damage_roll_ability_modifier\ndeals fire\ncha to 1 damage roll",
+    );
+    expect(edges.filter((edge) => edge.from === choiceId)).toHaveLength(10);
+  });
+
   test("omits an unconfigured Pact Slot recovery upgrade from the trace", () => {
     const unit = srdUnitCollection.units.find(
       (candidate) => candidate.id === "warlock_magical_cunning",
