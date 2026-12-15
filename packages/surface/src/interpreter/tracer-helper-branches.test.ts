@@ -155,6 +155,13 @@ describe("Surface trace helper branches", () => {
         "2 Metamagic options per spell while active",
       ],
     ],
+    [
+      "cleric_sear_undead",
+      [
+        "cleric_turn_undead",
+        "optional roll: wis modifier d8 (min 1) radiant damage to each creature that fails the save",
+      ],
+    ],
   ] as const)("traces %s's resource facts", (unitId, facts) => {
     const unit = srdUnitCollection.units.find(
       (candidate) => candidate.id === unitId,

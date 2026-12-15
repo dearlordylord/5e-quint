@@ -227,6 +227,16 @@ const AbilityModifierCapSchema = Schema.Struct({
   minimum: exactOptional(Schema.Finite),
 });
 
+/**
+ * A count set by an ability modifier, never below the minimum: how many
+ * creatures Turn Undead's user may pick, or how many dice Sear Undead rolls.
+ */
+const AbilityModifierCountSchema = Schema.Struct({
+  kind: Schema.Literal("ability_modifier"),
+  ability: AbilitySchema,
+  minimum: PositiveIntegerSchema,
+});
+
 const FixedCountCapSchema = Schema.Struct({
   kind: Schema.Literal("fixed"),
   uses: Schema.Finite,
@@ -2094,11 +2104,7 @@ const MagicActionSaveGatedConditionTargetSelectionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("visible_creatures_within_range"),
     rangeFeet: PositiveIntegerSchema,
-    count: Schema.Struct({
-      kind: Schema.Literal("ability_modifier"),
-      ability: AbilitySchema,
-      minimum: PositiveIntegerSchema,
-    }),
+    count: AbilityModifierCountSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("chosen_creatures_of_type_within_range"),
@@ -2698,11 +2704,7 @@ export const FeatureAugmentAdditionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("optional_damage_roll_on_failed_save"),
     dice: Schema.Struct({
-      count: Schema.Struct({
-        kind: Schema.Literal("ability_modifier"),
-        ability: AbilitySchema,
-        minimum: PositiveIntegerSchema,
-      }),
+      count: AbilityModifierCountSchema,
       dieSize: DamageDieSizeSchema,
     }),
     damageType: DamageTypeSchema,
