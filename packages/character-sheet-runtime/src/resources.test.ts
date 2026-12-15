@@ -417,45 +417,15 @@ describe("Character Sheet runtime / resources", () => {
 
   test.each([
     {
-      name: "Spell Slot recovery",
+      name: "resource recovery",
       use: {
-        tag: "spellSlotRecovery",
+        tag: "resourceRecovery",
         featureUnitId: authoredUnitId("wizard_arcane_recovery"),
         usedSinceLongRest: true,
         count: 1,
       },
       message:
-        "Spell Slot recovery use must contain exactly tag, feature Unit id, and Long Rest use flag.",
-    },
-    {
-      name: "Magical Cunning",
-      use: {
-        tag: "magicalCunning",
-        usedSinceLongRest: true,
-        count: 1,
-      },
-      message:
-        "Character Sheet rest feature use state must contain exactly tag and Long Rest use flag.",
-    },
-    {
-      name: "Uncanny Metabolism",
-      use: {
-        tag: "uncannyMetabolism",
-        usedSinceLongRest: true,
-        count: 1,
-      },
-      message:
-        "Character Sheet rest feature use state must contain exactly tag and Long Rest use flag.",
-    },
-    {
-      name: "Sorcerous Restoration",
-      use: {
-        tag: "sorcerousRestoration",
-        usedSinceLongRest: true,
-        count: 1,
-      },
-      message:
-        "Character Sheet rest feature use state must contain exactly tag and Long Rest use flag.",
+        "Resource recovery use must contain exactly tag, feature Unit id, and Long Rest use flag.",
     },
     {
       name: "spell recipient rest lockout",
@@ -928,7 +898,11 @@ describe("Character Sheet runtime / resources", () => {
       },
     ]);
     expect(shortRested.restFeatureUses).toEqual([
-      { tag: "sorcerousRestoration", usedSinceLongRest: true },
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("sorcerer_sorcerous_restoration"),
+        usedSinceLongRest: true,
+      },
     ]);
     expect(
       requireSuccess(
@@ -980,7 +954,7 @@ describe("Character Sheet runtime / resources", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Sorcerous Restoration cannot recover more than half Sorcerer level rounded down.",
+          "Sorcerous Restoration cannot recover more than the feature's half class level cap.",
       },
     });
 
@@ -1052,7 +1026,8 @@ describe("Character Sheet runtime / resources", () => {
         unitLibrary,
         restFeatureUses: [
           {
-            tag: "uncannyMetabolism",
+            tag: "resourceRecovery",
+            featureUnitId: authoredUnitId("monk_uncanny_metabolism"),
             usedSinceLongRest: true,
           },
         ],
@@ -1108,7 +1083,11 @@ describe("Character Sheet runtime / resources", () => {
     );
 
     expect(shortRested.restFeatureUses).toEqual([
-      { tag: "uncannyMetabolism", usedSinceLongRest: true },
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("monk_uncanny_metabolism"),
+        usedSinceLongRest: true,
+      },
     ]);
     expect(
       requireSuccess(characterSheetResources(shortRested, unitLibrary)),
@@ -1171,7 +1150,11 @@ describe("Character Sheet runtime / resources", () => {
     expect(characterSheetTempHp(recovered)).toBe(3);
     expect(recovered.resourceExpenditures).toEqual([]);
     expect(recovered.restFeatureUses).toEqual([
-      { tag: "uncannyMetabolism", usedSinceLongRest: true },
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("monk_uncanny_metabolism"),
+        usedSinceLongRest: true,
+      },
     ]);
     expect(
       requireSuccess(
@@ -1225,7 +1208,11 @@ describe("Character Sheet runtime / resources", () => {
     expect(characterSheetCurrentHp(capped)).toBe(33);
     expect(capped.resourceExpenditures).toEqual([]);
     expect(capped.restFeatureUses).toEqual([
-      { tag: "uncannyMetabolism", usedSinceLongRest: true },
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("monk_uncanny_metabolism"),
+        usedSinceLongRest: true,
+      },
     ]);
   });
 
@@ -1287,7 +1274,8 @@ describe("Character Sheet runtime / resources", () => {
       unitLibrary,
       restFeatureUses: [
         {
-          tag: "uncannyMetabolism",
+          tag: "resourceRecovery",
+          featureUnitId: authoredUnitId("monk_uncanny_metabolism"),
           usedSinceLongRest: true,
         },
       ],
@@ -1297,7 +1285,7 @@ describe("Character Sheet runtime / resources", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Uncanny Metabolism rest feature use requires the Monk Uncanny Metabolism feature.",
+          "Resource recovery use state requires an earned recovery limited until a Long Rest.",
       },
     });
   });

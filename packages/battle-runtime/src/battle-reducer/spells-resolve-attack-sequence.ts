@@ -36,6 +36,10 @@ import {
   maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
+import {
+  creaturesDealtDamage,
+  settleCantripDamageTemporaryHitPoints,
+} from "./cantrip-damage-temporary-hit-points.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
@@ -127,6 +131,7 @@ import type {
   SpellAttackSequencePartFillSet,
 } from "./spells-resolve-fill-set.ts";
 import { spellFillSet } from "./spells-resolve-fill-set.ts";
+import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
 import {
   spellCastingTimeResourceForSpellCast,
   spendSpellCastResources,
@@ -317,8 +322,29 @@ function settleSpellAttackSequenceCast(
   if (spent.tag !== "resolved") {
     return spent;
   }
-  const afterDamageReactionWindow = openAfterDamageSequenceInterruptWindow({
+  const granted = settleCantripDamageTemporaryHitPoints({
     state: spent.state,
+    checkpointState: input.input.state,
+    subject: input.input.subject,
+    casterId: input.actorId,
+    procedure: input.invocation.procedure,
+    spellRuleFacts: input.invocation.spellRuleFacts,
+    damagedCreatureIds: creaturesDealtDamage(
+      afterDamageEvents.map(({ damagedId, damageAmount }) => ({
+        targetId: damagedId,
+        damageAmount,
+      })),
+    ),
+    fills: input.fillSet.cantripDamageTemporaryHitPoints,
+  });
+  if (granted.tag === "result") {
+    return retainSpellAttackSequenceProgress(
+      granted.result,
+      input.input.spellAttackSequenceProgress,
+    );
+  }
+  const afterDamageReactionWindow = openAfterDamageSequenceInterruptWindow({
+    state: granted.state,
     subject: input.input.subject,
     events: afterDamageEvents,
     objectDamages,
@@ -338,6 +364,19 @@ function settleSpellAttackSequenceCast(
       afterDamageReactionWindow.objectDamages,
     ),
   };
+}
+
+/**
+ * A hole asked after every part of a resumed sequence hands back the progress
+ * it resumed from, so the answer replays the sequence from that part.
+ */
+function retainSpellAttackSequenceProgress(
+  result: BattleResolutionResult,
+  progress: BattleSpellAttackSequenceProgress | undefined,
+): BattleResolutionResult {
+  return result.tag === "needsHoles" && progress !== undefined
+    ? { ...result, spellAttackSequenceProgress: progress }
+    : result;
 }
 
 function retainPendingSpellAttackSequencePart(
@@ -935,8 +974,13 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   const hitUses = resolveHitUses(attackRolledState);
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;
-  /* v8 ignore start -- @preserve -- Malformed resolution input: a missed sequence attack emits no damage-roll hole. */
-  if (!hit && input.partFill.damageRoll !== undefined) {
+  const damageScale = spellAttackSequencePartDamageScale({
+    hit,
+    caster: postAttackHitUsesState.combatants.get(input.actorId),
+    invocation: input.invocation,
+  });
+  /* v8 ignore start -- @preserve -- Malformed resolution input: a sequence attack that deals no damage emits no damage-roll hole. */
+  if (damageScale === null && input.partFill.damageRoll !== undefined) {
     const partName = spellAttackSequencePartName();
     return invalidResult(
       input.input.state,
@@ -945,7 +989,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  if (!hit) {
+  if (damageScale === null) {
     return {
       tag: "resolved",
       state: postAttackHitUsesState,
@@ -983,7 +1027,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     target,
     input.invocation,
     input.partFill.damageRoll,
-    "full",
+    damageScale,
     spellMarkedDamageRiders,
     critical,
   );
@@ -1193,6 +1237,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       linkedDefenseResistanceDamageShareConcentrationSavingThrows:
         input.fillSet.concentrationSavingThrows,
       damageDisposition,
+      saveDamageResult: damageScale,
       spellMarkedDamageRiders,
       spellDamageReductionRoll: spellReductionRoll,
       spellDamageReductionRollHoleForReduction: spellReductionRollHoleForPart,
@@ -1258,6 +1303,29 @@ function resolveSpellAttackSequenceCreaturePart(input: {
           ],
     usedExtraFillHoleIds,
   };
+}
+
+/**
+ * How much of its damage one sequence attack deals to a creature: all of it on
+ * a hit; half of it on a miss when one of the caster's features says so, as
+ * Potent Cantrip does for each Eldritch Blast beam; otherwise none.
+ */
+function spellAttackSequencePartDamageScale(input: {
+  readonly hit: boolean;
+  readonly caster: BattleCreatureState | undefined;
+  readonly invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "spellAttackSequence" }
+  >;
+}): "full" | "half" | null {
+  if (input.hit) return "full";
+  return spellOutcomeHalfDamageApplies({
+    caster: input.caster,
+    event: "attackMissed",
+    spell: input.invocation,
+  })
+    ? "half"
+    : null;
 }
 
 function isResolvedSpellAttackSequencePart(

@@ -8351,11 +8351,11 @@
       "sourceRecordPath": "packages/surface/content/sorcerer_font_of_magic.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted",
+          "battleReadinessStatus": "owner-evidence-required",
           "catalogAdmissionState": "installed",
           "category": "class feature",
           "concept": "Sorcerer Font of Magic",
-          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "finalDisposition": "catalog-installed-owner-evidence-required",
           "id": "srd521:classes:level-2:class-feature-grant:sorcerer_font_of_magic",
           "levelBand": "level-2",
           "rowKind": "class-feature-grant",
@@ -8407,6 +8407,44 @@
       "status": "closed-outside-battle-runtime-boundary",
       "strictTargetClosed": true,
       "unitId": "sorcerer_metamagic"
+    },
+    {
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
+        "outside-battle-runtime"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "A sibling Metamagic governor owner must consume the existing Innate Sorcery active ongoing feature occurrence and the selected sorcerer_metamagic option facts to allow up to two Metamagic options on each spell while Innate Sorcery is active, while still enforcing known-option, affordability, option-specific support, and explicit stacking rules.",
+      "selectedIdentity": {
+        "owner": "unit-feature.activation-alternate-cost",
+        "reason": "This record only adds a point-pool cost to the existing Innate Sorcery activation. Its source-scoped runtime witnesses cover that cost; Innate Sorcery's own selected-identity evidence covers the activated feature's invocation.",
+        "status": "not-applicable"
+      },
+      "sourceRecordPath": "packages/surface/content/sorcerer_sorcery_incarnate.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "class feature",
+          "concept": "Sorcerer Sorcery Incarnate",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:level-7:class-feature-grant:sorcerer_sorcery_incarnate",
+          "levelBand": "level-7",
+          "rowKind": "class-feature-grant",
+          "source": {
+            "lineEnd": 7713,
+            "lineStart": 7708,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-outside-battle-runtime-boundary",
+      "strictTargetClosed": true,
+      "unitId": "sorcerer_sorcery_incarnate"
     },
     {
       "catalogStatus": "installed",
@@ -10079,7 +10117,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 209,
+      "count": 212,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10120,6 +10158,7 @@
         "chromatic_orb",
         "cleric_ability_score_improvement_l4",
         "cleric_blessed_healer",
+        "cleric_blessed_strikes",
         "cleric_channel_divinity",
         "cleric_disciple_of_life",
         "cleric_divine_order",
@@ -10137,9 +10176,11 @@
         "dragons_breath",
         "druid_ability_score_improvement_l4",
         "druid_circle_of_the_land_spells",
+        "druid_elemental_fury",
         "druid_lands_aid",
         "druid_natural_recovery",
         "druid_primal_order",
+        "druid_wild_resurgence",
         "eldritch_blast",
         "enhance_ability",
         "ensnaring_strike",
@@ -10390,7 +10431,7 @@
       ]
     },
     {
-      "count": 44,
+      "count": 45,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -10433,6 +10474,7 @@
         "rogue_reliable_talent",
         "sleet_storm",
         "sorcerer_metamagic",
+        "sorcerer_sorcery_incarnate",
         "spirit_guardians",
         "stinking_cloud",
         "stoneskin",
@@ -10493,27 +10535,28 @@
   "metrics": {
     "productReadiness": {
       "denominator": 1070,
-      "numerator": 1070,
-      "percent": "100%",
+      "numerator": 1068,
+      "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 652,
-        "accepted-no-battle-effect": 418
+        "accepted": 654,
+        "accepted-no-battle-effect": 414,
+        "owner-evidence-required": 2
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 139,
-      "numerator": 127,
+      "denominator": 140,
+      "numerator": 128,
       "percent": "91.4%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 139,
-      "numerator": 139,
+      "denominator": 140,
+      "numerator": 140,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 206,
-      "numerator": 164,
-      "percent": "79.6%"
+      "denominator": 209,
+      "numerator": 165,
+      "percent": "78.9%"
     },
     "strictFinalSupport": {
       "denominator": 387,
@@ -10521,13 +10564,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 362,
-      "numerator": 209,
-      "percent": "57.7%"
+      "denominator": 366,
+      "numerator": 212,
+      "percent": "57.9%"
     },
     "strictTargetClosure": {
-      "denominator": 362,
-      "numerator": 362,
+      "denominator": 366,
+      "numerator": 366,
       "percent": "100%"
     }
   },
@@ -10644,47 +10687,6 @@
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Blessed Strikes selected-option owner plus unit-feature weapon-hit damage rider and cantrip damage ability-modifier owners",
-              "reason": "A future owner must represent the character's Blessed Strikes option choice as a durable selected feature fact, admit Divine Strike through a generic optional once-per-turn weapon-hit damage rider with caller-chosen Necrotic or Radiant damage, and admit Potent Spellcasting through a generic Cleric-cantrip damage ability-modifier owner. The closure must not store both options as simultaneously executable, collapse the option into inert metadata, copy selected cantrip or weapon damage state, or dispatch on Cleric, Blessed Strikes, Divine Strike, Potent Spellcasting, spell names, or class names in reducers.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Cleric Blessed Strikes",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-7",
-            "rowId": "srd521:classes:level-7:class-feature-grant:cleric_blessed_strikes",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-7 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Cleric Blessed Strikes",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-7:class-feature-grant:cleric_blessed_strikes",
-            "levelBand": "level-7",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 2246,
-              "lineStart": 2239,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "cleric_blessed_strikes"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
               "kind": "resource-option-rider-boundary",
               "owner": "future Turn Undead Channel Divinity option execution owner",
               "reason": "SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule.",
@@ -10786,88 +10788,6 @@
           }
         ],
         "unitId": "create_or_destroy_water"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Elemental Fury selected-option owner plus cantrip damage ability-modifier, weapon-hit damage rider, and Wild Shape active-form attack rider owners",
-              "reason": "A future owner must represent the character's Elemental Fury option choice as a durable selected feature fact, admit Potent Spellcasting through a generic Druid-cantrip damage ability-modifier owner, and admit Primal Strike through a generic optional once-per-turn attack-hit damage rider that consumes either existing weapon-hit facts or existing active Wild Shape Beast form attack facts with caller-chosen Cold, Fire, Lightning, or Thunder damage. The closure must not store both options as simultaneously executable, collapse the option into inert metadata, copy Wild Shape form or attack identity state, reimplement Wild Shape attack projection, or dispatch on Druid, Elemental Fury, Potent Spellcasting, Primal Strike, Beast form, spell names, or class names in reducers.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Druid Elemental Fury",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-7",
-            "rowId": "srd521:classes:level-7:class-feature-grant:druid_elemental_fury",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-7 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Druid Elemental Fury",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-7:class-feature-grant:druid_elemental_fury",
-            "levelBand": "level-7",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 3613,
-              "lineStart": 3606,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "druid_elemental_fury"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "character-fact-and-runtime-detached-split",
-              "owner": "future character-sheet-runtime Wild Resurgence resource-restoration owner plus existing Druid Wild Shape and Spell Slot state owners",
-              "reason": "SRD Wild Resurgence lets a Druid once on each turn expend a Spell Slot with no action to regain one Wild Shape use only when no Wild Shape uses remain, and separately lets the Druid expend one Wild Shape use with no action to gain one level 1 Spell Slot once per Long Rest. The future Character Sheet owner must consume the existing druid_wild_shape use-count resource, existing Spell Slot state, and a Long Rest-cleared Wild Resurgence use marker instead of adding a battle action, duplicate Wild Shape pool, duplicate Spell Slot pool, or authored-identity dispatch.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Druid Wild Resurgence",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-5",
-            "rowId": "srd521:classes:level-5:class-feature-grant:druid_wild_resurgence",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-5 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Druid Wild Resurgence",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-5:class-feature-grant:druid_wild_resurgence",
-            "levelBand": "level-5",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 3605,
-              "lineStart": 3600,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "druid_wild_resurgence"
       },
       {
         "inventoryAccounting": [
@@ -11654,47 +11574,6 @@
           }
         ],
         "unitId": "sorcerer_elemental_affinity"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Innate Sorcery alternate-cost activation owner plus active-Innate-Sorcery Metamagic option-limit owner",
-              "reason": "A future owner must consume the selected Sorcery Incarnate source fact, the existing sorcerer_innate_sorcery Bonus Action activation/use-count owner, and the existing sorcerer_font_of_magic shared Sorcery Point point-pool bridge to offer the 2-Sorcery-Point activation only when no Innate Sorcery uses remain. A sibling Metamagic governor owner must consume the existing Innate Sorcery active ongoing feature occurrence and the selected sorcerer_metamagic option facts to allow up to two Metamagic options on each spell while Innate Sorcery is active, while still enforcing known-option, affordability, option-specific support, and explicit stacking rules. The closure must not restore Sorcery Points, create a Sorcery Incarnate-local Sorcery Point pool, duplicate Innate Sorcery active state, weaken unsupported Metamagic option rejection into inert labels, or dispatch on Sorcerer, Sorcery Incarnate, Innate Sorcery, Metamagic, or option authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Sorcerer Sorcery Incarnate",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-7",
-            "rowId": "srd521:classes:level-7:class-feature-grant:sorcerer_sorcery_incarnate",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-7 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Sorcerer Sorcery Incarnate",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-7:class-feature-grant:sorcerer_sorcery_incarnate",
-            "levelBand": "level-7",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 7713,
-              "lineStart": 7708,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "sorcerer_sorcery_incarnate"
       },
       {
         "decision": "catalog-only/no-runtime-profile",
@@ -15773,9 +15652,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 206,
-        "numerator": 164,
-        "percent": "79.6%"
+        "denominator": 209,
+        "numerator": 165,
+        "percent": "78.9%"
       }
     },
     "units": [
@@ -16864,6 +16743,59 @@
             "joinStatus": "mapped-open",
             "obligations": [
               {
+                "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
+                "runtime": "character-creation",
+                "status": "covered",
+                "title": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior"
+              }
+            ],
+            "profileId": "character-creation.class-feature-option-projection",
+            "profileKind": "character-creation",
+            "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.attack-damage-rider",
+            "profileKind": "persistent-effect",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+              "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.class-cantrip-damage-modifier",
+            "profileKind": "battle-procedure",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+            ]
+          }
+        ],
+        "unitId": "cleric_blessed_strikes"
+      },
+      {
+        "joinStatus": "mapped-open",
+        "profiles": [
+          {
+            "joinStatus": "mapped-open",
+            "obligations": [
+              {
                 "obligationId": "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
                 "runtime": "character-creation",
                 "status": "covered",
@@ -17362,6 +17294,59 @@
         "unitId": "druid_circle_of_the_land_spells"
       },
       {
+        "joinStatus": "mapped-open",
+        "profiles": [
+          {
+            "joinStatus": "mapped-open",
+            "obligations": [
+              {
+                "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
+                "runtime": "character-creation",
+                "status": "covered",
+                "title": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior"
+              }
+            ],
+            "profileId": "character-creation.class-feature-option-projection",
+            "profileKind": "character-creation",
+            "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.attack-damage-rider",
+            "profileKind": "persistent-effect",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+              "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.class-cantrip-damage-modifier",
+            "profileKind": "battle-procedure",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+            ]
+          }
+        ],
+        "unitId": "druid_elemental_fury"
+      },
+      {
         "joinStatus": "covered",
         "profiles": [
           {
@@ -17469,6 +17454,29 @@
           }
         ],
         "unitId": "druid_primal_order"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+              }
+            ],
+            "profileId": "character-sheet.class-feature-use-count-resource",
+            "profileKind": "character-sheet",
+            "qntOwners": [
+              "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+              "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+            ]
+          }
+        ],
+        "unitId": "druid_wild_resurgence"
       },
       {
         "joinStatus": "covered",
@@ -21791,18 +21799,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 271,
-      "numerator": 271,
+      "denominator": 275,
+      "numerator": 275,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 32,
-      "witness-present": 239
+      "not-applicable": 34,
+      "witness-present": 241
     },
     "rowsByStatus": {
-      "not-applicable": 32,
+      "not-applicable": 34,
       "not-required": 91,
-      "witness-present": 239
+      "witness-present": 241
     }
   },
   "sourceArtifacts": {
@@ -22395,8 +22403,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 9",
         "metrics": {
-          "denominator": 103,
-          "numerator": 103,
+          "denominator": 107,
+          "numerator": 107,
           "percent": "100%"
         },
         "rows": [
@@ -22611,6 +22619,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_cleric",
             "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/cleric_blessed_strikes.json",
+            "status": "installed",
+            "unitId": "cleric_blessed_strikes"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_cleric",
+            "ready": true,
             "relation": "class.featureGrants.level-8",
             "sourceRecordPath": "packages/surface/content/cleric_ability_score_improvement_l4.json",
             "status": "installed",
@@ -22660,6 +22677,24 @@
             "sourceRecordPath": "packages/surface/content/druid_ability_score_improvement_l4.json",
             "status": "installed",
             "unitId": "druid_ability_score_improvement_l4"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_druid",
+            "ready": true,
+            "relation": "class.featureGrants.level-5",
+            "sourceRecordPath": "packages/surface/content/druid_wild_resurgence.json",
+            "status": "installed",
+            "unitId": "druid_wild_resurgence"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_druid",
+            "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/druid_elemental_fury.json",
+            "status": "installed",
+            "unitId": "druid_elemental_fury"
           },
           {
             "kind": "class_feature",
@@ -23214,6 +23249,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_sorcerer",
             "ready": true,
+            "relation": "class.featureGrants.level-7",
+            "sourceRecordPath": "packages/surface/content/sorcerer_sorcery_incarnate.json",
+            "status": "installed",
+            "unitId": "sorcerer_sorcery_incarnate"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_sorcerer",
+            "ready": true,
             "relation": "class.featureGrants.level-8",
             "sourceRecordPath": "packages/surface/content/sorcerer_ability_score_improvement_l4.json",
             "status": "installed",
@@ -23329,7 +23373,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 103
+          "installed": 107
         }
       },
       {
@@ -23625,8 +23669,8 @@
       }
     ],
     "metrics": {
-      "denominator": 179,
-      "numerator": 179,
+      "denominator": 183,
+      "numerator": 183,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -23635,8 +23679,8 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 400,
     "groupsByClaimTag": {
-      "profile-subset-supported": 62,
-      "supported-profile": 209,
+      "profile-subset-supported": 63,
+      "supported-profile": 212,
       "unsupported-profile": 91
     },
     "groupsByStatus": {
@@ -23644,11 +23688,11 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 44,
+      "closed-outside-battle-runtime-boundary": 45,
       "closed-runtime-detached-table-adjudication": 88,
-      "supported-profile": 209
+      "supported-profile": 212
     },
-    "nonSupportedFrontier": 153,
-    "strictDenominator": 362
+    "nonSupportedFrontier": 154,
+    "strictDenominator": 366
   }
 }

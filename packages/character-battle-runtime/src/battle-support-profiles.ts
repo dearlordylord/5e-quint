@@ -293,23 +293,24 @@ function withBattleSupportProfiles(
       `Unknown Character Build Unit for battle initialization: ${unitRef.unitId}.`,
     );
   }
-  const resourceAdmission = characterBattleResourceAdmission(unitOption.value);
-  if (Result.isFailure(resourceAdmission)) {
-    return Result.fail(resourceAdmission.failure);
-  }
+  // The ref's Unit is the one the battle runs, a chosen on-hit option in place
+  // of its acquisition choice, so its resources are admitted from that Unit.
   const battleUnitRef = battleUnitRefWithSupportProfiles({
     unitRef,
     unit: unitOption.value,
     ...(classLevels === undefined ? {} : { classLevels }),
     ...(sourceFacts === undefined ? {} : { sourceFacts }),
   });
-  return Result.isFailure(battleUnitRef)
-    ? battleSupportProfileIssue(battleUnitRef.failure.message)
+  if (Result.isFailure(battleUnitRef)) {
+    return battleSupportProfileIssue(battleUnitRef.failure.message);
+  }
+  const resourceAdmission = characterBattleResourceAdmission(
+    battleUnitRef.success.unit,
+  );
+  return Result.isFailure(resourceAdmission)
+    ? Result.fail(resourceAdmission.failure)
     : Result.succeed({
-        battleUnitRef: {
-          ...battleUnitRef.success,
-          unit: unitOption.value,
-        },
+        battleUnitRef: battleUnitRef.success,
         battleResourceAdmission: resourceAdmission.success,
       });
 }

@@ -172,11 +172,32 @@ module attackOutcomeTriggerCoreExamples {
     anyOf: [strengthAttackOnYourTurn],
   }
 
-  // A Wild Shape form's Bite: a stat block's own attack, neither a weapon nor
-  // an Unarmed Strike.
+  // A monster's Bite: a stat block's own attack, neither a weapon, an Unarmed
+  // Strike nor a Wild Shape form's attack.
   pure val statBlockBiteOnACreature: AttackOutcomeFacts = {
     ...meleeWeaponAttackOnACreature,
     madeWith: MadeWithStatBlockAttack,
+  }
+
+  // The Bite of the Beast form a Druid assumed with Wild Shape.
+  pure val wildShapeFormBiteOnACreature: AttackOutcomeFacts = {
+    ...meleeWeaponAttackOnACreature,
+    madeWith: MadeWithWildShapeFormAttack,
+  }
+
+  // Primal Strike: "when you hit a creature with an attack roll using a weapon
+  // or a Beast form's attack in Wild Shape", "once on each of your turns".
+  pure val primalStrikeTrigger: AttackOutcomeTrigger = {
+    on: AttackHit,
+    anyOf: [
+      { ...weaponHitOnACreature, turn: OnlyAttackTurn(AttackersTurn) },
+      {
+        ...unconstrainedFacets,
+        attackSource: OnlyAttackSource(WildShapeFormAttack),
+        target: OnlyAttackTarget(CreatureTarget),
+        turn: OnlyAttackTurn(AttackersTurn),
+      },
+    ],
   }
 
   // Fire Bolt's ranged spell attack on a creature.
@@ -523,6 +544,22 @@ module attackOutcomeTriggerCoreExamples {
       { ...unconstrainedFacets, weaponMastery: OnlyWeaponMastery(NoWeaponMastery) },
       statBlockBiteOnACreature,
     )),
+  }
+
+  run aWildShapeFormAttackMatchesAFilterNamingItsSource = all {
+    assert(attackOutcomeTriggerFires(primalStrikeTrigger, AttackHit, wildShapeFormBiteOnACreature)),
+    assert(attackOutcomeTriggerFires(primalStrikeTrigger, AttackHit, meleeWeaponAttackOnACreature)),
+    assert(not(attackOutcomeTriggerFires(primalStrikeTrigger, AttackHit, statBlockBiteOnACreature))),
+    assert(not(attackOutcomeTriggerFires(primalStrikeTrigger, AttackHit, unarmedStrikeOnACreature))),
+    assert(not(attackOutcomeTriggerFires(
+      primalStrikeTrigger,
+      AttackHit,
+      { ...wildShapeFormBiteOnACreature, turn: AnotherTurn },
+    ))),
+    // A filter naming a weapon or an Unarmed Strike doesn't match it.
+    assert(not(attackOutcomeTriggerFires(savageAttackerTrigger, AttackHit, wildShapeFormBiteOnACreature))),
+    assert(not(attackOutcomeTriggerFires(stunningStrikeTrigger, AttackHit, wildShapeFormBiteOnACreature))),
+    assert(attackOutcomeTriggerFires(frenzyTrigger, AttackHit, wildShapeFormBiteOnACreature)),
   }
 
   run aSpellAttackMatchesOnlyAFilterNamingNoSource = all {

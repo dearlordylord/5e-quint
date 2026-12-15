@@ -399,7 +399,7 @@ function arcaneRecoverySheet(input: {
       restFeatureUses: input.arcaneRecoveryUsedSinceLongRest
         ? [
             {
-              tag: "spellSlotRecovery",
+              tag: "resourceRecovery",
               featureUnitId: authoredUnitId("wizard_arcane_recovery"),
               usedSinceLongRest: true,
             },
@@ -537,7 +537,7 @@ function expectArcaneRecoveryUsedSinceLongRest<const TExpected extends boolean>(
 ): TExpected {
   const usedSinceLongRest = sheet.restFeatureUses.some(
     (use) =>
-      use.tag === "spellSlotRecovery" &&
+      use.tag === "resourceRecovery" &&
       use.featureUnitId === "wizard_arcane_recovery" &&
       use.usedSinceLongRest,
   );

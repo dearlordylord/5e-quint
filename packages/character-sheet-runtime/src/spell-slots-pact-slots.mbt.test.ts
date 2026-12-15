@@ -993,11 +993,13 @@ function projectFromSheet(input: {
     pactSlotExpended: pactSlots?.expended ?? 0,
     arcaneRecoveryUsedSinceLongRest: input.sheet.restFeatureUses.some(
       (use) =>
-        use.tag === "spellSlotRecovery" &&
+        use.tag === "resourceRecovery" &&
         use.featureUnitId === "wizard_arcane_recovery",
     ),
     magicalCunningUsedSinceLongRest: input.sheet.restFeatureUses.some(
-      (use) => use.tag === "magicalCunning",
+      (use) =>
+        use.tag === "resourceRecovery" &&
+        use.featureUnitId === "warlock_magical_cunning",
     ),
     replayIndex: input.replayIndex,
   });

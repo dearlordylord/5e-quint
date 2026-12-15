@@ -10,6 +10,7 @@ import {
   ATTACK_WEAPON_MASTERIES,
   ATTACK_WEAPON_PROPERTIES,
   ATTACK_WEAPON_USAGES,
+  NON_WEAPON_FILTER_ATTACK_SOURCES,
   type AttackOutcomeTrigger,
 } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 
@@ -45,24 +46,27 @@ export interface WeaponAttackOutcomeFacetFieldSchemas extends Readonly<
   typeof WeaponAttackOutcomeFacetFields
 > {}
 
-const UnarmedStrikeAttackOutcomeFacetFields = {
+const NonWeaponAttackOutcomeFacetFields = {
   ...commonAttackOutcomeFacetFields,
-  attackSource: Schema.Literal("unarmedStrike"),
+  attackSource: Schema.Literals(NON_WEAPON_FILTER_ATTACK_SOURCES),
   weaponMastery: Schema.optionalKey(Schema.Literal("none")),
   weaponCategory: Schema.optionalKey(Schema.Never),
   weaponUsage: Schema.optionalKey(Schema.Never),
   weaponProperties: Schema.optionalKey(Schema.Never),
 } as const;
 
-/** The fields of a trigger alternative that names an Unarmed Strike. */
-export interface UnarmedStrikeAttackOutcomeFacetFieldSchemas extends Readonly<
-  typeof UnarmedStrikeAttackOutcomeFacetFields
+/**
+ * The fields of a trigger alternative that names an Unarmed Strike or a Wild
+ * Shape form's attack.
+ */
+export interface NonWeaponAttackOutcomeFacetFieldSchemas extends Readonly<
+  typeof NonWeaponAttackOutcomeFacetFields
 > {}
 
 const WeaponAttackOutcomeFacetsSchema: Schema.Struct<WeaponAttackOutcomeFacetFieldSchemas> =
   Schema.Struct(WeaponAttackOutcomeFacetFields);
-const UnarmedStrikeAttackOutcomeFacetsSchema: Schema.Struct<UnarmedStrikeAttackOutcomeFacetFieldSchemas> =
-  Schema.Struct(UnarmedStrikeAttackOutcomeFacetFields);
+const NonWeaponAttackOutcomeFacetsSchema: Schema.Struct<NonWeaponAttackOutcomeFacetFieldSchemas> =
+  Schema.Struct(NonWeaponAttackOutcomeFacetFields);
 
 const AttackOutcomeTriggerExecutionFields = {
   on: Schema.Literals(ATTACK_OUTCOME_EVENTS),
@@ -70,7 +74,7 @@ const AttackOutcomeTriggerExecutionFields = {
     anyOf: Schema.NonEmptyArray(
       Schema.Union([
         WeaponAttackOutcomeFacetsSchema,
-        UnarmedStrikeAttackOutcomeFacetsSchema,
+        NonWeaponAttackOutcomeFacetsSchema,
       ]),
     ),
   }),

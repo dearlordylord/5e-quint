@@ -17,11 +17,14 @@ let uncannyMetabolism =
       , kind = "class_feature"
       , mechanics =
           { family = "initiative_focus_recovery"
-          , trigger = { kind = "roll_initiative" }
-          , optional = True
           , recovery =
-              { kind = "recover_all_expended_uses"
-              , resourceUnitId = "monk_monks_focus"
+              { when = { kind = "roll_initiative" }
+              , optional = True
+              , recovers =
+                  { kind = "all_expended_uses"
+                  , resourceUnitId = "monk_monks_focus"
+                  }
+              , limit = { kind = "once_until_rest_finished", rest = "long" }
               }
           , healing =
               { kind = "heal_hp"
@@ -31,7 +34,6 @@ let uncannyMetabolism =
                   , martialArtsUnitId = "monk_martial_arts"
                   }
               }
-          , resetCadence = { kind = "long_rest" }
           }
       , name = "Uncanny Metabolism"
       , provenance =

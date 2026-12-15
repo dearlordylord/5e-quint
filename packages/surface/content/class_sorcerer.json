@@ -25,6 +25,10 @@
       "unitId": "sorcerer_sorcerous_restoration"
     },
     {
+      "level": 7,
+      "unitId": "sorcerer_sorcery_incarnate"
+    },
+    {
       "level": 8,
       "unitId": "sorcerer_ability_score_improvement_l4"
     }

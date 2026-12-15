@@ -56,6 +56,7 @@ import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
 import {
   type AttackDamageRider,
+  type OfferedAttackDamageRider,
   type AttackTargetConstraint,
   type BattleAttackHostSubject,
   type AttackRollMissToHitReplacement,
@@ -74,6 +75,7 @@ import {
 } from "../battle-state-execution.ts";
 import { type AttackDamageDieFloorChoiceFill } from "./attack-damage-die-floor-choice.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
 import { spellAttackRange } from "../procedure-execution/spell-attack-kind.ts";
 import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
 import {
@@ -216,7 +218,7 @@ export function attackOutcomeFactsForAttack(
   grantedBy: AttackGrant,
 ): AttackOutcomeFacts {
   return {
-    ...attackMadeWith(attack),
+    ...attackMadeWith(state, attackerId, attack),
     grantedBy,
     attackRange: Match.value(attackTargetConstraint(attack)).pipe(
       Match.when({ kind: "meleeReach" }, () => "melee" as const),
@@ -276,11 +278,17 @@ function attackRollAbility(
 
 /**
  * What an attack is made with: the weapon, and whether the attacker can use its
- * mastery property, or an Unarmed Strike. A stat block's own attack (a Wild
- * Shape form's Bite) is made with neither, so it matches no source facet and
- * no weapon category, usage or properties facet.
+ * mastery property, or an Unarmed Strike. A stat block's own attack is the
+ * Beast form's attack when its attacker is in Wild Shape (a character makes a
+ * stat block attack only from its Wild Shape form), and otherwise another
+ * stat block attack (a monster's Bite). Neither has weapon facts, so neither
+ * matches a weapon category, usage or properties facet.
  */
-function attackMadeWith(attack: SupportedAttackActionOption): AttackMadeWith {
+function attackMadeWith(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: SupportedAttackActionOption,
+): AttackMadeWith {
   return Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, ({ weapon }) => ({
       attackSource: "weapon" as const,
@@ -292,7 +300,10 @@ function attackMadeWith(attack: SupportedAttackActionOption): AttackMadeWith {
       attackSource: "unarmedStrike" as const,
     })),
     Match.when({ kind: "statBlockAttack" }, () => ({
-      attackSource: "statBlockAttack" as const,
+      attackSource:
+        combatantActiveDruidWildShape(state.combatants.get(attackerId)) === null
+          ? ("statBlockAttack" as const)
+          : ("wildShapeFormAttack" as const),
     })),
     Match.exhaustive,
   );
@@ -884,13 +895,13 @@ export function eligibleAttackDamageRiders(
     FrenzyDamageTypeDecision,
     { readonly tag: "notApplicable" | "selected" }
   >,
-): readonly AttackDamageRider[] {
+): readonly OfferedAttackDamageRider[] {
   const attacker = state.combatants.get(attackerId);
   if (!isCharacterBattleCreatureState(attacker)) {
     return [];
   }
   const profileRiders = attacker.origin.execution.procedureBindings.flatMap(
-    (binding): readonly AttackDamageRider[] => {
+    (binding): readonly OfferedAttackDamageRider[] => {
       if (
         binding.procedure.kind !== "unitFeature" ||
         binding.procedure.execution.kind !== "attackDamageRider"
@@ -917,23 +928,25 @@ export function eligibleAttackDamageRiders(
           frenzyDamageType,
         });
       }
-      const damageType = selectedAttackDamageTypeForProfile({
-        state,
-        attackerId,
-        attack,
-        grantedBy,
-        attackRoll,
-        targetId,
-        targetSpatialFacts,
-        profile,
-      });
-      if (damageType === null) return [];
-      const rider = attackDamageRiderForProfile(
+      if (
+        !optionalAttackDamageRiderAttackMatches({
+          state,
+          attackerId,
+          attack,
+          grantedBy,
+          attackRoll,
+          targetId,
+          targetSpatialFacts,
+          profile,
+        })
+      ) {
+        return [];
+      }
+      const rider = optionalAttackDamageRiderOffer(
         profile,
         binding.procedureRef,
         attackerId,
-        damageType,
-        0,
+        attack,
       );
       return rider === null ? [] : [rider];
     },
@@ -1075,7 +1088,16 @@ function frenzyAttackDamageRidersForBinding(input: {
   return rider === null ? [] : [rider];
 }
 
-function selectedAttackDamageTypeForProfile(input: {
+type OptionalAttackDamageRiderProfile = Exclude<
+  AttackDamageRiderProfile,
+  { readonly hitLimit: "firstTargetHitThisTurn" }
+>;
+
+/**
+ * Whether an optional rider applies to this hit: its trigger fires for this
+ * attack on a creature, and the roll meets its requirement.
+ */
+function optionalAttackDamageRiderAttackMatches(input: {
   readonly state: BattleState;
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
@@ -1083,16 +1105,10 @@ function selectedAttackDamageTypeForProfile(input: {
   readonly grantedBy: AttackGrant;
   readonly attackRoll: AttackRollResult;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-  readonly profile: Exclude<
-    AttackDamageRiderProfile,
-    { readonly hitLimit: "firstTargetHitThisTurn" }
-  >;
-}): DamageType | null {
-  // The trigger fires only for a weapon hit (admission), and the extra damage
-  // has the weapon's type.
-  if (
-    input.attack.kind !== "weapon" ||
-    !attackOutcomeTriggerFires(
+  readonly profile: OptionalAttackDamageRiderProfile;
+}): boolean {
+  return (
+    attackOutcomeTriggerFires(
       input.profile.trigger,
       "attackHit",
       attackOutcomeFactsForAttack(
@@ -1102,23 +1118,79 @@ function selectedAttackDamageTypeForProfile(input: {
         CREATURE_ATTACK_TARGET,
         input.grantedBy,
       ),
-    )
-  ) {
-    return null;
-  }
-  const rollMode = d20TestRollMode(input.attackRoll.d20TestRoll);
-  const hasRequiredRollContext =
-    rollMode === "advantage" ||
-    (targetHasAdjacentNonIncapacitatedAlly(
-      input.state,
-      input.attackerId,
-      input.targetId,
-      input.targetSpatialFacts,
-    ) &&
-      rollMode !== "disadvantage");
-  return hasRequiredRollContext
-    ? selectedWeaponDamage(input.attack.weapon).damageType
-    : null;
+    ) && attackDamageRiderRollEligibilityHolds(input)
+  );
+}
+
+/** Whether the attack roll meets the rider's roll requirement, if it has one. */
+function attackDamageRiderRollEligibilityHolds(input: {
+  readonly state: BattleState;
+  readonly attackerId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly attackRoll: AttackRollResult;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+  readonly profile: OptionalAttackDamageRiderProfile;
+}): boolean {
+  return Match.value(input.profile.eligibility).pipe(
+    Match.when(
+      "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage",
+      () => {
+        const rollMode = d20TestRollMode(input.attackRoll.d20TestRoll);
+        return (
+          rollMode === "advantage" ||
+          (targetHasAdjacentNonIncapacitatedAlly(
+            input.state,
+            input.attackerId,
+            input.targetId,
+            input.targetSpatialFacts,
+          ) &&
+            rollMode !== "disadvantage")
+        );
+      },
+    ),
+    Match.when("anyMatchingHit", () => true),
+    Match.exhaustive,
+  );
+}
+
+/**
+ * An optional rider's extra damage as the hit offers it: of the attack's own
+ * type, or of a type its owner chooses from the rider's options as they deal
+ * it. None when its class level table gives no dice yet.
+ */
+function optionalAttackDamageRiderOffer(
+  profile: OptionalAttackDamageRiderProfile,
+  procedureRef: BattleProcedureExecutionRef,
+  attackerId: CombatantId,
+  attack: SupportedAttackActionOption,
+): OfferedAttackDamageRider | null {
+  return Match.value(profile.damageType).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      sameAsAttack: (): OfferedAttackDamageRider | null =>
+        /* v8 ignore next -- @preserve -- Admission admits a rider of the attack's own damage type only with a trigger that fires only for weapon attacks. */
+        attack.kind === "weapon"
+          ? attackDamageRiderForProfile(
+              profile,
+              procedureRef,
+              attackerId,
+              selectedWeaponDamage(attack.weapon).damageType,
+              0,
+            )
+          : null,
+      chosenAtHit: ({ options }): OfferedAttackDamageRider | null => {
+        const dice = attackDamageRiderDiceCount(profile, 0);
+        return dice > 0
+          ? {
+              attackerId,
+              procedureRef,
+              optional: true,
+              damage: { dice, dieSize: profile.dice.dieSize },
+              damageTypeOptions: options,
+            }
+          : null;
+      },
+    }),
+  );
 }
 
 function frenzyAttackDamageRiderIsEligible(input: {
@@ -1308,21 +1380,27 @@ export function attackPotentialDamageTypes(
   attack: SupportedAttackActionOption,
   critical: boolean,
   attackRoll: AttackRollResult,
-  eligibleAttackDamageRiders: readonly AttackDamageRider[],
+  eligibleAttackDamageRiders: readonly OfferedAttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
   spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
 ): readonly DamageType[] {
   return [
-    ...new Set(
-      attackDamageComponents(
+    ...new Set([
+      ...attackDamageComponents(
         attack,
         critical,
         attackRoll,
-        eligibleAttackDamageRiders,
+        eligibleAttackDamageRiders.flatMap((rider) =>
+          rider.damageTypeOptions === undefined ? [rider] : [],
+        ),
         spellWeaponDamageRiders,
         spellMarkedDamageRiders,
       ).map((component) => component.damageType),
-    ),
+      // A rider whose type its owner chooses may deal any of its types.
+      ...eligibleAttackDamageRiders.flatMap(
+        (rider) => rider.damageTypeOptions ?? [],
+      ),
+    ]),
   ];
 }
 

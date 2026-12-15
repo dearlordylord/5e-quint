@@ -1,15 +1,10 @@
 // KERNEL-COVERAGE: runtime-owner CREATION.CLASS_FEATURE_RESOURCE.PROJECTION
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { Result, Option } from "effect";
-import {
-  resourceCount,
-  spellSlotLevel,
-  type ResourceCount,
-  type SpellSlotLevel,
-} from "@dnd/shared/types";
+import { resourceCount, type ResourceCount } from "@dnd/shared/types";
 import type {
   PointPoolResource,
-  ResourcePoolOperation,
+  ResourceExchange,
   UnitRecord,
 } from "@dnd/surface/surface/types";
 import type { UnitCatalog } from "./types.ts";
@@ -30,11 +25,6 @@ export const SORCERER_FONT_OF_MAGIC_UNIT_ID = authoredUnitId(
   "sorcerer_font_of_magic",
 );
 
-type SorcererFontOfMagicSpellSlotCreationOperation = Extract<
-  ResourcePoolOperation,
-  { readonly kind: "point_pool_to_spell_slot" }
->;
-
 type SorcererFontOfMagicFeature = CharacterCreationClassFeatureFacts & {
   readonly className: "sorcerer";
   readonly mechanics: Extract<
@@ -54,10 +44,6 @@ export type CharacterBuildSorcererFontOfMagicFacts = {
     readonly poolId: PointPoolResource["poolId"];
     readonly maximum: ResourceCount;
     readonly longRestRefillsAll: true;
-  };
-  readonly spellSlotCreation: {
-    readonly ownerClassLevel: number;
-    readonly operation: SorcererFontOfMagicSpellSlotCreationOperation;
   };
 };
 
@@ -124,12 +110,6 @@ export function characterBuildSorcererFontOfMagicFacts(input: {
     ownerClassLevel: ownerClassLevel.success,
   });
   if (Result.isFailure(maximum)) return Result.fail(maximum.failure);
-  const spellSlotCreation = fontOfMagicSpellSlotCreationOperation(
-    featureUnit.facts,
-  );
-  if (Result.isFailure(spellSlotCreation)) {
-    return Result.fail(spellSlotCreation.failure);
-  }
 
   return Result.succeed({
     unitId: featureUnit.unitId,
@@ -137,10 +117,6 @@ export function characterBuildSorcererFontOfMagicFacts(input: {
       poolId: featureUnit.facts.mechanics.resource.poolId,
       maximum: maximum.success,
       longRestRefillsAll: true,
-    },
-    spellSlotCreation: {
-      ownerClassLevel: ownerClassLevel.success,
-      operation: spellSlotCreation.success,
     },
   });
 }
@@ -153,55 +129,14 @@ function isSorcererFontOfMagicFeature(
     unit.mechanics.family === "resource_pool" &&
     unit.mechanics.resource.kind === "point_pool" &&
     unit.mechanics.resetCadence.kind === "long_rest" &&
-    unit.mechanics.operations.some(isSpellSlotToPointPoolOperation)
+    unit.mechanics.exchanges.some(isSpellSlotForPointsExchange)
   );
 }
 
-function isSpellSlotToPointPoolOperation(
-  operation: ResourcePoolOperation,
-): boolean {
+function isSpellSlotForPointsExchange(exchange: ResourceExchange): boolean {
   return (
-    operation.kind === "spell_slot_to_point_pool" &&
-    operation.activationCost.kind === "free" &&
-    operation.pointGain.kind === "equal_to_spell_slot_level"
-  );
-}
-
-function isPointPoolToSpellSlotOperation(
-  operation: ResourcePoolOperation,
-): operation is SorcererFontOfMagicSpellSlotCreationOperation {
-  return (
-    operation.kind === "point_pool_to_spell_slot" &&
-    operation.activationCost.kind === "bonus_action" &&
-    operation.createdSlotExpiry.kind === "long_rest"
-  );
-}
-
-function fontOfMagicSpellSlotCreationOperation(
-  feature: SorcererFontOfMagicFeature,
-): Result.Result<
-  SorcererFontOfMagicSpellSlotCreationOperation,
-  CharacterBuildSorcererFontOfMagicFactsIssue
-> {
-  const operation = feature.mechanics.operations.find(
-    isPointPoolToSpellSlotOperation,
-  );
-  if (operation === undefined) {
-    return sorcererFontOfMagicFactsIssue(
-      "Font of Magic requires Spell Slot creation source facts.",
-    );
-  }
-  return Result.succeed(operation);
-}
-
-export function fontOfMagicSpellSlotCreationOption(input: {
-  readonly facts: CharacterBuildSorcererFontOfMagicFacts;
-  readonly spellLevel: SpellSlotLevel;
-}):
-  | SorcererFontOfMagicSpellSlotCreationOperation["options"][number]
-  | undefined {
-  return input.facts.spellSlotCreation.operation.options.find(
-    (option) => option.spellSlotLevel === spellSlotLevel(input.spellLevel),
+    exchange.spend.kind === "spell_slot" &&
+    exchange.gain.kind === "class_feature_points"
   );
 }
 

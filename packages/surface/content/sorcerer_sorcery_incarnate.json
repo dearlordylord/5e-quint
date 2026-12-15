@@ -1,0 +1,21 @@
+{
+  "acquiredAtLevel": 7,
+  "className": "sorcerer",
+  "id": "sorcerer_sorcery_incarnate",
+  "kind": "class_feature",
+  "mechanics": {
+    "condition": "no_unexpended_uses",
+    "family": "activation_alternate_cost",
+    "featureUnitId": "sorcerer_innate_sorcery",
+    "spend": {
+      "kind": "class_feature_point_pool",
+      "points": 2,
+      "resourceUnitId": "sorcerer_font_of_magic"
+    }
+  },
+  "name": "Sorcery Incarnate",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md#Level 7: Sorcery Incarnate; classes.md#Level 2: Font of Magic"
+  }
+}

@@ -112,7 +112,6 @@ export {
 export {
   SORCERER_FONT_OF_MAGIC_UNIT_ID,
   characterBuildSorcererFontOfMagicFacts,
-  fontOfMagicSpellSlotCreationOption,
   type CharacterBuildSorcererFontOfMagicFacts,
 } from "./sorcerer-font-of-magic.ts";
 export { characterBuildSorcererMetamagicFacts } from "./sorcerer-metamagic.ts";

@@ -233,7 +233,7 @@ function settleHitPointsConditionsSlotsAndPreservedSheetState(): BattleSettlemen
     ],
     restFeatureUses: [
       {
-        tag: "spellSlotRecovery",
+        tag: "resourceRecovery",
         featureUnitId: authoredUnitId("wizard_arcane_recovery"),
         usedSinceLongRest: true,
       },
@@ -907,7 +907,7 @@ function projectFromSheet(input: {
       )?.spent ?? 0,
     restFeatureUsed: input.sheet.restFeatureUses.some(
       (use) =>
-        use.tag === "spellSlotRecovery" &&
+        use.tag === "resourceRecovery" &&
         use.featureUnitId === authoredUnitId("wizard_arcane_recovery") &&
         use.usedSinceLongRest,
     ),

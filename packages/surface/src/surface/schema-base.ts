@@ -571,6 +571,16 @@ export const SpeciesRecordKindSchema = Schema.Literal("species");
 
 export const RestKindSchema = Schema.Literals(["short", "long"]);
 
+/**
+ * When a feature fires as its owner finishes a rest: the rest that fires it.
+ * Tireless names a Short Rest ("Whenever you finish a Short Rest"), Resourceful
+ * a Long Rest ("whenever you finish a Long Rest").
+ */
+export const RestFinishedTriggerSchema = Schema.Struct({
+  kind: Schema.Literal("finish_rest"),
+  rest: RestKindSchema,
+});
+
 export const FeatCategorySchema = Schema.Literals([
   "general",
   "fighting_style",

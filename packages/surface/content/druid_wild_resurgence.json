@@ -1,0 +1,48 @@
+{
+  "acquiredAtLevel": 5,
+  "className": "druid",
+  "id": "druid_wild_resurgence",
+  "kind": "class_feature",
+  "mechanics": {
+    "exchanges": [
+      {
+        "actionCost": "none",
+        "gain": {
+          "condition": "no_unexpended_uses",
+          "kind": "one_expended_class_feature_use",
+          "resourceUnitId": "druid_wild_shape"
+        },
+        "limit": {
+          "kind": "once_per_own_turn"
+        },
+        "spend": {
+          "kind": "spell_slot"
+        }
+      },
+      {
+        "actionCost": "none",
+        "gain": {
+          "createdSlotExpiry": {
+            "kind": "long_rest"
+          },
+          "kind": "created_spell_slot",
+          "spellLevel": 1
+        },
+        "limit": {
+          "kind": "once_until_rest_finished",
+          "rest": "long"
+        },
+        "spend": {
+          "kind": "one_class_feature_use",
+          "resourceUnitId": "druid_wild_shape"
+        }
+      }
+    ],
+    "family": "resource_exchanges"
+  },
+  "name": "Wild Resurgence",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:3600-3604"
+  }
+}

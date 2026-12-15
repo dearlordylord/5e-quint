@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode
@@ -638,6 +639,10 @@ export function battleCreatureInitFromCharacterBuild(
         ...heroicInspirationInit(input.heroicInspiration),
         ...exhaustionLevelInit(input.exhaustionLevel),
         ...(metamagic === undefined ? {} : { metamagic }),
+        ...characterBattleActivationAlternateCostsInit(
+          input.build,
+          input.unitLibrary,
+        ),
         ...(spellcasting === undefined ? {} : { spellcasting }),
         ...(druidWildShapeAvailableForms === undefined
           ? {}
@@ -883,6 +888,37 @@ function characterBattleMetamagicFromBuild(
       sorceryPointCost: option.sorceryPointCost,
     })),
   });
+}
+
+// A feature such as Sorcery Incarnate names another way to pay for
+// activating an earned feature once its uses are gone.
+function characterBattleActivationAlternateCostsInit(
+  build: CharacterBuildProjection,
+  unitLibrary: UnitCatalog,
+): Pick<CharacterBattleCreatureInit, "activationAlternateCosts"> {
+  const featureUnitIds = characterBuildFeatureUnitIds(build, unitLibrary);
+  const activationAlternateCosts = featureUnitIds.flatMap((unitId) => {
+    const unit = unitLibrary.getUnit(unitId);
+    if (
+      Option.isNone(unit) ||
+      unit.value.kind !== "class_feature" ||
+      unit.value.mechanics.family !== "activation_alternate_cost" ||
+      !featureUnitIds.includes(unit.value.mechanics.featureUnitId)
+    ) {
+      return [];
+    }
+    const { featureUnitId, spend } = unit.value.mechanics;
+    return [
+      {
+        featureUnitId,
+        pointResourceUnitId: spend.resourceUnitId,
+        points: resourceCount(spend.points),
+      },
+    ];
+  });
+  return activationAlternateCosts.length === 0
+    ? {}
+    : { activationAlternateCosts };
 }
 
 type CharacterBattleResourceProjectionFacts = {

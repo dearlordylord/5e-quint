@@ -28,10 +28,33 @@ import type { TraceEdge, TraceNode } from "./tracer-model.ts";
 import { idGen } from "./tracer-rule-labels.ts";
 
 describe("Surface trace helper branches", () => {
+  test("traces a class cantrip damage modifier without inventing an improvement", () => {
+    const mechanics: Extract<
+      ClassFeatureMechanics,
+      { readonly family: "class_cantrip_damage_ability_modifier" }
+    > = {
+      family: "class_cantrip_damage_ability_modifier",
+      cantripSourceClassName: "cleric",
+      ability: "wis",
+    };
+    const nodes: TraceNode[] = [];
+    traceClassFeatureMechanics(mechanics, nodes, [], idGen());
+    expect(nodes).toHaveLength(1);
+    expect(nodes[0]?.atomKind).toBe("class_cantrip_damage_ability_modifier");
+    expect(nodes[0]?.label).toBe(
+      "class_cantrip_damage_ability_modifier\ncleric cantrips\nwis to damage",
+    );
+  });
+
   test.each([
     [
-      "use_count_resource_recovery",
-      ["bard_bardic_inspiration", "short_or_long_rest", "1 spell slot → 1 use"],
+      "resource_exchanges",
+      [
+        "1 spell slot → 1 expended druid_wild_shape use (no_unexpended_uses)",
+        "once per own turn",
+        "1 druid_wild_shape use → created level 1 spell slot until long_rest",
+        "once until long rest finished",
+      ],
     ],
     [
       "chosen_prepared_spell_access",
@@ -43,11 +66,9 @@ describe("Surface trace helper branches", () => {
       ],
     ],
     [
-      "pact_slot_recovery",
+      "activation_alternate_cost",
       [
-        "one_minute_rite",
-        "half_maximum_rounded_up",
-        "recover all at class level 20",
+        "activate sorcerer_innate_sorcery when no_unexpended_uses: spend 2 sorcerer_font_of_magic points",
       ],
     ],
     ["marked_creature_defenses_disclosure", ["hunters_mark"]],
@@ -86,15 +107,64 @@ describe("Surface trace helper branches", () => {
     if (family === "attack_roll_defense_choice") expect(edges).toHaveLength(2);
   });
 
+  test.each([
+    [
+      "bard_font_of_inspiration",
+      [
+        "finish short rest: all expended bard_bardic_inspiration uses",
+        "1 spell slot → 1 expended bard_bardic_inspiration use",
+      ],
+    ],
+    [
+      "sorcerer_sorcerous_restoration",
+      [
+        "finish short rest: expended sorcerer_font_of_magic points up to half_class_level_rounded_down (optional), once until long rest finished",
+      ],
+    ],
+    [
+      "wizard_arcane_recovery",
+      [
+        "finish short rest: expended spell slots, combined level up to half_class_level_rounded_up, slot level < 6 (optional), once until long rest finished",
+      ],
+    ],
+    [
+      "warlock_magical_cunning",
+      [
+        "activation one_minute_rite: expended pact slots up to half_maximum_rounded_up, all at class level 20 (optional), once until long rest finished",
+      ],
+    ],
+    [
+      "monk_uncanny_metabolism",
+      [
+        "roll Initiative: all expended monk_monks_focus uses (optional), once until long rest finished",
+      ],
+    ],
+    [
+      "druid_natural_recovery",
+      [
+        "finish short rest: expended spell slots, combined level up to half_class_level_rounded_up, slot level < 6 (optional), once until long rest finished",
+      ],
+    ],
+  ] as const)("traces %s's resource recovery", (unitId, facts) => {
+    const unit = srdUnitCollection.units.find(
+      (candidate) => candidate.id === unitId,
+    );
+    if (unit?.kind !== "class_feature")
+      throw new Error(`Missing ${unitId} fixture`);
+    const nodes: TraceNode[] = [];
+    traceClassFeatureMechanics(unit.mechanics, nodes, [], idGen());
+    const labels = nodes.map((node) => node.label).join("\n");
+    for (const fact of facts) expect(labels).toContain(fact);
+  });
+
   test("omits an unconfigured Pact Slot recovery upgrade from the trace", () => {
     const unit = srdUnitCollection.units.find(
-      (candidate) =>
-        candidate.kind === "class_feature" &&
-        candidate.mechanics.family === "pact_slot_recovery",
+      (candidate) => candidate.id === "warlock_magical_cunning",
     );
     if (
       unit?.kind !== "class_feature" ||
-      unit.mechanics.family !== "pact_slot_recovery"
+      unit.mechanics.family !== "resource_recovery" ||
+      unit.mechanics.recovery.recovers.kind !== "expended_pact_slots_up_to"
     ) {
       throw new Error("Missing Pact Slot recovery fixture");
     }
@@ -102,17 +172,25 @@ describe("Surface trace helper branches", () => {
     traceClassFeatureMechanics(
       {
         ...unit.mechanics,
-        recoveryCap: { kind: unit.mechanics.recoveryCap.kind },
+        recovery: {
+          ...unit.mechanics.recovery,
+          recovers: {
+            kind: unit.mechanics.recovery.recovers.kind,
+            cap: unit.mechanics.recovery.recovers.cap,
+          },
+        },
       },
       nodes,
       [],
       idGen(),
     );
     const recovery = nodes.find(
-      (node) => node.atomKind === "pact_slot_recovery",
+      (node) => node.atomKind === "resource_recovery",
     );
-    expect(recovery?.label).toContain("half_maximum_rounded_up");
-    expect(recovery?.label).not.toContain("recover all at class level");
+    expect(recovery?.label).toContain(
+      "expended pact slots up to half_maximum_rounded_up",
+    );
+    expect(recovery?.label).not.toContain("all at class level");
   });
 
   test("describes optional creature-control facts", () => {

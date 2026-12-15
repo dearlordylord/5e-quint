@@ -2,6 +2,189 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
+  Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and
+  `{ kind: "spell_outcome", on: "saving_throw_succeeded" }`, each with the
+  filter `{ spellLevel: 0, target: "creature" }`, in a `triggers` list that
+  replaces `trigger` and `outcomes`; its damage is `half_spell_damage_if_any`.
+  Battle reads the triggers instead of fixed values, and Potent Cantrip now
+  also halves the damage of a missed Eldritch Blast beam (each attack of a
+  spell attack sequence), which before dealt nothing. A trigger whose filter
+  doesn't name a creature target is unsupported. The persisted Potent Cantrip
+  procedure execution becomes `{ triggers: [{ on, filter }],
+damage: "halfSpellDamageIfAny", additionalEffect }`; saved battles and Play
+  Session continuations that hold one must be migrated by hand.
+
+- Breaking: feature-owned resource exchanges. A `ResourceExchange` record
+  (`ResourceExchangeSchema`) names a no-action trade: the spend (a Spell Slot,
+  or one use of a named use-count resource), the gain (one expended use of a
+  named use-count resource, optionally only when none are unexpended, or a
+  created Spell Slot of a named level that vanishes on a Long Rest) and an
+  optional limit (once on each of the character's own turns, or once until a
+  Long Rest). Font of Inspiration's `spellSlotExchange` becomes `exchanges`,
+  and the new `resource_exchanges` family carries Druid Wild Resurgence
+  (level 5, ASSUMPTIONS.md A93). `exchangeCharacterSheetResource` replaces
+  `restoreUseCountResourceWithSpellSlot`: the caller names the spend
+  (`{ tag: "spellSlot", spellLevel, spellSlotSource? }` or
+  `{ tag: "classFeatureUse", resourceUnitId }`), which selects the exchange,
+  and passes `ownTurn: { exchangedThisTurn }` for an exchange limited to the
+  character's own turns. A Long Rest limit is kept as a `resourceExchange` rest
+  feature use. Created Spell Slot state now accepts any level an earned
+  feature can create, not only Font of Magic's; a level that only a Long
+  Rest-limited exchange creates is capped at that exchange's recorded uses.
+  Because created slots are no longer only Font of Magic's,
+  `FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES` and
+  `CharacterSheetFontOfMagicSpellSlotSource` are renamed
+  `SPELL_SLOT_SOURCE_VALUES` and `CharacterSheetSpellSlotSource`.
+
+- Breaking: Font of Magic's conversions are resource exchanges. The
+  `resource_pool` family's `operations` become `exchanges`, the shared
+  `ResourceExchange` list, and `SpellSlotToPointPoolOperationSchema`,
+  `PointPoolToSpellSlotOperationSchema`, `ResourcePoolOperationSchema` and the
+  `ResourcePoolOperation` type are removed. An exchange's `actionCost` may now
+  be `"bonus_action"`; its spend may be `{ kind: "class_feature_points",
+resourceUnitId }`; and its gain may be `{ kind: "class_feature_points",
+resourceUnitId, points: { kind: "equal_to_spent_spell_slot_level" } }` or
+  `{ kind: "created_spell_slot_by_point_cost", createdSlotExpiry, costs }`,
+  where each cost names a Spell Slot level, its point cost and the class level
+  it needs. Points gained for a level need a spent Spell Slot, and spent points
+  need a cost table. `exchangeCharacterSheetResource` makes both of Font of
+  Magic's exchanges; the caller spends points with `{ tag:
+"classFeaturePoints", resourceUnitId, createdSpellSlotLevel }` and owns the
+  Bonus Action. `convertFontOfMagicSpellSlotToSorceryPoints` and
+  `convertFontOfMagicSorceryPointsToSpellSlot` keep their inputs and call it,
+  so their failure messages are the shared exchange's.
+  `CharacterBuildSorcererFontOfMagicFacts` drops `spellSlotCreation`, and
+  `fontOfMagicSpellSlotCreationOption` is removed: the cost table is read from
+  the record. Saved battles and Play Session continuations hold Font of Magic's
+  record in their Sorcery Point resource, so ones saved with `operations` must
+  be migrated by hand to the two `exchanges`.
+
+- Breaking: one resource recovery record. A `ResourceRecovery`
+  (`ResourceRecoverySchema`) names when a feature recovers (a finished rest,
+  rolling Initiative, or a one-minute rite), whether the recovery is
+  optional, what it recovers (all expended uses of a named resource, expended
+  points up to half the class level, expended Spell Slots up to a combined
+  level of half the class level and below a named slot level, or expended Pact
+  Magic slots up to half the maximum, or all of them from a named class level)
+  and an optional once-until-a-Long-Rest limit. The new `resource_recovery`
+  family replaces `use_count_resource_recovery`, `rest_spell_slot_recovery`,
+  `sorcery_point_short_rest_recovery` and `pact_slot_recovery` (Font of
+  Inspiration, Arcane Recovery, Sorcerous Restoration, Magical Cunning), and
+  `circle_spell_recovery` (Natural Recovery) and `initiative_focus_recovery`
+  (Uncanny Metabolism) carry the same `recovery`. The Character Sheet reads
+  the caps and the limit from the record instead of fixed values. The
+  `spellSlotRecovery`, `magicalCunning`, `uncannyMetabolism` and
+  `sorcerousRestoration` rest feature uses become one
+  `{ tag: "resourceRecovery", featureUnitId, usedSinceLongRest }`; saved
+  Character Sheets that hold the old tags must be migrated by hand. The
+  removed record schemas and types are `RestSpellSlotRecoveryMechanicsSchema`,
+  `SorcererSorcerousRestorationMechanicsSchema`,
+  `UseCountResourceRecoveryMechanicsSchema`,
+  `WarlockPactSlotRecoveryMechanicsSchema` and their types. Each feature keeps
+  its own sheet operation.
+
+- Feature activation alternate costs. An `activation_alternate_cost` record
+  (`ActivationAlternateCostMechanicsSchema`) names a feature that can still be
+  activated once it has no uses left, by spending points from a named point
+  pool. It carries Sorcerer Sorcery Incarnate (level 7): with no Innate Sorcery
+  uses left, Innate Sorcery's Bonus Action activation spends 2 Sorcery Points
+  instead. Character Battle init carries the cost as
+  `activationAlternateCosts: [{ featureUnitId, pointResourceUnitId, points }]`,
+  admitted only when the character has both resources; battle offers the
+  activation only while the pool has enough points, and spends a use first
+  when one is left. Sorcery Incarnate's second benefit (two Metamagic options
+  on a spell while Innate Sorcery is active) is not modeled yet.
+
+- Rest-triggered features fire at the rest their record names. The
+  `finish_rest` trigger of `rest_triggered_exhaustion_reduction` (Tireless) and
+  `rest_triggered_heroic_inspiration` (Resourceful) accepts either rest
+  (`RestFinishedTriggerSchema`), and both Short and Long Rest completion read
+  it, so a record naming a Long Rest reduces Exhaustion at a Long Rest and one
+  naming a Short Rest grants Heroic Inspiration at a Short Rest. A Short Rest
+  now reads the character's species traits, so it reports a missing species
+  trait Unit as a Long Rest already did.
+
+- A `class_cantrip_damage_ability_modifier` mechanic's `improvement` may also
+  be of kind `cantrip_damage_temporary_hit_points`: from `atClassLevel`, when
+  a cantrip of the class deals damage to a creature, the caster can grant
+  Temporary Hit Points equal to `abilityModifierMultiplier` times the
+  ability's modifier to themselves or another creature within
+  `recipientRangeFeet`. Cleric Blessed Strikes' Potent Spellcasting carries it
+  from Cleric level 14 (Improved Blessed Strikes: twice the Wisdom modifier,
+  60 feet). Battle asks the caster once per cast with a new
+  `cantripDamageTemporaryHitPointsRecipient` hole (decline, self, or another
+  creature with the table's distance), then a `temporaryHitPointChoice` hole
+  when the recipient already has Temporary Hit Points. The Battle profile
+  carries either improvement as `improvement`, with a `kind`.
+
+- A `class_cantrip_damage_ability_modifier` mechanic may carry an
+  `improvement` of kind `cantrip_range_increase`: from `atClassLevel`, the
+  class's cantrips with a range of at least `minimumRangeFeet` have their range
+  increased by `rangeIncreaseFeet`. Druid Elemental Fury's Potent Spellcasting
+  carries it from Druid level 15 (Improved Elemental Fury: +300 feet for
+  ranges of 10 feet or greater), and Battle admits those cantrips at the
+  increased range. A range that grows with level (Spare the Dying) grows at
+  every tier.
+
+- SRD Druid Elemental Fury (`druid_elemental_fury`, level 7) is in the Unit
+  catalog, with choice key `elemental_fury`: Potent Spellcasting (Wisdom
+  modifier added to Druid cantrip damage) or Primal Strike (an optional
+  once-per-turn rider of 1d8 Cold, Fire, Lightning or Thunder damage, 2d8 from
+  Druid level 15, on a hit with a weapon or with a Wild Shape Beast form's
+  attack). Drafts of a Druid at level 7 or above report the new open choice; a
+  build finalized before this change must be rebuilt, or advanced again from
+  level 6, to choose one.
+
+- An attack outcome filter may name `attackSource: "wild_shape_form_attack"`:
+  the attack of the Beast form its attacker assumed with Wild Shape, which has
+  no weapon facets. Battle's attack outcome facts report such an attack as
+  `wildShapeFormAttack`, apart from another creature's `statBlockAttack`. An
+  attack damage rider of the attack's own damage type still needs a trigger
+  that fires only for weapon attacks.
+
+- SRD Cleric Blessed Strikes (`cleric_blessed_strikes`, level 7) is in the
+  Unit catalog, with choice key `blessed_strikes`: Divine Strike (an optional
+  once-per-turn weapon-hit rider of 1d8 Necrotic or Radiant damage, 2d8 from
+  Cleric level 14) or Potent Spellcasting (Wisdom modifier added to Cleric
+  cantrip damage). Character creation offers both options, and a class level
+  gain now admits a class feature acquisition choice whose options are all
+  retained in the build, so the Cleric level 7 gain must choose one. Drafts of a
+  Cleric at level 7 or above report the new open choice. A build finalized
+  before this change carries neither option and nothing reports it: rebuild
+  it, or advance it again from level 6, to choose one.
+
+- New class feature mechanics `class_cantrip_damage_ability_modifier`
+  (`cantripSourceClassName`, `ability`): add the ability's modifier to the
+  damage a class's cantrips deal (Potent Spellcasting). It may be a
+  `class_feature_acquisition_choice` option's mechanics, retained and run in
+  battle like an on-hit option. Battle runs it as the `classCantripDamageModifier`
+  unit feature profile: a cantrip cast through that class's spellcasting adds
+  the caster's modifier to the flat of its primary damage, for attack, save,
+  held-light and multi-beam damage cantrips. The character-level cantrip
+  scaling facts gain `classCantripDamageBonus`.
+
+- A `class_feature_acquisition_choice` option's `mechanics` may be an
+  `on_hit_trigger` as well as `passive`. A character build retains such a
+  chosen option as a `selectedClassChoice` of the feature itself, with
+  `selectedOption: { kind: "classFeatureOption", optionId }`; a passive option
+  is folded into the build as before and retains nothing. Battle admission
+  runs the chosen on-hit option in place of the choice, and rejects an option
+  id its record does not have. `classFeatureAcquisitionOptionPassiveGrants`
+  reads an option's passive grants.
+
+- An optional attack damage rider (`on_hit_trigger` with class level dice)
+  may leave out Sneak Attack's roll `eligibility`, and its `damageType` may be
+  `{ kind: "choose_one_from", options }` with two or more distinct types.
+  Admission requires such a rider's trigger to fire only for a weapon hit on a
+  creature on its owner's turn. The hit offers it as a `triggeredUseDecision` hole whose choices
+  are its damage types and `decline`; the chosen type is the rider's damage
+  type. The attack damage rider execution profile gains `damageType`
+  (`sameAsAttack` or `chosenAtHit`) and an `anyMatchingHit` eligibility, and a
+  hit's saved work after its damage keeps each damage use's offered choices
+  (`damageUses` replaces `damageUseRefs`). Saved battles, character
+  executions and continuations that store `damageUseRefs`, or an optional
+  attack damage rider profile without `damageType`, must be migrated by hand.
 - Preserve object damage, ignition and dropped-object outcomes while an attack
   resumes after a Reaction, including a further question or saved continuation.
   Conflicting Reaction visibility facts for one procedure and range are now

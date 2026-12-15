@@ -125,6 +125,7 @@ import {
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import type {
   AttackDamageRider,
+  OfferedAttackDamageRider,
   BattleAttackDamageEvent,
   BattleAttackHitUsesAfterDamage,
   BattleAttackRollResult,
@@ -966,7 +967,7 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
 }
 
 type ReactionAttackHitFacts = {
-  readonly eligibleDamageRiders: readonly AttackDamageRider[];
+  readonly eligibleDamageRiders: readonly OfferedAttackDamageRider[];
   readonly eligibleDamageDiceChoiceUnitIds: ReturnType<
     typeof eligibleWeaponDamageDiceRollChoiceProcedureRefs
   >;
@@ -1081,7 +1082,7 @@ type ReactionAttackDamagePathInput = {
   readonly effectiveAttackRoll: BattleAttackRollResult;
   readonly critical: boolean;
   readonly hit: boolean;
-  readonly eligibleDamageRiders: readonly AttackDamageRider[];
+  readonly eligibleDamageRiders: readonly OfferedAttackDamageRider[];
   readonly eligibleDamageDiceChoiceUnitIds: ReturnType<
     typeof eligibleWeaponDamageDiceRollChoiceProcedureRefs
   >;

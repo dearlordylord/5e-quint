@@ -59,8 +59,7 @@ export const CHARACTER_SHEET_FEATURE_EVIDENCE_BRANCHES = [
   "selectable option",
   "option battle execution",
   "point-pool resource",
-  "spell-slot conversion procedure",
-  "spell-slot creation procedure",
+  "resource exchange",
   "selection lifecycle",
   "option selection facts",
   "option spell execution",
@@ -71,7 +70,7 @@ export const CHARACTER_SHEET_FEATURE_EVIDENCE_BRANCHES = [
   "clockwork-device procedure",
   "character-level lineage grants",
   "lineage cantrip replacement",
-  "long-rest trigger",
+  "rest-finished trigger",
   "heroic-inspiration grant",
 ] as const;
 export type CharacterSheetFeatureEvidenceBranch =
@@ -359,15 +358,8 @@ function partialFontOfMagicEvidence(
   return [
     evidence("consumed", "resource", undefined, "point-pool resource"),
     evidence("consumed", "generalFact", 1, "rest reset cadence"),
-    ...mechanics.operations.map((operation, index) =>
-      evidence(
-        "consumed",
-        "procedure",
-        index + 1,
-        operation.kind === "spell_slot_to_point_pool"
-          ? "spell-slot conversion procedure"
-          : "spell-slot creation procedure",
-      ),
+    ...mechanics.exchanges.map((_, index) =>
+      evidence("consumed", "procedure", index + 1, "resource exchange"),
     ),
   ];
 }
@@ -426,7 +418,7 @@ function partialHeroicInspirationEvidence(
 ): PartialCharacterSheetFeatureProjection["evidence"] | undefined {
   if (heroicInspirationBranchIssues(mechanics).length > 0) return undefined;
   return [
-    evidence("consumed", "generalFact", 1, "long-rest trigger"),
+    evidence("consumed", "generalFact", 1, "rest-finished trigger"),
     evidence("consumed", "effect", 1, "heroic-inspiration grant"),
   ];
 }
@@ -678,25 +670,6 @@ function fontOfMagicBranchIssues(
         "Font of Magic requires Long Rest point-pool recovery.",
       ),
     );
-  if (mechanics.operations[0]?.kind !== "spell_slot_to_point_pool")
-    issues.push(
-      branchIssue(
-        "procedure",
-        1,
-        "Font of Magic requires the Spell Slot conversion procedure first.",
-      ),
-    );
-  if (
-    mechanics.operations.length !== 2 ||
-    mechanics.operations[1]?.kind !== "point_pool_to_spell_slot"
-  )
-    issues.push(
-      branchIssue(
-        "procedure",
-        2,
-        "Font of Magic requires one Spell Slot creation procedure second.",
-      ),
-    );
   return issues;
 }
 
@@ -707,17 +680,6 @@ function heroicInspirationBranchIssues(
   >,
 ): readonly PartialCharacterSheetFeatureProjectionIssue[] {
   const issues: PartialCharacterSheetFeatureProjectionIssue[] = [];
-  if (
-    mechanics.trigger.kind !== "finish_rest" ||
-    mechanics.trigger.rest !== "long"
-  )
-    issues.push(
-      branchIssue(
-        "generalFact",
-        1,
-        "Heroic Inspiration requires a Long Rest completion trigger.",
-      ),
-    );
   if (mechanics.grant.kind !== "heroic_inspiration")
     issues.push(
       branchIssue(

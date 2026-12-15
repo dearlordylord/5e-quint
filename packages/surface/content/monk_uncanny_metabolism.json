@@ -13,16 +13,19 @@
       "kind": "heal_hp",
       "target": "self"
     },
-    "optional": true,
     "recovery": {
-      "kind": "recover_all_expended_uses",
-      "resourceUnitId": "monk_monks_focus"
-    },
-    "resetCadence": {
-      "kind": "long_rest"
-    },
-    "trigger": {
-      "kind": "roll_initiative"
+      "limit": {
+        "kind": "once_until_rest_finished",
+        "rest": "long"
+      },
+      "optional": true,
+      "recovers": {
+        "kind": "all_expended_uses",
+        "resourceUnitId": "monk_monks_focus"
+      },
+      "when": {
+        "kind": "roll_initiative"
+      }
     }
   },
   "name": "Uncanny Metabolism",

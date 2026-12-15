@@ -62,7 +62,7 @@ const EXPECTED_EXPORTS = [
   "CHARACTER_SHEET_OTHER_PROFICIENCY_BONUS_APPLIES",
   "CHARACTER_SHEET_REST_ACTIVITY_INTERRUPTION_VALUES",
   "CHARACTER_SHEET_SHORT_REST_TICKS",
-  "FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES",
+  "SPELL_SLOT_SOURCE_VALUES",
   "CharacterPactSlotExpenditure",
   "CharacterSheet",
   "CharacterSheetAbilityCheckAbility",
@@ -105,7 +105,7 @@ const EXPECTED_EXPORTS = [
   "setCharacterSheetEquipmentLoadout",
   "CharacterSheetFontOfMagicSlotToSorceryPointsInput",
   "CharacterSheetFontOfMagicSorceryPointsToSpellSlotInput",
-  "CharacterSheetFontOfMagicSpellSlotSource",
+  "CharacterSheetSpellSlotSource",
   "CharacterSheetHitDieSpend",
   "CharacterSheetHitDieState",
   "CharacterSheetHitPointMaximumProjection",
@@ -296,7 +296,9 @@ const EXPECTED_EXPORTS = [
   "retainCharacterSheet",
   "retainCharacterSheetState",
   "restoreCharacterSheet",
-  "restoreUseCountResourceWithSpellSlot",
+  "CharacterSheetResourceExchangeInput",
+  "CharacterSheetResourceExchangeSpend",
+  "exchangeCharacterSheetResource",
   "spendCharacterSheetSpellAccessFreeCast",
   "startLongRest",
   "startShortRest",
@@ -456,9 +458,9 @@ const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
       "Character Sheet owns the typed optional Short Rest replacement selection that updates the existing class Spellcasting source's prepared spells from its own Spellbook; callers reuse this contract without maintaining a parallel prepared list.",
   },
   {
-    name: "restoreUseCountResourceWithSpellSlot",
+    name: "exchangeCharacterSheetResource",
     reason:
-      "Character Sheet owns the atomic Spell Slot expenditure and linked use-count resource restoration operation; public callers reuse its ownership and eligibility checks rather than sequencing separate slot and resource mutations.",
+      "Character Sheet owns the atomic resource exchange a feature's record names (spend a Spell Slot, a class feature use or points, gain an expended use, points or a created Spell Slot); public callers reuse its ownership, limit, cost, and eligibility checks rather than sequencing separate spend and gain mutations.",
   },
   {
     name: "projectCharacterSheetFeature",
@@ -636,9 +638,9 @@ const EXPECTED_EXPORT_RECONCILIATION_REASONS = [
       "Character Sheet owns its structured failure boundary; exporting the canonical schema lets MCP validate the issue union without duplicating discriminants or fixed-message invariants.",
   },
   {
-    name: "FONT_OF_MAGIC_SPELL_SLOT_SOURCE_VALUES",
+    name: "SPELL_SLOT_SOURCE_VALUES",
     reason:
-      "Character Sheet owns the fixed Font of Magic spell-slot source vocabulary; exporting its canonical values lets MCP validate healing inputs without a parallel registry.",
+      "Character Sheet owns the fixed ordinary-versus-created Spell Slot source vocabulary; exporting its canonical values lets MCP validate healing inputs without a parallel registry.",
   },
   {
     name: "CharacterSheetWithSpellSlots",

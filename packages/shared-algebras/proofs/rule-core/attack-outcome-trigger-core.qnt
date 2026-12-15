@@ -46,12 +46,15 @@ module attackOutcomeTriggerCore {
     | AttackMissed
     | AttackDamageDealt
 
-  // The sources a filter can name: feature text names a weapon or an Unarmed
-  // Strike. A stat block's own attack (a Wild Shape form's Bite) and a spell's
-  // attack (Fire Bolt's) are neither, so no source facet matches them.
+  // The sources a filter can name: feature text names a weapon, an Unarmed
+  // Strike or the attack of a Beast form assumed with Wild Shape (Primal
+  // Strike: "a Beast form's attack in Wild Shape"). Another stat block's own
+  // attack (a monster's Bite) and a spell's attack (Fire Bolt's) are none of
+  // these, so no source facet matches them.
   type AttackSource =
     | WeaponAttack
     | UnarmedStrikeAttack
+    | WildShapeFormAttack
 
   type AttackRange =
     | MeleeAttack
@@ -140,6 +143,7 @@ module attackOutcomeTriggerCore {
   type AttackMadeWith =
     | MadeWithWeapon(AttackWithWeapon)
     | MadeWithUnarmedStrike
+    | MadeWithWildShapeFormAttack
     | MadeWithStatBlockAttack
     | MadeWithSpellAttack
 
@@ -218,6 +222,7 @@ module attackOutcomeTriggerCore {
   pure def weaponMasteryOf(madeWith: AttackMadeWith): AttackWeaponMastery = match madeWith {
     | MadeWithWeapon(attack) => attack.mastery
     | MadeWithUnarmedStrike => NoWeaponMastery
+    | MadeWithWildShapeFormAttack => NoWeaponMastery
     | MadeWithStatBlockAttack => NoWeaponMastery
     | MadeWithSpellAttack => NoWeaponMastery
   }
@@ -243,6 +248,7 @@ module attackOutcomeTriggerCore {
     | OnlyAttackSource(required) => match madeWith {
       | MadeWithWeapon(_) => required == WeaponAttack
       | MadeWithUnarmedStrike => required == UnarmedStrikeAttack
+      | MadeWithWildShapeFormAttack => required == WildShapeFormAttack
       | MadeWithStatBlockAttack => false
       | MadeWithSpellAttack => false
     }
@@ -303,6 +309,7 @@ module attackOutcomeTriggerCore {
     | AnyWeaponCategory => true
     | OnlyWeaponCategory(required) => match madeWith {
       | MadeWithUnarmedStrike => false
+      | MadeWithWildShapeFormAttack => false
       | MadeWithStatBlockAttack => false
       | MadeWithSpellAttack => false
       | MadeWithWeapon(attack) => attack.weapon.category == required
@@ -316,6 +323,7 @@ module attackOutcomeTriggerCore {
     | AnyWeaponUsage => true
     | OnlyWeaponUsage(required) => match madeWith {
       | MadeWithUnarmedStrike => false
+      | MadeWithWildShapeFormAttack => false
       | MadeWithStatBlockAttack => false
       | MadeWithSpellAttack => false
       | MadeWithWeapon(attack) => attack.weapon.usage == required
@@ -329,6 +337,7 @@ module attackOutcomeTriggerCore {
     | AnyWeaponProperties => true
     | AllWeaponProperties(required) => match madeWith {
       | MadeWithUnarmedStrike => false
+      | MadeWithWildShapeFormAttack => false
       | MadeWithStatBlockAttack => false
       | MadeWithSpellAttack => false
       | MadeWithWeapon(attack) => required.subseteq(attack.weapon.properties)

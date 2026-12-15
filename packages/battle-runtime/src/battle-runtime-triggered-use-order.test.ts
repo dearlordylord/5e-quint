@@ -621,7 +621,7 @@ describe("battle runtime: the attack's damage among the things at its hit", () =
     });
     expect(ran.map((entry) => entry.label)).toEqual(["First"]);
     for (const [choice, chosenDamageUses] of [
-      ["use", [sneakAttackRef]],
+      ["use", [{ useRef: sneakAttackRef, choice: "use" }]],
       ["decline", []],
     ] as const) {
       expect(

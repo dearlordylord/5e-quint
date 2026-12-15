@@ -909,3 +909,45 @@ Reaction used to cast it is wasted. If that spell was cast with a spell slot,
 the slot isn't expended" (`.references/srd-5.2.1/spells.md`, "Counterspell"):
 a countered smite's extra damage never joins the attack's, while the attack's
 own damage, which the smite didn't cause, is still dealt.
+
+## A93: Wild Resurgence's level 1 Spell Slot is an extra slot that vanishes on a Long Rest
+
+**Assumption:** When a Druid expends a Wild Shape use to "give yourself a level 1
+spell slot", the Druid gains a created level 1 Spell Slot on top of the ordinary
+maximum, even when no level 1 slot is expended. Like a slot Font of Magic
+creates, it vanishes when the Druid finishes a Long Rest.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 5: Wild
+Resurgence": "you can expend one use of Wild Shape (no action required) to give
+yourself a level 1 spell slot, but you can't do so again until you finish a Long
+Rest." Unlike Font of Inspiration's "regain one expended use", the text says
+"give", not "regain", and names no expended slot, so the model creates a slot.
+The rules don't say when a given slot goes away. "Finishing a Long Rest
+restores any expended spell slots" ("Spell Slots",
+`.references/srd-5.2.1/spells.md`), and "Any spell slot you create with this
+feature vanishes when you finish a Long Rest" (`classes.md`, "Font of Magic"),
+so the model ends a given slot there too.
+
+[Created slot and Long Rest lockout](packages/character-sheet-runtime/src/resource-exchange.ts) ·
+[Wild Resurgence witnesses](packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts).
+## A91: Potent Spellcasting adds to a cantrip's own damage, not to a weapon attack the cantrip changes
+
+Blessed Strikes and Elemental Fury's Potent Spellcasting adds the Wisdom
+modifier "to the damage you deal with any Cleric cantrip" or "any Druid
+cantrip" (SRD 5.2.1, `classes.md:2245`, `classes.md:3610`). Shillelagh changes
+the attack and damage rolls of "melee attacks using that weapon"
+(`spells.md`, "Shillelagh"). The rules don't say whether such an attack's
+damage is damage dealt with the cantrip. The model reads it as damage dealt
+with the weapon: the modifier is added only to the damage rolls a cantrip
+makes itself, cast through that class's spellcasting.
+
+## A92: Improved Blessed Strikes grants its Temporary Hit Points once per cast, and only for damage above 0
+
+Potent Spellcasting at Cleric level 14: "When you cast a Cleric cantrip and
+deal damage to a creature with it, you can give vitality to yourself or
+another creature within 60 feet of yourself, granting a number of Temporary
+Hit Points equal to twice your Wisdom modifier" (SRD 5.2.1,
+`classes.md:2257`). The rules don't say what happens when one cast damages
+several creatures (Word of Radiance), or deals 0 damage. The model grants once
+per cast, whatever the number of creatures damaged, and grants nothing when the
+cast deals no damage above 0 to any creature.

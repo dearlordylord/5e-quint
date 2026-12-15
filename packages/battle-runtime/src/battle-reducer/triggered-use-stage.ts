@@ -605,7 +605,7 @@ type TriggeredUsesWithDamageUses = Extract<
   { readonly tag: "ok" }
 > & {
   /** The uses joining the damage that their owners took. */
-  readonly chosenDamageUses: readonly BattleProcedureExecutionRef[];
+  readonly chosenDamageUses: readonly ChosenAttackDamageUse[];
 };
 
 /**
@@ -843,6 +843,15 @@ export function resolveTriggeredUsesAtAttackDamage(
 }
 
 /**
+ * A use joining a weapon attack's damage that its owner took, with what they
+ * chose: to take it, or the damage type its extra damage takes.
+ */
+export type ChosenAttackDamageUse = {
+  readonly useRef: BattleProcedureExecutionRef;
+  readonly choice: Exclude<TriggeredUseChoice, "decline">;
+};
+
+/**
  * The decisions of the uses that join a weapon attack's damage, asked
  * together when the damage's turn comes.
  */
@@ -853,16 +862,17 @@ function attackDamageUsesDecided(
 ):
   | {
       readonly tag: "decided";
-      readonly chosen: readonly BattleProcedureExecutionRef[];
+      readonly chosen: readonly ChosenAttackDamageUse[];
     }
   | TriggeredUseQuestion {
-  const chosen: BattleProcedureExecutionRef[] = [];
+  const chosen: ChosenAttackDamageUse[] = [];
   const holes: BattleTriggeredUseDecisionHole[] = [];
   for (const use of damageUses) {
     const decision = triggeredUseDecision(decisions, point, use);
     if (decision.tag === "invalid") return decision;
     if (decision.tag === "needsDecision") holes.push(decision.hole);
-    if (decision.tag === "chosen") chosen.push(use.useRef);
+    if (decision.tag === "chosen")
+      chosen.push({ useRef: use.useRef, choice: decision.choice });
   }
   const [first, ...rest] = holes;
   return first === undefined

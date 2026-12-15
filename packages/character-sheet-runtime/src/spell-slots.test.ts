@@ -360,7 +360,7 @@ describe("Character Sheet runtime / spell slots", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Font of Magic conversion would exceed the Sorcery Point maximum.",
+          "Resource exchange would gain more points than the pool's maximum.",
       },
     });
 
@@ -392,8 +392,7 @@ describe("Character Sheet runtime / spell slots", () => {
     ).toMatchObject({
       _tag: "Failure",
       failure: {
-        message:
-          "Font of Magic conversion requires an unexpended ordinary Spell Slot.",
+        message: "Spell Slot spend requires an unexpended ordinary Spell Slot.",
       },
     });
 
@@ -419,7 +418,20 @@ describe("Character Sheet runtime / spell slots", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Font of Magic conversion requires the Sorcerer Font of Magic feature.",
+          "Font of Magic exchange requires the Sorcerer Font of Magic feature.",
+      },
+    });
+    expect(
+      convertFontOfMagicSorceryPointsToSpellSlot({
+        sheet: wizard,
+        unitLibrary,
+        spellLevel: spellSlotLevel(1),
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message:
+          "Font of Magic exchange requires the Sorcerer Font of Magic feature.",
       },
     });
   });
@@ -487,7 +499,7 @@ describe("Character Sheet runtime / spell slots", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Font of Magic conversion requires a Spell Slot source when ordinary and created Spell Slots are both available.",
+          "Spell Slot spend requires a Spell Slot source when ordinary and created Spell Slots are both available.",
       },
     });
 
@@ -611,7 +623,7 @@ describe("Character Sheet runtime / spell slots", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Font of Magic Spell Slot creation requires Sorcerer level 3 for a level 2 Spell Slot.",
+          "Resource exchange requires class level 3 for a level 2 Spell Slot.",
       },
     });
 
@@ -647,7 +659,7 @@ describe("Character Sheet runtime / spell slots", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Font of Magic Spell Slot creation requires enough unexpended Sorcery Points.",
+          "Resource exchange requires enough unexpended points to spend.",
       },
     });
 
@@ -661,7 +673,34 @@ describe("Character Sheet runtime / spell slots", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Font of Magic Spell Slot creation requires a Creating Spell Slots table entry.",
+          "Resource exchange has no point cost for a Spell Slot of that level.",
+      },
+    });
+  });
+
+  test("a saved sheet holds only created slots its Sorcerer level can create", () => {
+    const retained = savedCharacterSheetFixture({
+      characterId: "character:sorcerer-saved-created-gate",
+      build: buildFor("sorcerer", 2),
+    });
+    const withCreatedSlot = (spellLevel: number) =>
+      parseCharacterSheet(
+        {
+          ...retained,
+          sheet: {
+            ...retained.sheet,
+            createdSpellSlots: [{ spellLevel, count: 1, expended: 0 }],
+          },
+        },
+        unitLibrary,
+      );
+
+    expect(withCreatedSlot(1)._tag).toBe("Success");
+    expect(withCreatedSlot(2)).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message:
+          "Created Spell Slot state must match a Spell Slot level an earned feature creates.",
       },
     });
   });

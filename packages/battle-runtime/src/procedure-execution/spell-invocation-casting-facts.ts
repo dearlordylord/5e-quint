@@ -290,6 +290,11 @@ export type CantripSpellInvocationScalingFacts<S> =
       readonly cantripScaling: {
         readonly kind: "characterLevel";
         readonly level: import("@dnd/shared/types").CharacterLevel;
+        /**
+         * What the caster's features add to the damage this cantrip deals
+         * (SRD 5.2.1 classes.md: Potent Spellcasting); 0 when none applies.
+         */
+        readonly classCantripDamageBonus: number;
       };
     });
 

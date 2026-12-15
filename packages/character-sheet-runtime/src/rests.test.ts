@@ -233,7 +233,7 @@ describe("Character Sheet runtime / rests", () => {
         pactSlots: { expended: resourceCount(1) },
         restFeatureUses: [
           {
-            tag: "spellSlotRecovery",
+            tag: "resourceRecovery",
             featureUnitId: authoredUnitId("wizard_arcane_recovery"),
             usedSinceLongRest: true,
           },
@@ -1103,7 +1103,7 @@ describe("Character Sheet runtime / rests", () => {
     ]);
     expect(rested.restFeatureUses).toEqual([
       {
-        tag: "spellSlotRecovery",
+        tag: "resourceRecovery",
         featureUnitId: authoredUnitId("wizard_arcane_recovery"),
         usedSinceLongRest: true,
       },
@@ -1144,7 +1144,7 @@ describe("Character Sheet runtime / rests", () => {
         ],
         restFeatureUses: [
           {
-            tag: "spellSlotRecovery",
+            tag: "resourceRecovery",
             featureUnitId: authoredUnitId("wizard_arcane_recovery"),
             usedSinceLongRest: true,
           },
@@ -1217,7 +1217,7 @@ describe("Character Sheet runtime / rests", () => {
         unitLibrary,
         restFeatureUses: [
           {
-            tag: "spellSlotRecovery",
+            tag: "resourceRecovery",
             featureUnitId: authoredUnitId("wizard_arcane_recovery"),
             usedSinceLongRest: true,
           },
@@ -1361,12 +1361,12 @@ describe("Character Sheet runtime / rests", () => {
     });
     expect(afterSecond.restFeatureUses).toEqual([
       {
-        tag: "spellSlotRecovery",
+        tag: "resourceRecovery",
         featureUnitId: arcaneRecovery,
         usedSinceLongRest: true,
       },
       {
-        tag: "spellSlotRecovery",
+        tag: "resourceRecovery",
         featureUnitId: secondRecovery,
         usedSinceLongRest: true,
       },
@@ -1431,7 +1431,7 @@ describe("Character Sheet runtime / rests", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Spell Slot recovery refund exceeds half the owning class level rounded up.",
+          "Spell Slot recovery refund exceeds the feature's combined slot level cap.",
       },
     });
   });
@@ -1513,7 +1513,7 @@ describe("Character Sheet runtime / rests", () => {
       unitLibrary,
       restFeatureUses: [
         {
-          tag: "spellSlotRecovery",
+          tag: "resourceRecovery",
           featureUnitId: authoredUnitId("wizard_arcane_recovery"),
           usedSinceLongRest: true,
         },
@@ -1523,7 +1523,8 @@ describe("Character Sheet runtime / rests", () => {
     expect(sheet).toMatchObject({
       _tag: "Failure",
       failure: {
-        message: "Spell Slot recovery use requires an earned recovery feature.",
+        message:
+          "Resource recovery use state requires an earned recovery limited until a Long Rest.",
       },
     });
   });
@@ -1549,7 +1550,11 @@ describe("Character Sheet runtime / rests", () => {
       expended: 1,
     });
     expect(recovered.restFeatureUses).toEqual([
-      { tag: "magicalCunning", usedSinceLongRest: true },
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("warlock_magical_cunning"),
+        usedSinceLongRest: true,
+      },
     ]);
     expect(
       requireSuccess(

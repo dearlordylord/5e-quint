@@ -4,8 +4,13 @@ import { describe, expect, test } from "vitest";
 import { classLevel } from "@dnd/shared/types";
 import { decodeCreatureImmunityDeclarationSync } from "@dnd/surface/surface/schema";
 
-import type { BattleActiveEffect } from "./battle-state-execution.ts";
+import type {
+  BattleActiveEffect,
+  BattleFill,
+  BattleHole,
+} from "./battle-state-execution.ts";
 import { battleCreatureWithSpellActiveEffects } from "./active-effect/lifecycle.ts";
+import { spellOutcomeHalfDamageApplies } from "./battle-reducer/spell-outcome-half-damage.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   statBlockCreature,
@@ -20,9 +25,11 @@ import {
   battleProcedureExecutionRefForSpellHoleForTest,
   battleId,
   battleObjectId,
+  battleResolutionHolesForTest,
   characterSeed,
   combatantId,
   damageRollFill,
+  damageRollFillWithGroups,
   discoverBattleActCandidates,
   elapsedTimeTicks,
   findAct,
@@ -347,6 +354,138 @@ describe("Potent Cantrip runtime", () => {
     );
   });
 
+  test("applies half cantrip damage to a missed Eldritch Blast beam beside a hit", () => {
+    const session = potentCantripBattle({
+      cantrips: ["eldritch_blast"],
+      wizardLevel: 5,
+    });
+    const state = session.state;
+    const act = findAct(session, magicSubject("eldritch_blast"));
+    const subject = act.subject;
+    const beamTargets = targetChoiceHoles(act.initialHoles).map((hole) =>
+      targetFill(hole, skeletonId),
+    );
+    expect(beamTargets).toHaveLength(2);
+    const resolve = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [...beamTargets, ...fills],
+      });
+    const firstAttack = requireHole(resolve([]), "attackRoll");
+    const firstHit = attackRollFill(firstAttack, { total: 18, naturalD20: 12 });
+    const firstDamage = damageRollFillWithGroups(
+      requireHole(resolve([firstHit]), "rolledDice"),
+      [[6]],
+    );
+    const secondAttack = requireHole(
+      resolve([firstHit, firstDamage]),
+      "attackRoll",
+    );
+    const secondMiss = attackRollFill(secondAttack, {
+      total: 4,
+      naturalD20: 3,
+    });
+    const secondDamage = damageRollFillWithGroups(
+      requireHole(resolve([firstHit, firstDamage, secondMiss]), "rolledDice"),
+      [[5]],
+    );
+
+    const resolved = requireResolved(
+      resolve([firstHit, firstDamage, secondMiss, secondDamage]),
+    );
+
+    // 6 from the hit, half of 5 (rounded down) from the miss.
+    expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(5);
+  });
+
+  test("Potent Cantrip halves a successful save only against a cantrip", () => {
+    const caster = potentCantripBattle({ cantrips: [] }).state.combatants.get(
+      wizardId,
+    );
+    const halves = (level: 0 | 1) =>
+      spellOutcomeHalfDamageApplies({
+        caster,
+        event: "savingThrowSucceeded",
+        spell: { spellRuleFacts: { level } },
+      });
+
+    expect(halves(0)).toBe(true);
+    expect(halves(1)).toBe(false);
+  });
+
+  test("a missed leveled spell attack deals no Potent Cantrip damage", () => {
+    for (const spellId of ["guiding_bolt", "scorching_ray"] as const) {
+      const session = potentCantripBattle({
+        cantrips: [],
+        preparedSpells: [spellId],
+      });
+      const state = session.state;
+      const act = findAct(session, magicSubject(spellId));
+      const subject = act.subject;
+      const targets = targetChoiceHoles(act.initialHoles).map((hole) =>
+        targetFill(hole, skeletonId),
+      );
+      const attack = requireHole(
+        resolveBattleSubject({ state, subject, fills: targets }),
+        "attackRoll",
+      );
+      const afterMiss = resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          ...targets,
+          attackRollFill(attack, { total: 4, naturalD20: 3 }),
+        ],
+      });
+
+      // Guiding Bolt resolves at the miss; Scorching Ray asks for its next
+      // ray's attack roll. Neither asks for damage for the missed attack.
+      if (afterMiss.tag === "needsHoles") {
+        expect(
+          battleResolutionHolesForTest(afterMiss).map((hole) => hole.kind),
+        ).not.toContain("rolledDice");
+      } else {
+        expect(
+          requireResolved(afterMiss).state.combatants.get(skeletonId)?.hp,
+        ).toBe(13);
+      }
+    }
+  });
+
+  test("a missed Eldritch Blast beam deals nothing without Potent Cantrip", () => {
+    const session = potentCantripBattle({
+      cantrips: ["eldritch_blast"],
+      withoutPotentCantrip: true,
+    });
+    const state = session.state;
+    const subject = findAct(session, magicSubject("eldritch_blast")).subject;
+    const beamTarget = targetFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: [] }),
+        "targetChoice",
+      ),
+      skeletonId,
+    );
+    const attack = requireHole(
+      resolveBattleSubject({ state, subject, fills: [beamTarget] }),
+      "attackRoll",
+    );
+
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          beamTarget,
+          attackRollFill(attack, { total: 4, naturalD20: 3 }),
+        ],
+      }),
+    );
+
+    expect(resolved.state.combatants.get(skeletonId)?.hp).toBe(13);
+  });
+
   test("applies half cantrip damage on successful cantrip saves", () => {
     const session = potentCantripBattle({ cantrips: ["acid_splash"] });
     const state = session.state;
@@ -517,11 +656,19 @@ describe("Potent Cantrip runtime", () => {
   });
 });
 
+function targetChoiceHoles(holes: readonly BattleHole[]) {
+  return holes.flatMap((hole) => (hole.kind === "targetChoice" ? [hole] : []));
+}
+
 function potentCantripBattle(input: {
   readonly cantrips: readonly Parameters<typeof spellRecord>[0][];
   readonly coldImmuneTarget?: boolean;
   readonly withCharmSource?: boolean;
+  readonly withoutPotentCantrip?: boolean;
+  readonly wizardLevel?: 3 | 5;
+  readonly preparedSpells?: readonly Parameters<typeof spellRecord>[0][];
 }) {
+  const wizardLevel = input.wizardLevel ?? 3;
   const target = input.coldImmuneTarget
     ? statBlockCreature({
         combatantId: skeletonId,
@@ -537,17 +684,27 @@ function potentCantripBattle(input: {
         displayName: "Wizard",
         initiative: 20,
         attack: null,
-        classLevels: [{ className: "wizard", level: 3 }],
-        characterUnitRefs: [potentCantripUnitRef],
-        unitFeatures: [
-          characterBattleFeatureInitForTest(potentCantripUnit, [
-            { className: "wizard", level: classLevel(3) },
-          ]),
-        ],
+        classLevels: [{ className: "wizard", level: wizardLevel }],
+        characterUnitRefs: input.withoutPotentCantrip
+          ? []
+          : [potentCantripUnitRef],
+        unitFeatures: input.withoutPotentCantrip
+          ? []
+          : [
+              characterBattleFeatureInitForTest(potentCantripUnit, [
+                { className: "wizard", level: classLevel(wizardLevel) },
+              ]),
+            ],
         spellcasting: wizardSpellcasting({
           cantrips: input.cantrips.map(spellRecord),
-          preparedSpells: [],
-          spellSlots: [],
+          preparedSpells: (input.preparedSpells ?? []).map(spellRecord),
+          spellSlots:
+            input.preparedSpells === undefined
+              ? []
+              : [
+                  { spellLevel: 1, count: 1 },
+                  { spellLevel: 2, count: 1 },
+                ],
         }),
       }),
       target,

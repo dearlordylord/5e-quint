@@ -1,4 +1,7 @@
-import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import {
+  characterClassLevel,
+  unitId as authoredUnitId,
+} from "@dnd/shared/game-facts";
 import { abilityScore, DieRollResult } from "@dnd/shared/types";
 import {
   buildUnitCatalog,
@@ -20,6 +23,7 @@ import {
   characterBuildResources,
   characterBuildSpellcastingSlotCapacity,
   characterBuildUnitRefs,
+  classFeatureAcquisitionOptionFeatures,
   finalizedBuildEquipment,
   finalizedClassChoiceFeatures,
   finalizedSelections,
@@ -32,6 +36,11 @@ import {
   HUNTERS_PREY_CHOICE_KEY,
   SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
 } from "./phase1-manifest.ts";
+import {
+  SYNTHETIC_CANTRIP_OPTION_ID,
+  SYNTHETIC_STRIKE_OPTION_ID,
+  syntheticStrikeOptionCatalog,
+} from "./synthetic-feature-option.test-support.ts";
 import type {
   AbilityScoreAssignment,
   CharacterBuild,
@@ -1341,5 +1350,46 @@ describe("character finalization boundaries", () => {
       _tag: "Success",
       success: { startingEquipmentCurrencyRemainderCp: 0 },
     });
+  });
+
+  test("retains a chosen acquisition option only when the battle runs its mechanics", () => {
+    const { divineOrderId, divineOrder, catalog } =
+      syntheticStrikeOptionCatalog(unitLibrary);
+    const [protector] = divineOrder.mechanics.options;
+    const selection = (optionId: string) =>
+      [
+        {
+          kind: "unitChoice",
+          source: unitSource(
+            divineOrderId,
+            "divine_order",
+            characterClassLevel(1),
+          ),
+          options: [{ optionId: creationChoiceOptionId(optionId) }],
+        },
+      ] as const;
+
+    for (const optionId of [
+      SYNTHETIC_STRIKE_OPTION_ID,
+      SYNTHETIC_CANTRIP_OPTION_ID,
+    ]) {
+      expect(
+        classFeatureAcquisitionOptionFeatures(selection(optionId), catalog),
+      ).toEqual([
+        {
+          kind: "selectedClassChoice",
+          unitId: divineOrderId,
+          selectedFromUnitId: divineOrderId,
+          selectedFromGrantLevel: 1,
+          selectedOption: {
+            kind: "classFeatureOption",
+            optionId,
+          },
+        },
+      ]);
+    }
+    expect(
+      classFeatureAcquisitionOptionFeatures(selection(protector.id), catalog),
+    ).toEqual([]);
   });
 });

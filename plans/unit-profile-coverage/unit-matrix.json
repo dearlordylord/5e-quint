@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 567,
-      "numerator": 425,
-      "percent": "75%"
+      "denominator": 571,
+      "numerator": 429,
+      "percent": "75.1%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 655,
-      "numerator": 498,
-      "percent": "76%"
+      "denominator": 659,
+      "numerator": 502,
+      "percent": "76.2%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 499
+      "value": 503
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 265,
-      "numerator": 253,
+      "denominator": 268,
+      "numerator": 256,
       "percent": "95.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 499,
-      "numerator": 499,
+      "denominator": 503,
+      "numerator": 503,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 187,
-      "numerator": 182,
-      "percent": "97.3%"
+      "denominator": 189,
+      "numerator": 184,
+      "percent": "97.4%"
     },
     "qntProofCoverage": {
-      "denominator": 187,
-      "numerator": 176,
-      "percent": "94.1%"
+      "denominator": 189,
+      "numerator": 178,
+      "percent": "94.2%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 233,
-      "numerator": 208,
-      "percent": "89.3%"
+      "denominator": 235,
+      "numerator": 209,
+      "percent": "88.9%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 233,
-      "numerator": 231,
-      "percent": "99.1%"
+      "denominator": 235,
+      "numerator": 232,
+      "percent": "98.7%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 249,
-      "numerator": 204,
-      "percent": "81.9%"
+      "denominator": 252,
+      "numerator": 205,
+      "percent": "81.3%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 187,
-      "numerator": 182,
-      "percent": "97.3%"
+      "denominator": 189,
+      "numerator": 184,
+      "percent": "97.4%"
     },
     "runtimeParityCoverage": {
-      "denominator": 187,
-      "numerator": 182,
-      "percent": "97.3%"
+      "denominator": 189,
+      "numerator": 184,
+      "percent": "97.4%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 227,
-      "numerator": 210,
-      "percent": "92.5%"
+      "denominator": 229,
+      "numerator": 212,
+      "percent": "92.6%"
     },
     "supportedProfileCoverage": {
-      "denominator": 426,
-      "numerator": 265,
-      "percent": "62.2%"
+      "denominator": 430,
+      "numerator": 268,
+      "percent": "62.3%"
     }
   },
   "profiles": [
@@ -551,7 +551,8 @@
       ],
       "taskRefs": [
         "QCORE9",
-        "QMBT4"
+        "QMBT4",
+        "U581-582"
       ],
       "title": "Unit feature contributes an attack damage rider",
       "verificationOwners": [
@@ -562,6 +563,10 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-primal-strike.test.ts"
         }
       ]
     },
@@ -3963,9 +3968,10 @@
         "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
       ],
       "runtimeOwners": [
-        "packages/character-sheet-runtime/src/spell-slots.ts"
+        "packages/character-sheet-runtime/src/font-of-magic-exchanges.ts",
+        "packages/character-sheet-runtime/src/resource-exchange.ts"
       ],
-      "sourceBoundary": "Character Sheet consumes retained Font of Magic source facts, source-aware ordinary or created Spell Slot expenditure state, and the shared Sorcery Point point-pool expenditure. The conversion spends one unexpended Spell Slot, requires an explicit slot source when ordinary and created Spell Slots of the same level are both available, and restores expended Sorcery Points equal to the slot level only when the full gain fits under the Sorcerer-level cap; Pact Slots and Metamagic execution remain outside this profile.",
+      "sourceBoundary": "Character Sheet makes the Font of Magic record's Spell Slot exchange through the shared resource exchange, consuming source-aware ordinary or created Spell Slot expenditure state, and the shared Sorcery Point point-pool expenditure. The conversion spends one unexpended Spell Slot, requires an explicit slot source when ordinary and created Spell Slots of the same level are both available, and restores expended Sorcery Points equal to the slot level only when the full gain fits under the Sorcerer-level cap; Pact Slots and Metamagic execution remain outside this profile.",
       "taskRefs": [
         "L12G-FOLLOWUP-SORCERER-FONT-SLOT-TO-POINTS",
         "L12G-FOLLOWUP-SORCERER-FONT-POINTS-TO-SLOTS"
@@ -3987,10 +3993,11 @@
         "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
       ],
       "runtimeOwners": [
-        "packages/character-sheet-runtime/src/spell-slots.ts",
+        "packages/character-sheet-runtime/src/font-of-magic-exchanges.ts",
+        "packages/character-sheet-runtime/src/resource-exchange.ts",
         "packages/character-battle-runtime/src/index.ts"
       ],
-      "sourceBoundary": "Character Sheet consumes retained Font of Magic source facts, the shared Sorcery Point point-pool expenditure, and the Creating Spell Slots table from the installed Surface feature. This is a Character Sheet conversion-state boundary: it spends the table cost, enforces the Sorcerer-level minimum and level-5 table cap, stores only created Spell Slot delta state, exposes aggregate Spell Slot capacity to Character Battle init, rejects source-ambiguous battle handoff expenditure for levels with both ordinary and created slots, and clears created slots on Long Rest. Character Battle does not advertise this conversion as a Unit feature Bonus Action or duplicate ordinary-vs-created source pools; battle use remains aggregate and source-ambiguous settlement is rejected.",
+      "sourceBoundary": "Character Sheet makes the Font of Magic record's point exchange through the shared resource exchange, consuming the shared Sorcery Point point-pool expenditure and the exchange's Creating Spell Slots cost table from the installed Surface feature. This is a Character Sheet conversion-state boundary: it spends the table cost, enforces the Sorcerer-level minimum and level-5 table cap, stores only created Spell Slot delta state, exposes aggregate Spell Slot capacity to Character Battle init, rejects source-ambiguous battle handoff expenditure for levels with both ordinary and created slots, and clears created slots on Long Rest. Character Battle does not advertise this conversion as a Unit feature Bonus Action or duplicate ordinary-vs-created source pools; battle use remains aggregate and source-ambiguous settlement is rejected.",
       "taskRefs": [
         "L12G-FOLLOWUP-SORCERER-FONT-POINTS-TO-SLOTS"
       ],
@@ -4067,17 +4074,23 @@
       "profileKind": "character-sheet",
       "qntOwners": [],
       "runtimeOwners": [
+        "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
+        "packages/character-sheet-runtime/src/rest-finished-features.ts",
         "packages/character-sheet-runtime/src/rests.ts"
       ],
-      "sourceBoundary": "Character Sheet consumes selected species trait Unit refs, installed Surface rest_triggered_heroic_inspiration mechanics with finish_rest/long and heroic_inspiration grant facts, Long Rest completion, and current Heroic Inspiration state. It sets the sheet state to available after a qualifying Long Rest, preserves existing state for non-qualifying builds, treats duplicate gains as the same single available state because the Character Sheet owns no transfer recipient path, and does not store species-owned rest or inspiration state.",
+      "sourceBoundary": "Character Sheet consumes selected species trait Unit refs, installed Surface rest_triggered_heroic_inspiration mechanics with a finish_rest trigger naming the rest and heroic_inspiration grant facts, Short and Long Rest completion, and current Heroic Inspiration state. It sets the sheet state to available after the rest its trigger names, preserves existing state for non-qualifying builds, treats duplicate gains as the same single available state because the Character Sheet owns no transfer recipient path, and does not store species-owned rest or inspiration state.",
       "taskRefs": [
         "L3-FOLLOWUP-HUMAN-RESOURCEFUL-RUNTIME"
       ],
-      "title": "Character Sheet grants Heroic Inspiration from Long Rest triggered feature facts",
+      "title": "Character Sheet grants Heroic Inspiration from rest-triggered feature facts",
       "verificationOwners": [
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-sheet-runtime/src/rests.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/rest-finished-features.test.ts"
         }
       ]
     },
@@ -6111,6 +6124,50 @@
       ]
     },
     {
+      "id": "unit-feature.class-cantrip-damage-modifier",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts",
+        "packages/battle-runtime/src/battle-reducer/cantrip-damage-temporary-hit-points.ts"
+      ],
+      "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch. An optional class-level-gated range increase on the same shape (Improved Elemental Fury) increases the range of those cantrips with at least the minimum point range once, at spell admission, so every procedure that admits the cantrip reads the increased range. An optional class-level-gated Temporary Hit Point grant on the same shape (Improved Blessed Strikes) runs once per cast after a cantrip of that class deals damage to a creature: the caster gives twice the ability modifier to themselves or to another creature they place within range with a host distance fact, or declines, and a recipient with Temporary Hit Points chooses which to keep.",
+      "taskRefs": [
+        "U581-582"
+      ],
+      "title": "Unit feature adds an ability modifier to the damage of one class's cantrips, and may increase their range or grant Temporary Hit Points when they deal damage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-class-cantrip-damage-modifier.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-elemental-fury-cantrip-range.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-blessed-strikes-temporary-hit-points.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts"
+        }
+      ]
+    },
+    {
       "id": "unit-feature.metamagic-missed-spell-attack-reroll",
       "profileKind": "resource",
       "qntOwners": [
@@ -6949,11 +7006,12 @@
         "packages/character-creation-runtime/src/finalization.ts",
         "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
         "packages/character-sheet-runtime/src/resources.ts",
+        "packages/character-sheet-runtime/src/rest-finished-features.ts",
         "packages/character-sheet-runtime/src/rests.ts",
         "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
         "packages/surface/src/surface/mechanics-admission.ts"
       ],
-      "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
+      "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion at the rest its finish_rest trigger names (Short Rest for Tireless) only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
       "taskRefs": [
         "L10-SHEET-RANGER-TIRELESS"
       ],
@@ -8112,7 +8170,7 @@
         "packages/shared-algebras/proofs/rule-core/use-count-resource-recovery.qnt"
       ],
       "runtimeOwners": [
-        "packages/character-sheet-runtime/src/use-count-resource-recovery.ts",
+        "packages/character-sheet-runtime/src/resource-exchange.ts",
         "packages/character-sheet-runtime/src/resources.ts"
       ],
       "sourceBoundary": "Typed Surface facts alter recovery of the existing Bardic Inspiration pool. Atomic no-action recovery spends an existing Spell Slot and reduces expended uses without storing a second pool.",
@@ -8127,7 +8185,7 @@
         },
         {
           "kind": "runtime-test",
-          "ownerPath": "packages/character-sheet-runtime/src/use-count-resource-recovery.test.ts"
+          "ownerPath": "packages/character-sheet-runtime/src/resource-exchange.test.ts"
         },
         {
           "kind": "runtime-test",
@@ -8136,6 +8194,35 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/character-sheet-runtime/src/use-count-resource-recovery.mbt.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "character-sheet.resource-exchange",
+      "profileKind": "character-sheet",
+      "qntOwners": [],
+      "runtimeOwners": [
+        "packages/character-sheet-runtime/src/resource-exchange.ts",
+        "packages/character-sheet-runtime/src/spell-slots.ts",
+        "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+      ],
+      "sourceBoundary": "Typed Surface resource exchanges on an earned class feature name the spend (one Spell Slot, one use of a named use-count resource, or points from a named point pool), the gain (one expended use of a named use-count resource, optionally only when none are unexpended; one created Spell Slot of a named level that vanishes on a Long Rest; points equal to the spent Spell Slot's level; or a created Spell Slot of a level the caller picks from a cost table that also names the class level it needs), and an optional limit (once on each of the character's own turns, or once until a Long Rest). The caller names the spend, which selects the exchange, and for points the Spell Slot level they buy; the caller owns any Bonus Action the record names; the caller says whether it is the character's own turn and whether the exchange was made this turn, since the Character Sheet has no turns. A Long Rest limit is kept as rest feature use state. Created slots reuse the existing created Spell Slot state; no second pool or battle action is added.",
+      "taskRefs": [
+        "GH560-DRUID-WILD-RESURGENCE"
+      ],
+      "title": "Character Sheet makes a feature's resource exchange: spend a Spell Slot, a class feature use or points, gain an expended use, points or a created Spell Slot",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/resource-exchange.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/bard-feature-sdk.test.ts"
         }
       ]
     },
@@ -8919,19 +9006,51 @@
           "ownerPath": "packages/battle-runtime/src/death-ward-donor-oracle.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.activation-alternate-cost",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/activation-alternate-cost.ts",
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+        "packages/battle-runtime/src/character-battle-resources.ts",
+        "packages/character-battle-runtime/src/battle-creature-init.ts"
+      ],
+      "sourceBoundary": "Typed Surface activation alternate cost on an earned class feature names the activated feature's Unit, the no-unexpended-uses condition, and the point-pool resource and point count; the battle offers and resolves the activation through the activated feature's own action and lifecycle, paying the points instead of a use.",
+      "taskRefs": [
+        "GH584-SORCERY-INCARNATE-ALTERNATE-COST"
+      ],
+      "title": "Unit feature activates another feature by spending points from a point pool once that feature's uses are gone",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 233,
-        "numerator": 208,
-        "percent": "89.3%"
+        "denominator": 235,
+        "numerator": 209,
+        "percent": "88.9%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 233,
-        "numerator": 231,
-        "percent": "99.1%"
+        "denominator": 235,
+        "numerator": 232,
+        "percent": "98.7%"
       }
     },
     "profileKinds": [
@@ -11975,6 +12094,22 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.class-cantrip-damage-modifier",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.FEATURE.METAMAGIC_SEEKING_SPELL_ATTACK_REROLL",
             "runtime": "battle",
             "status": "covered",
@@ -13017,6 +13152,15 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "unmapped",
+        "obligations": [],
+        "profileId": "unit-feature.activation-alternate-cost",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -13026,9 +13170,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 249,
-          "numerator": 204,
-          "percent": "81.9%"
+          "denominator": 252,
+          "numerator": 205,
+          "percent": "81.3%"
         }
       },
       "units": [
@@ -14161,6 +14305,59 @@
               "joinStatus": "mapped-open",
               "obligations": [
                 {
+                  "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
+                  "runtime": "character-creation",
+                  "status": "covered",
+                  "title": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior"
+                }
+              ],
+              "profileId": "character-creation.class-feature-option-projection",
+              "profileKind": "character-creation",
+              "qntOwners": []
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.attack-damage-rider",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.class-cantrip-damage-modifier",
+              "profileKind": "battle-procedure",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "cleric_blessed_strikes"
+        },
+        {
+          "joinStatus": "mapped-open",
+          "profiles": [
+            {
+              "joinStatus": "mapped-open",
+              "obligations": [
+                {
                   "obligationId": "CREATION.CLASS_FEATURE_RESOURCE.PROJECTION",
                   "runtime": "character-creation",
                   "status": "covered",
@@ -14681,6 +14878,59 @@
           "unitId": "druid_circle_of_the_land_spells"
         },
         {
+          "joinStatus": "mapped-open",
+          "profiles": [
+            {
+              "joinStatus": "mapped-open",
+              "obligations": [
+                {
+                  "obligationId": "CREATION.CLASS_FEATURE_OPTION.PROJECTION",
+                  "runtime": "character-creation",
+                  "status": "covered",
+                  "title": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior"
+                }
+              ],
+              "profileId": "character-creation.class-feature-option-projection",
+              "profileKind": "character-creation",
+              "qntOwners": []
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.attack-damage-rider",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.class-cantrip-damage-modifier",
+              "profileKind": "battle-procedure",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "druid_elemental_fury"
+        },
+        {
           "joinStatus": "covered",
           "profiles": [
             {
@@ -14788,6 +15038,29 @@
             }
           ],
           "unitId": "druid_primal_order"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            }
+          ],
+          "unitId": "druid_wild_resurgence"
         },
         {
           "joinStatus": "covered",
@@ -25542,6 +25815,54 @@
         "spell.invocation-damage-zero-hit-point-protection"
       ],
       "taskId": "GH-944"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused Character Sheet runtime tests cover the feature-owned resource exchanges: Font of Inspiration spends a Spell Slot to regain one expended Bardic Inspiration use; Wild Resurgence spends a Spell Slot to regain one Wild Shape use only with none left, once on each of the Druid's own turns (caller-supplied turn facts), and spends one Wild Shape use to create one extra level 1 Spell Slot once until a Long Rest, with the created slot and lockout kept across save and cleared by a Long Rest.",
+      "profileIds": [
+        "character-sheet.resource-exchange"
+      ],
+      "taskId": "GH560-DRUID-WILD-RESURGENCE"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused Battle runtime tests cover Innate Sorcery activated with no uses left by spending 2 Sorcery Points (Bonus Action spent, occurrence started, uses untouched), a remaining use spent before points, the activation withheld and rejected with fewer than 2 points, and init admission requiring both the use-count and point-pool resources. A Character Battle runtime test projects the cost from a level 7 Sorcerer build and not from a level 5 one.",
+      "profileIds": [
+        "unit-feature.activation-alternate-cost"
+      ],
+      "taskId": "GH584-SORCERY-INCARNATE-ALTERNATE-COST"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The pool-cost core activates Innate Sorcery for a point cost only with no uses left, enough points, an unspent Bonus Action and no active occurrence, leaving the uses untouched.",
+      "profileIds": [
+        "unit-feature.activation-alternate-cost"
+      ],
+      "taskId": "GH584-SORCERY-INCARNATE-ALTERNATE-COST"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Rule-core examples model the ability modifier added to cantrip damage only for cantrips cast through the feature's class, including a negative modifier, and no bonus for another class's cantrips or for leveled spells.",
+      "profileIds": [
+        "unit-feature.class-cantrip-damage-modifier"
+      ],
+      "taskId": "U581-582"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused battle-runtime tests cover a chosen acquisition option reaching the classCantripDamageModifier support profile and procedure binding, the Wisdom modifier added to a Cleric save-gated cantrip's damage (including a negative modifier), an Intelligence modifier added to a spell attack cantrip through the attack builder, and no bonus for a cantrip cast through another class's spellcasting, without cantrip, feature or class identity dispatch.",
+      "profileIds": [
+        "unit-feature.class-cantrip-damage-modifier"
+      ],
+      "taskId": "U581-582"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused battle-runtime tests cover Primal Strike adding its chosen-type die to a weapon hit and to the attack of the Beast form a Druid assumed with Wild Shape, the attack outcome facts naming a Wild Shape form attack apart from a monster stat block attack, and admission of an attack-type rider only with a weapon-only trigger.",
+      "profileIds": [
+        "unit-feature.attack-damage-rider"
+      ],
+      "taskId": "U581-582"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -25602,17 +25923,17 @@
         "unsupportedOrOtherUnits": 79
       },
       {
-        "executableUnitDenominator": 140,
-        "installedUnitDenominator": 140,
+        "executableUnitDenominator": 144,
+        "installedUnitDenominator": 144,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 198,
-        "profileSubsetSupportedUnits": 10,
+        "profileFactDenominator": 208,
+        "profileSubsetSupportedUnits": 11,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 103,
+        "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
-        "selectedIdentityReplayWitnessUnits": 97,
-        "supportedProfileUnits": 128,
+        "selectedIdentityReplayWitnessUnits": 99,
+        "supportedProfileUnits": 131,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -27674,7 +27995,8 @@
           ],
           "taskRefs": [
             "QCORE9",
-            "QMBT4"
+            "QMBT4",
+            "U581-582"
           ],
           "title": "Unit feature contributes an attack damage rider",
           "verificationOwners": [
@@ -27685,6 +28007,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-primal-strike.test.ts"
             }
           ]
         }
@@ -28698,7 +29024,8 @@
           "reason": "The existing Bardic Inspiration pool regains expended uses after a Short Rest or Long Rest. An atomic no-action exchange spends one available Spell Slot to regain one expended use."
         },
         "profileIds": [
-          "character-sheet.use-count-resource-recovery"
+          "character-sheet.use-count-resource-recovery",
+          "character-sheet.resource-exchange"
         ],
         "selectedIdentityEvidenceDisposition": {
           "owner": "character-sheet.use-count-resource-recovery",
@@ -28728,7 +29055,7 @@
             "packages/shared-algebras/proofs/rule-core/use-count-resource-recovery.qnt"
           ],
           "runtimeOwners": [
-            "packages/character-sheet-runtime/src/use-count-resource-recovery.ts",
+            "packages/character-sheet-runtime/src/resource-exchange.ts",
             "packages/character-sheet-runtime/src/resources.ts"
           ],
           "sourceBoundary": "Typed Surface facts alter recovery of the existing Bardic Inspiration pool. Atomic no-action recovery spends an existing Spell Slot and reduces expended uses without storing a second pool.",
@@ -28743,7 +29070,7 @@
             },
             {
               "kind": "runtime-test",
-              "ownerPath": "packages/character-sheet-runtime/src/use-count-resource-recovery.test.ts"
+              "ownerPath": "packages/character-sheet-runtime/src/resource-exchange.test.ts"
             },
             {
               "kind": "runtime-test",
@@ -28752,6 +29079,35 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/character-sheet-runtime/src/use-count-resource-recovery.mbt.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "character-sheet.resource-exchange",
+          "profileKind": "character-sheet",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resource-exchange.ts",
+            "packages/character-sheet-runtime/src/spell-slots.ts",
+            "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+          ],
+          "sourceBoundary": "Typed Surface resource exchanges on an earned class feature name the spend (one Spell Slot, one use of a named use-count resource, or points from a named point pool), the gain (one expended use of a named use-count resource, optionally only when none are unexpended; one created Spell Slot of a named level that vanishes on a Long Rest; points equal to the spent Spell Slot's level; or a created Spell Slot of a level the caller picks from a cost table that also names the class level it needs), and an optional limit (once on each of the character's own turns, or once until a Long Rest). The caller names the spend, which selects the exchange, and for points the Spell Slot level they buy; the caller owns any Bonus Action the record names; the caller says whether it is the character's own turn and whether the exchange was made this turn, since the Character Sheet has no turns. A Long Rest limit is kept as rest feature use state. Created slots reuse the existing created Spell Slot state; no second pool or battle action is added.",
+          "taskRefs": [
+            "GH560-DRUID-WILD-RESURGENCE"
+          ],
+          "title": "Character Sheet makes a feature's resource exchange: spend a Spell Slot, a class feature use or points, gain an expended use, points or a created Spell Slot",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resource-exchange.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/bard-feature-sdk.test.ts"
             }
           ]
         }
@@ -29525,6 +29881,145 @@
       },
       "claim": {
         "profileIds": [
+          "character-creation.class-feature-option-projection",
+          "unit-feature.attack-damage-rider",
+          "unit-feature.class-cantrip-damage-modifier"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Level 7 Cleric character creation and the Cleric level 7 class level gain discover both Blessed Strikes options from the Surface acquisition-choice record and require exactly one",
+          "Character finalization and level advancement retain the chosen option as a selected class-feature option on the Blessed Strikes Unit ref, so only the chosen option is executable",
+          "Battle Unit support swaps in the chosen option's mechanics without authored-identity dispatch",
+          "Divine Strike executes as an optional once-per-turn weapon-hit damage rider on the caster's own turn with a hit-time Necrotic-or-Radiant damage type choice, 1d8 from Cleric level 7 and 2d8 from Cleric level 14 (Improved Blessed Strikes)",
+          "Potent Spellcasting adds the caster's Wisdom modifier to the primary damage of cantrips cast through Cleric spellcasting, and from Cleric level 14 (Improved Blessed Strikes) a Cleric cantrip that deals damage to a creature lets the caster grant Temporary Hit Points equal to twice their Wisdom modifier to themselves or another creature within 60 feet, once per cast"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/index.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "U581-582"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "U581-582"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-creation.class-feature-option-projection",
+          "profileKind": "character-creation",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "Surface class-feature option records such as Divine Order and Primal Order projected from accepted Character Draft selections into CharacterBuild facts.",
+          "taskRefs": [
+            "AT-L1-03S"
+          ],
+          "title": "Character Creation projects class-feature option choices into build facts",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.attack-damage-rider",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE9",
+            "QMBT4",
+            "U581-582"
+          ],
+          "title": "Unit feature contributes an attack damage rider",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-primal-strike.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.class-cantrip-damage-modifier",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts",
+            "packages/battle-runtime/src/battle-reducer/cantrip-damage-temporary-hit-points.ts"
+          ],
+          "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch. An optional class-level-gated range increase on the same shape (Improved Elemental Fury) increases the range of those cantrips with at least the minimum point range once, at spell admission, so every procedure that admits the cantrip reads the increased range. An optional class-level-gated Temporary Hit Point grant on the same shape (Improved Blessed Strikes) runs once per cast after a cantrip of that class deals damage to a creature: the caster gives twice the ability modifier to themselves or to another creature they place within range with a host distance fact, or declines, and a recipient with Temporary Hit Points chooses which to keep.",
+          "taskRefs": [
+            "U581-582"
+          ],
+          "title": "Unit feature adds an ability modifier to the damage of one class's cantrips, and may increase their range or grant Temporary Hit Points when they deal damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-class-cantrip-damage-modifier.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-elemental-fury-cantrip-range.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-blessed-strikes-temporary-hit-points.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/cleric_blessed_strikes.json",
+      "unitId": "cleric_blessed_strikes"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
           "character-creation.class-feature-option-projection"
         ],
         "supportedMechanics": [
@@ -29955,6 +30450,145 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/druid_druidic.json",
       "unitId": "druid_druidic"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "character-creation.class-feature-option-projection",
+          "unit-feature.attack-damage-rider",
+          "unit-feature.class-cantrip-damage-modifier"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Level 7 Druid character creation and the Druid level 7 class level gain discover both Elemental Fury options from the Surface acquisition-choice record and require exactly one",
+          "Character finalization and level advancement retain the chosen option as a selected class-feature option on the Elemental Fury Unit ref, so only the chosen option is executable",
+          "Battle Unit support swaps in the chosen option's mechanics without authored-identity dispatch",
+          "Primal Strike executes as an optional once-per-turn damage rider on the Druid's own turn for a weapon hit or a hit with the attack of the Beast form assumed with Wild Shape, with a hit-time Cold, Fire, Lightning or Thunder damage type choice, 1d8 from Druid level 7 and 2d8 from Druid level 15 (Improved Elemental Fury)",
+          "Potent Spellcasting adds the caster's Wisdom modifier to the primary damage of cantrips cast through Druid spellcasting and, from Druid level 15 (Improved Elemental Fury), increases by 300 feet the range of those cantrips with a range of 10 feet or greater"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/index.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "U581-582"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "U581-582"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-creation.class-feature-option-projection",
+          "profileKind": "character-creation",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "Surface class-feature option records such as Divine Order and Primal Order projected from accepted Character Draft selections into CharacterBuild facts.",
+          "taskRefs": [
+            "AT-L1-03S"
+          ],
+          "title": "Character Creation projects class-feature option choices into build facts",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.attack-damage-rider",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE9",
+            "QMBT4",
+            "U581-582"
+          ],
+          "title": "Unit feature contributes an attack damage rider",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-primal-strike.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.class-cantrip-damage-modifier",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-execution-facts.ts",
+            "packages/battle-runtime/src/battle-reducer/cantrip-damage-temporary-hit-points.ts"
+          ],
+          "sourceBoundary": "Battle Unit admission consumes the authored Surface class_cantrip_damage_ability_modifier shape, either as a feature's own mechanics or as a chosen acquisition option retained on the build, and projects a typed class-and-ability fact. Battle runtime adds the caster's modifier for that ability to the primary damage of cantrips cast through that class's spellcasting, through the existing spell attack, saving-throw, held-light and attack-sequence cantrip damage owners, without cantrip, class-feature or class identity dispatch. An optional class-level-gated range increase on the same shape (Improved Elemental Fury) increases the range of those cantrips with at least the minimum point range once, at spell admission, so every procedure that admits the cantrip reads the increased range. An optional class-level-gated Temporary Hit Point grant on the same shape (Improved Blessed Strikes) runs once per cast after a cantrip of that class deals damage to a creature: the caster gives twice the ability modifier to themselves or to another creature they place within range with a host distance fact, or declines, and a recipient with Temporary Hit Points chooses which to keep.",
+          "taskRefs": [
+            "U581-582"
+          ],
+          "title": "Unit feature adds an ability modifier to the damage of one class's cantrips, and may increase their range or grant Temporary Hit Points when they deal damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-class-cantrip-damage-modifier.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-elemental-fury-cantrip-range.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-blessed-strikes-temporary-hit-points.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/blessed-strikes-selected-identity.mbt.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/druid_elemental_fury.json",
+      "unitId": "druid_elemental_fury"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -30639,6 +31273,121 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_wild_companion.json",
       "unitId": "druid_wild_companion"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "character-sheet.resource-exchange",
+          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state on the Character Sheet; it adds no battle action, second pool, or authored-identity dispatch."
+        },
+        "profileIds": [
+          "character-sheet.resource-exchange",
+          "character-sheet.class-feature-use-count-resource"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "character-sheet.resource-exchange",
+          "reason": "This record owns resource exchanges only. Its source-scoped runtime witnesses cover that boundary; any spell cast with a created slot owns its separate invocation behavior.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Druid grants Wild Resurgence at level 5.",
+          "Once on each of the Druid's own turns, with no Wild Shape uses left, one no-action exchange spends one Spell Slot to regain one Wild Shape use.",
+          "A second no-action exchange spends one Wild Shape use to create one extra level 1 Spell Slot, which vanishes on a Long Rest; it cannot be made again until a Long Rest."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH560-DRUID-WILD-RESURGENCE"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-sheet.resource-exchange",
+          "profileKind": "character-sheet",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resource-exchange.ts",
+            "packages/character-sheet-runtime/src/spell-slots.ts",
+            "packages/character-sheet-runtime/src/sheet-lifecycle.ts"
+          ],
+          "sourceBoundary": "Typed Surface resource exchanges on an earned class feature name the spend (one Spell Slot, one use of a named use-count resource, or points from a named point pool), the gain (one expended use of a named use-count resource, optionally only when none are unexpended; one created Spell Slot of a named level that vanishes on a Long Rest; points equal to the spent Spell Slot's level; or a created Spell Slot of a level the caller picks from a cost table that also names the class level it needs), and an optional limit (once on each of the character's own turns, or once until a Long Rest). The caller names the spend, which selects the exchange, and for points the Spell Slot level they buy; the caller owns any Bonus Action the record names; the caller says whether it is the character's own turn and whether the exchange was made this turn, since the Character Sheet has no turns. A Long Rest limit is kept as rest feature use state. Created slots reuse the existing created Spell Slot state; no second pool or battle action is added.",
+          "taskRefs": [
+            "GH560-DRUID-WILD-RESURGENCE"
+          ],
+          "title": "Character Sheet makes a feature's resource exchange: spend a Spell Slot, a class feature use or points, gain an expended use, points or a created Spell Slot",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resource-exchange.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/bard-feature-sdk.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/druid_wild_resurgence.json",
+      "unitId": "druid_wild_resurgence"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -32680,11 +33429,12 @@
             "packages/character-creation-runtime/src/finalization.ts",
             "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
             "packages/character-sheet-runtime/src/resources.ts",
+            "packages/character-sheet-runtime/src/rest-finished-features.ts",
             "packages/character-sheet-runtime/src/rests.ts",
             "packages/character-sheet-runtime/src/sheet-lifecycle.ts",
             "packages/surface/src/surface/mechanics-admission.ts"
           ],
-          "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion on Short Rest only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
+          "sourceBoundary": "Character Sheet consumes the retained Ranger Tireless feature, the installed Surface ability-modifier use-count resource, canonical Temporary Hit Point state, and canonical Exhaustion level state. It spends one Wisdom-modifier use for the Magic-action Temporary Hit Point projection, keeps the higher existing Temporary Hit Point value, decreases Exhaustion at the rest its finish_rest trigger names (Short Rest for Tireless) only when Tireless is owned, and clears the Long Rest resource expenditure through the shared rest-resource owner.",
           "taskRefs": [
             "L10-SHEET-RANGER-TIRELESS"
           ],
@@ -33552,7 +34302,8 @@
           ],
           "taskRefs": [
             "QCORE9",
-            "QMBT4"
+            "QMBT4",
+            "U581-582"
           ],
           "title": "Unit feature contributes an attack damage rider",
           "verificationOwners": [
@@ -33563,6 +34314,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-primal-strike.test.ts"
             }
           ]
         }
@@ -33935,9 +34690,10 @@
             "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
           ],
           "runtimeOwners": [
-            "packages/character-sheet-runtime/src/spell-slots.ts"
+            "packages/character-sheet-runtime/src/font-of-magic-exchanges.ts",
+            "packages/character-sheet-runtime/src/resource-exchange.ts"
           ],
-          "sourceBoundary": "Character Sheet consumes retained Font of Magic source facts, source-aware ordinary or created Spell Slot expenditure state, and the shared Sorcery Point point-pool expenditure. The conversion spends one unexpended Spell Slot, requires an explicit slot source when ordinary and created Spell Slots of the same level are both available, and restores expended Sorcery Points equal to the slot level only when the full gain fits under the Sorcerer-level cap; Pact Slots and Metamagic execution remain outside this profile.",
+          "sourceBoundary": "Character Sheet makes the Font of Magic record's Spell Slot exchange through the shared resource exchange, consuming source-aware ordinary or created Spell Slot expenditure state, and the shared Sorcery Point point-pool expenditure. The conversion spends one unexpended Spell Slot, requires an explicit slot source when ordinary and created Spell Slots of the same level are both available, and restores expended Sorcery Points equal to the slot level only when the full gain fits under the Sorcerer-level cap; Pact Slots and Metamagic execution remain outside this profile.",
           "taskRefs": [
             "L12G-FOLLOWUP-SORCERER-FONT-SLOT-TO-POINTS",
             "L12G-FOLLOWUP-SORCERER-FONT-POINTS-TO-SLOTS"
@@ -33959,10 +34715,11 @@
             "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
           ],
           "runtimeOwners": [
-            "packages/character-sheet-runtime/src/spell-slots.ts",
+            "packages/character-sheet-runtime/src/font-of-magic-exchanges.ts",
+            "packages/character-sheet-runtime/src/resource-exchange.ts",
             "packages/character-battle-runtime/src/index.ts"
           ],
-          "sourceBoundary": "Character Sheet consumes retained Font of Magic source facts, the shared Sorcery Point point-pool expenditure, and the Creating Spell Slots table from the installed Surface feature. This is a Character Sheet conversion-state boundary: it spends the table cost, enforces the Sorcerer-level minimum and level-5 table cap, stores only created Spell Slot delta state, exposes aggregate Spell Slot capacity to Character Battle init, rejects source-ambiguous battle handoff expenditure for levels with both ordinary and created slots, and clears created slots on Long Rest. Character Battle does not advertise this conversion as a Unit feature Bonus Action or duplicate ordinary-vs-created source pools; battle use remains aggregate and source-ambiguous settlement is rejected.",
+          "sourceBoundary": "Character Sheet makes the Font of Magic record's point exchange through the shared resource exchange, consuming the shared Sorcery Point point-pool expenditure and the exchange's Creating Spell Slots cost table from the installed Surface feature. This is a Character Sheet conversion-state boundary: it spends the table cost, enforces the Sorcerer-level minimum and level-5 table cap, stores only created Spell Slot delta state, exposes aggregate Spell Slot capacity to Character Battle init, rejects source-ambiguous battle handoff expenditure for levels with both ordinary and created slots, and clears created slots on Long Rest. Character Battle does not advertise this conversion as a Unit feature Bonus Action or duplicate ordinary-vs-created source pools; battle use remains aggregate and source-ambiguous settlement is rejected.",
           "taskRefs": [
             "L12G-FOLLOWUP-SORCERER-FONT-POINTS-TO-SLOTS"
           ],
@@ -34706,6 +35463,92 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerer_sorcerous_restoration.json",
       "unitId": "sorcerer_sorcerous_restoration"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.activation-alternate-cost",
+          "reason": "Sorcery Incarnate's alternate cost is carried onto the character's battle init as pool references and paid by the existing Innate Sorcery activation; it adds no battle action, second pool, or authored-identity dispatch."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future active-Innate-Sorcery Metamagic option-limit owner",
+              "reason": "A sibling Metamagic governor owner must consume the existing Innate Sorcery active ongoing feature occurrence and the selected sorcerer_metamagic option facts to allow up to two Metamagic options on each spell while Innate Sorcery is active, while still enforcing known-option, affordability, option-specific support, and explicit stacking rules."
+            },
+            "mechanic": "While Innate Sorcery is active, up to two Metamagic options can apply to each spell."
+          }
+        ],
+        "profileIds": [
+          "unit-feature.activation-alternate-cost"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.activation-alternate-cost",
+          "reason": "This record only adds a point-pool cost to the existing Innate Sorcery activation. Its source-scoped runtime witnesses cover that cost; Innate Sorcery's own selected-identity evidence covers the activated feature's invocation.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Sorcerer grants Sorcery Incarnate at level 7.",
+          "With no Innate Sorcery uses left, the Sorcerer can still activate Innate Sorcery with its Bonus Action by spending 2 Sorcery Points from the shared Font of Magic point pool; the activation is offered only while the pool has 2 points, and a remaining use is spent first."
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH584-SORCERY-INCARNATE-ALTERNATE-COST"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.activation-alternate-cost",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/activation-alternate-cost.ts",
+            "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+            "packages/battle-runtime/src/character-battle-resources.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
+          ],
+          "sourceBoundary": "Typed Surface activation alternate cost on an earned class feature names the activated feature's Unit, the no-unexpended-uses condition, and the point-pool resource and point count; the battle offers and resolves the activation through the activated feature's own action and lifecycle, paying the points instead of a use.",
+          "taskRefs": [
+            "GH584-SORCERY-INCARNATE-ALTERNATE-COST"
+          ],
+          "title": "Unit feature activates another feature by spending points from a point pool once that feature's uses are gone",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/sorcerer_sorcery_incarnate.json",
+      "unitId": "sorcerer_sorcery_incarnate"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -40750,17 +41593,23 @@
           "profileKind": "character-sheet",
           "qntOwners": [],
           "runtimeOwners": [
+            "packages/character-sheet-runtime/src/healing-rest-benefit.ts",
+            "packages/character-sheet-runtime/src/rest-finished-features.ts",
             "packages/character-sheet-runtime/src/rests.ts"
           ],
-          "sourceBoundary": "Character Sheet consumes selected species trait Unit refs, installed Surface rest_triggered_heroic_inspiration mechanics with finish_rest/long and heroic_inspiration grant facts, Long Rest completion, and current Heroic Inspiration state. It sets the sheet state to available after a qualifying Long Rest, preserves existing state for non-qualifying builds, treats duplicate gains as the same single available state because the Character Sheet owns no transfer recipient path, and does not store species-owned rest or inspiration state.",
+          "sourceBoundary": "Character Sheet consumes selected species trait Unit refs, installed Surface rest_triggered_heroic_inspiration mechanics with a finish_rest trigger naming the rest and heroic_inspiration grant facts, Short and Long Rest completion, and current Heroic Inspiration state. It sets the sheet state to available after the rest its trigger names, preserves existing state for non-qualifying builds, treats duplicate gains as the same single available state because the Character Sheet owns no transfer recipient path, and does not store species-owned rest or inspiration state.",
           "taskRefs": [
             "L3-FOLLOWUP-HUMAN-RESOURCEFUL-RUNTIME"
           ],
-          "title": "Character Sheet grants Heroic Inspiration from Long Rest triggered feature facts",
+          "title": "Character Sheet grants Heroic Inspiration from rest-triggered feature facts",
           "verificationOwners": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/rests.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/rest-finished-features.test.ts"
             }
           ]
         }

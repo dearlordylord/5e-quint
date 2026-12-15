@@ -212,6 +212,7 @@ import {
   type ResourceCount,
   type Round as RoundType,
   type PositiveInteger as PositiveIntegerType,
+  DAMAGE_TYPES,
 } from "@dnd/shared/types";
 import type { Language } from "@dnd/shared/game-facts";
 import type {
@@ -332,6 +333,7 @@ import {
 } from "./battle-subjects.ts";
 import {
   type CharacterBattleMetamagicOptionFact,
+  type CharacterBattleActivationAlternateCost,
   type CharacterBattleMetamagicState,
   type CharacterBattleResourceState,
   type CharacterBattleSpellcastingExecutionState,
@@ -471,6 +473,7 @@ import {
 import {
   BRUTAL_STRIKE_EFFECT_DECISION_CHOICES,
   BRUTAL_STRIKE_OPTION_IDS,
+  type DamageTypeOptions,
 } from "./unit-feature-execution-constants.ts";
 import type {
   KnockedOutConditionState,
@@ -1047,10 +1050,10 @@ export type BattleAttackHitAfterDamage = {
   /** The creatures the uses ordered before the damage moved or pushed. */
   readonly relocatedCreatureIds: readonly CombatantId[];
   /**
-   * The uses the hit offered to join its damage (Sneak Attack's dice), whose
-   * decisions stay among the hit's fills.
+   * The uses the hit offered to join its damage (Sneak Attack's dice), with
+   * the choices each offered, whose decisions stay among the hit's fills.
    */
-  readonly damageUseRefs: readonly BattleProcedureExecutionRef[];
+  readonly damageUses: readonly BattleAttackDamageUseOffer[];
   /**
    * The spells the hit offered to cast on the creature it hit (Ensnaring
    * Strike), each a use among the hit's things, whose decisions stay among
@@ -1094,7 +1097,7 @@ export type BattleAttackRollRecord = {
   /** Where the attacker was hidden before the attack revealed it. */
   readonly hiddenBeforeAttack: BattleHiddenState | null;
   /** The damage riders the hit offers, each that just happens and each its owner can deal. */
-  readonly damageRiders: readonly AttackDamageRider[];
+  readonly damageRiders: readonly OfferedAttackDamageRider[];
   readonly weaponDamageDiceRollChoices: readonly BattleProcedureExecutionRef[];
   readonly damageDieFloorChoices: readonly BattleProcedureExecutionRef[];
   readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
@@ -4871,6 +4874,26 @@ export type AttackDamageRider = {
     readonly damageType: DamageType;
   };
 };
+/**
+ * A damage rider a hit offers, before its owner decides on it: its extra
+ * damage has a settled type, or a type its owner chooses as they deal it.
+ */
+export type OfferedAttackDamageRider =
+  | (AttackDamageRider & { readonly damageTypeOptions?: never })
+  | DamageTypeChoiceAttackDamageRider;
+/**
+ * An optional damage rider whose extra damage takes the type its owner
+ * chooses from its options as they deal it (Divine Strike's "Necrotic or
+ * Radiant damage (your choice)").
+ */
+export type DamageTypeChoiceAttackDamageRider = Omit<
+  AttackDamageRider,
+  "optional" | "damage"
+> & {
+  readonly optional: true;
+  readonly damage: Omit<AttackDamageRider["damage"], "damageType">;
+  readonly damageTypeOptions: DamageTypeOptions;
+};
 export type SpellWeaponDamageRider = Extract<
   BattleActiveEffect,
   { readonly kind: "spellWeaponDamageRider" }
@@ -5054,6 +5077,7 @@ type BattleCreatureStateCommon = {
         readonly resources: readonly CharacterBattleResourceState[];
         readonly heroicInspiration: HeroicInspiration;
         readonly metamagic?: CharacterBattleMetamagicState;
+        readonly activationAlternateCosts?: readonly CharacterBattleActivationAlternateCost[];
         readonly spellcasting?: CharacterBattleSpellcastingExecutionState;
       }
     // Authored identity retained for companion settlement and snapshot
@@ -7966,6 +7990,36 @@ export type BattleConsumableHealingRecipientHole = {
   readonly choices: readonly CombatantId[];
   readonly administerRangeFeet: MovementFeet;
 };
+/**
+ * Whether, and to whom, a caster gives the Temporary Hit Points their feature
+ * grants when a cantrip of their class deals damage to a creature: themselves
+ * or another creature within range of themselves (SRD 5.2.1 classes.md:
+ * Improved Blessed Strikes, Potent Spellcasting).
+ */
+export type BattleCantripDamageTemporaryHitPointsRecipientHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "cantripDamageTemporaryHitPointsRecipient";
+  readonly label: string;
+  readonly casterId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly grantedTemporaryHitPoints: Hp;
+  readonly recipientRangeFeet: MovementFeet;
+  /** The other creatures that could receive them, if within range. */
+  readonly otherCreatureChoices: readonly CombatantId[];
+};
+export type BattleCantripDamageTemporaryHitPointsRecipientFill = {
+  readonly kind: "cantripDamageTemporaryHitPointsRecipient";
+  readonly holeId: BattleHoleId;
+  readonly value:
+    | { readonly kind: "decline" }
+    | { readonly kind: "self" }
+    | {
+        readonly kind: "otherCreature";
+        readonly targetId: CombatantId;
+        readonly distanceFeet: MovementFeet;
+      };
+};
 export type BattleTemporaryHitPointChoiceHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -8040,6 +8094,7 @@ export const TRIGGERED_USE_CHOICES = [
   "use",
   ...OPEN_HAND_TECHNIQUE_DECISION_CHOICES,
   ...BRUTAL_STRIKE_OPTION_IDS,
+  ...DAMAGE_TYPES,
 ] as const;
 export type TriggeredUseChoice = (typeof TRIGGERED_USE_CHOICES)[number];
 /** The choices of a use with one body: take it or decline it. */
@@ -8048,13 +8103,28 @@ export const USE_OR_DECLINE_CHOICES = [
   "decline",
 ] as const satisfies readonly TriggeredUseChoice[];
 /**
+ * The choices of a damage use whose extra damage takes the type its owner
+ * chooses: one of its damage types, or decline (Divine Strike).
+ */
+export type DamageTypeDecisionChoices = readonly [
+  ...DamageTypeOptions,
+  "decline",
+];
+/**
  * The choices one use's decision offers: take it or decline it, or cause one
- * of its body's effects or decline (Open Hand Technique, Brutal Strike).
+ * of its body's effects or decline (Open Hand Technique, Brutal Strike), or
+ * deal its damage as one of its types or decline.
  */
 export type TriggeredUseDecisionChoices =
   | typeof USE_OR_DECLINE_CHOICES
   | typeof OPEN_HAND_TECHNIQUE_DECISION_CHOICES
-  | typeof BRUTAL_STRIKE_EFFECT_DECISION_CHOICES;
+  | typeof BRUTAL_STRIKE_EFFECT_DECISION_CHOICES
+  | DamageTypeDecisionChoices;
+/** A use the hit offered to join its damage, with the choices it offered. */
+export type BattleAttackDamageUseOffer = {
+  readonly useRef: BattleProcedureExecutionRef;
+  readonly choices: TriggeredUseDecisionChoices;
+};
 /**
  * A record whose trigger fired at an attack outcome, and whose rules text says
  * its owner "can" use it, asks whether they do (Stunning Strike, Open Hand
@@ -8516,6 +8586,7 @@ export type BattleHole =
   | BattleSelfRestorationChoiceHole
   | BattleStartTurnOccurrenceOrderHole
   | BattleConsumableHealingRecipientHole
+  | BattleCantripDamageTemporaryHitPointsRecipientHole
   | BattleTemporaryHitPointChoiceHole
   | BattleTurnStartHeroicInspirationChoiceHole
   | BattleTriggeredUseDecisionHole
@@ -8746,6 +8817,7 @@ export type BattleFill =
       readonly value: FlySpeedGrantEndFallWitness;
     }
   | BattleConsumableHealingRecipientFill
+  | BattleCantripDamageTemporaryHitPointsRecipientFill
   | BattleTemporaryHitPointChoiceFill
   | BattleTurnStartHeroicInspirationChoiceFill
   | BattleTriggeredUseDecisionFill

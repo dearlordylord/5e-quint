@@ -325,7 +325,7 @@ function castAndRecoverWithNaturalRecovery() {
     characterSheetSpellSlots(druid.sheet),
   );
   expect(afterShortRest.restFeatureUses).toContainEqual({
-    tag: "spellSlotRecovery",
+    tag: "resourceRecovery",
     featureUnitId: naturalRecovery,
     usedSinceLongRest: true,
   });

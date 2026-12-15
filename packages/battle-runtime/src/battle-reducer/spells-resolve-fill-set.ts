@@ -119,6 +119,10 @@ import {
 } from "./ranged-attack-close-combat.ts";
 import { controlledVerticalSuspensionInitialRiseHole } from "./controlled-vertical-suspension.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
+import {
+  partitionCantripDamageTemporaryHitPointsFills,
+  type CantripDamageTemporaryHitPointsFills,
+} from "./cantrip-damage-temporary-hit-points.ts";
 import { MINOR_WONDER_ACTIVE_ONE_MINUTE_EFFECT_COUNT_HOLE_ID } from "./domain-constants.ts";
 import {
   admitTriggeredUseFill,
@@ -373,6 +377,8 @@ export type SpellFillSet =
         BattleFill,
         { readonly kind: "temporaryHitPointChoice" }
       >[];
+      /** The fills for the Temporary Hit Points the cast's damage grants. */
+      readonly cantripDamageTemporaryHitPoints: CantripDamageTemporaryHitPointsFills;
       readonly healingRoll:
         | Extract<BattleFill, { readonly kind: "rolledDice" }>
         | undefined;
@@ -573,8 +579,15 @@ export function spellFillSet(
   let healingRoll:
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
     | undefined;
+  const { ordinaryFills: castFills, cantripDamageTemporaryHitPoints } =
+    partitionCantripDamageTemporaryHitPointsFills(fills, {
+      state,
+      casterId: actorId,
+      procedure: invocation.procedure,
+      spellRuleFacts: invocation.spellRuleFacts,
+    });
   const { ordinaryFills, temporaryHitPointChoices } =
-    partitionSpellTemporaryHitPointChoices(fills, invocation);
+    partitionSpellTemporaryHitPointChoices(castFills, invocation);
   for (const fill of ordinaryFills) {
     const enemyProximity = qualifySpellSpatialFill({
       fill,
@@ -2234,6 +2247,7 @@ export function spellFillSet(
     attackBurstDamageRoll,
     healingRoll,
     temporaryHitPointChoices,
+    cantripDamageTemporaryHitPoints,
   };
 }
 

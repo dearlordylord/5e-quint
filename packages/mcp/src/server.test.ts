@@ -78,7 +78,11 @@ import {
   ELAPSED_TIME_TICKS_PER_HOUR,
   elapsedTimeTicks,
 } from "@dnd/shared/elapsed-time";
-import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import {
+  statBlockId,
+  unitId,
+  unitId as authoredUnitId,
+} from "@dnd/shared/game-facts";
 import {
   Hp,
   PositiveInteger,
@@ -6364,7 +6368,7 @@ describe("MCP server route", () => {
     expect(recovered.character).toMatchObject({
       restFeatureUses: [
         {
-          tag: "spellSlotRecovery",
+          tag: "resourceRecovery",
           featureUnitId: "wizard_arcane_recovery",
           usedSinceLongRest: true,
         },
@@ -7592,7 +7596,11 @@ describe("MCP server route", () => {
       expended: resourceCount(1),
     });
     expect(magicalCunning.success.restFeatureUses).toEqual([
-      { tag: "magicalCunning", usedSinceLongRest: true },
+      {
+        tag: "resourceRecovery",
+        featureUnitId: authoredUnitId("warlock_magical_cunning"),
+        usedSinceLongRest: true,
+      },
     ]);
     root.sessionStore.characters.set(magicalCunning.success);
 

@@ -497,3 +497,28 @@ export type BattleCunningStrikeSupportProfile = {
   };
 };
 import type { UnitId } from "@dnd/shared/game-facts";
+/**
+ * What an optional attack damage rider asks of the attack roll beside its
+ * trigger: Advantage, or an ally within 5 feet of the target and no
+ * Disadvantage (Sneak Attack), or nothing beyond the hit (Divine Strike).
+ */
+export const ATTACK_DAMAGE_RIDER_ROLL_ELIGIBILITIES = [
+  "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage",
+  "anyMatchingHit",
+] as const;
+export type AttackDamageRiderRollEligibility =
+  (typeof ATTACK_DAMAGE_RIDER_ROLL_ELIGIBILITIES)[number];
+/** Two or more distinct damage types, one of which a creature chooses. */
+export type DamageTypeOptions = readonly [
+  DamageType,
+  DamageType,
+  ...DamageType[],
+];
+/**
+ * The damage type of an optional attack damage rider's extra dice: the
+ * attack's own (Sneak Attack), or one its owner chooses as they deal it
+ * (Divine Strike's "Necrotic or Radiant damage (your choice)").
+ */
+export type AttackDamageRiderDamageType =
+  | { readonly kind: "sameAsAttack" }
+  | { readonly kind: "chosenAtHit"; readonly options: DamageTypeOptions };

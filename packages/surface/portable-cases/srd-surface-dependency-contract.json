@@ -38,6 +38,27 @@
     },
     {
       "sourceKind": "unit",
+      "path": "mechanics.exchanges[].gain.resourceUnitId",
+      "fieldName": "resourceUnitId",
+      "targetKind": "unit",
+      "relation": "resource-link"
+    },
+    {
+      "sourceKind": "unit",
+      "path": "mechanics.exchanges[].spend.resourceUnitId",
+      "fieldName": "resourceUnitId",
+      "targetKind": "unit",
+      "relation": "resource-link"
+    },
+    {
+      "sourceKind": "unit",
+      "path": "mechanics.featureUnitId",
+      "fieldName": "featureUnitId",
+      "targetKind": "unit",
+      "relation": "unit-reference"
+    },
+    {
+      "sourceKind": "unit",
       "path": "mechanics.grants[].spellId",
       "fieldName": "spellId",
       "targetKind": "unit",
@@ -87,14 +108,7 @@
     },
     {
       "sourceKind": "unit",
-      "path": "mechanics.recovery.resourceUnitId",
-      "fieldName": "resourceUnitId",
-      "targetKind": "unit",
-      "relation": "resource-link"
-    },
-    {
-      "sourceKind": "unit",
-      "path": "mechanics.resource.resourceUnitId",
+      "path": "mechanics.recovery.recovers.resourceUnitId",
       "fieldName": "resourceUnitId",
       "targetKind": "unit",
       "relation": "resource-link"
@@ -119,6 +133,13 @@
       "fieldName": "spellId",
       "targetKind": "unit",
       "relation": "spell-reference"
+    },
+    {
+      "sourceKind": "unit",
+      "path": "mechanics.spend.resourceUnitId",
+      "fieldName": "resourceUnitId",
+      "targetKind": "unit",
+      "relation": "resource-link"
     },
     {
       "sourceKind": "unit",

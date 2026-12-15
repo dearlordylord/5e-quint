@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.activation-alternate-cost
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH584-SORCERY-INCARNATE-ALTERNATE-COST sorcerer_sorcery_incarnate
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bonus-action-healing-movement-rider
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
@@ -2404,6 +2406,183 @@ describe("battle runtime: class action features", () => {
         ownerPath: ["initialCombatants", 0],
         message:
           "Character class feature resource requires a sorcerer class level.",
+      }),
+    );
+  });
+
+  test("Sorcery Incarnate activates Innate Sorcery for 2 Sorcery Points once no uses are left", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-sorcery-incarnate"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          classLevels: [{ className: "sorcerer", level: 7 }],
+          resources: [
+            innateSorceryResource({ usesRemaining: 0 }),
+            {
+              unit: unitLibrary.requireUnit("sorcerer_font_of_magic"),
+              pointsRemaining: resourceCount(3),
+            },
+          ],
+          activationAlternateCosts: [sorceryIncarnateCost()],
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const subject: BattleSubject = {
+      tag: "unitFeature",
+      actorId: fighterId,
+      procedureRef: requireCharacterUnitProcedureRefForTest(
+        session,
+        fighterId,
+        "sorcerer_innate_sorcery",
+      ),
+    };
+
+    expect(
+      discoverBattleActCandidates(session.state).map((act) => act.subject),
+    ).toEqual(expect.arrayContaining([expect.objectContaining(subject)]));
+
+    const result = requireResolved(
+      resolveBattleSubject({ state: session.state, subject, fills: [] }),
+    );
+    const resolvedSession = battleRuntimeSessionForTest({
+      ...session,
+      state: result.state,
+    });
+
+    expect(result.state.currentTurnResources.currentHasBonusAction).toBe(false);
+    expect(
+      requireOwnedCharacterResource(resolvedSession, "sorcerer_innate_sorcery"),
+    ).toMatchObject({ usesRemaining: resourceCount(0) });
+    expect(
+      requireOwnedCharacterResource(resolvedSession, "sorcerer_font_of_magic"),
+    ).toMatchObject({ pointsRemaining: resourceCount(1) });
+    expect(
+      result.state.combatants
+        .get(fighterId)
+        ?.activeOngoingFeatureOccurrences.has(subject.procedureRef),
+    ).toBe(true);
+  });
+
+  test("Sorcery Incarnate leaves uses first and needs enough Sorcery Points", () => {
+    const sessionWith = (input: {
+      readonly usesRemaining: number;
+      readonly sorceryPoints: number;
+    }) =>
+      startBattleSessionRight({
+        battleId: battleId("battle-sorcery-incarnate-cost"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            classLevels: [{ className: "sorcerer", level: 7 }],
+            resources: [
+              innateSorceryResource({ usesRemaining: input.usesRemaining }),
+              {
+                unit: unitLibrary.requireUnit("sorcerer_font_of_magic"),
+                pointsRemaining: resourceCount(input.sorceryPoints),
+              },
+            ],
+            activationAlternateCosts: [sorceryIncarnateCost()],
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+    const subjectFor = (session: BattleRuntimeSession): BattleSubject => ({
+      tag: "unitFeature",
+      actorId: fighterId,
+      procedureRef: requireCharacterUnitProcedureRefForTest(
+        session,
+        fighterId,
+        "sorcerer_innate_sorcery",
+      ),
+    });
+
+    const withUse = sessionWith({ usesRemaining: 1, sorceryPoints: 3 });
+    const usedSession = battleRuntimeSessionForTest({
+      ...withUse,
+      state: requireResolved(
+        resolveBattleSubject({
+          state: withUse.state,
+          subject: subjectFor(withUse),
+          fills: [],
+        }),
+      ).state,
+    });
+    expect(
+      requireOwnedCharacterResource(usedSession, "sorcerer_innate_sorcery"),
+    ).toMatchObject({ usesRemaining: resourceCount(0) });
+    expect(
+      requireOwnedCharacterResource(usedSession, "sorcerer_font_of_magic"),
+    ).toMatchObject({ pointsRemaining: resourceCount(3) });
+
+    const short = sessionWith({ usesRemaining: 0, sorceryPoints: 1 });
+    expect(
+      discoverBattleActCandidates(short.state).map((act) => act.subject),
+    ).not.toEqual(expect.arrayContaining([subjectFor(short)]));
+    expect(
+      resolveBattleSubject({
+        state: short.state,
+        subject: subjectFor(short),
+        fills: [],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+  });
+
+  test("Sorcery Incarnate admission needs the feature's uses, the point pool and a positive cost", () => {
+    const start = (
+      resources: NonNullable<Parameters<typeof characterSeed>[0]["resources"]>,
+      cost = sorceryIncarnateCost(),
+    ) =>
+      startBattle({
+        battleId: battleId("battle-sorcery-incarnate-admission"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            classLevels: [{ className: "sorcerer", level: 7 }],
+            resources,
+            activationAlternateCosts: [cost],
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+
+    expect(
+      start([
+        {
+          unit: unitLibrary.requireUnit("sorcerer_font_of_magic"),
+          pointsRemaining: resourceCount(3),
+        },
+      ]),
+    ).toMatchObject(
+      Result.fail({
+        kind: "characterAdmissionInvalid",
+        message:
+          "An activation alternate cost requires its feature's use-count resource.",
+      }),
+    );
+    expect(start([innateSorceryResource()])).toMatchObject(
+      Result.fail({
+        kind: "characterAdmissionInvalid",
+        message:
+          "An activation alternate cost requires its point-pool resource.",
+      }),
+    );
+    expect(
+      start(
+        [
+          innateSorceryResource({ usesRemaining: 0 }),
+          {
+            unit: unitLibrary.requireUnit("sorcerer_font_of_magic"),
+            pointsRemaining: resourceCount(3),
+          },
+        ],
+        { ...sorceryIncarnateCost(), points: resourceCount(0) },
+      ),
+    ).toMatchObject(
+      Result.fail({
+        kind: "characterAdmissionInvalid",
+        message: "An activation alternate cost requires a positive point cost.",
       }),
     );
   });
@@ -5465,3 +5644,13 @@ describe("battle runtime: class action features", () => {
     );
   });
 });
+
+function sorceryIncarnateCost(): NonNullable<
+  Parameters<typeof characterSeed>[0]["activationAlternateCosts"]
+>[number] {
+  return {
+    featureUnitId: parseSharedUnitId("sorcerer_innate_sorcery"),
+    pointResourceUnitId: parseSharedUnitId("sorcerer_font_of_magic"),
+    points: resourceCount(2),
+  };
+}

@@ -4,19 +4,29 @@
   "id": "bard_font_of_inspiration",
   "kind": "class_feature",
   "mechanics": {
-    "family": "use_count_resource_recovery",
-    "resourceUnitId": "bard_bardic_inspiration",
-    "restRecovery": {
-      "amount": "all_expended",
-      "resetCadence": {
-        "kind": "short_or_long_rest"
+    "exchanges": [
+      {
+        "actionCost": "none",
+        "gain": {
+          "kind": "one_expended_class_feature_use",
+          "resourceUnitId": "bard_bardic_inspiration"
+        },
+        "spend": {
+          "kind": "spell_slot"
+        }
       }
-    },
-    "spellSlotExchange": {
-      "actionCost": "none",
-      "requiresExpendedUse": true,
-      "restoredUses": 1,
-      "spellSlotCount": 1
+    ],
+    "family": "resource_recovery",
+    "recovery": {
+      "optional": false,
+      "recovers": {
+        "kind": "all_expended_uses",
+        "resourceUnitId": "bard_bardic_inspiration"
+      },
+      "when": {
+        "kind": "finish_rest",
+        "rest": "short"
+      }
     }
   },
   "name": "Font of Inspiration",

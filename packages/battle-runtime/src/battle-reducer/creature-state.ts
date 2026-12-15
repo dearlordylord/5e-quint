@@ -81,6 +81,8 @@ import {
   type CharacterBattleWeaponMasterySelection,
 } from "../character-creature-execution-facts.ts";
 import {
+  characterBattleActivationAlternateCostInitIssue,
+  characterBattleActivationAlternateCosts,
   characterBattleMetamagicInitIssue,
   characterBattleMetamagicState,
   admitCharacterBattleResources,
@@ -751,6 +753,10 @@ export function battleCreatureStateAdmissionFromInit(
       resources,
       resourceOwnership,
     );
+    const activationAlternateCosts = characterBattleActivationAlternateCosts(
+      creatureInit.activationAlternateCosts,
+      resourceOwnership,
+    );
     const spellcastingPresentationSource = Match.value(
       spellcastingAdmission,
     ).pipe(
@@ -810,6 +816,10 @@ export function battleCreatureStateAdmissionFromInit(
         resources,
         heroicInspiration: heroicInspirationAtBattleEntry(creatureInit),
         ...optionalProperty("metamagic", metamagic),
+        ...optionalProperty(
+          "activationAlternateCosts",
+          activationAlternateCosts,
+        ),
         ...(spellcastingPresentationSource === undefined
           ? {}
           : {
@@ -1424,6 +1434,13 @@ function characterResourceInitAdmission(
   });
   if (metamagicIssue !== null) {
     return battleStateInitIssue(metamagicIssue);
+  }
+  const alternateCostIssue = characterBattleActivationAlternateCostInitIssue({
+    costs: creatureInit.activationAlternateCosts ?? [],
+    resources: resources.map(characterBattleResourceInitFromAdmissionInput),
+  });
+  if (alternateCostIssue !== null) {
+    return battleStateInitIssue(alternateCostIssue);
   }
   return Result.succeed(admitted);
 }
