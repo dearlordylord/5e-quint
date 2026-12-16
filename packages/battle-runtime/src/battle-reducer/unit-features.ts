@@ -1,12 +1,12 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
-// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
 import {
   battleCreatureWithActiveEffects,
   combatantConditions,
   givesCondition,
 } from "../active-effect/condition-ledger.ts";
-import { conditionsEndedOnOngoingFeatureEntry } from "./ongoing-feature-condition-immunity.ts";
+import { conditionsEndedOnOngoingFeatureEntry } from "./ongoing-feature-augment.ts";
 import { battleAfterEndingConditionContributions } from "./spell-condition-effects-helpers.ts";
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-activation-movement-rider

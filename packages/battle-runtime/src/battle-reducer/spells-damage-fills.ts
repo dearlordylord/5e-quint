@@ -1170,17 +1170,15 @@ export function spellSavingThrowOutcomeHoleId(
 
 /**
  * The save-affecting Metamagic its caster selected for one cast: Careful
- * Spell's protected targets and Heightened Spell's target.
+ * Spell's protected targets (none without Careful Spell) and Heightened
+ * Spell's target. A cast can use both when it may use two Metamagic options.
  */
-export type SaveMetamagicSelections =
-  | {
-      readonly carefulSpellProtectedTargetIds: ReadonlyNonEmptyArray<CombatantId>;
-      readonly heightenedSpellTargetId: undefined;
-    }
-  | {
-      readonly carefulSpellProtectedTargetIds: readonly [];
-      readonly heightenedSpellTargetId: CombatantId | undefined;
-    };
+export type SaveMetamagicSelections = {
+  readonly carefulSpellProtectedTargetIds:
+    | readonly []
+    | ReadonlyNonEmptyArray<CombatantId>;
+  readonly heightenedSpellTargetId: CombatantId | undefined;
+};
 
 /** A cast with no save-affecting Metamagic, or a save no Metamagic reaches. */
 export const NO_SAVE_METAMAGIC_SELECTIONS: SaveMetamagicSelections = {

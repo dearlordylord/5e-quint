@@ -94,8 +94,8 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 139,
-      "supported-profile": 379,
+      "profile-subset-supported": 138,
+      "supported-profile": 380,
       "unsupported-profile": 525
     }
   },
@@ -14509,10 +14509,10 @@
           "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future active-Innate-Sorcery Metamagic option-limit owner",
-          "reason": "A sibling Metamagic governor owner must consume the existing Innate Sorcery active ongoing feature occurrence and the selected sorcerer_metamagic option facts to allow up to two Metamagic options on each spell while Innate Sorcery is active, while still enforcing known-option, affordability, option-specific support, and explicit stacking rules.",
-          "source": "deferred-mechanics",
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.ongoing-feature-metamagic-options-per-spell",
+          "reason": "Sorcery Incarnate's augment is carried onto the character's battle init as pool references and an Innate Sorcery procedure binding; the alternate cost is paid by the existing Innate Sorcery activation and the raised limit is read by Metamagic admission from the active occurrence. It adds no battle action, second pool, or authored-identity dispatch.",
+          "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -14521,7 +14521,7 @@
         },
         "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "profile-subset-supported",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

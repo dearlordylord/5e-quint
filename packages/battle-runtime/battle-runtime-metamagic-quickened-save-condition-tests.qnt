@@ -26,6 +26,7 @@ module battleRuntimeMetamagicQuickenedSaveEffectsTests {
         Set(quickenedSpellMetamagicFact),
         Set(quickenedSpellMetamagicFact),
         4,
+        1,
       )
       all {
         assert(result.state.fighter.hp == 8),
@@ -38,8 +39,27 @@ module battleRuntimeMetamagicQuickenedSaveEffectsTests {
         assert(result.sorceryPointsRemaining == 2),
       }
     },
+    // Sorcery Incarnate's two options: Quickened with Careful is admitted
+    // within a limit of two and pays for both, and rejected at one. Careful's
+    // own admission and protection are the Careful model's.
     {
-        val result = resolveQuickenedCalmEmotions(initialState, true, false, false, true, Set(quickenedSpellMetamagicFact), Set(quickenedSpellMetamagicFact), 4)
+      val known = Set(quickenedSpellMetamagicFact, carefulSpellMetamagicFact)
+      val pair = resolveQuickenedBurningHands(
+        initialState, true, false, 9, true, true, known, known, 4, 2,
+      )
+      val overLimit = resolveQuickenedBurningHands(
+        initialState, true, false, 9, true, true, known, known, 4, 1,
+      )
+      all {
+        assert(pair.state.actionAvailable),
+        assert(not(pair.state.bonusActionAvailable)),
+        assert(pair.sorceryPointsRemaining == 1),
+        assert(overLimit.state.bonusActionAvailable),
+        assert(overLimit.sorceryPointsRemaining == 4),
+      }
+    },
+    {
+        val result = resolveQuickenedCalmEmotions(initialState, true, false, false, true, Set(quickenedSpellMetamagicFact), Set(quickenedSpellMetamagicFact), 4, 1)
         all {
           assert(result.state.fighter.activeEffects.contains(CalmEmotionsCharmedImmunity)),
           assert(result.state.fighter.activeEffects.contains(CalmEmotionsFrightenedImmunity)),
@@ -54,7 +74,7 @@ module battleRuntimeMetamagicQuickenedSaveEffectsTests {
         }
       },
     {
-        val result = resolveQuickenedInvisibility(initialState, Set(Goblin), 2, Set(quickenedSpellMetamagicFact), Set(quickenedSpellMetamagicFact), 4)
+        val result = resolveQuickenedInvisibility(initialState, Set(Goblin), 2, Set(quickenedSpellMetamagicFact), Set(quickenedSpellMetamagicFact), 4, 1)
         all {
           assert(result.state.goblin.activeEffects.contains(InvisibilityCondition({ source: Fighter, durationTicks: 600 }))),
           assert(not(result.state.fighter.activeEffects.contains(InvisibilityCondition({ source: Fighter, durationTicks: 600 })))),
@@ -75,6 +95,7 @@ module battleRuntimeMetamagicQuickenedSaveEffectsTests {
           Set(quickenedSpellMetamagicFact),
           Set(quickenedSpellMetamagicFact),
           4,
+          1,
         )
         all {
           assert(result.state.fighter.activeEffects.contains(ColorSprayBlinded({

@@ -2122,10 +2122,15 @@ export function sameBattleSubject(
   left: BattleSubject,
   right: BattleSubject,
 ): boolean {
-  return (
-    battleSubjectKey(battleSubjectForReplay(left)) ===
-    battleSubjectKey(battleSubjectForReplay(right))
-  );
+  return battleSubjectIdentityKey(left) === battleSubjectIdentityKey(right);
+}
+
+/**
+ * A key equal for two subjects exactly when {@link sameBattleSubject} holds,
+ * for deduplicating many subjects without comparing each pair.
+ */
+export function battleSubjectIdentityKey(subject: BattleSubject): string {
+  return battleSubjectKey(battleSubjectForReplay(subject));
 }
 
 function spellSubjectModeKey(mode: SpellSubjectMode): readonly unknown[] {

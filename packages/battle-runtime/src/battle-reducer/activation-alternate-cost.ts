@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
 import * as Result from "effect/Result";
 
 import type { BattleCreatureState } from "../battle-state-execution.ts";

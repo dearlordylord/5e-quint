@@ -32,12 +32,14 @@ module battleRuntimeMetamagicTwinned {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
-    selectedOptions == Set(twinnedSpellMetamagicFact) and
-    selectedMetamagicSpellModificationAdmission(
+    selectedMetamagicOptionAdmission(
+      twinnedSpellMetamagicFact,
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     ) and
     twinnedSpellProcedureSupportsTargetCountProjection(procedure) and
     actualSlotLevel >= 1 and
@@ -54,6 +56,7 @@ module battleRuntimeMetamagicTwinned {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): BattleRuntimeTwinnedTargetCountResult = {
     val selectedCost = selectedMetamagicSorceryPointCost(selectedOptions)
     if (
@@ -66,6 +69,7 @@ module battleRuntimeMetamagicTwinned {
         knownOptions,
         selectedOptions,
         sorceryPointsRemaining,
+        optionsPerSpell,
       )
     ) {
       {

@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-metamagic-options-per-spell
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-cast-governor-quickened
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-careful-save-protection
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-heightened-save-disadvantage
@@ -7,8 +8,9 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-cast-component-suppression unit-feature.metamagic-damage-dice-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-effective-level-extra-target
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-missed-spell-attack-reroll
-// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR BATTLE.FEATURE.METAMAGIC_CAREFUL_SAVE_PROTECTION BATTLE.FEATURE.METAMAGIC_HEIGHTENED_SAVE_DISADVANTAGE BATTLE.FEATURE.METAMAGIC_TRANSMUTED_DAMAGE_TYPE_SUBSTITUTION BATTLE.FEATURE.METAMAGIC_TWINNED_EFFECTIVE_LEVEL_EXTRA_TARGET BATTLE.FEATURE.METAMAGIC_DISTANT_CAST_RANGE_INCREASE BATTLE.FEATURE.METAMAGIC_EXTENDED_CAST_DURATION_CONCENTRATION BATTLE.FEATURE.METAMAGIC_SUBTLE_COMPONENT_SUPPRESSION BATTLE.FEATURE.METAMAGIC_SEEKING_SPELL_ATTACK_REROLL BATTLE.FEATURE.METAMAGIC_EMPOWERED_DAMAGE_DICE_REROLL
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.METAMAGIC_QUICKENED_CAST_GOVERNOR BATTLE.FEATURE.METAMAGIC_CAREFUL_SAVE_PROTECTION BATTLE.FEATURE.METAMAGIC_HEIGHTENED_SAVE_DISADVANTAGE BATTLE.FEATURE.METAMAGIC_TRANSMUTED_DAMAGE_TYPE_SUBSTITUTION BATTLE.FEATURE.METAMAGIC_TWINNED_EFFECTIVE_LEVEL_EXTRA_TARGET BATTLE.FEATURE.METAMAGIC_DISTANT_CAST_RANGE_INCREASE BATTLE.FEATURE.METAMAGIC_EXTENDED_CAST_DURATION_CONCENTRATION BATTLE.FEATURE.METAMAGIC_SUBTLE_COMPONENT_SUPPRESSION BATTLE.FEATURE.METAMAGIC_SEEKING_SPELL_ATTACK_REROLL BATTLE.FEATURE.METAMAGIC_EMPOWERED_DAMAGE_DICE_REROLL BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL
 
+import * as Match from "effect/Match";
 import * as Result from "effect/Result";
 import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { abilityScoreToMod, type DieRollResult } from "@dnd/shared/types";
@@ -37,12 +39,14 @@ import type {
   SpellProcedureExecution,
 } from "../character-execution.ts";
 import { combatantHasLevelOnePlusSpellCastThisTurn } from "./spell-turn-resources.ts";
+import { metamagicOptionsPerSpell } from "./ongoing-feature-augment.ts";
 import {
   spellExecutionClassForProcedure,
   spellProcedureHasQuickenedActionCostRewrite,
   type SpellProcedureWithQuickenedActionCostRewrite,
 } from "./spell-execution-facts.ts";
 import {
+  CAREFUL_METAMAGIC_EFFECT_KIND,
   DISTANT_METAMAGIC_EFFECT_KIND,
   distantSpellRangeModifierFact,
   distantSpellRangeProjectionIssue,
@@ -50,8 +54,10 @@ import {
   EXTENDED_METAMAGIC_EFFECT_KIND,
   extendedSpellDurationModifierFact,
   extendedSpellDurationProjectionIssue,
+  HEIGHTENED_METAMAGIC_EFFECT_KIND,
   isSpellMetamagicApplicationFactWithoutSelectionPayload,
   metamagicApplicationsIncludeQuickened,
+  metamagicEffectKinds,
   metamagicSorceryPointCost,
   metamagicSorceryPointSpendIssue,
   QUICKENED_METAMAGIC_EFFECT_KIND,
@@ -71,6 +77,7 @@ export {
   CAREFUL_METAMAGIC_EFFECT_KIND,
   discoverDistantSpellMetamagicSelections,
   discoverExtendedSpellMetamagicSelections,
+  discoverSpellMetamagicOptionSelections,
   discoverSpellMetamagicSelections,
   discoverSubtleSpellMetamagicSelections,
   discoverTransmutedSpellMetamagicSelections,
@@ -191,7 +198,10 @@ export function admitSpellMetamagicApplications(input: {
   }
   const quickenedSelected =
     metamagicApplicationsIncludeQuickened(knownApplications);
-  const stackingIssue = metamagicStackingIssue(knownApplications);
+  const stackingIssue = metamagicStackingIssue(
+    knownApplications,
+    metamagicOptionsPerSpell(input.state, input.actor),
+  );
   if (stackingIssue !== null) {
     return metamagicIssue(stackingIssue);
   }
@@ -278,6 +288,7 @@ export function seekingSpellAttackRerollOption(input: {
 
 export function empoweredSpellDamageRerollOption(input: {
   readonly actor: BattleCreatureState | undefined;
+  readonly optionsPerSpell: number;
   readonly castApplications: readonly CharacterBattleMetamagicOptionFact[];
   readonly castApplicationsAlreadyPaid?: boolean;
 }): BattleSpellDamageRerollOption | null {
@@ -287,6 +298,7 @@ export function empoweredSpellDamageRerollOption(input: {
   }
   if (
     empoweredSpellCombinedUseIssue({
+      optionsPerSpell: input.optionsPerSpell,
       actor: input.actor,
       castApplications: input.castApplications,
       castApplicationsAlreadyPaid: input.castApplicationsAlreadyPaid === true,
@@ -350,6 +362,7 @@ export function effectiveEmpoweredSpellDamageRoll(
 }
 export function empoweredSpellRerollApplicationForDamageRoll(input: {
   readonly actor: BattleCreatureState | undefined;
+  readonly optionsPerSpell: number;
   readonly damageRoll: BattleRolledDiceFill;
   readonly castApplications: readonly CharacterBattleMetamagicOptionFact[];
   readonly castApplicationsAlreadyPaid?: boolean;
@@ -362,6 +375,7 @@ export function empoweredSpellRerollApplicationForDamageRoll(input: {
     return "Empowered Spell requires a character that knows Empowered Spell and has enough Sorcery Points.";
   }
   const combinedUseIssue = empoweredSpellCombinedUseIssue({
+    optionsPerSpell: input.optionsPerSpell,
     actor: input.actor,
     castApplications: input.castApplications,
     castApplicationsAlreadyPaid: input.castApplicationsAlreadyPaid === true,
@@ -375,6 +389,7 @@ export function empoweredSpellRerollApplicationForDamageRoll(input: {
 
 export function empoweredSpellDamageRerollValidationIssue(input: {
   readonly actor: BattleCreatureState | undefined;
+  readonly optionsPerSpell: number;
   readonly invocation: RuntimeSpellProcedure;
   readonly damageRoll: BattleRolledDiceFill;
   readonly castApplications: readonly CharacterBattleMetamagicOptionFact[];
@@ -388,6 +403,7 @@ export function empoweredSpellDamageRerollValidationIssue(input: {
     return "Empowered Spell is supported only for the promoted single spell attack damage procedure.";
   }
   const application = empoweredSpellRerollApplicationForDamageRoll({
+    optionsPerSpell: input.optionsPerSpell,
     actor: input.actor,
     damageRoll: input.damageRoll,
     castApplications: input.castApplications,
@@ -435,6 +451,7 @@ export function empoweredSpellDamageRerollValidationIssue(input: {
 /** Seeking Spell's application for a reroll, or why the caster can't use it. */
 export function seekingSpellRerollApplication(input: {
   readonly actor: BattleCreatureState | undefined;
+  readonly optionsPerSpell: number;
   readonly castApplications: readonly CharacterBattleMetamagicOptionFact[];
 }): SeekingSpellApplicationFact | string {
   const application = seekingSpellMetamagicApplication(input.actor);
@@ -442,6 +459,7 @@ export function seekingSpellRerollApplication(input: {
     return "Seeking Spell requires a character that knows Seeking Spell and has enough Sorcery Points.";
   }
   const combinedUseIssue = seekingSpellCombinedUseIssue({
+    optionsPerSpell: input.optionsPerSpell,
     actor: input.actor,
     castApplications: input.castApplications,
     seekingApplication: application,
@@ -455,6 +473,7 @@ export function seekingSpellRerollApplication(input: {
 export function seekingSpellStackingIssue(input: {
   readonly castApplications: readonly CharacterBattleMetamagicOptionFact[];
   readonly seekingApplication: CharacterBattleMetamagicOptionFact;
+  readonly optionsPerSpell: number;
 }): string | null {
   if (
     input.castApplications.some(
@@ -464,15 +483,16 @@ export function seekingSpellStackingIssue(input: {
   ) {
     return "Seeking Spell can combine only with a different Metamagic option.";
   }
-  return metamagicStackingIssue([
-    ...input.castApplications,
-    input.seekingApplication,
-  ]);
+  return metamagicStackingIssue(
+    [...input.castApplications, input.seekingApplication],
+    input.optionsPerSpell,
+  );
 }
 
 export function empoweredSpellStackingIssue(input: {
   readonly castApplications: readonly CharacterBattleMetamagicOptionFact[];
   readonly empoweredApplication: CharacterBattleMetamagicOptionFact;
+  readonly optionsPerSpell: number;
 }): string | null {
   if (
     input.castApplications.some(
@@ -482,20 +502,22 @@ export function empoweredSpellStackingIssue(input: {
   ) {
     return "Empowered Spell can combine only with a different Metamagic option.";
   }
-  return metamagicStackingIssue([
-    ...input.castApplications,
-    input.empoweredApplication,
-  ]);
+  return metamagicStackingIssue(
+    [...input.castApplications, input.empoweredApplication],
+    input.optionsPerSpell,
+  );
 }
 
 /* v8 ignore start -- @preserve -- Malformed Empowered Spell combination: option discovery excludes duplicate or excessive Metamagic stacking and requires the casting character's bound Sorcery Point pool to cover the combined cost. */
 export function empoweredSpellCombinedUseIssue(input: {
   readonly actor: BattleCreatureState | undefined;
+  readonly optionsPerSpell: number;
   readonly castApplications: readonly CharacterBattleMetamagicOptionFact[];
   readonly castApplicationsAlreadyPaid?: boolean;
   readonly empoweredApplication: CharacterBattleMetamagicOptionFact;
 }): string | null {
   const stackingIssue = empoweredSpellStackingIssue({
+    optionsPerSpell: input.optionsPerSpell,
     castApplications: input.castApplications,
     empoweredApplication: input.empoweredApplication,
   });
@@ -557,10 +579,12 @@ function empoweredSpellMaximumSelectedDice(
 
 export function seekingSpellCombinedUseIssue(input: {
   readonly actor: BattleCreatureState | undefined;
+  readonly optionsPerSpell: number;
   readonly castApplications: readonly CharacterBattleMetamagicOptionFact[];
   readonly seekingApplication: CharacterBattleMetamagicOptionFact;
 }): string | null {
   const stackingIssue = seekingSpellStackingIssue({
+    optionsPerSpell: input.optionsPerSpell,
     castApplications: input.castApplications,
     seekingApplication: input.seekingApplication,
   });
@@ -690,79 +714,90 @@ function hasDuplicateEffectKinds(
   );
 }
 
+// One Metamagic option per spell, or more while an augment raises the limit
+// (Sorcery Incarnate). An option that can be used "even if you've already
+// used a different Metamagic option" (Empowered, Seeking) doesn't count
+// toward that limit (ASSUMPTIONS A94).
 function metamagicStackingIssue(
   applications: readonly CharacterBattleMetamagicOptionFact[],
+  optionsPerSpell: number,
 ): string | null {
-  if (applications.length <= 1) {
+  const limitedApplications = applications.filter(
+    (application) =>
+      application.stackingMode !== "can_combine_with_different_metamagic",
+  );
+  if (limitedApplications.length <= optionsPerSpell) {
     return null;
   }
-  const hasStackingException = applications.some(
-    (application) =>
-      application.stackingMode === "can_combine_with_different_metamagic",
-  );
-  return applications.length === 2 && hasStackingException
-    ? null
-    : "A spell can use only one Metamagic option unless one selected option explicitly combines with a different Metamagic option.";
+  return optionsPerSpell === 1
+    ? "A spell can use only one Metamagic option unless one selected option explicitly combines with a different Metamagic option."
+    : `A spell can use only ${optionsPerSpell} Metamagic options unless one selected option explicitly combines with a different Metamagic option.`;
 }
 
-function spellMetamagicSupportIssue(input: {
+function spellMetamagicSupportIssue(
+  input: SpellMetamagicSupportInput,
+): string | null {
+  // Each selected option is checked on its own against the spell, so options
+  // that each support the spell can modify it together.
+  const effectKinds = metamagicEffectKinds(input.applications);
+  for (const effectKind of effectKinds) {
+    const issue = metamagicOptionSupportIssue(effectKind, effectKinds, input);
+    if (issue !== null) {
+      return issue;
+    }
+  }
+  return null;
+}
+
+type SpellMetamagicSupportInput = {
   readonly applications: readonly SpellMetamagicApplicationFact[];
   readonly invocation: RuntimeSpellProcedure;
   readonly subject: Pick<SpellMetamagicSubject, "tag" | "mode">;
-}): string | null {
-  const effectKinds = new Set(
-    input.applications.map((option) => option.effectKind),
-  );
-  if (effectKinds.has(QUICKENED_METAMAGIC_EFFECT_KIND)) {
-    if (
-      !input.applications.every(
-        (application) =>
-          application.effectKind === QUICKENED_METAMAGIC_EFFECT_KIND,
-      )
-    ) {
-      return "Selected Metamagic option effect is not supported for this spell procedure.";
-    }
-    const quickenedSupportIssue = quickenedActionRewriteSupportIssue(
-      input.invocation,
-    );
-    if (quickenedSupportIssue !== null) {
-      return quickenedSupportIssue;
-    }
-    return null;
-  }
-  if (
-    effectKinds.has(DISTANT_METAMAGIC_EFFECT_KIND) ||
-    effectKinds.has(EXTENDED_METAMAGIC_EFFECT_KIND) ||
-    effectKinds.has(SUBTLE_METAMAGIC_EFFECT_KIND)
-  ) {
-    const castPropertyIssue = castPropertyMetamagicSupportIssue(
+};
+
+function metamagicOptionSupportIssue(
+  effectKind: CharacterBattleMetamagicEffectKind,
+  effectKinds: ReadonlySet<CharacterBattleMetamagicEffectKind>,
+  input: SpellMetamagicSupportInput,
+): string | null {
+  const saveOptionIssue = (): string | null =>
+    saveMetamagicSupportIssue({
       effectKinds,
-      input,
-    );
-    if (castPropertyIssue === null) {
-      return null;
-    }
-    return castPropertyIssue;
-  }
-  const damageShapeIssue = damageShapeMetamagicSupportIssue(effectKinds, input);
-  if (damageShapeIssue !== null) {
-    return damageShapeIssue;
-  }
-  if (effectKinds.has(TRANSMUTED_METAMAGIC_EFFECT_KIND)) {
-    return null;
-  }
-  if (effectKinds.has(TWINNED_METAMAGIC_EFFECT_KIND)) {
-    return null;
-  }
-  const rerollIssue = rerollMetamagicSupportIssue(effectKinds);
-  if (rerollIssue !== null) {
-    return rerollIssue;
-  }
-  return saveMetamagicSupportIssue({
-    effectKinds,
-    invocation: input.invocation,
-    subject: input.subject,
-  });
+      invocation: input.invocation,
+      subject: input.subject,
+    });
+  return Match.value(effectKind).pipe(
+    Match.withReturnType<string | null>(),
+    Match.when(QUICKENED_METAMAGIC_EFFECT_KIND, () =>
+      quickenedActionRewriteSupportIssue(input.invocation),
+    ),
+    Match.when(DISTANT_METAMAGIC_EFFECT_KIND, () =>
+      distantSpellRangeProjectionIssue(input),
+    ),
+    Match.when(EXTENDED_METAMAGIC_EFFECT_KIND, () =>
+      extendedSpellDurationProjectionIssue(input),
+    ),
+    Match.when(SUBTLE_METAMAGIC_EFFECT_KIND, () =>
+      subtleSpellComponentProjectionIssue(input),
+    ),
+    Match.when(TRANSMUTED_METAMAGIC_EFFECT_KIND, () =>
+      transmutedSpellDamageTypeSubstitutionIssue(input),
+    ),
+    Match.when(TWINNED_METAMAGIC_EFFECT_KIND, () =>
+      twinnedSpellTargetCountProjectionIssue(input),
+    ),
+    Match.when(CAREFUL_METAMAGIC_EFFECT_KIND, saveOptionIssue),
+    Match.when(HEIGHTENED_METAMAGIC_EFFECT_KIND, saveOptionIssue),
+    Match.when(
+      EMPOWERED_METAMAGIC_EFFECT_KIND,
+      () => EMPOWERED_METAMAGIC_UNSUPPORTED_MESSAGE,
+    ),
+    Match.when(
+      SEEKING_METAMAGIC_EFFECT_KIND,
+      () => SEEKING_METAMAGIC_UNSUPPORTED_MESSAGE,
+    ),
+    Match.exhaustive,
+  );
 }
 
 /* v8 ignore start -- @preserve -- Unsupported Quickened Spell procedure: admitted applications already narrow to action-cost spell procedures with an explicit bonus-action rewrite. */
@@ -779,39 +814,6 @@ function quickenedActionRewriteSupportIssue(
   return QUICKENED_ACTION_CASTING_TIME_REQUIRED_MESSAGE;
 }
 /* v8 ignore stop -- @preserve */
-
-function castPropertyMetamagicSupportIssue(
-  effectKinds: ReadonlySet<CharacterBattleMetamagicEffectKind>,
-  input: {
-    readonly applications: readonly SpellMetamagicApplicationFact[];
-    readonly invocation: RuntimeSpellProcedure;
-    readonly subject: Pick<SpellMetamagicSubject, "tag" | "mode">;
-  },
-): string | null {
-  if (effectKinds.has(DISTANT_METAMAGIC_EFFECT_KIND)) {
-    return distantSpellRangeProjectionIssue(input);
-  }
-  if (effectKinds.has(EXTENDED_METAMAGIC_EFFECT_KIND)) {
-    return extendedSpellDurationProjectionIssue(input);
-  }
-  return subtleSpellComponentProjectionIssue(input);
-}
-
-function damageShapeMetamagicSupportIssue(
-  effectKinds: ReadonlySet<CharacterBattleMetamagicEffectKind>,
-  input: {
-    readonly applications: readonly SpellMetamagicApplicationFact[];
-    readonly invocation: RuntimeSpellProcedure;
-    readonly subject: Pick<SpellMetamagicSubject, "tag" | "mode">;
-  },
-): string | null {
-  if (effectKinds.has(TRANSMUTED_METAMAGIC_EFFECT_KIND)) {
-    return transmutedSpellDamageTypeSubstitutionIssue(input);
-  }
-  return effectKinds.has(TWINNED_METAMAGIC_EFFECT_KIND)
-    ? twinnedSpellTargetCountProjectionIssue(input)
-    : null;
-}
 
 function metamagicApplicationForSelection(input: {
   readonly application: CharacterBattleMetamagicOptionFact;
@@ -871,17 +873,6 @@ function metamagicApplicationForSelection(input: {
         sorceryPointCost: input.application.sorceryPointCost,
         targetDamageType,
       };
-}
-
-function rerollMetamagicSupportIssue(
-  effectKinds: ReadonlySet<CharacterBattleMetamagicEffectKind>,
-): string | null {
-  if (effectKinds.has(EMPOWERED_METAMAGIC_EFFECT_KIND)) {
-    return EMPOWERED_METAMAGIC_UNSUPPORTED_MESSAGE;
-  }
-  return effectKinds.has(SEEKING_METAMAGIC_EFFECT_KIND)
-    ? SEEKING_METAMAGIC_UNSUPPORTED_MESSAGE
-    : null;
 }
 
 function quickenedSpellAdmissionIssue(input: {

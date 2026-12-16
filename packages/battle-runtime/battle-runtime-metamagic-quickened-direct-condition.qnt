@@ -15,8 +15,9 @@ module battleRuntimeMetamagicQuickenedDirectCondition {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
-    quickenedActionSpellAdmission(state, QuickenedDirectConditionProcedure, true, knownOptions, selectedOptions, sorceryPointsRemaining)
+    quickenedActionSpellAdmission(state, QuickenedDirectConditionProcedure, true, knownOptions, selectedOptions, sorceryPointsRemaining, optionsPerSpell)
   pure def resolveQuickenedInvisibility(
     state: BattleState,
     targets: Set[Actor],
@@ -24,10 +25,11 @@ module battleRuntimeMetamagicQuickenedDirectCondition {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): BattleRuntimeQuickenedMetamagicResult = {
     val selectedCost = selectedMetamagicSorceryPointCost(selectedOptions)
     val actionProbe = { ...state, actionAvailable: true }
-    if (quickenedSpellCanModifyDirectCondition(state, knownOptions, selectedOptions, sorceryPointsRemaining))
+    if (quickenedSpellCanModifyDirectCondition(state, knownOptions, selectedOptions, sorceryPointsRemaining, optionsPerSpell))
       quickenedActionSpellResult(
         state,
         resolveInvisibilityConditionSpell(actionProbe, targets, slotLevel),

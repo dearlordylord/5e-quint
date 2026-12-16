@@ -19,6 +19,7 @@ module battleRuntimeMetamagicQuickenedSpellAttack {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
     quickenedActionSpellAdmission(
       state,
@@ -27,6 +28,7 @@ module battleRuntimeMetamagicQuickenedSpellAttack {
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
   pure def resolveQuickenedRayOfFrost(
     state: BattleState,
@@ -37,6 +39,7 @@ module battleRuntimeMetamagicQuickenedSpellAttack {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): BattleRuntimeQuickenedMetamagicResult = {
     val selectedCost = selectedMetamagicSorceryPointCost(selectedOptions)
     val canModify = quickenedSpellCanModifySpellAttackDamage(
@@ -45,6 +48,7 @@ module battleRuntimeMetamagicQuickenedSpellAttack {
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
     if (
       canModify and

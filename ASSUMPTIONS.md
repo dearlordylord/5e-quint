@@ -930,6 +930,7 @@ so the model ends a given slot there too.
 
 [Created slot and Long Rest lockout](packages/character-sheet-runtime/src/resource-exchange.ts) ·
 [Wild Resurgence witnesses](packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts).
+
 ## A91: Potent Spellcasting adds to a cantrip's own damage, not to a weapon attack the cantrip changes
 
 Blessed Strikes and Elemental Fury's Potent Spellcasting adds the Wisdom
@@ -951,3 +952,25 @@ Hit Points equal to twice your Wisdom modifier" (SRD 5.2.1,
 several creatures (Word of Radiance), or deals 0 damage. The model grants once
 per cast, whatever the number of creatures damaged, and grants nothing when the
 cast deals no damage above 0 to any creature.
+
+## A94: Empowered Spell and Seeking Spell don't count toward the Metamagic options per spell
+
+**Assumption:** A spell can use one Metamagic option, or two while Sorcery
+Incarnate's Innate Sorcery is active, not counting Empowered Spell and Seeking
+Spell. Either of those can be added to a spell that already used the most
+other options it can, so a spell can use up to three options, or four while
+Innate Sorcery is active.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 2:
+Metamagic": "You can use only one Metamagic option on a spell when you cast it
+unless otherwise noted in one of those options." Empowered Spell and Seeking
+Spell each say "You can use [it] even if you've already used a different
+Metamagic option during the casting of the spell." "Level 7: Sorcery
+Incarnate": "while your Innate Sorcery feature is active, you can use up to two
+of your Metamagic options on each spell you cast." The rules don't say whether
+the two exceptions also apply once the raised limit is reached, or whether they
+apply together. Each exception is written as permission to add itself after any
+different option, so the model applies both, at any limit.
+
+[Metamagic options per spell](packages/battle-runtime/src/battle-reducer/metamagic.ts) ·
+[Limit while Innate Sorcery is active](packages/battle-runtime/src/battle-reducer/ongoing-feature-augment.ts).

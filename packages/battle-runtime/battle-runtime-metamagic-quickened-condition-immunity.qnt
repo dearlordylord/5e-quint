@@ -15,8 +15,9 @@ module battleRuntimeMetamagicQuickenedConditionImmunity {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
-    quickenedActionSpellAdmission(state, QuickenedSaveGatedConditionImmunityProcedure, true, knownOptions, selectedOptions, sorceryPointsRemaining)
+    quickenedActionSpellAdmission(state, QuickenedSaveGatedConditionImmunityProcedure, true, knownOptions, selectedOptions, sorceryPointsRemaining, optionsPerSpell)
   pure def resolveQuickenedCalmEmotions(
     state: BattleState,
     fighterIncluded: bool,
@@ -26,10 +27,11 @@ module battleRuntimeMetamagicQuickenedConditionImmunity {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): BattleRuntimeQuickenedMetamagicResult = {
     val selectedCost = selectedMetamagicSorceryPointCost(selectedOptions)
     val actionProbe = { ...state, actionAvailable: true }
-    if (quickenedSpellCanModifySaveGatedConditionImmunity(state, knownOptions, selectedOptions, sorceryPointsRemaining))
+    if (quickenedSpellCanModifySaveGatedConditionImmunity(state, knownOptions, selectedOptions, sorceryPointsRemaining, optionsPerSpell))
       quickenedActionSpellResult(
         state,
         resolveCalmEmotions(actionProbe, fighterIncluded, HumanoidCreature, fighterSavingThrowSucceeded, goblinIncluded, HumanoidCreature, goblinSavingThrowSucceeded),

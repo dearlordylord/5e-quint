@@ -16,6 +16,7 @@ module battleRuntimeMetamagicQuickenedSaveCondition {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
     quickenedActionSpellAdmission(
       state,
@@ -24,6 +25,7 @@ module battleRuntimeMetamagicQuickenedSaveCondition {
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
   pure def resolveQuickenedColorSpray(
     state: BattleState,
@@ -32,6 +34,7 @@ module battleRuntimeMetamagicQuickenedSaveCondition {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): BattleRuntimeQuickenedMetamagicResult = {
     val selectedCost = selectedMetamagicSorceryPointCost(selectedOptions)
     val canModify = quickenedSpellCanModifySaveGatedCondition(
@@ -40,6 +43,7 @@ module battleRuntimeMetamagicQuickenedSaveCondition {
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
     val actionProbe = { ...state, actionAvailable: true }
     if (canModify)

@@ -20,6 +20,7 @@ module battleRuntimeMetamagicQuickenedSaveDamage {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
     quickenedActionSpellAdmission(
       state,
@@ -28,6 +29,7 @@ module battleRuntimeMetamagicQuickenedSaveDamage {
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
   pure def resolveQuickenedBurningHands(
     state: BattleState,
@@ -39,10 +41,12 @@ module battleRuntimeMetamagicQuickenedSaveDamage {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): BattleRuntimeQuickenedMetamagicResult = {
     val selectedCost = selectedMetamagicSorceryPointCost(selectedOptions)
     val canModify = quickenedSpellCanModifySaveGatedDamage(
       state, BurningHandsSaveGate, knownOptions, selectedOptions, sorceryPointsRemaining,
+      optionsPerSpell,
     )
     if (
       canModify and currentActor(state) == Fighter and

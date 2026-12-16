@@ -418,12 +418,12 @@ export function saveMetamagicSelectionState(input: {
     ? { tag: "needsHoles", holes }
     : {
         tag: "ok",
-        ...(isReadonlyArrayNonEmpty(carefulSpellProtectedTargetIds)
-          ? {
-              carefulSpellProtectedTargetIds,
-              heightenedSpellTargetId: undefined,
-            }
-          : { carefulSpellProtectedTargetIds: [], heightenedSpellTargetId }),
+        carefulSpellProtectedTargetIds: isReadonlyArrayNonEmpty(
+          carefulSpellProtectedTargetIds,
+        )
+          ? carefulSpellProtectedTargetIds
+          : [],
+        heightenedSpellTargetId,
       };
 }
 

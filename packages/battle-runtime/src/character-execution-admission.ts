@@ -1,7 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-concentration-damage-protection
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity unit-feature.ongoing-feature-metamagic-options-per-spell
 import { MARTIAL_ARTS_ATTACK_PROJECTION_SUPPORT_PROFILE } from "./unit-feature-execution-constants.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode unit-feature.ongoing-feature-activation-movement-rider
 import { spellProcedureExecution } from "./spell-procedure-execution-admission.ts";
@@ -545,26 +545,23 @@ function activationMovementProfileAdmissionIssue(
   };
 }
 
-function ongoingFeatureConditionImmunityAdmissionIssue(
+function ongoingFeatureAugmentAdmissionIssue(
   unit: BattleUnitSupportSource,
   profile: BattleUnitSupportProfile,
   classLevels: CharacterBattleClassLevels,
   resourceProcedures: ReturnType<typeof resourceUnitFeatureProcedures>,
 ): BattleUnitSupportProfileIssue | undefined {
-  if (
-    typeof profile !== "object" ||
-    profile.kind !== "ongoingFeatureConditionImmunity"
-  ) {
+  if (typeof profile !== "object" || profile.kind !== "ongoingFeatureAugment") {
     return undefined;
   }
   const acquired =
     unit.kind === "class_feature" &&
-    unit.mechanics.family === "ongoing_feature_condition_immunity" &&
+    unit.mechanics.family === "feature_augment" &&
     isAcquiredClassFeature(unit, classLevels) &&
-    unit.mechanics.sourceUnitId === profile.sourceUnitId &&
+    unit.mechanics.featureUnitId === profile.featureUnitId &&
     resourceProcedures.some(
       ({ sourceUnitId, facts }) =>
-        sourceUnitId === profile.sourceUnitId &&
+        sourceUnitId === profile.featureUnitId &&
         facts.kind === "ongoingFeature" &&
         facts.activationTrigger === "bonusAction",
     );
@@ -573,7 +570,7 @@ function ongoingFeatureConditionImmunityAdmissionIssue(
     : {
         tag: "battleUnitSupportProfileIssue",
         message:
-          "Ongoing Feature condition immunity requires an acquired feature and its referenced Bonus Action Ongoing Feature.",
+          "An Ongoing Feature augment requires an acquired feature and its referenced Bonus Action Ongoing Feature.",
       };
 }
 
@@ -736,7 +733,7 @@ export function characterExecutionFromUnits(input: {
         );
         const issue =
           activationIssue ??
-          ongoingFeatureConditionImmunityAdmissionIssue(
+          ongoingFeatureAugmentAdmissionIssue(
             unitRef.unit,
             profile,
             input.classLevels,
@@ -2146,16 +2143,16 @@ export function unitSupportProcedureExecution(
               },
             };
       },
-      ongoingFeatureConditionImmunity: (value) => {
+      ongoingFeatureAugment: (value) => {
         const ongoingFeatureRef = context.unitFeatureProcedureRefsByUnitId.get(
-          value.sourceUnitId,
+          value.featureUnitId,
         );
         return ongoingFeatureRef === undefined
           ? undefined
           : {
               kind: value.kind,
               ongoingFeatureRef,
-              conditions: value.conditions,
+              additions: value.additions,
             };
       },
       ongoingFeatureActivationMovementRider: (value) => {

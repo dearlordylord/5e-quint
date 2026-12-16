@@ -17,6 +17,7 @@ module battleRuntimeMetamagicQuickenedRollModifier {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
     quickenedActionSpellAdmission(
       state,
@@ -25,6 +26,7 @@ module battleRuntimeMetamagicQuickenedRollModifier {
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
   pure def resolveQuickenedRollModifierChoiceSpell(
     state: BattleState,
@@ -37,6 +39,7 @@ module battleRuntimeMetamagicQuickenedRollModifier {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): BattleRuntimeQuickenedMetamagicResult = {
     val selectedCost = selectedMetamagicSorceryPointCost(selectedOptions)
     val canModify = quickenedSpellCanModifyRollModifier(
@@ -45,6 +48,7 @@ module battleRuntimeMetamagicQuickenedRollModifier {
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
     val actionProbe = { ...state, actionAvailable: true }
     if (canModify)

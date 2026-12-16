@@ -108,8 +108,14 @@ module unitFeatureQuickenedActionSpellProcedureSupportCoreExamples {
       ))),
       assert(not(selectedMetamagicOptionsSupportedByQuickenedActionSpell(
         QuickenedScalarBuffProcedure,
-        Set(quickenedSpellMetamagicFact, empoweredSpellMetamagicFact),
+        Set(carefulSpellMetamagicFact, empoweredSpellMetamagicFact),
       ))),
+      // Other selected options are checked by their own admission and the
+      // options-per-spell limit, not by Quickened's procedure support.
+      assert(selectedMetamagicOptionsSupportedByQuickenedActionSpell(
+        QuickenedScalarBuffProcedure,
+        Set(quickenedSpellMetamagicFact, empoweredSpellMetamagicFact),
+      )),
     }
   }
 }

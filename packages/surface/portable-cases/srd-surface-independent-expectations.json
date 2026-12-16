@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "fcf7fa88ae593b3141a4912bbb2c211023d0fb92e1e579f3604eeb2157f48fbc",
-  "dependencyContractSha256": "bb6d52ae099e4e53f57a1d7ec2e4e69115d28270905b34f63074360e829ced20",
+  "schemaSha256": "c79ff629fd9fec399bba9aba969b3f5487e0d46fcc5ee35f7651c3c189c71c3b",
+  "dependencyContractSha256": "0c4bd2e3e907456580b352eed7dd7080c82fb09ef710c53574530fca24def618",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "7cf63e0cc9fc9dc5e30e229f23fd2dc7f1dffddded745d7d4fc11037d4ed9464",
+      "inputSha256": "a9258daa04e2c764d939de2b24c3b4c368a1c1b49bbbc4e075ccdeabcd27b4ae",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "5d898e258bda59abe9606bc93312906e6f0e772bde8d850a50cdfae2ca192c2a",
+      "inputSha256": "64da634dba05a2b2986af52f9824473ae9eb0778c87fd7769089ffdc88092b31",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -1024,7 +1024,7 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[30].mechanics.sourceUnitId",
+            "path": "$.units[30].mechanics.featureUnitId",
             "targetKind": "unit",
             "targetId": "barbarian_rage",
             "relation": "unit-reference"
@@ -2509,7 +2509,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.featureUnitId",
-      "inputSha256": "cd920d160463578fd9e99e93b9b75796732a2e7e913b859da96326a019f845eb",
+      "inputSha256": "797908654658bd93cba49155b1f47a5888abdd0148ba96d24cf38d2734f8edc7",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2517,15 +2517,8 @@
             "code": "dangling-authored-dependency",
             "path": "$.units[0].mechanics.featureUnitId",
             "targetKind": "unit",
-            "targetId": "sorcerer_innate_sorcery",
+            "targetId": "barbarian_rage",
             "relation": "unit-reference"
-          },
-          {
-            "code": "dangling-authored-dependency",
-            "path": "$.units[0].mechanics.spend.resourceUnitId",
-            "targetKind": "unit",
-            "targetId": "sorcerer_font_of_magic",
-            "relation": "resource-link"
           }
         ]
       }
@@ -2977,7 +2970,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.sourceUnitId",
-      "inputSha256": "0e8eb76df594041507a8a2419d71997b4b61909464d5aa222046f7f2761777af",
+      "inputSha256": "37c5a566d6008336f336e2f838174e7ec82507921c711cae0228ea2316dac492",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2985,7 +2978,7 @@
             "code": "dangling-authored-dependency",
             "path": "$.units[0].mechanics.sourceUnitId",
             "targetKind": "unit",
-            "targetId": "barbarian_rage",
+            "targetId": "rogue_cunning_strike",
             "relation": "unit-reference"
           }
         ]
@@ -3015,8 +3008,8 @@
       }
     },
     {
-      "name": "canonical dependency role: unit.mechanics.spend.resourceUnitId",
-      "inputSha256": "cd920d160463578fd9e99e93b9b75796732a2e7e913b859da96326a019f845eb",
+      "name": "canonical dependency role: unit.mechanics.additions[].spend.resourceUnitId",
+      "inputSha256": "fa8853395c102abc89c589c6beea91d378e45ba77f7d5f84cd010201c6771ae6",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -3029,7 +3022,7 @@
           },
           {
             "code": "dangling-authored-dependency",
-            "path": "$.units[0].mechanics.spend.resourceUnitId",
+            "path": "$.units[0].mechanics.additions[0].spend.resourceUnitId",
             "targetKind": "unit",
             "targetId": "sorcerer_font_of_magic",
             "relation": "resource-link"

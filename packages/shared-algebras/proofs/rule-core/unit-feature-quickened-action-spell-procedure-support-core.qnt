@@ -61,6 +61,6 @@ module unitFeatureQuickenedActionSpellProcedureSupportCore {
     procedure: BattleRuntimeQuickenedActionSpellProcedure,
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
   ): bool =
-    selectedOptions == Set(quickenedSpellMetamagicFact) and
+    selectedOptions.contains(quickenedSpellMetamagicFact) and
     quickenedActionSpellProcedureSupportsBonusActionRewrite(procedure)
 }

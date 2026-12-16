@@ -36,7 +36,10 @@ import { Option } from "effect";
 import { Match } from "effect";
 import type { CombatantId } from "../identity.ts";
 import { BATTLE_READIED_SPELL_TRIGGERS } from "../battle-interrupt-triggers.ts";
-import type { CharacterProcedureBattleSubject } from "../battle-subjects.ts";
+import type {
+  CharacterProcedureBattleSubject,
+  SpellMetamagicSelection,
+} from "../battle-subjects.ts";
 import {
   spellInvocationIsSpellcasting,
   spellActTurnResourceAvailable,
@@ -74,6 +77,7 @@ import {
 import {
   actorCanOfferQuickenedSpellMetamagic,
   admitSpellMetamagicApplications,
+  discoverSpellMetamagicOptionSelections,
   discoverTransmutedSpellMetamagicSelections,
   discoverTwinnedSpellMetamagicSelections,
   QUICKENED_SPELL_METAMAGIC_SELECTION,
@@ -576,6 +580,62 @@ function spellActWithTwinnedTargetCount(input: {
       }));
   });
   return [input.act, ...twinnedActs];
+}
+
+/**
+ * What pairing two Metamagic options on one actor's spell casts needs from
+ * spell discovery: the option selections a cast of a procedure's spell could
+ * add, and the holes discovery adds to a spell cast that resolution doesn't
+ * ask for (the spell-cast Reaction facts and the turn-constraint failure
+ * chance).
+ */
+export type SpellCastMetamagicPairing = {
+  readonly optionSelections: (
+    procedureRef: BattleExecutableSpellInvocation["sourceProcedureRef"],
+  ) => readonly SpellMetamagicSelection[];
+  readonly withSpellCastHoles: (
+    act: BattleActDiscoveryCandidate,
+  ) => BattleActDiscoveryCandidate;
+};
+
+/** The {@link SpellCastMetamagicPairing} for one actor's spells. */
+export function spellCastMetamagicPairing(
+  state: BattleState,
+  actorId: CombatantId,
+): SpellCastMetamagicPairing | null {
+  const actor = state.combatants.get(actorId);
+  if (actor === undefined) return null;
+  const invocations = supportedSpellActs(state, actor);
+  const interruptionReactors =
+    spellCastInterruptionReactionCapableReactors(state);
+  const selectionsByProcedure = new Map<
+    BattleExecutableSpellInvocation["sourceProcedureRef"],
+    readonly SpellMetamagicSelection[]
+  >();
+  return {
+    optionSelections: (procedureRef) => {
+      const cached = selectionsByProcedure.get(procedureRef);
+      if (cached !== undefined) return cached;
+      const invocation = invocations.find(
+        (candidate) => candidate.sourceProcedureRef === procedureRef,
+      );
+      const selections =
+        invocation === undefined
+          ? []
+          : discoverSpellMetamagicOptionSelections({ actor, invocation });
+      selectionsByProcedure.set(procedureRef, selections);
+      return selections;
+    },
+    withSpellCastHoles: (act) =>
+      spellCastReactionFactsAct(
+        state,
+        actor,
+        actorId,
+        invocations,
+        interruptionReactors,
+        act,
+      ),
+  };
 }
 
 function spellCastReactionFactsAct(

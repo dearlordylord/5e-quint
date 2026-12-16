@@ -20,6 +20,7 @@ module battleRuntimeMetamagicQuickenedRestorationBuffs {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
     quickenedActionSpellAdmission(
       state,
@@ -28,6 +29,7 @@ module battleRuntimeMetamagicQuickenedRestorationBuffs {
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
   pure def quickenedSpellCanModifyScalarBuff(
     state: BattleState,
@@ -35,6 +37,7 @@ module battleRuntimeMetamagicQuickenedRestorationBuffs {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): bool =
     quickenedActionSpellAdmission(
       state,
@@ -43,6 +46,7 @@ module battleRuntimeMetamagicQuickenedRestorationBuffs {
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
   pure def resolveQuickenedDirectHitPointRestoration(
     state: BattleState,
@@ -53,6 +57,7 @@ module battleRuntimeMetamagicQuickenedRestorationBuffs {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): BattleRuntimeQuickenedMetamagicResult = {
     val selectedCost = selectedMetamagicSorceryPointCost(selectedOptions)
     val canModify = quickenedSpellCanModifyDirectRestoration(
@@ -61,6 +66,7 @@ module battleRuntimeMetamagicQuickenedRestorationBuffs {
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
     val validTargetCount =
       targetCount >= 1 and targetCount <= directHitPointRestorationMaximumTargets(invocation)
@@ -101,6 +107,7 @@ module battleRuntimeMetamagicQuickenedRestorationBuffs {
     knownOptions: Set[BattleRuntimeMetamagicOptionFact],
     selectedOptions: Set[BattleRuntimeMetamagicOptionFact],
     sorceryPointsRemaining: int,
+    optionsPerSpell: int,
   ): BattleRuntimeQuickenedMetamagicResult = {
     val selectedCost = selectedMetamagicSorceryPointCost(selectedOptions)
     val canModify = quickenedSpellCanModifyScalarBuff(
@@ -109,6 +116,7 @@ module battleRuntimeMetamagicQuickenedRestorationBuffs {
       knownOptions,
       selectedOptions,
       sorceryPointsRemaining,
+      optionsPerSpell,
     )
     val resolved =
       if (canModify)

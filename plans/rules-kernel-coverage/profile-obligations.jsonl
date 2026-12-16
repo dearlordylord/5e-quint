@@ -230,3 +230,5 @@
 {"profileId":"unit-feature.ongoing-feature-condition-immunity","obligationIds":["BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY"]}
 {"profileId":"unit-feature.weapon-mastery-vex","obligationIds":["BATTLE.FEATURE.WEAPON_MASTERY_VEX"]}
 {"profileId":"spell.invocation-damage-zero-hit-point-protection","obligationIds":["BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"]}
+{"profileId":"unit-feature.activation-alternate-cost","obligationIds":["BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST"]}
+{"profileId":"unit-feature.ongoing-feature-metamagic-options-per-spell","obligationIds":["BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL"]}

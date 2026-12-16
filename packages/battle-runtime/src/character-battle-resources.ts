@@ -15,7 +15,7 @@ import {
 import { spellAdmissionIdentity } from "./procedure-execution/spell-combining-key.ts";
 import { Brand, Match, Option, Result } from "effect";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
-// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import { zeroHitPointReplacementUnitProfile } from "@dnd/shared-algebras/zero-hit-point-replacement-algebra";
 import type {
