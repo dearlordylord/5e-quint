@@ -1005,8 +1005,13 @@ and the table may give no route when it can get no farther. Its turn then
 ends. Damage that ends the effect partway, such as an Opportunity Attack,
 lets it finish the route and keep the rest of its turn. Its targets need no
 sight: any Undead of the Cleric's choice within 30 feet qualifies. A turned
-creature that also has a Command order for that turn follows the order
-instead, and moves away again on its next turn.
+creature that also has a Command order for that turn follows the order where
+its conditions allow: its Frightened condition keeps it from willingly moving
+closer to the Cleric, who may not be Command's caster. So the table's route for
+Command's Approach or Flee may be shorter than the order asks, or no route at
+all; once an Approach that didn't end its turn is done, it moves away from the
+Cleric with the movement it has left. Grovel, Drop and Halt are followed as
+written. It moves away again on its next turn.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 2: Channel
 Divinity", Turn Undead: "Each Undead of your choice within 30 feet of you must
@@ -1025,6 +1030,9 @@ under Command (`.references/srd-5.2.1/spells.md`, Command: the target must
 "follow the command on its next turn", for example Flee: "The target spends
 its turn moving away from you by the fastest available means"); the two can
 pull toward different casters. The model lets Command's one-turn order win,
-as it already handles Command's orders before any other turn behavior.
+as it already handles Command's orders before any other turn behavior, but
+Command doesn't lift the Frightened condition ("Can't Approach. You can't
+willingly move closer to the source of fear"), and following an order is
+willing movement.
 
 [Move-away resolution](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).

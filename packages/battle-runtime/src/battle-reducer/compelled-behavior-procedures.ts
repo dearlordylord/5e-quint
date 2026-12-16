@@ -226,16 +226,34 @@ type CompelledFleeMovementAdmission =
  * How much of its remaining movement a compelled flee route spends: Command's
  * Flee spends the turn moving away by the fastest available means, while a
  * move-away condition (Turn Undead) moves as far from its source as it can,
- * which the table's route may show is less, down to not moving at all.
+ * which the table's route may show is less, down to not moving at all. A
+ * creature under both follows Command's Flee only as far as its Frightened
+ * condition lets it (ASSUMPTIONS.md A96), and an interrupted route replays as
+ * it was admitted.
  */
 type CompelledFleeRouteLength = "remainingMovement" | "asFarAsItCan";
 
 function compelledFleeRouteLength(
+  input: CompelledFleeInput,
   fleeEffect: CompelledFleeEffect | null,
 ): CompelledFleeRouteLength {
-  return fleeEffect?.kind === "nextTurnFlee"
+  return fleeEffect?.kind === "nextTurnFlee" &&
+    input.handledInterruptTrigger === undefined &&
+    !hasMoveAwayCondition(input.state, input.subject.actorId)
     ? "remainingMovement"
     : "asFarAsItCan";
+}
+
+/**
+ * Whether the creature is under a move-away condition (Turn Undead), whose
+ * Frightened condition limits any Command order's movement to routes that
+ * don't bring it closer to that condition's source.
+ */
+function hasMoveAwayCondition(
+  state: BattleState,
+  actorId: CombatantId,
+): boolean {
+  return moveAwayConditionEffectsForActor(state, actorId).length > 0;
 }
 
 function admitCompelledFleeMovement(
@@ -888,7 +906,12 @@ function resolveCompelledApproachCommand(
   );
   const nonEmptyMovementFills = nonEmptyCompelledMovementFills(movementFills);
   if (nonEmptyMovementFills === null) {
-    if (!combatantCanMoveInState(input.state, input.subject.actorId)) {
+    // A turned creature submitted without a route is the table's ruling that
+    // it can't approach without moving closer to what frightens it.
+    if (
+      !combatantCanMoveInState(input.state, input.subject.actorId) ||
+      hasMoveAwayCondition(input.state, input.subject.actorId)
+    ) {
       /* v8 ignore start -- @preserve -- Malformed fill set: a compelled approach behavior subject with no available movement exposes no fill holes, so callers cannot supply fills. */
       if (input.fills.length > 0) {
         return invalidResult(
@@ -1030,7 +1053,7 @@ function resolveCompelledFleeWithoutRoute(
   // A move-away condition submitted without a route is the table's ruling
   // that the creature can get no farther from its source.
   if (
-    compelledFleeRouteLength(fleeEffect) === "asFarAsItCan" ||
+    compelledFleeRouteLength(input, fleeEffect) === "asFarAsItCan" ||
     !combatantCanMoveInState(input.state, input.subject.actorId)
   ) {
     return resolveDelegatedEndTurnCommand(input, {
@@ -1078,7 +1101,7 @@ function resolveCompelledFleeCommand(
   const movementAdmission = admitCompelledFleeMovement(
     input,
     nonEmptyMovementFills,
-    compelledFleeRouteLength(fleeEffect),
+    compelledFleeRouteLength(input, fleeEffect),
   );
   if (movementAdmission.tag === "invalid") {
     return fleeEffect === null

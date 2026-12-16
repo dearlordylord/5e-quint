@@ -382,7 +382,8 @@ function compelledBehaviorPendingActs(input: {
     return compelledMovementActs(input, approachEffects, "approach");
   }
   // Command's Flee comes before a move-away condition (Turn Undead): a
-  // creature under both follows Command's order that turn.
+  // creature under both follows Command's order that turn, as far as its
+  // Frightened condition lets it (ASSUMPTIONS.md A96).
   const nextTurnFleeEffects = compelledBehaviorEffects("flee");
   const fleeEffects =
     nextTurnFleeEffects.length > 0

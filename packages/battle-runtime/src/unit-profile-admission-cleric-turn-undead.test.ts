@@ -770,7 +770,7 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
 
   test("follows a Command order before the move away", () => {
     const zombieTurn = turnedZombieTurn();
-    const commanded = withCommandFlee(zombieTurn, zombieId);
+    const commanded = withCommandOrder(zombieTurn, zombieId, "flee");
     const turnUndeadFlee = requireFleeAct(zombieTurn);
     const flee = requireFleeAct(commanded);
 
@@ -793,7 +793,108 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
       }),
     ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
   });
+
+  test("follows a Command Flee only as far as it can get", () => {
+    const commanded = withCommandOrder(turnedZombieTurn(), zombieId, "flee");
+    const flee = requireFleeAct(commanded);
+    const fled = recordResolvedState(
+      resolveBattleSubject({
+        state: commanded,
+        subject: flee.subject,
+        fills: [
+          executeCompelledFleeMovementFill(
+            requireHole(flee.initialHoles, "movement"),
+            { distanceFeet: 10, provokedOpportunityAttacks: [] },
+          ),
+        ],
+      }),
+    );
+
+    expect(snapshotBattle(fled).currentActorId).toBe(unseenGhoulId);
+    expect(requireCombatant(fled, zombieId).movementSpentFeet).toBe(
+      movementFeet(10),
+    );
+    expect(commandOrders(fled, zombieId)).toEqual([]);
+    expect(turned(fled, zombieId)).toBe(true);
+  });
+
+  test("moves away after a Command Approach it can't follow", () => {
+    const zombieTurn = turnedZombieTurn();
+    const commanded = withCommandOrder(zombieTurn, zombieId, "approach");
+    const approached = recordResolvedState(
+      resolveBattleSubject({
+        state: commanded,
+        subject: requireCompelledAct(commanded, "executeCompelledApproach")
+          .subject,
+        fills: [],
+      }),
+    );
+
+    expect(commandOrders(approached, zombieId)).toEqual([]);
+    expect(snapshotBattle(approached).currentActorId).toBe(zombieId);
+    expect(
+      discoverBattleActCandidates(approached).map(({ subject }) => subject),
+    ).toEqual([requireFleeAct(zombieTurn).subject]);
+  });
+
+  test("follows a Command Grovel, which ends its turn", () => {
+    const commanded = withCommandOrder(turnedZombieTurn(), zombieId, "grovel");
+    const groveled = recordResolvedState(
+      resolveBattleSubject({
+        state: commanded,
+        subject: requireCompelledAct(commanded, "executeCompelledGrovel")
+          .subject,
+        fills: [],
+      }),
+    );
+
+    expect(snapshotBattle(groveled).currentActorId).toBe(unseenGhoulId);
+    expect(
+      hasCondition(
+        combatantConditions(requireCombatant(groveled, zombieId)),
+        "prone",
+      ),
+    ).toBe(true);
+    expect(turned(groveled, zombieId)).toBe(true);
+  });
+
+  test("follows a Command Halt, so it doesn't move away that turn", () => {
+    const turnedState = turnUndead(turnUndeadBattle(), [failed(zombieId)]);
+    const halted = recordResolvedState(
+      endTurn({
+        state: withCommandOrder(turnedState, zombieId, "halt"),
+        actorId: spellCasterId,
+      }),
+    );
+    const flee = requireFleeAct(halted);
+    const stayed = recordResolvedState(
+      resolveBattleSubject({ state: halted, subject: flee.subject, fills: [] }),
+    );
+
+    expect(flee.initialHoles).toEqual([]);
+    expect(snapshotBattle(stayed).currentActorId).toBe(unseenGhoulId);
+    expect(turned(stayed, zombieId)).toBe(true);
+  });
 });
+
+function requireCompelledAct(
+  state: BattleState,
+  command: "executeCompelledApproach" | "executeCompelledGrovel",
+) {
+  const act = discoverBattleActCandidates(state).find(
+    (candidate) =>
+      candidate.subject.tag === "runtimeCommand" &&
+      candidate.subject.command === command,
+  );
+  if (act === undefined) throw new Error(`Expected ${command}.`);
+  return act;
+}
+
+function commandOrders(state: BattleState, targetId: CombatantId) {
+  return requireCombatant(state, targetId).activeEffects.filter(
+    (effect) => effect.kind === "compelledNextTurnBehavior",
+  );
+}
 
 function withDyingCombatant(
   state: BattleState,
@@ -838,9 +939,10 @@ function readyDodge(state: BattleState): BattleState {
   );
 }
 
-function withCommandFlee(
+function withCommandOrder(
   state: BattleState,
   targetId: CombatantId,
+  option: "flee" | "approach" | "grovel" | "halt",
 ): BattleState {
   const target = requireCombatant(state, targetId);
   const effect = {
@@ -850,7 +952,7 @@ function withCommandFlee(
     sourceProcedureRef: battleProcedureExecutionRefForTest(
       "turn-undead-command-flee",
     ),
-    option: "flee",
+    option,
     expiresAt: {
       kind: "endOfTurn",
       combatantId: targetId,
