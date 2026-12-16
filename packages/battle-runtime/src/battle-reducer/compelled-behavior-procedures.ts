@@ -912,15 +912,13 @@ function resolveCompelledApproachCommand(
       !combatantCanMoveInState(input.state, input.subject.actorId) ||
       hasMoveAwayCondition(input.state, input.subject.actorId)
     ) {
-      /* v8 ignore start -- @preserve -- Malformed fill set: a compelled approach behavior subject with no available movement exposes no fill holes, so callers cannot supply fills. */
       if (input.fills.length > 0) {
         return invalidResult(
           input.state,
           "invalidFill",
-          "compelled approach behavior cannot apply fills when no movement is available.",
+          "compelled approach behavior without a route accepts no other fills.",
         );
       }
-      /* v8 ignore stop -- @preserve */
       const withoutPending = stateWithoutCompelledNextTurnBehaviorEffect(
         input.state,
         input.subject.actorId,
