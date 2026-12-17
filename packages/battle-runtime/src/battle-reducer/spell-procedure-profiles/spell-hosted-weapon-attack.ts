@@ -1,5 +1,8 @@
 import type { AdmittedSpellFacts } from "./profile.ts";
-import type { CombatantConditionsBattle } from "../combatant-conditions.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  type CombatantConditionsBattle,
+} from "../combatant-conditions.ts";
 import { cantripSpellInvocationFacts } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { characterBattleLevel } from "../../character-class-level.ts";
@@ -812,8 +815,11 @@ function admitSpellHostedWeaponAttack(
   const characterLevel = characterBattleLevel(actor.origin.classLevels);
   const origin = actor.origin;
   const spellcasting = actor.origin.spellcasting;
-  if (ctx.battle === undefined) return [];
-  return spellHostedWeaponAttacks(ctx.battle.conditionFacts, actor)
+  // Outside a battle no aura reaches the actor.
+  return spellHostedWeaponAttacks(
+    ctx.battle?.conditionFacts ?? BATTLE_WITHOUT_AURAS,
+    actor,
+  )
     .filter(({ attack }) =>
       origin.weaponProficiencies.some((proficiency) =>
         weaponMatchesProficiency(attack.weapon, proficiency),

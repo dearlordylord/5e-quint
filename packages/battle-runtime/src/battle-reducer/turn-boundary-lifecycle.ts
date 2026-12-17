@@ -5137,7 +5137,7 @@ type SeededEndTurnResolution = {
 function seededSelfRestorationChoice(
   input: SeededEndTurnResolution,
 ): BattleSelfRestorationChoiceHole | undefined {
-  const { actor, sourceTurn, resolution } = input;
+  const { actor, sourceTurn } = input;
   if (actor?.origin.kind !== "character") return undefined;
   const sourceProcedureRef = characterUnitProcedureBindings(
     actor.origin.execution,
