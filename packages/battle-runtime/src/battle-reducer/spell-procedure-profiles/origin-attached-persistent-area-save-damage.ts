@@ -637,7 +637,12 @@ const OriginAttachedPersistentAreaInvocationSchema =
     }),
   );
 
-export const originAttachedPersistentAreaSaveDamageProfile = {
+export const originAttachedPersistentAreaSaveDamageProfile: SpellProcedureDeclaration<
+  "persistentAreaSaveDamage",
+  OriginAttachedPersistentAreaSpellInvocation,
+  OriginAttachedPersistentAreaMechanicsFacts,
+  OriginAttachedPersistentAreaAdmissionIssue
+> = {
   procedure: "persistentAreaSaveDamage",
   executionSchema: OriginAttachedPersistentAreaInvocationSchema,
   casterRequirements: () => ({
@@ -647,9 +652,4 @@ export const originAttachedPersistentAreaSaveDamageProfile = {
   admitMechanics: originAttachedPersistentAreaMechanicsAdmission,
   discoverCastAct: discoverActionSpellAreaCastAct,
   resolve: resolveOriginAttachedPersistentAreaAreaHazard,
-} satisfies SpellProcedureDeclaration<
-  "persistentAreaSaveDamage",
-  OriginAttachedPersistentAreaSpellInvocation,
-  OriginAttachedPersistentAreaMechanicsFacts,
-  OriginAttachedPersistentAreaAdmissionIssue
->;
+};
