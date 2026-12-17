@@ -39,6 +39,7 @@ export {
   AreaDirectEffectAtomSchema,
   AreaDistanceFeet,
   AreaExclusionSchema,
+  AreaUnaffectedCreatureDesignationSchema,
   AudibleEffectSchema,
   AreaOccupantDispositionFilterSchema,
   AreaOccupantPerceptionFilterSchema,

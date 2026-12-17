@@ -480,6 +480,9 @@ export type AreaOccupantPerceptionFilter = Schema.Schema.Type<
 export type AreaExclusion = Schema.Schema.Type<
   typeof SurfaceSchema.AreaExclusionSchema
 >;
+export type AreaUnaffectedCreatureDesignation = Schema.Schema.Type<
+  typeof SurfaceSchema.AreaUnaffectedCreatureDesignationSchema
+>;
 export type TargetCastingRequirement = Schema.Schema.Type<
   typeof SurfaceSchema.TargetCastingRequirementSchema
 >;

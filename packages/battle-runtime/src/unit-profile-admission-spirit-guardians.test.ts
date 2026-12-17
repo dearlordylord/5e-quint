@@ -1,0 +1,533 @@
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH695-SPIRIT-GUARDIANS spirit_guardians
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-spirit-guardians-moving-emanation
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
+//
+// RAW: .references/srd-5.2.1/spells.md, "Spirit Guardians": "When you cast
+// this spell, you can designate creatures to be unaffected by it. Any other
+// creature's Speed is halved in the Emanation, and whenever the Emanation
+// enters a creature's space and whenever a creature enters the Emanation or
+// ends its turn there, the creature must make a Wisdom saving throw. On a
+// failed save, the creature takes 3d8 Radiant damage (if you are good or
+// neutral) or 3d8 Necrotic damage (if you are evil). On a successful save,
+// the creature takes half as much damage. A creature makes this save only
+// once per turn."
+import { describe, expect, test } from "vitest";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import type { SpellRecord } from "@dnd/surface/surface/types";
+import spiritGuardiansInput from "../../surface/content/spirit_guardians.json";
+import type {
+  BattleActiveEffect,
+  BattleOriginAttachedPersistentAreaSaveDamageTrigger,
+  BattleState,
+} from "./battle-state-execution.ts";
+import type { CombatantId } from "./identity.ts";
+import { battleAreaId, combatantId } from "./identity.ts";
+import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
+import { battleMovementBudgetForActor } from "./battle-reducer/movement-speed.ts";
+import { speedContributions } from "./battle-reducer/speed-collector.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import {
+  damageRollFillWithGroups,
+  requireCombatant,
+  requireHole,
+  requireResultHole,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  damageTypeChoiceFill,
+  singleTargetSavingThrowOutcomeFill,
+  spellAct,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  spellCasterId,
+  spellTargetId,
+} from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  breakBattleConcentration,
+  endTurn,
+  movementFeet,
+  resolveBattleSubject,
+} from "./unit-profile-admission.test-support.ts";
+
+const spiritGuardiansUnitId = "spirit_guardians";
+const spiritGuardiansAreaId = battleAreaId("unit-profile-spirit-guardians");
+const allyId = combatantId("unit-profile-spirit-guardians-ally");
+
+type SpiritGuardiansEffect = Extract<
+  BattleActiveEffect,
+  {
+    readonly kind: "persistentAreaSaveDamage";
+    readonly lifecycle: "originAttached";
+  }
+>;
+
+function spiritGuardiansSpellRecord(): SpellRecord {
+  const unit = decodeUnitRecordSync(spiritGuardiansInput);
+  expect(unit.kind).toBe("spell");
+  return unit as SpellRecord;
+}
+
+function spiritGuardiansBattle() {
+  return spellBattle({
+    preparedSpells: [spiritGuardiansSpellRecord()],
+    spellSlots: [
+      { spellLevel: 3, count: 2 },
+      { spellLevel: 4, count: 1 },
+    ],
+    targetHp: 40,
+    targetMaxHp: 40,
+    extraTargetIds: [allyId],
+  });
+}
+
+function castSpiritGuardians(input?: {
+  readonly state?: BattleState;
+  readonly slotLevel?: 3 | 4;
+  readonly unaffectedCreatureIds?: readonly CombatantId[];
+  readonly onTargetTurn?: boolean;
+}) {
+  const session = spiritGuardiansBattle();
+  const state = input?.state ?? session.state;
+  const act = spellAct({
+    session: battleRuntimeSessionForTest({ ...session, state }),
+    spellId: spiritGuardiansUnitId,
+    slotLevel: input?.slotLevel ?? 3,
+  });
+  const area = requireHole(act.initialHoles, "spellAreaChoice");
+  const pending = resolveBattleSubject({
+    state,
+    subject: act.subject,
+    fills: [
+      {
+        kind: "spellAreaChoice",
+        holeId: area.holeId,
+        value: {
+          kind: "casterDesignatedSelfEmanationArea",
+          areaId: spiritGuardiansAreaId,
+          unaffectedCreatureIds: input?.unaffectedCreatureIds ?? [allyId],
+        },
+      },
+    ],
+  });
+  const damageType = requireResultHole(pending, "damageTypeChoice");
+  const cast = resolveBattleSubject({
+    state,
+    subject: act.subject,
+    fills: [
+      {
+        kind: "spellAreaChoice",
+        holeId: area.holeId,
+        value: {
+          kind: "casterDesignatedSelfEmanationArea",
+          areaId: spiritGuardiansAreaId,
+          unaffectedCreatureIds: input?.unaffectedCreatureIds ?? [allyId],
+        },
+      },
+      damageTypeChoiceFill(damageType, "radiant"),
+    ],
+  });
+  if (cast.tag !== "resolved") {
+    throw new Error(
+      `Expected Spirit Guardians to resolve: ${JSON.stringify(cast)}`,
+    );
+  }
+  return {
+    session,
+    act,
+    area,
+    state: input?.onTargetTurn === true ? endedTurn(cast.state) : cast.state,
+  };
+}
+
+function endedTurn(state: BattleState): BattleState {
+  const result = endTurn({ state, actorId: currentActorId(state) });
+  if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+  return result.state;
+}
+
+// The caster's next turn, after every other creature's.
+function casterNextTurn(state: BattleState): BattleState {
+  let next = endedTurn(state);
+  while (currentActorId(next) !== spellCasterId) next = endedTurn(next);
+  return next;
+}
+
+function spiritGuardiansEffect(state: BattleState): SpiritGuardiansEffect {
+  const effect = requireCombatant(state, spellCasterId).activeEffects.find(
+    (candidate): candidate is SpiritGuardiansEffect =>
+      candidate.kind === "persistentAreaSaveDamage" &&
+      candidate.lifecycle === "originAttached",
+  );
+  if (effect === undefined) throw new Error("Expected Spirit Guardians.");
+  return effect;
+}
+
+const MEMBERSHIP_TRIGGER_KINDS = {
+  movesIntoSpace: "areaMovesIntoSpace",
+  entersArea: "firstEntryOnTurn",
+  endsTurnInArea: "turnEndInArea",
+} as const;
+
+function saveSubject(
+  state: BattleState,
+  saverId: CombatantId,
+  trigger: BattleOriginAttachedPersistentAreaSaveDamageTrigger,
+) {
+  const effect = spiritGuardiansEffect(state);
+  return {
+    tag: "runtimeCommand" as const,
+    actorId: saverId,
+    command: "persistentAreaSaveDamageSave" as const,
+    areaMembershipTrigger: {
+      kind: MEMBERSHIP_TRIGGER_KINDS[trigger],
+      areaId: effect.areaId,
+      effectRef: effect.effectRef,
+    },
+  };
+}
+
+function resolveSave(input: {
+  readonly state: BattleState;
+  readonly saverId?: CombatantId;
+  readonly trigger: BattleOriginAttachedPersistentAreaSaveDamageTrigger;
+  readonly succeeded: boolean;
+  readonly dice?: readonly number[];
+}) {
+  const saverId = input.saverId ?? spellTargetId;
+  const subject = saveSubject(input.state, saverId, input.trigger);
+  const needsSave = resolveBattleSubject({
+    state: input.state,
+    subject,
+    fills: [],
+  });
+  const saveHole = requireResultHole(needsSave, "savingThrowOutcome");
+  const saveFill = singleTargetSavingThrowOutcomeFill(
+    saveHole,
+    saverId,
+    input.succeeded,
+  );
+  const needsDamage = resolveBattleSubject({
+    state: input.state,
+    subject,
+    fills: [saveFill],
+  });
+  const damageHole = requireResultHole(needsDamage, "rolledDice");
+  return {
+    saveHole,
+    damageHole,
+    result: resolveBattleSubject({
+      state: input.state,
+      subject,
+      fills: [
+        saveFill,
+        damageRollFillWithGroups(damageHole, [[...(input.dice ?? [6, 6, 6])]]),
+      ],
+    }),
+  };
+}
+
+function reportMembers(state: BattleState, memberIds: readonly CombatantId[]) {
+  const aura = snapshotBattle(state).emanationAuras.find(
+    (candidate) => candidate.originId === spellCasterId,
+  );
+  if (aura === undefined) throw new Error("Expected the Emanation.");
+  return resolveBattleSubject({
+    state,
+    subject: {
+      tag: "runtimeCommand",
+      actorId: spellCasterId,
+      command: "reportEmanationAuraMembers",
+      originId: spellCasterId,
+      auraRef: aura.auraRef,
+      memberIds,
+    },
+    fills: [],
+  });
+}
+
+function reported(
+  state: BattleState,
+  memberIds: readonly CombatantId[],
+): BattleState {
+  const result = reportMembers(state, memberIds);
+  if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+  return result.state;
+}
+
+function targetSpeed(state: BattleState) {
+  return battleMovementBudgetForActor(state, spellTargetId).speedFeet;
+}
+
+describe("Spirit Guardians moving Emanation", () => {
+  test("is cast as a 15-foot self Emanation with designated creatures and a damage type", () => {
+    const { area, state } = castSpiritGuardians();
+    expect(area).toMatchObject({
+      area: { kind: "selfOriginEmanation", radiusFeet: movementFeet(15) },
+    });
+    expect(spiritGuardiansEffect(state)).toMatchObject({
+      areaId: spiritGuardiansAreaId,
+      unaffectedCreatureIds: [allyId],
+      damageType: "radiant",
+      savedThisTurn: [],
+      expiresAt: { kind: "concentration", combatantId: spellCasterId },
+    });
+    expect(snapshotBattle(state).emanationAuras).toEqual([
+      expect.objectContaining({
+        originId: spellCasterId,
+        radiusFeet: movementFeet(15),
+        active: true,
+        memberIds: [],
+      }),
+    ]);
+  });
+
+  test("the caster can't designate itself or a creature twice", () => {
+    const session = spiritGuardiansBattle();
+    const act = spellAct({
+      session,
+      spellId: spiritGuardiansUnitId,
+      slotLevel: 3,
+    });
+    const area = requireHole(act.initialHoles, "spellAreaChoice");
+    const areaFill = (unaffectedCreatureIds: readonly CombatantId[]) => ({
+      kind: "spellAreaChoice" as const,
+      holeId: area.holeId,
+      value: {
+        kind: "casterDesignatedSelfEmanationArea" as const,
+        areaId: spiritGuardiansAreaId,
+        unaffectedCreatureIds,
+      },
+    });
+    const damageType = requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [areaFill([])],
+      }),
+      "damageTypeChoice",
+    );
+    for (const unaffectedCreatureIds of [[spellCasterId], [allyId, allyId]]) {
+      expect(
+        resolveBattleSubject({
+          state: session.state,
+          subject: act.subject,
+          fills: [
+            areaFill(unaffectedCreatureIds),
+            damageTypeChoiceFill(damageType, "radiant"),
+          ],
+        }),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    }
+  });
+
+  test.each([
+    { trigger: "movesIntoSpace" as const },
+    { trigger: "entersArea" as const },
+    { trigger: "endsTurnInArea" as const },
+  ])(
+    "a creature takes the damage on a failed save when $trigger, half on a success",
+    ({ trigger }) => {
+      const { state } = castSpiritGuardians({
+        onTargetTurn: trigger === "endsTurnInArea",
+      });
+      const {
+        saveHole,
+        damageHole,
+        result: failed,
+      } = resolveSave({
+        state,
+        trigger,
+        succeeded: false,
+      });
+      expect(saveHole).toMatchObject({
+        label: expect.stringContaining("WIS save"),
+        persistentAreaSaveDamage: {
+          topology: "originAttached",
+          trigger,
+          save: { ability: "wis" },
+        },
+      });
+      expect(damageHole).toMatchObject({
+        persistentAreaSaveDamage: {
+          topology: "originAttached",
+          damage: { damageType: "radiant" },
+        },
+      });
+      if (failed.tag !== "resolved") throw new Error(JSON.stringify(failed));
+      expect(Number(requireCombatant(failed.state, spellTargetId).hp)).toBe(22);
+      expect(spiritGuardiansEffect(failed.state).savedThisTurn).toEqual([
+        spellTargetId,
+      ]);
+      const { result: succeeded } = resolveSave({
+        state,
+        trigger,
+        succeeded: true,
+      });
+      if (succeeded.tag !== "resolved")
+        throw new Error(JSON.stringify(succeeded));
+      expect(Number(requireCombatant(succeeded.state, spellTargetId).hp)).toBe(
+        31,
+      );
+    },
+  );
+
+  test("a creature makes the save only once per turn", () => {
+    const { state } = castSpiritGuardians();
+    const { result } = resolveSave({
+      state,
+      trigger: "movesIntoSpace",
+      succeeded: true,
+    });
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    expect(
+      resolveBattleSubject({
+        state: result.state,
+        subject: saveSubject(result.state, spellTargetId, "entersArea"),
+        fills: [],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: expect.stringContaining(
+        "already resolved for this target this turn",
+      ),
+    });
+    const nextTurn = endedTurn(result.state);
+    expect(spiritGuardiansEffect(nextTurn).savedThisTurn).toEqual([]);
+    expect(
+      resolveBattleSubject({
+        state: nextTurn,
+        subject: saveSubject(nextTurn, spellTargetId, "entersArea"),
+        fills: [],
+      }),
+    ).toMatchObject({ tag: "needsHoles" });
+  });
+
+  test("a designated creature and the caster make no save", () => {
+    const { state } = castSpiritGuardians();
+    for (const saverId of [allyId, spellCasterId]) {
+      expect(
+        resolveBattleSubject({
+          state,
+          subject: saveSubject(state, saverId, "entersArea"),
+          fills: [],
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        message: expect.stringContaining("leaves this creature unaffected"),
+      });
+    }
+  });
+
+  test("a higher slot adds 1d8 per level above 3", () => {
+    const { state } = castSpiritGuardians({ slotLevel: 4 });
+    const { damageHole, result } = resolveSave({
+      state,
+      trigger: "entersArea",
+      succeeded: false,
+      dice: [6, 6, 6, 6],
+    });
+    expect(damageHole).toMatchObject({
+      persistentAreaSaveDamage: {
+        damage: { expr: expect.objectContaining({ dice: 4, dieSize: 8 }) },
+      },
+    });
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    expect(Number(requireCombatant(result.state, spellTargetId).hp)).toBe(16);
+  });
+
+  test("the save ends with the spell", () => {
+    const { state } = castSpiritGuardians();
+    expect(
+      resolveBattleSubject({
+        state: breakBattleConcentration(state, spellCasterId),
+        subject: saveSubject(state, spellTargetId, "entersArea"),
+        fills: [],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+  });
+});
+
+describe("Spirit Guardians halves the Speed of the creatures in it", () => {
+  test("a reported member's Speed is halved, and whole again once it leaves", () => {
+    const { session, state } = castSpiritGuardians();
+    expect(targetSpeed(session.state)).toBe(movementFeet(30));
+    expect(targetSpeed(state)).toBe(movementFeet(30));
+    const inside = reported(state, [spellTargetId]);
+    expect(
+      speedContributions(inside, requireCombatant(inside, spellTargetId)),
+    ).toContainEqual({
+      role: "ratio",
+      source: "emanationAura",
+      numerator: 1,
+      denominator: 2,
+    });
+    expect(targetSpeed(inside)).toBe(movementFeet(15));
+    expect(snapshotBattle(inside).emanationAuras).toEqual([
+      expect.objectContaining({ memberIds: [spellTargetId] }),
+    ]);
+    expect(targetSpeed(reported(inside, []))).toBe(movementFeet(30));
+  });
+
+  test("movement already spent this turn counts against the halved Speed", () => {
+    const { state } = castSpiritGuardians();
+    const target = requireCombatant(state, spellTargetId);
+    const moved: BattleState = {
+      ...state,
+      combatants: new Map(state.combatants).set(spellTargetId, {
+        ...target,
+        movementSpentFeet: movementFeet(10),
+      }),
+    };
+    expect(
+      battleMovementBudgetForActor(
+        reported(moved, [spellTargetId]),
+        spellTargetId,
+      ).remainingFeet,
+    ).toBe(movementFeet(5));
+  });
+
+  test("the Speed is whole again when the spell ends", () => {
+    const { state } = castSpiritGuardians();
+    const ended = breakBattleConcentration(
+      reported(state, [spellTargetId]),
+      spellCasterId,
+    );
+    expect(targetSpeed(ended)).toBe(movementFeet(30));
+    expect(snapshotBattle(ended).emanationAuras).toEqual([]);
+  });
+
+  test("the table can't report the caster or a designated creature as a member", () => {
+    const { state } = castSpiritGuardians();
+    expect(reportMembers(state, [spellCasterId])).toMatchObject({
+      tag: "invalid",
+      reason: "unsupportedActOption",
+    });
+    expect(reportMembers(state, [allyId])).toMatchObject({
+      tag: "invalid",
+      reason: "unsupportedActOption",
+      message: expect.stringContaining("unaffected"),
+    });
+  });
+
+  test("a new casting starts with no members", () => {
+    const { state } = castSpiritGuardians();
+    const inside = reported(state, [spellTargetId]);
+    const recast = castSpiritGuardians({ state: casterNextTurn(inside) });
+    expect(snapshotBattle(recast.state).emanationAuras).toEqual([
+      expect.objectContaining({ memberIds: [] }),
+    ]);
+    expect(targetSpeed(recast.state)).toBe(movementFeet(30));
+  });
+
+  test("the Emanation gives no bonus to saving throws", () => {
+    const { state } = castSpiritGuardians();
+    const inside = reported(state, [spellTargetId]);
+    const { saveHole } = resolveSave({
+      state: inside,
+      trigger: "entersArea",
+      succeeded: true,
+    });
+    expect(saveHole).not.toHaveProperty("d20RollModifiers");
+  });
+});

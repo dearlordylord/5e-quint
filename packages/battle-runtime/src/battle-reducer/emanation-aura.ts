@@ -50,6 +50,12 @@ function emanationAuraSavingThrowBonus(
   );
 }
 
+// Whether the aura's members gain a bonus to saving throws (Aura of
+// Protection), which a spell's Emanation doesn't give.
+function grantsSavingThrowBonus(aura: BattleEmanationAuraOccurrence): boolean {
+  return aura.memberGrants.some((grant) => grant.kind === "savingThrowBonus");
+}
+
 /**
  * The bonus each active aura the creature benefits from adds to its saving
  * throws (Aura of Protection: the origin's Charisma modifier, at least +1).
@@ -60,7 +66,9 @@ export function emanationAuraSavingThrowTerms(
 ): readonly BattleD20RollModifierEmanationAuraTerm[] {
   return emanationAurasBenefiting(state, roller.combatantId).flatMap((aura) => {
     const origin = state.combatants.get(aura.originId);
-    return origin === undefined || !emanationAuraIsActive(state, aura)
+    return origin === undefined ||
+      !emanationAuraIsActive(state, aura) ||
+      !grantsSavingThrowBonus(aura)
       ? []
       : [
           {

@@ -236,6 +236,7 @@ import { spellGrantedActionResourceTurnResources } from "./spell-granted-action-
 import {
   expireBattleLightEmitters,
   resetAllTranslatingPersistentAreaSavedThisTurn,
+  resetAllOriginAttachedPersistentAreaSavedThisTurn,
   resetAllStationaryPersistentAreaSavedThisTurn,
   resetAllMovablePersistentAreaSavedThisTurn,
   resetAllPersistentAreaSaveCompositeSavedThisTurn,
@@ -1336,12 +1337,14 @@ function prepareStartingTurn(state: BattleState): BattleState {
     actorId,
   );
   const combatantsAfterPersistentAreaSaveResets =
-    resetAllTranslatingPersistentAreaSavedThisTurn(
-      resetAllStationaryPersistentAreaSavedThisTurn(
-        resetAllPersistentAreaSaveCompositeSavedThisTurn(
-          resetAllPersistentAreaSaveConditionEscapeSavedThisTurn(
-            resetAllMovablePersistentAreaSavedThisTurn(
-              stateAfterStartTimings.combatants,
+    resetAllOriginAttachedPersistentAreaSavedThisTurn(
+      resetAllTranslatingPersistentAreaSavedThisTurn(
+        resetAllStationaryPersistentAreaSavedThisTurn(
+          resetAllPersistentAreaSaveCompositeSavedThisTurn(
+            resetAllPersistentAreaSaveConditionEscapeSavedThisTurn(
+              resetAllMovablePersistentAreaSavedThisTurn(
+                stateAfterStartTimings.combatants,
+              ),
             ),
           ),
         ),

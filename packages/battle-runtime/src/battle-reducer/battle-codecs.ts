@@ -2443,6 +2443,34 @@ const GenericSavingThrowHoleBaseMembers = [
     ...BattleHoleBaseSchema,
     kind: Schema.Literal("savingThrowOutcome"),
     label: Schema.String,
+    persistentAreaSaveDamage: Schema.Struct({
+      topology: Schema.Literal("originAttached"),
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      trigger: Schema.Literals([
+        "movesIntoSpace",
+        "entersArea",
+        "endsTurnInArea",
+      ]),
+      save: Schema.Struct({
+        ability: Schema.Literal("wis"),
+        dc: DcSourceSchema,
+      }),
+    }),
+    ability: Schema.Literal("wis"),
+    dc: DcSourceSchema,
+    areaChoices: EmptySpellAreaChoicesSchema,
+    targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
+    targetAutomaticFailures: Schema.Array(
+      BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+  }),
+  Schema.Struct({
+    ...BattleHoleBaseSchema,
+    kind: Schema.Literal("savingThrowOutcome"),
+    label: Schema.String,
     directionalPersistentArea: Schema.Struct({
       ...BattleProcedureSourceSchema,
       effectRef: BattleEffectExecutionRef,
@@ -2584,6 +2612,9 @@ const GenericSavingThrowHolePayloadMembers = [
   withSavingThrowAfterRollLabeledHoleOptions(
     GenericSavingThrowHoleBaseMembers[12],
   ),
+  withSavingThrowAfterRollLabeledHoleOptions(
+    GenericSavingThrowHoleBaseMembers[13],
+  ),
 ] as const satisfies {
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
 };
@@ -2627,6 +2658,9 @@ const GenericSavingThrowMechanicalHolePayloadMembers = [
   ),
   withSavingThrowAfterRollMechanicalHoleOptions(
     GenericSavingThrowHoleBaseMembers[12],
+  ),
+  withSavingThrowAfterRollMechanicalHoleOptions(
+    GenericSavingThrowHoleBaseMembers[13],
   ),
 ] as const satisfies {
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
@@ -3607,6 +3641,26 @@ const BattleHolePayloadMembers = [
       damage: Schema.Struct({
         expr: DiceExprSchema,
         damageType: Schema.Literal("poison"),
+      }),
+    }),
+    critical: Schema.Literal(false),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("rolledDice"),
+    persistentAreaSaveDamage: Schema.Struct({
+      topology: Schema.Literal("originAttached"),
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      trigger: Schema.Literals([
+        "movesIntoSpace",
+        "entersArea",
+        "endsTurnInArea",
+      ]),
+      damage: Schema.Struct({
+        expr: DiceExprSchema,
+        damageType: Schema.Literals(["radiant", "necrotic"]),
       }),
     }),
     critical: Schema.Literal(false),
@@ -5265,6 +5319,11 @@ type BattleFillEncoded =
             }[];
           }
         | {
+            readonly kind: "casterDesignatedSelfEmanationArea";
+            readonly areaId: string;
+            readonly unaffectedCreatureIds: readonly string[];
+          }
+        | {
             readonly kind: "magicSuppressionSelfEmanation";
             readonly areaId: string;
             readonly auraMembership: {
@@ -6650,6 +6709,11 @@ export const BattleFillSchema: Schema.Codec<
               effectRef: BattleEffectExecutionRef,
             }),
           ),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("casterDesignatedSelfEmanationArea"),
+          areaId: BattleAreaId,
+          unaffectedCreatureIds: Schema.Array(CombatantId),
         }),
         Schema.Struct({
           kind: Schema.Literal("magicSuppressionSelfEmanation"),

@@ -23,8 +23,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 9,
-      "catalog-installed-owner-evidence-present": 52,
-      "catalog-only/dead-for-now": 61,
+      "catalog-installed-owner-evidence-present": 53,
+      "catalog-only/dead-for-now": 60,
       "missing-authored-record": 15,
       "missing-authored-runtime-closed": 8
     },
@@ -41,8 +41,8 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 662,
-      "accepted-no-battle-effect": 444,
+      "accepted": 663,
+      "accepted-no-battle-effect": 443,
       "battle-runtime-required": 27,
       "owner-evidence-required": 28
     },
@@ -63,9 +63,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 666,
+      "catalog-installed-owner-evidence-present": 667,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 297,
+      "catalog-only/dead-for-now": 296,
       "class-progression-follow-up-required": 5,
       "missing-authored-record": 27,
       "missing-authored-runtime-closed": 11,
@@ -107,9 +107,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 63,
-      "profile-subset-supported": 139,
+      "profile-subset-supported": 140,
       "supported-profile": 396,
-      "unsupported-profile": 563
+      "unsupported-profile": 562
     }
   },
   "rows": [
@@ -42406,22 +42406,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Emanation area-hazard Spell Effect and table/spatial membership owner",
-          "reason": "Spirit Guardians' represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the caster-selected unaffected creatures, carry the caster-owned Concentration occurrence and self-origin 15-foot Emanation, project Speed halving only for affected creatures in the Emanation, and resolve Wisdom Saving Throw Radiant-or-Necrotic damage when the Emanation enters a creature's space, a creature enters the Emanation, or a creature ends its turn there, with a shared once-per-turn save limit. Table/spatial ownership must supply moving Emanation membership and area-entry witnesses rather than duplicating map or path state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's trigger facts and member reports; it doesn't infer positions or membership.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "spirit_guardians"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -62557,22 +62557,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Emanation area-hazard Spell Effect and table/spatial membership owner",
-          "reason": "Spirit Guardians' represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the caster-selected unaffected creatures, carry the caster-owned Concentration occurrence and self-origin 15-foot Emanation, project Speed halving only for affected creatures in the Emanation, and resolve Wisdom Saving Throw Radiant-or-Necrotic damage when the Emanation enters a creature's space, a creature enters the Emanation, or a creature ends its turn there, with a shared once-per-turn save limit. Table/spatial ownership must supply moving Emanation membership and area-entry witnesses rather than duplicating map or path state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's trigger facts and member reports; it doesn't infer positions or membership.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "spirit_guardians"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

@@ -8,7 +8,7 @@ import type {
   BattleStoredSpellProcedureExecution,
   RuntimeSpellProcedureExecution,
   SpellProcedureExecution,
-  SpellProcedureExecutionByProcedure,
+  SpellProcedureExecutionsOf,
 } from "../character-execution.ts";
 import type { SpellExecutionFacts } from "./spell-execution-facts-codec.ts";
 export { SpellExecutionFactsSchema } from "./spell-execution-facts-codec.ts";
@@ -68,16 +68,13 @@ type SpellProcedureExecutionFacts =
 export type SpellProcedureExecutionsWithActionCost<
   P extends BattleSpellProcedureKey,
 > = Extract<
-  SpellProcedureExecution<SpellProcedureExecutionByProcedure[P]>,
+  SpellProcedureExecution<SpellProcedureExecutionsOf<P>>,
   { readonly actionCost: unknown }
 >;
 
 export type SpellProcedureExecutionsWithoutActionCost<
   P extends BattleSpellProcedureKey,
-> = Exclude<
-  SpellProcedureExecutionByProcedure[P],
-  { readonly actionCost: unknown }
->;
+> = Exclude<SpellProcedureExecutionsOf<P>, { readonly actionCost: unknown }>;
 
 type ActionCostOf<Execution> = Execution extends {
   readonly actionCost: infer ActionCost;

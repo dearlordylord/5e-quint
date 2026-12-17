@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.SPEED_COLLECTOR
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.ongoing-feature-size-change
 //
@@ -22,6 +24,10 @@
 // - .references/srd-5.2.1/rules-glossary.md, "Exhaustion [Condition]":
 //   "Your Speed is reduced by a number of feet equal to 5 times your
 //   Exhaustion level."
+// - .references/srd-5.2.1/spells.md, "Spirit Guardians": "Any other
+//   creature's Speed is halved in the Emanation"; "Combining Spell Effects":
+//   "the effects of the same spell cast multiple times don't combine.
+//   Instead, the most potent effect ... applies".
 import {
   combatantConditionEffectHasCharmedConsequences,
   combatantConditions,
@@ -49,6 +55,10 @@ import { HEAVY_ARMOR_STRENGTH_SPEED_REDUCTION_FEET } from "./domain-constants.ts
 import { boundSaveGatedTurnConstraintBundleEffect } from "./spell-modifier-binding.ts";
 import { activeOngoingFeatureSpeedBonusFeet } from "./creature-state-queries.ts";
 import { exhaustionSpeedReductionFeet } from "./exhaustion.ts";
+import {
+  emanationAuraIsActive,
+  emanationAurasBenefiting,
+} from "./emanation-aura-membership.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import {
   SPEED_REDUCTION_CAP_FEET,
@@ -74,6 +84,7 @@ export const SPEED_RATIO_SOURCES = [
   "spellEffect",
   "stunningStrike",
   "turnConstraint",
+  "emanationAura",
 ] as const;
 export type SpeedRatioSource = (typeof SPEED_RATIO_SOURCES)[number];
 
@@ -419,6 +430,7 @@ function ratioContributions(
   })[0];
   return [
     ...withRole(modifiers, "ratio"),
+    ...emanationAuraRatioContributions(state, combatant),
     ...(turnConstraint === undefined
       ? []
       : [
@@ -430,6 +442,32 @@ function ratioContributions(
           },
         ]),
   ];
+}
+
+// The ratios the active Emanations the creature is a member of set its Speed
+// to: of the Emanations of one spell, only the most potent applies. Movement
+// already spent counts against the changed Speed (ASSUMPTIONS A100).
+function emanationAuraRatioContributions(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): readonly SpeedContribution[] {
+  const ratios = emanationAurasBenefiting(state, combatant.combatantId)
+    .filter((aura) => emanationAuraIsActive(state, aura))
+    .flatMap((aura) =>
+      aura.memberGrants.flatMap((grant) =>
+        grant.kind === "speedRatio" ? [grant] : [],
+      ),
+    );
+  return combinedSpellEffects(
+    ratios,
+    // A smaller ratio slows the creature more.
+    ({ numerator, denominator }) => denominator / numerator,
+  ).map(({ numerator, denominator }) => ({
+    role: "ratio" as const,
+    source: "emanationAura" as const,
+    numerator,
+    denominator,
+  }));
 }
 
 function zeroContributions(

@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura
 //
@@ -11,13 +13,18 @@
 // creature or an object in all directions"); classes.md, Paladin, "Aura of
 // Protection" ("You and your allies in the aura" and "the creature chooses
 // which aura while in them").
+import { Match } from "effect";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type {
   BattleInvalidReasonCode,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
 } from "../battle-state-execution.ts";
-import { battleEmanationAura } from "./emanation-aura-membership.ts";
+import type { CombatantId } from "../identity.ts";
+import {
+  battleEmanationAura,
+  type BattleEmanationAuraOccurrence,
+} from "./emanation-aura-membership.ts";
 import { emanationAuraMembersAfterReport } from "./emanation-aura.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 
@@ -29,17 +36,39 @@ type ReportEmanationAuraMembersSubject = Extract<
   }
 >;
 
+type MemberIdsIssue = {
+  readonly reason: Extract<
+    BattleInvalidReasonCode,
+    "unsupportedActOption" | "missingCombatant"
+  >;
+  readonly message: string;
+};
+
+// A spell's Emanation doesn't affect the creatures its caster designated
+// (Spirit Guardians), so they are never its members.
+function unaffectedMemberIssue(
+  aura: BattleEmanationAuraOccurrence,
+  memberIds: readonly CombatantId[],
+): MemberIdsIssue | undefined {
+  const unaffected = Match.value(aura.source).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      feature: (): readonly CombatantId[] => [],
+      spellArea: ({ unaffectedCreatureIds }) => unaffectedCreatureIds,
+    }),
+  );
+  return memberIds.some((id) => unaffected.includes(id))
+    ? {
+        reason: "unsupportedActOption",
+        message:
+          "A creature the caster designated to be unaffected by the spell is no member of its Emanation.",
+      }
+    : undefined;
+}
+
 function memberIdsIssue(
   input: BattleResolutionInputForSubject<ReportEmanationAuraMembersSubject>,
-):
-  | {
-      readonly reason: Extract<
-        BattleInvalidReasonCode,
-        "unsupportedActOption" | "missingCombatant"
-      >;
-      readonly message: string;
-    }
-  | undefined {
+  aura: BattleEmanationAuraOccurrence,
+): MemberIdsIssue | undefined {
   const { memberIds, originId } = input.subject;
   if (
     new Set(memberIds).size !== memberIds.length ||
@@ -47,10 +76,11 @@ function memberIdsIssue(
   ) {
     return {
       reason: "unsupportedActOption",
-      message:
-        "Report each member of an aura once, without its origin, which is always in its own aura.",
+      message: "Report each member of an aura once, without its origin.",
     };
   }
+  const unaffected = unaffectedMemberIssue(aura, memberIds);
+  if (unaffected !== undefined) return unaffected;
   return memberIds.every((id) => input.state.combatants.has(id))
     ? undefined
     : {
@@ -76,14 +106,15 @@ export function resolveEmanationAuraMembersReport(
     );
   }
   const { originId, auraRef, memberIds } = input.subject;
-  if (battleEmanationAura(input.state, originId, auraRef) === undefined) {
+  const aura = battleEmanationAura(input.state, originId, auraRef);
+  if (aura === undefined) {
     return invalidResult(
       input.state,
       "staleSubject",
       "The reported aura is no longer in the battle.",
     );
   }
-  const issue = memberIdsIssue(input);
+  const issue = memberIdsIssue(input, aura);
   if (issue !== undefined) {
     return invalidResult(input.state, issue.reason, issue.message);
   }

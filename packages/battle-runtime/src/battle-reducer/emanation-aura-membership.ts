@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS
@@ -11,18 +13,24 @@
 // ... If another Paladin is present, a creature can benefit from only one Aura
 // of Protection at a time; the creature chooses which aura while in them.")
 // and "Aura Expansion" ("Your Aura of Protection is now a 30-foot
-// Emanation."); rules-glossary.md, "Emanation [Area of Effect]".
-import { Schema } from "effect";
+// Emanation."); rules-glossary.md, "Emanation [Area of Effect]"; spells.md,
+// "Spirit Guardians" ("Protective spirits flit around you in a 15-foot
+// Emanation ... When you cast this spell, you can designate creatures to be
+// unaffected by it. Any other creature's Speed is halved in the Emanation").
+import { Match, Schema } from "effect";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { Condition } from "@dnd/shared/types";
 import type { MovementFeet, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import type {
+  BattleActiveEffect,
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
+import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-damage-binding.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-vocabulary.ts";
 import {
   EmanationAuraSchema,
@@ -40,15 +48,41 @@ export type EmanationAuraBattle = Pick<
 >;
 
 /**
- * One Emanation aura a creature has, at its current size, with what its
- * members gain: the aura's own grants and those its augments add.
+ * What a member of an Emanation gains: a feature aura's grants, or the ratio
+ * a spell's Emanation sets its members' Speed to (Spirit Guardians: half).
+ */
+export type BattleEmanationAuraMemberGrant =
+  | EmanationAuraMemberGrant
+  | {
+      readonly kind: "speedRatio";
+      readonly numerator: number;
+      readonly denominator: number;
+      /** The spell, since castings of one spell don't combine. */
+      readonly spellCombiningKey: SpellCombiningKey;
+    };
+
+/**
+ * Where an Emanation comes from: a feature of its origin, whose origin is in
+ * its own aura, or a spell its origin cast, whose origin and the creatures it
+ * designated at casting are unaffected.
+ */
+export type BattleEmanationAuraSource =
+  | { readonly kind: "feature"; readonly aura: EmanationAura }
+  | {
+      readonly kind: "spellArea";
+      readonly unaffectedCreatureIds: readonly CombatantId[];
+    };
+
+/**
+ * One Emanation a creature has, at its current size, with what its members
+ * gain: a feature aura's own grants and those its augments add, or a spell's.
  */
 export type BattleEmanationAuraOccurrence = {
   readonly originId: CombatantId;
   readonly auraRef: BattleProcedureExecutionRef;
-  readonly aura: EmanationAura;
+  readonly source: BattleEmanationAuraSource;
   readonly radiusFeet: MovementFeet;
-  readonly memberGrants: ReadonlyNonEmptyArray<EmanationAuraMemberGrant>;
+  readonly memberGrants: ReadonlyNonEmptyArray<BattleEmanationAuraMemberGrant>;
 };
 
 type UnitSupportExecutionBinding = {
@@ -88,11 +122,7 @@ function emanationAuraAugmentMemberGrants(
   );
 }
 
-/**
- * The creature's Emanation auras, each at the largest size its features give
- * it, with the grants its augments add.
- */
-export function emanationAurasOf(
+function featureEmanationAurasOf(
   creature: BattleCreatureState,
 ): readonly BattleEmanationAuraOccurrence[] {
   if (creature.origin.kind !== "character") return [];
@@ -111,7 +141,7 @@ export function emanationAurasOf(
       {
         originId: creature.combatantId,
         auraRef: procedureRef,
-        aura: execution.aura,
+        source: { kind: "feature" as const, aura: execution.aura },
         radiusFeet: emanationAuraRadiusFeet(
           executions,
           procedureRef,
@@ -125,6 +155,52 @@ export function emanationAurasOf(
       },
     ];
   });
+}
+
+// The Emanations of the spells the creature cast that move with it (Spirit
+// Guardians), each with the ratio it sets its members' Speed to.
+function spellEmanationAurasOf(
+  creature: BattleCreatureState,
+): readonly BattleEmanationAuraOccurrence[] {
+  return creature.activeEffects.flatMap(
+    (effect: BattleActiveEffect): BattleEmanationAuraOccurrence[] => {
+      if (effect.kind !== "persistentAreaSaveDamage") return [];
+      const bound = boundPersistentAreaSaveDamageEffect(creature, effect);
+      if (bound?.kind !== "originAttached") return [];
+      return [
+        {
+          originId: creature.combatantId,
+          auraRef: bound.effect.sourceProcedureRef,
+          source: {
+            kind: "spellArea" as const,
+            unaffectedCreatureIds: bound.effect.unaffectedCreatureIds,
+          },
+          radiusFeet: bound.facts.targeting.radiusFeet,
+          memberGrants: [
+            {
+              kind: "speedRatio" as const,
+              ...bound.facts.lifecycle.speedRatio,
+              spellCombiningKey: bound.facts.spellCombiningKey,
+            },
+          ],
+        },
+      ];
+    },
+  );
+}
+
+/**
+ * The creature's Emanations: its feature auras, each at the largest size its
+ * features give it, with the grants its augments add, then the Emanations of
+ * the spells it cast that move with it.
+ */
+export function emanationAurasOf(
+  creature: BattleCreatureState,
+): readonly BattleEmanationAuraOccurrence[] {
+  return [
+    ...featureEmanationAurasOf(creature),
+    ...spellEmanationAurasOf(creature),
+  ];
 }
 
 /** Every Emanation aura in the battle. */
@@ -160,8 +236,9 @@ export function reportedEmanationAuraMemberIds(
 }
 
 /**
- * Whether the aura gives its grants now: its origin is in the battle and
- * doesn't have the condition that makes it inactive.
+ * Whether the aura gives its grants now: its origin is in the battle and, for
+ * a feature aura, doesn't have the condition that makes it inactive. A spell's
+ * Emanation lasts as long as the spell.
  */
 export function emanationAuraIsActive(
   state: EmanationAuraBattle,
@@ -170,7 +247,13 @@ export function emanationAuraIsActive(
   const origin = state.combatants.get(aura.originId);
   return (
     origin !== undefined &&
-    !isIncapacitated(combatantConditionsApartFromAuras(origin))
+    Match.value(aura.source).pipe(
+      Match.discriminatorsExhaustive("kind")({
+        feature: () =>
+          !isIncapacitated(combatantConditionsApartFromAuras(origin)),
+        spellArea: () => true,
+      }),
+    )
   );
 }
 
@@ -178,19 +261,24 @@ const equivalentEmanationAuras = Schema.toEquivalence(EmanationAuraSchema);
 
 // Whether two auras are auras of one feature, of which a creature benefits
 // from only one: battle execution carries no feature identity, so auras of one
-// feature are those with the same authored facts.
+// feature are those with the same authored facts. A spell's Emanation is no
+// feature aura.
 export function sameEmanationAuraFeature(
   first: BattleEmanationAuraOccurrence,
   second: BattleEmanationAuraOccurrence,
 ): boolean {
-  return equivalentEmanationAuras(first.aura, second.aura);
+  return (
+    first.source.kind === "feature" &&
+    second.source.kind === "feature" &&
+    equivalentEmanationAuras(first.source.aura, second.source.aura)
+  );
 }
 
 /**
  * The auras the creature benefits from: each aura the table reports it in,
- * and its own aura unless the table reports it in another aura of that
- * feature. The table lists a creature in only the aura it chose (ASSUMPTIONS
- * A97).
+ * and its own feature aura unless the table reports it in another aura of
+ * that feature. The table lists a creature in only the aura it chose
+ * (ASSUMPTIONS A97). A spell's Emanation never includes its origin.
  */
 export function emanationAurasBenefiting(
   state: EmanationAuraBattle,
@@ -203,6 +291,7 @@ export function emanationAurasBenefiting(
   const own = auras.filter(
     (aura) =>
       aura.originId === creatureId &&
+      aura.source.kind === "feature" &&
       !reportedIn.some((chosen) => sameEmanationAuraFeature(chosen, aura)),
   );
   return [...reportedIn, ...own];

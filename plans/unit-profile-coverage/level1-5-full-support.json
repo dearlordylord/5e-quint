@@ -5322,26 +5322,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime"
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Spirit Guardians' represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the caster-selected unaffected creatures, carry the caster-owned Concentration occurrence and self-origin 15-foot Emanation, project Speed halving only for affected creatures in the Emanation, and resolve Wisdom Saving Throw Radiant-or-Necrotic damage when the Emanation enters a creature's space, a creature enters the Emanation, or a creature ends its turn there, with a shared once-per-turn save limit. Table/spatial ownership must supply moving Emanation membership and area-entry witnesses rather than duplicating map or path state inside generic Spell Invocation reducers.",
+      "reason": "The runtime consumes the table's trigger facts and member reports; it doesn't infer positions or membership.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Spirit Guardians admission owner",
+        "reason": "Spirit Guardians support is a spell-slot battle procedure with table-supplied area and membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/spirit_guardians.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Spirit Guardians",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_spirit_guardians",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -5350,10 +5351,10 @@
             "lineStart": 2599,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-outside-battle-runtime-boundary",
+      "status": "closed-runtime-detached-table-adjudication",
       "strictTargetClosed": true,
       "unitId": "spirit_guardians"
     },
@@ -6237,7 +6238,7 @@
       ]
     },
     {
-      "count": 54,
+      "count": 55,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -6288,6 +6289,7 @@
         "speak_with_dead",
         "speak_with_plants",
         "spike_growth",
+        "spirit_guardians",
         "suggestion",
         "thaumaturgy",
         "tiny_hut",
@@ -6298,7 +6300,7 @@
       ]
     },
     {
-      "count": 20,
+      "count": 19,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -6319,7 +6321,6 @@
         "rogue_fast_hands",
         "sleet_storm",
         "sorcerer_metamagic",
-        "spirit_guardians",
         "stinking_cloud",
         "wind_wall"
       ]
@@ -6376,8 +6377,8 @@
       "numerator": 789,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 517,
-        "accepted-no-battle-effect": 272,
+        "accepted": 518,
+        "accepted-no-battle-effect": 271,
         "owner-evidence-required": 2
       }
     },
@@ -15449,17 +15450,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 210,
-      "numerator": 210,
+      "denominator": 211,
+      "numerator": 211,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 22,
+      "not-applicable": 23,
       "witness-present": 188
     },
     "rowsByStatus": {
-      "not-applicable": 22,
-      "not-required": 66,
+      "not-applicable": 23,
+      "not-required": 65,
       "witness-present": 188
     }
   },
@@ -17059,17 +17060,17 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 296,
     "groupsByClaimTag": {
-      "profile-subset-supported": 25,
+      "profile-subset-supported": 26,
       "supported-profile": 185,
-      "unsupported-profile": 66
+      "unsupported-profile": 65
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 3,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 20,
-      "closed-runtime-detached-table-adjudication": 54,
+      "closed-outside-battle-runtime-boundary": 19,
+      "closed-runtime-detached-table-adjudication": 55,
       "supported-profile": 185
     },
     "nonSupportedFrontier": 91,

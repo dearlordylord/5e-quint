@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 224,
-    "covered": 208,
+    "total": 225,
+    "covered": 209,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 179,
+      "battle": 180,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 208,
+      "covered": 209,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 232,
+    "total": 234,
     "bySubject": {
-      "battle-hole-family": 114,
+      "battle-hole-family": 116,
       "battle-fill-kind": 73,
       "battle-subject-kind": 45
     },
     "byClassification": {
-      "semantic-frontier": 171,
+      "semantic-frontier": 173,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 61,
       "unsupported-dead-branch": 0
@@ -8310,6 +8310,41 @@
         ".references/srd-5.2.1/rules-glossary.md#Immunity"
       ],
       "title": "An active Emanation aura's condition Immunity keeps those conditions from its origin and the creatures reported benefiting from it, and suppresses those they already have while they benefit"
+    },
+    {
+      "id": "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/spirit-guardians-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-spirit-guardians-moving-emanation"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "packages/battle-runtime/src/battle-reducer/speed-collector.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Spirit Guardians",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        ".references/srd-5.2.1/rules-glossary.md#Emanation [Area of Effect]",
+        "UBIQUITOUS_LANGUAGE.md#Area of Effect",
+        "UBIQUITOUS_LANGUAGE.md#Saving Throw",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle moving Emanation leaves its caster and designated creatures unaffected, halves the Speed of the creatures reported in it, and resolves table-triggered once-per-turn Wisdom saves for full or half damage until Concentration ends"
     }
   ],
   "battleHoleFrontier": [
@@ -10812,6 +10847,32 @@
       "reason": "The admitted held-vial command binds one selected owned instance. Its recipient and roll frontiers qualify that occurrence before Battle spends the Bonus Action, consumes the vial, and applies healing.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeCommandConsumeHeldHealingPotion"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
+        "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "savingThrowOutcome",
+      "id": "BattleOriginAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole",
+      "reason": "Moving Emanation Wisdom saves consume table-triggered Emanation-enters-space, entry, or end-turn witnesses and drive save-for-half damage once per turn. Membership derivation stays table-owned; the moving Emanation owner covers who is affected, the once-per-turn ledger and damage sequencing.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
+        "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
+        "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattleOriginAttachedPersistentAreaSaveDamageRollHole",
+      "reason": "Moving Emanation damage rolls give the Radiant or Necrotic total the caster picked after the Wisdom save outcome is known. Shared HP damage and damage disposition own its application; the moving Emanation owner covers its sequencing.",
+      "subject": "battle-hole-family"
     }
   ],
   "profileObligations": [
@@ -11909,6 +11970,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY"],
       "profileId": "unit-feature.emanation-aura-member-grant"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE"],
+      "profileId": "spell.invocation-spirit-guardians-moving-emanation"
     }
   ],
   "qntOwnerRoles": [
@@ -16373,6 +16438,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models who a moving Emanation affects, its once-per-turn save for full or half damage, its slot-scaled dice, the members the table reports and the halved Speed they keep, with castings of one spell not combining.",
+      "obligationIds": ["BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for full and half damage, the once-per-turn save, the caster and designated creatures unaffected, end-turn saves on the creature's own turn, slot scaling, half Speed with spent movement counted, and two castings halving once.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18150,6 +18227,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/movement-spatial-grapple.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt",
       "role": "semantic-core"
     },
     {
@@ -25413,6 +25500,39 @@
         "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "forall",
+        "filter",
+        "fold",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "membership",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "variant",
+        "arithmetic",
+        "constant-val"
+      ],
+      "obligationId": "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -25731,6 +25851,7 @@
     "spell.invocation-spell-created-held-object",
     "spell.invocation-spell-hosted-weapon-attack",
     "spell.invocation-spike-growth-movement-hazard",
+    "spell.invocation-spirit-guardians-moving-emanation",
     "spell.invocation-spiritual-weapon-attack-proxy",
     "spell.invocation-warding-bond-linked-effect",
     "spell.invocation-weapon-attack-override",

@@ -1,6 +1,6 @@
 import type { Schema } from "effect";
 import type {
-  SpellProcedureExecutionByProcedure,
+  SpellProcedureExecutionsOf,
   SpellProcedureKey,
   SpellProcedureExecution,
 } from "../../character-execution.ts";
@@ -12,7 +12,7 @@ import type {
 // the profile boundary, and registry consumers encode through that codec.
 export type SpellProcedureExecutionCodec<P extends SpellProcedureKey> =
   Schema.ConstraintCodec<
-    SpellProcedureExecution<SpellProcedureExecutionByProcedure[P]>,
+    SpellProcedureExecution<SpellProcedureExecutionsOf<P>>,
     unknown,
     never,
     never

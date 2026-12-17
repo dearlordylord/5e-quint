@@ -711,3 +711,4 @@
 {"unitId":"paladin_aura_expansion","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-PALADIN-AURA-OF-PROTECTION","ownerPath":"packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts"}}
 {"unitId":"paladin_aura_of_courage","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-PALADIN-AURA-COURAGE-DEVOTION","ownerPath":"packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"}}
 {"unitId":"paladin_aura_of_devotion","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-PALADIN-AURA-COURAGE-DEVOTION","ownerPath":"packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"}}
+{"unitId":"spirit_guardians","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-SPIRIT-GUARDIANS","ownerPath":"packages/battle-runtime/src/unit-profile-admission-spirit-guardians.test.ts"}}

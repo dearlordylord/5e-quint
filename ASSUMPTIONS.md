@@ -1021,3 +1021,41 @@ inactive aura never switches itself or another back on.
 
 [Aura activity](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts) ·
 [Combatant conditions](packages/battle-runtime/src/battle-reducer/combatant-conditions.ts).
+
+## A99: Casting Spirit Guardians doesn't make creatures already in the Emanation save
+
+**Assumption:** A creature that is in Spirit Guardians' Emanation when the
+spell is cast makes no save then. Its first save comes when the Emanation
+enters its space, when it enters the Emanation, or when it ends its turn
+there.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Spirit
+Guardians": "whenever the Emanation enters a creature's space and whenever a
+creature enters the Emanation or ends its turn there, the creature must make a
+Wisdom saving throw." Unlike spells that call for a save when the area appears
+(Cloudkill: "Each creature in the Sphere makes a Constitution saving throw"),
+the text names no save at casting, and an Emanation that appears around a creature arguably doesn't
+"enter" its space. The model reads the triggers as listed and offers no
+appearance save.
+
+[Moving Emanation saves](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts).
+
+## A100: Spirit Guardians halves Speed while a creature is in it, and movement already spent counts
+
+**Assumption:** A creature's Speed is halved for as long as the table reports
+it in Spirit Guardians' Emanation, and whole again once it is no longer
+reported. Movement it has already spent this turn counts against the halved
+Speed, so a creature with Speed 30 that moved 10 feet before entering has 5
+feet left.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Spirit
+Guardians": "Any other creature's Speed is halved in the Emanation";
+`.references/srd-5.2.1/rules-glossary.md`, "Speed": "Whenever you switch,
+subtract the distance already moved from the new speed." The rules don't say
+how a Speed change in the middle of a move combines with movement already
+spent. The model treats it the way the glossary treats switching speeds: the
+creature can move its current Speed minus the distance already moved. The battle doesn't measure the
+Emanation: the table reports its members (A97).
+
+[Emanation Speed](packages/battle-runtime/src/battle-reducer/speed-collector.ts) ·
+[Emanation members](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts).

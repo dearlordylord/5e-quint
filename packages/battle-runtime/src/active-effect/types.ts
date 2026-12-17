@@ -699,6 +699,19 @@ export type BattleActiveEffect = (
         readonly savedThisTurn: readonly CombatantId[];
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "persistentAreaSaveDamage";
+        // The area is an Emanation that moves with its caster (Spirit
+        // Guardians); the caster designated the unaffected creatures and the
+        // damage type at casting.
+        readonly lifecycle: "originAttached";
+        readonly areaId: BattleAreaId;
+        readonly savedThisTurn: readonly CombatantId[];
+        readonly unaffectedCreatureIds: readonly CombatantId[];
+        readonly damageType: Extract<DamageType, "radiant" | "necrotic">;
+        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+      })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveDamage";
       readonly lifecycle: "collisionReposition";

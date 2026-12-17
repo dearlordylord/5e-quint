@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 193,
-      "numerator": 188,
+      "denominator": 194,
+      "numerator": 189,
       "percent": "97.4%"
     },
     "qntProofCoverage": {
-      "denominator": 193,
-      "numerator": 182,
+      "denominator": 194,
+      "numerator": 183,
       "percent": "94.3%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 239,
-      "numerator": 214,
-      "percent": "89.5%"
+      "denominator": 240,
+      "numerator": 215,
+      "percent": "89.6%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 239,
-      "numerator": 237,
+      "denominator": 240,
+      "numerator": 238,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 193,
-      "numerator": 188,
+      "denominator": 194,
+      "numerator": 189,
       "percent": "97.4%"
     },
     "runtimeParityCoverage": {
-      "denominator": 193,
-      "numerator": 188,
+      "denominator": 194,
+      "numerator": 189,
       "percent": "97.4%"
     },
     "selectedIdentityReplayCoverage": {
@@ -9160,18 +9160,55 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-spirit-guardians-moving-emanation",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "packages/battle-runtime/src/battle-reducer/speed-collector.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-3 Concentration Spell Slot casting whose self-origin Emanation moves with its caster, the creatures the caster designates at casting are unaffected, every other creature's Speed is halved in it, and a Wisdom save for full or half Radiant or Necrotic damage follows when the Emanation enters a creature's space, a creature enters it, or ends its turn there, once per turn. The table supplies the area identity, the designated creatures, the damage type, each save's trigger and the creatures in the Emanation; battle doesn't measure the Emanation.",
+      "taskRefs": [
+        "GH695-SPIRIT-GUARDIANS-QNT",
+        "GH695-SPIRIT-GUARDIANS"
+      ],
+      "title": "Spell invocation creates a Spirit Guardians Emanation that moves with its caster, halves the Speed of the creatures the table reports in it, and resolves table-triggered once-per-turn saves and damage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-spirit-guardians.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/spirit-guardians-sdk-handoff.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 239,
-        "numerator": 214,
-        "percent": "89.5%"
+        "denominator": 240,
+        "numerator": 215,
+        "percent": "89.6%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 239,
-        "numerator": 237,
+        "denominator": 240,
+        "numerator": 238,
         "percent": "99.2%"
       }
     },
@@ -13353,6 +13390,22 @@
         "profileKind": "passive",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle moving Emanation leaves its caster and designated creatures unaffected, halves the Speed of the creatures reported in it, and resolves table-triggered once-per-turn Wisdom saves for full or half damage until Concentration ends"
+          }
+        ],
+        "profileId": "spell.invocation-spirit-guardians-moving-emanation",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
         ]
       }
     ],
@@ -26232,6 +26285,22 @@
         "unit-feature.emanation-aura-member-grant"
       ],
       "taskId": "GH695-PALADIN-AURA-COURAGE-DEVOTION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples give full damage on a failed save and half on a success, one save per creature per turn, none for the caster or a designated creature, an end-turn save only on the creature's own turn, 1d8 more per slot level, half Speed for a reported member with spent movement counting against it, and one halving from two castings of the spell.",
+      "profileIds": [
+        "spell.invocation-spirit-guardians-moving-emanation"
+      ],
+      "taskId": "GH695-SPIRIT-GUARDIANS-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Spirit Guardians from its Surface record, cast it with designated creatures and a damage type, resolve the Wisdom save for full or half damage on each trigger once per turn, refuse it for the caster and designated creatures, scale the damage by slot, end it with Concentration, halve the Speed of a reported member until it leaves or the spell ends (counting movement already spent), refuse the caster and designated creatures as members, and clear the members on a new casting; an SDK test does the same for a level-5 Cleric.",
+      "profileIds": [
+        "spell.invocation-spirit-guardians-moving-emanation"
+      ],
+      "taskId": "GH695-SPIRIT-GUARDIANS"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -26282,14 +26351,14 @@
         "installedUnitDenominator": 233,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 212,
-        "profileSubsetSupportedUnits": 54,
+        "profileFactDenominator": 213,
+        "profileSubsetSupportedUnits": 55,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 150,
         "selectedIdentityReplayGapUnits": 0,
         "selectedIdentityReplayWitnessUnits": 150,
         "supportedProfileUnits": 100,
-        "unsupportedOrOtherUnits": 79
+        "unsupportedOrOtherUnits": 78
       },
       {
         "executableUnitDenominator": 147,
@@ -43440,18 +43509,93 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Emanation area-hazard Spell Effect and table/spatial membership owner",
-          "reason": "Spirit Guardians' represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the caster-selected unaffected creatures, carry the caster-owned Concentration occurrence and self-origin 15-foot Emanation, project Speed halving only for affected creatures in the Emanation, and resolve Wisdom Saving Throw Radiant-or-Necrotic damage when the Emanation enters a creature's space, a creature enters the Emanation, or a creature ends its turn there, with a shared once-per-turn save limit. Table/spatial ownership must supply moving Emanation membership and area-entry witnesses rather than duplicating map or path state inside generic Spell Invocation reducers."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime moving-Emanation owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the once-per-turn save ledger, save-for-half damage, the members' halved Speed and Concentration cleanup. Where creatures are, which ones the Emanation enters or that enter it, and who is in it remain table-reported facts."
         },
-        "reason": "Spirit Guardians is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, Self range, V/S/M prayer-scroll components, caster-owned Concentration up to 10 minutes, a self-origin 15-foot Emanation, passive halving of affected creatures' Speed in the Emanation, a Wisdom Saving Throw gate, Radiant-or-Necrotic damage with half damage on success, and +1d8 damage per Spell Slot level above 3. No promoted battle-runtime profile is claimed because full support needs an active Emanation area-hazard Spell Effect that carries the caster-selected unaffected creature set, self-moving Emanation identity, area-membership trigger facts, Speed projection, save-gated damage timing, and per-creature once-per-turn save ledger without authored-identity dispatch.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's trigger facts and member reports; it doesn't infer positions or membership."
+            },
+            "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-spirit-guardians-moving-emanation"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Spirit Guardians admission owner",
+          "reason": "Spirit Guardians support is a spell-slot battle procedure with table-supplied area and membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Spirit Guardians Unit",
+          "caster-owned Concentration up to 10 minutes",
+          "a 15-foot Emanation that originates from the caster and moves with it, with the creatures the caster designates at casting unaffected and the caster outside it",
+          "the caster picks Radiant or Necrotic damage at casting",
+          "caller-supplied Emanation-enters-space, first-entry-on-a-turn and end-turn trigger facts are accepted as Wisdom Saving Throw command subjects with one once-per-turn save ledger",
+          "failed saves take full damage and successful saves half",
+          "the damage increases by 1d8 for each slot level above 3",
+          "the Speed of each creature the table reports in the Emanation is halved while it is there, and movement already spent this turn counts against it; castings of the spell don't combine",
+          "Concentration and duration cleanup remove the Emanation"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-spirit-guardians.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-SPIRIT-GUARDIANS"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-spirit-guardians-moving-emanation",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+            "packages/battle-runtime/src/battle-reducer/speed-collector.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-3 Concentration Spell Slot casting whose self-origin Emanation moves with its caster, the creatures the caster designates at casting are unaffected, every other creature's Speed is halved in it, and a Wisdom save for full or half Radiant or Necrotic damage follows when the Emanation enters a creature's space, a creature enters it, or ends its turn there, once per turn. The table supplies the area identity, the designated creatures, the damage type, each save's trigger and the creatures in the Emanation; battle doesn't measure the Emanation.",
+          "taskRefs": [
+            "GH695-SPIRIT-GUARDIANS-QNT",
+            "GH695-SPIRIT-GUARDIANS"
+          ],
+          "title": "Spell invocation creates a Spirit Guardians Emanation that moves with its caster, halves the Speed of the creatures the table reports in it, and resolves table-triggered once-per-turn saves and damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-spirit-guardians.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/spirit-guardians-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/spirit_guardians.json",
       "unitId": "spirit_guardians"
     },

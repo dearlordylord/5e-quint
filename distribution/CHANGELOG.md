@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Spirit Guardians. An area attachment can carry `unaffectedCreatures`
+  (designated by the caster at casting), and Spirit Guardians' record now
+  lists its save triggers: the Emanation entering a creature's space, a
+  creature entering it, and a creature ending its turn there. Battle supports
+  the spell: the cast takes a `casterDesignatedSelfEmanationArea` area fill
+  with the designated creatures, and the damage type (Radiant or Necrotic).
+  The table submits each Wisdom save with the `persistentAreaSaveDamageSave`
+  command, once per creature per turn, for full damage on a failure and half
+  on a success; the caster and designated creatures make none, and casting
+  calls for no save (ASSUMPTIONS.md A99). The Emanation is listed with the
+  battle's `emanationAuras`, and the creatures the table reports in it with
+  `reportEmanationAuraMembers` have their Speed halved while there, movement
+  already spent counting against it (ASSUMPTIONS.md A100); two castings of the
+  spell halve it once. The speed collector names this ratio
+  `emanationAura`.
+
 - Breaking: conditions read the battle. A combatant's conditions now depend on
   the auras it benefits from, so `combatantConditions(battle, creature)` takes
   the battle state first (`CombatantConditionsBattle`, the battle's

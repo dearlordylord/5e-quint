@@ -10,6 +10,10 @@
       "shape": {
         "kind": "emanation",
         "radiusFeet": 15
+      },
+      "unaffectedCreatures": {
+        "designatedAt": "casting",
+        "designatedBy": "caster"
       }
     },
     "castingTime": {
@@ -63,10 +67,10 @@
             "damageType": {
               "holeId": "spirit_guardians_damage_type",
               "kind": "hole",
-              "label": "radiant (good/neutral caster) or necrotic (evil caster)",
+              "label": "radiant (good or neutral caster) or necrotic (evil caster)",
               "value": {
                 "kind": "choice",
-                "label": "radiant (good/neutral caster) or necrotic (evil caster)",
+                "label": "radiant (good or neutral caster) or necrotic (evil caster)",
                 "options": [
                   "radiant",
                   "necrotic"
@@ -80,7 +84,105 @@
           }
         },
         "trigger": {
-          "kind": "on_attached_turn_start"
+          "kind": "on_area_moves_into_creature_space"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn",
+          "limitGroup": "spirit_guardians_save_per_turn"
+        }
+      },
+      {
+        "effect": {
+          "ability": "wis",
+          "dc": {
+            "kind": "caster_spell_save_dc"
+          },
+          "kind": "save_gate",
+          "onFail": {
+            "amount": {
+              "axis": "slot",
+              "base": {
+                "dice": 3,
+                "dieSize": 8
+              },
+              "kind": "linear_per_level",
+              "perLevel": {
+                "dice": 1
+              },
+              "startingAtLevel": 3
+            },
+            "damageType": {
+              "holeId": "spirit_guardians_damage_type",
+              "kind": "hole",
+              "label": "radiant (good or neutral caster) or necrotic (evil caster)",
+              "value": {
+                "kind": "choice",
+                "label": "radiant (good or neutral caster) or necrotic (evil caster)",
+                "options": [
+                  "radiant",
+                  "necrotic"
+                ]
+              }
+            },
+            "kind": "damage"
+          },
+          "onSuccess": {
+            "kind": "half_damage"
+          }
+        },
+        "trigger": {
+          "kind": "on_creature_enters_area"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn",
+          "limitGroup": "spirit_guardians_save_per_turn"
+        }
+      },
+      {
+        "effect": {
+          "ability": "wis",
+          "dc": {
+            "kind": "caster_spell_save_dc"
+          },
+          "kind": "save_gate",
+          "onFail": {
+            "amount": {
+              "axis": "slot",
+              "base": {
+                "dice": 3,
+                "dieSize": 8
+              },
+              "kind": "linear_per_level",
+              "perLevel": {
+                "dice": 1
+              },
+              "startingAtLevel": 3
+            },
+            "damageType": {
+              "holeId": "spirit_guardians_damage_type",
+              "kind": "hole",
+              "label": "radiant (good or neutral caster) or necrotic (evil caster)",
+              "value": {
+                "kind": "choice",
+                "label": "radiant (good or neutral caster) or necrotic (evil caster)",
+                "options": [
+                  "radiant",
+                  "necrotic"
+                ]
+              }
+            },
+            "kind": "damage"
+          },
+          "onSuccess": {
+            "kind": "half_damage"
+          }
+        },
+        "trigger": {
+          "kind": "on_creature_ends_turn_in_area"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn",
+          "limitGroup": "spirit_guardians_save_per_turn"
         }
       }
     ],

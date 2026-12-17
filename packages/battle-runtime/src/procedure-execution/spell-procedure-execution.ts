@@ -813,6 +813,43 @@ export type StationaryPersistentAreaSaveDamageSpellProcedureExecution =
     };
   };
 
+// A self-origin Emanation that moves with its caster (Spirit Guardians): the
+// caster designates creatures it leaves unaffected and picks one of the damage
+// types at casting; every other creature in it has its Speed multiplied by
+// the ratio and saves when the Emanation enters its space, it enters the
+// Emanation, or it ends its turn there.
+export type OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly ability: "wis";
+    readonly access: LeveledSpellAccess;
+    readonly damage: {
+      readonly expr: DiceExpr;
+      readonly damageTypeChoices: readonly [
+        Extract<DamageType, "radiant">,
+        Extract<DamageType, "necrotic">,
+      ];
+    };
+    readonly dc: DcSource;
+    readonly durationTicks: ElapsedTimeTicks;
+    readonly procedure: "persistentAreaSaveDamage";
+    readonly lifecycle: {
+      readonly kind: "originAttached";
+      readonly unaffectedCreatures: "casterDesignatesAtCasting";
+      readonly speedRatio: {
+        readonly numerator: 1;
+        readonly denominator: 2;
+      };
+    };
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: {
+      readonly kind: "selfOriginEmanation";
+      readonly radiusFeet: MovementFeet;
+    };
+    /** The spell, for "Combining Spell Effects" with its halved Speed. */
+    readonly spellCombiningKey: SpellCombiningKey;
+  };
+
 export type FixedCostMovementReplacementSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
@@ -1656,6 +1693,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly persistentAreaSaveDamage:
     | StationaryPersistentAreaSaveDamageSpellProcedureExecution
     | SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution
+    | OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution
     | CollisionRepositionPersistentAreaSaveDamageSpellProcedureExecution
     | DirectedRepositionPersistentAreaSaveDamageSpellProcedureExecution;
   readonly compelledNextTurnBehavior: CompelledNextTurnBehaviorSpellProcedureExecution;
@@ -1805,6 +1843,22 @@ type AnySpellProcedureExecution =
   SpellProcedureExecutionByProcedure[SpellProcedureKey];
 type AnyBattleSpellProcedureExecution =
   SpellProcedureExecutionByProcedure[BattleSpellProcedureKey];
+/**
+ * The executions of the given procedures, read one procedure at a time.
+ * Code generic in the procedure uses this rather than indexing
+ * SpellProcedureExecutionByProcedure: relating a value to an index by a
+ * generic procedure makes TypeScript intersect every procedure's executions,
+ * a cross product of their variants that outgrows what it can represent. The
+ * property is read by inference, so no index by a generic procedure remains.
+ */
+export type SpellProcedureExecutionsOf<P extends SpellProcedureKey> =
+  P extends SpellProcedureKey
+    ? SpellProcedureExecutionByProcedure extends {
+        readonly [Procedure in P]: infer Execution;
+      }
+      ? Execution
+      : never
+    : never;
 export type SpellProcedureInput<
   P extends SpellProcedureKey = SpellProcedureKey,
 > =
@@ -1833,7 +1887,7 @@ export type CorrelatedSpellExecution<Execution> = Execution extends {
     >
   : Execution;
 type SpellProcedureExecutionForInput<Input extends SpellProcedureInput> =
-  SpellProcedureExecutionByProcedure[Input["procedure"]] extends infer Execution
+  SpellProcedureExecutionsOf<Input["procedure"]> extends infer Execution
     ? Execution extends { readonly access: infer ExecutionAccess }
       ? Input extends { readonly access: infer InputAccess }
         ? InputAccess extends ExecutionAccess

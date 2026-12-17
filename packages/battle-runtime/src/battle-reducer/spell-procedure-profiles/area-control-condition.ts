@@ -206,6 +206,10 @@ function saveGatedAreaControlTargeting(
         present: area.occupantDispositionFilter === undefined,
       },
       { name: "excludedAreas", present: area.excludedAreas === undefined },
+      {
+        name: "unaffectedCreatures",
+        present: area.unaffectedCreatures === undefined,
+      },
       { name: "rangeOrigin", present: area.rangeOrigin === undefined },
     ])
   ) {

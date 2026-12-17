@@ -286,6 +286,21 @@ export function spellProcedureExecution(
             ...projectCastingFacts(stationary),
           })),
           Match.when(
+            { lifecycle: { kind: "originAttached" } },
+            (originAttached) => ({
+              ability: originAttached.ability,
+              damage: originAttached.damage,
+              dc: originAttached.dc,
+              durationTicks: originAttached.durationTicks,
+              lifecycle: originAttached.lifecycle,
+              procedure: originAttached.procedure,
+              rangeFeet: originAttached.rangeFeet,
+              spellCombiningKey: originAttached.spell.spellCombiningKey,
+              targeting: originAttached.targeting,
+              ...projectCastingFacts(originAttached),
+            }),
+          ),
+          Match.when(
             { lifecycle: { kind: "sourceTurnTranslation" } },
             (translation) => ({
               ability: translation.ability,
