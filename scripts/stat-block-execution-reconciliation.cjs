@@ -556,11 +556,11 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
       (family) => family.id === "stat-block.spell-invocation.unrestricted",
     );
     if (
-      invocation.dispositionCounts.executable !== 101 ||
-      invocation.dispositionCounts.missingOwner !== 185
+      invocation.dispositionCounts.executable !== 102 ||
+      invocation.dispositionCounts.missingOwner !== 184
     )
       fail(
-        "Unrestricted invocation partition must remain101 executable and185 typed unsupported.",
+        "Unrestricted invocation partition must remain102 executable and184 typed unsupported.",
       );
     const selfOnly = families.find(
       (family) =>
