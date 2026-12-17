@@ -441,9 +441,10 @@ export function resolveOriginAttachedPersistentAreaAreaSaveDamage(
     kind: "originAttachedPersistentArea",
     resolution,
     target: resolution.state.combatants.get(resolution.subject.actorId),
-    locatedEffect: originAttachedPersistentAreaSaveDamageEffectForRef(
+    locatedEffect: persistentAreaSaveDamageEffectForRef(
       resolution.state,
       resolution.subject.areaMembershipTrigger.effectRef,
+      "originAttached",
     ),
     trigger: persistentAreaTriggerFromMembershipFact(
       resolution.subject.areaMembershipTrigger,
@@ -1787,153 +1788,115 @@ function persistentAreaAdjustedDamage(input: {
   );
 }
 
+// The persistent area effects a membership trigger can resolve against: the
+// areas that give a save when they appear, and the Emanations attached to
+// their casters.
+type AreaHazardPersistentAreaSaveDamageEffect =
+  | PersistentAreaSaveDamageOccurrence
+  | OriginAttachedPersistentAreaSaveDamageActiveEffect;
+
+type AreaHazardLifecycle =
+  AreaHazardPersistentAreaSaveDamageEffect["lifecycle"];
+
+type LocatedAreaHazardEffect<Effect> = {
+  readonly effectOwnerId: CombatantId;
+  readonly effect: Effect;
+};
+
+// The one active effect with this ref, with the save and damage read from its
+// caster's execution, when it has the expected lifecycle.
 function persistentAreaSaveDamageEffectForRef(
   state: BattleState,
   effectRef: BattleEffectExecutionRef,
   expectedLifecycle: "stationary",
 ):
-  | {
-      readonly effectOwnerId: CombatantId;
-      readonly effect: StationaryPersistentAreaAreaHazardEffect;
-    }
+  | LocatedAreaHazardEffect<StationaryPersistentAreaAreaHazardEffect>
   | undefined;
 function persistentAreaSaveDamageEffectForRef(
   state: BattleState,
   effectRef: BattleEffectExecutionRef,
   expectedLifecycle: "sourceTurnTranslation",
 ):
-  | {
-      readonly effectOwnerId: CombatantId;
-      readonly effect: TranslatingPersistentAreaAreaHazardEffect;
-    }
+  | LocatedAreaHazardEffect<TranslatingPersistentAreaAreaHazardEffect>
   | undefined;
 function persistentAreaSaveDamageEffectForRef(
   state: BattleState,
   effectRef: BattleEffectExecutionRef,
-  expectedLifecycle: "stationary" | "sourceTurnTranslation",
+  expectedLifecycle: "originAttached",
 ):
-  | {
-      readonly effectOwnerId: CombatantId;
-      readonly effect:
-        | StationaryPersistentAreaAreaHazardEffect
-        | TranslatingPersistentAreaAreaHazardEffect;
-    }
+  | LocatedAreaHazardEffect<OriginAttachedPersistentAreaAreaHazardEffect>
+  | undefined;
+function persistentAreaSaveDamageEffectForRef(
+  state: BattleState,
+  effectRef: BattleEffectExecutionRef,
+  expectedLifecycle: AreaHazardLifecycle,
+):
+  | LocatedAreaHazardEffect<
+      | StationaryPersistentAreaAreaHazardEffect
+      | TranslatingPersistentAreaAreaHazardEffect
+      | OriginAttachedPersistentAreaAreaHazardEffect
+    >
   | undefined {
-  const located = uniqueAppearanceTriggeredPersistentAreaEffect(
-    state,
-    effectRef,
-  );
-  if (located === undefined) return undefined;
+  const located = uniqueAreaHazardPersistentAreaEffect(state, effectRef);
+  if (located?.effect.lifecycle !== expectedLifecycle) return undefined;
   const source = state.combatants.get(located.effect.sourceCombatantId);
   if (source === undefined) return undefined;
-  const bound = boundPersistentAreaSaveDamageEffect(source, located.effect);
-  return projectAppearanceTriggeredPersistentAreaEffect(
-    located.effectOwnerId,
-    expectedLifecycle,
-    bound,
+  const effect = areaHazardEffectWithFacts(
+    boundPersistentAreaSaveDamageEffect(source, located.effect),
+  );
+  return effect === undefined
+    ? undefined
+    : { effectOwnerId: located.effectOwnerId, effect };
+}
+
+function areaHazardEffectWithFacts(
+  bound: ReturnType<typeof boundPersistentAreaSaveDamageEffect>,
+):
+  | StationaryPersistentAreaAreaHazardEffect
+  | TranslatingPersistentAreaAreaHazardEffect
+  | OriginAttachedPersistentAreaAreaHazardEffect
+  | undefined {
+  if (bound === undefined) return undefined;
+  return Match.value(bound).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      stationary: ({ effect, facts }) => ({
+        ...effect,
+        save: { ability: facts.ability, dc: facts.dc },
+        damage: facts.damage,
+      }),
+      sourceTurnTranslation: ({ effect, facts }) => ({
+        ...effect,
+        save: { ability: facts.ability, dc: facts.dc },
+        damage: facts.damage,
+      }),
+      // The caster chose the damage type at casting.
+      originAttached: ({ effect, facts }) => ({
+        ...effect,
+        save: { ability: facts.ability, dc: facts.dc },
+        damage: { expr: facts.damage.expr, damageType: effect.damageType },
+      }),
+      collisionReposition: () => undefined,
+      directedReposition: () => undefined,
+    }),
   );
 }
 
-// The caster's origin-attached Emanation for this effect, with the save and
-// damage read from its execution and the damage type chosen at casting.
-function originAttachedPersistentAreaSaveDamageEffectForRef(
+// The only active effect with this ref, or nothing when none or more than one
+// has it, or when it is not a membership-triggered persistent area.
+function uniqueAreaHazardPersistentAreaEffect(
   state: BattleState,
   effectRef: BattleEffectExecutionRef,
 ):
-  | {
-      readonly effectOwnerId: CombatantId;
-      readonly effect: OriginAttachedPersistentAreaAreaHazardEffect;
-    }
-  | undefined {
-  for (const [effectOwnerId, combatant] of state.combatants) {
-    const effect = combatant.activeEffects.find(
-      (
-        candidate,
-      ): candidate is OriginAttachedPersistentAreaSaveDamageActiveEffect =>
-        candidate.effectRef === effectRef &&
-        candidate.kind === "persistentAreaSaveDamage" &&
-        candidate.lifecycle === "originAttached",
-    );
-    const source =
-      effect === undefined
-        ? undefined
-        : state.combatants.get(effect.sourceCombatantId);
-    const bound =
-      effect === undefined || source === undefined
-        ? undefined
-        : boundPersistentAreaSaveDamageEffect(source, effect);
-    if (bound?.kind === "originAttached") {
-      return {
-        effectOwnerId,
-        effect: {
-          ...bound.effect,
-          save: { ability: bound.facts.ability, dc: bound.facts.dc },
-          damage: {
-            expr: bound.facts.damage.expr,
-            damageType: bound.effect.damageType,
-          },
-        },
-      };
-    }
-  }
-  return undefined;
-}
-
-function projectAppearanceTriggeredPersistentAreaEffect(
-  effectOwnerId: CombatantId,
-  expectedLifecycle: "stationary" | "sourceTurnTranslation",
-  bound: ReturnType<typeof boundPersistentAreaSaveDamageEffect>,
-):
-  | {
-      readonly effectOwnerId: CombatantId;
-      readonly effect:
-        | StationaryPersistentAreaAreaHazardEffect
-        | TranslatingPersistentAreaAreaHazardEffect;
-    }
-  | undefined {
-  if (expectedLifecycle === "stationary" && bound?.kind === "stationary") {
-    return {
-      effectOwnerId,
-      effect: {
-        ...bound.effect,
-        save: { ability: bound.facts.ability, dc: bound.facts.dc },
-        damage: bound.facts.damage,
-      },
-    };
-  }
-  return expectedLifecycle === "sourceTurnTranslation" &&
-    bound?.kind === "sourceTurnTranslation"
-    ? {
-        effectOwnerId,
-        effect: {
-          ...bound.effect,
-          save: { ability: bound.facts.ability, dc: bound.facts.dc },
-          damage: bound.facts.damage,
-        },
-      }
-    : undefined;
-}
-
-function uniqueAppearanceTriggeredPersistentAreaEffect(
-  state: BattleState,
-  effectRef: BattleEffectExecutionRef,
-):
-  | {
-      readonly effectOwnerId: CombatantId;
-      readonly effect: PersistentAreaSaveDamageOccurrence;
-    }
+  | LocatedAreaHazardEffect<AreaHazardPersistentAreaSaveDamageEffect>
   | undefined {
   let located:
-    | {
-        readonly effectOwnerId: CombatantId;
-        readonly effect: PersistentAreaSaveDamageOccurrence;
-      }
+    | LocatedAreaHazardEffect<AreaHazardPersistentAreaSaveDamageEffect>
     | undefined;
   for (const [effectOwnerId, combatant] of state.combatants) {
     for (const candidate of combatant.activeEffects) {
       if (candidate.effectRef !== effectRef) continue;
       if (located !== undefined) return undefined;
-      if (!isAppearanceTriggeredPersistentAreaSaveDamage(candidate)) {
+      if (!isAreaHazardPersistentAreaSaveDamage(candidate)) {
         return undefined;
       }
       located = { effectOwnerId, effect: candidate };
@@ -1942,14 +1905,14 @@ function uniqueAppearanceTriggeredPersistentAreaEffect(
   return located;
 }
 
-function isAppearanceTriggeredPersistentAreaSaveDamage(
+function isAreaHazardPersistentAreaSaveDamage(
   effect: BattleActiveEffect,
-): effect is PersistentAreaSaveDamageOccurrence {
+): effect is AreaHazardPersistentAreaSaveDamageEffect {
   if (effect.kind !== "persistentAreaSaveDamage") return false;
   return Match.value(effect.lifecycle).pipe(
     Match.when("stationary", () => true),
     Match.when("sourceTurnTranslation", () => true),
-    Match.when("originAttached", () => false),
+    Match.when("originAttached", () => true),
     Match.when("collisionReposition", () => false),
     Match.when("directedReposition", () => false),
     Match.exhaustive,

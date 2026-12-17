@@ -166,6 +166,7 @@ function spellEmanationAurasOf(
   return creature.activeEffects.flatMap(
     (effect: BattleActiveEffect): BattleEmanationAuraOccurrence[] => {
       if (effect.kind !== "persistentAreaSaveDamage") return [];
+      if (effect.lifecycle !== "originAttached") return [];
       const bound = boundPersistentAreaSaveDamageEffect(creature, effect);
       if (bound?.kind !== "originAttached") return [];
       return [

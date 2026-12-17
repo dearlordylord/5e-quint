@@ -37,6 +37,8 @@ import {
   priceBattleMovementPath,
 } from "./battle-reducer/movement-path.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import { characterRetainedSpellProcedureExecution } from "./character-execution-queries.ts";
+import { glyphStoredSpellRelease } from "./procedure-execution/glyph-stored-spell.ts";
 import {
   damageRollFillWithGroups,
   requireCombatant,
@@ -502,6 +504,48 @@ describe("Spirit Guardians moving Emanation", () => {
     ).toMatchObject({ tag: "needsHoles" });
   });
 
+  test("Glyph of Warding can't store it: the Emanation has no caster at the glyph to move with", () => {
+    const { session, act } = castSpiritGuardians();
+    const caster = requireCombatant(session.state, spellCasterId);
+    if (caster.origin.kind !== "character") {
+      throw new Error("Expected a character caster.");
+    }
+    const execution = characterRetainedSpellProcedureExecution(
+      caster.origin.execution,
+      act.subject.procedureRef,
+    );
+    expect(execution).toMatchObject({
+      procedure: "persistentAreaSaveDamage",
+      lifecycle: { kind: "originAttached" },
+    });
+    if (execution === undefined) throw new Error("Expected the procedure.");
+    expect(glyphStoredSpellRelease(execution)).toBeNull();
+  });
+
+  test("gives no save when it appears (ASSUMPTIONS A99)", () => {
+    const { state } = castSpiritGuardians({ onTargetTurn: true });
+    const effect = spiritGuardiansEffect(state);
+    expect(
+      resolveBattleSubject({
+        state,
+        subject: {
+          tag: "runtimeCommand",
+          actorId: spellTargetId,
+          command: "persistentAreaSaveDamageSave",
+          areaMembershipTrigger: {
+            kind: "appearsInArea",
+            areaId: effect.areaId,
+            effectRef: effect.effectRef,
+          },
+        },
+        fills: [],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: expect.stringContaining("no save when it appears"),
+    });
+  });
+
   test("a designated creature and the caster make no save", () => {
     const { state } = castSpiritGuardians();
     for (const saverId of [allyId, spellCasterId]) {
@@ -673,6 +717,6 @@ describe("Spirit Guardians halves the Speed of the creatures in it", () => {
       trigger: "entersArea",
       succeeded: true,
     });
-    expect(saveHole).not.toHaveProperty("d20RollModifiers");
+    expect(saveHole.targetBonuses).toEqual([]);
   });
 });

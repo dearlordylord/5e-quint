@@ -966,21 +966,6 @@ function parsedCasterDesignatedSelfEmanation(
       };
 }
 
-// The holes for a moving Emanation's cast whose area fill is missing: the
-// area, and the damage type when that fill is missing too.
-function originAttachedCastAreaFillHoles(
-  input: Parameters<
-    typeof resolveOriginAttachedPersistentAreaAreaHazardSpellAct
-  >[0],
-): BattleResolutionResult {
-  return needsHolesResult(input.input.state, input.input.subject, [
-    spellAreaChoiceHole(input.invocation),
-    ...(input.fillSet.damageTypeChoice === undefined
-      ? [spellDamageTypeChoiceHole(input.invocation)]
-      : []),
-  ]);
-}
-
 export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -1006,7 +991,12 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (areaChoice === undefined) {
-    return originAttachedCastAreaFillHoles(input);
+    return needsHolesResult(state, input.input.subject, [
+      spellAreaChoiceHole(input.invocation),
+      ...(damageTypeChoice === undefined
+        ? [spellDamageTypeChoiceHole(input.invocation)]
+        : []),
+    ]);
   }
   if (damageTypeChoice === undefined) {
     return needsHolesResult(state, input.input.subject, [

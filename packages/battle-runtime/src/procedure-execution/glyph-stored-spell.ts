@@ -315,11 +315,23 @@ function glyphStoredOrdinaryRelease(
   };
 }
 
+// An Emanation that moves with its caster (Spirit Guardians) has no caster
+// at the glyph to move with, so the glyph can't store it.
+function glyphStoredAreaMovesWithCaster(
+  storedProcedure: GlyphStoredProcedureFor<GlyphStoredAreaOngoingProcedure>,
+): boolean {
+  return (
+    storedProcedure.procedure === "persistentAreaSaveDamage" &&
+    storedProcedure.lifecycle.kind === "originAttached"
+  );
+}
+
 function glyphStoredAreaOngoingRelease(
   storedProcedure: GlyphStoredProcedureFor<GlyphStoredAreaOngoingProcedure>,
 ): GlyphStoredSpellRelease | null {
   if (!glyphStoredProcedureRequiresConcentration(storedProcedure)) return null;
   if (!glyphStoredProcedureTargetsArea(storedProcedure)) return null;
+  if (glyphStoredAreaMovesWithCaster(storedProcedure)) return null;
   return { kind: "spellGlyph", executionKind: "areaOngoing", storedProcedure };
 }
 
