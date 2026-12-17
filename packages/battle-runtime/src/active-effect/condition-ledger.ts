@@ -85,18 +85,11 @@ function conditionImmunities(
   );
 }
 
-/**
- * The conditions a creature is immune to because of the auras it benefits
- * from (Aura of Courage, Aura of Devotion). They are facts of the battle, not
- * of the creature: who is in each aura, and whether the aura is active.
- */
-export type AuraConditionImmunities = readonly Condition[];
-
 // The conditions an effect on the creature, or an aura it benefits from, makes
 // it immune to.
 function effectAndAuraConditionImmunities(
   creature: ConditionLedgerCreature,
-  auraImmunities: AuraConditionImmunities,
+  auraImmunities: readonly Condition[],
 ): readonly Condition[] {
   return [
     ...conditionImmunities(creature.activeEffects).map(
@@ -113,7 +106,7 @@ function effectAndAuraConditionImmunities(
  */
 export function conditionEffectHasCharmedConsequences(
   creature: ConditionLedgerCreature,
-  auraImmunities: AuraConditionImmunities,
+  auraImmunities: readonly Condition[],
   effect: BattleActiveEffect,
 ): boolean {
   return (
@@ -135,11 +128,13 @@ export function conditionEffectHasCharmedConsequences(
  * active effects give, less those an effect or an aura makes it immune to
  * while that effect or aura lasts. RAW: rules-glossary.md, "Immunity": "If
  * you have Immunity to a damage type or a condition, it doesn't affect you in
- * any way."
+ * any way." `auraImmunities` are the conditions the auras the creature
+ * benefits from make it immune to (Aura of Courage, Aura of Devotion): facts
+ * of the battle, not of the creature, so the caller reads them from it.
  */
 export function combatantConditionsUnderAuras(
   creature: ConditionLedgerCreature,
-  auraImmunities: AuraConditionImmunities,
+  auraImmunities: readonly Condition[],
 ): ConditionState {
   const immunities = effectAndAuraConditionImmunities(creature, auraImmunities);
   const immuneToProne =

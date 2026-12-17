@@ -5,7 +5,10 @@
 // RAW: .references/srd-5.2.1/rules-glossary.md:1183-1191 — an attack against a
 //     Prone creature has Advantage within 5 feet.
 
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -164,7 +167,10 @@ describe("accepted attack roll ordinary continuation", () => {
     expect(resolvedTarget).toBeDefined();
     if (resolvedTarget === undefined) return;
     expect(
-      hasCondition(combatantConditionsApartFromAuras(resolvedTarget), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedTarget),
+        "prone",
+      ),
     ).toBe(true);
     expect(resolvedTarget.hp).toBe(24);
 

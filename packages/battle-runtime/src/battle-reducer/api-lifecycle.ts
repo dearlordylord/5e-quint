@@ -80,9 +80,22 @@ import {
   duplicateCombatantIdIssue,
 } from "./domain-helpers.ts";
 
-import { removeBattleCombatants } from "./combatant-removal.ts";
+import { removeCombatantsFromBattle } from "./combatant-removal.ts";
+import { battleAfterEmanationAuraSuppressionLapses } from "./emanation-aura-lapse.ts";
 import { admitInitialHandGrapples } from "./initial-grapples.ts";
-export { removeBattleCombatants } from "./combatant-removal.ts";
+
+/**
+ * The battle without these combatants. Removing an aura's Paladin ends its
+ * cover of the creatures it shielded, so a stored Incapacitated it suppressed
+ * ends their Concentration and grapples.
+ */
+export function removeBattleCombatants(
+  input: Parameters<typeof removeCombatantsFromBattle>[0],
+): ReturnType<typeof removeCombatantsFromBattle> {
+  return Result.map(removeCombatantsFromBattle(input), (state) =>
+    battleAfterEmanationAuraSuppressionLapses(input.state, state),
+  );
+}
 
 import type {
   BattleCreatureState,

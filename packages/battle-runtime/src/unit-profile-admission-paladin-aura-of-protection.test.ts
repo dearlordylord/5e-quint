@@ -17,7 +17,7 @@ import {
   concentrationSavingThrowHole,
   deathSavingThrowHole,
 } from "./battle-reducer/damage-apply.ts";
-import { removeBattleCombatants } from "./battle-reducer/combatant-removal.ts";
+import { removeBattleCombatants } from "./battle-reducer/api-lifecycle.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import type { BattleState } from "./battle-state-execution.ts";
 import type { BattleProcedureExecutionRef } from "./identity.ts";

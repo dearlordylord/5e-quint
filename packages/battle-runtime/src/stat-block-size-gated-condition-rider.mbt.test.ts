@@ -1,4 +1,7 @@
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { statBlockId as parseSharedStatBlockId } from "@dnd/shared/game-facts";
 import {
@@ -741,7 +744,7 @@ function projectSizeGatedConditionRiderState(input: {
   return {
     targetHp: Number(target.hp),
     targetProne: hasCondition(
-      combatantConditionsApartFromAuras(target),
+      combatantConditions(BATTLE_WITHOUT_AURAS, target),
       "prone",
     ),
     targetSizeGate: input.targetSizeGate,

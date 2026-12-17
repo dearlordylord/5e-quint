@@ -1,6 +1,9 @@
 import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
 import type { ConditionActiveEffectEndingBy } from "./battle-state-execution.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -939,7 +942,10 @@ function expectInvisibilityEffect(
 ): void {
   const target = requireCombatant(state, targetId);
   expect(
-    hasCondition(combatantConditionsApartFromAuras(target), "invisible"),
+    hasCondition(
+      combatantConditions(BATTLE_WITHOUT_AURAS, target),
+      "invisible",
+    ),
   ).toBe(true);
   expect(invisibilityEffects(state, targetId)).toEqual([
     expect.objectContaining({
@@ -962,7 +968,10 @@ function expectNoInvisibilityEffect(
 ): void {
   const target = requireCombatant(state, targetId);
   expect(
-    hasCondition(combatantConditionsApartFromAuras(target), "invisible"),
+    hasCondition(
+      combatantConditions(BATTLE_WITHOUT_AURAS, target),
+      "invisible",
+    ),
   ).toBe(false);
   expect(invisibilityEffects(state, targetId)).toEqual([]);
 }

@@ -1,4 +1,7 @@
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import {
   spendSpellCastResources,
   spendSpellCastMetamagicResources,
@@ -675,7 +678,10 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
       throw new Error("Expected Skeleton combatant.");
     }
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "blinded"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "blinded",
+      ),
     ).toBe(true);
   });
 

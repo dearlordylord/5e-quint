@@ -1,7 +1,10 @@
 import type { ConditionActiveEffectEndingBy } from "./battle-state-execution.ts";
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { givesCondition } from "./active-effect/condition-ledger.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -1050,7 +1053,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
     const poisonedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(poisonedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, poisonedTarget),
         "poisoned",
       ),
     ).toBe(true);
@@ -1101,7 +1104,8 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
     successState = resolveContagionTargetEndTurnSave(successState, true);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(
+        combatantConditions(
+          BATTLE_WITHOUT_AURAS,
           requireCombatant(successState, spellTargetId),
         ),
         "poisoned",
@@ -1228,7 +1232,8 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
     );
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(
+        combatantConditions(
+          BATTLE_WITHOUT_AURAS,
           requireCombatant(lockedState, spellTargetId),
         ),
         "poisoned",
@@ -1893,10 +1898,16 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
     }
     const cleansed = requireCombatant(resolved.state, spellTargetId);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(cleansed), "paralyzed"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, cleansed),
+        "paralyzed",
+      ),
     ).toBe(false);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(cleansed), "poisoned"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, cleansed),
+        "poisoned",
+      ),
     ).toBe(true);
     expect(cleansed.activeEffects).not.toContainEqual(paralyzedEffect);
     expect(cleansed.activeEffects).toContainEqual(poisonedEffect);
@@ -2019,7 +2030,10 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
 
     const cleansed = requireCombatant(resolved.state, spellTargetId);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(cleansed), "paralyzed"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, cleansed),
+        "paralyzed",
+      ),
     ).toBe(false);
     expect(cleansed.activeEffects).not.toContainEqual(paralyzedEffect);
     expect(

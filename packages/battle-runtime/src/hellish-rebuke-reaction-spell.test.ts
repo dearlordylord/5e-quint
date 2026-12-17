@@ -1,5 +1,8 @@
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV69B hellish_rebuke
@@ -525,11 +528,14 @@ describe("Hellish Rebuke Reaction spell", () => {
       requireCombatant(laughed.state, spellCasterId).concentration,
     ).toBeNull();
     expect(
-      hasCondition(combatantConditionsApartFromAuras(laughingDamager), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, laughingDamager),
+        "prone",
+      ),
     ).toBe(true);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(laughingDamager),
+        combatantConditions(BATTLE_WITHOUT_AURAS, laughingDamager),
         "incapacitated",
       ),
     ).toBe(true);

@@ -1,4 +1,7 @@
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { characterBattleResourceInitFromAdmissionInput } from "./character-battle-resources.ts";
@@ -1979,7 +1982,7 @@ function afterHitProjection(state: AfterHitRuntimeState): AfterHitSpellsState {
       ),
     concentrationActive: caster.concentration !== null,
     targetRestrained:
-      combatantConditionsApartFromAuras(target).restrained === true,
+      combatantConditions(BATTLE_WITHOUT_AURAS, target).restrained === true,
     searingBurning: hasActiveEffectForSpell(
       state.battle,
       target.activeEffects,

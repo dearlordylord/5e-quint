@@ -95,7 +95,7 @@
       "module/binding:zeroHitPointConcentrationTeardown": 9
     },
     "packages/battle-runtime/src/battle-reducer/combatant-removal.ts": {
-      "module/binding:removeBattleCombatants": 12
+      "module/binding:removeCombatantsFromBattle": 12
     },
     "packages/battle-runtime/src/battle-reducer/companion-lifecycle-procedures.ts": {
       "module/binding:deliverTouchSpellThroughSpawnedCompanion": 9

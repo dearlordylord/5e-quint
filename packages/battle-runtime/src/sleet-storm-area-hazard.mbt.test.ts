@@ -1,4 +1,7 @@
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -212,7 +215,8 @@ describe("Sleet Storm area hazard MBT parity", () => {
       const moved = moveWithDifficultTerrain(saved);
 
       expect(
-        combatantConditionsApartFromAuras(
+        combatantConditions(
+          BATTLE_WITHOUT_AURAS,
           requireCombatant(moved.battle.state, spellCasterId),
         ).prone,
       ).toBe(false);
@@ -513,7 +517,8 @@ function moveWithDifficultTerrain(
         movementFill(moveHole, {
           // SRD 5.2.1 "Crawling": a Prone mover crawls 5 feet of Difficult
           // Terrain for 15 and 5 open feet for 10, so 25 in all.
-          path: combatantConditionsApartFromAuras(
+          path: combatantConditions(
+            BATTLE_WITHOUT_AURAS,
             requireCombatant(state.battle.state, spellTargetId),
           ).prone
             ? testMovementPath(
@@ -607,7 +612,7 @@ function sleetStormProjection(
         battleProcedureExecutionRefForTest(
           String(syntheticTargetConcentrationSpellId),
         ) && target.concentration.effectKind === "spellEffect",
-    targetProne: combatantConditionsApartFromAuras(target).prone,
+    targetProne: combatantConditions(BATTLE_WITHOUT_AURAS, target).prone,
     savedThisTurn: hazard?.savedThisTurn.includes(spellTargetId) ?? false,
     movementSpentFeet: Number(target.movementSpentFeet),
     heavilyObscured: battleObscurementZones(state.battle.state).some(

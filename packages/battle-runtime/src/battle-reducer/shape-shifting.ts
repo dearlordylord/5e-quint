@@ -328,13 +328,10 @@ export function revertShapeShiftedRuntimeState(input: {
   );
 }
 
-export function revertShapeShiftedCombatantToTrueForm(
-  state: CombatantConditionsBattle,
-  input: {
-    readonly state: BattleState;
-    readonly combatantId: CombatantId;
-  },
-): BattleShapeShiftReversionResult {
+export function revertShapeShiftedCombatantToTrueForm(input: {
+  readonly state: BattleState;
+  readonly combatantId: CombatantId;
+}): BattleShapeShiftReversionResult {
   const combatant = input.state.combatants.get(input.combatantId);
   if (combatant === undefined) {
     return {
@@ -343,7 +340,7 @@ export function revertShapeShiftedCombatantToTrueForm(
       combatantId: input.combatantId,
     };
   }
-  const shapeShift = battleShapeShiftedRuntimeState(state, combatant);
+  const shapeShift = battleShapeShiftedRuntimeState(input.state, combatant);
   if (shapeShift.kind === "trueForm") {
     return { tag: "trueForm", state: input.state };
   }

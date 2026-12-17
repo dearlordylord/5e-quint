@@ -1,7 +1,10 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.COMMAND.OPTION_AND_NEXT_TURN
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-command-halt-grovel spell.invocation-command-drop-held-object spell.invocation-command-approach-route spell.invocation-command-flee-route
 
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { isDeepStrictEqual } from "node:util";
 import { OwnedItemInstanceIdSchema } from "@dnd/shared/types";
 import { battleStateWithSyntheticWeakeningEndTurnSave } from "./command-delegated-end-turn.test-support.ts";
@@ -1163,7 +1166,7 @@ function projectState(input: {
     scenario: input.scenario,
     lastResult: lastResult(input.result),
     targetProne: hasCondition(
-      combatantConditionsApartFromAuras(target),
+      combatantConditions(BATTLE_WITHOUT_AURAS, target),
       "prone",
     ),
     targetEffectCount: target.activeEffects.length,

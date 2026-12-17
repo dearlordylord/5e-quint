@@ -1,4 +1,7 @@
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -1277,7 +1280,10 @@ function quickenedSpellGovernorProjection(
     colorSprayBlinded:
       skeleton === undefined
         ? false
-        : hasCondition(combatantConditionsApartFromAuras(skeleton), "blinded"),
+        : hasCondition(
+            combatantConditions(BATTLE_WITHOUT_AURAS, skeleton),
+            "blinded",
+          ),
     calmEmotionsImmunity:
       state.battle.state.combatants
         .get(fighterId)

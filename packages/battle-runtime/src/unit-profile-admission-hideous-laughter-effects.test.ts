@@ -1,5 +1,8 @@
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -249,10 +252,13 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     }
     const laughed = requireCombatant(cast.state, spellTargetId);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(laughed), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, laughed), "prone"),
     ).toBe(true);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(laughed), "incapacitated"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, laughed),
+        "incapacitated",
+      ),
     ).toBe(true);
     expect(laughed.activeEffects).toEqual([
       expect.objectContaining({
@@ -329,10 +335,13 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     }
     const target = requireCombatant(cleared.state, spellTargetId);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(false);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "incapacitated",
+      ),
     ).toBe(false);
     expect(target.activeEffects).toEqual([]);
     expect(
@@ -379,13 +388,13 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     );
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(zeroDamageTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, zeroDamageTarget),
         "prone",
       ),
     ).toBe(true);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(zeroDamageTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, zeroDamageTarget),
         "incapacitated",
       ),
     ).toBe(true);
@@ -413,11 +422,14 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     });
     const damagedTarget = requireCombatant(damaged, spellTargetId);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(damagedTarget), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, damagedTarget),
+        "prone",
+      ),
     ).toBe(false);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(damagedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, damagedTarget),
         "incapacitated",
       ),
     ).toBe(false);
@@ -481,11 +493,14 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const expiredTarget = requireCombatant(expired.state, spellTargetId);
     expect(expiredCaster.concentration).toBeNull();
     expect(
-      hasCondition(combatantConditionsApartFromAuras(expiredTarget), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, expiredTarget),
+        "prone",
+      ),
     ).toBe(false);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(expiredTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, expiredTarget),
         "incapacitated",
       ),
     ).toBe(false);
@@ -733,10 +748,13 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const declined = declineTargetReadiedSpellAfterFailedSave(awaitingReaction);
     const target = requireCombatant(declined.state, spellTargetId);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(true);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "incapacitated",
+      ),
     ).toBe(true);
     expect(target.activeEffects).toContainEqual(
       expect.objectContaining({
@@ -887,10 +905,13 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const target = requireCombatant(resolved.state, spellTargetId);
     expect(caster.concentration).toBeNull();
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(false);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "incapacitated",
+      ),
     ).toBe(false);
     expect(
       target.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
@@ -965,13 +986,13 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     const proneImmuneTarget = castWithConditionImmunity("prone");
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(proneImmuneTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, proneImmuneTarget),
         "prone",
       ),
     ).toBe(false);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(proneImmuneTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, proneImmuneTarget),
         "incapacitated",
       ),
     ).toBe(true);
@@ -985,13 +1006,13 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
       castWithConditionImmunity("incapacitated");
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(incapacitatedImmuneTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, incapacitatedImmuneTarget),
         "prone",
       ),
     ).toBe(true);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(incapacitatedImmuneTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, incapacitatedImmuneTarget),
         "incapacitated",
       ),
     ).toBe(false);
@@ -1109,11 +1130,14 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
       damageTarget.activeEffects.filter(isSaveGatedConditionWithRepeatEffect),
     ).toEqual([expect.objectContaining({ sourceCombatantId: spellCasterId })]);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(damageTarget), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, damageTarget),
+        "prone",
+      ),
     ).toBe(true);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(damageTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, damageTarget),
         "incapacitated",
       ),
     ).toBe(true);
@@ -1165,13 +1189,13 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     ).toBe(false);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(allDamageSavesTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, allDamageSavesTarget),
         "prone",
       ),
     ).toBe(false);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(allDamageSavesTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, allDamageSavesTarget),
         "incapacitated",
       ),
     ).toBe(false);
@@ -1214,11 +1238,14 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
       endTurnTarget.activeEffects.filter(isSaveGatedConditionWithRepeatEffect),
     ).toEqual([expect.objectContaining({ sourceCombatantId: spellCasterId })]);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(endTurnTarget), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, endTurnTarget),
+        "prone",
+      ),
     ).toBe(true);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(endTurnTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, endTurnTarget),
         "incapacitated",
       ),
     ).toBe(true);
@@ -1319,11 +1346,14 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
     }
     const resolvedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(resolvedTarget), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedTarget),
+        "prone",
+      ),
     ).toBe(true);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(resolvedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedTarget),
         "incapacitated",
       ),
     ).toBe(false);

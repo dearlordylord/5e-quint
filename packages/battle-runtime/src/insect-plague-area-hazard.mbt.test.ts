@@ -1,4 +1,7 @@
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-insect-plague-area-hazard
@@ -544,7 +547,7 @@ function persistentAreaSaveDamageRuntimeProjection(
         ? deathSaveStateIsDead(target.zeroHpLifecycle.deathSaves)
         : Number(target.hp) === 0,
     targetUnconscious: hasCondition(
-      combatantConditionsApartFromAuras(target),
+      combatantConditions(BATTLE_WITHOUT_AURAS, target),
       "unconscious",
     ),
     concentrationActive,

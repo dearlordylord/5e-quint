@@ -1,5 +1,8 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { attackRollModeForTest } from "./attack-roll-spatial.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
@@ -124,7 +127,10 @@ describe("battle runtime: Stunning Strike", () => {
       Number(targetBefore?.nextEffectOrdinal) + 1,
     );
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "stunned"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "stunned",
+      ),
     ).toBe(true);
     expect(target?.activeEffects).toEqual(
       expect.arrayContaining([
@@ -166,7 +172,7 @@ describe("battle runtime: Stunning Strike", () => {
     }
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(goblinTurnTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, goblinTurnTarget),
         "stunned",
       ),
     ).toBe(true);
@@ -190,7 +196,7 @@ describe("battle runtime: Stunning Strike", () => {
     }
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(monkTurnTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, monkTurnTarget),
         "stunned",
       ),
     ).toBe(false);
@@ -247,7 +253,10 @@ describe("battle runtime: Stunning Strike", () => {
       Number(targetBefore?.nextEffectOrdinal) + 2,
     );
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "stunned"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "stunned",
+      ),
     ).toBe(false);
     expect(effectiveWalkSpeed(resolved.state, target)).toBe(15);
     expect(

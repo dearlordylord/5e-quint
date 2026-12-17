@@ -120,7 +120,7 @@ import { findPresentFamiliarById } from "../spawned-companion-state.ts";
 import { retainedStoredFormForPresentCompanion } from "../companion-stored-form.ts";
 import { spawnedCompanionDisappearedAtZeroHitPointsState } from "../companion-state.ts";
 import type { ZeroHpLifecycle } from "../zero-hp-lifecycle.ts";
-import { removeBattleCombatants } from "./combatant-removal.ts";
+import { removeCombatantsFromBattle } from "./combatant-removal.ts";
 import {
   appliedHitPointMaximumIncreaseAmount,
   effectiveHitPointMaximum,
@@ -307,7 +307,7 @@ export function battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
     const combatant = nextState.combatants.get(combatantId);
     return combatant !== undefined &&
       combatant.concentration !== null &&
-      hasCondition(combatantConditions(state, combatant), "incapacitated")
+      hasCondition(combatantConditions(nextState, combatant), "incapacitated")
       ? breakBattleConcentration(nextState, combatantId)
       : nextState;
   }, state);
@@ -1028,7 +1028,7 @@ function applySpawnedCompanionZeroHitPointDisappearanceAfterDamage(input: {
     creatureTypeOverride: entry.familiar.creatureTypeOverride,
     reactionAvailable: target.reactionAvailable,
   });
-  const removed = removeBattleCombatants({
+  const removed = removeCombatantsFromBattle({
     state: input.state,
     combatantIds: [input.targetId],
   });
@@ -1050,7 +1050,7 @@ function removeInvalidPresentSpawnedCompanionAfterZeroHitPointDamage(input: {
   readonly companionId: CombatantId;
   readonly ownerId: CombatantId;
 }): BattleState {
-  const removed = removeBattleCombatants({
+  const removed = removeCombatantsFromBattle({
     state: input.state,
     combatantIds: [input.companionId],
   });

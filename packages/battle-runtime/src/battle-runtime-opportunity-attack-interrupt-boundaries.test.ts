@@ -1,6 +1,9 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-damage-dice-roll-choice
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   attackDamageUseDecisionFill,
@@ -493,7 +496,7 @@ function startFighterOpportunityAttackAfterMovement(
   const mover = state.combatants.get(moverId);
   const prone =
     mover !== undefined &&
-    hasCondition(combatantConditionsApartFromAuras(mover), "prone");
+    hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, mover), "prone");
   const awaitingOpportunity = resolveBattleSubject({
     state,
     subject: moveSubject,

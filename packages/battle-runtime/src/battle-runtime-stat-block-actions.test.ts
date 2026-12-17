@@ -1,4 +1,7 @@
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-BONUS-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-LEGENDARY-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-ATTACK-PROCEDURE-001 RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001 RAW-STAT-BLOCK-MULTIATTACK-001 RAW-STAT-BLOCK-LIMITED-USAGE-001
 import { statBlockId as parseSharedStatBlockId } from "@dnd/shared/game-facts";
@@ -1092,7 +1095,7 @@ describe("battle runtime: Stat Block actions", () => {
 
     expect(target.hp).toBe(9);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(true);
   });
 
@@ -1125,7 +1128,7 @@ describe("battle runtime: Stat Block actions", () => {
     }
 
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(true);
     expect(
       target.activeEffects.some(
@@ -1154,7 +1157,7 @@ describe("battle runtime: Stat Block actions", () => {
 
     expect(target.hp).toBe(17);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(false);
   });
 
@@ -1176,7 +1179,7 @@ describe("battle runtime: Stat Block actions", () => {
 
     expect(target.hp).toBe(17);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(false);
   });
 
@@ -1195,7 +1198,7 @@ describe("battle runtime: Stat Block actions", () => {
 
     expect(target.hp).toBe(9);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(false);
   });
 

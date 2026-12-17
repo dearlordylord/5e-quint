@@ -1,4 +1,7 @@
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -528,7 +531,8 @@ function webProjection(state: WebRuntimeState): WebRestraintHazardState {
       hazard !== undefined &&
       caster.concentration?.sourceProcedureRef === hazard.sourceProcedureRef &&
       caster.concentration.effectKind === "spellEffect",
-    targetRestrained: combatantConditionsApartFromAuras(target).restrained,
+    targetRestrained: combatantConditions(BATTLE_WITHOUT_AURAS, target)
+      .restrained,
     entrySavedThisTurn:
       hazard?.entrySavedThisTurn.includes(spellTargetId) ?? false,
     startTurnSavedThisTurn:

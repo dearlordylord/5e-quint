@@ -197,7 +197,7 @@ test("active-effect boundary admits only one active shape-shift owner", () => {
 
 test("spell-effect shape-shift reversion removes the active effect and returns true form", () => {
   const state = spellShapeShiftBattle();
-  const result = revertShapeShiftedCombatantToTrueForm(BATTLE_WITHOUT_AURAS, {
+  const result = revertShapeShiftedCombatantToTrueForm({
     state,
     combatantId: spellShapeTargetId,
   });
@@ -260,7 +260,7 @@ test("shape-shift reversion clears the whole owner slot from pre-boundary mixed-
     syntheticSpellShapeShiftEffect,
     replacementSpellShapeShiftEffect,
   ]);
-  const result = revertShapeShiftedCombatantToTrueForm(BATTLE_WITHOUT_AURAS, {
+  const result = revertShapeShiftedCombatantToTrueForm({
     state,
     combatantId: spellShapeTargetId,
   });

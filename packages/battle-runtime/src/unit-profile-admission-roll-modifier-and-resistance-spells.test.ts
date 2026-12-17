@@ -1,5 +1,8 @@
 import { givesCondition } from "./active-effect/condition-ledger.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import {
   battleFrontierInterruptDecisionForState,
   interruptDecisionFill,
@@ -2436,7 +2439,7 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
     const protectedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(protectedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, protectedTarget),
         "poisoned",
       ),
     ).toBe(false);
@@ -2652,7 +2655,10 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
     }
     const savedTarget = requireCombatant(saved.state, spellTargetId);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(savedTarget), "poisoned"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, savedTarget),
+        "poisoned",
+      ),
     ).toBe(false);
     expect(
       savedTarget.activeEffects.some(

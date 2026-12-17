@@ -9141,7 +9141,8 @@
         "packages/battle-runtime/src/character-execution-admission.ts",
         "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
         "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
-        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-lapse.ts"
       ],
       "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a member grant: Immunity to a list of conditions. Battle admits it only when the character also has that feature's aura and adds the grant to that aura. While the aura is active, its origin and the creatures benefiting from it can't be given those conditions, and those they already have don't affect them; the stored conditions are kept and hold again once the creature no longer benefits from the aura. Whether the aura is active reads its origin's conditions apart from auras.",
       "taskRefs": [
@@ -38804,7 +38805,8 @@
             "packages/battle-runtime/src/character-execution-admission.ts",
             "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
             "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
-            "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+            "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-lapse.ts"
           ],
           "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a member grant: Immunity to a list of conditions. Battle admits it only when the character also has that feature's aura and adds the grant to that aura. While the aura is active, its origin and the creatures benefiting from it can't be given those conditions, and those they already have don't affect them; the stored conditions are kept and hold again once the creature no longer benefits from the aura. Whether the aura is active reads its origin's conditions apart from auras.",
           "taskRefs": [
@@ -39137,7 +39139,8 @@
             "packages/battle-runtime/src/character-execution-admission.ts",
             "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
             "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
-            "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+            "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-lapse.ts"
           ],
           "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a member grant: Immunity to a list of conditions. Battle admits it only when the character also has that feature's aura and adds the grant to that aura. While the aura is active, its origin and the creatures benefiting from it can't be given those conditions, and those they already have don't affect them; the stored conditions are kept and hold again once the creature no longer benefits from the aura. Whether the aura is active reads its origin's conditions apart from auras.",
           "taskRefs": [

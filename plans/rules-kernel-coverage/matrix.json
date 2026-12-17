@@ -8300,7 +8300,8 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
         "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
-        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-lapse.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [

@@ -1,5 +1,8 @@
 import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L3SPELL-08-HYPNOTIC-PATTERN-CONTROL-RUNTIME hypnotic_pattern
@@ -453,10 +456,16 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
     }
     const target = requireCombatant(cast.state, spellTargetId);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "charmed",
+      ),
     ).toBe(true);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "incapacitated",
+      ),
     ).toBe(true);
     expect(Number(effectiveWalkSpeed(cast.state, target))).toBe(0);
     expect(target.activeEffects).toEqual([
@@ -618,10 +627,16 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
       effectKind: "spellEffect",
     });
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "charmed",
+      ),
     ).toBe(true);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "incapacitated",
+      ),
     ).toBe(true);
     expect(Number(effectiveWalkSpeed(cast.state, target))).toBe(0);
     expect(
@@ -716,10 +731,16 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
     ]);
     expect(caster.concentration).toBeNull();
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "charmed",
+      ),
     ).toBe(false);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "incapacitated",
+      ),
     ).toBe(false);
     expect(Number(effectiveWalkSpeed(cast.state, target))).toBeGreaterThan(0);
     expect(
@@ -780,10 +801,16 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
       ),
     ).toBe(false);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "charmed",
+      ),
     ).toBe(true);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "incapacitated",
+      ),
     ).toBe(true);
     expect(requireCombatant(damaged, spellCasterId).concentration).toBeNull();
   });
@@ -802,10 +829,16 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
     );
     const target = requireCombatant(concentrationBroken, spellTargetId);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "charmed",
+      ),
     ).toBe(false);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "incapacitated",
+      ),
     ).toBe(false);
     expect(
       Number(effectiveWalkSpeed(concentrationBroken, target)),
@@ -858,10 +891,16 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
       throw new Error("Expected Hypnotic Pattern target after duration tick.");
     }
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "charmed",
+      ),
     ).toBe(false);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "incapacitated",
+      ),
     ).toBe(false);
     expect(
       Number(
@@ -967,10 +1006,16 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
       ),
     ).toBe(false);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "charmed",
+      ),
     ).toBe(true);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "incapacitated",
+      ),
     ).toBe(true);
   });
 
@@ -1072,10 +1117,16 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
     }
     const target = requireCombatant(shaken.state, spellTargetId);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "charmed",
+      ),
     ).toBe(false);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "incapacitated",
+      ),
     ).toBe(false);
     expect(Number(effectiveWalkSpeed(shaken.state, target))).toBeGreaterThan(0);
     expect(target.activeEffects).toEqual([]);

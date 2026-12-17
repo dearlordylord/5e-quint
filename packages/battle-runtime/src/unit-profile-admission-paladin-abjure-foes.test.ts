@@ -1,4 +1,7 @@
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -306,13 +309,13 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
     expect(resolved.currentTurnResources.actionResources).toHaveLength(0);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(failedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, failedTarget),
         "frightened",
       ),
     ).toBe(true);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(savedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, savedTarget),
         "frightened",
       ),
     ).toBe(false);
@@ -363,7 +366,7 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
     const damagedTarget = requireCombatant(damaged, spellTargetId);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(damagedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, damagedTarget),
         "frightened",
       ),
     ).toBe(false);

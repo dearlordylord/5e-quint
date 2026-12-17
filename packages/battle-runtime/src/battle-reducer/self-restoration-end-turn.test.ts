@@ -1,6 +1,9 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.SELF_RESTORATION_END_TURN
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.self-restoration-end-turn
-import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { Round, classLevel, difficultyClass } from "@dnd/shared/types";
@@ -171,10 +174,16 @@ test.each(["spell", "feature"] as const)(
       const actor = settled.state.combatants.get(fighterId);
       if (actor === undefined) throw new Error("Expected the outgoing actor.");
       expect(
-        hasCondition(combatantConditionsApartFromAuras(actor), "poisoned"),
+        hasCondition(
+          combatantConditions(BATTLE_WITHOUT_AURAS, actor),
+          "poisoned",
+        ),
       ).toBe(false);
       expect(
-        hasCondition(combatantConditionsApartFromAuras(actor), "charmed"),
+        hasCondition(
+          combatantConditions(BATTLE_WITHOUT_AURAS, actor),
+          "charmed",
+        ),
       ).toBe(true);
       expect(actor.activeEffects).toEqual([]);
     }
@@ -217,7 +226,7 @@ test("admits the installed Self-Restoration Unit into an ordinary End Turn choic
   if (after === undefined || before === undefined) {
     throw new Error("Expected the Monk before and after End Turn.");
   }
-  expect(combatantConditionsApartFromAuras(after)).toEqual(
-    combatantConditionsApartFromAuras(before),
+  expect(combatantConditions(BATTLE_WITHOUT_AURAS, after)).toEqual(
+    combatantConditions(BATTLE_WITHOUT_AURAS, before),
   );
 });

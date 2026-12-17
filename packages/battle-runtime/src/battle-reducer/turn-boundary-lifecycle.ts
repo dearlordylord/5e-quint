@@ -14,6 +14,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bardic-inspiration-failed-d20-test
 import {
   battleCreatureWithActiveEffects,
+  combatantConditionsApartFromAuras,
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
 import {
@@ -5147,8 +5148,11 @@ function seededSelfRestorationChoice(
   )?.procedureRef;
   if (sourceProcedureRef === undefined) return undefined;
   const { actorId, round } = sourceTurn;
+  // A condition an aura suppresses is still on the creature, so it can be
+  // removed.
+  const stored = combatantConditionsApartFromAuras(actor);
   const conditions = SELF_RESTORATION_CONDITIONS.filter((condition) =>
-    hasCondition(combatantConditions(resolution.state, actor), condition),
+    hasCondition(stored, condition),
   );
   if (!isReadonlyArrayNonEmpty(conditions)) return undefined;
   const choiceKey = JSON.stringify([
@@ -5514,7 +5518,7 @@ function resolveSeededSelfRestorationChoice(
     target === undefined
       ? []
       : SELF_RESTORATION_CONDITIONS.filter((condition) =>
-          hasCondition(combatantConditions(state, target), condition),
+          hasCondition(combatantConditionsApartFromAuras(target), condition),
         );
   if (!isReadonlyArrayNonEmpty(current)) {
     return fills.length === 0

@@ -1,5 +1,8 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.open-hand-technique
 import { describe, expect, test } from "vitest";
@@ -143,10 +146,13 @@ describe("battle runtime: Open Hand Technique", () => {
     if (target === undefined) throw new Error("Expected Open Hand target.");
     // Topple ran on the target Stunning Strike left, so both effects stand.
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "stunned"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "stunned",
+      ),
     ).toBe(true);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(true);
     // The point checks every decision's choice before asking for one: a bad
     // Open Hand choice is invalid while Stunning Strike's decision is still
@@ -205,7 +211,7 @@ describe("battle runtime: Open Hand Technique", () => {
 
     expect(resolved.shovePushes).toBeUndefined();
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(false);
     expect(target.activeEffects).not.toEqual(
       expect.arrayContaining([
@@ -262,7 +268,10 @@ describe("battle runtime: Open Hand Technique", () => {
     );
     expect(failure.resolved.shovePushes).toEqual([shorterLegalPush]);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(failure.target), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, failure.target),
+        "prone",
+      ),
     ).toBe(false);
   });
 
@@ -345,12 +354,18 @@ describe("battle runtime: Open Hand Technique", () => {
   test("Topple validates the Dexterity save and applies Prone only on failure", () => {
     const success = resolveOpenHandSave("applyConditionOnFailedSave", true);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(success.target), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, success.target),
+        "prone",
+      ),
     ).toBe(false);
 
     const failure = resolveOpenHandSave("applyConditionOnFailedSave", false);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(failure.target), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, failure.target),
+        "prone",
+      ),
     ).toBe(true);
     expect(failure.resolved.shovePushes).toBeUndefined();
   });

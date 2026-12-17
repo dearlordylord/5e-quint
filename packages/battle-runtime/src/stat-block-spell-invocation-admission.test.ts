@@ -2,7 +2,10 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
 import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { statBlockSpellInvocationAdmissionPlan } from "./stat-block-spell-invocation-admission-plan.ts";
 import { statBlockSpellcastingGroupOrdinal } from "./identity.ts";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
@@ -418,10 +421,16 @@ describe("Stat Block invocation production admission", () => {
     if (caster?.origin.kind !== "statBlock" || other === undefined)
       throw new Error("Expected both combatants after the cast");
     expect(
-      hasCondition(combatantConditionsApartFromAuras(caster), "invisible"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, caster),
+        "invisible",
+      ),
     ).toBe(true);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(other), "invisible"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, other),
+        "invisible",
+      ),
     ).toBe(false);
     expect(caster.concentration).toMatchObject({
       sourceProcedureRef: cast.subject.procedureRef,
@@ -522,7 +531,10 @@ describe("Stat Block invocation production admission", () => {
       ),
     );
     expect(
-      hasCondition(combatantConditionsApartFromAuras(endedCaster), "invisible"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, endedCaster),
+        "invisible",
+      ),
     ).toBe(false);
   });
 
@@ -636,10 +648,16 @@ describe("Stat Block invocation production admission", () => {
     if (caster === undefined || other === undefined)
       throw new Error("Expected both synthetic combatants after the cast");
     expect(
-      hasCondition(combatantConditionsApartFromAuras(caster), "invisible"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, caster),
+        "invisible",
+      ),
     ).toBe(true);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(other), "invisible"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, other),
+        "invisible",
+      ),
     ).toBe(false);
     expect(resolved.snapshot.turn.bonusActionQuotaAvailable).toBe(false);
   });

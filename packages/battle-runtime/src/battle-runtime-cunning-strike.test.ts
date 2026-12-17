@@ -16,7 +16,10 @@ import {
   battleProcedureExecutionRefForSpellHoleForTest,
 } from "./battle-runtime.test-support.ts";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleObjectId } from "./identity.ts";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
@@ -505,7 +508,7 @@ describe("battle runtime: Cunning Strike", () => {
     }
 
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(true);
   });
 
@@ -726,7 +729,7 @@ describe("battle runtime: Cunning Strike", () => {
     }
 
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(true);
     expect(target.concentration).not.toBeNull();
   });
@@ -856,7 +859,7 @@ describe("battle runtime: Cunning Strike", () => {
     const target = resolved.state.combatants.get(goblinId);
     if (target === undefined) throw new Error("Expected Trip target.");
     expect(
-      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
     ).toBe(true);
   });
 
@@ -1049,7 +1052,7 @@ describe("battle runtime: Cunning Strike", () => {
     }
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(poisonedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, poisonedTarget),
         "poisoned",
       ),
     ).toBe(true);
@@ -1108,7 +1111,7 @@ describe("battle runtime: Cunning Strike", () => {
     }
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(maintainedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, maintainedTarget),
         "poisoned",
       ),
     ).toBe(true);
@@ -1143,7 +1146,7 @@ describe("battle runtime: Cunning Strike", () => {
     }
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(recoveredTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, recoveredTarget),
         "poisoned",
       ),
     ).toBe(false);
@@ -1583,7 +1586,10 @@ describe("battle runtime: a failed Cunning Strike save opens a saveFailed window
     const goblin = failed.state.combatants.get(goblinId);
     expect(
       goblin !== undefined &&
-        hasCondition(combatantConditionsApartFromAuras(goblin), "poisoned"),
+        hasCondition(
+          combatantConditions(BATTLE_WITHOUT_AURAS, goblin),
+          "poisoned",
+        ),
     ).toBe(true);
   });
 
@@ -2104,9 +2110,9 @@ function expectStagedTripResumeSingleAppliesDamage(
   if (target === undefined) {
     throw new Error("Expected Cunning Strike staged target.");
   }
-  expect(hasCondition(combatantConditionsApartFromAuras(target), "prone")).toBe(
-    true,
-  );
+  expect(
+    hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone"),
+  ).toBe(true);
   return staged.state;
 }
 
@@ -2513,7 +2519,7 @@ function goblinProne(state: BattleState): boolean {
   const goblin = state.combatants.get(goblinId);
   return (
     goblin !== undefined &&
-    hasCondition(combatantConditionsApartFromAuras(goblin), "prone")
+    hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, goblin), "prone")
   );
 }
 

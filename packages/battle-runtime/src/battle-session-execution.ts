@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
+import { battleAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
 import { battleBlindsightForContext } from "./creature-perception-communication.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
@@ -963,7 +964,23 @@ function resolveBattleSubjectFillsWithInterruptRoute(
       )
     : mechanical;
   const routeEvents = battleReducerRouteForResolution(admission.input, result);
-  return routeEvents === undefined ? result : { ...result, routeEvents };
+  const routed =
+    routeEvents === undefined ? result : { ...result, routeEvents };
+  return resultAfterEmanationAuraSuppressionLapses(input.state, routed);
+}
+
+// A subject can end an aura's cover (a new report, or its Paladin becoming
+// Incapacitated or leaving): the creatures it no longer shields from a stored
+// Incapacitated lose their Concentration and grapples.
+function resultAfterEmanationAuraSuppressionLapses(
+  before: BattleState,
+  result: BattleResolutionResult,
+): BattleResolutionResult {
+  if (result.tag !== "resolved") return result;
+  const state = battleAfterEmanationAuraSuppressionLapses(before, result.state);
+  return state === result.state
+    ? result
+    : { ...result, state, snapshot: snapshotBattle(state) };
 }
 
 function resolveSubjectMechanicalContinuation(input: {

@@ -1,5 +1,8 @@
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-hideous-laughter-repeat-save-lifecycle
@@ -277,11 +280,14 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     const resolvedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(resolvedTarget.hp).toBe(Hp(16));
     expect(
-      hasCondition(combatantConditionsApartFromAuras(resolvedTarget), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedTarget),
+        "prone",
+      ),
     ).toBe(false);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(resolvedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedTarget),
         "incapacitated",
       ),
     ).toBe(false);
@@ -440,11 +446,14 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     const resolvedCaster = requireCombatant(resolved.state, spellCasterId);
     expect(resolvedCaster.hp).toBe(Hp(4));
     expect(
-      hasCondition(combatantConditionsApartFromAuras(resolvedCaster), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedCaster),
+        "prone",
+      ),
     ).toBe(false);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(resolvedCaster),
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedCaster),
         "incapacitated",
       ),
     ).toBe(false);
@@ -667,13 +676,13 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     );
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(staleResultTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, staleResultTarget),
         "prone",
       ),
     ).toBe(true);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(staleResultTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, staleResultTarget),
         "incapacitated",
       ),
     ).toBe(true);
@@ -704,11 +713,14 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     const resolvedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(resolvedTarget.hp).toBe(Hp(12));
     expect(
-      hasCondition(combatantConditionsApartFromAuras(resolvedTarget), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedTarget),
+        "prone",
+      ),
     ).toBe(false);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(resolvedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedTarget),
         "incapacitated",
       ),
     ).toBe(false);
@@ -898,11 +910,14 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     const resolvedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(resolvedTarget.hp).toBe(Hp(11));
     expect(
-      hasCondition(combatantConditionsApartFromAuras(resolvedTarget), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedTarget),
+        "prone",
+      ),
     ).toBe(false);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(resolvedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedTarget),
         "incapacitated",
       ),
     ).toBe(false);
@@ -1041,11 +1056,14 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
     const resolvedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(resolvedTarget.hp).toBe(Hp(16));
     expect(
-      hasCondition(combatantConditionsApartFromAuras(resolvedTarget), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedTarget),
+        "prone",
+      ),
     ).toBe(false);
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(resolvedTarget),
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedTarget),
         "incapacitated",
       ),
     ).toBe(false);

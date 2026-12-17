@@ -2,7 +2,10 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt stat-block.spell-invocation.restricted-self-only-at-will-condition
 import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { isDeepStrictEqual } from "node:util";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { CastingTimeSchema } from "@dnd/surface/surface/schema";
@@ -426,11 +429,11 @@ function startReplay() {
       ),
       bonusAvailable: turn.bonusActionQuotaAvailable,
       casterInvisible: hasCondition(
-        combatantConditionsApartFromAuras(caster),
+        combatantConditions(BATTLE_WITHOUT_AURAS, caster),
         "invisible",
       ),
       otherInvisible: hasCondition(
-        combatantConditionsApartFromAuras(other),
+        combatantConditions(BATTLE_WITHOUT_AURAS, other),
         "invisible",
       ),
       sourceMatches:

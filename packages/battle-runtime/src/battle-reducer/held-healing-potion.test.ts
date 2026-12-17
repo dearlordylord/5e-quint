@@ -11,7 +11,10 @@ import {
 } from "@dnd/surface/surface/unit-catalog";
 import { Result, Schema } from "effect";
 import { expect, test } from "vitest";
-import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./combatant-conditions.ts";
 import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import {
   battleId,
@@ -103,7 +106,7 @@ test("the held potion rejects foreign evidence and restores a living recipient a
     throw new Error("Expected the living recipient.");
   expect(
     hasCondition(
-      combatantConditionsApartFromAuras(openingRecipient),
+      combatantConditions(BATTLE_WITHOUT_AURAS, openingRecipient),
       "unconscious",
     ),
   ).toBe(true);
@@ -170,7 +173,10 @@ test("the held potion rejects foreign evidence and restores a living recipient a
   if (recipient === undefined) throw new Error("Expected the recipient.");
   expect(recipient.hp).toBe(5);
   expect(
-    hasCondition(combatantConditionsApartFromAuras(recipient), "unconscious"),
+    hasCondition(
+      combatantConditions(BATTLE_WITHOUT_AURAS, recipient),
+      "unconscious",
+    ),
   ).toBe(false);
   const actor = settled.session.state.combatants.get(actorId);
   if (!isCharacterBattleCreatureState(actor))

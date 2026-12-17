@@ -2695,7 +2695,7 @@ function applyMovablePersistentAreaShapeShiftRider(input: {
   if (input.saveSucceeded) {
     return input.state;
   }
-  const reversion = revertShapeShiftedCombatantToTrueForm(input.state, {
+  const reversion = revertShapeShiftedCombatantToTrueForm({
     state: input.state,
     combatantId: input.targetId,
   });

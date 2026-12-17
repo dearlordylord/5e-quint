@@ -1,22 +1,33 @@
 import type { ConditionState } from "@dnd/shared-algebras/conditions-algebra";
-export { BATTLE_WITHOUT_AURAS } from "./battle-reducer/combatant-conditions.ts";
 import { type ConditionLedgerCreature } from "./active-effect/condition-ledger.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
+import type { BattleCreatureState } from "./battle-state-execution.ts";
+
+export { BATTLE_WITHOUT_AURAS } from "./battle-reducer/combatant-conditions.ts";
+
+type TestConditionCreature = ConditionLedgerCreature &
+  Pick<BattleCreatureState, "combatantId">;
 
 /** A creature's conditions, or `undefined` when the battle has no such creature. */
 export function optionalCombatantConditions(
-  creature: ConditionLedgerCreature | undefined,
+  creature: TestConditionCreature | undefined,
 ): ConditionState | undefined {
   return creature === undefined
     ? undefined
-    : combatantConditionsApartFromAuras(creature);
+    : combatantConditions(BATTLE_WITHOUT_AURAS, creature);
 }
 
 /** A creature with its conditions alongside, for matching a creature's whole state in a test. */
-export function withDerivedConditions<Creature extends ConditionLedgerCreature>(
+export function withDerivedConditions<Creature extends TestConditionCreature>(
   creature: Creature | undefined,
 ): (Creature & { readonly conditions: ConditionState }) | undefined {
   return creature === undefined
     ? undefined
-    : { ...creature, conditions: combatantConditionsApartFromAuras(creature) };
+    : {
+        ...creature,
+        conditions: combatantConditions(BATTLE_WITHOUT_AURAS, creature),
+      };
 }

@@ -43,7 +43,7 @@ function retiredExecutionScopeOwnership(
       };
 }
 
-export function removeBattleCombatants(input: {
+export function removeCombatantsFromBattle(input: {
   readonly state: BattleState;
   readonly combatantIds: readonly CombatantId[];
 }): Result.Result<BattleState, BattleStateInitIssue> {

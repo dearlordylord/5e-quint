@@ -1,4 +1,7 @@
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-MISSING-CALM-EMOTIONS calm_emotions
@@ -230,7 +233,7 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
       restoredTarget === undefined
         ? false
         : hasCondition(
-            combatantConditionsApartFromAuras(restoredTarget),
+            combatantConditions(BATTLE_WITHOUT_AURAS, restoredTarget),
             "charmed",
           ),
     ).toBe(true);
@@ -238,7 +241,7 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
       restoredTarget === undefined
         ? false
         : hasCondition(
-            combatantConditionsApartFromAuras(restoredTarget),
+            combatantConditions(BATTLE_WITHOUT_AURAS, restoredTarget),
             "frightened",
           ),
     ).toBe(true);
@@ -467,7 +470,7 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
 
     const declined = declineTargetReadiedSpellAfterFailedSave(awaitingReaction);
     const target = requireCombatant(declined.state, spellTargetId);
-    expect(combatantConditionsApartFromAuras(target)).toEqual(
+    expect(combatantConditions(BATTLE_WITHOUT_AURAS, target)).toEqual(
       expect.not.objectContaining({ charmed: true, frightened: true }),
     );
     expect(target.activeEffects).toEqual(

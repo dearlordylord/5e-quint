@@ -11,13 +11,18 @@
 // way.").
 import { describe, expect, test } from "vitest";
 import { Result } from "effect";
-import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import {
+  hasCondition,
+  isIncapacitated,
+} from "@dnd/shared-algebras/conditions-algebra";
 import type { BattleCreatureInit } from "./battle-init.ts";
 import type { BattleState } from "./battle-state-execution.ts";
 import {
   applyCondition,
+  battleProcedureExecutionRefForTest,
   characterSeed,
   resolveBattleSubject,
+  skeletonId,
   supportedBattleUnitRef,
   testBattleCreatureStateWithConditions,
   testCharacterD20Statistics,
@@ -25,13 +30,20 @@ import {
   wizardVsSkeletonBattle,
 } from "./battle-runtime.test-support.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
-import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import {
   conditionApplicationPreventedByConditionImmunity,
   conditionApplicationPreventedByFeatureImmunity,
 } from "./battle-reducer/spell-condition-effects-helpers.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { combatantId } from "./identity.ts";
+import { unitId } from "@dnd/shared/game-facts";
+import { allocateBattleEffectOccurrenceForCreature } from "./effect-execution-ref.ts";
+import { removeBattleCombatants } from "./battle-reducer/api-lifecycle.ts";
+import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
+import { difficultyClass, movementFeet } from "@dnd/shared/types";
 import {
   charmPersonUnitId,
   spellCasterId,
@@ -147,6 +159,10 @@ function withCondition(
   };
 }
 
+function conditionsOf(state: BattleState, id: typeof paladinId) {
+  return combatantConditions(state, requireCombatant(state, id));
+}
+
 function has(
   state: BattleState,
   id: typeof paladinId,
@@ -179,7 +195,7 @@ describe("Aura of Courage and Aura of Devotion", () => {
     ).toEqual<readonly BattleUnitSupportProfile[]>([
       {
         kind: "emanationAuraMemberGrant",
-        auraUnitId: "paladin_aura_of_protection",
+        auraUnitId: unitId("paladin_aura_of_protection"),
         grant: { kind: "conditionImmunity", conditions: ["frightened"] },
       },
     ]);
@@ -190,7 +206,7 @@ describe("Aura of Courage and Aura of Devotion", () => {
     ).toEqual<readonly BattleUnitSupportProfile[]>([
       {
         kind: "emanationAuraMemberGrant",
-        auraUnitId: "paladin_aura_of_protection",
+        auraUnitId: unitId("paladin_aura_of_protection"),
         grant: { kind: "conditionImmunity", conditions: ["charmed"] },
       },
     ]);
@@ -211,7 +227,10 @@ describe("Aura of Courage and Aura of Devotion", () => {
     // leaves the aura.
     expect(
       hasCondition(
-        combatantConditionsApartFromAuras(requireCombatant(inside, allyId)),
+        combatantConditions(
+          BATTLE_WITHOUT_AURAS,
+          requireCombatant(inside, allyId),
+        ),
         "frightened",
       ),
     ).toBe(true);
@@ -311,5 +330,74 @@ describe("Aura of Courage and Aura of Devotion", () => {
     };
     expect(charmed([])).toBe(true);
     expect(charmed([devotionUnit])).toBe(false);
+  });
+
+  test("a Charm that Incapacitates has no effect in the aura, and its return ends Concentration and grapples", () => {
+    const hypnotized = (state: BattleState): BattleState => {
+      const ally = requireCombatant(state, allyId);
+      const allocation = allocateBattleEffectOccurrenceForCreature({
+        owner: ally,
+        effect: {
+          kind: "condition",
+          sourceProcedureRef:
+            battleProcedureExecutionRefForTest("aura-hypnotic"),
+          sourceCombatantId: skeletonId,
+          conditions: ["charmed"],
+          end: {
+            kind: "shake",
+            shakerReach: "physicalReach",
+            followUpSave: null,
+          },
+          turnStartDamage: null,
+          turnRestriction: null,
+          speed: { kind: "zeroWhileCharmed" },
+          expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+        },
+      });
+      return {
+        ...state,
+        combatants: new Map(state.combatants).set(allyId, {
+          ...allocation.owner,
+          activeEffects: [...allocation.owner.activeEffects, allocation.effect],
+        }),
+      };
+    };
+    const outside = hypnotized(auraBattle());
+    expect(isIncapacitated(conditionsOf(outside, allyId))).toBe(true);
+    const inside = reported(outside, paladinId, [allyId]);
+    expect(isIncapacitated(conditionsOf(inside, allyId))).toBe(false);
+    // While shielded, the ally concentrates and grapples the Skeleton.
+    const acting: BattleState = {
+      ...inside,
+      combatants: new Map(inside.combatants).set(allyId, {
+        ...requireCombatant(inside, allyId),
+        concentration: {
+          sourceProcedureRef:
+            battleProcedureExecutionRefForTest("aura-concentration"),
+          effectKind: "spellEffect",
+        },
+      }),
+      grapples: [
+        {
+          grapplerId: allyId,
+          targetId: skeletonId,
+          escapeDc: difficultyClass(13),
+          reachFeet: movementFeet(5),
+          hand: "left",
+        },
+      ],
+    };
+    const left = reported(acting, paladinId, []);
+    expect(isIncapacitated(conditionsOf(left, allyId))).toBe(true);
+    expect(requireCombatant(left, allyId).concentration).toBeNull();
+    expect(left.grapples).toEqual([]);
+    // The Paladin leaving the battle ends the aura's cover the same way.
+    const removed = removeBattleCombatants({
+      state: acting,
+      combatantIds: [paladinId],
+    });
+    if (Result.isFailure(removed)) throw new Error("Expected the removal.");
+    expect(requireCombatant(removed.success, allyId).concentration).toBeNull();
+    expect(removed.success.grapples).toEqual([]);
   });
 });

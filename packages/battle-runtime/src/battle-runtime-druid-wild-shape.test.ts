@@ -4320,7 +4320,7 @@ test("shared shape-shift owner projects and reverts active Wild Shape", () => {
     reversionOwner: { kind: "druidWildShapeActiveEffect" },
   });
 
-  const result = revertShapeShiftedCombatantToTrueForm(BATTLE_WITHOUT_AURAS, {
+  const result = revertShapeShiftedCombatantToTrueForm({
     state: assumed.state,
     combatantId: druidId,
   });
@@ -4342,7 +4342,7 @@ test("shared shape-shift owner projects and reverts active Wild Shape", () => {
 test("shape-shift reversion reports a missing combatant distinctly", () => {
   const initial = druidWildShapeBattle();
   const missingId = combatantId("missing-shape-shift-combatant");
-  const result = revertShapeShiftedCombatantToTrueForm(BATTLE_WITHOUT_AURAS, {
+  const result = revertShapeShiftedCombatantToTrueForm({
     state: initial,
     combatantId: missingId,
   });

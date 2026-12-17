@@ -1,4 +1,7 @@
-import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
@@ -150,11 +153,14 @@ function opening() {
   );
   const monk = requireCombatant(state, spellTargetId);
   expect(monk.hp).toBe(Hp(24));
-  expect(hasCondition(combatantConditionsApartFromAuras(monk), "prone")).toBe(
-    true,
-  );
   expect(
-    hasCondition(combatantConditionsApartFromAuras(monk), "incapacitated"),
+    hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, monk), "prone"),
+  ).toBe(true);
+  expect(
+    hasCondition(
+      combatantConditions(BATTLE_WITHOUT_AURAS, monk),
+      "incapacitated",
+    ),
   ).toBe(true);
   expect(
     requireCombatant(state, laughterCasterId).concentration?.sourceProcedureRef,
@@ -345,13 +351,19 @@ test.each(["damageFirst", "repeatFirst"] as const)(
     expect(monk.hp).toBe(Hp(20));
     expect(monk.activeEffects).toEqual([]);
     expect(
-      hasCondition(combatantConditionsApartFromAuras(monk), "frightened"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, monk),
+        "frightened",
+      ),
     ).toBe(false);
-    expect(hasCondition(combatantConditionsApartFromAuras(monk), "prone")).toBe(
-      false,
-    );
     expect(
-      hasCondition(combatantConditionsApartFromAuras(monk), "incapacitated"),
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, monk), "prone"),
+    ).toBe(false);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, monk),
+        "incapacitated",
+      ),
     ).toBe(false);
     expect(
       requireCombatant(stateAfter, laughterCasterId).concentration,

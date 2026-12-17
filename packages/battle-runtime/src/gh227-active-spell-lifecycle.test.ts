@@ -1,5 +1,8 @@
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
-import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-save-gated-condition-immunity spell.invocation-web-restraint-hazard spell.readied-action-time-spell
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SAVE_GATED_CONDITION_LIFECYCLE BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE BATTLE.SPELL.READIED_RESPONSE_PROCEDURE
@@ -84,7 +87,7 @@ describe("GH-227 active spell lifecycle coverage", () => {
     }
 
     const target = requireCombatant(resolved.state, spellTargetId);
-    expect(combatantConditionsApartFromAuras(target)).toMatchObject({
+    expect(combatantConditions(BATTLE_WITHOUT_AURAS, target)).toMatchObject({
       charmed: false,
       frightened: false,
     });
