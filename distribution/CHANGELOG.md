@@ -11,7 +11,7 @@
   of Protection (level 6) and Aura Expansion (level 18, 30 feet) are installed
   and supported in battle. The battle doesn't measure Emanations: the
   `reportEmanationAuraMembers` runtime command (MCP tool
-  `report_aura_members`), offered as a table event act, reports the creatures
+  `report_aura_members`), offered between subjects, reports the creatures
   that benefit from an aura, and reporting a creature in one Paladin's aura
   removes it from another's (ASSUMPTIONS.md A97). A Paladin benefits from its
   own aura unless reported in another. Saving throw, Concentration and death

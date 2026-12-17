@@ -553,8 +553,7 @@ const INTERRUPT_COMMAND_REQUIRES_CHECKPOINT = {
   retaliationAttack: true,
 } as const satisfies Record<BattleInterruptSubject["command"], boolean>;
 
-// Table reports that change no pending procedure: the table may make them
-// while an interrupt is open, and they leave its checkpoint as it is.
+// Table reports: facts the table tells the battle, which settle at once.
 const TABLE_REPORT_COMMANDS = [
   "reportReadyTrigger",
   "reportEmanationAuraMembers",
@@ -605,7 +604,10 @@ function interruptSubjectRequiresCheckpoint(
     (input.state.interruptStack.length > 0 || commandRequiresCheckpoint) &&
     options.interruptRouteOptions.replayingInterruptedProcedure !== true &&
     options.readiedActionActorId === undefined &&
-    !isTableReportSubject(subject)
+    !(
+      subject.tag === "runtimeCommand" &&
+      subject.command === "reportReadyTrigger"
+    )
   );
 }
 

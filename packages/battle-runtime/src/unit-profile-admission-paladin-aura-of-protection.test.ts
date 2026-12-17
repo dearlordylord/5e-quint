@@ -17,6 +17,7 @@ import {
   concentrationSavingThrowHole,
   deathSavingThrowHole,
 } from "./battle-reducer/damage-apply.ts";
+import { removeBattleCombatants } from "./battle-reducer/combatant-removal.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import type { BattleState } from "./battle-state-execution.ts";
 import type { BattleProcedureExecutionRef } from "./identity.ts";
@@ -140,6 +141,12 @@ function reported(
   const result = report(state, originId, memberIds);
   if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
   return result.state;
+}
+
+function removed(state: BattleState, id: typeof paladinId): BattleState {
+  const result = removeBattleCombatants({ state, combatantIds: [id] });
+  if (Result.isFailure(result)) throw new Error("Expected the removal.");
+  return result.success;
 }
 
 function auraBonuses(state: BattleState, creatureId: typeof paladinId) {
@@ -398,7 +405,54 @@ describe("Aura of Protection", () => {
         paladinId,
         [allyId],
         battleProcedureExecutionRefForTest("aura-missing"),
-      ).tag,
-    ).toBe("invalid");
+      ),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+  });
+
+  test("removing the Paladin or a member drops it from the aura", () => {
+    const { state } = auraBattle({ secondPaladinCha: 12 });
+    const withMembers = reported(
+      reported(state, paladinId, [allyId]),
+      secondPaladinId,
+      [skeletonId],
+    );
+    const allyRemoved = removed(withMembers, allyId);
+    expect(allyRemoved.emanationAuraMembers).toEqual([
+      {
+        originId: secondPaladinId,
+        auraRef: auraRefOf(allyRemoved, secondPaladinId),
+        memberIds: [skeletonId],
+      },
+    ]);
+    const paladinRemoved = removed(withMembers, secondPaladinId);
+    expect(snapshotBattle(paladinRemoved).emanationAuras).toMatchObject([
+      { originId: paladinId, memberIds: [allyId] },
+    ]);
+    expect(auraBonuses(paladinRemoved, skeletonId)).toEqual([]);
+    expect(auraBonuses(paladinRemoved, allyId)).toEqual([
+      { from: paladinId, amount: 3 },
+    ]);
+  });
+
+  test("discovery offers the report only between subjects", () => {
+    const session = auraBattle();
+    const pending = resolveBattleSubject({
+      session,
+      subject: magicSubject("acid_splash"),
+      fills: [],
+    });
+    if (pending.tag !== "needsHoles") throw new Error(pending.tag);
+    expect(pending.state.subjectResolutionPhase.kind).toBe(
+      "subjectContinuation",
+    );
+    expect(
+      discoverBattleActs(
+        battleRuntimeSessionForTest({ ...session, state: pending.state }),
+      ).some(
+        (act) =>
+          act.subject.tag === "runtimeCommand" &&
+          act.subject.command === "reportEmanationAuraMembers",
+      ),
+    ).toBe(false);
   });
 });

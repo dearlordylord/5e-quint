@@ -711,14 +711,17 @@ function discoverBattleActsWithoutRouteEvents(
   const actorId = currentActorId(state);
   const hasOpenStatBlockMultiattackDispatch =
     currentActorHasOpenStatBlockMultiattackDispatch(state);
+  const interruptTableEventActs = reportReadyTriggerActs(state, actorId);
+  if (state.interruptStack.length > 0) return interruptTableEventActs;
+  if (state.subjectResolutionPhase.kind === "subjectContinuation") {
+    return interruptTableEventActs;
+  }
+  // Aura members are reported only between subjects: a report changes the
+  // bonuses that holes already offered would show.
   const tableEventActs = [
-    ...reportReadyTriggerActs(state, actorId),
+    ...interruptTableEventActs,
     ...reportEmanationAuraMembersActs(state, actorId),
   ];
-  if (state.interruptStack.length > 0) return tableEventActs;
-  if (state.subjectResolutionPhase.kind === "subjectContinuation") {
-    return tableEventActs;
-  }
   const acts: BattleActDiscoveryCandidate[] =
     hasOpenStatBlockMultiattackDispatch
       ? [...tableEventActs]

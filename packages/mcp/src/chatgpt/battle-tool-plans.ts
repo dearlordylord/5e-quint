@@ -227,7 +227,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   report_aura_members: {
     family: "events",
     description:
-      "Use when the creatures that benefit from a creature's aura change, such as Aura of Protection. Report every creature besides the aura's owner that is in the aura and benefits from it; a creature in several auras of one feature is reported for only the one it chooses. Report none when no other creature benefits.",
+      "Use when the creatures that benefit from a creature's aura change, such as Aura of Protection. Report every creature besides the aura's owner that is in the aura and benefits from it; a creature in several auras of one feature is reported for only the one it chooses. Report none when no other creature benefits. Report between actions, before a save the aura reaches.",
   },
   report_ready_trigger: {
     family: "events",

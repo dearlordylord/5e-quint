@@ -63,9 +63,9 @@ function memberIdsIssue(
 
 /**
  * Record the members the table reports for an aura, each of which then
- * benefits from no other aura of that feature. The report changes no pending
- * procedure, so it keeps the battle's turn and any open interrupt or
- * continuation as they are.
+ * benefits from no other aura of that feature. Discovery offers the report
+ * only between subjects, since it changes the bonuses an offered hole shows;
+ * it keeps the battle's turn as it is.
  */
 export function resolveEmanationAuraMembersReport(
   input: BattleResolutionInputForSubject<ReportEmanationAuraMembersSubject>,

@@ -12,6 +12,7 @@
 // creature chooses which aura while in them.") and "Aura Expansion" ("Your
 // Aura of Protection is now a 30-foot Emanation."); rules-glossary.md,
 // "Emanation [Area of Effect]".
+import { Schema } from "effect";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { MovementFeet } from "@dnd/shared/types";
 import { combatantConditions } from "../active-effect/condition-ledger.ts";
@@ -26,7 +27,10 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { combatantD20AbilityModifier } from "./druid-wild-shape.ts";
-import type { EmanationAura } from "./procedure-execution-codecs.ts";
+import {
+  EmanationAuraSchema,
+  type EmanationAura,
+} from "./procedure-execution-codecs.ts";
 import { d20RollModifierTerms } from "./d20-roll-modifier-terms.ts";
 
 /** One Emanation aura a creature has, at its current size. */
@@ -119,32 +123,16 @@ export function emanationAuraIsActive(
   return origin !== undefined && !isIncapacitated(combatantConditions(origin));
 }
 
-// Whether two auras are auras of one feature, so a creature benefits from
-// only one of them: auras that let a creature benefit from one aura of their
-// feature and grant the same things.
+const equivalentEmanationAuras = Schema.toEquivalence(EmanationAuraSchema);
+
+// Whether two auras are auras of one feature, of which a creature benefits
+// from only one: battle execution carries no feature identity, so auras of one
+// feature are those with the same authored facts.
 function sameEmanationAuraFeature(
   first: BattleEmanationAuraOccurrence,
   second: BattleEmanationAuraOccurrence,
 ): boolean {
-  const a = first.aura;
-  const b = second.aura;
-  return (
-    a.overlap === "oneAuraOfThisFeature" &&
-    b.overlap === "oneAuraOfThisFeature" &&
-    a.members === b.members &&
-    a.inactiveWhileOriginHas === b.inactiveWhileOriginHas &&
-    a.memberGrants.length === b.memberGrants.length &&
-    a.memberGrants.every((grant, index) => {
-      const other = b.memberGrants[index];
-      return (
-        other !== undefined &&
-        grant.kind === other.kind &&
-        grant.amount.kind === other.amount.kind &&
-        grant.amount.ability === other.amount.ability &&
-        grant.amount.minimum === other.amount.minimum
-      );
-    })
-  );
+  return equivalentEmanationAuras(first.aura, second.aura);
 }
 
 /**
@@ -211,7 +199,11 @@ export function emanationAuraSavingThrowTerms(
   });
 }
 
-function withMemberIds(
+/**
+ * An aura's members entry with these members: none when the list is empty,
+ * since an aura with no members has no entry.
+ */
+export function emanationAuraMembersEntry(
   entry: Pick<BattleEmanationAuraMembers, "originId" | "auraRef">,
   memberIds: readonly CombatantId[],
 ): readonly BattleEmanationAuraMembers[] {
@@ -249,13 +241,13 @@ export function emanationAuraMembersAfterReport(
       entryAura !== undefined &&
       sameEmanationAuraFeature(reported, entryAura);
     return sameFeature
-      ? withMemberIds(
+      ? emanationAuraMembersEntry(
           entry,
           entry.memberIds.filter((id) => !report.memberIds.includes(id)),
         )
       : [entry];
   });
-  return [...others, ...withMemberIds(report, report.memberIds)];
+  return [...others, ...emanationAuraMembersEntry(report, report.memberIds)];
 }
 
 /**
