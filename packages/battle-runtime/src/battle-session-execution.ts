@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
-import { battleAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
+import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
 import { battleBlindsightForContext } from "./creature-perception-communication.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
@@ -57,7 +57,6 @@ import type {
 } from "./battle-state-execution.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 import type { BattleStatBlockExecutionCatalog } from "./battle-state-execution.ts";
-import { battleResolutionResultCommitsState } from "./battle-state-execution.ts";
 import { admitSpawnedCompanionReappearance } from "./companion-admission.ts";
 import { resolveWithSavingThrowOutcomeCheck } from "./battle-reducer/saving-throw-outcome-check.ts";
 import {
@@ -968,21 +967,6 @@ function resolveBattleSubjectFillsWithInterruptRoute(
   const routed =
     routeEvents === undefined ? result : { ...result, routeEvents };
   return resultAfterEmanationAuraSuppressionLapses(input.state, routed);
-}
-
-// A subject can end an aura's cover (a new report, or its Paladin becoming
-// Incapacitated or leaving): the creatures it no longer shields from a stored
-// Incapacitated lose their Concentration and grapples.
-function resultAfterEmanationAuraSuppressionLapses(
-  before: BattleState,
-  result: BattleResolutionResult,
-): BattleResolutionResult {
-  if (result.tag === "invalid" || !battleResolutionResultCommitsState(result))
-    return result;
-  const state = battleAfterEmanationAuraSuppressionLapses(before, result.state);
-  return state === result.state
-    ? result
-    : { ...result, state, snapshot: snapshotBattle(state) };
 }
 
 function resolveSubjectMechanicalContinuation(input: {

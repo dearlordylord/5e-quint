@@ -12,8 +12,11 @@ import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
 import type {
   BattleCreatureState,
+  BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
+import { battleResolutionResultCommitsState } from "../battle-state-execution.ts";
+import { snapshotBattle } from "./battle-snapshot.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
@@ -60,4 +63,22 @@ export function battleAfterEmanationAuraSuppressionLapses(
       after,
     ),
   );
+}
+
+/**
+ * A subject's result once the creatures whose stored Incapacitated it uncovers
+ * have lost their Concentration and grapples. A subject can end an aura's
+ * cover by a new report, or by its Paladin becoming Incapacitated or leaving;
+ * only a result that commits its state is checked.
+ */
+export function resultAfterEmanationAuraSuppressionLapses(
+  before: BattleState,
+  result: BattleResolutionResult,
+): BattleResolutionResult {
+  if (result.tag === "invalid" || !battleResolutionResultCommitsState(result))
+    return result;
+  const state = battleAfterEmanationAuraSuppressionLapses(before, result.state);
+  return state === result.state
+    ? result
+    : { ...result, state, snapshot: snapshotBattle(state) };
 }

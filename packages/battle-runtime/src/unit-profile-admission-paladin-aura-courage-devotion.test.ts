@@ -16,7 +16,13 @@ import {
   isIncapacitated,
 } from "@dnd/shared-algebras/conditions-algebra";
 import type { BattleCreatureInit } from "./battle-init.ts";
-import type { BattleState } from "./battle-state-execution.ts";
+import type {
+  BattleOrdinaryHole,
+  BattleResolutionResult,
+  BattleState,
+} from "./battle-state-execution.ts";
+import { DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY } from "./battle-state-execution.ts";
+import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
 import {
   applyCondition,
   battleProcedureExecutionRefForTest,
@@ -186,6 +192,60 @@ function prevented(
   );
 }
 
+function hypnotized(state: BattleState): BattleState {
+  const ally = requireCombatant(state, allyId);
+  const allocation = allocateBattleEffectOccurrenceForCreature({
+    owner: ally,
+    effect: {
+      kind: "condition",
+      sourceProcedureRef: battleProcedureExecutionRefForTest("aura-hypnotic"),
+      sourceCombatantId: skeletonId,
+      conditions: ["charmed"],
+      end: {
+        kind: "shake",
+        shakerReach: "physicalReach",
+        followUpSave: null,
+      },
+      turnStartDamage: null,
+      turnRestriction: null,
+      speed: { kind: "zeroWhileCharmed" },
+      expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+    },
+  });
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(allyId, {
+      ...allocation.owner,
+      activeEffects: [...allocation.owner.activeEffects, allocation.effect],
+    }),
+  };
+}
+
+// The ally, Incapacitated by a stored Charm the aura suppresses, concentrates
+// and grapples the Skeleton.
+function shieldedActingAlly(inside: BattleState): BattleState {
+  return {
+    ...inside,
+    combatants: new Map(inside.combatants).set(allyId, {
+      ...requireCombatant(inside, allyId),
+      concentration: {
+        sourceProcedureRef:
+          battleProcedureExecutionRefForTest("aura-concentration"),
+        effectKind: "spellEffect",
+      },
+    }),
+    grapples: [
+      {
+        grapplerId: allyId,
+        targetId: skeletonId,
+        escapeDc: difficultyClass(13),
+        reachFeet: movementFeet(5),
+        hand: "left",
+      },
+    ],
+  };
+}
+
 describe("Aura of Courage and Aura of Devotion", () => {
   test("their records add a condition Immunity to Aura of Protection's members", () => {
     expect(
@@ -333,60 +393,11 @@ describe("Aura of Courage and Aura of Devotion", () => {
   });
 
   test("a Charm that Incapacitates has no effect in the aura, and its return ends Concentration and grapples", () => {
-    const hypnotized = (state: BattleState): BattleState => {
-      const ally = requireCombatant(state, allyId);
-      const allocation = allocateBattleEffectOccurrenceForCreature({
-        owner: ally,
-        effect: {
-          kind: "condition",
-          sourceProcedureRef:
-            battleProcedureExecutionRefForTest("aura-hypnotic"),
-          sourceCombatantId: skeletonId,
-          conditions: ["charmed"],
-          end: {
-            kind: "shake",
-            shakerReach: "physicalReach",
-            followUpSave: null,
-          },
-          turnStartDamage: null,
-          turnRestriction: null,
-          speed: { kind: "zeroWhileCharmed" },
-          expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
-        },
-      });
-      return {
-        ...state,
-        combatants: new Map(state.combatants).set(allyId, {
-          ...allocation.owner,
-          activeEffects: [...allocation.owner.activeEffects, allocation.effect],
-        }),
-      };
-    };
     const outside = hypnotized(auraBattle());
     expect(isIncapacitated(conditionsOf(outside, allyId))).toBe(true);
     const inside = reported(outside, paladinId, [allyId]);
     expect(isIncapacitated(conditionsOf(inside, allyId))).toBe(false);
-    // While shielded, the ally concentrates and grapples the Skeleton.
-    const acting: BattleState = {
-      ...inside,
-      combatants: new Map(inside.combatants).set(allyId, {
-        ...requireCombatant(inside, allyId),
-        concentration: {
-          sourceProcedureRef:
-            battleProcedureExecutionRefForTest("aura-concentration"),
-          effectKind: "spellEffect",
-        },
-      }),
-      grapples: [
-        {
-          grapplerId: allyId,
-          targetId: skeletonId,
-          escapeDc: difficultyClass(13),
-          reachFeet: movementFeet(5),
-          hand: "left",
-        },
-      ],
-    };
+    const acting = shieldedActingAlly(inside);
     const left = reported(acting, paladinId, []);
     expect(isIncapacitated(conditionsOf(left, allyId))).toBe(true);
     expect(requireCombatant(left, allyId).concentration).toBeNull();
@@ -399,5 +410,50 @@ describe("Aura of Courage and Aura of Devotion", () => {
     if (Result.isFailure(removed)) throw new Error("Expected the removal.");
     expect(requireCombatant(removed.success, allyId).concentration).toBeNull();
     expect(removed.success.grapples).toEqual([]);
+  });
+
+  test("a step that stops at a durable checkpoint also ends Concentration and grapples the aura no longer covers", () => {
+    const acting = shieldedActingAlly(
+      reported(hypnotized(auraBattle()), paladinId, [allyId]),
+    );
+    // The step clears the ally from the aura; the lapse is left to the check.
+    const left: BattleState = { ...acting, emanationAuraMembers: [] };
+    expect(requireCombatant(left, allyId).concentration).not.toBeNull();
+    const stopped = (
+      state: BattleState,
+      checkpoint: boolean,
+    ): BattleResolutionResult => ({
+      tag: "needsHoles",
+      state,
+      frontier: {
+        kind: "holes",
+        replaySubject: {
+          tag: "runtimeCommand",
+          actorId: paladinId,
+          command: "endTurn",
+        },
+        // Only the result's commitment is read; no hole field is inspected.
+        holes: [{ kind: "deathSavingThrow" } as BattleOrdinaryHole],
+        pendingProcedure: { kind: "subjectResolution" },
+      },
+      snapshot: snapshotBattle(state),
+      ...(checkpoint
+        ? { checkpointBoundary: DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY }
+        : {}),
+    });
+    const committed = resultAfterEmanationAuraSuppressionLapses(
+      acting,
+      stopped(left, true),
+    );
+    if (committed.tag !== "needsHoles") throw new Error("Expected holes.");
+    expect(requireCombatant(committed.state, allyId).concentration).toBeNull();
+    expect(committed.state.grapples).toEqual([]);
+    expect(committed.snapshot).toEqual(snapshotBattle(committed.state));
+    // A step that stops without committing leaves its state for the step that
+    // later commits it.
+    const pending = stopped(left, false);
+    expect(resultAfterEmanationAuraSuppressionLapses(acting, pending)).toBe(
+      pending,
+    );
   });
 });
