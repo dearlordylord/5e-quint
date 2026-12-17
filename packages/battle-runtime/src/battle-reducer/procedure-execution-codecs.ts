@@ -85,6 +85,35 @@ export const OngoingFeatureAugmentAdditionSchema = Schema.Union([
 export type OngoingFeatureAugmentAddition =
   typeof OngoingFeatureAugmentAdditionSchema.Type;
 
+const PositiveIntegerNumberSchema = Schema.Number.check(
+  Schema.isInt(),
+  Schema.isGreaterThanOrEqualTo(1),
+);
+
+/**
+ * An Emanation aura that originates from its owner: who can be in it, when it
+ * is inactive, what a creature in more than one such aura benefits from, and
+ * what each member gains (Aura of Protection). The table reports the members.
+ */
+export const EmanationAuraSchema = Schema.Struct({
+  radiusFeet: MovementFeet,
+  members: Schema.Literal("selfAndAllies"),
+  inactiveWhileOriginHas: Schema.Literal("incapacitated"),
+  overlap: Schema.Literal("oneAuraOfThisFeature"),
+  memberGrants: Schema.NonEmptyArray(
+    Schema.Struct({
+      kind: Schema.Literal("savingThrowBonus"),
+      amount: Schema.Struct({
+        kind: Schema.Literal("originAbilityModifier"),
+        ability: AbilitySchema,
+        minimum: PositiveIntegerNumberSchema,
+      }),
+    }),
+  ),
+});
+export type EmanationAura = typeof EmanationAuraSchema.Type;
+export type EmanationAuraMemberGrant = EmanationAura["memberGrants"][number];
+
 export const LiteralUnitSupportProcedureExecutionSchema = Schema.Literals([
   "markedCreatureDefensesDisclosure",
   "combatTurnStartHeroicInspiration",
@@ -1496,6 +1525,15 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
     kind: Schema.Literal("ongoingFeatureAugment"),
     ongoingFeatureRef: BattleProcedureExecutionRef,
     additions: Schema.NonEmptyArray(OngoingFeatureAugmentAdditionSchema),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("emanationAura"),
+    aura: EmanationAuraSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("emanationAuraRadius"),
+    auraRef: BattleProcedureExecutionRef,
+    radiusFeet: MovementFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("ongoingFeatureActivationMovementRider"),

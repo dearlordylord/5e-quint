@@ -1734,6 +1734,7 @@ function resolveReactionAttackDamageTransaction(input: {
   }
 
   const concentrationSave = concentrationSavingThrowHole(
+    spellReducedState,
     spellReduction.target,
     reducedDamageAmount,
   );

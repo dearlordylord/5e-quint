@@ -150,6 +150,10 @@ const UNIT_SUPPORT_EMPTY_CONTEXT_ADDITIONAL_FAILURES = [
     kind: "ongoingFeatureAugment",
   },
   {
+    unitId: unitId("paladin_aura_expansion"),
+    kind: "emanationAuraRadius",
+  },
+  {
     unitId: unitId("fighter_tactical_shift"),
     kind: "bonusActionHealingMovementRider",
   },

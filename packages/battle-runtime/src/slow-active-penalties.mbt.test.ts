@@ -1429,7 +1429,11 @@ function endSlowConcentrationAfterAction(
     return state;
   }
   const caster = requireCombatant(state.battle.state, spellCasterId);
-  const concentrationHole = concentrationSavingThrowHole(caster, 1);
+  const concentrationHole = concentrationSavingThrowHole(
+    state.battle.state,
+    caster,
+    1,
+  );
   if (concentrationHole === null) {
     throw new Error("Expected damage to request a Concentration save.");
   }

@@ -40,6 +40,7 @@ import { resolveLongCastingCommand } from "./long-casting-lifecycle.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP BATTLE.STAT_BLOCK.MULTIATTACK
 
 import { Match } from "effect";
+import { resolveEmanationAuraMembersReport } from "./emanation-aura-report.ts";
 import { resolveReportReadyTriggerCommand } from "./ready-trigger.ts";
 import { optionalProperty } from "../optional-property.ts";
 
@@ -552,6 +553,44 @@ const INTERRUPT_COMMAND_REQUIRES_CHECKPOINT = {
   retaliationAttack: true,
 } as const satisfies Record<BattleInterruptSubject["command"], boolean>;
 
+// Table reports that change no pending procedure: the table may make them
+// while an interrupt is open, and they leave its checkpoint as it is.
+const TABLE_REPORT_COMMANDS = [
+  "reportReadyTrigger",
+  "reportEmanationAuraMembers",
+] as const;
+
+type TableReportSubject = Extract<
+  BattleSubject,
+  {
+    readonly tag: "runtimeCommand";
+    readonly command: (typeof TABLE_REPORT_COMMANDS)[number];
+  }
+>;
+
+function isTableReportSubject(
+  subject: BattleSubject,
+): subject is TableReportSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    TABLE_REPORT_COMMANDS.some((command) => command === subject.command)
+  );
+}
+
+function resolveTableReport(
+  input: AdmittedBattleResolutionInput,
+  subject: TableReportSubject,
+): BattleResolutionResult {
+  return Match.value(subject).pipe(
+    Match.discriminatorsExhaustive("command")({
+      reportReadyTrigger: (report) =>
+        resolveReportReadyTriggerCommand({ ...input, subject: report }),
+      reportEmanationAuraMembers: (report) =>
+        resolveEmanationAuraMembersReport({ ...input, subject: report }),
+    }),
+  );
+}
+
 function interruptSubjectRequiresCheckpoint(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
@@ -566,10 +605,7 @@ function interruptSubjectRequiresCheckpoint(
     (input.state.interruptStack.length > 0 || commandRequiresCheckpoint) &&
     options.interruptRouteOptions.replayingInterruptedProcedure !== true &&
     options.readiedActionActorId === undefined &&
-    !(
-      subject.tag === "runtimeCommand" &&
-      subject.command === "reportReadyTrigger"
-    )
+    !isTableReportSubject(subject)
   );
 }
 
@@ -1431,8 +1467,8 @@ function resolveBattleSubjectAfterD20TestRerolls(
           },
         );
       }
-      if (subject.command === "reportReadyTrigger") {
-        return resolveReportReadyTriggerCommand({ ...input, subject });
+      if (isTableReportSubject(subject)) {
+        return resolveTableReport(input, subject);
       }
       if (subject.command === "releaseSpellCreatedHeldObject") {
         return resolveReleaseSpellCreatedHeldObjectCommand({

@@ -3483,7 +3483,7 @@ function projectEndTurnSpellDamageOccurrence(
     effect,
     damageAmount,
     damageOccurrenceKey,
-    concentration: concentrationSavingThrowHole(target, damageAmount),
+    concentration: concentrationSavingThrowHole(state, target, damageAmount),
     concentrationHoles: damageLifecycleConcentrationSavingThrowHoles({
       state,
       target,
@@ -3797,7 +3797,7 @@ function resolveOrderedDeathSavingThrowOccurrence(input: {
   if (!startTurnDeathSavingThrowRequired(actor)) {
     return ordinaryStartTurnOccurrenceAdvance(input.state);
   }
-  const hole = deathSavingThrowHole(actor);
+  const hole = deathSavingThrowHole(input.state, actor);
   const fills = input.input.fills.filter(
     (
       fill,

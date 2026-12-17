@@ -3552,6 +3552,7 @@ function resolveSpellActInternal(
       spellReduction.damageByType,
     );
   const concentrationSave = concentrationSavingThrowHole(
+    spellDamageBaseState,
     spellReduction.target,
     spellDamageAmount,
   );

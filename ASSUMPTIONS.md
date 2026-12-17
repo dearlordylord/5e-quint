@@ -974,3 +974,24 @@ different option, so the model applies both, at any limit.
 
 [Metamagic options per spell](packages/battle-runtime/src/battle-reducer/metamagic.ts) ·
 [Limit while Innate Sorcery is active](packages/battle-runtime/src/battle-reducer/ongoing-feature-augment.ts).
+
+## A97: A creature in several Auras of Protection keeps the one it chose until it chooses again
+
+**Assumption:** A creature that benefits from an Aura of Protection keeps
+benefiting from the aura it chose until it chooses another, which it may do at
+any time while in them. A Paladin benefits from its own aura until it chooses
+another Paladin's. Choosing one aura ends the benefit of every other aura of
+that feature for that creature.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 6: Aura of
+Protection": "If another Paladin is present, a creature can benefit from only
+one Aura of Protection at a time; the creature chooses which aura while in
+them." The rules don't say when the choice is made, how long it lasts, or which
+aura a Paladin benefits from before it chooses. The model treats the choice as
+standing until changed and starts each Paladin in its own aura, since "You and
+your allies in the aura gain a bonus" gives the Paladin its own aura's bonus.
+The battle doesn't measure Emanations: the table reports which creatures
+benefit from each aura, and a creature reported in one aura leaves the others.
+
+[Aura membership and bonus](packages/battle-runtime/src/battle-reducer/emanation-aura.ts) ·
+[Aura report](packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts).

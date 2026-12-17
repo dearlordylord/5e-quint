@@ -1018,6 +1018,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.reportEmanationAuraMembers": account(
+      "operation",
+      "runtimeCommand.reportEmanationAuraMembers",
+      at(
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "resolveEmanationAuraMembersReport",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.reportReadyTrigger": account(
       "operation",
       "runtimeCommand.reportReadyTrigger",
@@ -4478,6 +4487,24 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts",
         "classCantripDamageBonus",
+      ),
+      REASONS.unitFact,
+    ),
+    emanationAura: account(
+      "operation",
+      "emanationAura",
+      at(
+        "packages/battle-runtime/src/battle-reducer/emanation-aura.ts",
+        "emanationAuraSavingThrowTerms",
+      ),
+      REASONS.unitFact,
+    ),
+    emanationAuraRadius: account(
+      "internal",
+      "emanationAuraRadius",
+      at(
+        "packages/battle-runtime/src/battle-reducer/emanation-aura.ts",
+        "emanationAurasOf",
       ),
       REASONS.unitFact,
     ),

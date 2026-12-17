@@ -41,14 +41,14 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 660,
-      "accepted-no-battle-effect": 446,
+      "accepted": 661,
+      "accepted-no-battle-effect": 445,
       "battle-runtime-required": 27,
       "owner-evidence-required": 28
     },
     "rowsByCatalogAdmission": {
-      "installed": 1019,
-      "not-installed": 142
+      "installed": 1020,
+      "not-installed": 141
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 220,
@@ -63,9 +63,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 664,
+      "catalog-installed-owner-evidence-present": 665,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 299,
+      "catalog-only/dead-for-now": 298,
       "class-progression-follow-up-required": 5,
       "missing-authored-record": 27,
       "missing-authored-runtime-closed": 11,
@@ -108,8 +108,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 63,
       "profile-subset-supported": 139,
-      "supported-profile": 394,
-      "unsupported-profile": 565
+      "supported-profile": 395,
+      "unsupported-profile": 564
     }
   },
   "rows": [
@@ -15933,26 +15933,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/paladin_aura_of_protection.json",
+          "state": "authored-record-present",
+          "unitId": "paladin_aura_of_protection"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future-owner-before-SDK battle-runtime passive class-feature aura and Saving Throw modifier owner plus table/spatial aura-membership witness owner",
-          "reason": "SRD Aura of Protection creates a 10-foot Emanation from the Paladin, inactive while the Paladin has the Incapacitated condition, and grants the Paladin and allies in the aura a Saving Throw bonus equal to the Paladin's Charisma modifier with a minimum of +1, while overlapping Paladin auras require the affected creature to choose one. Existing character facts own Paladin level and Charisma ability state, existing condition state owns Incapacitated, existing save procedure owners resolve Saving Throws, and spell aura support consumes caller/table-supplied area membership for spell-specific occurrences. The current promoted owners do not admit a selected passive class-feature aura with ally membership, source Charisma bonus projection, inactive gating, or overlapping-aura choice. A future owner must consume typed Surface facts for the selected Aura of Protection feature, existing character and condition state, explicit aura membership/choice witnesses, and the shared Saving Throw roll modifier boundary without duplicating Character Sheet ability state, condition state, table position state, Saving Throw result state, aura membership state, or dispatching on Paladin or Aura of Protection authored identity.",
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.emanation-aura",
+          "reason": "Aura of Protection is carried onto the character's battle init as an aura procedure; battle keeps the members the table reports and adds the bonus to saving throw holes. Battle doesn't measure the Emanation: which creatures are in it and which aura each chooses are table reports, offered as a table event act.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "paladin_aura_of_protection"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

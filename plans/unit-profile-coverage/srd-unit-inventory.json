@@ -478,8 +478,8 @@
       "non-runtime": 12
     },
     "levelSixClassRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 9,
-      "catalog-only/dead-for-now": 4,
+      "catalog-installed-owner-evidence-present": 10,
+      "catalog-only/dead-for-now": 3,
       "non-runtime": 12
     },
     "levelSevenClassRowsByDisposition": {
@@ -548,11 +548,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 682,
+      "catalog-installed-owner-evidence-present": 684,
       "non-runtime": 240,
-      "class-progression-follow-up-required": 80,
+      "class-progression-follow-up-required": 79,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 348,
+      "catalog-only/dead-for-now": 347,
       "missing-authored-runtime-closed": 11,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 64
@@ -20712,18 +20712,35 @@
         "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "paladin_aura_expansion",
+        "sourceRecordPath": "packages/surface/content/paladin_aura_expansion.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "paladin_aura_expansion"
       },
-      "finalDisposition": "class-progression-follow-up-required",
-      "followUpPlan": {
-        "kind": "unassigned"
+      "unitProfileDisposition": "supported-profile",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "battleReadinessClosure": {
+        "source": "unit-claim",
+        "kind": "character-fact-and-runtime-detached-split",
+        "owner": "unit-feature.emanation-aura-radius",
+        "reason": "Aura Expansion is carried onto the character's battle init as a binding to the Aura of Protection procedure; battle reports the aura at its larger size for the table to measure."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "owner-evidence-required"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit paladin_aura_expansion is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH695-PALADIN-AURA-OF-PROTECTION at packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:level-18:class-feature-grant:ranger_feral_senses",
@@ -30204,22 +30221,35 @@
         "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "paladin_aura_of_protection",
+        "sourceRecordPath": "packages/surface/content/paladin_aura_of_protection.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "paladin_aura_of_protection"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "supported-profile",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
         "source": "unit-claim",
-        "kind": "table-spatial-derivation",
-        "owner": "future-owner-before-SDK battle-runtime passive class-feature aura and Saving Throw modifier owner plus table/spatial aura-membership witness owner",
-        "reason": "SRD Aura of Protection creates a 10-foot Emanation from the Paladin, inactive while the Paladin has the Incapacitated condition, and grants the Paladin and allies in the aura a Saving Throw bonus equal to the Paladin's Charisma modifier with a minimum of +1, while overlapping Paladin auras require the affected creature to choose one. Existing character facts own Paladin level and Charisma ability state, existing condition state owns Incapacitated, existing save procedure owners resolve Saving Throws, and spell aura support consumes caller/table-supplied area membership for spell-specific occurrences. The current promoted owners do not admit a selected passive class-feature aura with ally membership, source Charisma bonus projection, inactive gating, or overlapping-aura choice. A future owner must consume typed Surface facts for the selected Aura of Protection feature, existing character and condition state, explicit aura membership/choice witnesses, and the shared Saving Throw roll modifier boundary without duplicating Character Sheet ability state, condition state, table position state, Saving Throw result state, aura membership state, or dispatching on Paladin or Aura of Protection authored identity."
+        "kind": "character-fact-and-runtime-detached-split",
+        "owner": "unit-feature.emanation-aura",
+        "reason": "Aura of Protection is carried onto the character's battle init as an aura procedure; battle keeps the members the table reports and adds the bonus to saving throw holes. Battle doesn't measure the Emanation: which creatures are in it and which aura each chooses are table reports, offered as a table event act."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit paladin_aura_of_protection is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH695-PALADIN-AURA-OF-PROTECTION at packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:level-6:class-feature-grant:ranger_roving",

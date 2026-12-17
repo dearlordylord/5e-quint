@@ -224,6 +224,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when an effect tries to possess a creature with active protection against possession. Record the offered attempt so the engine can check that protection.",
   },
+  report_aura_members: {
+    family: "events",
+    description:
+      "Use when the creatures that benefit from a creature's aura change, such as Aura of Protection. Report every creature besides the aura's owner that is in the aura and benefits from it; a creature in several auras of one feature is reported for only the one it chooses. Report none when no other creature benefits.",
+  },
   report_ready_trigger: {
     family: "events",
     description:

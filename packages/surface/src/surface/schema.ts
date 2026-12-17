@@ -450,6 +450,8 @@ export {
   ResourceExchangesMechanicsSchema,
   FeatureAugmentMechanicsSchema,
   FeatureAugmentAdditionSchema,
+  EmanationAuraMechanicsSchema,
+  EmanationAuraMemberGrantSchema,
   ResourceExchangeSchema,
   ResourceExchangeSpendSchema,
   resourceExchangeSpendKey,

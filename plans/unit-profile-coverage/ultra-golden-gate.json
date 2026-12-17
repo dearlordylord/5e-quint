@@ -1565,13 +1565,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 217,
-              "numerator": 217,
+              "denominator": 218,
+              "numerator": 218,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 155,
-              "numerator": 155,
+              "denominator": 156,
+              "numerator": 156,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1580,8 +1580,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 283,
-              "numerator": 283,
+              "denominator": 284,
+              "numerator": 284,
               "percent": "100%"
             }
           },
@@ -1592,12 +1592,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 80,
-              "numerator": 80
+              "denominator": 81,
+              "numerator": 81
             },
             "qntCoveredObligations": {
-              "denominator": 91,
-              "numerator": 91
+              "denominator": 92,
+              "numerator": 92
             }
           },
           "generatorBlockingRows": [],
@@ -1609,11 +1609,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 91,
-              "numerator": 91
+              "denominator": 92,
+              "numerator": 92
             },
             "witnessKinds": {
-              "contract-test": 27,
+              "contract-test": 28,
               "deterministic-qnt-replay": 18,
               "focused-mbt": 86,
               "runtime-test": 59
@@ -1718,6 +1718,7 @@
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
         "BATTLE.DAMAGE.SPELL_SAVE_ATTACK_BRANCHES",
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
+        "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
@@ -1826,13 +1827,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 228,
-              "numerator": 228,
+              "denominator": 229,
+              "numerator": 229,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 163,
-              "numerator": 163,
+              "denominator": 164,
+              "numerator": 164,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1841,8 +1842,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 319,
-              "numerator": 319,
+              "denominator": 320,
+              "numerator": 320,
               "percent": "100%"
             }
           },
@@ -1853,12 +1854,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 83,
-              "numerator": 83
+              "denominator": 84,
+              "numerator": 84
             },
             "qntCoveredObligations": {
-              "denominator": 94,
-              "numerator": 94
+              "denominator": 95,
+              "numerator": 95
             }
           },
           "generatorBlockingRows": [],
@@ -1870,11 +1871,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 94,
-              "numerator": 94
+              "denominator": 95,
+              "numerator": 95
             },
             "witnessKinds": {
-              "contract-test": 29,
+              "contract-test": 30,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 61
@@ -1981,6 +1982,7 @@
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
         "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
+        "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
@@ -2090,13 +2092,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 229,
-              "numerator": 229,
+              "denominator": 230,
+              "numerator": 230,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 175,
-              "numerator": 175,
+              "denominator": 176,
+              "numerator": 176,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2105,8 +2107,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 320,
-              "numerator": 320,
+              "denominator": 321,
+              "numerator": 321,
               "percent": "100%"
             }
           },
@@ -2117,12 +2119,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 83,
-              "numerator": 83
+              "denominator": 84,
+              "numerator": 84
             },
             "qntCoveredObligations": {
-              "denominator": 94,
-              "numerator": 94
+              "denominator": 95,
+              "numerator": 95
             }
           },
           "generatorBlockingRows": [],
@@ -2134,11 +2136,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 94,
-              "numerator": 94
+              "denominator": 95,
+              "numerator": 95
             },
             "witnessKinds": {
-              "contract-test": 29,
+              "contract-test": 30,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 61
@@ -2245,6 +2247,7 @@
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
         "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
+        "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
@@ -2354,13 +2357,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 275,
-              "numerator": 275,
+              "denominator": 276,
+              "numerator": 276,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 183,
-              "numerator": 183,
+              "denominator": 184,
+              "numerator": 184,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2369,8 +2372,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 366,
-              "numerator": 366,
+              "denominator": 367,
+              "numerator": 367,
               "percent": "100%"
             }
           },
@@ -2381,12 +2384,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 83,
-              "numerator": 83
+              "denominator": 84,
+              "numerator": 84
             },
             "qntCoveredObligations": {
-              "denominator": 94,
-              "numerator": 94
+              "denominator": 95,
+              "numerator": 95
             }
           },
           "generatorBlockingRows": [],
@@ -2398,11 +2401,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 94,
-              "numerator": 94
+              "denominator": 95,
+              "numerator": 95
             },
             "witnessKinds": {
-              "contract-test": 29,
+              "contract-test": 30,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 61
@@ -2497,6 +2500,7 @@
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
         "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
+        "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
@@ -2606,13 +2610,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 287,
-              "numerator": 287,
+              "denominator": 288,
+              "numerator": 288,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 190,
-              "numerator": 190,
+              "denominator": 191,
+              "numerator": 191,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2621,8 +2625,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 378,
-              "numerator": 378,
+              "denominator": 379,
+              "numerator": 379,
               "percent": "100%"
             }
           },
@@ -2633,12 +2637,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 84,
-              "numerator": 84
+              "denominator": 85,
+              "numerator": 85
             },
             "qntCoveredObligations": {
-              "denominator": 95,
-              "numerator": 95
+              "denominator": 96,
+              "numerator": 96
             }
           },
           "generatorBlockingRows": [],
@@ -2650,11 +2654,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 95,
-              "numerator": 95
+              "denominator": 96,
+              "numerator": 96
             },
             "witnessKinds": {
-              "contract-test": 29,
+              "contract-test": 30,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 63
@@ -2749,6 +2753,7 @@
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
         "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
         "BATTLE.FEATURE.ATTACK_ROLL_DEFENSE",
+        "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL",
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",

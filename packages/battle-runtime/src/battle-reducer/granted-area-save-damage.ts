@@ -609,6 +609,7 @@ function applyGrantedAreaSaveDamageEntries(stage: {
       damageAmount,
     });
     const targetConcentrationHole = concentrationSavingThrowHole(
+      damaged,
       spellReduction.target,
       damageAmount,
     );

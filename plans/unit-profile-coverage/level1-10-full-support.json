@@ -10095,7 +10095,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 225,
+      "count": 226,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10238,6 +10238,7 @@
         "paladin_ability_score_improvement_l4",
         "paladin_abjure_foes",
         "paladin_aura_of_courage",
+        "paladin_aura_of_protection",
         "paladin_channel_divinity",
         "paladin_extra_attack",
         "paladin_fighting_style",
@@ -10528,25 +10529,25 @@
       "numerator": 1093,
       "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 667,
-        "accepted-no-battle-effect": 426,
+        "accepted": 668,
+        "accepted-no-battle-effect": 425,
         "owner-evidence-required": 2
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 145,
-      "numerator": 133,
-      "percent": "91.7%"
+      "denominator": 146,
+      "numerator": 134,
+      "percent": "91.8%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 145,
-      "numerator": 145,
+      "denominator": 146,
+      "numerator": 146,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 214,
-      "numerator": 169,
-      "percent": "79%"
+      "denominator": 215,
+      "numerator": 170,
+      "percent": "79.1%"
     },
     "strictFinalSupport": {
       "denominator": 399,
@@ -10554,13 +10555,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 378,
-      "numerator": 225,
-      "percent": "59.5%"
+      "denominator": 379,
+      "numerator": 226,
+      "percent": "59.6%"
     },
     "strictTargetClosure": {
-      "denominator": 378,
-      "numerator": 378,
+      "denominator": 379,
+      "numerator": 379,
       "percent": "100%"
     }
   },
@@ -11225,47 +11226,6 @@
           }
         ],
         "unitId": "paladin_aura_of_devotion"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "future-owner-before-SDK battle-runtime passive class-feature aura and Saving Throw modifier owner plus table/spatial aura-membership witness owner",
-              "reason": "SRD Aura of Protection creates a 10-foot Emanation from the Paladin, inactive while the Paladin has the Incapacitated condition, and grants the Paladin and allies in the aura a Saving Throw bonus equal to the Paladin's Charisma modifier with a minimum of +1, while overlapping Paladin auras require the affected creature to choose one. Existing character facts own Paladin level and Charisma ability state, existing condition state owns Incapacitated, existing save procedure owners resolve Saving Throws, and spell aura support consumes caller/table-supplied area membership for spell-specific occurrences. The current promoted owners do not admit a selected passive class-feature aura with ally membership, source Charisma bonus projection, inactive gating, or overlapping-aura choice. A future owner must consume typed Surface facts for the selected Aura of Protection feature, existing character and condition state, explicit aura membership/choice witnesses, and the shared Saving Throw roll modifier boundary without duplicating Character Sheet ability state, condition state, table position state, Saving Throw result state, aura membership state, or dispatching on Paladin or Aura of Protection authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Paladin Aura of Protection",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-6",
-            "rowId": "srd521:classes:level-6:class-feature-grant:paladin_aura_of_protection",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-6 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Paladin Aura of Protection",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-6:class-feature-grant:paladin_aura_of_protection",
-            "levelBand": "level-6",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 5703,
-              "lineStart": 5696,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "paladin_aura_of_protection"
       },
       {
         "inventoryAccounting": [
@@ -15834,9 +15794,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 214,
-        "numerator": 169,
-        "percent": "79%"
+        "denominator": 215,
+        "numerator": 170,
+        "percent": "79.1%"
       }
     },
     "units": [
@@ -19776,6 +19736,28 @@
         "unitId": "paladin_abjure_foes"
       },
       {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "An active Emanation aura adds its origin's ability modifier, at least its minimum, to the saving throws of its origin and the creatures reported benefiting from it, one aura of a feature per creature"
+              }
+            ],
+            "profileId": "unit-feature.emanation-aura",
+            "profileKind": "passive",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+            ]
+          }
+        ],
+        "unitId": "paladin_aura_of_protection"
+      },
+      {
         "joinStatus": "mapped-open",
         "profiles": [
           {
@@ -22106,16 +22088,16 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 287,
-      "numerator": 287,
+      "denominator": 288,
+      "numerator": 288,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 41,
+      "not-applicable": 42,
       "witness-present": 246
     },
     "rowsByStatus": {
-      "not-applicable": 41,
+      "not-applicable": 42,
       "not-required": 91,
       "witness-present": 246
     }
@@ -22710,8 +22692,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 10",
         "metrics": {
-          "denominator": 114,
-          "numerator": 114,
+          "denominator": 115,
+          "numerator": 115,
           "percent": "100%"
         },
         "rows": [
@@ -23340,6 +23322,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_paladin",
             "ready": true,
+            "relation": "class.featureGrants.level-6",
+            "sourceRecordPath": "packages/surface/content/paladin_aura_of_protection.json",
+            "status": "installed",
+            "unitId": "paladin_aura_of_protection"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_paladin",
+            "ready": true,
             "relation": "class.featureGrants.level-8",
             "sourceRecordPath": "packages/surface/content/paladin_ability_score_improvement_l4.json",
             "status": "installed",
@@ -23743,7 +23734,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 114
+          "installed": 115
         }
       },
       {
@@ -24039,8 +24030,8 @@
       }
     ],
     "metrics": {
-      "denominator": 190,
-      "numerator": 190,
+      "denominator": 191,
+      "numerator": 191,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -24050,7 +24041,7 @@
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
       "profile-subset-supported": 62,
-      "supported-profile": 225,
+      "supported-profile": 226,
       "unsupported-profile": 91
     },
     "groupsByStatus": {
@@ -24060,9 +24051,9 @@
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 44,
       "closed-runtime-detached-table-adjudication": 88,
-      "supported-profile": 225
+      "supported-profile": 226
     },
     "nonSupportedFrontier": 153,
-    "strictDenominator": 378
+    "strictDenominator": 379
   }
 }

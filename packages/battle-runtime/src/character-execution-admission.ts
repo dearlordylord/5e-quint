@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-concentration-damage-protection
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity unit-feature.ongoing-feature-metamagic-options-per-spell
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura unit-feature.emanation-aura-radius
 import { MARTIAL_ARTS_ATTACK_PROJECTION_SUPPORT_PROFILE } from "./unit-feature-execution-constants.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode unit-feature.ongoing-feature-activation-movement-rider
 import { spellProcedureExecution } from "./spell-procedure-execution-admission.ts";
@@ -574,6 +575,56 @@ function ongoingFeatureAugmentAdmissionIssue(
       };
 }
 
+// Aura Expansion resizes an aura the character has: the feature must be
+// acquired and the aura it names must be one of the character's Emanation
+// auras.
+function emanationAuraRadiusAdmissionIssue(
+  unit: BattleUnitSupportSource,
+  profile: BattleUnitSupportProfile,
+  classLevels: CharacterBattleClassLevels,
+  unitRefs: readonly {
+    readonly unit: BattleUnitSupportSource;
+    readonly supportProfiles: readonly BattleUnitSupportProfile[];
+  }[],
+): BattleUnitSupportProfileIssue | undefined {
+  if (typeof profile !== "object" || profile.kind !== "emanationAuraRadius") {
+    return undefined;
+  }
+  const admitted =
+    isAcquiredClassFeature(unit, classLevels) &&
+    unitRefs.some(
+      (unitRef) =>
+        unitRef.unit.id === profile.auraUnitId &&
+        unitRef.supportProfiles.some(
+          (candidate) =>
+            typeof candidate === "object" && candidate.kind === "emanationAura",
+        ),
+    );
+  return admitted
+    ? undefined
+    : {
+        tag: "battleUnitSupportProfileIssue",
+        message:
+          "An Emanation aura's new size requires an acquired feature and the Emanation aura it names.",
+      };
+}
+
+// Support profiles that reference another support profile's procedure, so
+// they are bound after every other support profile has its procedure.
+const SECOND_PHASE_SUPPORT_PROFILE_KINDS = [
+  "cunningStrikeOptionGrant",
+  "emanationAuraRadius",
+] as const;
+
+function isSecondPhaseSupportProfile(
+  profile: BattleUnitSupportProfile,
+): boolean {
+  return (
+    typeof profile === "object" &&
+    SECOND_PHASE_SUPPORT_PROFILE_KINDS.some((kind) => kind === profile.kind)
+  );
+}
+
 export function characterExecutionFromUnits(input: {
   readonly battleId: BattleId;
   readonly combatantId: CombatantId;
@@ -738,6 +789,12 @@ export function characterExecutionFromUnits(input: {
             profile,
             input.classLevels,
             resourceProfileProcedures,
+          ) ??
+          emanationAuraRadiusAdmissionIssue(
+            unitRef.unit,
+            profile,
+            input.classLevels,
+            input.unitRefs,
           );
         if (issue !== undefined) {
           supportProfileIssues.push(issue);
@@ -755,9 +812,7 @@ export function characterExecutionFromUnits(input: {
         ),
     );
   const primarySupportProcedures = unitSupportProcedures.filter(
-    ({ profile }) =>
-      typeof profile !== "object" ||
-      profile.kind !== "cunningStrikeOptionGrant",
+    ({ profile }) => !isSecondPhaseSupportProfile(profile),
   );
   const projectedPrimarySupportProcedures: Array<{
     readonly unitId: AuthoredUnitSource["id"];
@@ -816,17 +871,12 @@ export function characterExecutionFromUnits(input: {
     readonly binding: CharacterProcedureWithoutRef;
   }> = [];
   for (const { profile, unitId } of unitSupportProcedures) {
-    if (
-      typeof profile !== "object" ||
-      profile.kind !== "cunningStrikeOptionGrant"
-    ) {
-      continue;
-    }
+    if (!isSecondPhaseSupportProfile(profile)) continue;
     const execution = unitSupportProcedureExecution(profile, grantContext);
     if (execution === undefined) {
       supportProfileIssues.push({
         tag: "battleUnitSupportProfileIssue",
-        message: `Unit support profile ${profile.kind} references an unavailable mechanical procedure.`,
+        message: `Unit support profile ${typeof profile === "string" ? profile : profile.kind} references an unavailable mechanical procedure.`,
       });
       continue;
     }
@@ -2295,6 +2345,15 @@ export function unitSupportProcedureExecution(
                 options: value.cunningStrike.options,
               },
             };
+      },
+      emanationAura: (value) => ({ kind: value.kind, aura: value.aura }),
+      emanationAuraRadius: (value) => {
+        const auraRef = context.supportProcedureRefsByUnitId.get(
+          value.auraUnitId,
+        );
+        return auraRef === undefined
+          ? undefined
+          : { kind: value.kind, auraRef, radiusFeet: value.radiusFeet };
       },
       cunningStrikeOptionGrant: (value) => {
         const sourceProcedureRef = context.supportProcedureRefsByUnitId.get(

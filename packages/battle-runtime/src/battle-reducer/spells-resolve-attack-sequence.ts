@@ -1106,6 +1106,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     spellReduction.damageByType,
   );
   const concentrationSaveBase = concentrationSavingThrowHole(
+    postAttackHitUsesState,
     spellReduction.target,
     spellDamageAmount,
   );

@@ -1081,6 +1081,7 @@ function resolvePersistentAreaConcentrationStage(input: {
 }): PersistentAreaStage<PersistentAreaConcentrationAnswer> {
   const { resolution, target } = input.procedure;
   const hole = persistentAreaConcentrationSavingThrowHole(
+    resolution.state,
     target,
     input.adjustedDamage,
     input.context,
@@ -1968,11 +1969,12 @@ function persistentAreaSourceTurnTranslationSourceTurnKey(
 }
 
 function persistentAreaConcentrationSavingThrowHole(
+  state: BattleState,
   target: BattleCreatureState,
   damageAmount: number,
   context: PersistentAreaResolutionContext,
 ): BattleConcentrationSavingThrowHole | null {
-  const base = concentrationSavingThrowHole(target, damageAmount);
+  const base = concentrationSavingThrowHole(state, target, damageAmount);
   if (base === null || context.kind === "standalone") return base;
   const sourceTurn = persistentAreaSourceTurnTranslationReplaySourceTurn(
     context.replayPlan,

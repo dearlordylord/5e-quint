@@ -32,7 +32,7 @@ import {
   combatantConditions,
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
-import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
+import { savingThrowD20RollModifierHoleField } from "./emanation-aura.ts";
 import { optionalProperty } from "../optional-property.ts";
 import {
   applyCondition,
@@ -179,7 +179,7 @@ import {
 import {
   savingThrowBonusesFromContributions,
   savingThrowRollModeFromContributions,
-  targetCarriedSavingThrowContributions,
+  savingThrowContributions,
 } from "./saving-throw-modifier-collector.ts";
 
 type ConcentrationSavingThrowFill = Extract<
@@ -733,6 +733,7 @@ export function damageLifecycleConcentrationSavingThrowHoles(input: {
   readonly damageAmount: number;
 }): readonly BattleConcentrationSavingThrowHole[] {
   const targetHole = concentrationSavingThrowHole(
+    input.state,
     input.target,
     input.damageAmount,
   );
@@ -801,7 +802,11 @@ export function linkedDefenseResistanceDamageShareConcentrationSavingThrowHoles(
     input.state,
     input.target,
   ).flatMap((caster) => {
-    const hole = concentrationSavingThrowHole(caster, input.damageAmount);
+    const hole = concentrationSavingThrowHole(
+      input.state,
+      caster,
+      input.damageAmount,
+    );
     return hole === null ? [] : [hole];
   });
 }
@@ -924,6 +929,7 @@ function applyLinkedDefenseResistanceDamageShareDamageShare(input: {
         return state;
       }
       const concentrationSave = concentrationSavingThrowHole(
+        input.state,
         caster,
         input.damageAmount,
       );
@@ -1788,6 +1794,7 @@ export function applyStartTurnDeathSavingThrow(
 }
 
 export function deathSavingThrowHole(
+  state: BattleState,
   actor: BattleCreatureState,
 ): BattleDeathSavingThrowHole {
   return {
@@ -1796,8 +1803,9 @@ export function deathSavingThrowHole(
     holeId: DEATH_SAVING_THROW_HOLE_ID,
     label: "Death Saving Throw",
     combatantId: actor.combatantId,
-    // A Death Saving Throw is a saving throw: Bless's d4 reaches it.
-    ...d20RollModifierHoleField(actor, { kind: "saving_throw" }),
+    // A Death Saving Throw is a saving throw: Bless's d4 and an aura's
+    // bonus reach it.
+    ...savingThrowD20RollModifierHoleField(state, actor),
   };
 }
 
@@ -1868,6 +1876,7 @@ function concentrationEndsAfterDamage(
 }
 
 export function concentrationSavingThrowHole(
+  state: BattleState,
   combatant: BattleCreatureState,
   damageAmount: number,
 ): BattleConcentrationSavingThrowHole | null {
@@ -1880,7 +1889,7 @@ export function concentrationSavingThrowHole(
     return null;
   }
   const holeKey = `${CONCENTRATION_SAVING_THROW_HOLE_INSTANCE_PREFIX}:${combatant.combatantId}`;
-  const contributions = targetCarriedSavingThrowContributions(combatant, {
+  const contributions = savingThrowContributions(state, combatant, {
     ability: "con",
     procedureSources: {
       rollModes: concentrationProcedureRollModes(

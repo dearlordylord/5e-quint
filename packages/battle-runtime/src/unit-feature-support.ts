@@ -13,6 +13,7 @@ import type {
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.combat-turn-start-heroic-inspiration
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura unit-feature.emanation-aura-radius
 import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import { optionalProperty } from "./optional-property.ts";
 import { Match, Result, Schema } from "effect";
@@ -245,7 +246,10 @@ export {
   DRUID_WILD_SHAPE_KNOWN_FORM_SUPPORT_PROFILE,
   type BattleDruidWildShapeKnownFormSupportProfile,
 } from "./druid-wild-shape-support-execution.ts";
-import type { OngoingFeatureAugmentAddition } from "./battle-reducer/procedure-execution-codecs.ts";
+import type {
+  EmanationAura,
+  OngoingFeatureAugmentAddition,
+} from "./battle-reducer/procedure-execution-codecs.ts";
 import {
   DRUID_WILD_SHAPE_KNOWN_FORM_SUPPORT_PROFILE,
   type BattleDruidWildShapeKnownFormSupportProfile,
@@ -352,6 +356,8 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   BONUS_ACTION_DASH_TEMPORARY_HIT_POINTS_SUPPORT_PROFILE,
   D20_TEST_FEATURE_DIE_SUPPORT_PROFILE,
   "ongoingFeatureAugment",
+  "emanationAura",
+  "emanationAuraRadius",
   FAILED_SAVING_THROW_REROLL_SUPPORT_PROFILE,
   MONK_FOCUS_BATTLE_OPTIONS_SUPPORT_PROFILE,
   SPELL_SLOT_HEALING_MODIFIER_SUPPORT_PROFILE,
@@ -566,6 +572,20 @@ export type BattleOngoingFeatureAugmentSupportProfile = {
   readonly kind: "ongoingFeatureAugment";
   readonly featureUnitId: AuthoredUnitSource["id"];
   readonly additions: ReadonlyNonEmptyArray<OngoingFeatureAugmentAddition>;
+};
+/**
+ * An Emanation aura from the feature's owner whose members gain the aura's
+ * grants while it is active (Aura of Protection).
+ */
+export type BattleEmanationAuraSupportProfile = {
+  readonly kind: "emanationAura";
+  readonly aura: EmanationAura;
+};
+/** A new size for another feature's Emanation aura (Aura Expansion). */
+export type BattleEmanationAuraRadiusSupportProfile = {
+  readonly kind: "emanationAuraRadius";
+  readonly auraUnitId: AuthoredUnitSource["id"];
+  readonly radiusFeet: MovementFeet;
 };
 export type BattleOngoingFeatureActivationMovementRiderSupportProfile = {
   readonly kind: "ongoingFeatureActivationMovementRider";
@@ -1242,6 +1262,8 @@ export type BattleUnitSupportProfile =
   | BattleD20TestFeatureDieSupportProfile
   | BattleOngoingFeatureActivationMovementRiderSupportProfile
   | BattleOngoingFeatureAugmentSupportProfile
+  | BattleEmanationAuraSupportProfile
+  | BattleEmanationAuraRadiusSupportProfile
   | BattlePassiveInitiativeRollModeSupportProfile
   | BattleBonusActionHealingMovementRiderSupportProfile
   | BattleFailedSavingThrowRerollSupportProfile
@@ -1294,6 +1316,8 @@ export type BattleUnitSupportProfile =
       | "bonusActionDashTemporaryHitPoints"
       | "d20TestFeatureDie"
       | "ongoingFeatureAugment"
+      | "emanationAura"
+      | "emanationAuraRadius"
       | "bonusActionHealingMovementRider"
       | "failedSavingThrowReroll"
       | "spellSlotHealingModifier"
@@ -1440,6 +1464,7 @@ function ongoingFeatureAugmentAddition(
       metamagic_options_per_spell_while_active: ({ count }) => [
         { kind: "metamagicOptionsPerSpellWhileActive" as const, count },
       ],
+      emanation_aura_radius: () => [],
     }),
   );
 }
@@ -1465,6 +1490,66 @@ function ongoingFeatureAugmentSupportProfiles(
         },
       ]
     : [];
+}
+
+// SRD 5.2.1 classes.md, Paladin, Aura of Protection: "You and your allies in
+// the aura gain a bonus to saving throws equal to your Charisma modifier
+// (minimum bonus of +1)."
+function emanationAuraSupportProfiles(
+  unit: BattleUnitSupportSource,
+): readonly BattleEmanationAuraSupportProfile[] {
+  if (
+    unit.kind !== "class_feature" ||
+    unit.mechanics.family !== "emanation_aura"
+  ) {
+    return [];
+  }
+  const { mechanics } = unit;
+  const [first, ...rest] = mechanics.memberGrants.map((grant) => ({
+    kind: "savingThrowBonus" as const,
+    amount: {
+      kind: "originAbilityModifier" as const,
+      ability: grant.amount.ability,
+      minimum: grant.amount.minimum,
+    },
+  }));
+  return [
+    {
+      kind: "emanationAura",
+      aura: {
+        radiusFeet: movementFeet(mechanics.radiusFeet),
+        members: "selfAndAllies",
+        inactiveWhileOriginHas: "incapacitated",
+        overlap: "oneAuraOfThisFeature",
+        memberGrants: [first, ...rest],
+      },
+    },
+  ];
+}
+
+// SRD 5.2.1 classes.md, Paladin, Aura Expansion: "Your Aura of Protection is
+// now a 30-foot Emanation."
+function emanationAuraRadiusSupportProfiles(
+  unit: BattleUnitSupportSource,
+): readonly BattleEmanationAuraRadiusSupportProfile[] {
+  if (
+    unit.kind !== "class_feature" ||
+    unit.mechanics.family !== "feature_augment"
+  ) {
+    return [];
+  }
+  const auraUnitId = unit.mechanics.featureUnitId;
+  return unit.mechanics.additions.flatMap((addition) =>
+    addition.kind === "emanation_aura_radius"
+      ? [
+          {
+            kind: "emanationAuraRadius" as const,
+            auraUnitId,
+            radiusFeet: movementFeet(addition.radiusFeet),
+          },
+        ]
+      : [],
+  );
 }
 
 function markedCreatureDisclosureSupportProfiles(
@@ -1584,6 +1669,8 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     ...combatTurnStartHeroicInspirationSupportProfiles(input.unit),
     ...selfRestorationSupportProfiles(input.unit),
     ...ongoingFeatureAugmentSupportProfiles(input.unit),
+    ...emanationAuraSupportProfiles(input.unit),
+    ...emanationAuraRadiusSupportProfiles(input.unit),
   ];
 
   const bonusActionStandardActionSupport =

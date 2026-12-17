@@ -1764,6 +1764,7 @@ function resolveTargetedSpellConcentrationLifecycle(
   input: TargetedSpellDamageAmountInput,
 ): TargetedSpellConcentrationPreparation {
   const concentrationSave = concentrationSavingThrowHole(
+    input.releaseDamageBaseState,
     input.target,
     input.spellDamageAmount,
   );

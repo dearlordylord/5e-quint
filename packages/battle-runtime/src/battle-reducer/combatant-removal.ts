@@ -164,6 +164,16 @@ export function removeBattleCombatants(input: {
           !removeIds.has(grapple.grapplerId) &&
           !removeIds.has(grapple.targetId),
       ),
+      emanationAuraMembers: input.state.emanationAuraMembers.flatMap(
+        (entry) => {
+          const [first, ...rest] = entry.memberIds.filter(
+            (id) => !removeIds.has(id),
+          );
+          return removeIds.has(entry.originId) || first === undefined
+            ? []
+            : [{ ...entry, memberIds: [first, ...rest] }];
+        },
+      ),
       interruptStack: [],
       legendaryActionWindow:
         input.state.legendaryActionWindow === null ||

@@ -1,5 +1,5 @@
-// KERNEL-COVERAGE: runtime-owner BATTLE.SAVING_THROW.MODIFIER_COLLECTOR
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-saving-throw-roll-mode
+// KERNEL-COVERAGE: runtime-owner BATTLE.SAVING_THROW.MODIFIER_COLLECTOR BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-saving-throw-roll-mode unit-feature.emanation-aura
 //
 // Every saving throw route asks this collector which Advantage, Disadvantage
 // and bonuses reach each target. Each source is written once here.
@@ -47,6 +47,7 @@ import { battleCreatureType } from "./domain-helpers.ts";
 import { uniqueSavingThrowRollModeProjections } from "./saving-throw-roll-mode-projections.ts";
 import { mechanicalD20TestRollMode } from "../d20-test-circumstance.ts";
 import { d20RollModifierTerms } from "./d20-roll-modifier-terms.ts";
+import { emanationAuraSavingThrowTerms } from "./emanation-aura.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 
 /** Where a saving throw's Advantage or Disadvantage comes from. */
@@ -72,6 +73,7 @@ export const SAVING_THROW_BONUS_SOURCES = [
   "linkedDefense",
   "turnConstraint",
   "cover",
+  "emanationAura",
 ] as const;
 export type SavingThrowBonusSource =
   (typeof SAVING_THROW_BONUS_SOURCES)[number];
@@ -423,6 +425,19 @@ function targetCarriedContributions(
   ];
 }
 
+// The bonus of an active Emanation aura the target is in (Aura of
+// Protection), which reaches every saving throw.
+function emanationAuraContributions(
+  state: BattleState,
+  target: BattleCreatureState,
+): readonly SavingThrowContribution[] {
+  return emanationAuraSavingThrowTerms(state, target).map((term) => ({
+    role: "bonus",
+    source: "emanationAura",
+    bonus: { kind: "rollModifier", targetId: target.combatantId, ...term },
+  }));
+}
+
 /** Every source that reaches this target's saving throw, each named. */
 export function savingThrowContributions(
   state: BattleState,
@@ -441,28 +456,8 @@ export function savingThrowContributions(
     ...targetCarriedContributions(target, context),
     ...spellSaveRuleContributions(state, target, context.spellSaveRollModeRule),
     ...turnConstraintBonusContributions(state, target, context.ability),
+    ...emanationAuraContributions(state, target),
   ];
-}
-
-/**
- * A saving throw that isn't a Dexterity save and has no spell rule of its
- * own. Only Dexterity saves (Dodge, a turn constraint's penalty) and a
- * spell's rule read the battle around the target.
- */
-export type TargetCarriedSavingThrowContext = SavingThrowContext & {
-  readonly ability: Exclude<Ability, "dex">;
-  readonly spellSaveRollModeRule?: never;
-};
-
-/**
- * Every source that reaches this target's saving throw, for a save whose
- * sources the target and the save's procedure alone carry.
- */
-export function targetCarriedSavingThrowContributions(
-  target: BattleCreatureState,
-  context: TargetCarriedSavingThrowContext,
-): readonly SavingThrowContribution[] {
-  return targetCarriedContributions(target, context);
 }
 
 /** The roll mode one target's contributions combine to, if any reaches it. */

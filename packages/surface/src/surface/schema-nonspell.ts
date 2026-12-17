@@ -2571,6 +2571,51 @@ export type ResourceExchangesMechanics =
 export const ResourceExchangesMechanicsSchema: ResourceExchangesMechanicsCodec =
   Schema.Struct(resourceExchangesMechanicsFields);
 
+/**
+ * What each member of an Emanation aura gains while it is in the aura. A
+ * saving throw bonus equal to an ability modifier of the aura's origin, with
+ * a minimum (Aura of Protection).
+ */
+export const EmanationAuraMemberGrantSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("saving_throw_bonus"),
+    amount: Schema.Struct({
+      kind: Schema.Literal("origin_ability_modifier"),
+      ability: AbilitySchema,
+      minimum: PositiveIntegerSchema,
+    }),
+  }),
+]);
+export type EmanationAuraMemberGrant = Schema.Schema.Type<
+  typeof EmanationAuraMemberGrantSchema
+>;
+
+/**
+ * An Emanation that originates from the feature's owner and grants its
+ * members something while they are in it. The table reports who is in it;
+ * the aura names who can be a member, when it is inactive, and what a
+ * creature in more than one aura of this feature benefits from.
+ */
+const emanationAuraMechanicsFields = codecFields({
+  family: Schema.Literal("emanation_aura"),
+  radiusFeet: PositiveIntegerSchema,
+  // The owner and its allies in the aura (Aura of Protection).
+  members: Schema.Literal("self_and_allies"),
+  // The aura grants nothing while its owner has this condition.
+  inactiveWhileOriginHas: Schema.Literal("incapacitated"),
+  // A creature in more than one aura of this feature benefits from one of
+  // them, which it chooses.
+  overlap: Schema.Literal("one_aura_of_this_feature"),
+  memberGrants: Schema.NonEmptyArray(EmanationAuraMemberGrantSchema),
+});
+type EmanationAuraMechanicsCodec = Schema.Struct<
+  typeof emanationAuraMechanicsFields
+>;
+export type EmanationAuraMechanics =
+  Schema.Schema.Type<EmanationAuraMechanicsCodec>;
+export const EmanationAuraMechanicsSchema: EmanationAuraMechanicsCodec =
+  Schema.Struct(emanationAuraMechanicsFields);
+
 // The conditions an augment names: the standard conditions, without
 // Exhaustion, which has levels instead.
 const FeatureAugmentConditionsSchema = Schema.NonEmptyArray(
@@ -2609,6 +2654,11 @@ export const FeatureAugmentAdditionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("metamagic_options_per_spell_while_active"),
     count: PositiveIntegerSchema,
+  }),
+  // A new size for the feature's Emanation aura (Aura Expansion).
+  Schema.Struct({
+    kind: Schema.Literal("emanation_aura_radius"),
+    radiusFeet: PositiveIntegerSchema,
   }),
 ]);
 export type FeatureAugmentAddition = Schema.Schema.Type<
@@ -2801,6 +2851,7 @@ const classFeatureMechanicsMembers = codecMembers(
   PreparedSpellListExpansionMechanicsSchema,
   ResourceExchangesMechanicsSchema,
   FeatureAugmentMechanicsSchema,
+  EmanationAuraMechanicsSchema,
   ChosenPreparedSpellAccessMechanicsSchema,
   PreparedSpellRestReplacementMechanicsSchema,
   SpellDamageRollAbilityModifierMechanicsSchema,
@@ -2944,6 +2995,8 @@ const paladinClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
   AbjureFoesMechanicsSchema,
   SacredWeaponMechanicsSchema,
+  EmanationAuraMechanicsSchema,
+  FeatureAugmentMechanicsSchema,
 );
 type PaladinClassFeatureMechanicsCodec = Schema.Union<
   typeof paladinClassFeatureMechanicsMembers

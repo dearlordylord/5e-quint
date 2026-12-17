@@ -860,6 +860,17 @@ export type BattleHelpAbilityCheck = {
   readonly allyId: CombatantId;
   readonly skill: Skill;
 };
+/**
+ * The creatures besides its origin that the table reported benefit from one
+ * creature's Emanation aura. A creature is listed for at most one aura of a
+ * feature; the origin benefits from its own aura unless it is listed for
+ * another. An aura the table reported empty has no entry.
+ */
+export type BattleEmanationAuraMembers = {
+  readonly originId: CombatantId;
+  readonly auraRef: BattleProcedureExecutionRef;
+  readonly memberIds: ReadonlyNonEmptyArray<CombatantId>;
+};
 export type GlyphStoredSpellReleaseReplayContext = {
   readonly profile: GlyphStoredSpellReleaseProfile;
   readonly witness: Omit<GlyphStoredSpellReleaseWitness, "fills">;
@@ -5236,6 +5247,11 @@ export type BattleState = {
   readonly helpAttacks: readonly BattleHelpAttack[];
   readonly helpAbilityChecks: readonly BattleHelpAbilityCheck[];
   readonly grapples: readonly BattleGrappleLink[];
+  /**
+   * The members the table last reported for each Emanation aura, one entry
+   * per aura. An aura with no entry has only its origin in it.
+   */
+  readonly emanationAuraMembers: readonly BattleEmanationAuraMembers[];
   readonly interruptStack: readonly BattleInterruptFrame[];
   readonly legendaryActionWindow: LegendaryActionWindow | null;
 };
@@ -7562,7 +7578,23 @@ export type BattleD20RollModifierTerm =
         readonly sign: "-";
         readonly amount: ExhaustionD20TestPenalty;
       };
-    };
+    }
+  | BattleD20RollModifierEmanationAuraTerm;
+
+/**
+ * The saving throw bonus an active Emanation aura gives a creature in it
+ * (Aura of Protection): the aura's origin and procedure, and the bonus.
+ */
+export type BattleD20RollModifierEmanationAuraTerm = {
+  readonly source: "emanationAura";
+  readonly sourceCombatantId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly delta: {
+    readonly kind: "fixedNumber";
+    readonly sign: "+";
+    readonly amount: number;
+  };
+};
 
 /** A term from a roll modifier effect, which names the effect's procedure. */
 export type BattleD20RollModifierEffectTerm = Extract<
@@ -9773,6 +9805,20 @@ export type BattleSnapshot = {
   };
   readonly helpAttackMarkers: readonly BattleHelpAttackSnapshot[];
   readonly helpAbilityCheckMarkers: readonly BattleHelpAbilityCheckSnapshot[];
+  readonly emanationAuras: readonly BattleEmanationAuraSnapshot[];
+};
+
+/**
+ * One Emanation aura in the battle: its origin and procedure, its size, whether
+ * it gives its grants now, and the creatures besides its origin the table last
+ * reported benefit from it.
+ */
+export type BattleEmanationAuraSnapshot = {
+  readonly originId: CombatantId;
+  readonly auraRef: BattleProcedureExecutionRef;
+  readonly radiusFeet: MovementFeet;
+  readonly active: boolean;
+  readonly memberIds: readonly CombatantId[];
 };
 
 /**

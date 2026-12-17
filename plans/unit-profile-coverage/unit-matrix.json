@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 571,
-      "numerator": 429,
-      "percent": "75.1%"
+      "denominator": 573,
+      "numerator": 431,
+      "percent": "75.2%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 659,
-      "numerator": 502,
+      "denominator": 661,
+      "numerator": 504,
       "percent": "76.2%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,51 +135,51 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 503
+      "value": 505
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 269,
-      "numerator": 257,
-      "percent": "95.5%"
+      "denominator": 271,
+      "numerator": 259,
+      "percent": "95.6%"
     },
     "profileClassificationCoverage": {
-      "denominator": 503,
-      "numerator": 503,
+      "denominator": 505,
+      "numerator": 505,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 190,
-      "numerator": 185,
+      "denominator": 192,
+      "numerator": 187,
       "percent": "97.4%"
     },
     "qntProofCoverage": {
-      "denominator": 190,
-      "numerator": 179,
-      "percent": "94.2%"
+      "denominator": 192,
+      "numerator": 181,
+      "percent": "94.3%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 236,
-      "numerator": 211,
-      "percent": "89.4%"
+      "denominator": 238,
+      "numerator": 213,
+      "percent": "89.5%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 236,
-      "numerator": 234,
+      "denominator": 238,
+      "numerator": 236,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 253,
-      "numerator": 206,
-      "percent": "81.4%"
+      "denominator": 255,
+      "numerator": 208,
+      "percent": "81.6%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 190,
-      "numerator": 185,
+      "denominator": 192,
+      "numerator": 187,
       "percent": "97.4%"
     },
     "runtimeParityCoverage": {
-      "denominator": 190,
-      "numerator": 185,
+      "denominator": 192,
+      "numerator": 187,
       "percent": "97.4%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "92.6%"
     },
     "supportedProfileCoverage": {
-      "denominator": 430,
-      "numerator": 269,
-      "percent": "62.6%"
+      "denominator": 432,
+      "numerator": 271,
+      "percent": "62.7%"
     }
   },
   "profiles": [
@@ -9071,18 +9071,76 @@
           "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.emanation-aura",
+      "profileKind": "passive",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts"
+      ],
+      "sourceBoundary": "A typed Surface emanation aura gives its radius, that it reaches the user and allies, that it is inactive while the user is Incapacitated, that a creature benefits from one aura of the feature at a time, and each member grant: a saving throw bonus equal to the user's modifier in one ability with a minimum. Battle doesn't measure the Emanation: the table reports which creatures benefit from each aura, a creature reported in one aura of a feature leaves the others, and the user benefits from its own aura unless reported in another. Saving throws, Concentration saves and death saves show each active aura's bonus as its own term.",
+      "taskRefs": [
+        "GH695-PALADIN-AURA-OF-PROTECTION-QNT",
+        "GH695-PALADIN-AURA-OF-PROTECTION"
+      ],
+      "title": "An earned feature gives its user an Emanation aura: while the user isn't Incapacitated, the user and the creatures the table reports benefiting from it gain a saving throw bonus from the user's ability modifier, one aura of that feature per creature",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.emanation-aura-radius",
+      "profileKind": "passive",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura.ts"
+      ],
+      "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a new Emanation radius. Battle admits it only when the character also has that feature's aura, binds it to that aura's procedure, and reports the aura at the largest radius its features give.",
+      "taskRefs": [
+        "GH695-PALADIN-AURA-OF-PROTECTION-QNT",
+        "GH695-PALADIN-AURA-OF-PROTECTION"
+      ],
+      "title": "An earned feature augment makes another earned feature's Emanation aura larger",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 236,
-        "numerator": 211,
-        "percent": "89.4%"
+        "denominator": 238,
+        "numerator": 213,
+        "percent": "89.5%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 236,
-        "numerator": 234,
+        "denominator": 238,
+        "numerator": 236,
         "percent": "99.2%"
       }
     },
@@ -13217,6 +13275,38 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "An active Emanation aura adds its origin's ability modifier, at least its minimum, to the saving throws of its origin and the creatures reported benefiting from it, one aura of a feature per creature"
+          }
+        ],
+        "profileId": "unit-feature.emanation-aura",
+        "profileKind": "passive",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "An active Emanation aura adds its origin's ability modifier, at least its minimum, to the saving throws of its origin and the creatures reported benefiting from it, one aura of a feature per creature"
+          }
+        ],
+        "profileId": "unit-feature.emanation-aura-radius",
+        "profileKind": "passive",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -13226,9 +13316,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 253,
-          "numerator": 206,
-          "percent": "81.4%"
+          "denominator": 255,
+          "numerator": 208,
+          "percent": "81.6%"
         }
       },
       "units": [
@@ -17755,6 +17845,50 @@
             }
           ],
           "unitId": "paladin_abjure_foes"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "An active Emanation aura adds its origin's ability modifier, at least its minimum, to the saving throws of its origin and the creatures reported benefiting from it, one aura of a feature per creature"
+                }
+              ],
+              "profileId": "unit-feature.emanation-aura-radius",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+              ]
+            }
+          ],
+          "unitId": "paladin_aura_expansion"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "An active Emanation aura adds its origin's ability modifier, at least its minimum, to the saving throws of its origin and the creatures reported benefiting from it, one aura of a feature per creature"
+                }
+              ],
+              "profileId": "unit-feature.emanation-aura",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+              ]
+            }
+          ],
+          "unitId": "paladin_aura_of_protection"
         },
         {
           "joinStatus": "mapped-open",
@@ -25973,6 +26107,24 @@
         "unit-feature.attack-damage-rider"
       ],
       "taskId": "U581-582"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples give the largest aura size, the origin's own aura when unreported, an ally moved between two Paladins' auras, a Paladin reported in another's aura leaving its own, no bonus while the origin is Incapacitated, rejected reports, and the bonus reaching the rolled save; each creature benefits from one aura of the feature.",
+      "profileIds": [
+        "unit-feature.emanation-aura",
+        "unit-feature.emanation-aura-radius"
+      ],
+      "taskId": "GH695-PALADIN-AURA-OF-PROTECTION-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit a level-6 Paladin's Aura of Protection and a level-18 Aura Expansion, give the Paladin its own Charisma bonus unreported, give reported allies the bonus (+1 at the minimum) on saving throw, Concentration and death save holes, clear it on an empty report, show nothing while the Paladin is Incapacitated, move a creature between two Paladins' auras, offer the report act with its current members, and reject reports naming the origin, a duplicate or an unknown creature.",
+      "profileIds": [
+        "unit-feature.emanation-aura",
+        "unit-feature.emanation-aura-radius"
+      ],
+      "taskId": "GH695-PALADIN-AURA-OF-PROTECTION"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -26033,17 +26185,17 @@
         "unsupportedOrOtherUnits": 79
       },
       {
-        "executableUnitDenominator": 144,
-        "installedUnitDenominator": 144,
+        "executableUnitDenominator": 146,
+        "installedUnitDenominator": 146,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 209,
+        "profileFactDenominator": 211,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
-        "supportedProfileUnits": 132,
+        "supportedProfileUnits": 134,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -38791,6 +38943,154 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_aura_of_courage.json",
       "unitId": "paladin_aura_of_courage"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.emanation-aura",
+          "reason": "Aura of Protection is carried onto the character's battle init as an aura procedure; battle keeps the members the table reports and adds the bonus to saving throw holes. Battle doesn't measure the Emanation: which creatures are in it and which aura each chooses are table reports, offered as a table event act."
+        },
+        "profileIds": [
+          "unit-feature.emanation-aura"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.emanation-aura",
+          "reason": "This record gives a passive aura with no selected identity; its source-scoped runtime witnesses cover the aura.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Paladin grants Aura of Protection at level 6.",
+          "The Paladin and each creature the table reports benefiting from the aura gain a bonus to saving throws equal to the Paladin's Charisma modifier, at least +1, shown on saving throws, Concentration saves and death saves.",
+          "The aura gives nothing while the Paladin has the Incapacitated condition.",
+          "A creature benefits from only one Aura of Protection: reporting it in one Paladin's aura removes it from another's, and a Paladin reported in another's aura no longer benefits from its own."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-PALADIN-AURA-OF-PROTECTION"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.emanation-aura",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+            "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts"
+          ],
+          "sourceBoundary": "A typed Surface emanation aura gives its radius, that it reaches the user and allies, that it is inactive while the user is Incapacitated, that a creature benefits from one aura of the feature at a time, and each member grant: a saving throw bonus equal to the user's modifier in one ability with a minimum. Battle doesn't measure the Emanation: the table reports which creatures benefit from each aura, a creature reported in one aura of a feature leaves the others, and the user benefits from its own aura unless reported in another. Saving throws, Concentration saves and death saves show each active aura's bonus as its own term.",
+          "taskRefs": [
+            "GH695-PALADIN-AURA-OF-PROTECTION-QNT",
+            "GH695-PALADIN-AURA-OF-PROTECTION"
+          ],
+          "title": "An earned feature gives its user an Emanation aura: while the user isn't Incapacitated, the user and the creatures the table reports benefiting from it gain a saving throw bonus from the user's ability modifier, one aura of that feature per creature",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/paladin_aura_of_protection.json",
+      "unitId": "paladin_aura_of_protection"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.emanation-aura-radius",
+          "reason": "Aura Expansion is carried onto the character's battle init as a binding to the Aura of Protection procedure; battle reports the aura at its larger size for the table to measure."
+        },
+        "profileIds": [
+          "unit-feature.emanation-aura-radius"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.emanation-aura-radius",
+          "reason": "This record augments Aura of Protection's size; its source-scoped runtime witnesses cover the size and Aura of Protection's evidence covers the aura.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Paladin grants Aura Expansion at level 18, as a feature augment of Aura of Protection.",
+          "The Paladin's Aura of Protection is reported as a 30-foot Emanation."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-PALADIN-AURA-OF-PROTECTION"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.emanation-aura-radius",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura.ts"
+          ],
+          "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a new Emanation radius. Battle admits it only when the character also has that feature's aura, binds it to that aura's procedure, and reports the aura at the largest radius its features give.",
+          "taskRefs": [
+            "GH695-PALADIN-AURA-OF-PROTECTION-QNT",
+            "GH695-PALADIN-AURA-OF-PROTECTION"
+          ],
+          "title": "An earned feature augment makes another earned feature's Emanation aura larger",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/paladin_aura_expansion.json",
+      "unitId": "paladin_aura_expansion"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

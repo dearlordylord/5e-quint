@@ -1668,7 +1668,11 @@ function resolvePersistentAreaConcentrationFill(input: {
   readonly adjustedDamage: number;
   readonly duplicateMessage: string;
 }): PersistentAreaConcentrationFillResolution {
-  const hole = concentrationSavingThrowHole(input.target, input.adjustedDamage);
+  const hole = concentrationSavingThrowHole(
+    input.resolution.state,
+    input.target,
+    input.adjustedDamage,
+  );
   if (hole === null) return { tag: "ok", fill: undefined };
   const fills = input.resolution.fills.filter(
     (
@@ -1888,7 +1892,11 @@ function resolveRamMovablePersistentAreaSaveCommand(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const concentrationHoleId = concentrationSavingThrowHole(target, 1)?.holeId;
+  const concentrationHoleId = concentrationSavingThrowHole(
+    input.state,
+    target,
+    1,
+  )?.holeId;
   const candidateEndTurnFills = input.fills.filter(
     (fill) =>
       fill.holeId !== saveHole.holeId &&
@@ -2144,6 +2152,7 @@ function prepareRamMovablePersistentAreaDamage(input: {
   );
   if (validation !== null) return { tag: "invalid", message: validation };
   const concentrationHole = concentrationSavingThrowHole(
+    input.state,
     input.target,
     ramMovablePersistentAreaAdjustedDamage({
       state: input.state,
@@ -3035,7 +3044,11 @@ function resolveMovablePersistentAreaSaveCommand(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const concentrationHoleId = concentrationSavingThrowHole(target, 1)?.holeId;
+  const concentrationHoleId = concentrationSavingThrowHole(
+    input.state,
+    target,
+    1,
+  )?.holeId;
   const candidateEndTurnFills = movablePersistentAreaCandidateEndTurnFills({
     fills: input.fills,
     isEndTurn,

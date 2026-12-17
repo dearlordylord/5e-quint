@@ -2,6 +2,24 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: Emanation auras. The new `emanation_aura` class feature family
+  (`EmanationAuraMechanicsSchema`) gives a radius, the members it reaches
+  (`self_and_allies`), the condition that makes it inactive (`incapacitated`),
+  that a creature benefits from one aura of the feature at a time, and member
+  grants (`saving_throw_bonus` of the origin's ability modifier with a
+  minimum). A feature augment can add `emanation_aura_radius`. Paladin's Aura
+  of Protection (level 6) and Aura Expansion (level 18, 30 feet) are installed
+  and supported in battle. The battle doesn't measure Emanations: the
+  `reportEmanationAuraMembers` runtime command (MCP tool
+  `report_aura_members`), offered as a table event act, reports the creatures
+  that benefit from an aura, and reporting a creature in one Paladin's aura
+  removes it from another's (ASSUMPTIONS.md A97). A Paladin benefits from its
+  own aura unless reported in another. Saving throw, Concentration and death
+  save holes show each active aura's bonus as an `emanationAura` term.
+  `BattleState` gains `emanationAuraMembers` and the battle snapshot gains
+  `emanationAuras`; saved battles and Play Session continuations must add
+  `emanationAuraMembers: []` by hand.
+
 - Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
   Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and
   `{ kind: "spell_outcome", on: "saving_throw_succeeded" }`, each with the

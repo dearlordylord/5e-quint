@@ -1562,9 +1562,23 @@ const BattleD20RollModifierExhaustionTermFields = {
     amount: Schema.Literals(EXHAUSTION_D20_TEST_PENALTIES),
   }),
 };
+const BattleD20RollModifierEmanationAuraTermFields = {
+  source: Schema.Literal("emanationAura"),
+  sourceCombatantId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  delta: Schema.Struct({
+    kind: Schema.Literal("fixedNumber"),
+    sign: Schema.Literal("+"),
+    amount: Schema.Number.check(
+      Schema.isInt(),
+      Schema.isGreaterThanOrEqualTo(1),
+    ),
+  }),
+};
 const BattleD20RollModifierTermSchema = Schema.Union([
   Schema.Struct(BattleD20RollModifierEffectTermFields),
   Schema.Struct(BattleD20RollModifierExhaustionTermFields),
+  Schema.Struct(BattleD20RollModifierEmanationAuraTermFields),
 ]);
 const BattleD20RollModifierTermsField = {
   d20RollModifiers: Schema.optionalKey(
@@ -1582,6 +1596,11 @@ const BattleSavingThrowBonusProjectionSchema = Schema.Union([
     kind: Schema.Literal("rollModifier"),
     targetId: CombatantId,
     ...BattleD20RollModifierExhaustionTermFields,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("rollModifier"),
+    targetId: CombatantId,
+    ...BattleD20RollModifierEmanationAuraTermFields,
   }),
   Schema.Struct({
     kind: Schema.Literal("effect"),
@@ -9240,13 +9259,13 @@ function savingThrowBonusReferences(
   );
 }
 
-// An effect's term names the procedure its creature owns; an Exhaustion term
-// names none.
+// An effect's or an aura's term names the procedure its creature owns; an
+// Exhaustion term names none.
 function d20RollModifierTermReferences(
   terms:
     | readonly (
         | {
-            readonly source: "rollModifierEffect";
+            readonly source: "rollModifierEffect" | "emanationAura";
             readonly sourceProcedureRef: BattleProcedureExecutionRef;
             readonly sourceCombatantId: CombatantId;
           }
@@ -9255,7 +9274,7 @@ function d20RollModifierTermReferences(
     | undefined,
 ): readonly SerializedExecutionReferenceOwnership[] {
   return (terms ?? []).flatMap((term) =>
-    term.source === "rollModifierEffect"
+    term.source !== "exhaustion"
       ? [
           serializedExecutionReference(
             term.sourceProcedureRef,
@@ -10190,6 +10209,7 @@ function serializedRuntimeCommandReferencePolicy(
       releaseSpellCreatedHeldObject: actorOwned,
       replaceSelfTransformationMode: actorOwned,
       reportReadyTrigger: actorOwned,
+      reportEmanationAuraMembers: (command) => combatantOwned(command.originId),
       retaliationAttack: (
         command,
       ): SerializedRuntimeCommandReferencePolicy => ({
@@ -11415,6 +11435,15 @@ const BattleSnapshotCommonFields = {
   }),
   helpAttackMarkers: Schema.Array(BattleHelpAttackSnapshotSchema),
   helpAbilityCheckMarkers: Schema.Array(BattleHelpAbilityCheckSnapshotSchema),
+  emanationAuras: Schema.Array(
+    Schema.Struct({
+      originId: CombatantId,
+      auraRef: BattleProcedureExecutionRef,
+      radiusFeet: MovementFeet,
+      active: Schema.Boolean,
+      memberIds: Schema.Array(CombatantId),
+    }),
+  ),
 };
 
 const BattleSnapshotExcludedFields = {

@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 222,
-    "covered": 206,
+    "total": 223,
+    "covered": 207,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 177,
+      "battle": 178,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 206,
+      "covered": 207,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8252,6 +8252,36 @@
         ".references/srd-5.2.1/classes.md#Level 2: Metamagic"
       ],
       "title": "A feature augment raises the Metamagic options allowed on each spell while its linked Ongoing Feature is active; each selected option is checked by its own support gate and battle discovery offers the admitted pairs"
+    },
+    {
+      "id": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/aura-of-protection-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": [
+        "unit-feature.emanation-aura",
+        "unit-feature.emanation-aura-radius"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/emanation-aura.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 6: Aura of Protection",
+        ".references/srd-5.2.1/classes.md#Level 18: Aura Expansion",
+        ".references/srd-5.2.1/rules-glossary.md#Emanation [Area of Effect]"
+      ],
+      "title": "An active Emanation aura adds its origin's ability modifier, at least its minimum, to the saving throws of its origin and the creatures reported benefiting from it, one aura of a feature per creature"
     }
   ],
   "battleHoleFrontier": [
@@ -11839,6 +11869,14 @@
     {
       "obligationIds": ["BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL"],
       "profileId": "unit-feature.ongoing-feature-metamagic-options-per-spell"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"],
+      "profileId": "unit-feature.emanation-aura"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"],
+      "profileId": "unit-feature.emanation-aura-radius"
     }
   ],
   "qntOwnerRoles": [
@@ -16288,6 +16326,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models which Emanation auras a creature benefits from under table-reported membership, one aura of a feature per creature, the aura's size and its saving throw bonus.",
+      "obligationIds": ["BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for own-aura benefit, moving between two Paladins' auras, inactive origins, rejected reports and the bonus reaching a rolled save.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -17890,6 +17940,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt",
       "role": "semantic-core"
     },
     {
@@ -25254,6 +25314,38 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "exists",
+        "filter",
+        "fold",
+        "forall",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "list",
+        "membership",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "variant"
+      ],
+      "obligationId": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -25649,6 +25741,8 @@
     "unit-feature.d20-test-feature-die",
     "unit-feature.d20-test-natural-one-reroll",
     "unit-feature.druid-wild-shape-known-form",
+    "unit-feature.emanation-aura",
+    "unit-feature.emanation-aura-radius",
     "unit-feature.enemy-zero-hit-point-temporary-hit-points",
     "unit-feature.failed-saving-throw-reroll",
     "unit-feature.fighter-tactical-master",

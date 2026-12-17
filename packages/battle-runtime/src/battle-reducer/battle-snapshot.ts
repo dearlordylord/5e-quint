@@ -20,6 +20,11 @@ import {
   battleObscurementZones,
 } from "./spells-holes-fills.ts";
 import {
+  battleEmanationAuras,
+  emanationAuraIsActive,
+  reportedEmanationAuraMemberIds,
+} from "./emanation-aura.ts";
+import {
   INTERRUPT_DECISION_HOLE_ID,
   INTERRUPT_DECISION_HOLE_INSTANCE,
 } from "./battle-runtime-protocol.ts";
@@ -99,6 +104,13 @@ function battleSnapshotProjectionFromCommittedState(state: BattleState): {
     },
     helpAttackMarkers: state.helpAttacks,
     helpAbilityCheckMarkers: state.helpAbilityChecks,
+    emanationAuras: battleEmanationAuras(state).map((aura) => ({
+      originId: aura.originId,
+      auraRef: aura.auraRef,
+      radiusFeet: aura.radiusFeet,
+      active: emanationAuraIsActive(state, aura),
+      memberIds: reportedEmanationAuraMemberIds(state, aura),
+    })),
   };
   return { snapshot };
 }

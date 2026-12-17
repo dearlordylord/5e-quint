@@ -61,6 +61,8 @@ export type {
   ResourceExchangesMechanics,
   FeatureAugmentMechanics,
   FeatureAugmentAddition,
+  EmanationAuraMechanics,
+  EmanationAuraMemberGrant,
   ResourceExchange,
   ResourceExchangeSpend,
   ResourceExchangeGain,

@@ -278,7 +278,7 @@ describe("damage and hit point lifecycle helpers", () => {
       unmodifiedDeathSavingThrowRoll(d20Roll(1)),
     ).get(fighterId);
     expect(failedSave?.hp).toBe(zeroFighter.hp);
-    expect(deathSavingThrowHole(zeroFighter)).toMatchObject({
+    expect(deathSavingThrowHole(state, zeroFighter)).toMatchObject({
       kind: "deathSavingThrow",
       combatantId: fighterId,
     });
@@ -292,12 +292,14 @@ describe("damage and hit point lifecycle helpers", () => {
         effectKind: "spellEffect" as const,
       },
     };
-    expect(concentrationSavingThrowHole(goblin, 0)).toBeNull();
-    expect(concentrationSavingThrowHole(concentrating, 4)).toMatchObject({
-      kind: "concentrationSavingThrow",
-      combatantId: goblinId,
-      damageAmount: 4,
-    });
+    expect(concentrationSavingThrowHole(state, goblin, 0)).toBeNull();
+    expect(concentrationSavingThrowHole(state, concentrating, 4)).toMatchObject(
+      {
+        kind: "concentrationSavingThrow",
+        combatantId: goblinId,
+        damageAmount: 4,
+      },
+    );
 
     expect(applyInitialZeroHpLifecycle(goblin)).toBe(goblin);
     expect(
@@ -583,8 +585,16 @@ describe("damage and hit point lifecycle helpers", () => {
       }),
     ).toBe(concentratingState);
 
-    const fighterHole = concentrationSavingThrowHole(concentratingFighter, 4);
-    const goblinHole = concentrationSavingThrowHole(concentratingGoblin, 4);
+    const fighterHole = concentrationSavingThrowHole(
+      concentratingState,
+      concentratingFighter,
+      4,
+    );
+    const goblinHole = concentrationSavingThrowHole(
+      concentratingState,
+      concentratingGoblin,
+      4,
+    );
     if (fighterHole === null || goblinHole === null) {
       throw new Error("Expected Concentration Saving Throw holes.");
     }

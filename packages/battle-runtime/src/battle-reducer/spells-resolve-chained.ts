@@ -872,6 +872,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
     }
     /* v8 ignore stop -- @preserve */
     const concentrationSave = concentrationSavingThrowHole(
+      replayState,
       target,
       damageAmount,
     );

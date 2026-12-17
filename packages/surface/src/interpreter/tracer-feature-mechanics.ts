@@ -1,6 +1,7 @@
 import { Match } from "effect";
 import type {
   ClassFeatureMechanics,
+  EmanationAuraMemberGrant,
   FeatureAugmentAddition,
   PassiveMechanics,
   PassiveOperation,
@@ -569,6 +570,19 @@ export function traceClassFeatureMechanics(
         });
         return [exchangesId];
       },
+      emanation_aura: (m) => {
+        const auraId = ids("emanation-aura");
+        nodes.push({
+          id: auraId,
+          category: "procedure",
+          atomKind: m.family,
+          label:
+            `${m.family}\n${m.radiusFeet}-foot Emanation from self, ${m.members}\n` +
+            `inactive while origin has ${m.inactiveWhileOriginHas}\n${m.overlap}\n` +
+            m.memberGrants.map(describeEmanationAuraMemberGrant).join("\n"),
+        });
+        return [auraId];
+      },
       feature_augment: (m) => {
         const augmentId = ids("feature-augment");
         nodes.push({
@@ -982,6 +996,19 @@ function describeFeatureAugmentAddition(
         `${value.conditions.join(", ")} end on activation`,
       metamagic_options_per_spell_while_active: (value) =>
         `${value.count} Metamagic options per spell while active`,
+      emanation_aura_radius: (value) =>
+        `aura is a ${value.radiusFeet}-foot Emanation`,
+    }),
+  );
+}
+
+function describeEmanationAuraMemberGrant(
+  grant: EmanationAuraMemberGrant,
+): string {
+  return Match.value(grant).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      saving_throw_bonus: (value) =>
+        `saving throw bonus: origin ${value.amount.ability} modifier (min ${value.amount.minimum})`,
     }),
   );
 }

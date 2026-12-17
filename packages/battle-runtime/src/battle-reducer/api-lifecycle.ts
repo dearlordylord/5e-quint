@@ -1106,6 +1106,7 @@ function initialBattleState(
     helpAttacks: [],
     helpAbilityChecks: [],
     grapples: [],
+    emanationAuraMembers: [],
     interruptStack: [],
     legendaryActionWindow: null,
   });

@@ -1139,6 +1139,7 @@ type MovementDamageConcentrationResolution =
     };
 
 function resolveMovementDamageConcentration(
+  state: BattleState,
   target: BattleCreatureState,
   damageAmount: number,
   fills: readonly Extract<
@@ -1147,7 +1148,7 @@ function resolveMovementDamageConcentration(
   >[],
   consumedFills: Set<BattleFill>,
 ): MovementDamageConcentrationResolution {
-  const hole = concentrationSavingThrowHole(target, damageAmount);
+  const hole = concentrationSavingThrowHole(state, target, damageAmount);
   if (hole === null) return { tag: "resolved", fill: undefined };
   const fill = concentrationSavingThrowFillFor(
     fills.filter(
@@ -1293,6 +1294,7 @@ export function resolveMovementEffectsAfterMovement(input: {
       consumedFills.add(fill);
     }
     const concentrationResolution = resolveMovementDamageConcentration(
+      input.state,
       target,
       damageAmount,
       concentrationSavingThrowFills,

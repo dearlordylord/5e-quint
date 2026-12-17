@@ -2958,6 +2958,7 @@ function resolveSelectedAttackBeforeDamage<
     const primaryConcentrationSavingThrows =
       primaryAttackConcentrationSavingThrows(input.fills);
     const concentrationSave = concentrationSavingThrowHole(
+      sapRedirectState,
       spellReduction.target,
       reducedFixedDamageAmount,
     );
@@ -3517,6 +3518,7 @@ function resolveSelectedAttackBeforeDamage<
           };
     }
     const concentrationSave = concentrationSavingThrowHole(
+      sapRedirectState,
       spellReduction.target,
       reducedDamageAmount,
     );
