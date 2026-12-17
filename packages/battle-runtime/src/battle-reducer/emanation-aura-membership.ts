@@ -18,6 +18,7 @@
 // Emanation ... When you cast this spell, you can designate creatures to be
 // unaffected by it. Any other creature's Speed is halved in the Emanation").
 import { Match, Schema } from "effect";
+import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { Condition } from "@dnd/shared/types";
 import type { MovementFeet, ReadonlyNonEmptyArray } from "@dnd/shared/types";
@@ -48,15 +49,15 @@ export type EmanationAuraBattle = Pick<
 >;
 
 /**
- * What a member of an Emanation gains: a feature aura's grants, or the ratio
- * a spell's Emanation sets its members' Speed to (Spirit Guardians: half).
+ * What a member of an Emanation gains: a feature aura's grants, or what each
+ * foot its members move costs under a spell's Emanation that slows them
+ * (Spirit Guardians halves their Speed: each foot costs 2, ASSUMPTIONS A100).
  */
 export type BattleEmanationAuraMemberGrant =
   | EmanationAuraMemberGrant
   | {
-      readonly kind: "speedRatio";
-      readonly numerator: number;
-      readonly denominator: number;
+      readonly kind: "movementCostMultiplier";
+      readonly multiplier: number;
       /** The spell, since castings of one spell don't combine. */
       readonly spellCombiningKey: SpellCombiningKey;
     };
@@ -158,7 +159,7 @@ function featureEmanationAurasOf(
 }
 
 // The Emanations of the spells the creature cast that move with it (Spirit
-// Guardians), each with the ratio it sets its members' Speed to.
+// Guardians), each with what each foot its members move costs.
 function spellEmanationAurasOf(
   creature: BattleCreatureState,
 ): readonly BattleEmanationAuraOccurrence[] {
@@ -178,8 +179,10 @@ function spellEmanationAurasOf(
           radiusFeet: bound.facts.targeting.radiusFeet,
           memberGrants: [
             {
-              kind: "speedRatio" as const,
-              ...bound.facts.lifecycle.speedRatio,
+              kind: "movementCostMultiplier" as const,
+              multiplier:
+                bound.facts.lifecycle.speedRatio.denominator /
+                bound.facts.lifecycle.speedRatio.numerator,
               spellCombiningKey: bound.facts.spellCombiningKey,
             },
           ],
@@ -316,4 +319,29 @@ export function emanationAuraConditionImmunities(
         )
       : [],
   );
+}
+
+/**
+ * What each foot the creature moves costs, in feet of its movement, under the
+ * active Emanations it is a member of that slow it: of the Emanations of one
+ * spell only the most potent applies ("Combining Spell Effects"). A Speed
+ * halved in the Emanation makes each foot moved while a member cost 2 feet,
+ * so the movement it has left halves on entering and doubles on leaving
+ * (ASSUMPTIONS A100).
+ */
+export function emanationAuraMovementCostMultiplier(
+  state: EmanationAuraBattle,
+  creatureId: CombatantId,
+): number {
+  const multipliers = emanationAurasBenefiting(state, creatureId)
+    .filter((aura) => emanationAuraIsActive(state, aura))
+    .flatMap((aura) =>
+      aura.memberGrants.flatMap((grant) =>
+        grant.kind === "movementCostMultiplier" ? [grant] : [],
+      ),
+    );
+  return combinedSpellEffects(
+    multipliers,
+    ({ multiplier }) => multiplier,
+  ).reduce((product, { multiplier }) => product * multiplier, 1);
 }

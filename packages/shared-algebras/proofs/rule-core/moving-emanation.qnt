@@ -20,12 +20,15 @@
 // - .references/srd-5.2.1/spells.md, "Combining Spell Effects": "the effects
 //   of the same spell cast multiple times don't combine. Instead, the most
 //   potent effect ... applies".
-// - .references/srd-5.2.1/rules-glossary.md, "Speed": movement already spent
-//   this turn counts against a changed Speed.
+// - .references/srd-5.2.1/playing-the-game.md, "Movement and Position": "you
+//   deduct the distance of each part of your move from it until it is used
+//   up or until you are done moving". A halved Speed doubles what each foot a
+//   member moves costs, so the movement it has left halves while it is a
+//   member (ASSUMPTIONS.md A100).
 //
 // Scope: who a moving Emanation affects, its once-per-turn save for full or
-// half damage, the member list the table reports and the Speed its members
-// keep. Where creatures are is the table's: it reports each save's trigger
+// half damage, the member list the table reports and what each foot its
+// members move costs. Where creatures are is the table's: it reports each save's trigger
 // and the Emanation's members (ASSUMPTIONS.md A97).
 
 module movingEmanation {
@@ -138,7 +141,7 @@ module movingEmanation {
 
   // Of each spell's Emanations the creature is a member of, the one that
   // applies: the most potent, and of equally potent castings one only (which
-  // one doesn't change the Speed).
+  // one doesn't change the cost).
   pure def applyingEmanations(
     emanations: Set[MovingEmanation],
     creature: EmanationCreatureId,
@@ -154,24 +157,33 @@ module movingEmanation {
     )
   }
 
-  pure def speedFeet(
-    baseSpeedFeet: int,
+  // What a part of a move whose own price is `priceFeet` (its distance with
+  // Difficult Terrain and other extra costs) costs a creature: the price
+  // times each applying Emanation's Speed divisor.
+  pure def moveCostFeet(
+    priceFeet: int,
     emanations: Set[MovingEmanation],
     creature: EmanationCreatureId,
   ): int = {
     val applying = applyingEmanations(emanations, creature)
     val numerator = applying.fold(1, (product, emanation) => product * emanation.speedNumerator)
     val denominator = applying.fold(1, (product, emanation) => product * emanation.speedDenominator)
-    baseSpeedFeet * numerator / denominator
+    priceFeet * denominator / numerator
   }
 
-  pure def remainingMovementFeet(
-    baseSpeedFeet: int,
+  // The movement a creature has left: its Speed, which the Emanation leaves
+  // as it is, minus what its moves cost.
+  pure def remainingMovementFeet(speedFeet: int, spentFeet: int): int = {
+    val left = speedFeet - spentFeet
+    if (left > 0) left else 0
+  }
+
+  pure def canMove(
+    priceFeet: int,
+    speedFeet: int,
     spentFeet: int,
     emanations: Set[MovingEmanation],
     creature: EmanationCreatureId,
-  ): int = {
-    val left = speedFeet(baseSpeedFeet, emanations, creature) - spentFeet
-    if (left > 0) left else 0
-  }
+  ): bool =
+    moveCostFeet(priceFeet, emanations, creature) <= remainingMovementFeet(speedFeet, spentFeet)
 }

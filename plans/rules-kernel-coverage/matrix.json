@@ -8333,7 +8333,7 @@
         "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
         "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
         "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
-        "packages/battle-runtime/src/battle-reducer/speed-collector.ts"
+        "packages/battle-runtime/src/battle-reducer/movement-path.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -8344,7 +8344,7 @@
         "UBIQUITOUS_LANGUAGE.md#Saving Throw",
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
-      "title": "Battle moving Emanation leaves its caster and designated creatures unaffected, halves the Speed of the creatures reported in it, and resolves table-triggered once-per-turn Wisdom saves for full or half damage until Concentration ends"
+      "title": "Battle moving Emanation leaves its caster and designated creatures unaffected, doubles what each foot moves costs the creatures reported in it, and resolves table-triggered once-per-turn Wisdom saves for full or half damage until Concentration ends"
     }
   ],
   "battleHoleFrontier": [

@@ -13,10 +13,11 @@
   on a success; the caster and designated creatures make none, and casting
   calls for no save (ASSUMPTIONS.md A99). The Emanation is listed with the
   battle's `emanationAuras`, and the creatures the table reports in it with
-  `reportEmanationAuraMembers` have their Speed halved while there, movement
-  already spent counting against it (ASSUMPTIONS.md A100); two castings of the
-  spell halve it once. The speed collector names this ratio
-  `emanationAura`.
+  `reportEmanationAuraMembers` have their Speed halved while there: each foot
+  they move costs 2 feet, so the movement they have left halves on entering
+  and doubles on leaving (ASSUMPTIONS.md A100); two castings of the spell
+  double it once. The table splits a move at the Emanation's edge and reports
+  the members in between.
 
 - Breaking: conditions read the battle. A combatant's conditions now depend on
   the auras it benefits from, so `combatantConditions(battle, creature)` takes

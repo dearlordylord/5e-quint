@@ -18,6 +18,7 @@ import type { SpellRecord } from "@dnd/surface/surface/types";
 import spiritGuardiansInput from "../../surface/content/spirit_guardians.json";
 import type {
   BattleActiveEffect,
+  BattleMovementPathDifficultTerrain,
   BattleOriginAttachedPersistentAreaSaveDamageTrigger,
   BattleState,
 } from "./battle-state-execution.ts";
@@ -25,7 +26,10 @@ import type { CombatantId } from "./identity.ts";
 import { battleAreaId, combatantId } from "./identity.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { battleMovementBudgetForActor } from "./battle-reducer/movement-speed.ts";
-import { speedContributions } from "./battle-reducer/speed-collector.ts";
+import {
+  battleMovementPathCostFeet,
+  priceBattleMovementPath,
+} from "./battle-reducer/movement-path.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   damageRollFillWithGroups,
@@ -259,6 +263,33 @@ function targetSpeed(state: BattleState) {
   return battleMovementBudgetForActor(state, spellTargetId).speedFeet;
 }
 
+// What a walk of this many feet in a straight line costs the target.
+function targetMoveCost(
+  state: BattleState,
+  distanceFeet: number,
+  difficultTerrain: BattleMovementPathDifficultTerrain = "none",
+) {
+  const priced = priceBattleMovementPath(
+    state,
+    requireCombatant(state, spellTargetId),
+    {
+      speedKind: "walk",
+      path: [
+        {
+          distanceFeet: movementFeet(distanceFeet),
+          activity: "ordinary",
+          difficultTerrain,
+          movesCloserThroughDirectionalArea: false,
+          draggedGrappledTargetIds: [],
+        },
+      ],
+      provokedOpportunityAttacks: [],
+    },
+  );
+  if (priced.tag !== "ok") throw new Error(priced.message);
+  return battleMovementPathCostFeet(priced);
+}
+
 describe("Spirit Guardians moving Emanation", () => {
   test("is cast as a 15-foot self Emanation with designated creatures and a damage type", () => {
     const { area, state } = castSpiritGuardians();
@@ -449,51 +480,50 @@ describe("Spirit Guardians moving Emanation", () => {
 });
 
 describe("Spirit Guardians halves the Speed of the creatures in it", () => {
-  test("a reported member's Speed is halved, and whole again once it leaves", () => {
+  test("each foot a reported member moves costs 2 feet, and 1 again once it leaves", () => {
     const { session, state } = castSpiritGuardians();
-    expect(targetSpeed(session.state)).toBe(movementFeet(30));
-    expect(targetSpeed(state)).toBe(movementFeet(30));
+    expect(targetMoveCost(session.state, 10)).toBe(movementFeet(10));
+    expect(targetMoveCost(state, 10)).toBe(movementFeet(10));
     const inside = reported(state, [spellTargetId]);
-    expect(
-      speedContributions(inside, requireCombatant(inside, spellTargetId)),
-    ).toContainEqual({
-      role: "ratio",
-      source: "emanationAura",
-      numerator: 1,
-      denominator: 2,
-    });
-    expect(targetSpeed(inside)).toBe(movementFeet(15));
+    expect(targetMoveCost(inside, 10)).toBe(movementFeet(20));
+    expect(targetSpeed(inside)).toBe(movementFeet(30));
     expect(snapshotBattle(inside).emanationAuras).toEqual([
       expect.objectContaining({ memberIds: [spellTargetId] }),
     ]);
-    expect(targetSpeed(reported(inside, []))).toBe(movementFeet(30));
+    expect(targetMoveCost(reported(inside, []), 10)).toBe(movementFeet(10));
   });
 
-  test("movement already spent this turn counts against the halved Speed", () => {
+  test("Difficult Terrain inside costs 4 feet per foot", () => {
+    const { state } = castSpiritGuardians();
+    expect(
+      targetMoveCost(reported(state, [spellTargetId]), 5, "tableTerrain"),
+    ).toBe(movementFeet(20));
+  });
+
+  test("the movement a creature has left halves when it enters", () => {
     const { state } = castSpiritGuardians();
     const target = requireCombatant(state, spellTargetId);
     const moved: BattleState = {
       ...state,
       combatants: new Map(state.combatants).set(spellTargetId, {
         ...target,
-        movementSpentFeet: movementFeet(10),
+        movementSpentFeet: movementFeet(20),
       }),
     };
+    const inside = reported(moved, [spellTargetId]);
     expect(
-      battleMovementBudgetForActor(
-        reported(moved, [spellTargetId]),
-        spellTargetId,
-      ).remainingFeet,
-    ).toBe(movementFeet(5));
+      battleMovementBudgetForActor(inside, spellTargetId).remainingFeet,
+    ).toBe(movementFeet(10));
+    expect(targetMoveCost(inside, 5)).toBe(movementFeet(10));
   });
 
-  test("the Speed is whole again when the spell ends", () => {
+  test("each foot costs 1 again when the spell ends", () => {
     const { state } = castSpiritGuardians();
     const ended = breakBattleConcentration(
       reported(state, [spellTargetId]),
       spellCasterId,
     );
-    expect(targetSpeed(ended)).toBe(movementFeet(30));
+    expect(targetMoveCost(ended, 10)).toBe(movementFeet(10));
     expect(snapshotBattle(ended).emanationAuras).toEqual([]);
   });
 
@@ -517,7 +547,7 @@ describe("Spirit Guardians halves the Speed of the creatures in it", () => {
     expect(snapshotBattle(recast.state).emanationAuras).toEqual([
       expect.objectContaining({ memberIds: [] }),
     ]);
-    expect(targetSpeed(recast.state)).toBe(movementFeet(30));
+    expect(targetMoveCost(recast.state, 10)).toBe(movementFeet(10));
   });
 
   test("the Emanation gives no bonus to saving throws", () => {

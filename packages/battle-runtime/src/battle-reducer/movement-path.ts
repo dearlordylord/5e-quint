@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE
 //
 // Movement path pricing: the runtime derives a move's cost from the path
@@ -11,8 +13,10 @@
 // ignore it with the matching Speed), Difficult Terrain costs 1 extra foot per
 // foot and isn't cumulative, and a Grappled creature that is dragged costs its
 // grappler 1 extra foot per foot unless it is Tiny or two or more sizes
-// smaller. Route and terrain adjudication stay with the table: the table says
-// which segments are Difficult Terrain and how the creature moves along each.
+// smaller. A Speed halved in a Spirit Guardians Emanation doubles what each
+// foot costs a member (ASSUMPTIONS A100). Route and terrain adjudication stay
+// with the table: the table says which segments are Difficult Terrain and how
+// the creature moves along each.
 import {
   combatantConditions,
   type CombatantConditionsBattle,
@@ -38,6 +42,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleMovementSpeedKind } from "../active-effect/execution-vocabulary.ts";
 import type { CombatantId } from "../identity.ts";
+import { emanationAuraMovementCostMultiplier } from "./emanation-aura-membership.ts";
 import { grappleTargetExemptFromDragCost } from "./movement-speed.ts";
 import {
   boundDirectionalPersistentAreaEffect,
@@ -137,10 +142,30 @@ export function priceBattleMovementPath(
     if (priced.tag === "invalid") return priced;
     extraCostFeet += Number(priced.extraCostFeet);
   }
-  return {
-    tag: "ok",
+  return emanationAuraPricedPath(state, mover, {
     distanceFeet,
     extraCostFeet: movementFeet(extraCostFeet),
+  });
+}
+
+// A member of an Emanation that halves its Speed pays each foot of the move
+// at its whole price times the Emanation's multiplier, after Difficult
+// Terrain and the other extra costs (ASSUMPTIONS A100). The table reports
+// membership between moves, so it splits a move at the Emanation's edge.
+function emanationAuraPricedPath(
+  state: BattleState,
+  mover: BattleCreatureState,
+  cost: BattleMovementPathCost,
+): Extract<BattleMovementPathCostResult, { readonly tag: "ok" }> {
+  const multiplier = emanationAuraMovementCostMultiplier(
+    state,
+    mover.combatantId,
+  );
+  const costFeet = Number(battleMovementPathCostFeet(cost)) * multiplier;
+  return {
+    tag: "ok",
+    distanceFeet: cost.distanceFeet,
+    extraCostFeet: movementFeet(costFeet - Number(cost.distanceFeet)),
   };
 }
 

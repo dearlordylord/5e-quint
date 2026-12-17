@@ -15,6 +15,7 @@ import {
   type CombatantId,
 } from "@dnd/battle-runtime";
 import {
+  ordinaryMovementPath,
   resolveBattleRuntimeSubject,
   type BattleRuntimeResolutionResult,
 } from "@dnd/battle-runtime/consumer-protocol";
@@ -79,12 +80,6 @@ function hole<K extends BattleHole["kind"]>(
   return requireHoleFromList(result.envelope.frontier.holes, kind);
 }
 
-function fighterSpeed(session: BattleRuntimeSession) {
-  return snapshotBattle(session.state).combatants.find(
-    (combatant) => combatant.combatantId === fighterId,
-  )?.movement.speedFeet;
-}
-
 function withMembers(
   session: BattleRuntimeSession,
   memberIds: readonly CombatantId[],
@@ -103,7 +98,7 @@ function withMembers(
   return resolved(session, { ...act.subject, memberIds: [...memberIds] }, []);
 }
 
-test("a level 5 Cleric's Spirit Guardians halves a reported enemy's Speed and damages it as it enters", () => {
+test("a level 5 Cleric's Spirit Guardians damages a reported enemy as it enters and doubles what its movement costs", () => {
   const session = spiritGuardiansBattle();
   const act = spellSlotActForProcedure(
     session,
@@ -133,9 +128,10 @@ test("a level 5 Cleric's Spirit Guardians halves a reported enemy's Speed and da
     areaFill,
     { kind: "damageTypeChoice", holeId: damageType.holeId, value: "radiant" },
   ]);
-  expect(fighterSpeed(cast)).toBe(movementFeet(30));
   const inside = withMembers(cast, [fighterId]);
-  expect(fighterSpeed(inside)).toBe(movementFeet(15));
+  expect(snapshotBattle(inside.state).emanationAuras).toEqual([
+    expect.objectContaining({ originId: clericId, memberIds: [fighterId] }),
+  ]);
 
   const effect = requireCombatant(inside.state, clericId).activeEffects.find(
     (candidate) =>
@@ -177,4 +173,37 @@ test("a level 5 Cleric's Spirit Guardians halves a reported enemy's Speed and da
   expect(Number(requireCombatant(damaged.state, fighterId).hp)).toBe(
     hpBefore - 15,
   );
+
+  const fighterTurn = resolved(
+    damaged,
+    { tag: "runtimeCommand", command: "endTurn", actorId: clericId },
+    [],
+  );
+  const move = discoverBattleActs(fighterTurn).find(
+    ({ subject }) =>
+      subject.tag === "runtimeCommand" &&
+      subject.command === "move" &&
+      subject.actorId === fighterId,
+  );
+  if (move === undefined) throw new Error("Expected the fighter's Move act.");
+  const movement = requireHoleFromList(move.initialHoles, "movement");
+  const moved = resolveBattleRuntimeSubject({
+    session: fighterTurn,
+    subject: move.subject,
+    fills: [
+      {
+        kind: "movement",
+        holeId: movement.holeId,
+        value: {
+          speedKind: "walk",
+          path: ordinaryMovementPath(movementFeet(10)),
+          provokedOpportunityAttacks: [],
+        },
+      },
+    ],
+  });
+  if (moved.tag !== "resolved") throw new Error(JSON.stringify(moved));
+  expect(moved.movements).toEqual([
+    expect.objectContaining({ moverId: fighterId, movementCostFeet: 20 }),
+  ]);
 });

@@ -72,21 +72,23 @@ module movingEmanationExamples {
     assert(castEmanation(cleo, spiritSpell, Set(), 5).damageDice == 5),
   }
 
-  run test_moving_emanation_halves_a_members_speed = {
+  run test_moving_emanation_doubles_what_a_members_move_costs = {
     val inside = settled(reportMembers(cast, Set(gob)))
     all {
-      assert(speedFeet(30, Set(cast), gob) == 30),
-      assert(speedFeet(30, Set(inside), gob) == 15),
-      assert(speedFeet(30, Set(inside), al) == 30),
-      assert(speedFeet(30, Set(settled(reportMembers(inside, Set()))), gob) == 30),
+      assert(moveCostFeet(10, Set(cast), gob) == 10),
+      assert(moveCostFeet(10, Set(inside), gob) == 20),
+      assert(moveCostFeet(10, Set(inside), al) == 10),
+      assert(moveCostFeet(10, Set(settled(reportMembers(inside, Set()))), gob) == 10),
     }
   }
 
-  run test_moving_emanation_spent_movement_counts_against_the_halved_speed = {
+  run test_moving_emanation_halves_the_movement_left_on_entering = {
     val inside = settled(reportMembers(cast, Set(gob)))
     all {
-      assert(remainingMovementFeet(30, 10, Set(inside), gob) == 5),
-      assert(remainingMovementFeet(30, 20, Set(inside), gob) == 0),
+      assert(remainingMovementFeet(30, 20) == 10),
+      assert(canMove(5, 30, 20, Set(inside), gob)),
+      assert(not(canMove(10, 30, 20, Set(inside), gob))),
+      assert(canMove(10, 30, 20, Set(cast), gob)),
     }
   }
 
@@ -95,8 +97,8 @@ module movingEmanationExamples {
     val deeInside = { ...castEmanation(dee, spiritSpell, Set(), 3), members: Set(gob) }
     val otherInside = { ...castEmanation(dee, otherSpell, Set(), 3), members: Set(gob) }
     all {
-      assert(speedFeet(30, Set(cleoInside, deeInside), gob) == 15),
-      assert(speedFeet(40, Set(cleoInside, otherInside), gob) == 10),
+      assert(moveCostFeet(10, Set(cleoInside, deeInside), gob) == 20),
+      assert(moveCostFeet(10, Set(cleoInside, otherInside), gob) == 40),
     }
   }
 }
