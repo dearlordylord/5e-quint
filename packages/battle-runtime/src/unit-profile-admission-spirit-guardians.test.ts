@@ -22,7 +22,13 @@ import type {
   BattleOriginAttachedPersistentAreaSaveDamageTrigger,
   BattleState,
 } from "./battle-state-execution.ts";
-import type { CombatantId } from "./identity.ts";
+import type { BattleAreaId, CombatantId } from "./identity.ts";
+import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  supportedBattleUnitRef,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
 import { battleAreaId, combatantId } from "./identity.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { battleMovementBudgetForActor } from "./battle-reducer/movement-speed.ts";
@@ -46,6 +52,7 @@ import {
 import {
   spellCasterId,
   spellTargetId,
+  unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   breakBattleConcentration,
@@ -57,6 +64,9 @@ import {
 const spiritGuardiansUnitId = "spirit_guardians";
 const spiritGuardiansAreaId = battleAreaId("unit-profile-spirit-guardians");
 const allyId = combatantId("unit-profile-spirit-guardians-ally");
+const secondSpiritGuardiansAreaId = battleAreaId(
+  "unit-profile-spirit-guardians-second",
+);
 
 type SpiritGuardiansEffect = Extract<
   BattleActiveEffect,
@@ -86,13 +96,17 @@ function spiritGuardiansBattle() {
 }
 
 function castSpiritGuardians(input?: {
+  readonly session?: BattleRuntimeSession;
+  readonly casterId?: CombatantId;
+  readonly areaId?: BattleAreaId;
   readonly state?: BattleState;
   readonly slotLevel?: 3 | 4;
   readonly unaffectedCreatureIds?: readonly CombatantId[];
   readonly onTargetTurn?: boolean;
 }) {
-  const session = spiritGuardiansBattle();
+  const session = input?.session ?? spiritGuardiansBattle();
   const state = input?.state ?? session.state;
+  const areaId = input?.areaId ?? spiritGuardiansAreaId;
   const act = spellAct({
     session: battleRuntimeSessionForTest({ ...session, state }),
     spellId: spiritGuardiansUnitId,
@@ -108,7 +122,7 @@ function castSpiritGuardians(input?: {
         holeId: area.holeId,
         value: {
           kind: "casterDesignatedSelfEmanationArea",
-          areaId: spiritGuardiansAreaId,
+          areaId,
           unaffectedCreatureIds: input?.unaffectedCreatureIds ?? [allyId],
         },
       },
@@ -124,7 +138,7 @@ function castSpiritGuardians(input?: {
         holeId: area.holeId,
         value: {
           kind: "casterDesignatedSelfEmanationArea",
-          areaId: spiritGuardiansAreaId,
+          areaId,
           unaffectedCreatureIds: input?.unaffectedCreatureIds ?? [allyId],
         },
       },
@@ -231,18 +245,22 @@ function resolveSave(input: {
   };
 }
 
-function reportMembers(state: BattleState, memberIds: readonly CombatantId[]) {
+function reportMembers(
+  state: BattleState,
+  memberIds: readonly CombatantId[],
+  originId: CombatantId = spellCasterId,
+) {
   const aura = snapshotBattle(state).emanationAuras.find(
-    (candidate) => candidate.originId === spellCasterId,
+    (candidate) => candidate.originId === originId,
   );
   if (aura === undefined) throw new Error("Expected the Emanation.");
   return resolveBattleSubject({
     state,
     subject: {
       tag: "runtimeCommand",
-      actorId: spellCasterId,
+      actorId: currentActorId(state),
       command: "reportEmanationAuraMembers",
-      originId: spellCasterId,
+      originId,
       auraRef: aura.auraRef,
       memberIds,
     },
@@ -253,10 +271,60 @@ function reportMembers(state: BattleState, memberIds: readonly CombatantId[]) {
 function reported(
   state: BattleState,
   memberIds: readonly CombatantId[],
+  originId: CombatantId = spellCasterId,
 ): BattleState {
-  const result = reportMembers(state, memberIds);
+  const result = reportMembers(state, memberIds, originId);
   if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
   return result.state;
+}
+
+// A battle where the third creature has Spirit Guardians prepared too, and
+// the target is a Paladin with Aura of Protection.
+function sharedEmanationsBattle() {
+  return spellBattle({
+    preparedSpells: [spiritGuardiansSpellRecord()],
+    spellSlots: [{ spellLevel: 3, count: 1 }],
+    targetHp: 40,
+    targetMaxHp: 40,
+    targetClassLevels: [{ className: "paladin", level: 6 }],
+    targetUnitRefs: [
+      supportedBattleUnitRef(
+        unitLibrary.requireUnit("paladin_aura_of_protection"),
+      ),
+    ],
+    extraTargetIds: [allyId],
+    extraTargetSpellcasting: wizardSpellcasting({
+      preparedSpells: [spiritGuardiansSpellRecord()],
+      spellSlots: [{ spellLevel: 3, count: 1 }],
+    }),
+  });
+}
+
+// Both casters' Spirit Guardians, each leaving the other caster unaffected.
+function twoCastersSpiritGuardians() {
+  const session = sharedEmanationsBattle();
+  const first = castSpiritGuardians({ session });
+  const allyTurn = endedTurn(endedTurn(first.state));
+  const second = castSpiritGuardians({
+    session,
+    state: allyTurn,
+    areaId: secondSpiritGuardiansAreaId,
+    unaffectedCreatureIds: [spellCasterId],
+  });
+  return { session, state: second.state };
+}
+
+function aurasBenefiting(state: BattleState, creatureId: CombatantId) {
+  return savingThrowContributions(state, requireCombatant(state, creatureId), {
+    ability: "wis",
+  }).flatMap((entry) =>
+    entry.role === "bonus" &&
+    entry.source === "emanationAura" &&
+    entry.bonus.kind === "rollModifier" &&
+    entry.bonus.source === "emanationAura"
+      ? [entry.bonus.sourceCombatantId]
+      : [],
+  );
 }
 
 function targetSpeed(state: BattleState) {
@@ -548,6 +616,53 @@ describe("Spirit Guardians halves the Speed of the creatures in it", () => {
       expect.objectContaining({ memberIds: [] }),
     ]);
     expect(targetMoveCost(recast.state, 10)).toBe(movementFeet(10));
+  });
+
+  test("two casters' Spirit Guardians don't combine: each foot still costs 2", () => {
+    const { state } = twoCastersSpiritGuardians();
+    expect(snapshotBattle(state).emanationAuras).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ originId: spellCasterId }),
+        expect.objectContaining({ originId: allyId }),
+      ]),
+    );
+    const inBoth = reported(
+      reported(state, [spellTargetId]),
+      [spellTargetId],
+      allyId,
+    );
+    expect(targetMoveCost(inBoth, 10)).toBe(movementFeet(20));
+    const inSecondOnly = reported(inBoth, []);
+    expect(targetMoveCost(inSecondOnly, 10)).toBe(movementFeet(20));
+    expect(targetMoveCost(reported(inSecondOnly, [], allyId), 10)).toBe(
+      movementFeet(10),
+    );
+  });
+
+  test("a Paladin in Spirit Guardians keeps its own aura, and its aura's members keep theirs", () => {
+    const { state } = castSpiritGuardians({
+      session: sharedEmanationsBattle(),
+    });
+    expect(aurasBenefiting(state, spellTargetId)).toEqual([spellTargetId]);
+    const inBoth = reported(reported(state, [allyId], spellTargetId), [
+      spellTargetId,
+    ]);
+    expect(targetMoveCost(inBoth, 10)).toBe(movementFeet(20));
+    expect(aurasBenefiting(inBoth, spellTargetId)).toEqual([spellTargetId]);
+    expect(aurasBenefiting(inBoth, allyId)).toEqual([spellTargetId]);
+    expect(aurasBenefiting(inBoth, spellCasterId)).toEqual([]);
+    expect(snapshotBattle(inBoth).emanationAuras).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          originId: spellCasterId,
+          memberIds: [spellTargetId],
+        }),
+        expect.objectContaining({
+          originId: spellTargetId,
+          memberIds: [allyId],
+        }),
+      ]),
+    );
   });
 
   test("the Emanation gives no bonus to saving throws", () => {

@@ -28,6 +28,7 @@ import type {
   BattleMagicalDarknessAreaChoice,
   BattleCasterDesignatedSelfEmanationAreaChoice,
   BattleExecutableSpellInvocation,
+  BattleOriginAttachedPersistentAreaSaveDamageInvocation,
   BattleSpellAreaIdentityChoice,
   BattleSpellAreaChoice,
   BattleResolutionResult,
@@ -929,14 +930,6 @@ export function resolveTranslatingPersistentAreaAreaHazardSpellAct(input: {
   });
 }
 
-type OriginAttachedPersistentAreaInvocation = Extract<
-  BattleExecutableSpellInvocation,
-  {
-    readonly procedure: "persistentAreaSaveDamage";
-    readonly lifecycle: { readonly kind: "originAttached" };
-  }
->;
-
 // The caster's designated self-Emanation, when its fill names the area and
 // each creature it leaves unaffected once, among the battle's other creatures
 // (an Emanation's origin isn't in its area).
@@ -973,25 +966,19 @@ function parsedCasterDesignatedSelfEmanation(
       };
 }
 
-// The holes for the area and damage type fills a moving Emanation's cast
-// still needs.
-function originAttachedCastFillHoles(
+// The holes for a moving Emanation's cast whose area fill is missing: the
+// area, and the damage type when that fill is missing too.
+function originAttachedCastAreaFillHoles(
   input: Parameters<
     typeof resolveOriginAttachedPersistentAreaAreaHazardSpellAct
   >[0],
 ): BattleResolutionResult {
-  const { state } = input.input;
-  const [first, ...rest] = [
-    ...(input.fillSet.areaChoice === undefined
-      ? [spellAreaChoiceHole(input.invocation)]
-      : []),
+  return needsHolesResult(input.input.state, input.input.subject, [
+    spellAreaChoiceHole(input.invocation),
     ...(input.fillSet.damageTypeChoice === undefined
       ? [spellDamageTypeChoiceHole(input.invocation)]
       : []),
-  ];
-  return first === undefined
-    ? invalidResult(state, "invalidFill", "A moving Emanation needs its fills.")
-    : needsHolesResult(state, input.input.subject, [first, ...rest]);
+  ]);
 }
 
 export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
@@ -999,7 +986,7 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
     | ActionSpellBattleResolutionInput
     | BonusActionSpellBattleResolutionInput;
   readonly actorId: CombatantId;
-  readonly invocation: OriginAttachedPersistentAreaInvocation;
+  readonly invocation: BattleOriginAttachedPersistentAreaSaveDamageInvocation;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
 }): BattleResolutionResult {
   const { state } = input.input;
@@ -1018,8 +1005,13 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  if (areaChoice === undefined || damageTypeChoice === undefined) {
-    return originAttachedCastFillHoles(input);
+  if (areaChoice === undefined) {
+    return originAttachedCastAreaFillHoles(input);
+  }
+  if (damageTypeChoice === undefined) {
+    return needsHolesResult(state, input.input.subject, [
+      spellDamageTypeChoiceHole(input.invocation),
+    ]);
   }
   const area = parsedCasterDesignatedSelfEmanation(
     state,

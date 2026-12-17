@@ -24,6 +24,7 @@ import {
   PositiveInteger,
   movementFeet,
   type MovementFeet as MovementFeetType,
+  type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import { DiceExprSchema } from "@dnd/surface/surface/schema";
 import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
@@ -43,7 +44,7 @@ import type {
 import { Match, Result, Schema } from "effect";
 
 import type {
-  BattleExecutableSpellInvocation,
+  BattleOriginAttachedPersistentAreaSaveDamageInvocation,
   BattleResolutionResult,
   BattleSpellExecutionSource,
   SupportedSpellInvocation,
@@ -299,7 +300,6 @@ function isOriginAttachedDamageTypeChoice(
   );
 }
 
-// The save's damage, when the operation is the spell's Wisdom save for half.
 // The operation's effect, when it is a Wisdom save against the caster's spell
 // save DC for half damage on a success.
 function originAttachedSaveGate(
@@ -398,29 +398,102 @@ function originAttachedHeaderFailures(
   ];
 }
 
-// Each operation must hold its role, in order, and the three saves share one
-// once-per-turn limit.
-function originAttachedOperationFailures(
+// The operations either hold or fail. They hold when each holds its role, in
+// order, and the three saves share one once-per-turn limit; the held check
+// carries the damage amount it validated on the first save, which the later
+// saves must repeat.
+type OriginAttachedOperationCheck =
+  | {
+      readonly tag: "held";
+      readonly damageAmount: OriginAttachedPersistentAreaDamageAmount;
+    }
+  | {
+      readonly tag: "failed";
+      readonly failures: ReadonlyNonEmptyArray<OriginAttachedPersistentAreaFailure>;
+    };
+
+const ORIGIN_ATTACHED_FIRST_SAVE_INDEX = 1;
+
+function originAttachedOperationCheck(
+  operations: readonly OriginAttachedPersistentAreaOperation[],
+): OriginAttachedOperationCheck {
+  const firstSave = originAttachedFirstSaveCheck(
+    operations[ORIGIN_ATTACHED_FIRST_SAVE_INDEX],
+  );
+  const otherFailures = [
+    ...ORIGIN_ATTACHED_PERSISTENT_AREA_OPERATION_ROLES.flatMap((role, index) =>
+      index === ORIGIN_ATTACHED_FIRST_SAVE_INDEX
+        ? []
+        : originAttachedRoleFailures(operations[index], role, index),
+    ),
+    ...originAttachedExtraOperationFailures(operations),
+    ...originAttachedLimitFailures(operations),
+  ];
+  if (firstSave.tag === "failed") {
+    return {
+      tag: "failed",
+      failures: [firstSave.failure, ...otherFailures],
+    };
+  }
+  const [first, ...rest] = otherFailures;
+  return first === undefined
+    ? { tag: "held", damageAmount: firstSave.damageAmount }
+    : { tag: "failed", failures: [first, ...rest] };
+}
+
+function originAttachedFirstSaveCheck(
+  operation: OriginAttachedPersistentAreaOperation | undefined,
+):
+  | {
+      readonly tag: "held";
+      readonly damageAmount: OriginAttachedPersistentAreaDamageAmount;
+    }
+  | {
+      readonly tag: "failed";
+      readonly failure: OriginAttachedPersistentAreaFailure;
+    } {
+  const damageAmount =
+    operation !== undefined &&
+    originAttachedOperationRole(operation.trigger) === "areaEntersSpace"
+      ? originAttachedSaveDamageAmount(operation)
+      : null;
+  return damageAmount === null
+    ? {
+        tag: "failed",
+        failure: {
+          failedFact: "areaEntersSpaceOperation",
+          mechanicsPath: spellOngoingOperationEffectPath(
+            PositiveInteger(ORIGIN_ATTACHED_FIRST_SAVE_INDEX + 1),
+          ),
+        },
+      }
+    : { tag: "held", damageAmount };
+}
+
+// The later saves repeat the first save's amount, so this check only asks
+// that each holds its role.
+function originAttachedRoleFailures(
+  operation: OriginAttachedPersistentAreaOperation | undefined,
+  role: OriginAttachedPersistentAreaOperationRole,
+  index: number,
+): readonly OriginAttachedPersistentAreaFailure[] {
+  const holdsRole =
+    operation !== undefined &&
+    originAttachedOperationRole(operation.trigger) === role &&
+    (role === "speed"
+      ? isOriginAttachedSpeedOperation(operation)
+      : originAttachedSaveDamageAmount(operation) !== null);
+  return originAttachedFailureIf(
+    holdsRole,
+    role === "speed" ? "speedOperation" : `${role}Operation`,
+    spellOngoingOperationEffectPath(PositiveInteger(index + 1)),
+  );
+}
+
+function originAttachedExtraOperationFailures(
   operations: readonly OriginAttachedPersistentAreaOperation[],
 ): readonly OriginAttachedPersistentAreaFailure[] {
-  const roleFailures = ORIGIN_ATTACHED_PERSISTENT_AREA_OPERATION_ROLES.flatMap(
-    (role, index) => {
-      const operation = operations[index];
-      const ordinal = PositiveInteger(index + 1);
-      const holdsRole =
-        operation !== undefined &&
-        originAttachedOperationRole(operation.trigger) === role &&
-        (role === "speed"
-          ? isOriginAttachedSpeedOperation(operation)
-          : originAttachedSaveDamageAmount(operation) !== null);
-      return originAttachedFailureIf(
-        holdsRole,
-        role === "speed" ? "speedOperation" : `${role}Operation`,
-        spellOngoingOperationEffectPath(ordinal),
-      );
-    },
-  );
-  const extra = operations
+  return operations
     .slice(ORIGIN_ATTACHED_PERSISTENT_AREA_OPERATION_ROLES.length)
     .map(
       (_, index): OriginAttachedPersistentAreaFailure => ({
@@ -432,11 +505,6 @@ function originAttachedOperationFailures(
         ),
       }),
     );
-  return [
-    ...roleFailures,
-    ...extra,
-    ...originAttachedLimitFailures(operations),
-  ];
 }
 
 function originAttachedLimitFailures(
@@ -464,6 +532,18 @@ function originAttachedAdmissionIssue(
     failedFact: failure.failedFact,
     mechanicsPath: failure.mechanicsPath,
     message: `Unsupported moving-Emanation persistent-area mechanics fact: ${failure.failedFact}.`,
+  };
+}
+
+function originAttachedUnsupported(
+  failures: ReadonlyNonEmptyArray<OriginAttachedPersistentAreaFailure>,
+): {
+  readonly tag: "unsupported";
+  readonly issues: ReadonlyNonEmptyArray<OriginAttachedPersistentAreaAdmissionIssue>;
+} {
+  return {
+    tag: "unsupported",
+    issues: spellProcedureMapNonEmpty(failures, originAttachedAdmissionIssue),
   };
 }
 
@@ -525,30 +605,19 @@ function originAttachedPersistentAreaMechanicsAdmission(
   if (!isOriginAttachedPersistentAreaRepresentation(mechanics)) {
     return { tag: "notRepresented" };
   }
-  const failures = [
-    ...originAttachedHeaderFailures(mechanics),
-    ...originAttachedOperationFailures(mechanics.operations),
-  ];
-  const damageAmount = originAttachedSaveDamageAmount(mechanics.operations[1]);
-  const [first, ...rest] = failures;
-  if (first !== undefined || damageAmount === null) {
-    return {
-      tag: "unsupported",
-      issues: spellProcedureMapNonEmpty(
-        first === undefined
-          ? [
-              {
-                failedFact: "areaEntersSpaceOperation",
-                mechanicsPath: spellOngoingOperationEffectPath(
-                  PositiveInteger(2),
-                ),
-              },
-            ]
-          : [first, ...rest],
-        originAttachedAdmissionIssue,
-      ),
-    };
+  const operations = originAttachedOperationCheck(mechanics.operations);
+  const [first, ...rest] = originAttachedHeaderFailures(mechanics);
+  if (first !== undefined) {
+    return originAttachedUnsupported([
+      first,
+      ...rest,
+      ...(operations.tag === "failed" ? operations.failures : []),
+    ]);
   }
+  if (operations.tag === "failed") {
+    return originAttachedUnsupported(operations.failures);
+  }
+  const { damageAmount } = operations;
   const facts = {
     ...source.spellDefinitionRuleFacts,
     radiusFeet: movementFeet(ORIGIN_ATTACHED_PERSISTENT_AREA_RADIUS_FEET),
@@ -583,13 +652,8 @@ export function resolveOriginAttachedPersistentAreaAreaHazard(
         resolveOriginAttachedPersistentAreaAreaHazardSpellAct({
           input: input.input,
           actorId: input.actorId,
-          invocation: invocation as Extract<
-            BattleExecutableSpellInvocation,
-            {
-              readonly procedure: "persistentAreaSaveDamage";
-              readonly lifecycle: { readonly kind: "originAttached" };
-            }
-          >,
+          invocation:
+            invocation as BattleOriginAttachedPersistentAreaSaveDamageInvocation,
           fillSet: input.fillSet,
         }),
     ),

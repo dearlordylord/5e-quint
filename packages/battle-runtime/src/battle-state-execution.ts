@@ -541,6 +541,7 @@ export type {
   MarkedDamageRiderRetargetTiming,
   MarkedDamageRiderTransferState,
   ObjectContactPenaltyActiveEffect,
+  OriginAttachedPersistentAreaSaveDamageActiveEffect,
   CreatureTypeProtectionPreventedCondition,
   SelfTransformationModeEffectPayload,
   SelfTransformationNaturalWeaponFacts,
@@ -861,10 +862,11 @@ export type BattleHelpAbilityCheck = {
   readonly skill: Skill;
 };
 /**
- * The creatures besides its origin that the table reported benefit from one
- * creature's Emanation aura. A creature is listed for at most one aura of a
- * feature; the origin benefits from its own aura unless it is listed for
- * another. An aura the table reported empty has no entry.
+ * The creatures besides its origin that the table reported one Emanation
+ * aura reaches: those that benefit from a creature's aura, or those a spell's
+ * Emanation affects. A creature is listed for at most one aura of a feature;
+ * the origin benefits from its own aura unless it is listed for another. An
+ * aura the table reported empty has no entry.
  */
 export type BattleEmanationAuraMembers = {
   readonly originId: CombatantId;
@@ -4681,6 +4683,15 @@ export type BattleExecutableSpellInvocation<
   : SpellExecutableExecutionOf<I>) & {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
 };
+
+/** An executable cast of an Emanation that moves with its caster. */
+export type BattleOriginAttachedPersistentAreaSaveDamageInvocation = Extract<
+  BattleExecutableSpellInvocation,
+  {
+    readonly procedure: "persistentAreaSaveDamage";
+    readonly lifecycle: { readonly kind: "originAttached" };
+  }
+>;
 
 type AnySupportedDamageSpellInvocation = Exclude<
   SupportedSpellInvocation,
@@ -9911,7 +9922,7 @@ export type BattleSnapshot = {
 /**
  * One Emanation aura in the battle: its origin and procedure, its size, whether
  * it gives its grants now, and the creatures besides its origin the table last
- * reported benefit from it.
+ * reported it reaches.
  */
 export type BattleEmanationAuraSnapshot = {
   readonly originId: CombatantId;

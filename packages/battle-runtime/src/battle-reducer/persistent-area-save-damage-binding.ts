@@ -7,6 +7,7 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleState,
+  OriginAttachedPersistentAreaSaveDamageActiveEffect,
 } from "../battle-state-execution.ts";
 import type { BattleAreaId, BattleEffectExecutionRef } from "../identity.ts";
 import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
@@ -33,10 +34,6 @@ type StationaryEffect = Extract<
 type TranslatingEffect = Extract<
   PersistentAreaSaveDamageEffect,
   { readonly lifecycle: "sourceTurnTranslation" }
->;
-type OriginAttachedEffect = Extract<
-  PersistentAreaSaveDamageEffect,
-  { readonly lifecycle: "originAttached" }
 >;
 type CollisionEffect = Extract<
   PersistentAreaSaveDamageEffect,
@@ -85,7 +82,7 @@ export type BoundPersistentAreaSaveDamageEffect =
     }
   | {
       readonly kind: "originAttached";
-      readonly effect: OriginAttachedEffect;
+      readonly effect: OriginAttachedPersistentAreaSaveDamageActiveEffect;
       readonly facts: OriginAttachedFacts;
     }
   | {

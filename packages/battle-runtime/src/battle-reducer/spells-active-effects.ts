@@ -113,6 +113,8 @@ import {
   type BattleSpellAreaChoice,
   type BattleState,
   type BattleExecutableSpellInvocation,
+  type BattleOriginAttachedPersistentAreaSaveDamageInvocation,
+  type OriginAttachedPersistentAreaSaveDamageActiveEffect,
   type BattleStoredLightEmitter,
   type BattleStoredLightEmitterTemplate,
   type SpatialMeleeSpellAttackProxyRepeatTargeting,
@@ -2613,20 +2615,8 @@ export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly area: BattleCasterDesignatedSelfEmanationAreaChoice;
-  readonly damageType: Extract<
-    BattleExecutableSpellInvocation,
-    {
-      readonly procedure: "persistentAreaSaveDamage";
-      readonly lifecycle: { readonly kind: "originAttached" };
-    }
-  >["damage"]["damageTypeChoices"][number];
-  readonly invocation: Extract<
-    BattleExecutableSpellInvocation,
-    {
-      readonly procedure: "persistentAreaSaveDamage";
-      readonly lifecycle: { readonly kind: "originAttached" };
-    }
-  >;
+  readonly damageType: BattleOriginAttachedPersistentAreaSaveDamageInvocation["damage"]["damageTypeChoices"][number];
+  readonly invocation: BattleOriginAttachedPersistentAreaSaveDamageInvocation;
 }): BattleState {
   const cast = battleStateAfterReplacingCasterActiveEffect({
     state: input.state,
@@ -3035,11 +3025,6 @@ export function markTranslatingPersistentAreaAreaHazardSavedThisTurn(
     locatedEffect.effectOwnerId,
   );
 }
-
-type OriginAttachedPersistentAreaSaveDamageActiveEffect = Extract<
-  PersistentAreaSaveDamageEffect,
-  { readonly lifecycle: "originAttached" }
->;
 
 /** Records that a creature has made its save against an origin-attached area this turn. */
 export function markOriginAttachedPersistentAreaAreaHazardSavedThisTurn(

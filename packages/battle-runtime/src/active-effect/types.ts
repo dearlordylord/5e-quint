@@ -1188,3 +1188,12 @@ export type BattleSpellSpeedModifierEffect<
   SpellSpeedModifier<
     Extract<SpeedModifierChange, { readonly kind: Change }>
   > & { readonly kind: "speedModifier" };
+
+/** A Spirit Guardians-shaped Emanation's active effect: a persistent save-damage area attached to its caster. */
+export type OriginAttachedPersistentAreaSaveDamageActiveEffect = Extract<
+  BattleActiveEffect,
+  {
+    readonly kind: "persistentAreaSaveDamage";
+    readonly lifecycle: "originAttached";
+  }
+>;

@@ -22,6 +22,7 @@ import type {
   BattleOriginAttachedPersistentAreaSaveDamageRollHole,
   BattleOriginAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole,
   BattleOriginAttachedPersistentAreaSaveDamageTrigger,
+  OriginAttachedPersistentAreaSaveDamageActiveEffect,
   BattleTranslatingPersistentAreaSaveDamageRollHole,
   BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole,
   BattleTranslatingPersistentAreaSaveDamageTrigger,
@@ -124,25 +125,17 @@ export type TranslatingPersistentAreaAreaHazardEffect = Extract<
   readonly damage: SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution["damage"];
 };
 
-type OriginAttachedPersistentAreaSaveDamageOccurrence = Extract<
-  BattleActiveEffect,
-  {
-    readonly kind: "persistentAreaSaveDamage";
-    readonly lifecycle: "originAttached";
-  }
->;
-
 // The save and damage of an Emanation attached to its caster, with the damage
 // type the caster chose at casting.
 type OriginAttachedPersistentAreaAreaHazardEffect =
-  OriginAttachedPersistentAreaSaveDamageOccurrence & {
+  OriginAttachedPersistentAreaSaveDamageActiveEffect & {
     readonly save: {
       readonly ability: OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution["ability"];
       readonly dc: OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution["dc"];
     };
     readonly damage: {
       readonly expr: OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution["damage"]["expr"];
-      readonly damageType: OriginAttachedPersistentAreaSaveDamageOccurrence["damageType"];
+      readonly damageType: OriginAttachedPersistentAreaSaveDamageActiveEffect["damageType"];
     };
   };
 
@@ -787,7 +780,7 @@ function parsePersistentAreaSaveDamageProcedure(
       ),
     };
   }
-  if (candidate.target === undefined) {
+  if (!isParsedPersistentAreaSaveDamageProcedure(candidate)) {
     return {
       tag: "invalid",
       result: invalidResult(
@@ -811,23 +804,7 @@ function parsePersistentAreaSaveDamageProcedure(
       ),
     };
   }
-  const procedure = parsedPersistentAreaSaveDamageProcedure(
-    candidate,
-    candidate.target,
-  );
-  /* v8 ignore start -- @preserve -- Defensive internal guard: the located effect was checked above; the per-kind projection only re-reads it. */
-  if (procedure === undefined) {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        `${persistentAreaProcedureName(candidate.kind)} save is no longer available.`,
-      ),
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  return { tag: "parsed", procedure };
+  return { tag: "parsed", procedure: candidate };
 }
 
 // Why a located candidate can't save for this occurrence: an appearance save
@@ -882,33 +859,13 @@ function persistentAreaAppearanceIssue(
 }
 
 // The candidate as a parsed procedure of its kind, once its effect is located.
-function parsedPersistentAreaSaveDamageProcedure(
+// A candidate whose effect and target the battle still has.
+function isParsedPersistentAreaSaveDamageProcedure(
   candidate: PersistentAreaSaveDamageProcedureCandidate,
-  target: BattleCreatureState,
-): ParsedPersistentAreaSaveDamageProcedure | undefined {
-  return Match.value(candidate).pipe(
-    byPersistentAreaProcedureKind("stationaryPersistentArea", (stationary) =>
-      stationary.locatedEffect === undefined
-        ? undefined
-        : { ...stationary, target, locatedEffect: stationary.locatedEffect },
-    ),
-    byPersistentAreaProcedureKind("translatingPersistentArea", (translating) =>
-      translating.locatedEffect === undefined
-        ? undefined
-        : { ...translating, target, locatedEffect: translating.locatedEffect },
-    ),
-    byPersistentAreaProcedureKind(
-      "originAttachedPersistentArea",
-      (originAttached) =>
-        originAttached.locatedEffect === undefined
-          ? undefined
-          : {
-              ...originAttached,
-              target,
-              locatedEffect: originAttached.locatedEffect,
-            },
-    ),
-    Match.exhaustive,
+): candidate is PersistentAreaSaveDamageProcedureCandidate &
+  ParsedPersistentAreaSaveDamageProcedure {
+  return (
+    candidate.locatedEffect !== undefined && candidate.target !== undefined
   );
 }
 
@@ -1892,7 +1849,7 @@ function originAttachedPersistentAreaSaveDamageEffectForRef(
     const effect = combatant.activeEffects.find(
       (
         candidate,
-      ): candidate is OriginAttachedPersistentAreaSaveDamageOccurrence =>
+      ): candidate is OriginAttachedPersistentAreaSaveDamageActiveEffect =>
         candidate.effectRef === effectRef &&
         candidate.kind === "persistentAreaSaveDamage" &&
         candidate.lifecycle === "originAttached",
