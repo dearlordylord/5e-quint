@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "4094849407edb87f469c75f12486856fc17ec12f",
+    "registryCommit": "4802f7192eec4aabfa857d7a6c669e14745b4754",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,7 +12,7 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "af216086a0bd049f74904c0c2f3223329ad22bedc30cb51e652c336590719d36"
+        "sha256": "a8bbd33ec91e5080f474d978b4bbac9c8caebe3db04194813551cf780af5f096"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
@@ -513,7 +513,6 @@
     "packages/battle-runtime/src/battle-reducer/replay-continuation.ts",
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-facts.ts",
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-runtime.ts",
-    "packages/battle-runtime/src/battle-reducer/speed-collector.ts",
     "packages/battle-runtime/src/battle-reducer/spell-cast-interrupt-frame.ts",
     "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
     "packages/battle-runtime/src/battle-reducer/spell-created-held-object.ts",
@@ -983,7 +982,7 @@
   ],
   "pathCounts": {
     "obligationCount": 60,
-    "sourceOrPure": 257,
+    "sourceOrPure": 256,
     "parityOrFixture": 110,
     "qntFixtureSpec": 48,
     "deferredLaterIssue": 2
