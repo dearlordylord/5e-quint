@@ -9708,6 +9708,18 @@ export type BattleResolutionResult =
       readonly snapshot: BattleSnapshot;
       readonly routeEvents?: BattleReducerRouteEvents;
     };
+/**
+ * A result commits its state when it resolves, or when it stops for holes at a
+ * durable checkpoint boundary.
+ */
+export function battleResolutionResultCommitsState(
+  result: BattleResolutionResult,
+): boolean {
+  return (
+    result.tag === "resolved" ||
+    (result.tag === "needsHoles" && result.checkpointBoundary !== undefined)
+  );
+}
 
 export type BattleOrdinaryNeedsHolesResult<
   Holes extends ReadonlyNonEmptyArray<BattleOrdinaryHole> =

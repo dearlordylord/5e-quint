@@ -57,6 +57,7 @@ import type {
 } from "./battle-state-execution.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 import type { BattleStatBlockExecutionCatalog } from "./battle-state-execution.ts";
+import { battleResolutionResultCommitsState } from "./battle-state-execution.ts";
 import { admitSpawnedCompanionReappearance } from "./companion-admission.ts";
 import { resolveWithSavingThrowOutcomeCheck } from "./battle-reducer/saving-throw-outcome-check.ts";
 import {
@@ -976,7 +977,8 @@ function resultAfterEmanationAuraSuppressionLapses(
   before: BattleState,
   result: BattleResolutionResult,
 ): BattleResolutionResult {
-  if (result.tag !== "resolved") return result;
+  if (result.tag === "invalid" || !battleResolutionResultCommitsState(result))
+    return result;
   const state = battleAfterEmanationAuraSuppressionLapses(before, result.state);
   return state === result.state
     ? result

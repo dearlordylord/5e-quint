@@ -121,7 +121,10 @@ import type {
   SpellTurnStartDamage,
   BattleTurnStartEntry,
 } from "../battle-state-execution.ts";
-import { validateRolledDiceFillForDiceExpr } from "../battle-state-execution.ts";
+import {
+  battleResolutionResultCommitsState,
+  validateRolledDiceFillForDiceExpr,
+} from "../battle-state-execution.ts";
 import { characterBattleResourceIsUseCount } from "../character-battle-resource-execution.ts";
 import {
   battleStartTurnOccurrenceId,
@@ -5244,18 +5247,9 @@ function resolveSeededSelfRestorationEndTurn(
     traversal.state,
     accepted,
   );
-  return resultCommitsSeededOutgoingTurn(result)
+  return battleResolutionResultCommitsState(result)
     ? withRoutes(result, traversal.routeEvents)
     : result;
-}
-
-function resultCommitsSeededOutgoingTurn(
-  result: BattleResolutionResult,
-): boolean {
-  return (
-    result.tag === "resolved" ||
-    (result.tag === "needsHoles" && result.checkpointBoundary !== undefined)
-  );
 }
 
 function traverseSeededOutgoingOccurrences(input: {
