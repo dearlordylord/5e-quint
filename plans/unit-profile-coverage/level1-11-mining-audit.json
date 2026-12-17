@@ -41,14 +41,14 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 661,
-      "accepted-no-battle-effect": 445,
+      "accepted": 662,
+      "accepted-no-battle-effect": 444,
       "battle-runtime-required": 27,
       "owner-evidence-required": 28
     },
     "rowsByCatalogAdmission": {
-      "installed": 1020,
-      "not-installed": 141
+      "installed": 1021,
+      "not-installed": 140
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 220,
@@ -63,9 +63,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 665,
+      "catalog-installed-owner-evidence-present": 666,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 298,
+      "catalog-only/dead-for-now": 297,
       "class-progression-follow-up-required": 5,
       "missing-authored-record": 27,
       "missing-authored-runtime-closed": 11,
@@ -108,8 +108,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 63,
       "profile-subset-supported": 139,
-      "supported-profile": 395,
-      "unsupported-profile": 564
+      "supported-profile": 396,
+      "unsupported-profile": 563
     }
   },
   "rows": [
@@ -7192,8 +7192,8 @@
         },
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
-          "owner": "Character Sheet passive defense projection owner plus table/aura membership consumers",
-          "reason": "Aura of Courage's promoted support projects the typed Frightened-immunity fact and Aura of Protection membership source. Spatial membership, ally relation, and aura overlap choice remain table/aura inputs rather than duplicated feature-local state.",
+          "owner": "unit-feature.emanation-aura-member-grant",
+          "reason": "Battle adds the Frightened Immunity to the Aura of Protection's member grants and reads it from the members the table reports; the Character Sheet keeps its separate passive projection.",
           "source": "unit-claim",
           "state": "recorded"
         },
@@ -17962,26 +17962,28 @@
       "subclassUnitId": "subclass_paladin_oath_of_devotion",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/paladin_aura_of_devotion.json",
+          "state": "authored-record-present",
+          "unitId": "paladin_aura_of_devotion"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future Aura of Protection membership owner plus passive class-feature Charmed condition-immunity and active-condition suppression owner",
-          "reason": "A future owner must consume the selected Aura of Devotion source fact, the selected Oath of Devotion subclass fact, and the existing/future Aura of Protection membership facts: 10-foot or expanded Emanation from the Paladin, self-and-allies membership, inactive-while-Incapacitated gating, and table/spatial membership witnesses. It must prevent new Charmed application for affected members and suppress the effects of already-applied Charmed while the ally is in the aura, without representing that suppression as condition removal unless a separate removal effect occurs. The closure must not create a second Aura of Devotion area model, duplicate Aura of Protection membership or Paladin position state, duplicate Charmed condition state, treat immunity as damage Resistance, ignore inactive-while-Incapacitated gating, or dispatch on Paladin, Oath of Devotion, Aura of Protection, Aura of Devotion, or Charmed source authored identity.",
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.emanation-aura-member-grant",
+          "reason": "Aura of Devotion is carried onto the character's battle init as a binding to the Aura of Protection procedure; battle reads the Charmed Immunity from the aura's reported members. Battle doesn't measure the Emanation.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "paladin_aura_of_devotion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

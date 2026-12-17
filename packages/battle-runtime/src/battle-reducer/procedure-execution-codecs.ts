@@ -91,6 +91,28 @@ const PositiveIntegerNumberSchema = Schema.Number.check(
 );
 
 /**
+ * What each creature that benefits from an active Emanation aura gains: a
+ * bonus to its saving throws (Aura of Protection), or Immunity to conditions
+ * (Aura of Courage, Aura of Devotion).
+ */
+export const EmanationAuraMemberGrantSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("savingThrowBonus"),
+    amount: Schema.Struct({
+      kind: Schema.Literal("originAbilityModifier"),
+      ability: AbilitySchema,
+      minimum: PositiveIntegerNumberSchema,
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("conditionImmunity"),
+    conditions: Schema.NonEmptyArray(Schema.Literals(CONDITIONS)),
+  }),
+]);
+export type EmanationAuraMemberGrant =
+  typeof EmanationAuraMemberGrantSchema.Type;
+
+/**
  * An Emanation aura that originates from its owner: who can be in it, when it
  * is inactive, what a creature in more than one such aura benefits from, and
  * what each member gains (Aura of Protection). The table reports the members.
@@ -100,19 +122,9 @@ export const EmanationAuraSchema = Schema.Struct({
   members: Schema.Literal("selfAndAllies"),
   inactiveWhileOriginHas: Schema.Literal("incapacitated"),
   overlap: Schema.Literal("oneAuraOfThisFeature"),
-  memberGrants: Schema.NonEmptyArray(
-    Schema.Struct({
-      kind: Schema.Literal("savingThrowBonus"),
-      amount: Schema.Struct({
-        kind: Schema.Literal("originAbilityModifier"),
-        ability: AbilitySchema,
-        minimum: PositiveIntegerNumberSchema,
-      }),
-    }),
-  ),
+  memberGrants: Schema.NonEmptyArray(EmanationAuraMemberGrantSchema),
 });
 export type EmanationAura = typeof EmanationAuraSchema.Type;
-export type EmanationAuraMemberGrant = EmanationAura["memberGrants"][number];
 
 export const LiteralUnitSupportProcedureExecutionSchema = Schema.Literals([
   "markedCreatureDefensesDisclosure",
@@ -1534,6 +1546,11 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
     kind: Schema.Literal("emanationAuraRadius"),
     auraRef: BattleProcedureExecutionRef,
     radiusFeet: MovementFeet,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("emanationAuraMemberGrant"),
+    auraRef: BattleProcedureExecutionRef,
+    grant: EmanationAuraMemberGrantSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("ongoingFeatureActivationMovementRider"),

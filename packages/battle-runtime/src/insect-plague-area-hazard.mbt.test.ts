@@ -1,4 +1,4 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-insect-plague-area-hazard
@@ -543,7 +543,10 @@ function persistentAreaSaveDamageRuntimeProjection(
       target.zeroHpLifecycle.policy === "usesDeathSavingThrows"
         ? deathSaveStateIsDead(target.zeroHpLifecycle.deathSaves)
         : Number(target.hp) === 0,
-    targetUnconscious: hasCondition(combatantConditions(target), "unconscious"),
+    targetUnconscious: hasCondition(
+      combatantConditionsApartFromAuras(target),
+      "unconscious",
+    ),
     concentrationActive,
     lightlyObscured: obscurementZones.length === 1,
     difficultTerrain: areaActive,

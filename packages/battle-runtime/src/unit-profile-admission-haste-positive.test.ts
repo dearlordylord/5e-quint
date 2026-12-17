@@ -1,8 +1,6 @@
 import { CompositeTargetBuffSpeedRatioSchema } from "./battle-reducer/spell-procedure-profiles/composite-target-buff.ts";
-import {
-  combatantConditions,
-  givesCondition,
-} from "./active-effect/condition-ledger.ts";
+import { givesCondition } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -990,9 +988,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     const ended = breakBattleConcentration(resolved.state, spellCasterId);
     const caster = requireCombatant(ended, spellCasterId);
     expect(caster.concentration).toBeNull();
-    expect(hasCondition(combatantConditions(caster), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(caster), "incapacitated"),
+    ).toBe(true);
     expect(Number(effectiveWalkSpeed(ended, caster))).toBe(0);
     expect(
       caster.activeEffects.some(
@@ -1032,9 +1030,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
 
     expect(caster.concentration).toBeNull();
     expect(hasHastePositiveEffects(target)).toBe(false);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(true);
     expect(Number(effectiveWalkSpeed(ended, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
@@ -1074,9 +1072,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
 
     expect(target.concentration).toBeNull();
     expect(hasSyntheticTargetConcentrationEffect(target)).toBe(false);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(true);
     expect(Number(effectiveWalkSpeed(ended, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
@@ -1149,14 +1147,14 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     const caster = requireCombatant(ended.state, spellCasterId);
     const target = requireCombatant(ended.state, spellTargetId);
     expect(caster.concentration).toBeNull();
-    expect(hasCondition(combatantConditions(caster), "incapacitated")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(caster), "incapacitated"),
+    ).toBe(false);
     expect(target.concentration).toBeNull();
     expect(hasSyntheticTargetConcentrationEffect(target)).toBe(false);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(true);
     expect(Number(effectiveWalkSpeed(ended.state, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
@@ -1190,9 +1188,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
 
     expect(hasHasteLethargyCondition(target)).toBe(false);
     expect(hasHasteSpeedZero(target)).toBe(false);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(true);
     expect(Number(effectiveWalkSpeed(afterTargetTurn, target))).toBe(30);
   });
 
@@ -1272,9 +1270,12 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
           round: targetTurn.initiative.round,
         },
       ]);
-      expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-        true,
-      );
+      expect(
+        hasCondition(
+          combatantConditionsApartFromAuras(target),
+          "incapacitated",
+        ),
+      ).toBe(true);
       expect(Number(effectiveWalkSpeed(targetTurn, target))).toBe(0);
 
       const order = requireResultHole(
@@ -1335,12 +1336,15 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
       if (result.tag !== "resolved")
         throw new Error("Expected the ordered End Turn to settle.");
       const restored = requireCombatant(result.state, spellTargetId);
-      expect(hasCondition(combatantConditions(restored), "frightened")).toBe(
-        false,
-      );
-      expect(hasCondition(combatantConditions(restored), "incapacitated")).toBe(
-        false,
-      );
+      expect(
+        hasCondition(combatantConditionsApartFromAuras(restored), "frightened"),
+      ).toBe(false);
+      expect(
+        hasCondition(
+          combatantConditionsApartFromAuras(restored),
+          "incapacitated",
+        ),
+      ).toBe(false);
       expect(Number(effectiveWalkSpeed(result.state, restored))).toBe(30);
       expect(restored.activeEffects.map(({ effectRef }) => effectRef)).toEqual(
         [],
@@ -1553,12 +1557,15 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
       throw new Error("Expected both expiry occurrences to settle.");
     const restored = requireCombatant(final.state, spellTargetId);
     expect(restored.activeEffects).toEqual([]);
-    expect(hasCondition(combatantConditions(restored), "incapacitated")).toBe(
-      false,
-    );
-    expect(hasCondition(combatantConditions(restored), "frightened")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(
+        combatantConditionsApartFromAuras(restored),
+        "incapacitated",
+      ),
+    ).toBe(false);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(restored), "frightened"),
+    ).toBe(false);
     expect(Number(effectiveWalkSpeed(final.state, restored))).toBe(30);
     expect(final.state.initiative.round).toBe(Round(Number(nextRound) + 1));
   });
@@ -1591,9 +1598,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
 
     expect(caster.concentration).toBeNull();
     expect(hasHastePositiveEffects(target)).toBe(false);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(true);
     expect(Number(effectiveWalkSpeed(nextRound, target))).toBe(0);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
@@ -1635,9 +1642,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(hasHastePositiveEffects(target)).toBe(false);
     expect(hasHasteLethargyCondition(target)).toBe(false);
     expect(hasHasteSpeedZero(target)).toBe(false);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(false);
     expect(Number(effectiveWalkSpeed(afterTargetTurn, target))).toBe(30);
   });
 
@@ -1702,9 +1709,9 @@ describe("L5-C17/L5-C18 Haste runtime profile", () => {
     expect(hasHastePositiveEffects(target)).toBe(true);
     expect(hasHasteLethargyCondition(target)).toBe(true);
     expect(hasHasteSpeedZero(target)).toBe(true);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(true);
     expect(Number(effectiveWalkSpeed(second.state, target))).toBe(0);
     expect(secondHasteRefs).toHaveLength(5);
     expect(secondHasteRefs.every((ref) => !firstHasteRefs.includes(ref))).toBe(
@@ -2015,7 +2022,7 @@ defineSelectedIdentityReplayWitness({
                 requireCombatant(resolved.state, spellTargetId),
               ),
               targetLethargic: hasCondition(
-                combatantConditions(
+                combatantConditionsApartFromAuras(
                   requireCombatant(resolved.state, spellTargetId),
                 ),
                 "incapacitated",
@@ -2043,7 +2050,7 @@ defineSelectedIdentityReplayWitness({
               procedure: "hasteLethargy",
               targetHasHaste: hasHastePositiveEffects(target),
               targetLethargic: hasCondition(
-                combatantConditions(target),
+                combatantConditionsApartFromAuras(target),
                 "incapacitated",
               ),
             };

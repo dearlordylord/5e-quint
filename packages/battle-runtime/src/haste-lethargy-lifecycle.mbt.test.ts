@@ -1,7 +1,5 @@
-import {
-  combatantConditions,
-  givesCondition,
-} from "./active-effect/condition-ledger.ts";
+import { givesCondition } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import {
   battleProcedureExecutionRefForTest,
@@ -466,7 +464,7 @@ function hasteLethargyProjection(
     lethargyConditionActive: hasHasteLethargyCondition(target),
     lethargySpeedZeroActive: hasHasteSpeedZero(target),
     targetIncapacitated: hasCondition(
-      combatantConditions(target),
+      combatantConditionsApartFromAuras(target),
       "incapacitated",
     ),
     targetWalkSpeedFeet: Number(effectiveWalkSpeed(state.battle, target)),
@@ -482,7 +480,10 @@ function hasteLethargyProjection(
     ),
     preexistingIncapacitatedPreserved:
       state.preexistingIncapacitatedPreserved &&
-      hasCondition(combatantConditions(target), "incapacitated") &&
+      hasCondition(
+        combatantConditionsApartFromAuras(target),
+        "incapacitated",
+      ) &&
       !hasHasteLethargyCondition(target) &&
       !hasHasteSpeedZero(target),
   };

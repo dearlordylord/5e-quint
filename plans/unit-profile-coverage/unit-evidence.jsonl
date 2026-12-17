@@ -709,3 +709,5 @@
 {"unitId":"druid_elemental_fury","evidence":{"tag":"selected-identity-replay","taskId":"U581-582","ownerPath":"packages/battle-runtime/src/elemental-fury-selected-identity.mbt.test.ts"}}
 {"unitId":"paladin_aura_of_protection","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-PALADIN-AURA-OF-PROTECTION","ownerPath":"packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts"}}
 {"unitId":"paladin_aura_expansion","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-PALADIN-AURA-OF-PROTECTION","ownerPath":"packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts"}}
+{"unitId":"paladin_aura_of_courage","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-PALADIN-AURA-COURAGE-DEVOTION","ownerPath":"packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"}}
+{"unitId":"paladin_aura_of_devotion","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-PALADIN-AURA-COURAGE-DEVOTION","ownerPath":"packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"}}

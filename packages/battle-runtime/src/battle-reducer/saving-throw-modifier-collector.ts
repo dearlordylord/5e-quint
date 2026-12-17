@@ -9,7 +9,7 @@
 // cancels, however many there are), and "Paralyzed", "Petrified", "Stunned"
 // and "Unconscious" ("You automatically fail Strength and Dexterity saving
 // throws").
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { Match } from "effect";
 import {
   hasCondition,
@@ -173,22 +173,24 @@ function dodgeContributions(
 }
 
 function targetConditionContributions(
+  state: BattleState,
   target: BattleCreatureState,
   ability: Ability,
 ): readonly RollModeContribution[] {
   return ability === "dex" &&
-    hasCondition(combatantConditions(target), "restrained")
+    hasCondition(combatantConditions(state, target), "restrained")
     ? rollModeContributions("targetCondition", "disadvantage")
     : [];
 }
 
 function automaticFailureContributions(
+  state: BattleState,
   target: BattleCreatureState,
   ability: Ability,
 ): readonly SavingThrowContribution[] {
   return ability === "str" || ability === "dex"
     ? strengthAndDexteritySaveFailingConditions(
-        combatantConditions(target),
+        combatantConditions(state, target),
       ).map((condition) => ({
         role: "automaticFailure" as const,
         source: "targetCondition" as const,
@@ -198,12 +200,15 @@ function automaticFailureContributions(
 }
 
 function passiveFeatureContributions(
+  state: BattleState,
   target: BattleCreatureState,
   ability: Ability,
   avoidsConditions: readonly Condition[],
 ): readonly RollModeContribution[] {
   if (target.origin.kind !== "character") return [];
-  const targetIncapacitated = isIncapacitated(combatantConditions(target));
+  const targetIncapacitated = isIncapacitated(
+    combatantConditions(state, target),
+  );
   const execution = characterUnitProcedureExecutionsOfKind(
     target.origin.execution,
     "passiveSavingThrowRollMode",
@@ -405,17 +410,18 @@ function targetBonusContributions(
   ];
 }
 
-// The sources the target and the save's own procedure carry, which need no
-// battle state.
+// The sources the target and the save's own procedure carry. The target's
+// conditions read the battle, for the auras that make it immune to some.
 function targetCarriedContributions(
+  state: BattleState,
   target: BattleCreatureState,
   context: SavingThrowContext,
 ): readonly SavingThrowContribution[] {
   const { ability, avoidsConditions = [] } = context;
   return [
-    ...targetConditionContributions(target, ability),
-    ...automaticFailureContributions(target, ability),
-    ...passiveFeatureContributions(target, ability, avoidsConditions),
+    ...targetConditionContributions(state, target, ability),
+    ...automaticFailureContributions(state, target, ability),
+    ...passiveFeatureContributions(state, target, ability, avoidsConditions),
     ...target.activeEffects.flatMap((effect) =>
       activeEffectRollModeContributions(effect, ability, avoidsConditions),
     ),
@@ -453,7 +459,7 @@ export function savingThrowContributions(
   }
   return [
     ...dodgeContributions(state, target, context.ability),
-    ...targetCarriedContributions(target, context),
+    ...targetCarriedContributions(state, target, context),
     ...spellSaveRuleContributions(state, target, context.spellSaveRollModeRule),
     ...turnConstraintBonusContributions(state, target, context.ability),
     ...emanationAuraContributions(state, target),

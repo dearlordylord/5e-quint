@@ -206,7 +206,7 @@ function baseCalculations(
   readonly spellCalculations: readonly BaseCalculation[];
 } {
   const own =
-    combatantDruidWildShapeArmorClassState(creature) ??
+    combatantDruidWildShapeArmorClassState(state, creature) ??
     groundEffectiveCharacterArmorClass(state, creature);
   const ownCalculation = { source: baseSource(own.base), state: own };
   if (own.base.kind === "armor")

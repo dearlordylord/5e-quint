@@ -1707,6 +1707,7 @@ function attackRolledStateAfterRoll<
     brutalStrikePending,
   );
   const critical = attackRollHitIsCritical({
+    battle: attackRolledState,
     roll: effectiveAttackRoll,
     criticalThreshold,
     hit,
@@ -6351,6 +6352,7 @@ function followUpAttackRolled(
     },
   );
   const critical = attackRollHitIsCritical({
+    battle: state,
     roll: attackRoll.attackRoll,
     criticalThreshold: attackRoll.criticalThreshold,
     hit,

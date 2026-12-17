@@ -155,7 +155,7 @@ function weaponChangeActor(
       ),
     );
   }
-  if (combatantActiveDruidWildShape(actor) !== null) {
+  if (combatantActiveDruidWildShape(state, actor) !== null) {
     return Result.fail(
       issue(
         "activeFormWeaponChangeUnsupported",
@@ -493,7 +493,7 @@ export function groundedOwnedWeaponsToCarry(
 ): readonly BattleObjectId[] {
   if (
     !isCharacterBattleCreatureState(actor) ||
-    combatantActiveDruidWildShape(actor) !== null
+    combatantActiveDruidWildShape(state, actor) !== null
   ) {
     return [];
   }
@@ -598,6 +598,8 @@ export function ownedWeaponChangeAttackQuery(
             )
           : changed.state.objectCustody,
       grapples: changed.state.grapples,
+      combatants: changed.state.combatants,
+      emanationAuraMembers: changed.state.emanationAuraMembers,
     },
   };
 }

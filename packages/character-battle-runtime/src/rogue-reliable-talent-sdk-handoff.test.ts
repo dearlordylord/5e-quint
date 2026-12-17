@@ -346,11 +346,15 @@ test.each([
     expect(rogue.origin.d20Statistics.savingThrowProficiencies).toEqual(
       savingThrows,
     );
-    const wisdomModifier = combatantD20AbilityModifier(rogue, "wis");
-    const wisdomSaveModifier = combatantSavingThrowModifier(rogue, "wis");
+    const wisdomModifier = combatantD20AbilityModifier(state, rogue, "wis");
+    const wisdomSaveModifier = combatantSavingThrowModifier(
+      state,
+      rogue,
+      "wis",
+    );
     expect(wisdomSaveModifier).toBe(wisdomModifier + saveProficiencyBonus);
-    expect(combatantSavingThrowModifier(rogue, "cha")).toBe(
-      combatantD20AbilityModifier(rogue, "cha") + saveProficiencyBonus,
+    expect(combatantSavingThrowModifier(state, rogue, "cha")).toBe(
+      combatantD20AbilityModifier(state, rogue, "cha") + saveProficiencyBonus,
     );
 
     const act = spellSlotActForProcedure(

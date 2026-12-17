@@ -1,4 +1,4 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-see-invisible-observer-sight
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT
@@ -411,7 +411,9 @@ function seeInvisibilityObserverSightProjection(
       ),
     observerEffect: observerEffectProjection(state.battle),
     targetHasInvisibleCondition: hasCondition(
-      combatantConditions(requireCombatant(state.battle, spellTargetId)),
+      combatantConditionsApartFromAuras(
+        requireCombatant(state.battle, spellTargetId),
+      ),
       "invisible",
     ),
     targetHidden: requireCombatant(state.battle, spellTargetId).hidden !== null,

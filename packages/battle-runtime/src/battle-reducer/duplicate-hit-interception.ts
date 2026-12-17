@@ -2,7 +2,7 @@
 // duplicate pool state transition, and RAW bypass conditions.
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION
 
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   holeId,
@@ -154,6 +154,7 @@ export function duplicateHitInterceptionCheck(input: {
 
   if (
     duplicateHitInterceptionDoesNotAffectAttacker({
+      state: input.state,
       attacker: input.attacker,
       target: input.target,
       targetSpatialFacts: input.targetSpatialFacts,
@@ -244,13 +245,14 @@ function activeDuplicateHitInterception(
 }
 
 function duplicateHitInterceptionDoesNotAffectAttacker(input: {
+  readonly state: BattleState;
   readonly attacker: BattleCreatureState;
   readonly target: BattleCreatureState;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
 }): boolean {
   return duplicateHitInterceptionAttackerUnaffectedByFacts({
     attackerBlinded: hasCondition(
-      combatantConditions(input.attacker),
+      combatantConditions(input.state, input.attacker),
       "blinded",
     ),
     attackerHasBlindsight: input.targetSpatialFacts.some(

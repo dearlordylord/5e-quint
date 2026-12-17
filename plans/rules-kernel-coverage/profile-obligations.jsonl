@@ -234,3 +234,4 @@
 {"profileId":"unit-feature.ongoing-feature-metamagic-options-per-spell","obligationIds":["BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL"]}
 {"profileId":"unit-feature.emanation-aura","obligationIds":["BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"]}
 {"profileId":"unit-feature.emanation-aura-radius","obligationIds":["BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"]}
+{"profileId":"unit-feature.emanation-aura-member-grant","obligationIds":["BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY"]}

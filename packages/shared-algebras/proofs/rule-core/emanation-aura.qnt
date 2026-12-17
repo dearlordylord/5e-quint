@@ -1,6 +1,6 @@
 // -*- mode: Bluespec; -*-
-// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS
-// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.emanation-aura unit-feature.emanation-aura-radius
+// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY
+// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.emanation-aura unit-feature.emanation-aura-radius unit-feature.emanation-aura-member-grant
 
 // RAW trace:
 // - .references/srd-5.2.1/classes.md, Paladin, Level 6: Aura of Protection:
@@ -12,14 +12,23 @@
 //   Protection at a time; the creature chooses which aura while in them."
 // - .references/srd-5.2.1/classes.md, Paladin, Level 18: Aura Expansion:
 //   "Your Aura of Protection is now a 30-foot Emanation."
-// - .references/srd-5.2.1/rules-glossary.md, "Emanation [Area of Effect]".
+// - .references/srd-5.2.1/classes.md, Paladin, Level 10: Aura of Courage:
+//   "You and your allies have Immunity to the Frightened condition while in
+//   your Aura of Protection. If a Frightened ally enters the aura, that
+//   condition has no effect on that ally while there." Oath of Devotion,
+//   Level 7: Aura of Devotion gives the same for the Charmed condition.
+// - .references/srd-5.2.1/rules-glossary.md, "Emanation [Area of Effect]";
+//   "Immunity": "If you have Immunity to a damage type or a condition, it
+//   doesn't affect you in any way."
 //
 // Scope: which auras a creature benefits from and the bonus each adds to its
 // saving throws. Whether a creature is in an aura is reported by the table:
 // each aura holds the creatures the table reports benefit from it, and a
 // creature reported in one aura of a feature leaves every other aura of that
 // feature (ASSUMPTIONS.md A97). The aura's origin benefits from its own aura
-// unless it is reported in another aura of that feature.
+// unless it is reported in another aura of that feature. Whether an aura is
+// active reads its origin's conditions apart from auras (ASSUMPTIONS.md A98):
+// an aura's Immunity never switches the aura itself on.
 
 module emanationAura {
   import savingThrowModifierCollectorCore as save from "./saving-throw-modifier-collector-core"
@@ -30,6 +39,8 @@ module emanationAura {
   // of a feature at a time.
   type AuraFeatureId = int
 
+  type AuraCondition = AuraCharmed | AuraFrightened | AuraOtherCondition
+
   type EmanationAura = {
     originId: AuraCreatureId,
     feature: AuraFeatureId,
@@ -39,6 +50,8 @@ module emanationAura {
     // The origin's modifier in the aura's ability, and the least bonus.
     originModifier: int,
     minimumBonus: int,
+    // The conditions the aura's features give its members Immunity to.
+    conditionImmunities: Set[AuraCondition],
   }
 
   type AuraBattle = {
@@ -99,6 +112,26 @@ module emanationAura {
     c: save::SavingThrowCircumstances,
   ): save::SavingThrowCircumstances =
     { ...c, bonuses: c.bonuses.concat(auraSavingThrowBonuses(battle, creature)) }
+
+  // The conditions the creature is immune to from the active auras it
+  // benefits from.
+  pure def auraConditionImmunities(battle: AuraBattle, creature: AuraCreatureId): Set[AuraCondition] =
+    aurasBenefiting(battle, creature)
+      .filter(auraId => auraActive(battle, auraId))
+      .fold(Set(), (immunities, auraId) => immunities.union(battle.auras.get(auraId).conditionImmunities))
+
+  // A condition the creature already has doesn't affect it while an aura
+  // makes it immune; it is kept, and holds again once the creature leaves.
+  pure def conditionsUnderAuras(
+    battle: AuraBattle,
+    creature: AuraCreatureId,
+    stored: Set[AuraCondition],
+  ): Set[AuraCondition] =
+    stored.exclude(auraConditionImmunities(battle, creature))
+
+  // A creature can't be given a condition an aura makes it immune to.
+  pure def auraPreventsCondition(battle: AuraBattle, creature: AuraCreatureId, condition: AuraCondition): bool =
+    auraConditionImmunities(battle, creature).contains(condition)
 
   // The table reports the creatures that benefit from an aura. Its origin
   // isn't a member of its own aura: it benefits from it unless reported in

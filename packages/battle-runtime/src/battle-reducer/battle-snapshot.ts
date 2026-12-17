@@ -23,7 +23,7 @@ import {
   battleEmanationAuras,
   emanationAuraIsActive,
   reportedEmanationAuraMemberIds,
-} from "./emanation-aura.ts";
+} from "./emanation-aura-membership.ts";
 import {
   INTERRUPT_DECISION_HOLE_ID,
   INTERRUPT_DECISION_HOLE_INSTANCE,

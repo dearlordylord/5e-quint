@@ -1,4 +1,4 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { characterBattleResourceInitFromAdmissionInput } from "./character-battle-resources.ts";
@@ -1978,7 +1978,8 @@ function afterHitProjection(state: AfterHitRuntimeState): AfterHitSpellsState {
         spellCasterId,
       ),
     concentrationActive: caster.concentration !== null,
-    targetRestrained: combatantConditions(target).restrained === true,
+    targetRestrained:
+      combatantConditionsApartFromAuras(target).restrained === true,
     searingBurning: hasActiveEffectForSpell(
       state.battle,
       target.activeEffects,

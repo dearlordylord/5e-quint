@@ -1,5 +1,5 @@
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -253,7 +253,9 @@ describe("QMBT14 deterministic Grease ground hazard admission", () => {
       throw new Error("Expected Grease cast to resolve.");
     }
     expect(
-      combatantConditions(requireCombatant(resolved.state, spellTargetId)),
+      combatantConditionsApartFromAuras(
+        requireCombatant(resolved.state, spellTargetId),
+      ),
     ).not.toEqual(expect.objectContaining({ prone: true }));
     expect(
       requireCombatant(resolved.state, spellCasterId).activeEffects,
@@ -302,10 +304,12 @@ describe("QMBT14 deterministic Grease ground hazard admission", () => {
       throw new Error("Expected Grease cast to resolve.");
     }
     expect(
-      combatantConditions(requireCombatant(resolved.state, spellTargetId)),
+      combatantConditionsApartFromAuras(
+        requireCombatant(resolved.state, spellTargetId),
+      ),
     ).not.toEqual(expect.objectContaining({ prone: true }));
     expect(
-      combatantConditions(
+      combatantConditionsApartFromAuras(
         requireCombatant(resolved.state, thunderwaveSecondTargetId),
       ),
     ).toEqual(expect.objectContaining({ prone: true }));

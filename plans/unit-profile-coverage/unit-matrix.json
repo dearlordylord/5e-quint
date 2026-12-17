@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 573,
-      "numerator": 431,
-      "percent": "75.2%"
+      "denominator": 574,
+      "numerator": 432,
+      "percent": "75.3%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 661,
-      "numerator": 504,
-      "percent": "76.2%"
+      "denominator": 662,
+      "numerator": 505,
+      "percent": "76.3%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,51 +135,51 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 505
+      "value": 506
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 271,
-      "numerator": 259,
+      "denominator": 272,
+      "numerator": 260,
       "percent": "95.6%"
     },
     "profileClassificationCoverage": {
-      "denominator": 505,
-      "numerator": 505,
+      "denominator": 506,
+      "numerator": 506,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 192,
-      "numerator": 187,
+      "denominator": 193,
+      "numerator": 188,
       "percent": "97.4%"
     },
     "qntProofCoverage": {
-      "denominator": 192,
-      "numerator": 181,
+      "denominator": 193,
+      "numerator": 182,
       "percent": "94.3%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 238,
-      "numerator": 213,
+      "denominator": 239,
+      "numerator": 214,
       "percent": "89.5%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 238,
-      "numerator": 236,
+      "denominator": 239,
+      "numerator": 237,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 255,
-      "numerator": 208,
-      "percent": "81.6%"
+      "denominator": 257,
+      "numerator": 210,
+      "percent": "81.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 192,
-      "numerator": 187,
+      "denominator": 193,
+      "numerator": 188,
       "percent": "97.4%"
     },
     "runtimeParityCoverage": {
-      "denominator": 192,
-      "numerator": 187,
+      "denominator": 193,
+      "numerator": 188,
       "percent": "97.4%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "92.6%"
     },
     "supportedProfileCoverage": {
-      "denominator": 432,
-      "numerator": 271,
-      "percent": "62.7%"
+      "denominator": 433,
+      "numerator": 272,
+      "percent": "62.8%"
     }
   },
   "profiles": [
@@ -9129,18 +9129,48 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.emanation-aura-member-grant",
+      "profileKind": "passive",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+      ],
+      "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a member grant: Immunity to a list of conditions. Battle admits it only when the character also has that feature's aura and adds the grant to that aura. While the aura is active, its origin and the creatures benefiting from it can't be given those conditions, and those they already have don't affect them; the stored conditions are kept and hold again once the creature no longer benefits from the aura. Whether the aura is active reads its origin's conditions apart from auras.",
+      "taskRefs": [
+        "GH695-PALADIN-AURA-COURAGE-DEVOTION-QNT",
+        "GH695-PALADIN-AURA-COURAGE-DEVOTION"
+      ],
+      "title": "An earned feature augment gives the creatures benefiting from another earned feature's Emanation aura Immunity to conditions while the aura is active",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 238,
-        "numerator": 213,
+        "denominator": 239,
+        "numerator": 214,
         "percent": "89.5%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 238,
-        "numerator": 236,
+        "denominator": 239,
+        "numerator": 237,
         "percent": "99.2%"
       }
     },
@@ -13307,6 +13337,22 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "An active Emanation aura's condition Immunity keeps those conditions from its origin and the creatures reported benefiting from it, and suppresses those they already have while they benefit"
+          }
+        ],
+        "profileId": "unit-feature.emanation-aura-member-grant",
+        "profileKind": "passive",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -13316,9 +13362,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 255,
-          "numerator": 208,
-          "percent": "81.6%"
+          "denominator": 257,
+          "numerator": 210,
+          "percent": "81.7%"
         }
       },
       "units": [
@@ -17867,6 +17913,50 @@
             }
           ],
           "unitId": "paladin_aura_expansion"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "An active Emanation aura's condition Immunity keeps those conditions from its origin and the creatures reported benefiting from it, and suppresses those they already have while they benefit"
+                }
+              ],
+              "profileId": "unit-feature.emanation-aura-member-grant",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+              ]
+            }
+          ],
+          "unitId": "paladin_aura_of_courage"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "An active Emanation aura's condition Immunity keeps those conditions from its origin and the creatures reported benefiting from it, and suppresses those they already have while they benefit"
+                }
+              ],
+              "profileId": "unit-feature.emanation-aura-member-grant",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+              ]
+            }
+          ],
+          "unitId": "paladin_aura_of_devotion"
         },
         {
           "joinStatus": "covered",
@@ -26125,6 +26215,22 @@
         "unit-feature.emanation-aura-radius"
       ],
       "taskId": "GH695-PALADIN-AURA-OF-PROTECTION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block example gives the origin its own aura's Immunities unreported, suppresses a reported ally's existing condition and prevents new ones, keeps the suppressed condition, and gives nothing from an aura the ally didn't choose or from an inactive aura.",
+      "profileIds": [
+        "unit-feature.emanation-aura-member-grant"
+      ],
+      "taskId": "GH695-PALADIN-AURA-COURAGE-DEVOTION-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Aura of Courage and Aura of Devotion as Immunity grants on Aura of Protection, suppress a reported ally's Frightened and Charmed while it is in the aura and restore them after, prevent new Frightened and Charmed for members and the unreported Paladin, give nothing while the Paladin is Incapacitated or to a creature that chose another Paladin's aura, and keep Charm Person from charming a Paladin with Aura of Devotion; an SDK test does the same for an earned level-7 Oath of Devotion Paladin's reported ally.",
+      "profileIds": [
+        "unit-feature.emanation-aura-member-grant"
+      ],
+      "taskId": "GH695-PALADIN-AURA-COURAGE-DEVOTION"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -26185,17 +26291,17 @@
         "unsupportedOrOtherUnits": 79
       },
       {
-        "executableUnitDenominator": 146,
-        "installedUnitDenominator": 146,
+        "executableUnitDenominator": 147,
+        "installedUnitDenominator": 147,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 211,
+        "profileFactDenominator": 213,
         "profileSubsetSupportedUnits": 10,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
-        "supportedProfileUnits": 134,
+        "supportedProfileUnits": 135,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -38655,6 +38761,80 @@
       },
       "claim": {
         "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.emanation-aura-member-grant",
+          "reason": "Aura of Devotion is carried onto the character's battle init as a binding to the Aura of Protection procedure; battle reads the Charmed Immunity from the aura's reported members. Battle doesn't measure the Emanation."
+        },
+        "profileIds": [
+          "unit-feature.emanation-aura-member-grant"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.emanation-aura-member-grant",
+          "reason": "This record augments Aura of Protection with a passive Immunity and has no selected identity; its source-scoped runtime witnesses cover it.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Oath of Devotion grants Aura of Devotion at level 7, as a feature augment of Aura of Protection.",
+          "While the aura is active, the Paladin and each creature the table reports benefiting from it can't be given the Charmed condition, and a Charmed condition one already has doesn't affect it while there."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-PALADIN-AURA-COURAGE-DEVOTION"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.emanation-aura-member-grant",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+          ],
+          "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a member grant: Immunity to a list of conditions. Battle admits it only when the character also has that feature's aura and adds the grant to that aura. While the aura is active, its origin and the creatures benefiting from it can't be given those conditions, and those they already have don't affect them; the stored conditions are kept and hold again once the creature no longer benefits from the aura. Whether the aura is active reads its origin's conditions apart from auras.",
+          "taskRefs": [
+            "GH695-PALADIN-AURA-COURAGE-DEVOTION-QNT",
+            "GH695-PALADIN-AURA-COURAGE-DEVOTION"
+          ],
+          "title": "An earned feature augment gives the creatures benefiting from another earned feature's Emanation aura Immunity to conditions while the aura is active",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/paladin_aura_of_devotion.json",
+      "unitId": "paladin_aura_of_devotion"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
           "kind": "outside-battle-runtime",
           "owner": "battle-runtime magic-action save-gated condition feature owner plus table/spatial target visibility owner",
           "reason": "The promoted runtime owns resource spend, save resolution, Frightened condition lifecycle, damage-ending cleanup, and target-turn restriction. Automatic target visibility/range derivation remains table/spatial evidence."
@@ -38885,11 +39065,12 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
-          "owner": "Character Sheet passive defense projection owner plus table/aura membership consumers",
-          "reason": "Aura of Courage's promoted support projects the typed Frightened-immunity fact and Aura of Protection membership source. Spatial membership, ally relation, and aura overlap choice remain table/aura inputs rather than duplicated feature-local state."
+          "owner": "unit-feature.emanation-aura-member-grant",
+          "reason": "Battle adds the Frightened Immunity to the Aura of Protection's member grants and reads it from the members the table reports; the Character Sheet keeps its separate passive projection."
         },
         "profileIds": [
-          "character-sheet.passive-defense-projection"
+          "character-sheet.passive-defense-projection",
+          "unit-feature.emanation-aura-member-grant"
         ],
         "rawRequirementIds": [
           "RAW-SRD521-PALADIN-AURA-OF-COURAGE-LEVEL-10"
@@ -38902,7 +39083,7 @@
         "supportedMechanics": [
           "level-10 Paladin Aura of Courage ownership is read from retained CharacterBuild feature facts",
           "Character Sheet passive projection exposes Frightened condition immunity for the Paladin and table/aura consumers",
-          "the projection records Aura of Protection as the membership source so downstream aura/table owners can consume membership without duplicating position or ally state"
+          "Aura of Courage is a feature augment of Aura of Protection: in battle, while the aura is active, the Paladin and each creature the table reports benefiting from it can't be given the Frightened condition, and a Frightened condition one already has doesn't affect it while there."
         ],
         "tag": "supported-profile"
       },
@@ -38912,6 +39093,11 @@
           "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts",
           "tag": "deterministic-admission-projection",
           "taskId": "L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-PALADIN-AURA-COURAGE-DEVOTION"
         }
       ],
       "executableMechanics": true,
@@ -38937,6 +39123,36 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.emanation-aura-member-grant",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+          ],
+          "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a member grant: Immunity to a list of conditions. Battle admits it only when the character also has that feature's aura and adds the grant to that aura. While the aura is active, its origin and the creatures benefiting from it can't be given those conditions, and those they already have don't affect them; the stored conditions are kept and hold again once the creature no longer benefits from the aura. Whether the aura is active reads its origin's conditions apart from auras.",
+          "taskRefs": [
+            "GH695-PALADIN-AURA-COURAGE-DEVOTION-QNT",
+            "GH695-PALADIN-AURA-COURAGE-DEVOTION"
+          ],
+          "title": "An earned feature augment gives the creatures benefiting from another earned feature's Emanation aura Immunity to conditions while the aura is active",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"
             }
           ]
         }

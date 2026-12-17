@@ -1,7 +1,5 @@
-import {
-  combatantConditions,
-  isConditionActiveEffectEndingBy,
-} from "./active-effect/condition-ledger.ts";
+import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L3SPELL-08-HYPNOTIC-PATTERN-CONTROL-RUNTIME hypnotic_pattern
@@ -454,10 +452,12 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
       );
     }
     const target = requireCombatant(cast.state, spellTargetId);
-    expect(hasCondition(combatantConditions(target), "charmed")).toBe(true);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+    ).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(true);
     expect(Number(effectiveWalkSpeed(cast.state, target))).toBe(0);
     expect(target.activeEffects).toEqual([
       expect.objectContaining({
@@ -617,10 +617,12 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
       sourceProcedureRef: expect.any(String),
       effectKind: "spellEffect",
     });
-    expect(hasCondition(combatantConditions(target), "charmed")).toBe(true);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+    ).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(true);
     expect(Number(effectiveWalkSpeed(cast.state, target))).toBe(0);
     expect(
       target.activeEffects.some((effect) =>
@@ -713,10 +715,12 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
       { spellLevel: 3, count: 1, expended: 1 },
     ]);
     expect(caster.concentration).toBeNull();
-    expect(hasCondition(combatantConditions(target), "charmed")).toBe(false);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+    ).toBe(false);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(false);
     expect(Number(effectiveWalkSpeed(cast.state, target))).toBeGreaterThan(0);
     expect(
       target.activeEffects.some((effect) =>
@@ -775,10 +779,12 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
         isConditionActiveEffectEndingBy(effect, "shake"),
       ),
     ).toBe(false);
-    expect(hasCondition(combatantConditions(target), "charmed")).toBe(true);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+    ).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(true);
     expect(requireCombatant(damaged, spellCasterId).concentration).toBeNull();
   });
 
@@ -795,10 +801,12 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
       spellCasterId,
     );
     const target = requireCombatant(concentrationBroken, spellTargetId);
-    expect(hasCondition(combatantConditions(target), "charmed")).toBe(false);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+    ).toBe(false);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(false);
     expect(
       Number(effectiveWalkSpeed(concentrationBroken, target)),
     ).toBeGreaterThan(0);
@@ -849,10 +857,12 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
     if (target === undefined) {
       throw new Error("Expected Hypnotic Pattern target after duration tick.");
     }
-    expect(hasCondition(combatantConditions(target), "charmed")).toBe(false);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+    ).toBe(false);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(false);
     expect(
       Number(
         effectiveWalkSpeed(
@@ -956,10 +966,12 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
         isConditionActiveEffectEndingBy(effect, "shake"),
       ),
     ).toBe(false);
-    expect(hasCondition(combatantConditions(target), "charmed")).toBe(true);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+    ).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(true);
   });
 
   test("another physically reachable creature can spend an action to shake a target awake", () => {
@@ -1059,10 +1071,12 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
       throw new Error("Expected Hypnotic Pattern shake-awake to resolve.");
     }
     const target = requireCombatant(shaken.state, spellTargetId);
-    expect(hasCondition(combatantConditions(target), "charmed")).toBe(false);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+    ).toBe(false);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(false);
     expect(Number(effectiveWalkSpeed(shaken.state, target))).toBeGreaterThan(0);
     expect(target.activeEffects).toEqual([]);
     expect(

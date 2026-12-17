@@ -20,7 +20,10 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-haste-positive
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
 import { recordLoadingWeaponFireInAttackAction } from "./loading-weapon.ts";
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  type CombatantConditionsBattle,
+} from "./combatant-conditions.ts";
 import {
   stateWithWeaponChangeAfterAttackAllowance,
   stateWithWeaponChangeAfterUnarmedStrikeOption,
@@ -976,7 +979,7 @@ export function resolveHide(
       ? input.actor
       : input.state.combatants.get(input.subject.actorId);
   /* v8 ignore start -- @preserve -- Defensive internal guard: dispatcher combatant and action-eligibility admission rejects a missing or ineligible actor before routing Hide here. */
-  if (actor === undefined || !combatantCanTakeActions(actor)) {
+  if (actor === undefined || !combatantCanTakeActions(input.state, actor)) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -2441,6 +2444,7 @@ export function attackRollIsCriticalHit(
 }
 
 export function attackRollHitIsCritical(input: {
+  readonly battle: CombatantConditionsBattle;
   readonly roll: AttackRollResult;
   readonly criticalThreshold: CriticalHitThreshold;
   readonly hit: boolean;
@@ -2451,7 +2455,12 @@ export function attackRollHitIsCritical(input: {
 }): boolean {
   if (!input.hit) return false;
   if (attackRollIsCriticalHit(input.roll, input.criticalThreshold)) return true;
-  if (!hasCondition(combatantConditions(input.target), "unconscious"))
+  if (
+    !hasCondition(
+      combatantConditions(input.battle, input.target),
+      "unconscious",
+    )
+  )
     return false;
 
   const distanceFeet = attackTargetDistanceFeet(

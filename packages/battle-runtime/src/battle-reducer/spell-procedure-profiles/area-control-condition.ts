@@ -1,7 +1,5 @@
-import {
-  combatantConditions,
-  isConditionActiveEffectEndingBy,
-} from "../../active-effect/condition-ledger.ts";
+import { isConditionActiveEffectEndingBy } from "../../active-effect/condition-ledger.ts";
+import { combatantConditions } from "../combatant-conditions.ts";
 import { NO_SAVE_METAMAGIC_SELECTIONS } from "../spells-damage-fills.ts";
 import type { AdmittedSpellFacts } from "./profile.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
@@ -1202,7 +1200,7 @@ function breakConcentrationForIncapacitatedTargets(
     const target = state.combatants.get(targetId);
     return (
       target !== undefined &&
-      hasCondition(combatantConditions(target), "incapacitated")
+      hasCondition(combatantConditions(state, target), "incapacitated")
     );
   });
   return incapacitatedTargetIds.reduce(

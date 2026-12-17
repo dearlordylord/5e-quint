@@ -4499,11 +4499,20 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    emanationAuraMemberGrant: account(
+      "internal",
+      "emanationAuraMemberGrant",
+      at(
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "emanationAurasOf",
+      ),
+      REASONS.unitFact,
+    ),
     emanationAuraRadius: account(
       "internal",
       "emanationAuraRadius",
       at(
-        "packages/battle-runtime/src/battle-reducer/emanation-aura.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
         "emanationAurasOf",
       ),
       REASONS.unitFact,

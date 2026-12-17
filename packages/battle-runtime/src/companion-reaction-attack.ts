@@ -73,6 +73,7 @@ export function resolvePactOfTheChainFamiliarReactionAttack(
   }
   if (
     !combatantCanTakeReactions(
+      input.state,
       input.state.combatants.get(input.subject.familiarId),
     )
   ) {
@@ -144,7 +145,7 @@ function spendPactOfTheChainFamiliarReactionAttack(input: {
   };
 }): Extract<BattleResolutionResult, { readonly tag: "resolved" | "invalid" }> {
   const familiar = input.state.combatants.get(input.familiarId);
-  if (!combatantCanTakeReactions(familiar)) {
+  if (!combatantCanTakeReactions(input.state, familiar)) {
     return invalidResult(
       input.state,
       "staleSubject",

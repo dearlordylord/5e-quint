@@ -32,7 +32,7 @@ import { expect, test } from "vitest";
 
 import { battleRuntimeSessionForTest } from "../../battle-runtime/src/battle-runtime-session.test-support.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../../battle-runtime/src/effect-execution-ref.ts";
-import { combatantConditions } from "../../battle-runtime/src/active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "../../battle-runtime/src/active-effect/condition-ledger.ts";
 import { conditionApplicationPreventedByOngoingFeatureImmunity } from "../../battle-runtime/src/battle-reducer/ongoing-feature-augment.ts";
 import { battleAfterEndingConditionContributions } from "../../battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts";
 import { defineSelectedIdentityReplayWitness } from "../../battle-runtime/src/selected-identity-witness.test-support.ts";
@@ -168,7 +168,7 @@ function target(session: BattleRuntimeSession) {
 }
 
 function projection(session: BattleRuntimeSession) {
-  const conditions = combatantConditions(target(session));
+  const conditions = combatantConditionsApartFromAuras(target(session));
   return {
     charmed: hasCondition(conditions, "charmed"),
     frightened: hasCondition(conditions, "frightened"),
@@ -342,7 +342,7 @@ test("ending condition contributions preserves independent siblings and their Co
       speed: null,
     },
   ]);
-  const effective = combatantConditions(remaining);
+  const effective = combatantConditionsApartFromAuras(remaining);
   expect(hasCondition(effective, "incapacitated")).toBe(false);
   expect(hasCondition(effective, "poisoned")).toBe(true);
   expect(ended.combatants.get(wizardId)?.concentration).toEqual(concentration);

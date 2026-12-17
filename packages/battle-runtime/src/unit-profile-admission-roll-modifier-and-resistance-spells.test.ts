@@ -1,7 +1,5 @@
-import {
-  combatantConditions,
-  givesCondition,
-} from "./active-effect/condition-ledger.ts";
+import { givesCondition } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import {
   battleFrontierInterruptDecisionForState,
   interruptDecisionFill,
@@ -2436,9 +2434,12 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
       throw new Error("Expected Protection from Poison to resolve.");
     }
     const protectedTarget = requireCombatant(resolved.state, spellTargetId);
-    expect(hasCondition(combatantConditions(protectedTarget), "poisoned")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(
+        combatantConditionsApartFromAuras(protectedTarget),
+        "poisoned",
+      ),
+    ).toBe(false);
     expect(
       protectedTarget.activeEffects.some(
         (effect) =>
@@ -2650,9 +2651,9 @@ describe("L12G Protection from Poison deterministic Spell Unit admission", () =>
       throw new Error("Expected Poisoned end-condition save to resolve.");
     }
     const savedTarget = requireCombatant(saved.state, spellTargetId);
-    expect(hasCondition(combatantConditions(savedTarget), "poisoned")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(savedTarget), "poisoned"),
+    ).toBe(false);
     expect(
       savedTarget.activeEffects.some(
         (effect) =>

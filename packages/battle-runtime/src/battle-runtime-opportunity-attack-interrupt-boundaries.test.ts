@@ -1,6 +1,6 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-damage-dice-roll-choice
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   attackDamageUseDecisionFill,
@@ -492,7 +492,8 @@ function startFighterOpportunityAttackAfterMovement(
   // SRD 5.2.1 "Prone": a Prone mover's only movement is crawling.
   const mover = state.combatants.get(moverId);
   const prone =
-    mover !== undefined && hasCondition(combatantConditions(mover), "prone");
+    mover !== undefined &&
+    hasCondition(combatantConditionsApartFromAuras(mover), "prone");
   const awaitingOpportunity = resolveBattleSubject({
     state,
     subject: moveSubject,

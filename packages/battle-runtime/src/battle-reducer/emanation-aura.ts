@@ -1,8 +1,8 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura unit-feature.emanation-aura-radius
 //
-// A creature's Emanation auras, the creatures the table reports benefit from
-// each, and what each of them gains while the aura is active.
+// What the creatures that benefit from an Emanation aura gain while it is
+// active, and how the table reports who benefits.
 // RAW: .references/srd-5.2.1/classes.md, Paladin, "Aura of Protection" ("You
 // radiate a protective, unseeable aura in a 10-foot Emanation that originates
 // from you. The aura is inactive while you have the Incapacitated condition.
@@ -12,11 +12,7 @@
 // creature chooses which aura while in them.") and "Aura Expansion" ("Your
 // Aura of Protection is now a 30-foot Emanation."); rules-glossary.md,
 // "Emanation [Area of Effect]".
-import { Schema } from "effect";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
-import type { MovementFeet } from "@dnd/shared/types";
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
-import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
   BattleCreatureState,
@@ -25,149 +21,31 @@ import type {
   BattleEmanationAuraMembers,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import type { CombatantId } from "../identity.ts";
 import { combatantD20AbilityModifier } from "./druid-wild-shape.ts";
-import {
-  EmanationAuraSchema,
-  type EmanationAura,
-} from "./procedure-execution-codecs.ts";
 import { d20RollModifierTerms } from "./d20-roll-modifier-terms.ts";
-
-/** One Emanation aura a creature has, at its current size. */
-export type BattleEmanationAuraOccurrence = {
-  readonly originId: CombatantId;
-  readonly auraRef: BattleProcedureExecutionRef;
-  readonly aura: EmanationAura;
-  readonly radiusFeet: MovementFeet;
-};
-
-/**
- * The creature's Emanation auras, each at the largest size its features give
- * it (Aura Expansion's 30 feet over Aura of Protection's 10).
- */
-export function emanationAurasOf(
-  creature: BattleCreatureState,
-): readonly BattleEmanationAuraOccurrence[] {
-  if (creature.origin.kind !== "character") return [];
-  const executions = characterUnitProcedureBindings(
-    creature.origin.execution,
-  ).flatMap(({ procedureRef, procedure }) =>
-    procedure.kind === "unitSupportProfile" &&
-    typeof procedure.execution === "object"
-      ? [{ procedureRef, execution: procedure.execution }]
-      : [],
-  );
-  return executions.flatMap(({ procedureRef, execution }) => {
-    if (execution.kind !== "emanationAura") return [];
-    const radiusFeet = executions.reduce<MovementFeet>(
-      (largest, candidate) =>
-        candidate.execution.kind === "emanationAuraRadius" &&
-        candidate.execution.auraRef === procedureRef &&
-        candidate.execution.radiusFeet > largest
-          ? candidate.execution.radiusFeet
-          : largest,
-      execution.aura.radiusFeet,
-    );
-    return [
-      {
-        originId: creature.combatantId,
-        auraRef: procedureRef,
-        aura: execution.aura,
-        radiusFeet,
-      },
-    ];
-  });
-}
-
-/** Every Emanation aura in the battle. */
-export function battleEmanationAuras(
-  state: BattleState,
-): readonly BattleEmanationAuraOccurrence[] {
-  return [...state.combatants.values()].flatMap(emanationAurasOf);
-}
-
-/** The aura with this origin and procedure, if the battle has it. */
-export function battleEmanationAura(
-  state: BattleState,
-  originId: CombatantId,
-  auraRef: BattleProcedureExecutionRef,
-): BattleEmanationAuraOccurrence | undefined {
-  const origin = state.combatants.get(originId);
-  return origin === undefined
-    ? undefined
-    : emanationAurasOf(origin).find((aura) => aura.auraRef === auraRef);
-}
-
-/** The members the table last reported for an aura: none until it reports. */
-export function reportedEmanationAuraMemberIds(
-  state: BattleState,
-  aura: Pick<BattleEmanationAuraOccurrence, "originId" | "auraRef">,
-): readonly CombatantId[] {
-  return (
-    state.emanationAuraMembers.find(
-      (entry) =>
-        entry.originId === aura.originId && entry.auraRef === aura.auraRef,
-    )?.memberIds ?? []
-  );
-}
-
-/**
- * Whether the aura gives its grants now: its origin is in the battle and
- * doesn't have the condition that makes it inactive.
- */
-export function emanationAuraIsActive(
-  state: BattleState,
-  aura: BattleEmanationAuraOccurrence,
-): boolean {
-  const origin = state.combatants.get(aura.originId);
-  return origin !== undefined && !isIncapacitated(combatantConditions(origin));
-}
-
-const equivalentEmanationAuras = Schema.toEquivalence(EmanationAuraSchema);
-
-// Whether two auras are auras of one feature, of which a creature benefits
-// from only one: battle execution carries no feature identity, so auras of one
-// feature are those with the same authored facts.
-function sameEmanationAuraFeature(
-  first: BattleEmanationAuraOccurrence,
-  second: BattleEmanationAuraOccurrence,
-): boolean {
-  return equivalentEmanationAuras(first.aura, second.aura);
-}
-
-/**
- * The auras the creature benefits from: each aura the table reports it in,
- * and its own aura unless the table reports it in another aura of that
- * feature. The table lists a creature in only the aura it chose (ASSUMPTIONS
- * A97).
- */
-export function emanationAurasBenefiting(
-  state: BattleState,
-  creatureId: CombatantId,
-): readonly BattleEmanationAuraOccurrence[] {
-  const auras = battleEmanationAuras(state);
-  const reportedIn = auras.filter((aura) =>
-    reportedEmanationAuraMemberIds(state, aura).includes(creatureId),
-  );
-  const own = auras.filter(
-    (aura) =>
-      aura.originId === creatureId &&
-      !reportedIn.some((chosen) => sameEmanationAuraFeature(chosen, aura)),
-  );
-  return [...reportedIn, ...own];
-}
+import {
+  battleEmanationAura,
+  emanationAuraIsActive,
+  emanationAurasBenefiting,
+  sameEmanationAuraFeature,
+  type BattleEmanationAuraOccurrence,
+} from "./emanation-aura-membership.ts";
 
 function emanationAuraSavingThrowBonus(
+  state: CombatantConditionsBattle,
   origin: BattleCreatureState,
   aura: BattleEmanationAuraOccurrence,
 ): number {
-  return aura.aura.memberGrants.reduce(
+  return aura.memberGrants.reduce(
     (total, grant) =>
-      total +
-      Math.max(
-        grant.amount.minimum,
-        combatantD20AbilityModifier(origin, grant.amount.ability),
-      ),
+      grant.kind === "savingThrowBonus"
+        ? total +
+          Math.max(
+            grant.amount.minimum,
+            combatantD20AbilityModifier(state, origin, grant.amount.ability),
+          )
+        : total,
     0,
   );
 }
@@ -192,7 +70,7 @@ export function emanationAuraSavingThrowTerms(
             delta: {
               kind: "fixedNumber" as const,
               sign: "+" as const,
-              amount: emanationAuraSavingThrowBonus(origin, aura),
+              amount: emanationAuraSavingThrowBonus(state, origin, aura),
             },
           },
         ];

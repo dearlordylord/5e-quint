@@ -17,10 +17,8 @@ import type {
   BattleResolutionInputForSubject,
   BattleResolutionResult,
 } from "../battle-state-execution.ts";
-import {
-  battleEmanationAura,
-  emanationAuraMembersAfterReport,
-} from "./emanation-aura.ts";
+import { battleEmanationAura } from "./emanation-aura-membership.ts";
+import { emanationAuraMembersAfterReport } from "./emanation-aura.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 
 type ReportEmanationAuraMembersSubject = Extract<

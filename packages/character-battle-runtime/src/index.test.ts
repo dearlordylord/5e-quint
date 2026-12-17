@@ -7713,8 +7713,11 @@ describe("Character Sheet battle handoff", () => {
         const combatant = requireCombatant(session.state, observerId);
         expect(combatant.standaloneConditions.blinded).toBe(true);
         expect(
-          combatantPerceptionCommunicationProjection(combatant, session.context)
-            .specialSenses,
+          combatantPerceptionCommunicationProjection(
+            session.state,
+            combatant,
+            session.context,
+          ).specialSenses,
         ).toEqual(admitted ? [{ kind: "blindsight", rangeFeet: 30 }] : []);
         expect(
           combatantCanSeeWithBlindsight({

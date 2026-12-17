@@ -1,5 +1,5 @@
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { unmodifiedDeathSavingThrowRoll } from "@dnd/shared-algebras/death-saves-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
@@ -303,13 +303,13 @@ describe("damage and hit point lifecycle helpers", () => {
 
     expect(applyInitialZeroHpLifecycle(goblin)).toBe(goblin);
     expect(
-      combatantConditions(
+      combatantConditionsApartFromAuras(
         battleCreatureStateWithKnockOutPreservedConditions(
           goblin,
           goblin.standaloneConditions,
         ),
       ),
-    ).toEqual(combatantConditions(goblin));
+    ).toEqual(combatantConditionsApartFromAuras(goblin));
     expect(
       battleCreatureStateWithDamageProjection(goblin, {
         effectiveDamage: 1,
@@ -775,9 +775,9 @@ describe("damage and hit point lifecycle helpers", () => {
     if (escapedTarget === undefined) {
       throw new Error("Expected the Charm target after damage cleanup.");
     }
-    expect(hasCondition(combatantConditions(escapedTarget), "charmed")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(escapedTarget), "charmed"),
+    ).toBe(false);
 
     const zeroGoblin = applyIsolatedHpDamageForTest(target, Number(target.hp), {
       deathFailuresAtZeroHp: 1,

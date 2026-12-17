@@ -1671,7 +1671,7 @@ function resolveMultiattackSubject(
   const actor = input.state.combatants.get(subject.actorId);
   if (
     !isStatBlockBattleCreatureState(actor) ||
-    !combatantCanTakeActions(actor)
+    !combatantCanTakeActions(input.state, actor)
   ) {
     return invalidResult(
       input.state,
@@ -1711,7 +1711,7 @@ function resolveStatBlockBonusActionOptionSubject(
   const actor = input.state.combatants.get(subject.actorId);
   if (
     !isStatBlockBattleCreatureState(actor) ||
-    !combatantCanTakeActions(actor)
+    !combatantCanTakeActions(input.state, actor)
   ) {
     return invalidResult(
       input.state,

@@ -154,6 +154,14 @@ const UNIT_SUPPORT_EMPTY_CONTEXT_ADDITIONAL_FAILURES = [
     kind: "emanationAuraRadius",
   },
   {
+    unitId: unitId("paladin_aura_of_courage"),
+    kind: "emanationAuraMemberGrant",
+  },
+  {
+    unitId: unitId("paladin_aura_of_devotion"),
+    kind: "emanationAuraMemberGrant",
+  },
+  {
     unitId: unitId("fighter_tactical_shift"),
     kind: "bonusActionHealingMovementRider",
   },

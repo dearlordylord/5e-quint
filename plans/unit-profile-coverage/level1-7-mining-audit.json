@@ -31,13 +31,13 @@
       "spell-level": 561
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 535,
-      "accepted-no-battle-effect": 366,
+      "accepted": 536,
+      "accepted-no-battle-effect": 365,
       "owner-evidence-required": 2
     },
     "rowsByCatalogAdmission": {
-      "installed": 815,
-      "not-installed": 88
+      "installed": 816,
+      "not-installed": 87
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 172,
@@ -51,9 +51,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 539,
+      "catalog-installed-owner-evidence-present": 540,
       "catalog-installed-owner-evidence-required": 2,
-      "catalog-only/dead-for-now": 267,
+      "catalog-only/dead-for-now": 266,
       "missing-authored-runtime-closed": 11,
       "non-runtime": 84
     },
@@ -88,8 +88,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
       "profile-subset-supported": 58,
-      "supported-profile": 349,
-      "unsupported-profile": 485
+      "supported-profile": 350,
+      "unsupported-profile": 484
     }
   },
   "rows": [
@@ -15155,26 +15155,28 @@
       "subclassUnitId": "subclass_paladin_oath_of_devotion",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/paladin_aura_of_devotion.json",
+          "state": "authored-record-present",
+          "unitId": "paladin_aura_of_devotion"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future Aura of Protection membership owner plus passive class-feature Charmed condition-immunity and active-condition suppression owner",
-          "reason": "A future owner must consume the selected Aura of Devotion source fact, the selected Oath of Devotion subclass fact, and the existing/future Aura of Protection membership facts: 10-foot or expanded Emanation from the Paladin, self-and-allies membership, inactive-while-Incapacitated gating, and table/spatial membership witnesses. It must prevent new Charmed application for affected members and suppress the effects of already-applied Charmed while the ally is in the aura, without representing that suppression as condition removal unless a separate removal effect occurs. The closure must not create a second Aura of Devotion area model, duplicate Aura of Protection membership or Paladin position state, duplicate Charmed condition state, treat immunity as damage Resistance, ignore inactive-while-Incapacitated gating, or dispatch on Paladin, Oath of Devotion, Aura of Protection, Aura of Devotion, or Charmed source authored identity.",
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.emanation-aura-member-grant",
+          "reason": "Aura of Devotion is carried onto the character's battle init as a binding to the Aura of Protection procedure; battle reads the Charmed Immunity from the aura's reported members. Battle doesn't measure the Emanation.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "paladin_aura_of_devotion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

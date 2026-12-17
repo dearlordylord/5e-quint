@@ -28,6 +28,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   ongoingFeatureAugment: internal(),
   emanationAura: tool("report_aura_members"),
   emanationAuraRadius: internal(),
+  emanationAuraMemberGrant: internal(),
   passiveInitiativeRollMode: internal(),
   brutalStrike: boundContinuation(),
   combatTurnStartHeroicInspiration: internal(),
@@ -194,6 +195,7 @@ export const UNIT_SUPPORT_EXPOSURE = {
   ongoingFeatureAugment: UNIT_PROCEDURE_EXPOSURE["ongoingFeatureAugment"],
   emanationAura: UNIT_PROCEDURE_EXPOSURE["emanationAura"],
   emanationAuraRadius: UNIT_PROCEDURE_EXPOSURE["emanationAuraRadius"],
+  emanationAuraMemberGrant: UNIT_PROCEDURE_EXPOSURE["emanationAuraMemberGrant"],
   passiveInitiativeRollMode:
     UNIT_PROCEDURE_EXPOSURE["passiveInitiativeRollMode"],
   ...SHARED_UNIT_PROCEDURE_EXPOSURE,

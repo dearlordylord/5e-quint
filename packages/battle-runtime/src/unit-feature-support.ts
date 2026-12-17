@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-slot-healing-caster-recovery
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode unit-feature.ongoing-feature-activation-movement-rider
@@ -68,6 +69,7 @@ import type {
   EffectAtom,
   EquipmentPredicate,
   DragonbornSpeciesSource,
+  EmanationAuraMemberGrant as SurfaceEmanationAuraMemberGrant,
   FeatureAugmentAddition,
   PassiveMechanics,
   SpeciesLineageChoiceMechanics,
@@ -248,6 +250,7 @@ export {
 } from "./druid-wild-shape-support-execution.ts";
 import type {
   EmanationAura,
+  EmanationAuraMemberGrant,
   OngoingFeatureAugmentAddition,
 } from "./battle-reducer/procedure-execution-codecs.ts";
 import {
@@ -358,6 +361,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   "ongoingFeatureAugment",
   "emanationAura",
   "emanationAuraRadius",
+  "emanationAuraMemberGrant",
   FAILED_SAVING_THROW_REROLL_SUPPORT_PROFILE,
   MONK_FOCUS_BATTLE_OPTIONS_SUPPORT_PROFILE,
   SPELL_SLOT_HEALING_MODIFIER_SUPPORT_PROFILE,
@@ -586,6 +590,15 @@ export type BattleEmanationAuraRadiusSupportProfile = {
   readonly kind: "emanationAuraRadius";
   readonly auraUnitId: AuthoredUnitSource["id"];
   readonly radiusFeet: MovementFeet;
+};
+/**
+ * Something more that each member of another feature's Emanation aura gains
+ * (Aura of Courage, Aura of Devotion).
+ */
+export type BattleEmanationAuraMemberGrantSupportProfile = {
+  readonly kind: "emanationAuraMemberGrant";
+  readonly auraUnitId: AuthoredUnitSource["id"];
+  readonly grant: EmanationAuraMemberGrant;
 };
 export type BattleOngoingFeatureActivationMovementRiderSupportProfile = {
   readonly kind: "ongoingFeatureActivationMovementRider";
@@ -1264,6 +1277,7 @@ export type BattleUnitSupportProfile =
   | BattleOngoingFeatureAugmentSupportProfile
   | BattleEmanationAuraSupportProfile
   | BattleEmanationAuraRadiusSupportProfile
+  | BattleEmanationAuraMemberGrantSupportProfile
   | BattlePassiveInitiativeRollModeSupportProfile
   | BattleBonusActionHealingMovementRiderSupportProfile
   | BattleFailedSavingThrowRerollSupportProfile
@@ -1318,6 +1332,7 @@ export type BattleUnitSupportProfile =
       | "ongoingFeatureAugment"
       | "emanationAura"
       | "emanationAuraRadius"
+      | "emanationAuraMemberGrant"
       | "bonusActionHealingMovementRider"
       | "failedSavingThrowReroll"
       | "spellSlotHealingModifier"
@@ -1465,6 +1480,7 @@ function ongoingFeatureAugmentAddition(
         { kind: "metamagicOptionsPerSpellWhileActive" as const, count },
       ],
       emanation_aura_radius: () => [],
+      emanation_aura_member_grant: () => [],
     }),
   );
 }
@@ -1505,14 +1521,7 @@ function emanationAuraSupportProfiles(
     return [];
   }
   const { mechanics } = unit;
-  const [first, ...rest] = mechanics.memberGrants.map((grant) => ({
-    kind: "savingThrowBonus" as const,
-    amount: {
-      kind: "originAbilityModifier" as const,
-      ability: grant.amount.ability,
-      minimum: grant.amount.minimum,
-    },
-  }));
+  const [first, ...rest] = mechanics.memberGrants.map(emanationAuraMemberGrant);
   return [
     {
       kind: "emanationAura",
@@ -1525,6 +1534,29 @@ function emanationAuraSupportProfiles(
       },
     },
   ];
+}
+
+// What a member of an Emanation aura gains: a saving throw bonus (Aura of
+// Protection) or Immunity to conditions (Aura of Courage, Aura of Devotion).
+function emanationAuraMemberGrant(
+  grant: SurfaceEmanationAuraMemberGrant,
+): EmanationAuraMemberGrant {
+  return Match.value(grant).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      saving_throw_bonus: ({ amount }) => ({
+        kind: "savingThrowBonus" as const,
+        amount: {
+          kind: "originAbilityModifier" as const,
+          ability: amount.ability,
+          minimum: amount.minimum,
+        },
+      }),
+      condition_immunity: ({ conditions }) => ({
+        kind: "conditionImmunity" as const,
+        conditions,
+      }),
+    }),
+  );
 }
 
 // SRD 5.2.1 classes.md, Paladin, Aura Expansion: "Your Aura of Protection is
@@ -1546,6 +1578,32 @@ function emanationAuraRadiusSupportProfiles(
             kind: "emanationAuraRadius" as const,
             auraUnitId,
             radiusFeet: movementFeet(addition.radiusFeet),
+          },
+        ]
+      : [],
+  );
+}
+
+// SRD 5.2.1 classes.md, Paladin, Aura of Courage: "You and your allies have
+// Immunity to the Frightened condition while in your Aura of Protection."
+// Aura of Devotion: the same for the Charmed condition.
+function emanationAuraMemberGrantSupportProfiles(
+  unit: BattleUnitSupportSource,
+): readonly BattleEmanationAuraMemberGrantSupportProfile[] {
+  if (
+    unit.kind !== "class_feature" ||
+    unit.mechanics.family !== "feature_augment"
+  ) {
+    return [];
+  }
+  const auraUnitId = unit.mechanics.featureUnitId;
+  return unit.mechanics.additions.flatMap((addition) =>
+    addition.kind === "emanation_aura_member_grant"
+      ? [
+          {
+            kind: "emanationAuraMemberGrant" as const,
+            auraUnitId,
+            grant: emanationAuraMemberGrant(addition.grant),
           },
         ]
       : [],
@@ -1671,6 +1729,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     ...ongoingFeatureAugmentSupportProfiles(input.unit),
     ...emanationAuraSupportProfiles(input.unit),
     ...emanationAuraRadiusSupportProfiles(input.unit),
+    ...emanationAuraMemberGrantSupportProfiles(input.unit),
   ];
 
   const bonusActionStandardActionSupport =

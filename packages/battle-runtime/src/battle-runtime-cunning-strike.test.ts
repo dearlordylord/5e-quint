@@ -16,7 +16,7 @@ import {
   battleProcedureExecutionRefForSpellHoleForTest,
 } from "./battle-runtime.test-support.ts";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleObjectId } from "./identity.ts";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
@@ -504,7 +504,9 @@ describe("battle runtime: Cunning Strike", () => {
       throw new Error("Expected Cunning Strike Trip target.");
     }
 
-    expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+    ).toBe(true);
   });
 
   test("Trip staged resume keeps attack damage single-applied", () => {
@@ -723,7 +725,9 @@ describe("battle runtime: Cunning Strike", () => {
       throw new Error("Expected Cunning Strike Trip continuation target.");
     }
 
-    expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+    ).toBe(true);
     expect(target.concentration).not.toBeNull();
   });
 
@@ -851,7 +855,9 @@ describe("battle runtime: Cunning Strike", () => {
     );
     const target = resolved.state.combatants.get(goblinId);
     if (target === undefined) throw new Error("Expected Trip target.");
-    expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "prone"),
+    ).toBe(true);
   });
 
   test("Poison continues through Concentration before requesting tool possession", () => {
@@ -1041,9 +1047,12 @@ describe("battle runtime: Cunning Strike", () => {
     if (poisonedTarget === undefined) {
       throw new Error("Expected Cunning Strike Poison target.");
     }
-    expect(hasCondition(combatantConditions(poisonedTarget), "poisoned")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(
+        combatantConditionsApartFromAuras(poisonedTarget),
+        "poisoned",
+      ),
+    ).toBe(true);
     expect(poisonedTarget.activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -1098,7 +1107,10 @@ describe("battle runtime: Cunning Strike", () => {
       );
     }
     expect(
-      hasCondition(combatantConditions(maintainedTarget), "poisoned"),
+      hasCondition(
+        combatantConditionsApartFromAuras(maintainedTarget),
+        "poisoned",
+      ),
     ).toBe(true);
     expect(maintainedTarget.activeEffects).toEqual(
       expect.arrayContaining([
@@ -1129,9 +1141,12 @@ describe("battle runtime: Cunning Strike", () => {
         "Expected Cunning Strike Poison target after repeat save.",
       );
     }
-    expect(hasCondition(combatantConditions(recoveredTarget), "poisoned")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(
+        combatantConditionsApartFromAuras(recoveredTarget),
+        "poisoned",
+      ),
+    ).toBe(false);
   });
 
   test("asks every end-of-turn condition save together, then counted saves", () => {
@@ -1568,7 +1583,7 @@ describe("battle runtime: a failed Cunning Strike save opens a saveFailed window
     const goblin = failed.state.combatants.get(goblinId);
     expect(
       goblin !== undefined &&
-        hasCondition(combatantConditions(goblin), "poisoned"),
+        hasCondition(combatantConditionsApartFromAuras(goblin), "poisoned"),
     ).toBe(true);
   });
 
@@ -2089,7 +2104,9 @@ function expectStagedTripResumeSingleAppliesDamage(
   if (target === undefined) {
     throw new Error("Expected Cunning Strike staged target.");
   }
-  expect(hasCondition(combatantConditions(target), "prone")).toBe(true);
+  expect(hasCondition(combatantConditionsApartFromAuras(target), "prone")).toBe(
+    true,
+  );
   return staged.state;
 }
 
@@ -2495,7 +2512,8 @@ function goblinSaveFill(
 function goblinProne(state: BattleState): boolean {
   const goblin = state.combatants.get(goblinId);
   return (
-    goblin !== undefined && hasCondition(combatantConditions(goblin), "prone")
+    goblin !== undefined &&
+    hasCondition(combatantConditionsApartFromAuras(goblin), "prone")
   );
 }
 

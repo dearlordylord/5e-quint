@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-concentration-damage-protection
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
@@ -575,10 +576,10 @@ function ongoingFeatureAugmentAdmissionIssue(
       };
 }
 
-// Aura Expansion resizes an aura the character has: the feature must be
-// acquired and the aura it names must be one of the character's Emanation
-// auras.
-function emanationAuraRadiusAdmissionIssue(
+// Aura Expansion resizes an aura the character has, and Aura of Courage and
+// Aura of Devotion add to what its members gain: the feature must be acquired
+// and the aura it names must be one of the character's Emanation auras.
+function emanationAuraAugmentAdmissionIssue(
   unit: BattleUnitSupportSource,
   profile: BattleUnitSupportProfile,
   classLevels: CharacterBattleClassLevels,
@@ -587,7 +588,11 @@ function emanationAuraRadiusAdmissionIssue(
     readonly supportProfiles: readonly BattleUnitSupportProfile[];
   }[],
 ): BattleUnitSupportProfileIssue | undefined {
-  if (typeof profile !== "object" || profile.kind !== "emanationAuraRadius") {
+  if (
+    typeof profile !== "object" ||
+    (profile.kind !== "emanationAuraRadius" &&
+      profile.kind !== "emanationAuraMemberGrant")
+  ) {
     return undefined;
   }
   const admitted =
@@ -605,7 +610,7 @@ function emanationAuraRadiusAdmissionIssue(
     : {
         tag: "battleUnitSupportProfileIssue",
         message:
-          "An Emanation aura's new size requires an acquired feature and the Emanation aura it names.",
+          "An Emanation aura augment requires an acquired feature and the Emanation aura it names.",
       };
 }
 
@@ -614,6 +619,7 @@ function emanationAuraRadiusAdmissionIssue(
 const SECOND_PHASE_SUPPORT_PROFILE_KINDS = [
   "cunningStrikeOptionGrant",
   "emanationAuraRadius",
+  "emanationAuraMemberGrant",
 ] as const;
 
 function isSecondPhaseSupportProfile(
@@ -790,7 +796,7 @@ export function characterExecutionFromUnits(input: {
             input.classLevels,
             resourceProfileProcedures,
           ) ??
-          emanationAuraRadiusAdmissionIssue(
+          emanationAuraAugmentAdmissionIssue(
             unitRef.unit,
             profile,
             input.classLevels,
@@ -2354,6 +2360,14 @@ export function unitSupportProcedureExecution(
         return auraRef === undefined
           ? undefined
           : { kind: value.kind, auraRef, radiusFeet: value.radiusFeet };
+      },
+      emanationAuraMemberGrant: (value) => {
+        const auraRef = context.supportProcedureRefsByUnitId.get(
+          value.auraUnitId,
+        );
+        return auraRef === undefined
+          ? undefined
+          : { kind: value.kind, auraRef, grant: value.grant };
       },
       cunningStrikeOptionGrant: (value) => {
         const sourceProcedureRef = context.supportProcedureRefsByUnitId.get(

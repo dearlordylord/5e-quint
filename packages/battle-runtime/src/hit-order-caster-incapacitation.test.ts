@@ -36,7 +36,7 @@ import {
   simultaneousEffectOrderFill,
   hasCondition,
 } from "./battle-runtime.test-support.ts";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { ATTACK_HIT_EFFECT_SPELL_USE_LABEL } from "./battle-reducer/attack-hit-effect-spells.ts";
 import { classLevel } from "@dnd/shared/types";
 
@@ -255,9 +255,9 @@ describe("hit order after the attacker becomes Incapacitated", () => {
         ).toEqual([0]);
         const target = finished.state.combatants.get(goblinId);
         if (target === undefined) throw new Error("Expected target");
-        expect(hasCondition(combatantConditions(target), "restrained")).toBe(
-          false,
-        );
+        expect(
+          hasCondition(combatantConditionsApartFromAuras(target), "restrained"),
+        ).toBe(false);
         return;
       }
       expect(spellDecision).toBeDefined();
@@ -300,9 +300,9 @@ describe("hit order after the attacker becomes Incapacitated", () => {
       if (spellId === "ensnaring_strike") {
         const target = finished.state.combatants.get(goblinId);
         if (target === undefined) throw new Error("Expected target");
-        expect(hasCondition(combatantConditions(target), "restrained")).toBe(
-          true,
-        );
+        expect(
+          hasCondition(combatantConditionsApartFromAuras(target), "restrained"),
+        ).toBe(true);
         expect(caster.concentration).not.toBeNull();
       }
     },

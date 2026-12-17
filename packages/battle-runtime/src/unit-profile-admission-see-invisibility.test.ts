@@ -1,4 +1,4 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-SEE-INVISIBILITY-RUNTIME-SUPPORT see_invisibility
@@ -129,7 +129,9 @@ describe("L12G-FOLLOWUP-SEE-INVISIBILITY-RUNTIME-SUPPORT deterministic See Invis
     expect(combatantCanSee(cast.state, observerId, spellTargetId)).toBe(false);
     expect(
       hasCondition(
-        combatantConditions(requireCombatant(cast.state, spellTargetId)),
+        combatantConditionsApartFromAuras(
+          requireCombatant(cast.state, spellTargetId),
+        ),
         "invisible",
       ),
     ).toBe(true);
@@ -199,7 +201,9 @@ describe("L12G-FOLLOWUP-SEE-INVISIBILITY-RUNTIME-SUPPORT deterministic See Invis
     });
     expect(
       hasCondition(
-        combatantConditions(requireCombatant(cast.state, spellTargetId)),
+        combatantConditionsApartFromAuras(
+          requireCombatant(cast.state, spellTargetId),
+        ),
         "invisible",
       ),
     ).toBe(true);

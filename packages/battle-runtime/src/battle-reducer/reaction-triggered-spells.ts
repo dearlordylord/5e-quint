@@ -72,7 +72,7 @@ export function triggeredReactionSpellChoices(
       const reactor = state.combatants.get(reactorId);
       if (
         !isCharacterBattleCreatureState(reactor) ||
-        !combatantCanTakeReactions(reactor) ||
+        !combatantCanTakeReactions(state, reactor) ||
         combatantInsideActiveMagicSuppressionEmanation(state, reactorId)
       ) {
         return [];

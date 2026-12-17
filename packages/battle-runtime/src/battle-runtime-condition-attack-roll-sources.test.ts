@@ -1,4 +1,4 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { attackRollModeForTest } from "./attack-roll-spatial.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.CONDITION_ROLL_MODE
@@ -72,7 +72,7 @@ function withConditionChange(
       id,
       battleCreatureStateWithKnockOutPreservedConditions(
         creature,
-        change(combatantConditions(creature), condition),
+        change(combatantConditionsApartFromAuras(creature), condition),
       ),
     );
   }

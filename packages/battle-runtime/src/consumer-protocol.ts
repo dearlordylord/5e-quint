@@ -16,7 +16,11 @@ export {
   CombatantId,
   type InitiativeScore,
 } from "./identity.ts";
-export { combatantConditions } from "./active-effect/condition-ledger.ts";
+export {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+  type CombatantConditionsBattle,
+} from "./battle-reducer/combatant-conditions.ts";
 export {
   LETHAL_EXHAUSTION_LEVEL,
   type BattleExhaustionConditionLevel,

@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 223,
-    "covered": 207,
+    "total": 224,
+    "covered": 208,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 178,
+      "battle": 179,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 207,
+      "covered": 208,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8282,6 +8282,33 @@
         ".references/srd-5.2.1/rules-glossary.md#Emanation [Area of Effect]"
       ],
       "title": "An active Emanation aura adds its origin's ability modifier, at least its minimum, to the saving throws of its origin and the creatures reported benefiting from it, one aura of a feature per creature"
+    },
+    {
+      "id": "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/aura-of-devotion-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.emanation-aura-member-grant"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 10: Aura of Courage",
+        ".references/srd-5.2.1/classes.md#Level 7: Aura of Devotion",
+        ".references/srd-5.2.1/rules-glossary.md#Immunity"
+      ],
+      "title": "An active Emanation aura's condition Immunity keeps those conditions from its origin and the creatures reported benefiting from it, and suppresses those they already have while they benefit"
     }
   ],
   "battleHoleFrontier": [
@@ -11877,6 +11904,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"],
       "profileId": "unit-feature.emanation-aura-radius"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY"],
+      "profileId": "unit-feature.emanation-aura-member-grant"
     }
   ],
   "qntOwnerRoles": [
@@ -16328,13 +16359,16 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Models which Emanation auras a creature benefits from under table-reported membership, one aura of a feature per creature, the aura's size and its saving throw bonus.",
-      "obligationIds": ["BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"],
+      "evidence": "Models which Emanation auras a creature benefits from under table-reported membership, one aura of a feature per creature, the aura's size, its saving throw bonus and the condition Immunities it gives.",
+      "obligationIds": [
+        "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+        "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"
+      ],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt",
       "role": "semantic-core"
     },
     {
-      "evidence": "Run-block evidence for own-aura benefit, moving between two Paladins' auras, inactive origins, rejected reports and the bonus reaching a rolled save.",
+      "evidence": "Run-block evidence for own-aura benefit, moving between two Paladins' auras, inactive origins, rejected reports, the bonus reaching a rolled save and condition Immunity suppressing and preventing conditions.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt",
       "role": "proof-only"
@@ -25346,6 +25380,38 @@
         "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "exists",
+        "filter",
+        "fold",
+        "forall",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "list",
+        "membership",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "variant"
+      ],
+      "obligationId": "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -25742,6 +25808,7 @@
     "unit-feature.d20-test-natural-one-reroll",
     "unit-feature.druid-wild-shape-known-form",
     "unit-feature.emanation-aura",
+    "unit-feature.emanation-aura-member-grant",
     "unit-feature.emanation-aura-radius",
     "unit-feature.enemy-zero-hit-point-temporary-hit-points",
     "unit-feature.failed-saving-throw-reroll",

@@ -1,7 +1,7 @@
 import {
   battleEmanationAuras,
   reportedEmanationAuraMemberIds,
-} from "./emanation-aura.ts";
+} from "./emanation-aura-membership.ts";
 import { heldHealingPotionActs } from "./held-healing-potion.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
@@ -475,7 +475,7 @@ function appendOrdinaryAttackActs(
   const hasOpenStatBlockMultiattackDispatch =
     actorHasStatBlockMultiattackActionResource(state, actorId);
   if (
-    !combatantCanTakeActions(state.combatants.get(actorId)) ||
+    !combatantCanTakeActions(state, state.combatants.get(actorId)) ||
     !(
       hasOpenStatBlockMultiattackDispatch ||
       canSpendAction(state.currentTurnResources, "attack")
@@ -625,7 +625,7 @@ function actorCanMakeUnarmedStrikeOption(
   actor: BattleCreatureState,
 ): boolean {
   return (
-    combatantCanTakeActions(actor) &&
+    combatantCanTakeActions(state, actor) &&
     !isPresentSpawnedCompanionCombatant(state, actor.combatantId) &&
     !actorHasStatBlockMultiattackActionResource(state, actor.combatantId) &&
     canSpendUnarmedStrikeActionResource(state.currentTurnResources)
@@ -691,7 +691,7 @@ function escapeGrappleActs(
   const grapple = grappledBy(state, actorId);
   if (
     grapple === undefined ||
-    !combatantCanTakeActions(state.combatants.get(actorId)) ||
+    !combatantCanTakeActions(state, state.combatants.get(actorId)) ||
     actorHasStatBlockMultiattackActionResource(state, actorId) ||
     !canSpendEscapeGrappleActionResource(state.currentTurnResources, actorId)
   ) {
@@ -772,13 +772,13 @@ function discoverBattleActsWithoutRouteEvents(
   }
   acts.push(...statBlockMultiattackActs(state, actorId));
   if (
-    combatantCanTakeActions(state.combatants.get(actorId)) &&
+    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     canSpendAction(state.currentTurnResources, "dash")
   ) {
     acts.push(...dashActsForActor(state, actorId));
   }
   if (
-    combatantCanTakeActions(state.combatants.get(actorId)) &&
+    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     canSpendAction(state.currentTurnResources, "disengage")
   ) {
     acts.push({
@@ -787,7 +787,7 @@ function discoverBattleActsWithoutRouteEvents(
     });
   }
   if (
-    combatantCanTakeActions(state.combatants.get(actorId)) &&
+    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     canSpendAction(state.currentTurnResources, "dodge")
   ) {
     acts.push({
@@ -796,7 +796,7 @@ function discoverBattleActsWithoutRouteEvents(
     });
   }
   if (
-    combatantCanTakeActions(state.combatants.get(actorId)) &&
+    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     canSpendAction(state.currentTurnResources, "help") &&
     helpAttackAllyChoices(state, actorId).length > 0
   ) {
@@ -807,7 +807,7 @@ function discoverBattleActsWithoutRouteEvents(
   }
   acts.push(...helpAbilityCheckActCandidates(state, actorId));
   if (
-    combatantCanTakeActions(state.combatants.get(actorId)) &&
+    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     hasTurnActionResource(state.currentTurnResources) &&
     conditionShakeTargetChoices(state, actorId, "within5Feet").length > 0
   ) {
@@ -823,7 +823,7 @@ function discoverBattleActsWithoutRouteEvents(
     });
   }
   if (
-    combatantCanTakeActions(state.combatants.get(actorId)) &&
+    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     hasTurnActionResource(state.currentTurnResources) &&
     conditionShakeTargetChoices(state, actorId, "physicalReach").length > 0
   ) {
@@ -837,7 +837,7 @@ function discoverBattleActsWithoutRouteEvents(
     });
   }
   if (
-    combatantCanTakeActions(state.combatants.get(actorId)) &&
+    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     canSpendAction(state.currentTurnResources, "hide") &&
     canHideInCurrentCircumstances(state, actorId)
   ) {
@@ -848,7 +848,7 @@ function discoverBattleActsWithoutRouteEvents(
   }
   const hiddenTargets = hiddenSearchTargetChoices(state, actorId);
   if (
-    combatantCanTakeActions(state.combatants.get(actorId)) &&
+    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     canSpendAction(state.currentTurnResources, "search") &&
     hiddenTargets.length > 0
   ) {
@@ -868,7 +868,7 @@ function discoverBattleActsWithoutRouteEvents(
       continue;
     }
     if (
-      combatantCanTakeActions(state.combatants.get(actorId)) &&
+      combatantCanTakeActions(state, state.combatants.get(actorId)) &&
       !actorHasStatBlockMultiattackActionResource(state, actorId) &&
       canSpendAction(state.currentTurnResources, "utilize")
     ) {
@@ -891,7 +891,7 @@ function discoverBattleActsWithoutRouteEvents(
   }
   for (const offHand of offHandAttackActionOptionsForActor(state, actorId)) {
     if (
-      combatantCanTakeActions(state.combatants.get(actorId)) &&
+      combatantCanTakeActions(state, state.combatants.get(actorId)) &&
       canSpendBonusAction(state.currentTurnResources) &&
       offHandAttackPrerequisiteMet(state, actorId, offHand) &&
       attackTargetChoices(state, actorId, offHand).length > 0
@@ -911,7 +911,7 @@ function discoverBattleActsWithoutRouteEvents(
     martialArtsBonusUnarmedStrikeActionOptionForActor(state, actorId);
   if (
     martialArtsUnarmedStrike !== undefined &&
-    combatantCanTakeActions(state.combatants.get(actorId)) &&
+    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     canSpendBonusAction(state.currentTurnResources) &&
     attackTargetChoices(state, actorId, martialArtsUnarmedStrike).length > 0
   ) {
@@ -935,7 +935,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...heldItemChargeActivationActs(state, actorId));
   const spellActs =
     executionRegistry !== null &&
-    combatantCanTakeActions(state.combatants.get(actorId))
+    combatantCanTakeActions(state, state.combatants.get(actorId))
       ? discoverSupportedSpellInvocations(state, actorId, executionRegistry)
       : [];
   acts.push(...companionProtocolActs(state, actorId, spellActs));
@@ -972,7 +972,7 @@ function discoverBattleActsWithoutRouteEvents(
   const readyResponses = readyResponseChoices(state, actorId, acts);
   if (
     includeReady &&
-    combatantCanTakeActions(state.combatants.get(actorId)) &&
+    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     canSpendAction(state.currentTurnResources, "ready") &&
     readyResponses.length > 0
   ) {
@@ -1009,7 +1009,7 @@ function companionProtocolActs(
   );
   if (lifecycle === null) return [];
   const actor = state.combatants.get(actorId);
-  const actorCanAct = combatantCanTakeActions(actor);
+  const actorCanAct = combatantCanTakeActions(state, actor);
   if (familiar.status !== "present") {
     return absentCompanionProtocolActs({
       state,
@@ -1087,7 +1087,7 @@ function presentCompanionProtocolActs(input: {
   return [
     ...presentCompanionDismissalActs(input),
     ...presentCompanionSharedSensesActs(input),
-    ...(combatantCanTakeReactions(familiarCombatant)
+    ...(combatantCanTakeReactions(input.state, familiarCombatant)
       ? spawnedCompanionTouchSpellProxyActs({
           state: input.state,
           actorId: input.actorId,
@@ -1273,7 +1273,7 @@ function controlledVerticalSuspensionAltitudeControlActs(
 ): readonly BattleActDiscoveryCandidate[] {
   const actor = state.combatants.get(actorId);
   if (
-    !combatantCanTakeActions(actor) ||
+    !combatantCanTakeActions(state, actor) ||
     !canSpendAction(state.currentTurnResources, "magic") ||
     combatantInsideActiveMagicSuppressionEmanation(state, actorId)
   ) {
@@ -1335,7 +1335,7 @@ function selfTransformationModeReplacementActs(
   if (
     activeEffect === undefined ||
     activeEffect.sourceCombatantId !== actorId ||
-    !combatantCanTakeActions(actor) ||
+    !combatantCanTakeActions(state, actor) ||
     !canSpendAction(state.currentTurnResources, "magic") ||
     combatantInsideActiveMagicSuppressionEmanation(state, actorId)
   ) {
@@ -1381,7 +1381,7 @@ function companionAttackActs(
   actorId: CombatantId,
 ): readonly BattleActDiscoveryCandidate[] {
   if (
-    !combatantCanTakeActions(state.combatants.get(actorId)) ||
+    !combatantCanTakeActions(state, state.combatants.get(actorId)) ||
     !canSpendAction(state.currentTurnResources, "attack") ||
     !combatantHasPactOfTheChainSpawnedCompanion(state, actorId)
   ) {
@@ -1395,7 +1395,7 @@ function companionAttackActs(
   const familiarCombatant = state.combatants.get(familiarId);
   if (
     familiarCombatant?.origin.kind !== "statBlock" ||
-    !combatantCanTakeReactions(familiarCombatant)
+    !combatantCanTakeReactions(state, familiarCombatant)
   ) {
     return [];
   }
@@ -1470,7 +1470,8 @@ function reportReadyTriggerActs(
 ): readonly BattleActDiscoveryCandidate[] {
   return [...state.readiedResponses.keys()].flatMap((readiedActorId) => {
     const readiedActor = state.combatants.get(readiedActorId);
-    return readiedActor !== undefined && combatantCanTakeReactions(readiedActor)
+    return readiedActor !== undefined &&
+      combatantCanTakeReactions(state, readiedActor)
       ? [
           {
             subject: {
@@ -1819,7 +1820,7 @@ function directionalPersistentAreaDirectionChangeActs(
 ): readonly BattleActDiscoveryCandidate[] {
   if (
     !canSpendBonusAction(state.currentTurnResources) ||
-    !combatantCanTakeActions(state.combatants.get(actorId))
+    !combatantCanTakeActions(state, state.combatants.get(actorId))
   ) {
     return [];
   }
@@ -1870,7 +1871,7 @@ function ramMovablePersistentAreaRamActs(
 ): readonly BattleActDiscoveryCandidate[] {
   if (
     !canSpendBonusAction(state.currentTurnResources) ||
-    !combatantCanTakeActions(state.combatants.get(actorId))
+    !combatantCanTakeActions(state, state.combatants.get(actorId))
   ) {
     return [];
   }
@@ -1889,7 +1890,7 @@ function ramMovablePersistentAreaRepositionActs(
 ): readonly BattleActDiscoveryCandidate[] {
   if (
     !canSpendBonusAction(state.currentTurnResources) ||
-    !combatantCanTakeActions(state.combatants.get(actorId))
+    !combatantCanTakeActions(state, state.combatants.get(actorId))
   ) {
     return [];
   }
@@ -2061,7 +2062,7 @@ function movablePersistentAreaRepositionActs(
 ): readonly BattleActDiscoveryCandidate[] {
   if (
     !canSpendAction(state.currentTurnResources, "magic") ||
-    !combatantCanTakeActions(state.combatants.get(actorId)) ||
+    !combatantCanTakeActions(state, state.combatants.get(actorId)) ||
     combatantInsideActiveMagicSuppressionEmanation(state, actorId)
   ) {
     return [];
@@ -2324,7 +2325,7 @@ export function statBlockMultiattackActs(
   const actor = state.combatants.get(actorId);
   if (
     !isStatBlockBattleCreatureState(actor) ||
-    !combatantCanTakeActions(actor) ||
+    !combatantCanTakeActions(state, actor) ||
     !hasTurnActionResource(state.currentTurnResources)
   ) {
     return [];
@@ -2363,7 +2364,7 @@ export function statBlockBonusActionOptionActs(
   const actor = state.combatants.get(actorId);
   if (
     actor?.origin.kind !== "statBlock" ||
-    !combatantCanTakeActions(actor) ||
+    !combatantCanTakeActions(state, actor) ||
     !canSpendBonusAction(state.currentTurnResources)
   ) {
     return [];

@@ -21,7 +21,7 @@ import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
 
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { stagedSaveConditionTargetAutomaticallySucceeds } from "./staged-save-condition-target-facts.ts";
 import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 import {
@@ -1210,7 +1210,7 @@ function spellSaveAutomaticSuccessTargets(
   return procedure === "stagedSaveCondition"
     ? [...state.combatants]
         .filter(([, target]) =>
-          stagedSaveConditionTargetAutomaticallySucceeds(target),
+          stagedSaveConditionTargetAutomaticallySucceeds(state, target),
         )
         .map(([targetId]) => targetId)
     : metamagicTargets;
@@ -2431,7 +2431,11 @@ export function saveGateDamageResultForOutcome(
   const baseResult: SaveDamageResult = savingThrowSucceeded
     ? invocation.successDamage
     : "full";
-  const replacement = saveDamageReplacementForInvocation(target, invocation);
+  const replacement = saveDamageReplacementForInvocation(
+    state,
+    target,
+    invocation,
+  );
   if (replacement === null) {
     return baseResult;
   }
@@ -2439,6 +2443,7 @@ export function saveGateDamageResultForOutcome(
 }
 
 export function saveDamageReplacementForInvocation(
+  state: BattleState,
   target: BattleCreatureState | undefined,
   invocation: Extract<
     RuntimeSpellProcedure,
@@ -2451,7 +2456,7 @@ export function saveDamageReplacementForInvocation(
   if (
     target?.origin.kind !== "character" ||
     invocation.successDamage !== "half" ||
-    isIncapacitated(combatantConditions(target))
+    isIncapacitated(combatantConditions(state, target))
   ) {
     return null;
   }

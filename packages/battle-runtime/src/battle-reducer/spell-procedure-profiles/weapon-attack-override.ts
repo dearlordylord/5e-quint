@@ -1145,7 +1145,10 @@ function admitWeaponAttackOverrideMechanics(
               },
             },
             castingSource: ctx.castingSource,
-            activeDruidWildShape: activeDruidWildShapeEffect(actor),
+            activeDruidWildShape:
+              ctx.battle === undefined
+                ? null
+                : activeDruidWildShapeEffect(ctx.battle.conditionFacts, actor),
           },
         );
       },

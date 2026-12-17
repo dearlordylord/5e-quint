@@ -1,10 +1,8 @@
 // RAW-COVERAGE: verification-owner:runtime-test RAW-STAT-BLOCK-SPELL-INVOCATION-UNRESTRICTED-001
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
-import {
-  combatantConditions,
-  isConditionActiveEffectEndingBy,
-} from "./active-effect/condition-ledger.ts";
+import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { statBlockSpellInvocationAdmissionPlan } from "./stat-block-spell-invocation-admission-plan.ts";
 import { statBlockSpellcastingGroupOrdinal } from "./identity.ts";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
@@ -419,8 +417,12 @@ describe("Stat Block invocation production admission", () => {
     const other = resolved.state.combatants.get(otherId);
     if (caster?.origin.kind !== "statBlock" || other === undefined)
       throw new Error("Expected both combatants after the cast");
-    expect(hasCondition(combatantConditions(caster), "invisible")).toBe(true);
-    expect(hasCondition(combatantConditions(other), "invisible")).toBe(false);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(caster), "invisible"),
+    ).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(other), "invisible"),
+    ).toBe(false);
     expect(caster.concentration).toMatchObject({
       sourceProcedureRef: cast.subject.procedureRef,
     });
@@ -519,9 +521,9 @@ describe("Stat Block invocation production admission", () => {
         (effect) => !isConditionActiveEffectEndingBy(effect, "targetAction"),
       ),
     );
-    expect(hasCondition(combatantConditions(endedCaster), "invisible")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(endedCaster), "invisible"),
+    ).toBe(false);
   });
 
   it("discovers and casts a synthetic self-only spell on the caster", () => {
@@ -633,8 +635,12 @@ describe("Stat Block invocation production admission", () => {
     const other = resolved.state.combatants.get(otherId);
     if (caster === undefined || other === undefined)
       throw new Error("Expected both synthetic combatants after the cast");
-    expect(hasCondition(combatantConditions(caster), "invisible")).toBe(true);
-    expect(hasCondition(combatantConditions(other), "invisible")).toBe(false);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(caster), "invisible"),
+    ).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(other), "invisible"),
+    ).toBe(false);
     expect(resolved.snapshot.turn.bonusActionQuotaAvailable).toBe(false);
   });
 

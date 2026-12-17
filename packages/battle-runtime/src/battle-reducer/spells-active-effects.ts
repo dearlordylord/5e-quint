@@ -31,12 +31,9 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE
 export { applyDirectConditionSpellEffects } from "./direct-condition-lifecycle.ts";
 
-import {
-  combatantConditions,
-  givesCondition,
-} from "../active-effect/condition-ledger.ts";
+import { givesCondition } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
-import { conditionApplicationPreventedByOngoingFeatureImmunity } from "./ongoing-feature-augment.ts";
 import { Match } from "effect";
 import { persistentAreaSaveDamageRepositionKind } from "./persistent-area-save-damage-lifecycle.ts";
 import {
@@ -83,6 +80,7 @@ import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   conditionApplicationPreventedByCreatureTypeProtection,
+  conditionApplicationPreventedByFeatureImmunity,
   removeConditionEffect,
 } from "./spell-condition-effects-helpers.ts";
 import {
@@ -1780,7 +1778,7 @@ export function applyFailedSaveSpellConditionEffects(
     }
     /* v8 ignore stop -- @preserve */
     if (
-      conditionApplicationPreventedByOngoingFeatureImmunity(
+      conditionApplicationPreventedByFeatureImmunity(
         nextState,
         target,
         appliedEffect.condition,
@@ -1907,7 +1905,7 @@ function breakConcentrationIfCombatantIsIncapacitated(
   const combatant = state.combatants.get(combatantId);
   return combatant !== undefined &&
     combatant.concentration !== null &&
-    hasCondition(combatantConditions(combatant), "incapacitated")
+    hasCondition(combatantConditions(state, combatant), "incapacitated")
     ? breakBattleConcentration(state, combatantId)
     : state;
 }
@@ -2079,7 +2077,7 @@ export function applySaveGatedConditionWithRepeatEffects(
     const target = combatants.get(targetId);
     return (
       target !== undefined &&
-      hasCondition(combatantConditions(target), "incapacitated")
+      hasCondition(combatantConditions(state, target), "incapacitated")
     );
   });
   return incapacitatedTargetIds.reduce(

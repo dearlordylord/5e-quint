@@ -35,6 +35,7 @@ import {
   type CharacterBattleClassLevels,
   type CharacterBattleRuntimeContext,
   battleStateInitIssueMessage,
+  BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "@dnd/battle-runtime";
 import {
@@ -657,7 +658,7 @@ function validateBattleCombatantForCharacterSheet(input: {
       mixedSpellAndPactSlotStateMessage,
     );
   }
-  if (combatantHasActiveDruidWildShape(input.combatant)) {
+  if (combatantHasActiveDruidWildShape(BATTLE_WITHOUT_AURAS, input.combatant)) {
     return characterBattleHandoffValidationIssue(
       "activeDruidWildShape",
       "Battle handoff while Wild Shape is active is blocked; dismiss or resolve reversion before Character Sheet handoff.",
@@ -2070,7 +2071,9 @@ function druidWildShapeExpenditureFromRemainingUses(input: {
 function characterSheetConditionsFromBattle(
   combatant: BattleCreatureState,
 ): CharacterSheet["conditions"] {
-  const conditions = combatantConditions(combatant);
+  // The character takes its conditions out of the battle: an aura's Immunity
+  // holds only while it is in the aura.
+  const conditions = combatantConditions(BATTLE_WITHOUT_AURAS, combatant);
   return CONDITIONS.filter(
     (condition): condition is Exclude<Condition, "unconscious"> =>
       condition !== "unconscious" && hasCondition(conditions, condition),

@@ -1,4 +1,5 @@
 import type { AdmittedSpellFacts } from "./profile.ts";
+import type { CombatantConditionsBattle } from "../combatant-conditions.ts";
 import { cantripSpellInvocationFacts } from "./profile.ts";
 import { spellAdmissionActionCost } from "./profile.ts";
 import { characterBattleLevel } from "../../character-class-level.ts";
@@ -811,7 +812,8 @@ function admitSpellHostedWeaponAttack(
   const characterLevel = characterBattleLevel(actor.origin.classLevels);
   const origin = actor.origin;
   const spellcasting = actor.origin.spellcasting;
-  return spellHostedWeaponAttacks(actor)
+  if (ctx.battle === undefined) return [];
+  return spellHostedWeaponAttacks(ctx.battle.conditionFacts, actor)
     .filter(({ attack }) =>
       origin.weaponProficiencies.some((proficiency) =>
         weaponMatchesProficiency(attack.weapon, proficiency),
@@ -863,13 +865,14 @@ function spellHostedWeaponAttackBonusDamageApplicability(
 }
 
 function spellHostedWeaponAttacks(
+  state: CombatantConditionsBattle,
   actor: CharacterBattleCreatureState,
 ): readonly {
   readonly objectId: BattleObjectId;
   readonly attack: BoundCharacterWeaponAttackActionOption;
 }[] {
   const origin = actor.origin;
-  const activeWildShape = activeDruidWildShapeEffect(actor);
+  const activeWildShape = activeDruidWildShapeEffect(state, actor);
   return [
     ...(origin.attack === null ||
     (activeWildShape !== null &&
@@ -1093,7 +1096,7 @@ function spellHostedWeaponAttackForExecution(
     return undefined;
   }
   return loadoutWeaponIsHeld(state, actorId, componentWeaponObjectId)
-    ? spellHostedWeaponAttacks(actor).find(
+    ? spellHostedWeaponAttacks(state, actor).find(
         ({ objectId }) => objectId === componentWeaponObjectId,
       )
     : undefined;

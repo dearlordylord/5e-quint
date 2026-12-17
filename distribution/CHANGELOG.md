@@ -2,6 +2,27 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: conditions read the battle. A combatant's conditions now depend on
+  the auras it benefits from, so `combatantConditions(battle, creature)` takes
+  the battle state first (`CombatantConditionsBattle`, the battle's
+  `combatants` and `emanationAuraMembers`). Pass `BATTLE_WITHOUT_AURAS` for a
+  creature outside a battle, as when its character takes conditions back to
+  its sheet. The battle queries built on conditions take the battle state as
+  their first argument too, among them `combatantPerceptionCommunicationProjection`,
+  `combatantD20AbilityModifier`, `combatantCanTakeActions` and
+  `combatantHasActiveDruidWildShape`.
+
+- Breaking: Emanation aura Immunities. An Emanation aura member grant can be
+  `condition_immunity` with a list of conditions, and a feature augment can add
+  `emanation_aura_member_grant` to another feature's aura. Paladin's Aura of
+  Courage (level 10, Frightened) is now such an augment of Aura of Protection
+  instead of a passive feature, and Oath of Devotion's Aura of Devotion (level
+  7, Charmed) is installed. While the aura is active, its Paladin and the
+  creatures reported benefiting from it can't be given those conditions, and
+  those they already have don't affect them; the conditions are kept and hold
+  again once the creature leaves the aura. Whether an aura is active reads its
+  Paladin's conditions apart from aura Immunities (ASSUMPTIONS.md A98).
+
 - Breaking: Emanation auras. The new `emanation_aura` class feature family
   (`EmanationAuraMechanicsSchema`) gives a radius, the members it reaches
   (`self_and_allies`), the condition that makes it inactive (`incapacitated`),

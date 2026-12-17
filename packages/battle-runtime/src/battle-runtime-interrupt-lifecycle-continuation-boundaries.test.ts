@@ -1,5 +1,5 @@
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { resolveFlySpeedGrantEndFallCleanup } from "./battle-reducer/environmental-fall-procedures.ts";
 import {
   battleResolutionHolesForTest,
@@ -1117,7 +1117,10 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
     expect(
       resolvedTarget === undefined
         ? true
-        : hasCondition(combatantConditions(resolvedTarget), "prone"),
+        : hasCondition(
+            combatantConditionsApartFromAuras(resolvedTarget),
+            "prone",
+          ),
     ).toBe(false);
     expect(
       resolvedTarget?.activeEffects.some(isSaveGatedConditionWithRepeatEffect),

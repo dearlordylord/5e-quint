@@ -993,5 +993,31 @@ your allies in the aura gain a bonus" gives the Paladin its own aura's bonus.
 The battle doesn't measure Emanations: the table reports which creatures
 benefit from each aura, and a creature reported in one aura leaves the others.
 
-[Aura membership and bonus](packages/battle-runtime/src/battle-reducer/emanation-aura.ts) ·
+[Aura membership](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts) ·
+[Aura bonus](packages/battle-runtime/src/battle-reducer/emanation-aura.ts) ·
 [Aura report](packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts).
+
+## A98: An aura's own Immunities don't decide whether the aura is active
+
+**Assumption:** Whether an Emanation aura is active reads its origin's
+conditions apart from the Immunities that auras give. A Paladin whose
+Incapacitated condition comes from being Charmed (as by Hypnotic Pattern)
+doesn't make its Aura of Protection active again through its own Aura of
+Devotion: the aura is inactive, so it gives no Immunity to Charmed. This
+holds even when another Paladin's active aura gives the Paladin that
+Immunity: the Charmed condition then has no effect on the Paladin itself, but
+its own aura stays inactive until the stored Incapacitated cause ends.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 6: Aura of
+Protection": "The aura is inactive while you have the Incapacitated
+condition." "Level 7: Aura of Devotion": "You and your allies have Immunity to
+the Charmed condition while in your Aura of Protection." Read together, the
+aura's activity and its Immunity depend on each other when the Paladin's
+Incapacitated condition comes from Charmed; the rules don't say which applies
+first, and with two Paladins each aura's activity could hang on the other's.
+The model settles every such loop the same way: it decides whether an aura is
+active from its origin's conditions without any aura's Immunity, so an
+inactive aura never switches itself or another back on.
+
+[Aura activity](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts) ·
+[Combatant conditions](packages/battle-runtime/src/battle-reducer/combatant-conditions.ts).

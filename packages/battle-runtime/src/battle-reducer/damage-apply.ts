@@ -28,10 +28,11 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
+import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import {
   combatantConditions,
-  isConditionActiveEffectEndingBy,
-} from "../active-effect/condition-ledger.ts";
+  type CombatantConditionsBattle,
+} from "./combatant-conditions.ts";
 import { savingThrowD20RollModifierHoleField } from "./emanation-aura.ts";
 import { optionalProperty } from "../optional-property.ts";
 import {
@@ -306,7 +307,7 @@ export function battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
     const combatant = nextState.combatants.get(combatantId);
     return combatant !== undefined &&
       combatant.concentration !== null &&
-      hasCondition(combatantConditions(combatant), "incapacitated")
+      hasCondition(combatantConditions(state, combatant), "incapacitated")
       ? breakBattleConcentration(nextState, combatantId)
       : nextState;
   }, state);
@@ -1810,10 +1811,11 @@ export function deathSavingThrowHole(
 }
 
 export function statBlockRechargeRollHole(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): BattleStatBlockRechargeRollHole | null {
   if (combatant === undefined) return null;
-  const wildShape = activeDruidWildShape(combatant);
+  const wildShape = activeDruidWildShape(state, combatant);
   const execution =
     wildShape?.admission.execution ??
     (combatant.origin.kind === "statBlock"
@@ -1835,13 +1837,14 @@ export function statBlockRechargeRollHole(
 }
 
 export function processStatBlockRechargeRolls(
-  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+  state: CombatantConditionsBattle,
   actorId: CombatantId,
   rolls: readonly BattleStatBlockRechargeRollResult[],
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
+  const { combatants } = state;
   const combatant = combatants.get(actorId);
   if (combatant === undefined) return combatants;
-  const wildShape = activeDruidWildShape(combatant);
+  const wildShape = activeDruidWildShape(state, combatant);
   const execution =
     wildShape?.admission.execution ??
     (combatant.origin.kind === "statBlock"
@@ -1858,7 +1861,7 @@ export function processStatBlockRechargeRolls(
   }
   return new Map(combatants).set(
     actorId,
-    applyActiveDruidWildShapeRechargeRolls(combatant, rolls),
+    applyActiveDruidWildShapeRechargeRolls(state, combatant, rolls),
   );
 }
 

@@ -900,7 +900,7 @@ export function readiedSpellReactionChoices(
       if (
         readiedSpell.trigger !== trigger ||
         reactor === undefined ||
-        !combatantCanTakeReactions(reactor)
+        !combatantCanTakeReactions(state, reactor)
       ) {
         return [];
       }
@@ -936,7 +936,7 @@ export function readiedMovementReactionChoices(
   );
   return readiedResponse?.response.kind === "movement" &&
     reactor !== undefined &&
-    combatantCanTakeReactions(reactor) &&
+    combatantCanTakeReactions(state, reactor) &&
     initialHoles.length > 0
     ? [
         {
@@ -964,7 +964,7 @@ export function readiedActionReactionChoices(
   if (
     readied?.response.kind !== "action" ||
     reactor === undefined ||
-    !combatantCanTakeReactions(reactor)
+    !combatantCanTakeReactions(state, reactor)
   )
     return [];
   const release = {
@@ -1008,7 +1008,7 @@ export function readiedAttackReactionChoices(
   if (
     readied?.response.kind !== "attack" ||
     reactor === undefined ||
-    !combatantCanTakeReactions(reactor)
+    !combatantCanTakeReactions(state, reactor)
   ) {
     return [];
   }
@@ -1102,7 +1102,7 @@ export function opportunityAttackReactionChoices(
   return threats.flatMap((threat) => {
     const reactorId = threat.reactorId;
     const reactor = state.combatants.get(reactorId);
-    if (!combatantCanTakeReactions(reactor)) {
+    if (!combatantCanTakeReactions(state, reactor)) {
       return [];
     }
     const selection = opportunityAttackSelectionForReactor(
@@ -1142,7 +1142,7 @@ export function retaliationReactionAttackChoices(
   const reactor = state.combatants.get(reactorId);
   if (
     reactor?.origin.kind !== "character" ||
-    !combatantCanTakeReactions(reactor) ||
+    !combatantCanTakeReactions(state, reactor) ||
     !reactor.origin.execution.procedureBindings.some((binding) =>
       retaliationBindingTriggered(binding, reactorId, frame),
     )

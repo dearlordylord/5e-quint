@@ -1,4 +1,4 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
@@ -913,7 +913,7 @@ function withFamiliarHitPoints(
     ...battleCreatureStateWithoutKnockOut(
       combatant,
       currentHp,
-      combatantConditions(combatant),
+      combatantConditionsApartFromAuras(combatant),
     ),
     tempHp,
   };

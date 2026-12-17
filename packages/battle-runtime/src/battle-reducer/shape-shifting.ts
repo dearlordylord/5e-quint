@@ -1,5 +1,6 @@
 import { Match } from "effect";
 
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import {
   activeEffectsWithoutShapeShiftOwner,
   activeShapeShiftOwnerEffect,
@@ -153,6 +154,7 @@ export function projectShapeShiftRuntimeReversion(
 }
 
 export function battleShapeShiftedRuntimeState(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): BattleShapeShiftedRuntimeState {
   const shapeShiftOwner = activeShapeShiftOwnerEffect(combatant.activeEffects);
@@ -167,7 +169,7 @@ export function battleShapeShiftedRuntimeState(
           combatant.activeEffects,
         ),
       };
-      const wildShape = activeDruidWildShape({
+      const wildShape = activeDruidWildShape(state, {
         ...canonicalCombatant,
         activeEffects: [...canonicalCombatant.activeEffects, wildShapeEffect],
       });
@@ -279,9 +281,12 @@ export function spellShapeShiftedRuntimeState(input: {
 }
 
 export function combatantIsShapeShifted(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): boolean {
-  return battleShapeShiftedRuntimeState(combatant).kind === "shapeShifted";
+  return (
+    battleShapeShiftedRuntimeState(state, combatant).kind === "shapeShifted"
+  );
 }
 
 export function combatantShapeShiftingSuppressed(
@@ -323,10 +328,13 @@ export function revertShapeShiftedRuntimeState(input: {
   );
 }
 
-export function revertShapeShiftedCombatantToTrueForm(input: {
-  readonly state: BattleState;
-  readonly combatantId: CombatantId;
-}): BattleShapeShiftReversionResult {
+export function revertShapeShiftedCombatantToTrueForm(
+  state: CombatantConditionsBattle,
+  input: {
+    readonly state: BattleState;
+    readonly combatantId: CombatantId;
+  },
+): BattleShapeShiftReversionResult {
   const combatant = input.state.combatants.get(input.combatantId);
   if (combatant === undefined) {
     return {
@@ -335,7 +343,7 @@ export function revertShapeShiftedCombatantToTrueForm(input: {
       combatantId: input.combatantId,
     };
   }
-  const shapeShift = battleShapeShiftedRuntimeState(combatant);
+  const shapeShift = battleShapeShiftedRuntimeState(state, combatant);
   if (shapeShift.kind === "trueForm") {
     return { tag: "trueForm", state: input.state };
   }

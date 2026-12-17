@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
 import { loadoutWeaponSlot } from "./battle-object-lifecycle.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ACTION.ATTACK_WEAPON_CHANGE BATTLE.ATTACK.THROWN_WEAPON_ATTACK
@@ -480,7 +481,7 @@ function attackActionOptions(
   const ammunitionReady = (attack: BoundSupportedAttackActionOption) =>
     wasAlreadyFired(attack) || ammunitionForAttackIsReady(state, actor, attack);
   if (isCharacterBattleCreatureState(actor)) {
-    const wildShape = activeDruidWildShape(actor);
+    const wildShape = activeDruidWildShape(state, actor);
     if (wildShape !== null) {
       return [
         ...statBlockAttackActionOptions(wildShape.admission.execution).filter(
@@ -670,7 +671,7 @@ export function offHandAttackActionOptionsForActor(
 ): readonly BoundCharacterWeaponAttackActionOption[] {
   const actor = state.combatants.get(actorId);
   if (!isCharacterBattleCreatureState(actor)) return [];
-  const activeWildShapeEffect = activeDruidWildShapeEffect(actor);
+  const activeWildShapeEffect = activeDruidWildShapeEffect(state, actor);
   const main = actor.origin.attack;
   const offHand = actor.origin.offHandAttack;
   if (main === null || offHand === undefined) return [];
@@ -710,7 +711,7 @@ export function offHandAttackActionOptionsForActor(
   const offHandAttack =
     activeWildShapeEffect === null
       ? offHand
-      : wildShapeWornWeaponAttackWithFormStatistics(actor, offHand);
+      : wildShapeWornWeaponAttackWithFormStatistics(state, actor, offHand);
   return weaponAttackOptionsForActor(
     state,
     actor,
@@ -744,14 +745,14 @@ export function offHandWeaponOrdinaryAttackOption(
   if (!isCharacterBattleCreatureState(actor)) return undefined;
   const offHand = actor.origin.offHandAttack;
   if (offHand === undefined) return undefined;
-  const activeWildShapeEffect = activeDruidWildShapeEffect(actor);
+  const activeWildShapeEffect = activeDruidWildShapeEffect(state, actor);
   const selection = attackExecutionSelectionForOption(extraAttack);
   return weaponAttackOptionsForActor(
     state,
     actor,
     activeWildShapeEffect === null
       ? offHand
-      : wildShapeWornWeaponAttackWithFormStatistics(actor, offHand),
+      : wildShapeWornWeaponAttackWithFormStatistics(state, actor, offHand),
     offHandWeaponItemIdForAttack(state, actor, offHand),
   ).find((attack) =>
     boundAttackExecutionSelectionMatchesOption(selection, attack),
@@ -801,6 +802,7 @@ function wildShapeWornWeaponAttackOption(input: {
           input.state,
           input.actor,
           wildShapeWornWeaponAttackWithFormStatistics(
+            input.state,
             input.actor,
             input.attack,
           ),
@@ -828,18 +830,22 @@ function wildShapeWornLoadoutWeaponObjectForAttack(
 }
 
 function wildShapeWornWeaponAttackWithFormStatistics(
+  state: CombatantConditionsBattle,
   actor: CharacterBattleCreatureState,
   attack: BoundCharacterWeaponAttackActionOption,
 ): BoundCharacterWeaponAttackActionOption;
 function wildShapeWornWeaponAttackWithFormStatistics(
+  state: CombatantConditionsBattle,
   actor: CharacterBattleCreatureState,
   attack: CharacterWeaponAttackActionOption,
 ): CharacterWeaponAttackActionOption;
 function wildShapeWornWeaponAttackWithFormStatistics(
+  state: CombatantConditionsBattle,
   actor: CharacterBattleCreatureState,
   attack: CharacterWeaponAttackActionOption,
 ): CharacterWeaponAttackActionOption {
   const projectedAbilityModifier = wildShapeWornWeaponAbilityModifier(
+    state,
     actor,
     attack.ability,
   );
@@ -862,6 +868,7 @@ function wildShapeWornWeaponAttackWithFormStatistics(
       ? {}
       : {
           alternateAbilityChoices: wildShapeWornWeaponAlternateAbilityChoices(
+            state,
             actor,
             attack.alternateAbilityChoices,
           ),
@@ -870,21 +877,26 @@ function wildShapeWornWeaponAttackWithFormStatistics(
 }
 
 function wildShapeWornWeaponAlternateAbilityChoices(
+  state: CombatantConditionsBattle,
   actor: CharacterBattleCreatureState,
   choices: ReadonlyNonEmptyArray<CharacterWeaponAttackAbilityChoice>,
 ): ReadonlyNonEmptyArray<CharacterWeaponAttackAbilityChoice> {
   const [first, ...rest] = choices;
   return [
-    wildShapeWornWeaponAbilityChoice(actor, first),
-    ...rest.map((choice) => wildShapeWornWeaponAbilityChoice(actor, choice)),
+    wildShapeWornWeaponAbilityChoice(state, actor, first),
+    ...rest.map((choice) =>
+      wildShapeWornWeaponAbilityChoice(state, actor, choice),
+    ),
   ];
 }
 
 function wildShapeWornWeaponAbilityChoice(
+  state: CombatantConditionsBattle,
   actor: CharacterBattleCreatureState,
   choice: CharacterWeaponAttackAbilityChoice,
 ): CharacterWeaponAttackAbilityChoice {
   const projectedAbilityModifier = wildShapeWornWeaponAbilityModifier(
+    state,
     actor,
     choice.ability,
   );
@@ -901,10 +913,11 @@ function wildShapeWornWeaponAbilityChoice(
 }
 
 function wildShapeWornWeaponAbilityModifier(
+  state: CombatantConditionsBattle,
   actor: CharacterBattleCreatureState,
   ability: CharacterWeaponAttackActionOption["ability"],
 ): CharacterWeaponAttackActionOption["abilityModifier"] {
-  return abilityModifier(combatantD20AbilityModifier(actor, ability));
+  return abilityModifier(combatantD20AbilityModifier(state, actor, ability));
 }
 
 function wildShapeWornWeaponAttackBonus(input: {

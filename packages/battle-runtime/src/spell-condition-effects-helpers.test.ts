@@ -5,10 +5,8 @@ import {
 } from "@dnd/shared-algebras/conditions-algebra";
 import { describe, expect, test } from "vitest";
 
-import {
-  battleCreatureWithActiveEffects,
-  combatantConditions,
-} from "./active-effect/condition-ledger.ts";
+import { battleCreatureWithActiveEffects } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 
 import type {
   BattleActiveEffect,
@@ -138,7 +136,10 @@ describe("Mindless Rage condition immunity", () => {
           .set(goblinId, { ...caster, concentration }),
       };
       expect(
-        hasCondition(combatantConditions(contribution.owner), "charmed"),
+        hasCondition(
+          combatantConditionsApartFromAuras(contribution.owner),
+          "charmed",
+        ),
       ).toBe(true);
       expect(
         conditionApplicationPreventedByConditionImmunity(
@@ -174,15 +175,21 @@ describe("Mindless Rage condition immunity", () => {
       expect(raging.combatants.get(goblinId)?.concentration).toEqual(
         hasSibling ? concentration : null,
       );
-      expect(hasCondition(combatantConditions(ragingActor), "poisoned")).toBe(
-        hasSibling,
-      );
-      expect(hasCondition(combatantConditions(ragingActor), "charmed")).toBe(
-        false,
-      );
-      expect(hasCondition(combatantConditions(ragingActor), "frightened")).toBe(
-        false,
-      );
+      expect(
+        hasCondition(
+          combatantConditionsApartFromAuras(ragingActor),
+          "poisoned",
+        ),
+      ).toBe(hasSibling);
+      expect(
+        hasCondition(combatantConditionsApartFromAuras(ragingActor), "charmed"),
+      ).toBe(false);
+      expect(
+        hasCondition(
+          combatantConditionsApartFromAuras(ragingActor),
+          "frightened",
+        ),
+      ).toBe(false);
       expect(
         conditionApplicationPreventedByConditionImmunity(
           raging,
@@ -227,10 +234,12 @@ describe("Mindless Rage condition immunity", () => {
           "charmed",
         ),
       ).toBe(false);
-      expect(hasCondition(combatantConditions(expired), "charmed")).toBe(false);
-      expect(hasCondition(combatantConditions(expired), "frightened")).toBe(
-        false,
-      );
+      expect(
+        hasCondition(combatantConditionsApartFromAuras(expired), "charmed"),
+      ).toBe(false);
+      expect(
+        hasCondition(combatantConditionsApartFromAuras(expired), "frightened"),
+      ).toBe(false);
     },
   );
 });
@@ -263,19 +272,30 @@ describe("spell condition effect source ownership", () => {
       allocation.effect,
     ]);
 
-    expect(hasCondition(combatantConditions(withEffect), "unconscious")).toBe(
-      true,
-    );
-    expect(hasCondition(combatantConditions(withEffect), "prone")).toBe(true);
+    expect(
+      hasCondition(
+        combatantConditionsApartFromAuras(withEffect),
+        "unconscious",
+      ),
+    ).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(withEffect), "prone"),
+    ).toBe(true);
     const afterUnconsciousEnds = battleCreatureWithActiveEffects(
       withEffect,
       target.activeEffects,
     );
     expect(
-      hasCondition(combatantConditions(afterUnconsciousEnds), "unconscious"),
+      hasCondition(
+        combatantConditionsApartFromAuras(afterUnconsciousEnds),
+        "unconscious",
+      ),
     ).toBe(false);
     expect(
-      hasCondition(combatantConditions(afterUnconsciousEnds), "prone"),
+      hasCondition(
+        combatantConditionsApartFromAuras(afterUnconsciousEnds),
+        "prone",
+      ),
     ).toBe(true);
   });
 
@@ -314,10 +334,15 @@ describe("spell condition effect source ownership", () => {
       allocation.effect,
     ]);
 
-    expect(hasCondition(combatantConditions(withEffect), "unconscious")).toBe(
-      false,
-    );
-    expect(hasCondition(combatantConditions(withEffect), "prone")).toBe(false);
+    expect(
+      hasCondition(
+        combatantConditionsApartFromAuras(withEffect),
+        "unconscious",
+      ),
+    ).toBe(false);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(withEffect), "prone"),
+    ).toBe(false);
     expect(withEffect.standaloneConditions.prone).toBe(false);
   });
 
@@ -356,10 +381,15 @@ describe("spell condition effect source ownership", () => {
       allocation.effect,
     ]);
 
-    expect(hasCondition(combatantConditions(withEffect), "unconscious")).toBe(
-      true,
-    );
-    expect(hasCondition(combatantConditions(withEffect), "prone")).toBe(false);
+    expect(
+      hasCondition(
+        combatantConditionsApartFromAuras(withEffect),
+        "unconscious",
+      ),
+    ).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(withEffect), "prone"),
+    ).toBe(false);
     expect(withEffect.standaloneConditions.prone).toBe(false);
   });
 
@@ -385,10 +415,15 @@ describe("spell condition effect source ownership", () => {
       ),
     } as const).owner;
 
-    expect(hasCondition(combatantConditions(immune), "prone")).toBe(false);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(immune), "prone"),
+    ).toBe(false);
     expect(
       hasCondition(
-        combatantConditions({ ...immune, activeEffects: prone.activeEffects }),
+        combatantConditionsApartFromAuras({
+          ...immune,
+          activeEffects: prone.activeEffects,
+        }),
         "prone",
       ),
     ).toBe(true);
@@ -469,9 +504,9 @@ describe("spell condition effect source ownership", () => {
       knockedOutTarget,
       "unconscious",
     );
-    expect(hasCondition(combatantConditions(removed), "unconscious")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(removed), "unconscious"),
+    ).toBe(true);
     expect(removed.activeEffects).toEqual([]);
 
     const withSpellEffectState: BattleState = {
@@ -504,7 +539,7 @@ describe("spell condition effect source ownership", () => {
     ).toBe(state);
     expect(
       hasCondition(
-        combatantConditions(
+        combatantConditionsApartFromAuras(
           battleCreatureStateWithKnockOutPreservedConditions(
             knockedOutTarget,
             target.standaloneConditions,
@@ -557,15 +592,18 @@ describe("spell condition effect source ownership", () => {
       charmedSourceEffect,
     );
     expect(
-      hasCondition(combatantConditions(charmedAllocation.owner), "charmed"),
+      hasCondition(
+        combatantConditionsApartFromAuras(charmedAllocation.owner),
+        "charmed",
+      ),
     ).toBe(true);
     const immuneTarget = allocateActiveEffectForTest(
       charmedAllocation.owner,
       immunityEffect,
     ).owner;
-    expect(hasCondition(combatantConditions(immuneTarget), "charmed")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(immuneTarget), "charmed"),
+    ).toBe(false);
 
     const repeatSaveEffect = {
       kind: "condition",
@@ -753,7 +791,7 @@ describe("spell condition effect source ownership", () => {
       [hypnotizedWithImmunity, false],
       [restored, true],
     ] as const) {
-      const conditions = combatantConditions(creature);
+      const conditions = combatantConditionsApartFromAuras(creature);
       expect(hasCondition(conditions, "charmed")).toBe(affected);
       expect(hasCondition(conditions, "incapacitated")).toBe(affected);
       const speed = effectiveWalkSpeed(
@@ -929,11 +967,14 @@ describe("spell condition effect source ownership", () => {
       throw new Error("Expected the cleaned synthetic target.");
     }
     expect(cleanedTarget.activeEffects).toEqual([]);
-    expect(hasCondition(combatantConditions(cleanedTarget), "prone")).toBe(
-      true,
-    );
     expect(
-      hasCondition(combatantConditions(cleanedTarget), "incapacitated"),
+      hasCondition(combatantConditionsApartFromAuras(cleanedTarget), "prone"),
+    ).toBe(true);
+    expect(
+      hasCondition(
+        combatantConditionsApartFromAuras(cleanedTarget),
+        "incapacitated",
+      ),
     ).toBe(false);
     expect(cleaned.combatants.get(fighterId)?.concentration).toBeNull();
   });

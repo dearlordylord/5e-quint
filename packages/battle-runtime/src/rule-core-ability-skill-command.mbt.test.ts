@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ABILITY_CHECK.CHOICE_AND_SEARCH_HOLES
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { describe, expect, it } from "vitest";
 import { Match } from "effect";
 
@@ -883,7 +883,10 @@ function projectState(input: {
   return withRuleCoreComponentRoute(componentOwner, {
     lastScenario: input.scenario,
     targetHidden: target.hidden !== null,
-    targetProne: hasCondition(combatantConditions(target), "prone"),
+    targetProne: hasCondition(
+      combatantConditionsApartFromAuras(target),
+      "prone",
+    ),
     targetEffectCount: target.activeEffects.length,
     casterEffectCount: caster.activeEffects.length,
     actionAvailable: snapshot.turn.actionResources.length > 0,

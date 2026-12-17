@@ -2,7 +2,7 @@ import {
   heldConsumableHealingIssue,
   initializeHeldConsumableHealing,
 } from "../held-consumable-healing.ts";
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
 import {
   heldItemChargePoolInitIssue,
   initializeHeldItemChargePool,
@@ -1686,7 +1686,7 @@ export function combatantKnockedOutUnconscious(
   /* v8 ignore start -- @preserve -- Forged-state defense: the BattleCreatureState union couples Knocked Out metadata to branded 1 HP and KnockedOutConditionState, so parsed/constructed states cannot violate this relationship. */
   if (
     Number(combatant.hp) !== 1 ||
-    !hasCondition(combatantConditions(combatant), "unconscious")
+    !hasCondition(combatantConditionsApartFromAuras(combatant), "unconscious")
   ) {
     return battleStateInitIssue(
       "BattleCreatureState invariant violated: Knocked Out Unconscious requires exactly 1 HP and the Unconscious condition.",

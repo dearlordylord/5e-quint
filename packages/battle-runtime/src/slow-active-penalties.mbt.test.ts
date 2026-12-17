@@ -1,3 +1,4 @@
+import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -1759,7 +1760,7 @@ function saveGatedTurnConstraintBundleProjection(
     targetSpeedFeet: Number(effectiveWalkSpeed(state.battle.state, target)),
     targetArmorClass: Number(collectedArmorClass(state.battle.state, target)),
     dexteritySavingThrowDelta,
-    targetCanReact: combatantCanTakeReactions(target),
+    targetCanReact: combatantCanTakeReactions(BATTLE_WITHOUT_AURAS, target),
     casterConcentrating: affectedTargetCount > 0,
     somaticFailurePercent: somaticFailureHole?.failurePercent ?? 0,
     somaticFailureSpentCastResources: turnResources.spellSlotUsesThisTurn.some(

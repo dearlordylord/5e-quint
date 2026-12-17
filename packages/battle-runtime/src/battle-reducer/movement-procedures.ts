@@ -3,7 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.ORDINARY_CREATURE_SPACE_TABLE_ROUTE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import {
@@ -1649,7 +1649,7 @@ function creatureSpaceTraversalPermissionIssue(
   occupant: BattleCreatureState,
   largerCreatureSpacePermission: boolean,
 ): string | null {
-  if (isIncapacitated(combatantConditions(occupant))) return null;
+  if (isIncapacitated(combatantConditions(state, occupant))) return null;
   /* v8 ignore start -- @preserve -- Malformed creature-space traversal fill: ordinary movers may cross only Incapacitated occupants; the exceptional profile separately admits larger creatures. */
   if (!largerCreatureSpacePermission) {
     return CREATURE_SPACE_TRAVERSAL_MISSING_PERMISSION_MESSAGE;
@@ -1759,7 +1759,10 @@ function validateFixedCostMovementReplacementFact(
   }
   /* v8 ignore stop -- @preserve */
   const mover = state.combatants.get(moverId);
-  if (mover !== undefined && plainStepMovementActivity(mover) === "crawling") {
+  if (
+    mover !== undefined &&
+    plainStepMovementActivity(state, mover) === "crawling"
+  ) {
     return {
       tag: "invalid",
       message: PRONE_FIXED_COST_MOVEMENT_REPLACEMENT_MESSAGE,

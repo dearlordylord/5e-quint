@@ -1020,7 +1020,10 @@ describe("L12G deterministic Moonbeam admission", () => {
       });
 
       expect(
-        activeDruidWildShapeForm(requireCombatant(resolved, spellTargetId)),
+        activeDruidWildShapeForm(
+          resolved,
+          requireCombatant(resolved, spellTargetId),
+        ),
       ).toBeNull();
       expect(combatantShapeShiftingSuppressed(resolved, spellTargetId)).toBe(
         true,
@@ -1047,7 +1050,10 @@ describe("L12G deterministic Moonbeam admission", () => {
     });
 
     expect(
-      activeDruidWildShapeForm(requireCombatant(resolved, spellTargetId)),
+      activeDruidWildShapeForm(
+        resolved,
+        requireCombatant(resolved, spellTargetId),
+      ),
     ).not.toBeNull();
     expect(combatantShapeShiftingSuppressed(resolved, spellTargetId)).toBe(
       false,
@@ -1101,6 +1107,7 @@ describe("L12G deterministic Moonbeam admission", () => {
     }
     expect(
       activeDruidWildShapeForm(
+        duplicateSave.state,
         requireCombatant(duplicateSave.state, spellTargetId),
       ),
     ).toBeNull();

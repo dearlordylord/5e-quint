@@ -1,5 +1,5 @@
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { spellProcedureExecution } from "./character-execution-admission.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
@@ -2147,9 +2147,9 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
 
     expect(Number(target.hp)).toBe(5);
     expect(Number(target.maxHp)).toBe(12);
-    expect(hasCondition(combatantConditions(target), "unconscious")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "unconscious"),
+    ).toBe(false);
     expect(target.positiveHpUnconscious).toBeNull();
     expect(target.zeroHpLifecycle).toMatchObject({
       policy: "usesDeathSavingThrows",
@@ -2218,9 +2218,9 @@ describe("SRDINV30A deterministic scalar buff Spell Unit admission", () => {
 
     expect(Number(restored.hp)).toBe(6);
     expect(Number(restored.maxHp)).toBe(12);
-    expect(hasCondition(combatantConditions(restored), "unconscious")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(restored), "unconscious"),
+    ).toBe(false);
     expect(restored.positiveHpUnconscious).toBeNull();
     expect(restored.zeroHpLifecycle).toEqual(target.zeroHpLifecycle);
     expect(restored.activeEffects).toEqual(

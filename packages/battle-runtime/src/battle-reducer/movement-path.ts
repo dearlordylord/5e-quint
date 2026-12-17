@@ -13,7 +13,10 @@
 // grappler 1 extra foot per foot unless it is Tiny or two or more sizes
 // smaller. Route and terrain adjudication stay with the table: the table says
 // which segments are Difficult Terrain and how the creature moves along each.
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  type CombatantConditionsBattle,
+} from "./combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   movementCost,
@@ -65,9 +68,10 @@ export function battleMovementPathCostFeet(
  * creature only crawling, and every other mover walks them.
  */
 export function plainStepMovementActivity(
+  state: CombatantConditionsBattle,
   mover: BattleCreatureState,
 ): Extract<BattleMovementPathActivity, "crawling" | "ordinary"> {
-  return hasCondition(combatantConditions(mover), "prone")
+  return hasCondition(combatantConditions(state, mover), "prone")
     ? "crawling"
     : "ordinary";
 }
@@ -93,7 +97,7 @@ export function priceBattleMovementPath(
 ): BattleMovementPathCostResult {
   const segments = value.path;
   for (const segment of segments) {
-    const issue = movementPathSegmentIssue(mover, segment);
+    const issue = movementPathSegmentIssue(state, mover, segment);
     if (issue !== null) {
       return { tag: "invalid", message: issue };
     }
@@ -239,6 +243,7 @@ function movementPathActivity(
 }
 
 function movementPathSegmentIssue(
+  state: CombatantConditionsBattle,
   mover: BattleCreatureState,
   segment: BattleMovementPathSegment,
 ): string | null {
@@ -249,7 +254,7 @@ function movementPathSegmentIssue(
     return "Movement path segment distance must be a positive integer.";
   }
   if (
-    plainStepMovementActivity(mover) === "crawling" &&
+    plainStepMovementActivity(state, mover) === "crawling" &&
     segment.activity !== "crawling"
   ) {
     return PRONE_MOVEMENT_PATH_MESSAGE;

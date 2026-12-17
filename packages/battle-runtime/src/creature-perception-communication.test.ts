@@ -1,3 +1,4 @@
+import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
@@ -523,7 +524,11 @@ test("projects Stat Block senses and authored communication text", () => {
   const combatant = requireCombatant(session.state, statBlockCombatantId);
 
   expect(
-    combatantPerceptionCommunicationProjection(combatant, session.context),
+    combatantPerceptionCommunicationProjection(
+      BATTLE_WITHOUT_AURAS,
+      combatant,
+      session.context,
+    ),
   ).toEqual({
     specialSenses: [{ kind: "darkvision", rangeFeet: 60 }],
     passivePerception: 14,
@@ -549,14 +554,18 @@ test("projects absent Stat Block languages distinctly from authored entries", ()
   const combatant = requireCombatant(session.state, statBlockCombatantId);
 
   expect(
-    combatantPerceptionCommunicationProjection(combatant, session.context)
-      .communication,
+    combatantPerceptionCommunicationProjection(
+      BATTLE_WITHOUT_AURAS,
+      combatant,
+      session.context,
+    ).communication,
   ).toEqual({
     kind: "statBlockCommunicationText",
     languages: { kind: "absentStatBlockLanguages" },
   });
   expect(
     combatantPerceptionCommunicationProjection(
+      BATTLE_WITHOUT_AURAS,
       combatant,
       emptyBattleRuntimeContext(),
     ).communication,
@@ -573,6 +582,7 @@ test("projects character languages and speech while not Incapacitated", () => {
 
   expect(
     combatantPerceptionCommunicationProjection(
+      BATTLE_WITHOUT_AURAS,
       combatant,
       emptyBattleRuntimeContext(),
     ),
@@ -598,6 +608,7 @@ test("projects retained character speech as blocked by Incapacitated", () => {
 
   expect(
     combatantPerceptionCommunicationProjection(
+      BATTLE_WITHOUT_AURAS,
       combatant,
       emptyBattleRuntimeContext(),
     ).communication,
@@ -660,7 +671,11 @@ test("projects Wild Shape form senses while retaining character communication", 
   expect(sights(assumed, 31)).toBe(false);
 
   expect(
-    combatantPerceptionCommunicationProjection(combatant, assumed.context),
+    combatantPerceptionCommunicationProjection(
+      BATTLE_WITHOUT_AURAS,
+      combatant,
+      assumed.context,
+    ),
   ).toEqual({
     specialSenses: [
       { kind: "blindsight", rangeFeet: 10 },
@@ -701,6 +716,7 @@ test("projects Wild Shape form senses while retaining character communication", 
     throw new Error("Expected Wild Shape reversion.");
   expect(
     combatantPerceptionCommunicationProjection(
+      reverted.session.state,
       requireCombatant(reverted.session.state, characterCombatantId),
       reverted.session.context,
     ).specialSenses,
@@ -733,6 +749,7 @@ test("Wild Shape passive Perception retains a higher character check bonus", () 
   });
   expect(
     combatantPerceptionCommunicationProjection(
+      initial.state,
       requireCombatant(initial.state, characterCombatantId),
       initial.context,
     ).passivePerception,
@@ -741,8 +758,11 @@ test("Wild Shape passive Perception retains a higher character check bonus", () 
   const combatant = requireCombatant(assumed.state, characterCombatantId);
 
   expect(
-    combatantPerceptionCommunicationProjection(combatant, assumed.context)
-      .passivePerception,
+    combatantPerceptionCommunicationProjection(
+      BATTLE_WITHOUT_AURAS,
+      combatant,
+      assumed.context,
+    ).passivePerception,
   ).toBe(12);
 });
 
@@ -770,6 +790,7 @@ test("projects no special senses when the active Wild Shape form has none", () =
 
   expect(
     combatantPerceptionCommunicationProjection(
+      BATTLE_WITHOUT_AURAS,
       combatant,
       emptyBattleRuntimeContext(),
     ).specialSenses,

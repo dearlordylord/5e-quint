@@ -862,6 +862,7 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     subject: input.subject,
   });
   const critical = attackRollHitIsCritical({
+    battle: attackRolledState,
     roll: effectiveAttackRoll,
     criticalThreshold,
     hit,

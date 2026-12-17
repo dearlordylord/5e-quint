@@ -1,6 +1,6 @@
 import type { ConditionActiveEffectEndingBy } from "./battle-state-execution.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.DIRECT_CONDITION_LIFECYCLE
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 import {
   applyCondition,
@@ -296,7 +296,7 @@ function directConditionTargetProjection(
   const target = requireCombatant(battle, spellTargetId);
   const effect = directConditionEffects(battle)[0];
   if (effect === undefined) {
-    return hasCondition(combatantConditions(target), "invisible")
+    return hasCondition(combatantConditionsApartFromAuras(target), "invisible")
       ? { tag: "nonSpellSource" }
       : { tag: "absent" };
   }

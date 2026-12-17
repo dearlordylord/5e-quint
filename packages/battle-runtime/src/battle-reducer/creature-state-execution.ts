@@ -10,7 +10,7 @@ import {
   type ConditionState,
 } from "@dnd/shared-algebras/conditions-algebra";
 import { type Condition } from "@dnd/shared/types";
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { Match } from "effect";
 import { CONDITIONS as ALL_CONDITIONS } from "@dnd/shared/types";
 import { characterProcedureBindingSnapshots } from "../character-execution-queries.ts";
@@ -115,9 +115,9 @@ function activeEffectsWithoutDetachedBoundHeldWeaponEffects(
   combatant: BattleCreatureState,
 ): BattleCreatureState["activeEffects"] {
   if (!isCharacterBattleCreatureState(combatant)) {
-    return removeEndedDruidWildShapeEffects(combatant);
+    return removeEndedDruidWildShapeEffects(state, combatant);
   }
-  return removeEndedDruidWildShapeEffects(combatant).filter((effect) => {
+  return removeEndedDruidWildShapeEffects(state, combatant).filter((effect) => {
     const boundWeaponItemId = activeEffectBoundHeldWeaponItemId(effect);
     return (
       boundWeaponItemId === null ||
@@ -134,7 +134,7 @@ function combatantCanStillHoldBoundWeaponItem(
   if (!loadoutWeaponIsHeld(state, combatant.combatantId, itemId)) {
     return false;
   }
-  const activeWildShape = activeDruidWildShapeEffect(combatant);
+  const activeWildShape = activeDruidWildShapeEffect(state, combatant);
   const main = combatant.origin.selectedLoadout.weapon;
   const offHand = combatant.origin.selectedLoadout.offHandWeapon;
   if (activeWildShape === null) {
@@ -402,7 +402,7 @@ export function combatantSnapshot(
     exhaustionLevel: combatant.exhaustionLevel,
     zeroHpLifecycle: combatantZeroHpLifecycleSnapshot(combatant),
     conditions: activeConditions(
-      combatantConditions(combatant),
+      combatantConditions(state, combatant),
       sourceGrapple !== null,
       combatant.hidden !== null && !combatantInvisibleBenefitDenied(combatant),
     ),

@@ -1,7 +1,10 @@
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-LEGENDARY-ACTION-LIFECYCLE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.legendary-action-lifecycle
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.LEGENDARY_ACTION_LIFECYCLE
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  type CombatantConditionsBattle,
+} from "./combatant-conditions.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
   CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
@@ -103,7 +106,7 @@ export function supportedUnitFeatureActs(
     return [];
   }
   const noActionActs = paladinSacredWeaponDismissActs(actor);
-  if (!combatantCanTakeActions(actor)) {
+  if (!combatantCanTakeActions(state, actor)) {
     return noActionActs;
   }
 
@@ -511,7 +514,7 @@ export function sacredWeaponHeldMeleeWeapons(
   const weapons: SacredWeaponHeldMeleeWeapon[] = [];
   const loadout = characterEffectiveLoadout(state, actor);
   const main = loadout.weapon;
-  const activeWildShape = activeDruidWildShapeEffect(actor);
+  const activeWildShape = activeDruidWildShapeEffect(state, actor);
   if (
     main !== undefined &&
     actor.origin.attack?.kind === "weapon" &&
@@ -621,7 +624,7 @@ export function druidWildShapeActsForResource(
         }))
       : [];
   const dismissAct =
-    activeDruidWildShapeEffect(actor) === null
+    activeDruidWildShapeEffect(state, actor) === null
       ? []
       : [
           {
@@ -687,15 +690,16 @@ export function bardicInspirationGrantTargetChoices(
       ([id, combatant]) =>
         id !== actorId &&
         !combatantHasBardicInspirationDie(combatant) &&
-        bardicInspirationTargetCanPerceiveSurroundings(combatant),
+        bardicInspirationTargetCanPerceiveSurroundings(state, combatant),
     )
     .map(([id]) => id);
 }
 
 export function bardicInspirationTargetCanPerceiveSurroundings(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): boolean {
-  return !hasCondition(combatantConditions(combatant), "unconscious");
+  return !hasCondition(combatantConditions(state, combatant), "unconscious");
 }
 
 function combatantHasBardicInspirationDie(
@@ -1322,7 +1326,7 @@ export function ongoingFeatureIsAvailable(
   }
   if (
     !canSpendBonusAction(state.currentTurnResources) ||
-    ongoingFeatureSetAsideByWildShape(unitFeature, actor)
+    ongoingFeatureSetAsideByWildShape(state, unitFeature, actor)
   ) {
     return false;
   }
@@ -1366,7 +1370,7 @@ export function discoverLegendaryActionActs(
     if (
       !statBlockLegendaryActionWindowIsOpen(state, actorId) ||
       actor.origin.kind !== "statBlock" ||
-      !combatantCanTakeActions(actor)
+      !combatantCanTakeActions(state, actor)
     ) {
       return [];
     }

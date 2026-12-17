@@ -998,6 +998,8 @@ function describeFeatureAugmentAddition(
         `${value.count} Metamagic options per spell while active`,
       emanation_aura_radius: (value) =>
         `aura is a ${value.radiusFeet}-foot Emanation`,
+      emanation_aura_member_grant: (value) =>
+        `aura members gain ${describeEmanationAuraMemberGrant(value.grant)}`,
     }),
   );
 }
@@ -1009,6 +1011,8 @@ function describeEmanationAuraMemberGrant(
     Match.discriminatorsExhaustive("kind")({
       saving_throw_bonus: (value) =>
         `saving throw bonus: origin ${value.amount.ability} modifier (min ${value.amount.minimum})`,
+      condition_immunity: (value) =>
+        `immunity to ${value.conditions.join(", ")}`,
     }),
   );
 }

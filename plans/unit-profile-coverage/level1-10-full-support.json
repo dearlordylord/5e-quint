@@ -10095,7 +10095,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 226,
+      "count": 227,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10238,6 +10238,7 @@
         "paladin_ability_score_improvement_l4",
         "paladin_abjure_foes",
         "paladin_aura_of_courage",
+        "paladin_aura_of_devotion",
         "paladin_aura_of_protection",
         "paladin_channel_divinity",
         "paladin_extra_attack",
@@ -10529,25 +10530,25 @@
       "numerator": 1093,
       "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 668,
-        "accepted-no-battle-effect": 425,
+        "accepted": 669,
+        "accepted-no-battle-effect": 424,
         "owner-evidence-required": 2
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 146,
-      "numerator": 134,
+      "denominator": 147,
+      "numerator": 135,
       "percent": "91.8%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 146,
-      "numerator": 146,
+      "denominator": 147,
+      "numerator": 147,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 215,
-      "numerator": 170,
-      "percent": "79.1%"
+      "denominator": 217,
+      "numerator": 172,
+      "percent": "79.3%"
     },
     "strictFinalSupport": {
       "denominator": 399,
@@ -10555,13 +10556,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 379,
-      "numerator": 226,
-      "percent": "59.6%"
+      "denominator": 380,
+      "numerator": 227,
+      "percent": "59.7%"
     },
     "strictTargetClosure": {
-      "denominator": 379,
-      "numerator": 379,
+      "denominator": 380,
+      "numerator": 380,
       "percent": "100%"
     }
   },
@@ -11185,47 +11186,6 @@
           }
         ],
         "unitId": "monk_empowered_strikes"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "future Aura of Protection membership owner plus passive class-feature Charmed condition-immunity and active-condition suppression owner",
-              "reason": "A future owner must consume the selected Aura of Devotion source fact, the selected Oath of Devotion subclass fact, and the existing/future Aura of Protection membership facts: 10-foot or expanded Emanation from the Paladin, self-and-allies membership, inactive-while-Incapacitated gating, and table/spatial membership witnesses. It must prevent new Charmed application for affected members and suppress the effects of already-applied Charmed while the ally is in the aura, without representing that suppression as condition removal unless a separate removal effect occurs. The closure must not create a second Aura of Devotion area model, duplicate Aura of Protection membership or Paladin position state, duplicate Charmed condition state, treat immunity as damage Resistance, ignore inactive-while-Incapacitated gating, or dispatch on Paladin, Oath of Devotion, Aura of Protection, Aura of Devotion, or Charmed source authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Paladin Aura of Devotion",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-7",
-            "rowId": "srd521:classes:level-7:subclass-feature-grant:paladin_aura_of_devotion",
-            "rowKind": "subclass-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-7 SRD pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "subclass feature",
-            "concept": "Paladin Aura of Devotion",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-7:subclass-feature-grant:paladin_aura_of_devotion",
-            "levelBand": "level-7",
-            "rowKind": "subclass-feature-grant",
-            "source": {
-              "lineEnd": 6054,
-              "lineStart": 6051,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "paladin_aura_of_devotion"
       },
       {
         "inventoryAccounting": [
@@ -15794,9 +15754,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 215,
-        "numerator": 170,
-        "percent": "79.1%"
+        "denominator": 217,
+        "numerator": 172,
+        "percent": "79.3%"
       }
     },
     "units": [
@@ -19742,6 +19702,50 @@
             "joinStatus": "covered",
             "obligations": [
               {
+                "obligationId": "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "An active Emanation aura's condition Immunity keeps those conditions from its origin and the creatures reported benefiting from it, and suppresses those they already have while they benefit"
+              }
+            ],
+            "profileId": "unit-feature.emanation-aura-member-grant",
+            "profileKind": "passive",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+            ]
+          }
+        ],
+        "unitId": "paladin_aura_of_courage"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "An active Emanation aura's condition Immunity keeps those conditions from its origin and the creatures reported benefiting from it, and suppresses those they already have while they benefit"
+              }
+            ],
+            "profileId": "unit-feature.emanation-aura-member-grant",
+            "profileKind": "passive",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+            ]
+          }
+        ],
+        "unitId": "paladin_aura_of_devotion"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
                 "obligationId": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
                 "runtime": "battle",
                 "status": "covered",
@@ -22088,16 +22092,16 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 288,
-      "numerator": 288,
+      "denominator": 289,
+      "numerator": 289,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 42,
+      "not-applicable": 43,
       "witness-present": 246
     },
     "rowsByStatus": {
-      "not-applicable": 42,
+      "not-applicable": 43,
       "not-required": 91,
       "witness-present": 246
     }
@@ -24041,7 +24045,7 @@
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
       "profile-subset-supported": 62,
-      "supported-profile": 226,
+      "supported-profile": 227,
       "unsupported-profile": 91
     },
     "groupsByStatus": {
@@ -24051,9 +24055,9 @@
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 44,
       "closed-runtime-detached-table-adjudication": 88,
-      "supported-profile": 226
+      "supported-profile": 227
     },
     "nonSupportedFrontier": 153,
-    "strictDenominator": 379
+    "strictDenominator": 380
   }
 }

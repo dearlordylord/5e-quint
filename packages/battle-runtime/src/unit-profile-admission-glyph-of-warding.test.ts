@@ -1,7 +1,5 @@
-import {
-  combatantConditions,
-  isConditionActiveEffectEndingBy,
-} from "./active-effect/condition-ledger.ts";
+import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { Schema } from "effect";
 import { SpatialMeleeSpellAttackProxyRepeatTargetingSchema } from "./active-effect/codecs.ts";
 import { admittedSpellInvocationCastingFacts } from "./battle-reducer/spell-procedure-profiles/profile.ts";
@@ -1599,7 +1597,9 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     ).toBeNull();
     expect(casterSpellSlotExpended(released.state, 2)).toBe(0);
     expect(
-      combatantConditions(requireCombatant(released.state, spellTargetId)),
+      combatantConditionsApartFromAuras(
+        requireCombatant(released.state, spellTargetId),
+      ),
     ).toEqual(expect.objectContaining({ paralyzed: true }));
     expect(
       requireCombatant(released.state, spellTargetId).activeEffects,
@@ -2730,10 +2730,12 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       isConditionActiveEffectEndingBy(effect, "shake"),
     );
 
-    expect(hasCondition(combatantConditions(target), "charmed")).toBe(true);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+    ).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(true);
     expect(Number(effectiveWalkSpeed(released.state, target))).toBe(0);
     expect(control).toMatchObject({
       kind: "condition",
@@ -2786,11 +2788,14 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
         isConditionActiveEffectEndingBy(effect, "shake"),
       ),
     ).toBe(false);
-    expect(hasCondition(combatantConditions(expiredTarget), "charmed")).toBe(
-      false,
-    );
     expect(
-      hasCondition(combatantConditions(expiredTarget), "incapacitated"),
+      hasCondition(combatantConditionsApartFromAuras(expiredTarget), "charmed"),
+    ).toBe(false);
+    expect(
+      hasCondition(
+        combatantConditionsApartFromAuras(expiredTarget),
+        "incapacitated",
+      ),
     ).toBe(false);
     expect(
       Number(
@@ -2919,10 +2924,12 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
       isConditionActiveEffectEndingBy(effect, "shake"),
     );
 
-    expect(hasCondition(combatantConditions(target), "charmed")).toBe(true);
-    expect(hasCondition(combatantConditions(target), "incapacitated")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "charmed"),
+    ).toBe(true);
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "incapacitated"),
+    ).toBe(true);
     expect(Number(effectiveWalkSpeed(afterDecline.state, target))).toBe(0);
     expect(control).toMatchObject({
       kind: "condition",
@@ -3896,7 +3903,9 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     };
     expect(
       hasCondition(
-        combatantConditions(requireCombatant(state, spellTargetId)),
+        combatantConditionsApartFromAuras(
+          requireCombatant(state, spellTargetId),
+        ),
         "charmed",
       ),
     ).toBe(true);
@@ -3920,9 +3929,9 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     if (resolved.tag !== "released") return;
     const damagedTarget = requireCombatant(resolved.state, spellTargetId);
     expect(Number(damagedTarget.hp)).toBe(12);
-    expect(hasCondition(combatantConditions(damagedTarget), "charmed")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(damagedTarget), "charmed"),
+    ).toBe(false);
     expect(
       damagedTarget.activeEffects.some(
         (effect) =>
@@ -4014,9 +4023,9 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     if (resolved.tag !== "released") return;
     const target = requireCombatant(resolved.state, spellTargetId);
     expect(Number(target.hp)).toBe(1);
-    expect(hasCondition(combatantConditions(target), "unconscious")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(combatantConditionsApartFromAuras(target), "unconscious"),
+    ).toBe(false);
     if (target.origin.kind !== "character") {
       throw new Error("Expected Relentless Endurance target character.");
     }

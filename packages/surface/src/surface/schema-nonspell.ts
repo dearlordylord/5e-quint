@@ -2572,9 +2572,11 @@ export const ResourceExchangesMechanicsSchema: ResourceExchangesMechanicsCodec =
   Schema.Struct(resourceExchangesMechanicsFields);
 
 /**
- * What each member of an Emanation aura gains while it is in the aura. A
+ * What each member of an Emanation aura gains while it is in the aura: a
  * saving throw bonus equal to an ability modifier of the aura's origin, with
- * a minimum (Aura of Protection).
+ * a minimum (Aura of Protection), or Immunity to conditions, which also keeps
+ * a condition the member already has from having any effect while it is in
+ * the aura (Aura of Courage, Aura of Devotion).
  */
 export const EmanationAuraMemberGrantSchema = Schema.Union([
   Schema.Struct({
@@ -2584,6 +2586,10 @@ export const EmanationAuraMemberGrantSchema = Schema.Union([
       ability: AbilitySchema,
       minimum: PositiveIntegerSchema,
     }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("condition_immunity"),
+    conditions: Schema.NonEmptyArray(Schema.Literals(CONDITIONS)),
   }),
 ]);
 export type EmanationAuraMemberGrant = Schema.Schema.Type<
@@ -2659,6 +2665,12 @@ export const FeatureAugmentAdditionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("emanation_aura_radius"),
     radiusFeet: PositiveIntegerSchema,
+  }),
+  // Something more that each member of the feature's Emanation aura gains
+  // (Aura of Courage, Aura of Devotion).
+  Schema.Struct({
+    kind: Schema.Literal("emanation_aura_member_grant"),
+    grant: EmanationAuraMemberGrantSchema,
   }),
 ]);
 export type FeatureAugmentAddition = Schema.Schema.Type<

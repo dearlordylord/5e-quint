@@ -1,3 +1,4 @@
+import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import {
   retainBattleRuntimeContinuation,
   restoreBattleRuntimeContinuation,
@@ -288,7 +289,10 @@ test("assumes, reuses, and dismisses a known Beast Wild Shape form", () => {
   expect(Number(activeDruid.nextEffectOrdinal)).toBe(
     Number(initialDruid.nextEffectOrdinal) + 1,
   );
-  const activeForm = activeDruidWildShapeForm(activeDruid);
+  const activeForm = activeDruidWildShapeForm(
+    BATTLE_WITHOUT_AURAS,
+    activeDruid,
+  );
   expect(activeForm?.id).toBe(ridingHorseId);
   expect(Number(activeDruid.tempHp)).toBe(2);
   expect(druidWildShapeUsesRemaining(activeDruid)).toBe(1);
@@ -359,7 +363,9 @@ test("assumes, reuses, and dismisses a known Beast Wild Shape form", () => {
   expect(Number(reusedDruid.nextEffectOrdinal)).toBe(
     Number(activeDruid.nextEffectOrdinal) + 1,
   );
-  expect(activeDruidWildShapeForm(reusedDruid)?.id).toBe(catId);
+  expect(activeDruidWildShapeForm(BATTLE_WITHOUT_AURAS, reusedDruid)?.id).toBe(
+    catId,
+  );
   expect(
     discoverBattleActCandidates(reused.state).some((act) =>
       isAttackActForProcedure(
@@ -381,7 +387,9 @@ test("assumes, reuses, and dismisses a known Beast Wild Shape form", () => {
     resolveDruidWildShape(dismissTurn, dismiss),
   );
   const dismissedDruid = requireCharacter(dismissed.state, druidId);
-  expect(combatantHasActiveDruidWildShape(dismissedDruid)).toBe(false);
+  expect(
+    combatantHasActiveDruidWildShape(BATTLE_WITHOUT_AURAS, dismissedDruid),
+  ).toBe(false);
   expect(druidWildShapeUsesRemaining(dismissedDruid)).toBe(0);
   expect(
     dismissed.routeEvents?.filter(
@@ -651,7 +659,7 @@ test("re-assuming a Wild Shape form preserves its committed Stat Block resources
     resolveDruidWildShapeWithoutLoadoutEquipment(initial, assumeSubject),
   );
   const assumedDruid = requireCharacter(assumed.state, druidId);
-  const firstActive = activeDruidWildShape(assumedDruid);
+  const firstActive = activeDruidWildShape(BATTLE_WITHOUT_AURAS, assumedDruid);
   const limitedBinding =
     firstActive?.admission.execution.procedureBindings.find(
       (binding) => binding.resourcePoolRefs.length > 0,
@@ -667,10 +675,11 @@ test("re-assuming a Wild Shape form preserves its committed Stat Block resources
     throw new Error("Expected the active limited-use form procedure.");
   }
   const spentDruid = spendActiveDruidWildShapeProcedureResources(
+    BATTLE_WITHOUT_AURAS,
     assumedDruid,
     limitedBinding.procedureRef,
   );
-  const spentActive = activeDruidWildShape(spentDruid);
+  const spentActive = activeDruidWildShape(BATTLE_WITHOUT_AURAS, spentDruid);
   expect(
     spentActive?.admission.execution.resourcePools.find(
       (pool) => pool.resourcePoolRef === limitedPool.resourcePoolRef,
@@ -690,6 +699,7 @@ test("re-assuming a Wild Shape form preserves its committed Stat Block resources
     resolveDruidWildShapeWithoutLoadoutEquipment(reAssumeTurn, reAssumeSubject),
   );
   const reAssumedActive = activeDruidWildShape(
+    reAssumed.state,
     requireCharacter(reAssumed.state, druidId),
   );
   expect(reAssumedActive?.admission.execution.scopeRef).toBe(
@@ -755,7 +765,7 @@ test("an active Wild Shape form restores a spent recharge action from its start-
     ),
   );
   const assumedDruid = requireCharacter(assumed.state, druidId);
-  const active = activeDruidWildShape(assumedDruid);
+  const active = activeDruidWildShape(BATTLE_WITHOUT_AURAS, assumedDruid);
   const rechargePool = active?.admission.execution.resourcePools.find(
     (pool) => pool.kind === "recharge",
   );
@@ -814,6 +824,7 @@ test("an active Wild Shape form restores a spent recharge action from its start-
   ).state;
   expect(
     activeDruidWildShape(
+      spentState,
       requireCharacter(spentState, druidId),
     )?.admission.execution.resourcePools.find(
       (pool) => pool.resourcePoolRef === rechargePool.resourcePoolRef,
@@ -858,6 +869,7 @@ test("an active Wild Shape form restores a spent recharge action from its start-
     }),
   );
   const rechargedActive = activeDruidWildShape(
+    recharged.state,
     requireCharacter(recharged.state, druidId),
   );
   expect(
@@ -1001,7 +1013,10 @@ test.each([
     );
     const active = requireCharacter(assumed.state, druidId);
     const falls = choiceKind === "falls" || choiceKind === "wearFallbackFalls";
-    expect(activeDruidWildShapeEffect(active)?.equipmentDisposition).toEqual(
+    expect(
+      activeDruidWildShapeEffect(BATTLE_WITHOUT_AURAS, active)
+        ?.equipmentDisposition,
+    ).toEqual(
       falls
         ? []
         : [{ item, disposition: choiceKind === "worn" ? "worn" : "merges" }],
@@ -1135,9 +1150,10 @@ test.each(["falls", "merges", "worn"] as const)(
     expect(battleObjectIsOnGround(assumed.state, druidId, spareId)).toBe(
       disposition === "falls",
     );
-    expect(activeDruidWildShapeEffect(active)?.equipmentDisposition).toEqual(
-      disposition === "falls" ? [] : [{ item, disposition }],
-    );
+    expect(
+      activeDruidWildShapeEffect(BATTLE_WITHOUT_AURAS, active)
+        ?.equipmentDisposition,
+    ).toEqual(disposition === "falls" ? [] : [{ item, disposition }]);
     expect(assumed.state.currentTurnResources.currentHasBonusAction).toBe(
       false,
     );
@@ -1155,7 +1171,10 @@ test.each(["falls", "merges", "worn"] as const)(
       ),
     );
     expect(
-      activeDruidWildShapeEffect(requireCharacter(reverted.state, druidId)),
+      activeDruidWildShapeEffect(
+        reverted.state,
+        requireCharacter(reverted.state, druidId),
+      ),
     ).toBeNull();
     expect(battleObjectIsOnGround(reverted.state, druidId, spareId)).toBe(
       disposition === "falls",
@@ -1224,9 +1243,10 @@ test.each(["falls", "merges", "worn"] as const)(
       ]),
     ).state;
     const active = requireCharacter(assumed, druidId);
-    expect(activeDruidWildShapeEffect(active)?.equipmentDisposition).toEqual(
-      disposition === "falls" ? [] : [{ item, disposition }],
-    );
+    expect(
+      activeDruidWildShapeEffect(BATTLE_WITHOUT_AURAS, active)
+        ?.equipmentDisposition,
+    ).toEqual(disposition === "falls" ? [] : [{ item, disposition }]);
     const custodyKind = disposition === "falls" ? "onGround" : "stowed";
     expect(assumed.objectCustody.get(druidId)?.get(objectId)?.kind).toBe(
       custodyKind,
@@ -1410,7 +1430,7 @@ test("requires and validates Wild Shape equipment disposition fills for selected
     ]),
   );
   const activeDruid = requireCharacter(resolved.state, druidId);
-  const effect = activeDruidWildShapeEffect(activeDruid);
+  const effect = activeDruidWildShapeEffect(BATTLE_WITHOUT_AURAS, activeDruid);
   expect(effect?.equipmentDisposition).toEqual(
     dispositionHole.candidates.map((item) => ({ item, disposition: "merges" })),
   );
@@ -1536,7 +1556,7 @@ test("projects practical worn Wild Shape equipment into the effective loadout", 
     ]),
   );
   const activeDruid = requireCharacter(resolved.state, druidId);
-  const effect = activeDruidWildShapeEffect(activeDruid);
+  const effect = activeDruidWildShapeEffect(BATTLE_WITHOUT_AURAS, activeDruid);
   expect(effect?.equipmentDisposition).toEqual([
     { item: shield, disposition: "worn" },
     { item: mainWeapon, disposition: "merges" },
@@ -1608,9 +1628,10 @@ test("uses a practical worn Wild Shape weapon when form limbs can handle objects
     ]),
   );
   const activeDruid = requireCharacter(resolved.state, druidId);
-  expect(activeDruidWildShapeEffect(activeDruid)?.equipmentDisposition).toEqual(
-    [{ item: mainWeapon, disposition: "worn" }],
-  );
+  expect(
+    activeDruidWildShapeEffect(BATTLE_WITHOUT_AURAS, activeDruid)
+      ?.equipmentDisposition,
+  ).toEqual([{ item: mainWeapon, disposition: "worn" }]);
   expect(
     weaponGripChangeAdmission(resolved.state, activeDruid, "two_handed"),
   ).toMatchObject({
@@ -2176,7 +2197,7 @@ test("projects practical worn Wild Shape armor into the effective loadout", () =
     ]),
   );
   const activeDruid = requireCharacter(resolved.state, druidId);
-  const effect = activeDruidWildShapeEffect(activeDruid);
+  const effect = activeDruidWildShapeEffect(BATTLE_WITHOUT_AURAS, activeDruid);
   expect(effect?.equipmentDisposition).toEqual([
     { item: armor, disposition: "worn" },
   ]);
@@ -2238,7 +2259,7 @@ test("returns Wild Shape fallen equipment at the explicit object boundary", () =
     ]),
   );
   const activeDruid = requireCharacter(resolved.state, druidId);
-  const effect = activeDruidWildShapeEffect(activeDruid);
+  const effect = activeDruidWildShapeEffect(BATTLE_WITHOUT_AURAS, activeDruid);
   expect(effect?.equipmentDisposition).toEqual([]);
   expect(resolved.droppedObjects).toEqual([
     {
@@ -2875,12 +2896,12 @@ test("projects Beast physical and retained character mental Ability Scores", () 
   );
   const druid = requireCharacter(assumed.state, druidId);
 
-  expect(combatantD20AbilityScore(druid, "str")).toBe(16);
-  expect(combatantD20AbilityScore(druid, "dex")).toBe(13);
-  expect(combatantD20AbilityScore(druid, "con")).toBe(12);
-  expect(combatantD20AbilityScore(druid, "int")).toBe(16);
-  expect(combatantD20AbilityScore(druid, "wis")).toBe(14);
-  expect(combatantD20AbilityScore(druid, "cha")).toBe(12);
+  expect(combatantD20AbilityScore(BATTLE_WITHOUT_AURAS, druid, "str")).toBe(16);
+  expect(combatantD20AbilityScore(BATTLE_WITHOUT_AURAS, druid, "dex")).toBe(13);
+  expect(combatantD20AbilityScore(BATTLE_WITHOUT_AURAS, druid, "con")).toBe(12);
+  expect(combatantD20AbilityScore(BATTLE_WITHOUT_AURAS, druid, "int")).toBe(16);
+  expect(combatantD20AbilityScore(BATTLE_WITHOUT_AURAS, druid, "wis")).toBe(14);
+  expect(combatantD20AbilityScore(BATTLE_WITHOUT_AURAS, druid, "cha")).toBe(12);
 });
 
 // RAW: .references/srd-5.2.1/classes.md, Druid, Wild Shape, "Game Statistics.":
@@ -2928,11 +2949,18 @@ test("projects retained and Beast Skill modifiers and proficiencies while in Wil
   const druid = requireCharacter(assumed.state, druidId);
 
   expect(
-    combatantAbilityCheckModifier(druid, { ability: "int", skill: "nature" }),
+    combatantAbilityCheckModifier(BATTLE_WITHOUT_AURAS, druid, {
+      ability: "int",
+      skill: "nature",
+    }),
   ).toBe(5);
-  expect(combatantSkillModifier(druid, "stealth")).toBe(5);
-  expect(combatantSkillModifier(druid, "perception")).toBe(5);
-  expect(combatantSkillProficiencies(druid)).toEqual([
+  expect(combatantSkillModifier(BATTLE_WITHOUT_AURAS, druid, "stealth")).toBe(
+    5,
+  );
+  expect(
+    combatantSkillModifier(BATTLE_WITHOUT_AURAS, druid, "perception"),
+  ).toBe(5);
+  expect(combatantSkillProficiencies(BATTLE_WITHOUT_AURAS, druid)).toEqual([
     "nature",
     "perception",
     "stealth",
@@ -2979,9 +3007,15 @@ test("projects retained and higher Beast Saving Throw modifiers while in Wild Sh
   );
   const druid = requireCharacter(assumed.state, druidId);
 
-  expect(combatantSavingThrowModifier(druid, "dex")).toBe(6);
-  expect(combatantSavingThrowModifier(druid, "wis")).toBe(4);
-  expect(combatantSavingThrowModifier(druid, "cha")).toBe(1);
+  expect(combatantSavingThrowModifier(BATTLE_WITHOUT_AURAS, druid, "dex")).toBe(
+    6,
+  );
+  expect(combatantSavingThrowModifier(BATTLE_WITHOUT_AURAS, druid, "wis")).toBe(
+    4,
+  );
+  expect(combatantSavingThrowModifier(BATTLE_WITHOUT_AURAS, druid, "cha")).toBe(
+    1,
+  );
 });
 
 test("offers one assume-form act for each known Beast form", () => {
@@ -4008,7 +4042,7 @@ test("surfaces active Wild Shape non-attack presentation join issues", () => {
     ),
   );
   const activeDruid = requireCharacter(assumed.state, druidId);
-  const activeForm = activeDruidWildShape(activeDruid);
+  const activeForm = activeDruidWildShape(BATTLE_WITHOUT_AURAS, activeDruid);
   if (activeForm === null) {
     throw new Error("Expected active Wild Shape form.");
   }
@@ -4171,7 +4205,9 @@ test("projects automatic reversion when Wild Shape ends from Incapacitated", () 
     ),
   };
 
-  expect(combatantHasActiveDruidWildShape(incapacitatedDruid)).toBe(false);
+  expect(
+    combatantHasActiveDruidWildShape(BATTLE_WITHOUT_AURAS, incapacitatedDruid),
+  ).toBe(false);
   const snapshot = snapshotCreature(snapshotBattle(state), druidId);
   expect(snapshot.size).toBe("medium");
   expect(Number(snapshot.movement.speedFeet)).toBe(30);
@@ -4239,7 +4275,7 @@ test("reverts Wild Shape and projects the terminal route when damage causes Inst
   );
 
   const druid = requireCharacter(resolved.state, druidId);
-  expect(activeDruidWildShapeEffect(druid)).toBeNull();
+  expect(activeDruidWildShapeEffect(BATTLE_WITHOUT_AURAS, druid)).toBeNull();
   expect(Number(druid.hp)).toBe(0);
   expect(Number(druid.tempHp)).toBe(0);
   const routeEvents = resolved.routeEvents;
@@ -4271,8 +4307,12 @@ test("shared shape-shift owner projects and reverts active Wild Shape", () => {
     ),
   );
   const shapeShiftedDruid = requireCharacter(assumed.state, druidId);
-  expect(combatantIsShapeShifted(shapeShiftedDruid)).toBe(true);
-  expect(battleShapeShiftedRuntimeState(shapeShiftedDruid)).toMatchObject({
+  expect(combatantIsShapeShifted(BATTLE_WITHOUT_AURAS, shapeShiftedDruid)).toBe(
+    true,
+  );
+  expect(
+    battleShapeShiftedRuntimeState(BATTLE_WITHOUT_AURAS, shapeShiftedDruid),
+  ).toMatchObject({
     kind: "shapeShifted",
     trueForm: { kind: "combatantBaseState" },
     source: { kind: "classFeature" },
@@ -4280,7 +4320,7 @@ test("shared shape-shift owner projects and reverts active Wild Shape", () => {
     reversionOwner: { kind: "druidWildShapeActiveEffect" },
   });
 
-  const result = revertShapeShiftedCombatantToTrueForm({
+  const result = revertShapeShiftedCombatantToTrueForm(BATTLE_WITHOUT_AURAS, {
     state: assumed.state,
     combatantId: druidId,
   });
@@ -4288,8 +4328,12 @@ test("shared shape-shift owner projects and reverts active Wild Shape", () => {
   const revertedState = result.state;
 
   const revertedDruid = requireCharacter(revertedState, druidId);
-  expect(combatantIsShapeShifted(revertedDruid)).toBe(false);
-  expect(activeDruidWildShapeForm(revertedDruid)).toBe(null);
+  expect(combatantIsShapeShifted(BATTLE_WITHOUT_AURAS, revertedDruid)).toBe(
+    false,
+  );
+  expect(activeDruidWildShapeForm(BATTLE_WITHOUT_AURAS, revertedDruid)).toBe(
+    null,
+  );
   const snapshot = snapshotCreature(snapshotBattle(revertedState), druidId);
   expect(snapshot.size).toBe("medium");
   expect(Number(snapshot.movement.speedFeet)).toBe(30);
@@ -4298,7 +4342,7 @@ test("shared shape-shift owner projects and reverts active Wild Shape", () => {
 test("shape-shift reversion reports a missing combatant distinctly", () => {
   const initial = druidWildShapeBattle();
   const missingId = combatantId("missing-shape-shift-combatant");
-  const result = revertShapeShiftedCombatantToTrueForm({
+  const result = revertShapeShiftedCombatantToTrueForm(BATTLE_WITHOUT_AURAS, {
     state: initial,
     combatantId: missingId,
   });
@@ -4321,7 +4365,10 @@ test("active Wild Shape reversion reports an owner removed through the public ro
     ),
   );
   const druid = requireCharacter(assumed.state, druidId);
-  const shapeShift = battleShapeShiftedRuntimeState(druid);
+  const shapeShift = battleShapeShiftedRuntimeState(
+    BATTLE_WITHOUT_AURAS,
+    druid,
+  );
   if (shapeShift.kind !== "shapeShifted") {
     throw new Error("Expected active Wild Shape runtime state.");
   }
@@ -4341,6 +4388,7 @@ test("active Wild Shape reversion reports an owner removed through the public ro
   expect(restoredActive.success.session.state).toEqual(assumed.state);
   expect(
     battleShapeShiftedRuntimeState(
+      restoredActive.success.session.state,
       requireCharacter(restoredActive.success.session.state, druidId),
     ),
   ).toEqual(shapeShift);
@@ -4755,6 +4803,7 @@ test("rounds odd-level duration down through the general division rule", () => {
     ),
   );
   const effect = activeDruidWildShapeEffect(
+    assumed.state,
     requireCharacter(assumed.state, druidId),
   );
   expect(Number(effect?.expiresAt.durationTicks)).toBe(600);
@@ -5046,7 +5095,7 @@ function wildShapeStatBlockAttackProcedureRef(
   attackName: string,
   context?: BattleRuntimeContext,
 ): AttackProcedureRef | null {
-  const active = activeDruidWildShape(requireCharacter(state, druidId));
+  const active = activeDruidWildShape(state, requireCharacter(state, druidId));
   if (active === null) return null;
   if (context !== undefined) {
     const presentations = statBlockProcedurePresentationsForActor(

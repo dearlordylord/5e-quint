@@ -1,4 +1,4 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.reaction-roll-or-damage-reduction
 import { describe, expect, test } from "vitest";
@@ -157,7 +157,9 @@ describe("Slow Fall Reaction", () => {
     }
     expect(
       hasCondition(
-        combatantConditions(requireCombatant(landing.state, monkId)),
+        combatantConditionsApartFromAuras(
+          requireCombatant(landing.state, monkId),
+        ),
         "prone",
       ),
     ).toBe(true);
@@ -185,7 +187,9 @@ describe("Slow Fall Reaction", () => {
     }
     expect(
       hasCondition(
-        combatantConditions(requireCombatant(landing.state, monkId)),
+        combatantConditionsApartFromAuras(
+          requireCombatant(landing.state, monkId),
+        ),
         "prone",
       ),
     ).toBe(false);

@@ -1,4 +1,4 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleStateWithAllocatedEffectOccurrencesForTest } from "./battle-runtime.test-support.ts";
 import { resolveBattleSubject } from "./battle-runtime.test-support.ts";
@@ -399,8 +399,14 @@ function projectConditionRemovalProtectionSelectedIdentityState(
       effect.sourceProcedureRef === protectionProcedureRef,
   );
   return {
-    targetParalyzed: hasCondition(combatantConditions(target), "paralyzed"),
-    targetPoisoned: hasCondition(combatantConditions(target), "poisoned"),
+    targetParalyzed: hasCondition(
+      combatantConditionsApartFromAuras(target),
+      "paralyzed",
+    ),
+    targetPoisoned: hasCondition(
+      combatantConditionsApartFromAuras(target),
+      "poisoned",
+    ),
     targetEffectCount: target.activeEffects.length,
     casterConcentrating: caster.concentration !== null,
     targetHasPoisonResistance:

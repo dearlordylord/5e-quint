@@ -3,9 +3,9 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
 import {
   battleCreatureWithActiveEffects,
-  combatantConditions,
   givesCondition,
 } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { conditionsEndedOnOngoingFeatureEntry } from "./ongoing-feature-augment.ts";
 import { battleAfterEndingConditionContributions } from "./spell-condition-effects-helpers.ts";
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
@@ -1205,7 +1205,7 @@ export function resolveDruidWildShapeUnitFeature(
       );
     }
     /* v8 ignore stop -- @preserve */
-    if (activeDruidWildShapeEffect(actor) === null) {
+    if (activeDruidWildShapeEffect(input.state, actor) === null) {
       return invalidResult(
         input.state,
         "staleSubject",
@@ -1490,7 +1490,7 @@ export function resolveBardicInspirationGrantUnitFeature(
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!bardicInspirationTargetCanPerceiveSurroundings(target)) {
+  if (!bardicInspirationTargetCanPerceiveSurroundings(input.state, target)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(
       input.state,
@@ -1535,13 +1535,13 @@ export function resolveBardicInspirationGrantUnitFeature(
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !(
-      (!hasCondition(combatantConditions(target), "blinded") &&
+      (!hasCondition(combatantConditions(input.state, target), "blinded") &&
         combatantCanSee(
           input.state,
           target.combatantId,
           input.subject.actorId,
         )) ||
-      (!hasCondition(combatantConditions(target), "deafened") &&
+      (!hasCondition(combatantConditions(input.state, target), "deafened") &&
         (targetFill.value.spatialFacts ?? []).some(
           (fact) =>
             fact.kind === "bardicInspirationTargetCanHear" &&
@@ -3366,7 +3366,7 @@ export function resolveOngoingFeatureUnitFeature(
   if (activeOngoingFeature === undefined && sizeSetting !== undefined) {
     const space = ongoingFeatureSizeChangeSpace(
       input,
-      combatantSizeWithSizeSetting(actor, sizeSetting),
+      combatantSizeWithSizeSetting(input.state, actor, sizeSetting),
     );
     if (Result.isFailure(space)) {
       return invalidResult(input.state, "invalidFill", space.failure);

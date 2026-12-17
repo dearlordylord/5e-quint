@@ -1,5 +1,5 @@
 // -*- mode: Bluespec; -*-
-// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof unit-feature.emanation-aura unit-feature.emanation-aura-radius
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof unit-feature.emanation-aura unit-feature.emanation-aura-radius unit-feature.emanation-aura-member-grant
 
 module emanationAuraExamples {
   import savingThrowModifierCollectorCore as save from "./saving-throw-modifier-collector-core"
@@ -7,8 +7,8 @@ module emanationAuraExamples {
   import emanationAura.* from "./emanation-aura"
 
   // Two Paladins' Auras of Protection (one feature) and another feature's
-  // aura. Ana has Charisma +3; Ben has Charisma -1, so his aura gives the
-  // +1 minimum; Cy is their ally.
+  // aura. Ana has Charisma +3 and Aura of Courage and Aura of Devotion; Ben
+  // has Charisma -1, so his aura gives the +1 minimum; Cy is their ally.
   pure val ana = 1
   pure val ben = 2
   pure val cy = 3
@@ -20,9 +20,9 @@ module emanationAuraExamples {
 
   pure val initialBattle: AuraBattle = {
     auras: Map(
-      anaAura -> { originId: ana, feature: protection, baseRadiusFeet: 10, expandedRadiiFeet: Set(30), originModifier: 3, minimumBonus: 1 },
-      benAura -> { originId: ben, feature: protection, baseRadiusFeet: 10, expandedRadiiFeet: Set(), originModifier: -1, minimumBonus: 1 },
-      otherAura -> { originId: ben, feature: otherFeature, baseRadiusFeet: 10, expandedRadiiFeet: Set(), originModifier: 2, minimumBonus: 1 },
+      anaAura -> { originId: ana, feature: protection, baseRadiusFeet: 10, expandedRadiiFeet: Set(30), originModifier: 3, minimumBonus: 1, conditionImmunities: Set(AuraFrightened, AuraCharmed) },
+      benAura -> { originId: ben, feature: protection, baseRadiusFeet: 10, expandedRadiiFeet: Set(), originModifier: -1, minimumBonus: 1, conditionImmunities: Set() },
+      otherAura -> { originId: ben, feature: otherFeature, baseRadiusFeet: 10, expandedRadiiFeet: Set(), originModifier: 2, minimumBonus: 1, conditionImmunities: Set() },
     ),
     members: Map(),
     incapacitated: Set(),
@@ -116,6 +116,30 @@ module emanationAuraExamples {
         == save::RolledSave({ mode: NormalD20TestRoll, bonus: 4 })),
       assert(save::savingThrowRequirement(withAuraSavingThrowBonuses(initialBattle, cy, circumstances))
         == save::RolledSave({ mode: NormalD20TestRoll, bonus: 1 })),
+    }
+  }
+
+  run test_emanation_aura_immunity_suppresses_and_prevents_conditions = {
+    val inAna = settled(reportAuraMembers(initialBattle, { auraId: anaAura, memberIds: Set(cy) }))
+    val inBen = settled(reportAuraMembers(inAna, { auraId: benAura, memberIds: Set(cy) }))
+    val anaDown = { ...inAna, incapacitated: Set(ana) }
+    val cyHas = Set(AuraFrightened, AuraOtherCondition)
+    all {
+      // Ana is in her own aura unreported.
+      assert(auraPreventsCondition(initialBattle, ana, AuraCharmed)),
+      assert(not(auraPreventsCondition(initialBattle, cy, AuraFrightened))),
+      // Cy's Frightened has no effect while in Ana's aura and is kept.
+      assert(conditionsUnderAuras(initialBattle, cy, cyHas) == cyHas),
+      assert(conditionsUnderAuras(inAna, cy, cyHas) == Set(AuraOtherCondition)),
+      assert(auraPreventsCondition(inAna, cy, AuraFrightened)),
+      assert(auraPreventsCondition(inAna, cy, AuraCharmed)),
+      assert(not(auraPreventsCondition(inAna, cy, AuraOtherCondition))),
+      // Choosing Ben's aura, which has neither, gives up Ana's Immunities.
+      assert(conditionsUnderAuras(inBen, cy, cyHas) == cyHas),
+      assert(not(auraPreventsCondition(inBen, cy, AuraFrightened))),
+      // An inactive aura gives no Immunity.
+      assert(conditionsUnderAuras(anaDown, cy, cyHas) == cyHas),
+      assert(not(auraPreventsCondition(anaDown, ana, AuraFrightened))),
     }
   }
 }

@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.druid-wild-shape-known-form
+import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import {
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectOccurrencesForTest,
@@ -138,7 +139,7 @@ test("spell-effect shape-shift runtime state derives replacement and true-form f
     throw new Error("Expected allocated spell shape-shift effect.");
   }
 
-  expect(battleShapeShiftedRuntimeState(target)).toEqual(
+  expect(battleShapeShiftedRuntimeState(BATTLE_WITHOUT_AURAS, target)).toEqual(
     spellShapeShiftedRuntimeState({
       targetCombatantId: spellShapeTargetId,
       effect: spellShapeEffect,
@@ -184,7 +185,9 @@ test("active-effect boundary admits only one active shape-shift owner", () => {
         effect.kind === "spellShapeShiftedForm",
     ),
   ).toEqual([replacementEffect]);
-  expect(battleShapeShiftedRuntimeState(nextTarget)).toEqual(
+  expect(
+    battleShapeShiftedRuntimeState(BATTLE_WITHOUT_AURAS, nextTarget),
+  ).toEqual(
     spellShapeShiftedRuntimeState({
       targetCombatantId: spellShapeTargetId,
       effect: replacementEffect,
@@ -194,7 +197,7 @@ test("active-effect boundary admits only one active shape-shift owner", () => {
 
 test("spell-effect shape-shift reversion removes the active effect and returns true form", () => {
   const state = spellShapeShiftBattle();
-  const result = revertShapeShiftedCombatantToTrueForm({
+  const result = revertShapeShiftedCombatantToTrueForm(BATTLE_WITHOUT_AURAS, {
     state,
     combatantId: spellShapeTargetId,
   });
@@ -211,7 +214,7 @@ test("spell-effect shape-shift reversion removes the active effect and returns t
         effect.sourceEffectId === syntheticSpellShapeShiftEffect.sourceEffectId,
     ),
   ).toBe(false);
-  expect(battleShapeShiftedRuntimeState(target)).toEqual(
+  expect(battleShapeShiftedRuntimeState(BATTLE_WITHOUT_AURAS, target)).toEqual(
     trueFormRuntimeState(),
   );
 });
@@ -222,7 +225,10 @@ test("spell-effect shape-shift reversion reports a target removed through the pu
   if (target === undefined) {
     throw new Error("Expected synthetic shape-shift target.");
   }
-  const shapeShift = battleShapeShiftedRuntimeState(target);
+  const shapeShift = battleShapeShiftedRuntimeState(
+    BATTLE_WITHOUT_AURAS,
+    target,
+  );
   if (shapeShift.kind !== "shapeShifted") {
     throw new Error("Expected spell-effect shape-shift runtime state.");
   }
@@ -254,7 +260,7 @@ test("shape-shift reversion clears the whole owner slot from pre-boundary mixed-
     syntheticSpellShapeShiftEffect,
     replacementSpellShapeShiftEffect,
   ]);
-  const result = revertShapeShiftedCombatantToTrueForm({
+  const result = revertShapeShiftedCombatantToTrueForm(BATTLE_WITHOUT_AURAS, {
     state,
     combatantId: spellShapeTargetId,
   });
@@ -271,7 +277,7 @@ test("shape-shift reversion clears the whole owner slot from pre-boundary mixed-
         effect.kind === "spellShapeShiftedForm",
     ),
   ).toBe(false);
-  expect(battleShapeShiftedRuntimeState(target)).toEqual(
+  expect(battleShapeShiftedRuntimeState(BATTLE_WITHOUT_AURAS, target)).toEqual(
     trueFormRuntimeState(),
   );
 });

@@ -18,7 +18,7 @@ import {
   hordeBreakerWeaponAttack,
   primaryWeaponAttackWithHordeBreaker,
 } from "./horde-breaker-weapon-mastery.test-support.ts";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
   battleProcedureExecutionRefForSpellHoleForTest,
@@ -558,7 +558,9 @@ test("Horde Breaker offers Topple at its own hit and rejects the use on a miss",
   const toppled = applied.state.combatants.get(skeletonId);
   if (toppled === undefined)
     throw new Error("Expected the Horde Breaker target.");
-  expect(hasCondition(combatantConditions(toppled), "prone")).toBe(true);
+  expect(
+    hasCondition(combatantConditionsApartFromAuras(toppled), "prone"),
+  ).toBe(true);
 });
 
 test.each(["before", "after"] as const)(

@@ -87,7 +87,7 @@ export function resolveGrantedAreaSaveDamageActionCommand(
 ): BattleResolutionResult {
   const actor = input.state.combatants.get(input.subject.actorId);
   if (
-    !combatantCanTakeActions(actor) ||
+    !combatantCanTakeActions(input.state, actor) ||
     !canSpendAction(input.state.currentTurnResources, "magic")
   ) {
     return invalidResult(

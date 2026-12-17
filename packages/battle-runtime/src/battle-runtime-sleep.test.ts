@@ -1,5 +1,5 @@
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import type {
   BattleState,
@@ -1987,7 +1987,9 @@ describe("battle runtime: Sleep", () => {
     );
 
     const target = resolved.state.combatants.get(goblinId)!;
-    expect(combatantConditions(target).directIncapacitated).toBe(false);
+    expect(combatantConditionsApartFromAuras(target).directIncapacitated).toBe(
+      false,
+    );
     expect(target.activeEffects).toEqual([]);
     expect(
       resolved.state.currentTurnResources.actionResources.some(

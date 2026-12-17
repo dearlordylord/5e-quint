@@ -1,5 +1,5 @@
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import { combatantConditionsApartFromAuras } from "./active-effect/condition-ledger.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { statBlockId } from "@dnd/shared/game-facts";
@@ -762,7 +762,7 @@ describe("persistent spatial spell boundary procedures", () => {
     expect(
       target === undefined
         ? true
-        : hasCondition(combatantConditions(target), "prone"),
+        : hasCondition(combatantConditionsApartFromAuras(target), "prone"),
     ).toBe(false);
     expect(
       target?.activeEffects.some(isSaveGatedConditionWithRepeatEffect),
