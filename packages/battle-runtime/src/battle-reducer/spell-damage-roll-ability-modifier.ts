@@ -207,7 +207,7 @@ export function selectedSpellDamageRollAbilityModifierAdditions(
 }
 
 /** The flat bonus the additions give the spell's damage roll at `groupIndex`. */
-function additionAmountForGroup(
+export function additionAmountForGroup(
   additions: readonly SpellDamageRollAbilityModifierAddition[],
   groupIndex: number,
 ): number {

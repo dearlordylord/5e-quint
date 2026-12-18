@@ -10,11 +10,13 @@ import {
   type ActionSpellBattleResolutionInput,
   type BonusActionSpellBattleResolutionInput,
   type BattleAfterDamageEvent,
+  type BattleAllocatedSpellDamageRollHole,
   type BattleCreatureState,
   type BattleFill,
   type BattleHoleId,
   type BattleOrdinaryHole,
   type BattleResolutionResult,
+  type BattleRolledDiceFill,
   type BattleSpellTargetAllocationSpatialFact,
   type BattleTargetSpatialFact,
   type BattleExecutableSpellInvocation,
@@ -71,6 +73,12 @@ import {
   validateSpellDamageFill,
   validateSpellTargetAllocation,
 } from "./spells-holes-fills.ts";
+import {
+  additionAmountForGroup,
+  selectedSpellDamageRollAbilityModifierAdditions,
+  spellDamageRollAbilityModifierOptions,
+  type SpellDamageRollAbilityModifierAddition,
+} from "./spell-damage-roll-ability-modifier.ts";
 
 import { type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import { spellFillSet } from "./spells-resolve-fill-set.ts";
@@ -332,18 +340,28 @@ export function resolvePreparedSlotSpellAct(input: {
     }
     /* v8 ignore stop -- @preserve */
     return needsHolesResult(input.input.state, input.input.subject, [
-      { ...spellDamageHole(input.invocation), allocatedDamageDice },
+      repeatedDamageAllocationDamageRollHole(
+        input.input.state.combatants.get(input.actorId),
+        input.invocation,
+        allocatedDamageDice,
+      ),
     ]);
   }
   const damageRoll = input.fillSet.damageRoll;
-  const damageValidation =
-    validateSpellDamageFill(damageRoll, input.invocation, false) ??
-    validatePreparedSlotSpellDamageGroups(damageRoll, allocatedDamageDice);
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (damageValidation !== null) {
-    return invalidResult(input.input.state, "invalidFill", damageValidation);
+  const damageRollResolution = repeatedDamageAllocationDamageRollResolution({
+    caster: input.input.state.combatants.get(input.actorId),
+    invocation: input.invocation,
+    damageRoll,
+    allocatedDamageDice,
+  });
+  if (damageRollResolution.tag === "invalid") {
+    return invalidResult(
+      input.input.state,
+      "invalidFill",
+      damageRollResolution.message,
+    );
   }
-  /* v8 ignore stop -- @preserve */
+  const abilityModifierAdditions = damageRollResolution.additions;
 
   const source = input.input.state.combatants.get(input.actorId);
   const expectedSourcePenaltyHoles = targetAllocation.allocations.flatMap(
@@ -360,6 +378,7 @@ export function resolvePreparedSlotSpellAct(input: {
         damageRoll,
         allocationIndex,
         allocation.count,
+        abilityModifierAdditions,
       );
       const hole = sourceDamageRollPenaltyRollHoleForDamageRoll(
         source,
@@ -403,6 +422,7 @@ export function resolvePreparedSlotSpellAct(input: {
       damageRoll,
       allocationIndex,
       allocation.count,
+      abilityModifierAdditions,
     );
     const sourcePenaltyDamageRollHoleId =
       repeatedDamageAllocationSourceDamageRollHoleId(
@@ -806,6 +826,7 @@ function repeatedDamageAllocationSpellDamageByType(
   damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   allocationIndex: number,
   repeatedEffectCount: number,
+  abilityModifierAdditions: readonly SpellDamageRollAbilityModifierAddition[],
 ): ReadonlyMap<DamageType, number> {
   if (repeatedDamageAllocationNegatedForTarget(target)) {
     return new Map();
@@ -820,10 +841,89 @@ function repeatedDamageAllocationSpellDamageByType(
     (groupTotal, dieResult): number => groupTotal + Number(dieResult),
     0,
   );
-  const flat = (invocation.damage.expr.flat ?? 0) * repeatedEffectCount;
+  // The caster's modifier joins one dart's roll: it is added once to its
+  // target's damage, not once per dart.
+  const flat =
+    (invocation.damage.expr.flat ?? 0) * repeatedEffectCount +
+    additionAmountForGroup(abilityModifierAdditions, allocationIndex);
   return addDamageAmountForType(
     new Map(),
     invocation.damage.damageType,
     diceTotal + flat,
   );
+}
+
+type RepeatedDamageAllocationInvocation = Extract<
+  BattleExecutableSpellInvocation,
+  { readonly procedure: "repeatedDamageAllocation" }
+>;
+
+type AllocatedDamageDice =
+  BattleAllocatedSpellDamageRollHole["allocatedDamageDice"];
+
+/** The modifiers the caster can add to one target's roll (one dart's). */
+function repeatedDamageAllocationAbilityModifierOptions(
+  caster: BattleCreatureState | undefined,
+  invocation: RepeatedDamageAllocationInvocation,
+  allocatedDamageDice: AllocatedDamageDice,
+): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
+  return spellDamageRollAbilityModifierOptions(
+    caster,
+    invocation.spellRuleFacts,
+    allocatedDamageDice.groups.map(() => invocation.damage.damageType),
+  );
+}
+
+/** The allocated damage roll hole, with the modifiers it offers. */
+function repeatedDamageAllocationDamageRollHole(
+  caster: BattleCreatureState | undefined,
+  invocation: RepeatedDamageAllocationInvocation,
+  allocatedDamageDice: AllocatedDamageDice,
+): BattleAllocatedSpellDamageRollHole {
+  const hole = { ...spellDamageHole(invocation), allocatedDamageDice };
+  const modifiers = repeatedDamageAllocationAbilityModifierOptions(
+    caster,
+    invocation,
+    allocatedDamageDice,
+  );
+  return modifiers === null
+    ? hole
+    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+}
+
+/**
+ * The amounts the caster's chosen modifiers add to the targets' rolls, or why
+ * the allocated damage roll fill doesn't match its hole.
+ */
+function repeatedDamageAllocationDamageRollResolution(input: {
+  readonly caster: BattleCreatureState | undefined;
+  readonly invocation: RepeatedDamageAllocationInvocation;
+  readonly damageRoll: BattleRolledDiceFill;
+  readonly allocatedDamageDice: AllocatedDamageDice;
+}):
+  | { readonly tag: "invalid"; readonly message: string }
+  | {
+      readonly tag: "resolved";
+      readonly additions: readonly SpellDamageRollAbilityModifierAddition[];
+    } {
+  const additions = selectedSpellDamageRollAbilityModifierAdditions(
+    repeatedDamageAllocationAbilityModifierOptions(
+      input.caster,
+      input.invocation,
+      input.allocatedDamageDice,
+    ) ?? [],
+    input.damageRoll,
+  );
+  if (additions.tag === "invalid") return additions;
+  const { spellDamageRollAbilityModifiers: _modifiers, ...rolledDamage } =
+    input.damageRoll;
+  const message =
+    validateSpellDamageFill(rolledDamage, input.invocation, false) ??
+    validatePreparedSlotSpellDamageGroups(
+      rolledDamage,
+      input.allocatedDamageDice,
+    );
+  return message === null
+    ? { tag: "resolved", additions: additions.additions }
+    : { tag: "invalid", message };
 }

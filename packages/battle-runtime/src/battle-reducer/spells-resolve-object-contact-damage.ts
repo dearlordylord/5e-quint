@@ -33,6 +33,7 @@ import {
   type BattleObjectContactTargetSpatialFact,
   type BattleObjectDropResolutionHole,
   type BattleResolutionResult,
+  type BattleRolledDiceFill,
   type BattleState,
   type BattleExecutableSpellInvocation,
   type BonusActionSpellBattleResolutionInput,
@@ -93,6 +94,12 @@ import {
   spellDamageHole,
   validateSpellDamageFill,
 } from "./spells-damage-fills.ts";
+import {
+  spellDamageRollAbilityModifierOptions,
+  spellDamageRollAbilityModifierResolution,
+  spellDamageRollWithAbilityModifiers,
+  type SpellDamageRollAbilityModifierAddition,
+} from "./spell-damage-roll-ability-modifier.ts";
 import { spellInvocationEffectiveSpellLevel } from "./spells-effective-level.ts";
 import { type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
@@ -260,6 +267,10 @@ export function resolveObjectContactDamageSpellAct(input: {
       targetIds: contactSelection.targetIds,
       contactFacts: contactSelection.spatialFacts,
       holdingOrWearingByTarget: contactSelection.holdingOrWearingByTarget,
+      abilityModifierOptions: objectContactDamageAbilityModifierOptions(
+        input.input.state.combatants.get(input.actorId),
+        input.invocation,
+      ),
     });
     if (damageResolution.tag !== "resolved") {
       return damageResolution;
@@ -287,6 +298,10 @@ export function resolveObjectContactDamageSpellAct(input: {
     targetIds: contactSelection.targetIds,
     contactFacts: contactSelection.spatialFacts,
     holdingOrWearingByTarget: contactSelection.holdingOrWearingByTarget,
+    abilityModifierOptions: objectContactDamageAbilityModifierOptions(
+      input.input.state.combatants.get(input.actorId),
+      input.invocation,
+    ),
   });
   if (damageResolution.tag !== "resolved") {
     return damageResolution;
@@ -388,6 +403,8 @@ export function resolveObjectContactDamageRepeatSpellAct(input: {
     targetIds: contactSelection.targetIds,
     contactFacts: contactSelection.spatialFacts,
     holdingOrWearingByTarget: contactSelection.holdingOrWearingByTarget,
+    // A later turn's roll offers no modifier yet.
+    abilityModifierOptions: null,
   });
   if (damageResolution.tag !== "resolved") {
     return damageResolution;
@@ -634,6 +651,8 @@ function resolveObjectContactDamage(input: {
     CombatantId,
     ObjectContactHoldingOrWearingRelation
   >;
+  /** The ability modifiers the caster's features can add to the damage roll. */
+  readonly abilityModifierOptions: SpellDamageRollAbilityModifierOptions;
 }):
   | {
       readonly tag: "resolved";
@@ -675,26 +694,34 @@ function resolveObjectContactDamage(input: {
   const damageRoll = input.fillSet.damageRoll;
   if (damageRoll === undefined) {
     return needsHolesResult(needsHolesState, input.subject, [
-      spellDamageHole(input.invocation),
+      objectContactDamageRollHole(
+        input.invocation,
+        input.abilityModifierOptions,
+      ),
     ]);
   }
-  const damageValidation = validateSpellDamageFill(
-    damageRoll,
+  const damageRollResolution = objectContactDamageRollResolution(
     input.invocation,
-    false,
+    input.abilityModifierOptions,
+    damageRoll,
   );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (damageValidation !== null) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.errorState, "invalidFill", damageValidation);
+  if (damageRollResolution.tag === "invalid") {
+    return invalidResult(
+      input.errorState,
+      "invalidFill",
+      damageRollResolution.message,
+    );
   }
-  /* v8 ignore stop -- @preserve */
   const sourceCombatant = input.state.combatants.get(input.actorId);
   const damageTargets = battleDamageTargets({
     state: input.state,
     targetIds: input.targetIds,
     damageForTarget: (target) =>
-      spellDamageByTypeForTarget(target, input.invocation, damageRoll),
+      spellDamageByTypeForTarget(
+        target,
+        damageRollResolution.invocation,
+        damageRoll,
+      ),
   });
   const expectedSourcePenaltyHoles = damageTargets.flatMap(
     ({ damage: damageByType }) => {
@@ -1551,4 +1578,85 @@ function objectContactDamageUnrelatedFillsMessage(
       : "Repeated object-contact damage uses only contact target, damage, and damage lifecycle fills.";
   }
   return null;
+}
+
+type SpellDamageRollAbilityModifierOptions = ReturnType<
+  typeof spellDamageRollAbilityModifierOptions
+>;
+
+type ExecutableObjectContactDamageInvocation =
+  BattleExecutableSpellInvocation<ObjectContactDamageAnyInvocation>;
+
+/** The modifiers the caster can add to Heat Metal's damage roll at casting. */
+function objectContactDamageAbilityModifierOptions(
+  caster: BattleCreatureState | undefined,
+  invocation: BattleExecutableSpellInvocation<ObjectContactDamageInvocation>,
+): SpellDamageRollAbilityModifierOptions {
+  return spellDamageRollAbilityModifierOptions(
+    caster,
+    invocation.spellRuleFacts,
+    [invocation.damage.damageType],
+  );
+}
+
+/** The object-contact damage roll hole, with the modifiers it offers. */
+function objectContactDamageRollHole(
+  invocation: ExecutableObjectContactDamageInvocation,
+  abilityModifierOptions: SpellDamageRollAbilityModifierOptions,
+): ReturnType<typeof spellDamageHole> {
+  const hole = spellDamageHole(invocation);
+  return abilityModifierOptions === null
+    ? hole
+    : { ...hole, spellDamageRollAbilityModifiers: abilityModifierOptions };
+}
+
+/**
+ * The object-contact damage with the modifier the caster added to its roll, or
+ * why the damage roll fill doesn't match its hole.
+ */
+function objectContactDamageRollResolution(
+  invocation: ExecutableObjectContactDamageInvocation,
+  abilityModifierOptions: SpellDamageRollAbilityModifierOptions,
+  damageRoll: BattleRolledDiceFill,
+):
+  | { readonly tag: "invalid"; readonly message: string }
+  | {
+      readonly tag: "resolved";
+      readonly invocation: ExecutableObjectContactDamageInvocation;
+    } {
+  return spellDamageRollAbilityModifierResolution({
+    offered: abilityModifierOptions ?? [],
+    damageRoll,
+    invocation,
+    validateRolledDamage: (rolledDamage) =>
+      validateSpellDamageFill(rolledDamage, invocation, false),
+    applyAdditions: objectContactDamageWithAbilityModifiers,
+  });
+}
+
+/** The object-contact damage with the added amounts in its one roll. */
+function objectContactDamageWithAbilityModifiers(
+  invocation: ExecutableObjectContactDamageInvocation,
+  additions: readonly SpellDamageRollAbilityModifierAddition[],
+): ExecutableObjectContactDamageInvocation {
+  return invocation.procedure === "objectContactDamage"
+    ? {
+        ...invocation,
+        damage: spellDamageRollWithAbilityModifiers(
+          invocation.damage,
+          additions,
+          0,
+        ),
+      }
+    : {
+        ...invocation,
+        activeEffect: {
+          ...invocation.activeEffect,
+          damage: spellDamageRollWithAbilityModifiers(
+            invocation.activeEffect.damage,
+            additions,
+            0,
+          ),
+        },
+      };
 }

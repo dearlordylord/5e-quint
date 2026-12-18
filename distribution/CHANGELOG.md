@@ -50,6 +50,16 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   or one cast through another class's Spellcasting, offers nothing. Spell rule
   facts carry the spell's `school`.
 
+- Battle offers the spell damage roll modifiers (Elemental Affinity,
+  Empowered Evocation) on more damage rolls of a casting: a spell attack's
+  roll against an object (Fire Bolt at a crate), a Reaction save spell's roll
+  (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic
+  Missile: the modifier joins that target's roll once, not once per dart), and
+  an object-contact spell's roll at casting (Heat Metal). The allocated-dice
+  damage roll hole (`allocatedDamageDice`) may now carry
+  `spellDamageRollAbilityModifiers`, one per target group. A persistent area's
+  per-creature rolls and a lasting spell's later-turn rolls still offer none.
+
 - Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
   Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and
   `{ kind: "spell_outcome", on: "saving_throw_succeeded" }`, each with the

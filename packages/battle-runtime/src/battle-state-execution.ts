@@ -6695,6 +6695,11 @@ export type BattleAllocatedSpellDamageRollHole =
         readonly dieSize: number;
       }[];
     };
+    /**
+     * The ability modifiers the caster's features can add to one target's
+     * roll (one Magic Missile dart), by the target's group index.
+     */
+    readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
   };
 export type BattleGrantedAreaSaveDamageActionDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },

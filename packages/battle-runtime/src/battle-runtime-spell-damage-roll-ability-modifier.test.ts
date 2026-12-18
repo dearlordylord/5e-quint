@@ -31,7 +31,9 @@ import {
   scorchingRayUnitId,
   shatterUnitId,
   flameStrikeUnitId,
+  heatMetalUnitId,
   iceKnifeUnitId,
+  magicMissileUnitId,
   spellCasterId,
   spellTargetId,
   unitLibrary,
@@ -47,6 +49,8 @@ import {
   damageTypeChoiceFill,
   savingThrowOutcomeFill,
   spellAct,
+  spellManufacturedMetalObjectTargetFill,
+  spellObjectContactTargetsFill,
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
@@ -56,7 +60,11 @@ import {
   resolveBattleSubject,
 } from "./unit-profile-admission.test-support.ts";
 import type { CombatantId } from "./identity.ts";
-import { BattleFillSchema, BattleHoleSchema } from "./index.ts";
+import {
+  BattleFillSchema,
+  BattleHoleSchema,
+  SPELL_CAST_REACTION_FACTS_HOLE_ID,
+} from "./index.ts";
 import { battleMechanicalFrontier } from "./battle-mechanical-frontier.ts";
 import { TRANSMUTED_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-transmuted-facts.ts";
 import type { BattleSpellDamageRollAbilityModifierOption } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
@@ -1598,6 +1606,191 @@ describe("battle runtime: spell damage roll modifiers against an object", () => 
     expect(
       resolve({
         ...damageRollFillWithGroups(hole, [[5, 5]]),
+        spellDamageRollAbilityModifiers: [chosen, chosen],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A spell damage roll ability modifier can be added to only one damage roll, once.",
+    });
+  });
+});
+
+/**
+ * A Wizard 10 Evoker's Magic Missile with two darts at the target and one at
+ * the second target, up to its damage roll hole.
+ */
+function magicMissileDamageRoll() {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(magicMissileUnitId)],
+    spellSlots: [{ spellLevel: 1, count: 1 }],
+    ...evokerCaster(),
+    targetHp: AREA_TARGET_HP,
+    targetMaxHp: AREA_TARGET_HP,
+    extraTargetIds: [SECOND_TARGET_ID],
+    extraTargetHp: AREA_TARGET_HP,
+    extraTargetMaxHp: AREA_TARGET_HP,
+  });
+  const act = spellAct({ session, spellId: magicMissileUnitId, slotLevel: 1 });
+  const allocationHole = requireResultHole(
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [],
+    }),
+    "spellTargetAllocation",
+  );
+  const darts: readonly { targetId: CombatantId; count: number }[] = [
+    { targetId: spellTargetId, count: 2 },
+    { targetId: SECOND_TARGET_ID, count: 1 },
+  ];
+  const fills: readonly BattleFill[] = [
+    {
+      kind: "spellTargetAllocation",
+      holeId: allocationHole.holeId,
+      value: { allocations: darts },
+      spatialFacts: darts.map(({ targetId }) => ({
+        kind: "spellTarget" as const,
+        casterId: spellCasterId,
+        targetId,
+        sourceProcedureRef: act.subject.procedureRef,
+      })),
+    },
+    {
+      kind: "targetSpatialFacts",
+      holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
+      spatialFacts: [],
+    },
+  ];
+  const hole = requireResultHole(
+    resolveBattleSubject({ state: session.state, subject: act.subject, fills }),
+    "rolledDice",
+  );
+  const resolve = (damageRoll: Extract<BattleFill, { kind: "rolledDice" }>) =>
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [...fills, damageRoll],
+    });
+  return { hole, resolve };
+}
+
+describe("battle runtime: Empowered Evocation on Magic Missile", () => {
+  test("offers the Intelligence modifier on each target's darts", () => {
+    const { hole } = magicMissileDamageRoll();
+    expect(offeredModifiers(hole)).toEqual([
+      expect.objectContaining({ groupIndex: 0, abilityModifier: 4 }),
+      expect.objectContaining({ groupIndex: 1, abilityModifier: 4 }),
+    ]);
+  });
+
+  test("adds the modifier once, to the chosen dart's target only", () => {
+    const { hole, resolve } = magicMissileDamageRoll();
+    const [option] = offeredModifiers(hole) ?? [];
+    const result = resolve(
+      withChosenModifier(damageRollFillWithGroups(hole, [[2, 3], [4]]), option),
+    );
+    // Two darts: 2 + 1 and 3 + 1, plus Intelligence +4 once.
+    expect(hpAfter(result, spellTargetId)).toBe(AREA_TARGET_HP - 11);
+    // One dart: 4 + 1.
+    expect(hpAfter(result, SECOND_TARGET_ID)).toBe(AREA_TARGET_HP - 5);
+  });
+
+  test("rejects the modifier on two targets' darts", () => {
+    const { hole, resolve } = magicMissileDamageRoll();
+    const [first, second] = offeredModifiers(hole) ?? [];
+    if (first === undefined || second === undefined) {
+      throw new Error("Expected a modifier for each target.");
+    }
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, [[2, 3], [4]]),
+        spellDamageRollAbilityModifiers: [
+          { procedureRef: first.procedureRef, groupIndex: first.groupIndex },
+          { procedureRef: second.procedureRef, groupIndex: second.groupIndex },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A spell damage roll ability modifier can be added to only one damage roll, once.",
+    });
+  });
+});
+
+/**
+ * A Fire-affinity Sorcerer's Heat Metal on a creature's armor, up to its
+ * damage roll hole.
+ */
+function heatMetalDamageRoll() {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(heatMetalUnitId)],
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+    ...affinityCasterOptions("fire"),
+    targetHp: TARGET_HP,
+    targetMaxHp: TARGET_HP,
+  });
+  const act = spellAct({ session, spellId: heatMetalUnitId, slotLevel: 2 });
+  const objectFill = spellManufacturedMetalObjectTargetFill({
+    hole: requireHole(act.initialHoles, "objectTargetChoice"),
+    objectId: battleObjectId("elemental-affinity-heated-armor"),
+    spellId: heatMetalUnitId,
+    casterId: spellCasterId,
+  });
+  const contactFill = spellObjectContactTargetsFill({
+    hole: requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [objectFill],
+      }),
+      "objectContactTargets",
+    ),
+    targetIds: [spellTargetId],
+  });
+  const fills = [objectFill, contactFill];
+  const hole = requireResultHole(
+    resolveBattleSubject({ state: session.state, subject: act.subject, fills }),
+    "rolledDice",
+  );
+  const resolve = (damageRoll: Extract<BattleFill, { kind: "rolledDice" }>) =>
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [...fills, damageRoll],
+    });
+  return { hole, resolve };
+}
+
+describe("battle runtime: Elemental Affinity on Heat Metal's casting", () => {
+  test("adds the Charisma modifier to the damage roll at casting", () => {
+    const { hole, resolve } = heatMetalDamageRoll();
+    const [option, ...others] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({ groupIndex: 0, abilityModifier: 3 });
+    // 2d8 rolled as 3 + 4, plus Charisma +3.
+    expect(
+      hpAfter(
+        resolve(
+          withChosenModifier(damageRollFillWithGroups(hole, [[3, 4]]), option),
+        ),
+        spellTargetId,
+      ),
+    ).toBe(TARGET_HP - 10);
+  });
+
+  test("rejects the same modifier twice on the damage roll", () => {
+    const { hole, resolve } = heatMetalDamageRoll();
+    const [option] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    const chosen = {
+      procedureRef: option.procedureRef,
+      groupIndex: option.groupIndex,
+    };
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, [[3, 4]]),
         spellDamageRollAbilityModifiers: [chosen, chosen],
       }),
     ).toMatchObject({

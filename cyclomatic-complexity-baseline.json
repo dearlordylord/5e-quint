@@ -412,7 +412,7 @@
       "module/binding:resolveObjectTargetSpellAttackCore": 33
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-prepared-slot.ts": {
-      "module/binding:resolvePreparedSlotSpellAct": 44
+      "module/binding:resolvePreparedSlotSpellAct": 43
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts": {
       "module/binding:movableLightFillSetHasUnrelatedFills": 22,

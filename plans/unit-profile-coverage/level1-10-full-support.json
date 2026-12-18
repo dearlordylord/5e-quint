@@ -8343,7 +8343,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "The object-target spell attack owner opens a damage roll hole but doesn't offer the modifier, and it rejects a fill that names one, until it offers it through the shared resolution helper.; Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper.; Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier.; Reaction spell damage resolves through reaction owners that don't yet offer the modifier.",
+      "reason": "Each creature in the area rolls its own damage in its own hole, so the one roll of the casting needs the casting's record of whether the modifier was taken; until then those rolls offer no modifier and reject a fill that names one.; Any one damage roll of the casting qualifies, including a later turn's, so later-turn owners need the casting's record of whether the modifier was taken; until then rolls such as Moonbeam's end-of-turn damage or Heat Metal's repeat offer no modifier and reject a fill that names one.",
       "selectedIdentity": {
         "owner": "unit-feature.spell-damage-roll-ability-modifier",
         "reason": "Elemental Affinity is a class feature acquisition choice whose option is retained on the build. Deterministic battle tests decode the authored SRD Unit record and admit its chosen option's Resistance and damage roll modifier through the generic passive Resistance and spell damage roll modifier owners; the feature has no activation or invocation of its own to replay.",
@@ -10032,7 +10032,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "The object-target spell attack owner opens a damage roll hole but doesn't offer the modifier, and it rejects a fill that names one, until it offers it through the shared resolution helper.; Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper.; Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier.; Reaction spell damage resolves through reaction owners that don't yet offer the modifier.",
+      "reason": "Each creature in the area rolls its own damage in its own hole, so the one roll of the casting needs the casting's record of whether the modifier was taken; until then those rolls offer no modifier and reject a fill that names one.; Any one damage roll of the casting qualifies, including a later turn's, so later-turn owners need the casting's record of whether the modifier was taken; until then rolls such as Moonbeam's end-of-turn damage or Heat Metal's repeat offer no modifier and reject a fill that names one.",
       "selectedIdentity": {
         "owner": "unit-feature.spell-damage-roll-ability-modifier",
         "reason": "Empowered Evocation is a level-10 Evoker class feature retained on the build. Deterministic Character Sheet and battle tests decode the authored SRD Unit record and admit its Wizard Evocation damage roll modifier through the generic spell damage roll modifier owner, and an SDK test reaches it through Wizard 8 to 10 advancement; the feature has no activation or invocation of its own to replay.",
