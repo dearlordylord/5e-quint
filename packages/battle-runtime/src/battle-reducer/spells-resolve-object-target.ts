@@ -390,6 +390,8 @@ function resolveObjectTargetSpellAttackCore(
     hit: hit,
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
+    // An object is no creature.
+    meleeHitCreatureId: null,
   });
   if (hitUses.tag === "result") return hitUses.result;
   const postAttackHitUsesState = hitUses.state;

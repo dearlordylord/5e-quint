@@ -68,7 +68,10 @@ module spellEmanationAuraExamples {
     }
   }
 
-  pure val holy = castChosenAura(cleo, holySpell)
+  pure val fiend = 20
+  pure val undead = 21
+  pure val humanoid = 22
+  pure val holy = castChosenAura(cleo, holySpell, Set(fiend, undead))
 
   run test_chosen_aura_reaches_only_the_reported_creatures = {
     val withCleoAndAl = settled(reportMembers(holy, Set(cleo, al)))
@@ -91,6 +94,19 @@ module spellEmanationAuraExamples {
       assert(not(attackDisadvantage(Set(withAlOnly), al, gob))),
       assert(not(attackDisadvantage(Set(withGobToo), gob, al))),
       assert(not(attackDisadvantage(Set(withAl), gob, al))),
+    }
+  }
+
+  run test_chosen_aura_melee_hit_save_for_named_attacker_types = {
+    val withAl = settled(reportMembers(holy, Set(al)))
+    val deeHoly = settled(reportMembers(castChosenAura(dee, holySpell, Set(fiend, undead)), Set(al)))
+    all {
+      assert(meleeHitSaves(Set(withAl), fiend, al) == Set(holySpell)),
+      assert(meleeHitSaves(Set(withAl), undead, al) == Set(holySpell)),
+      assert(meleeHitSaves(Set(withAl), humanoid, al) == Set()),
+      assert(meleeHitSaves(Set(withAl), fiend, gob) == Set()),
+      assert(meleeHitSaves(Set(withAl, deeHoly), fiend, al).size() == 1),
+      assert(meleeHitSaves(Set(cast), fiend, al) == Set()),
     }
   }
 }

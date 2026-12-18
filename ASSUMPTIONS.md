@@ -1087,3 +1087,26 @@ creatures not chosen (owner ruling, 2026-12-18).
 
 [Emanation members](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts) ·
 [Attack roll modes](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).
+
+## A102: Holy Aura's Blinding save happens whatever the hit's damage does to the spell
+
+**Assumption:** When a Fiend or an Undead hits a creature that benefits from
+Holy Aura with a melee attack roll, the attacker makes its Constitution saving
+throw even if the hit's damage ends the spell first (the caster drops to 0
+Hit Points or fails its Concentration save). The save is one of the things at
+the hit, ordered with the attack's damage by the creature whose turn it is
+(A88), and the order doesn't change whether it happens. A Blinded condition
+the attacker already has from the save lasts until the end of its next turn,
+even if the spell then ends.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Holy Aura": "when
+a Fiend or an Undead hits an affected creature with a melee attack roll, the
+attacker must succeed on a Constitution saving throw or have the Blinded
+condition until the end of its next turn." The hit is the trigger, and it
+happens while the creature is affected. The rules don't say whether a save
+that comes after the hit's damage still happens once that damage ended the
+spell. Under A88 the attacker would order its damage first to skip the save,
+so the model ties the save to the hit alone (owner ruling pending).
+
+[Melee hit save](packages/battle-runtime/src/battle-reducer/emanation-aura-melee-hit-save.ts) ·
+[Hit uses](packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts).

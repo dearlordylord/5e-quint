@@ -7922,6 +7922,34 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
     }
   | { readonly areaInput?: never; readonly targetSpatialFactRequest?: never }
 );
+/**
+ * The saving throw an attacker makes after hitting a member of a spell's
+ * aura with a melee attack roll (Holy Aura): the attacker is its one target,
+ * against the aura's caster's spell save DC.
+ */
+export type BattleEmanationAuraMeleeHitSavingThrowOutcomeHole = {
+  readonly kind: "savingThrowOutcome";
+  /** The spell whose aura gives the saving throw, and its caster. */
+  readonly auraRef: BattleProcedureExecutionRef;
+  readonly auraOriginId: CombatantId;
+} & Pick<
+  BattleUnitFeatureSavingThrowOutcomeHole,
+  | "holeInstanceKey"
+  | "holeId"
+  | "label"
+  | "ability"
+  | "dc"
+  | "targetIds"
+  | "targetRollModes"
+  | "targetBonuses"
+  | "targetAutomaticFailures"
+  | "relationshipFactRequest"
+  | "d20TestNaturalOneRerolls"
+  | "heroicInspirationRerolls"
+  | "failedSavingThrowRerolls"
+  | "bardicInspirationDice"
+  | "d20TestFeatureDice"
+>;
 export type BattleUnitFeatureRollHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "rolledDice" }
@@ -8728,6 +8756,7 @@ export type BattleHole =
   | BattleDirectedRepositionPersistentAreaSaveDamageRollHole
   | BattleProtectionRelevantEffectSavingThrowOutcomeHole
   | BattleUnitFeatureSavingThrowOutcomeHole
+  | BattleEmanationAuraMeleeHitSavingThrowOutcomeHole
   | BattleUnitFeatureRollHole
   | BattleUnitFeatureDecisionHole
   | BattleHeroicInspirationDamageDieDecisionHole

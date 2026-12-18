@@ -1823,6 +1823,8 @@ function duplicateHitResult<Attack extends BoundSupportedAttackActionOption>(
     hit,
     criticalHit: critical,
     fills: fillSet.triggeredUseFills,
+    // The hit struck a duplicate, not a creature.
+    meleeHitCreatureId: null,
   });
   return Match.value(hitUses).pipe(
     Match.when({ tag: "result" }, ({ result }) => result),
@@ -6538,6 +6540,10 @@ function resolveCleaveHitUsesAndMiss(
     criticalHit: rolled.critical,
     fills: input.fillSet.triggeredUseFills,
     damageRiders: stage.riders.eligible,
+    meleeHitCreatureId:
+      attackTargetConstraint(prepared.attack).kind === "meleeReach"
+        ? prepared.secondTargetId
+        : null,
   });
   if (hitUses.tag === "result") return hitUses;
   const miss = resolveFollowUpAttackMiss(stage);

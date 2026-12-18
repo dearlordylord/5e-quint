@@ -23,6 +23,7 @@ import { Match, Schema } from "effect";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { Condition, DamageType } from "@dnd/shared/types";
+import type { CreatureType } from "@dnd/shared/game-facts";
 import type { MovementFeet, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
@@ -541,6 +542,45 @@ export function emanationAuraImposesAttackRollDisadvantage(
           chosen.originId === aura.originId && chosen.auraRef === aura.auraRef,
       ),
   );
+}
+
+/** A spell aura's saving throw for an attacker that hits a member, with its aura. */
+export type EmanationAuraMeleeHitAttackerSave = {
+  readonly aura: BattleEmanationAuraOccurrence;
+  readonly grant: SpellAuraGrant<"meleeHitAttackerSave">;
+};
+
+/**
+ * The saving throws an attacker of a creature type the grant names makes
+ * after hitting the creature with a melee attack roll, from the active spell
+ * auras the creature benefits from: of the castings of one spell only one
+ * applies ("Combining Spell Effects"). RAW: spells.md, "Holy Aura": "when a
+ * Fiend or an Undead hits an affected creature with a melee attack roll, the
+ * attacker must succeed on a Constitution saving throw or have the Blinded
+ * condition until the end of its next turn."
+ */
+export function emanationAuraMeleeHitAttackerSaves(
+  state: EmanationAuraBattle,
+  creatureId: CombatantId,
+  attackerCreatureType: CreatureType,
+): readonly EmanationAuraMeleeHitAttackerSave[] {
+  return emanationAurasBenefiting(state, creatureId)
+    .filter((aura) => emanationAuraIsActive(state, aura))
+    .flatMap((aura) =>
+      aura.memberGrants
+        .filter((grant) => isSpellAuraGrant(grant, "meleeHitAttackerSave"))
+        .filter((grant) =>
+          grant.attackerCreatureTypes.includes(attackerCreatureType),
+        )
+        .map((grant) => ({ aura, grant })),
+    )
+    .filter(
+      (save, index, saves) =>
+        saves.findIndex(
+          (earlier) =>
+            earlier.grant.spellCombiningKey === save.grant.spellCombiningKey,
+        ) === index,
+    );
 }
 
 /**

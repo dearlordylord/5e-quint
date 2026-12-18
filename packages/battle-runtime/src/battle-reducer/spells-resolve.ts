@@ -104,7 +104,10 @@ import {
 import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
 import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
-import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import {
+  resolveAnyAttackHitUsesForSubject,
+  spellAttackMeleeHitCreatureId,
+} from "./attack-hit-uses.ts";
 import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -3051,9 +3054,11 @@ function resolveSpellActInternal(
     /* v8 ignore stop -- @preserve */
     const resolveHitUses = (
       state: typeof attackRolledStateBeforeHitContinuations,
+      meleeHitCreatureId: CombatantId | null,
     ) =>
       resolveAnyAttackHitUsesForSubject({
         state,
+        meleeHitCreatureId,
         beforeDuplicateDestroyed: attackRolledStateBeforeHitContinuations,
         subject: input.subject,
         invalidFillState: attackRolledStateBeforeHitContinuations,
@@ -3115,7 +3120,7 @@ function resolveSpellActInternal(
         }
         /* v8 ignore stop -- @preserve */
         return Match.value(
-          resolveHitUses(duplicateInterceptionCheck.state),
+          resolveHitUses(duplicateInterceptionCheck.state, null),
         ).pipe(
           Match.when({ tag: "result" }, ({ result }) => result),
           Match.when({ tag: "ok" }, ({ state }) => {
@@ -3216,7 +3221,13 @@ function resolveSpellActInternal(
         return reactionWindow;
       }
     }
-    const hitUses = resolveHitUses(attackRolledStateBeforeHitContinuations);
+    const hitUses = resolveHitUses(
+      attackRolledStateBeforeHitContinuations,
+      spellAttackMeleeHitCreatureId(
+        invocationForResolution.attackKind,
+        target.combatantId,
+      ),
+    );
     if (hitUses.tag === "result") return hitUses.result;
     const spellResolutionState = hitUses.state;
     const spellAttackHalfInitialMiss =

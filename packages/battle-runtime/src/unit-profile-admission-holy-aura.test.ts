@@ -13,9 +13,15 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import holyAuraInput from "../../surface/content/holy_aura.json";
-import type { BattleState } from "./battle-state-execution.ts";
+import type {
+  BattleFill,
+  BattleHole,
+  BattleState,
+} from "./battle-state-execution.ts";
+import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import type { CombatantId } from "./identity.ts";
 import { combatantId } from "./identity.ts";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
@@ -29,7 +35,24 @@ import {
   savingThrowRollModeFromContributions,
 } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { firstMeleeAttack } from "./attack-roll-spatial.test-support.ts";
-import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  attackRollFill,
+  attackTargetFill,
+  requireCombatant,
+  requireResultHole,
+  statBlockAttackAct,
+  statBlockWithCreatureType,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  battleResolutionHolesForTest,
+  concentrationSavingThrowFill,
+  damageRollFill,
+  savingThrowOutcomeFill,
+  simultaneousEffectOrderFill,
+} from "./battle-runtime.test-support.ts";
+import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { EMANATION_AURA_MELEE_HIT_SAVE_LABEL } from "./battle-reducer/emanation-aura-melee-hit-save.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
@@ -38,12 +61,14 @@ import {
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   breakBattleConcentration,
+  endTurn,
   movementFeet,
   resolveBattleSubject,
 } from "./unit-profile-admission.test-support.ts";
 
 const holyAuraUnitId = "holy_aura";
 const allyId = combatantId("unit-profile-holy-aura-ally");
+const attackerId = combatantId("unit-profile-holy-aura-attacker");
 
 function holyAuraSpellRecord(): SpellRecord {
   const unit = decodeUnitRecordSync(holyAuraInput);
@@ -51,13 +76,28 @@ function holyAuraSpellRecord(): SpellRecord {
   return unit as SpellRecord;
 }
 
-// The caster, an enemy target, then an ally.
-function holyAuraBattle(input?: { readonly allyHp?: number }) {
+// The caster, an enemy target, then an ally, and a stat-block attacker of
+// the creature type given.
+function holyAuraBattle(input?: {
+  readonly allyHp?: number;
+  readonly attackerType?: StatBlockRecord["statBlock"]["creatureType"];
+}) {
   return spellBattle({
     preparedSpells: [holyAuraSpellRecord()],
     spellSlots: [{ spellLevel: 8, count: 1 }],
     extraTargetIds: [allyId],
     ...(input?.allyHp === undefined ? {} : { extraTargetHp: input.allyHp }),
+    ...(input?.attackerType === undefined
+      ? {}
+      : {
+          statBlockTargets: [
+            {
+              combatantId: attackerId,
+              statBlock: statBlockWithCreatureType(input.attackerType),
+              initiative: 19,
+            },
+          ],
+        }),
   });
 }
 
@@ -131,6 +171,92 @@ function meleeRollModes(
     ranged: { longRange: false, closeCombat: false },
     targetSpatialFacts: [],
   });
+}
+
+const ATTACK_DAMAGE_LABEL = "The attack's damage";
+
+// The battle on the attacker's turn: the creatures before it end their turns.
+function attackerTurn(state: BattleState): BattleState {
+  let turn = state;
+  while (currentActorId(turn) !== attackerId) {
+    const ended = endTurn({ state: turn, actorId: currentActorId(turn) });
+    if (ended.tag !== "resolved") throw new Error(JSON.stringify(ended));
+    turn = ended.state;
+  }
+  return turn;
+}
+
+type MeleeHitAnswers = {
+  readonly order: readonly string[];
+  readonly saveSucceeds: boolean;
+  readonly attackName?: "Scimitar" | "Shortbow";
+  readonly extraFills?: readonly BattleFill[];
+};
+
+// The attacker hits the target (with its Scimitar unless the answers name
+// its Shortbow); each question the hit
+// asks is answered, and the holes asked are kept.
+function attackerHits(
+  session: BattleRuntimeSession,
+  state: BattleState,
+  targetId: CombatantId,
+  answers: MeleeHitAnswers,
+) {
+  const turn = attackerTurn(state);
+  const attack = statBlockAttackAct(
+    battleRuntimeSessionForTest({ ...session, state: turn }),
+    attackerId,
+    answers.attackName ?? "Scimitar",
+  );
+  const resolve = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state: turn, subject: attack.subject, fills });
+  const targetFill = attackTargetFill(
+    requireResultHole(resolve([]), "targetChoice"),
+    attackerId,
+    targetId,
+  );
+  const rollHole = requireResultHole(resolve([targetFill]), "attackRoll");
+  const fills: BattleFill[] = [
+    ...(answers.extraFills ?? []),
+    targetFill,
+    attackRollFill(rollHole, {
+      total: 30,
+      naturalD20: 15,
+      ...(rollHole.rollMode === undefined
+        ? {}
+        : { rollMode: rollHole.rollMode }),
+    }),
+  ];
+  const asked: BattleHole[] = [rollHole];
+  for (let step = 0; step < 8; step += 1) {
+    const result = resolve(fills);
+    if (result.tag !== "needsHoles") return { result, asked };
+    const [hole] = battleResolutionHolesForTest(result);
+    if (hole === undefined) throw new Error("Expected a hole.");
+    asked.push(hole);
+    fills.push(answer(hole, answers));
+  }
+  throw new Error("The hit asked too many questions.");
+}
+
+function answer(hole: BattleHole, answers: MeleeHitAnswers): BattleFill {
+  if (hole.kind === "simultaneousEffectOrder")
+    return simultaneousEffectOrderFill(hole, answers.order);
+  if (hole.kind === "savingThrowOutcome")
+    return savingThrowOutcomeFill(hole, [
+      { targetId: attackerId, succeeded: answers.saveSucceeds },
+    ]);
+  if (hole.kind === "rolledDice") return damageRollFill(hole, 1);
+  if (hole.kind === "concentrationSavingThrow")
+    return concentrationSavingThrowFill(hole, false);
+  throw new Error(`Unexpected hole ${hole.kind}.`);
+}
+
+function blinded(state: BattleState, id: CombatantId): boolean {
+  return hasCondition(
+    combatantConditions(state, requireCombatant(state, id)),
+    "blinded",
+  );
 }
 
 const auraDisadvantage = {
@@ -221,5 +347,148 @@ describe("Holy Aura", () => {
       auraDisadvantage,
     );
     expect(snapshotBattle(ended).emanationAuras).toEqual([]);
+  });
+});
+
+describe("Holy Aura's saving throw for a Fiend or Undead that hits a chosen creature", () => {
+  const saveFirst = [EMANATION_AURA_MELEE_HIT_SAVE_LABEL, ATTACK_DAMAGE_LABEL];
+
+  test("a Fiend that fails the saving throw is Blinded", () => {
+    const session = holyAuraBattle({ attackerType: "fiend" });
+    const state = reported(castHolyAura(session), [allyId]);
+    const { result, asked } = attackerHits(session, state, allyId, {
+      order: saveFirst,
+      saveSucceeds: false,
+    });
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    expect(blinded(result.state, attackerId)).toBe(true);
+    expect(asked).toContainEqual(
+      expect.objectContaining({
+        kind: "savingThrowOutcome",
+        ability: "con",
+        targetIds: [attackerId],
+        auraOriginId: spellCasterId,
+      }),
+    );
+  });
+
+  test("an Undead that succeeds isn't Blinded", () => {
+    const session = holyAuraBattle({ attackerType: "undead" });
+    const state = reported(castHolyAura(session), [allyId]);
+    const { result } = attackerHits(session, state, allyId, {
+      order: saveFirst,
+      saveSucceeds: true,
+    });
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    expect(blinded(result.state, attackerId)).toBe(false);
+  });
+
+  test("the saving throw comes after the damage when the attacker orders it so", () => {
+    const session = holyAuraBattle({ attackerType: "fiend" });
+    const state = reported(castHolyAura(session), [allyId]);
+    const { result } = attackerHits(session, state, allyId, {
+      order: [ATTACK_DAMAGE_LABEL, EMANATION_AURA_MELEE_HIT_SAVE_LABEL],
+      saveSucceeds: false,
+    });
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    expect(blinded(result.state, attackerId)).toBe(true);
+  });
+
+  test("a hit whose damage ends the spell first still calls for the saving throw (A102)", () => {
+    const session = holyAuraBattle({ attackerType: "fiend" });
+    const state = reported(castHolyAura(session), [spellCasterId]);
+    const { result, asked } = attackerHits(session, state, spellCasterId, {
+      order: [ATTACK_DAMAGE_LABEL, EMANATION_AURA_MELEE_HIT_SAVE_LABEL],
+      saveSucceeds: false,
+    });
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    expect(asked.map((hole) => hole.kind)).toContain(
+      "concentrationSavingThrow",
+    );
+    expect(snapshotBattle(result.state).emanationAuras).toEqual([]);
+    expect(blinded(result.state, attackerId)).toBe(true);
+  });
+
+  test("a Blinded attacker stays Blinded when the hit's damage then ends the spell", () => {
+    const session = holyAuraBattle({ attackerType: "fiend" });
+    const state = reported(castHolyAura(session), [spellCasterId]);
+    const { result } = attackerHits(session, state, spellCasterId, {
+      order: [EMANATION_AURA_MELEE_HIT_SAVE_LABEL, ATTACK_DAMAGE_LABEL],
+      saveSucceeds: false,
+    });
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    expect(snapshotBattle(result.state).emanationAuras).toEqual([]);
+    expect(blinded(result.state, attackerId)).toBe(true);
+  });
+
+  test("the attacker is Blinded until the end of its next turn", () => {
+    const session = holyAuraBattle({ attackerType: "fiend" });
+    const state = reported(castHolyAura(session), [allyId]);
+    const { result } = attackerHits(session, state, allyId, {
+      order: saveFirst,
+      saveSucceeds: false,
+    });
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    const ownTurnEnded = endTurn({ state: result.state, actorId: attackerId });
+    if (ownTurnEnded.tag !== "resolved")
+      throw new Error("Expected the turn end.");
+    expect(blinded(ownTurnEnded.state, attackerId)).toBe(true);
+    const nextTurnEnded = attackerTurn(ownTurnEnded.state);
+    const ended = endTurn({ state: nextTurnEnded, actorId: attackerId });
+    if (ended.tag !== "resolved") throw new Error("Expected the turn end.");
+    expect(blinded(ended.state, attackerId)).toBe(false);
+  });
+
+  test("nobody decides the saving throw: a decision for it is invalid", () => {
+    const session = holyAuraBattle({ attackerType: "fiend" });
+    const state = reported(castHolyAura(session), [allyId]);
+    const { asked } = attackerHits(session, state, allyId, {
+      order: saveFirst,
+      saveSucceeds: false,
+    });
+    const saveHole = asked.find((hole) => hole.kind === "savingThrowOutcome");
+    if (saveHole === undefined || !("auraRef" in saveHole)) {
+      throw new Error("Expected the aura's saving throw.");
+    }
+    const decision = {
+      kind: "triggeredUseDecision",
+      holeId: holeId(String(saveHole.holeId).replace(/:save$/u, ":decision")),
+      value: "decline",
+    } as const;
+    const withDecision = attackerHits(session, state, allyId, {
+      order: saveFirst,
+      saveSucceeds: false,
+      extraFills: [decision],
+    });
+    expect(withDecision.result).toMatchObject({ tag: "invalid" });
+  });
+
+  test("a Humanoid attacker, a ranged attack roll, or a hit on a creature not chosen calls for no saving throw", () => {
+    const humanoid = holyAuraBattle({ attackerType: "humanoid" });
+    const { asked } = attackerHits(
+      humanoid,
+      reported(castHolyAura(humanoid), [allyId]),
+      allyId,
+      { order: saveFirst, saveSucceeds: false },
+    );
+    expect(asked.map((hole) => hole.kind)).not.toContain("savingThrowOutcome");
+    const fiend = holyAuraBattle({ attackerType: "fiend" });
+    const ranged = attackerHits(
+      fiend,
+      reported(castHolyAura(fiend), [allyId]),
+      allyId,
+      { order: saveFirst, saveSucceeds: false, attackName: "Shortbow" },
+    );
+    expect(ranged.asked.map((hole) => hole.kind)).toContain("rolledDice");
+    expect(ranged.asked.map((hole) => hole.kind)).not.toContain(
+      "savingThrowOutcome",
+    );
+    const notChosen = attackerHits(fiend, castHolyAura(fiend), allyId, {
+      order: saveFirst,
+      saveSucceeds: false,
+    });
+    expect(notChosen.asked.map((hole) => hole.kind)).not.toContain(
+      "savingThrowOutcome",
+    );
   });
 });

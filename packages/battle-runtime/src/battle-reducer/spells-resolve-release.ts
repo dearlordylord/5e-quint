@@ -87,7 +87,10 @@ import { attackRollThatStands } from "./d20-test-rolls-that-stand.ts";
 import { revealHidden } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import {
+  resolveAnyAttackHitUsesForSubject,
+  spellAttackMeleeHitCreatureId,
+} from "./attack-hit-uses.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { expendSpellSlot } from "./spell-effects.ts";
 import {
@@ -1363,6 +1366,10 @@ function resolveTargetedSpellAttackAfterRoll(
     hit,
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
+    meleeHitCreatureId: spellAttackMeleeHitCreatureId(
+      input.invocation.attackKind,
+      input.target.combatantId,
+    ),
   });
   if (hitUses.tag === "result") {
     // A question at the release's hit keeps the state from before the release.

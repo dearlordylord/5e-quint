@@ -65,7 +65,10 @@ import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import {
+  resolveAnyAttackHitUsesForSubject,
+  spellAttackMeleeHitCreatureId,
+} from "./attack-hit-uses.ts";
 import {
   targetingSaveInterdictionCheck,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
@@ -874,9 +877,13 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const resolveHitUses = (state: typeof attackRolledState) =>
+  const resolveHitUses = (
+    state: typeof attackRolledState,
+    meleeHitCreatureId: CombatantId | null,
+  ) =>
     resolveAnyAttackHitUsesForSubject({
       state,
+      meleeHitCreatureId,
       beforeDuplicateDestroyed: attackRolledState,
       subject: input.input.subject,
       invalidFillState: attackRolledState,
@@ -941,7 +948,9 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         );
       }
       /* v8 ignore stop -- @preserve */
-      return Match.value(resolveHitUses(duplicateInterceptionCheck.state)).pipe(
+      return Match.value(
+        resolveHitUses(duplicateInterceptionCheck.state, null),
+      ).pipe(
         Match.when({ tag: "result" }, ({ result }) =>
           retainPendingAfterRoll(result),
         ),
@@ -971,7 +980,13 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     spellMarkedDamageRiders,
   });
   if (reactionWindow !== null) return reactionWindow;
-  const hitUses = resolveHitUses(attackRolledState);
+  const hitUses = resolveHitUses(
+    attackRolledState,
+    spellAttackMeleeHitCreatureId(
+      input.invocation.attackKind,
+      target.combatantId,
+    ),
+  );
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;
   const damageScale = spellAttackSequencePartDamageScale({
@@ -1527,6 +1542,8 @@ function resolveSpellAttackSequenceObjectPart(input: {
     hit: hit,
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
+    // An object is no creature.
+    meleeHitCreatureId: null,
   });
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;

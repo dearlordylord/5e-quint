@@ -12,7 +12,10 @@
 // - .references/srd-5.2.1/spells.md, "Holy Aura": "For the duration, you emit
 //   an aura in a 30-foot Emanation. While in the aura, creatures of your
 //   choice have Advantage on all saving throws, and other creatures have
-//   Disadvantage on attack rolls against them."
+//   Disadvantage on attack rolls against them. In addition, when a Fiend or
+//   an Undead hits an affected creature with a melee attack roll, the
+//   attacker must succeed on a Constitution saving throw or have the Blinded
+//   condition until the end of its next turn."
 // - .references/srd-5.2.1/rules-glossary.md, "Emanation [Area of Effect]":
 //   the Emanation moves with its origin, which isn't in its area unless its
 //   creator decides otherwise; "you and your allies" puts the caster in it.
@@ -28,8 +31,9 @@
 // the caster chose, the caster among them if it chose itself, A101), the
 // Resistance it gives, the Hit Points an ally with 0 Hit Points regains as it
 // starts its turn there, Advantage on saving throws, Disadvantage on attack
-// rolls against a member by an attacker that isn't one (A101), and castings
-// of one spell not combining. Where creatures are is the table's.
+// rolls against a member by an attacker that isn't one (A101), the saving
+// throw an attacker of a named creature type makes after hitting a member
+// with a melee attack roll, and castings of one spell not combining. Where creatures are is the table's.
 
 module spellEmanationAura {
   type AuraCreatureId = int
@@ -37,6 +41,8 @@ module spellEmanationAura {
   type AuraSpellId = int
   // A damage type, by number.
   type AuraDamageType = int
+  // A creature type, by number.
+  type AuraCreatureType = int
 
   type SpellAura = {
     originId: AuraCreatureId,
@@ -48,6 +54,9 @@ module spellEmanationAura {
     turnStartHitPoints: int,
     savingThrowAdvantage: bool,
     attackDisadvantageAgainst: bool,
+    // The creature types of the attackers that save after a melee hit on a
+    // member.
+    meleeHitSaveAttackerTypes: Set[AuraCreatureType],
     // The creatures the table reports in the aura.
     members: Set[AuraCreatureId],
   }
@@ -70,13 +79,18 @@ module spellEmanationAura {
     turnStartHitPoints: turnStartHitPoints,
     savingThrowAdvantage: false,
     attackDisadvantageAgainst: false,
+    meleeHitSaveAttackerTypes: Set(),
     members: Set(),
   }
 
   // A new casting's aura for the creatures the caster chooses, giving them
   // Advantage on saving throws and other creatures Disadvantage on attack
   // rolls against them: nobody is chosen until the table reports.
-  pure def castChosenAura(originId: AuraCreatureId, spell: AuraSpellId): SpellAura = {
+  pure def castChosenAura(
+    originId: AuraCreatureId,
+    spell: AuraSpellId,
+    meleeHitSaveAttackerTypes: Set[AuraCreatureType],
+  ): SpellAura = {
     originId: originId,
     spell: spell,
     casterChosen: true,
@@ -84,6 +98,7 @@ module spellEmanationAura {
     turnStartHitPoints: 0,
     savingThrowAdvantage: true,
     attackDisadvantageAgainst: true,
+    meleeHitSaveAttackerTypes: meleeHitSaveAttackerTypes,
     members: Set(),
   }
 
@@ -124,4 +139,12 @@ module spellEmanationAura {
   pure def turnStartHitPoints(auras: Set[SpellAura], creature: AuraCreatureId, hitPoints: int): int =
     if (hitPoints != 0) 0
     else auras.map(aura => aura.spell).fold(0, (total, spell) => total + spellHealing(auras, spell, creature))
+
+  // The spells whose aura makes an attacker of this creature type save after
+  // its melee attack roll hits the target: one save per spell, however many
+  // castings reach the target. The hit triggers it, so it doesn't depend on
+  // what the hit's damage does to the spell (A102).
+  pure def meleeHitSaves(auras: Set[SpellAura], attackerType: AuraCreatureType, target: AuraCreatureId): Set[AuraSpellId] =
+    auras.filter(aura => inAura(aura, target) and aura.meleeHitSaveAttackerTypes.contains(attackerType))
+      .map(aura => aura.spell)
 }

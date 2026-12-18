@@ -68678,8 +68678,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "shared table/spatial area geometry owner; future battle-runtime melee-hit triggered saving throw owner",
-          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; The profile parses the rider as a member grant, but no attack hit stage runs it yet.",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -81366,8 +81366,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "shared table/spatial area geometry owner; future battle-runtime melee-hit triggered saving throw owner",
-          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; The profile parses the rider as a member grant, but no attack hit stage runs it yet.",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
