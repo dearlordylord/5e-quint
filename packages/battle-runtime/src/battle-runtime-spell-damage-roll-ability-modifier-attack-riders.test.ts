@@ -800,11 +800,14 @@ describe("battle runtime: the modifier on a spell's damage added to a weapon att
       ),
     );
     expect(JSON.stringify(misnamed)).toContain("Typo");
-    // No rider member takes it, so the hole doesn't decode as this attack's
-    // damage roll with the addition turned into a change to the weapon's own
-    // damage.
-    expect(
-      Schema.decodeUnknownSync(BattleHoleSchema)(misnamed),
-    ).not.toHaveProperty("spellWeaponDamageRiders");
+    // Saved continuations decode with excess keys refused (as
+    // parseContinuationGraph does), so no rolledDice member may take the hole
+    // by dropping the riders: the typo fails to decode instead of turning the
+    // addition into a change to the weapon's own damage.
+    const decodeSaved = Schema.decodeUnknownSync(BattleHoleSchema, {
+      onExcessProperty: "error",
+    });
+    expect(decodeSaved(encoded)).toEqual(hit.damage);
+    expect(() => decodeSaved(misnamed)).toThrow();
   });
 });
