@@ -1,0 +1,1387 @@
+import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
+import type {
+  SpeedModifier,
+  SpeedModifierChange,
+  SpellSpeedModifier,
+} from "./speed-modifier.ts";
+import type { ArmorClass } from "@dnd/shared-algebras/armor-class-values";
+import type { AttackOnceOrDashDisengageHideUtilizeActionRestriction } from "@dnd/shared-algebras/action-economy-algebra";
+import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
+import type { CreatureTypeProtectionPolicy } from "@dnd/shared/creature-type-protection";
+import type {
+  AbilityModifier,
+  AttackBonus,
+  Condition,
+  DamageDieSize,
+  MovementFeet,
+  ReadonlyNonEmptyArray,
+  Round as RoundType,
+} from "@dnd/shared/types";
+import type { GlyphStoredSpellRelease } from "../procedure-execution/glyph-stored-spell.ts";
+import type {
+  Ability,
+  CreatureSense,
+  DamageType,
+  DcSource,
+  DiceExpr,
+  Size,
+  Skill,
+} from "@dnd/surface/surface/types";
+import type {
+  ActiveWildShapeEquipmentDisposition,
+  WildShapeFormLimbObjectHandlingWitness,
+} from "../procedure-execution/wild-shape-equipment.ts";
+import type {
+  BattleMagicSuppressionEmanationMembership,
+  BattleMagicSuppressionOngoingSpellEffectRef,
+  BattleCompelledBehaviorOption,
+  BattleD20RollModifierDelta,
+  BattleD20RollModifierSkillFilter,
+  BattleMovableLight,
+  BattleMovableLightList,
+  BattleSpecialSpeedKind,
+  SpellAttackKind,
+  SpellConditionRepeatSave,
+} from "./execution-vocabulary.ts";
+import type {
+  BattleD20RollModifierKind,
+  MARKED_TARGET_FINDING_SKILLS,
+  SPELL_CONDITION_ABILITY_CHECK_ACTORS,
+  SPELL_CONDITION_ABILITY_CHECK_SUCCESS_ENDS,
+  DuplicateHitInterceptionDuplicateCount,
+  SelfTransformationNonNaturalWeaponModeKind,
+} from "../battle-reducer/domain-constants.ts";
+import type {
+  BattleEffectExecutionRef,
+  BattleProcedureExecutionRef,
+  BattleAreaId,
+  BattleLineDirectionId,
+  BattleObjectId,
+  BattleSpellEffectOccurrenceId,
+  BattleStatBlockExecutionScopeRef,
+  BattleTablePositionId,
+  CombatantId,
+} from "../identity.ts";
+import type { BattleSpellEffectLevel } from "../procedure-execution/spell-effect-level.ts";
+import type { SourcedSpellWeaponAttackOverrideTemplate as SpellWeaponAttackOverrideEffect } from "../procedure-execution/weapon-attack-override.ts";
+import type { BattleActiveEffectExpiration } from "./expiration.ts";
+export type {
+  BattleActiveEffectExpiration,
+  TurnAnchoredBattleActiveEffectExpiration,
+} from "./expiration.ts";
+import type { BattleActiveEffectSource } from "./source.ts";
+export type AreaSpellEffectHeightenedRepeatSaveRider = null | {
+  readonly kind: "heightenedSpellTargetDisadvantage";
+  readonly targetId: CombatantId;
+};
+export type CombatantOwnedSpellEffectHeightenedRepeatSaveRider = null | {
+  readonly kind: "heightenedSpellTargetDisadvantage";
+};
+export type BattleSpellEffectEarlyEnd =
+  | {
+      readonly kind: "targetDonsArmor";
+    }
+  | {
+      readonly kind: "concentrationBroken";
+    };
+export type BattleTargetDonsArmorEarlyEnd = Extract<
+  BattleSpellEffectEarlyEnd,
+  {
+    readonly kind: "targetDonsArmor";
+  }
+>;
+export type BattleConcentrationBrokenEarlyEnd = Extract<
+  BattleSpellEffectEarlyEnd,
+  {
+    readonly kind: "concentrationBroken";
+  }
+>;
+export type BattleEffectOccurrenceIdentity = {
+  readonly effectRef: BattleEffectExecutionRef;
+};
+/** Mechanical effect facts before Battle admission binds occurrence identity. */
+export type BattleEffectOccurrenceTemplate<E> = E extends unknown
+  ? Omit<E, keyof BattleEffectOccurrenceIdentity> & {
+      readonly [Key in keyof BattleEffectOccurrenceIdentity]?: never;
+    }
+  : never;
+export type BattleSpellEffectBase = BattleActiveEffectSource;
+export type SpellDamageZeroHitPointProtectionEffect = BattleSpellEffectBase & {
+  readonly kind: "spellDamageZeroHitPointProtection";
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    {
+      readonly kind: "duration";
+    }
+  >;
+  readonly spellCombiningKey: SpellCombiningKey;
+  readonly sourceSpellLevel: BattleSpellEffectLevel;
+};
+export type MarkedDamageRiderFindingAdvantage = {
+  readonly kind: "findingAdvantage";
+  readonly ability: "wis";
+  readonly skills: typeof MARKED_TARGET_FINDING_SKILLS;
+};
+export type MarkedDamageRiderAbilityCheckBehavior =
+  | {
+      readonly kind: "none";
+    }
+  | {
+      readonly kind: "abilityDisadvantage";
+      readonly ability: Ability;
+    }
+  | MarkedDamageRiderFindingAdvantage;
+export type BattleReplayAddressableEffect = BattleEffectOccurrenceIdentity;
+/** Mechanical spell facts before Battle admission binds occurrence identity. */
+export type BattleSpellActiveEffectTemplate<E extends BattleSpellEffectBase> =
+  E extends BattleSpellEffectBase
+    ? BattleEffectOccurrenceTemplate<Omit<E, "sourceProcedureRef">>
+    : never;
+/** Source-bound effect facts before Battle admission binds occurrence identity. */
+export type BattleSourcedActiveEffectTemplate<
+  E extends BattleActiveEffect & BattleActiveEffectSource,
+> = E extends BattleActiveEffect ? BattleEffectOccurrenceTemplate<E> : never;
+export type BattleShapeShiftReplacementFormFacts = {
+  readonly kind: "runtimeCreatureForm";
+  readonly creatureSize: Size;
+};
+export type SpellShapeShiftedFormActiveEffect = BattleSpellEffectBase & {
+  readonly kind: "spellShapeShiftedForm";
+  readonly sourceEffectId: BattleSpellEffectOccurrenceId;
+  readonly replacementForm: BattleShapeShiftReplacementFormFacts;
+  readonly expiresAt: BattleActiveEffectExpiration;
+};
+export type SpellCreatureSizeChangeDirection = "increase" | "decrease";
+export type SpellCreatureSizeChangeActiveEffect = BattleSpellEffectBase & {
+  readonly kind: "spellCreatureSizeChange";
+  readonly direction: SpellCreatureSizeChangeDirection;
+  readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+};
+export type ControlledVerticalSuspensionActiveEffect = BattleSpellEffectBase &
+  BattleReplayAddressableEffect & {
+    readonly kind: "controlledVerticalSuspension";
+    readonly altitudeFeet: MovementFeet;
+    readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+  };
+export type BattleUnitFeatureEffectBase = BattleActiveEffectSource;
+export type SpellConditionAbilityCheckSuccessEnd =
+  (typeof SPELL_CONDITION_ABILITY_CHECK_SUCCESS_ENDS)[number];
+export type SpellConditionAbilityCheckActor =
+  (typeof SPELL_CONDITION_ABILITY_CHECK_ACTORS)[number];
+export type CreatureTypeProtectionPreventedCondition = Extract<
+  Condition,
+  "charmed" | "frightened"
+>;
+export type BattlePossessionAttemptDisposition =
+  | {
+      readonly tag: "prevented";
+      readonly prevention: "creatureTypeProtection";
+      readonly sourceCombatantId: CombatantId;
+      readonly targetId: CombatantId;
+    }
+  | {
+      readonly tag: "unprevented";
+      readonly sourceCombatantId: CombatantId;
+      readonly targetId: CombatantId;
+    }
+  | {
+      readonly tag: "invalid";
+      readonly reason:
+        | "unknownSourceCombatant"
+        | "unknownSourceCreatureType"
+        | "unknownTargetCombatant";
+      readonly sourceCombatantId: CombatantId;
+      readonly targetId: CombatantId;
+    };
+export type SpellConditionEscape =
+  | {
+      readonly kind: "abilityCheck";
+      readonly ability: "str";
+      readonly skill: "athletics";
+      readonly allowedActor: SpellConditionAbilityCheckActor;
+      readonly successEnds: SpellConditionAbilityCheckSuccessEnd;
+    }
+  | {
+      readonly kind: "targetDamagedByCasterOrAlly";
+    };
+export type SpellTurnStartDamage = {
+  readonly expr: DiceExpr;
+  readonly damageType: DamageType;
+};
+export type SpellTurnEndDamage = {
+  readonly expr: DiceExpr;
+  readonly damageType: DamageType;
+};
+export type SpellTurnStartDamageSave = {
+  readonly ability: Ability;
+  readonly dc: DcSource;
+  readonly successEnds: "spell";
+};
+export type MarkedDamageRiderRetargetTiming = "sameTurn" | "laterTurn";
+export type BattleTurnAnchor = {
+  readonly actorId: CombatantId;
+  readonly round: RoundType;
+};
+export type MarkedDamageRiderTransferState =
+  | {
+      readonly kind: "awaitingTargetDrop";
+      readonly retargetTiming: MarkedDamageRiderRetargetTiming;
+    }
+  | {
+      readonly kind: "available";
+      readonly retargetTiming: "sameTurn";
+    }
+  | {
+      readonly kind: "availableAfterTurn";
+      readonly retargetTiming: "laterTurn";
+      readonly droppedOnTurn: BattleTurnAnchor;
+    };
+export type SelfTransformationNaturalWeaponFacts = {
+  readonly damage: {
+    readonly dice: 1;
+    readonly dieSize: DamageDieSize;
+    readonly damageTypeChoices: readonly [DamageType, ...DamageType[]];
+  };
+  readonly spellcastingAbilityModifier: AbilityModifier;
+  readonly attackBonus: AttackBonus;
+};
+export type SelfTransformationModeEffectPayload = {
+  readonly naturalWeaponFacts: SelfTransformationNaturalWeaponFacts;
+} & (
+  | {
+      readonly mode: SelfTransformationNonNaturalWeaponModeKind;
+    }
+  | {
+      readonly mode: "naturalWeapons";
+      readonly naturalWeaponDamageType: DamageType;
+    }
+);
+export type SpellCreatedHeldObjectState =
+  | {
+      readonly kind: "held";
+    }
+  | {
+      readonly kind: "notHeld";
+    };
+export type SpellCreatedHeldObjectActiveEffect = BattleSpellEffectBase &
+  BattleReplayAddressableEffect & {
+    readonly kind: "spellCreatedHeldObject";
+    readonly objectState: SpellCreatedHeldObjectState;
+    readonly light: {
+      readonly brightRadiusFeet: MovementFeet;
+      readonly dimAdditionalFeet: MovementFeet;
+    };
+    readonly attack: {
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: DamageType;
+      };
+      readonly attackKind: Extract<SpellAttackKind, "melee_spell_attack">;
+      readonly attackBonus: AttackBonus;
+    };
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      {
+        readonly kind: "concentration";
+      }
+    > & {
+      readonly durationTicks: ElapsedTimeTicks;
+    };
+  };
+export type SpellObjectContactDamageActiveEffect = BattleSpellEffectBase &
+  BattleReplayAddressableEffect & {
+    readonly kind: "spellObjectContactDamage";
+    readonly sourceSpellLevel: BattleSpellEffectLevel;
+    readonly objectId: BattleObjectId;
+    readonly rangeFeet: MovementFeet;
+    readonly damage: {
+      readonly expr: DiceExpr;
+      readonly damageType: DamageType;
+    };
+    readonly startedOn: BattleTurnAnchor;
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      {
+        readonly kind: "concentration";
+      }
+    > & {
+      readonly durationTicks: ElapsedTimeTicks;
+    };
+  };
+export type SpellSiphoningAttackActiveEffect = BattleSpellEffectBase &
+  BattleReplayAddressableEffect & {
+    readonly kind: "spellSiphoningAttack";
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      {
+        readonly kind: "concentration";
+      }
+    > & {
+      readonly durationTicks: ElapsedTimeTicks;
+    };
+  };
+export type SpatialMeleeSpellAttackProxyRepeatTargeting =
+  typeof import("./codecs.ts").SpatialMeleeSpellAttackProxyRepeatTargetingSchema.Type;
+export type SpellConcentrationOrStoredDurationExpiration =
+  | (Extract<
+      BattleActiveEffectExpiration,
+      {
+        readonly kind: "concentration";
+      }
+    > & {
+      readonly durationTicks: ElapsedTimeTicks;
+    })
+  | Extract<
+      BattleActiveEffectExpiration,
+      {
+        readonly kind: "duration";
+      }
+    >;
+export type SpatialMeleeSpellAttackProxyActiveEffect = BattleSpellEffectBase &
+  BattleReplayAddressableEffect & {
+    readonly kind: "spatialMeleeSpellAttackProxy";
+    readonly repeatTargeting: SpatialMeleeSpellAttackProxyRepeatTargeting;
+    readonly forcePositionId: BattleTablePositionId;
+    readonly startedOn: BattleTurnAnchor;
+    readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+  };
+/** The standard actions a spell can let its caster take as a Bonus Action while it lasts. */
+export declare const SPELL_BONUS_ACTION_STANDARD_ACTIONS: readonly [
+  "dash",
+  "disengage",
+];
+export type SpellBonusActionStandardAction =
+  (typeof SPELL_BONUS_ACTION_STANDARD_ACTIONS)[number];
+export declare const SPELL_TURN_START_DAMAGE_AND_SAVE_SOURCES: readonly [
+  "afterHitTimedDamageAndSave",
+  "turnBoundaryEffectLifecycle",
+];
+export type SpellTurnStartDamageAndSaveSource =
+  (typeof SPELL_TURN_START_DAMAGE_AND_SAVE_SOURCES)[number];
+export type GlyphDurableOccurrenceAnchor =
+  | {
+      readonly kind: "surface";
+      readonly areaId: BattleAreaId;
+    }
+  | {
+      readonly kind: "closeableObject";
+      readonly objectId: BattleObjectId;
+    };
+export type GlyphDurableOccurrenceRelease =
+  | {
+      readonly kind: "explosiveRune";
+      readonly damageType: DamageType;
+    }
+  | GlyphStoredSpellRelease;
+export type GlyphDurableOccurrenceActiveEffect = BattleSpellEffectBase & {
+  readonly kind: "glyphDurableOccurrence";
+  readonly sourceEffectId: BattleSpellEffectOccurrenceId;
+  readonly sourceSpellLevel: BattleSpellEffectLevel;
+  readonly release: GlyphDurableOccurrenceRelease;
+  readonly anchor: GlyphDurableOccurrenceAnchor;
+  readonly coveredAreaId: BattleAreaId;
+  readonly castLocationId: BattleTablePositionId;
+  readonly maxCoveredDiameterFeet: MovementFeet;
+  readonly notice: {
+    readonly ability: Extract<Ability, "wis">;
+    readonly skill: Extract<Skill, "perception">;
+    readonly dc: Extract<
+      DcSource,
+      {
+        readonly kind: "caster_spell_save_dc";
+      }
+    >;
+    readonly owner: "table_witnessed_glyph_notice";
+  };
+  readonly trigger: {
+    readonly occurrence: "table_witnessed_trigger_occurrence";
+    readonly activationFilter: "creature_type";
+    readonly nonTriggerExclusion: "password_or_other_condition";
+    readonly onTriggered: "spell_ends";
+  };
+  readonly movementInvalidation: {
+    readonly movedSubject: "inscribed_surface_or_object";
+    readonly distanceFrom: "cast_location";
+    readonly moreThanFeet: MovementFeet;
+    readonly outcome: "glyph_breaks_spell_ends_without_triggering";
+  };
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    {
+      readonly kind: "untilDispelled";
+    }
+  >;
+};
+export type ObjectContactPenaltyActiveEffect = BattleSpellEffectBase & {
+  readonly kind: "selfAttackRollAndAbilityCheckRollMode";
+  readonly sourceEffectRef: BattleEffectExecutionRef;
+  readonly mode: Extract<AttackRollMode, "disadvantage">;
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    {
+      readonly kind: "startOfTurn";
+    }
+  >;
+};
+/** A condition effect that ends only when it expires. */
+export type ConditionEffectExpiryEnd = {
+  readonly kind: "expiry";
+};
+/** A condition effect the creature, or another, can escape. */
+export type ConditionEffectEscapeEnd = {
+  readonly kind: "escape";
+  readonly escape: SpellConditionEscape;
+};
+/**
+ * Where a creature must be to shake another out of a condition effect: within
+ * 5 feet of it, or able to reach it physically.
+ */
+export type ConditionEffectShakerReach = "within5Feet" | "physicalReach";
+/** A condition effect that ends when the creature takes any damage. */
+export type ConditionEffectAnyDamageEnd = {
+  readonly kind: "anyDamage";
+};
+/**
+ * A condition effect that ends when the creature takes any damage, or when
+ * its source has the Incapacitated condition or dies.
+ */
+export type ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd = {
+  readonly kind: "anyDamageOrSourceIncapacitatedOrDead";
+};
+/**
+ * A condition effect that ends when the creature takes any damage, or when
+ * another creature takes an action to shake it out.
+ */
+export type ConditionEffectShakeEnd = {
+  readonly kind: "shake";
+  /** Where the creature that shakes it must be. */
+  readonly shakerReach: ConditionEffectShakerReach;
+  /** The one save still to come before the effect settles, if any. */
+  readonly followUpSave: ConditionEffectFollowUpSave | null;
+};
+/**
+ * A save a condition effect asks for once, at the end of a set turn: a
+ * success ends the effect, and a failure makes it give these other
+ * conditions for the rest of its duration.
+ */
+export type ConditionEffectFollowUpSave = {
+  readonly at: Extract<
+    BattleActiveEffectExpiration,
+    {
+      readonly kind: "endOfTurn";
+    }
+  >;
+  readonly save: SpellConditionRepeatSave;
+  readonly failedSaveConditions: ReadonlyNonEmptyArray<Condition>;
+};
+/** A condition effect that ends when the creature takes an action to end it. */
+export type ConditionEffectTargetActionEnd = {
+  readonly kind: "targetAction";
+};
+/** A condition effect the creature can save against again when a rule offers it. */
+export type ConditionEffectRepeatSaveEnd = {
+  readonly kind: "repeatSave";
+  readonly save: SpellConditionRepeatSave;
+};
+/** A condition effect that ends when the creature succeeds on a save at the end of its turn. */
+export type ConditionEffectEndTurnSaveEnd = {
+  readonly kind: "endTurnSave";
+  readonly save: SpellConditionRepeatSave;
+  readonly heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider;
+  /** Whether taking damage also offers the save, and with what roll mode. */
+  readonly damageSave: null | {
+    readonly rollMode: "advantage";
+  };
+};
+/**
+ * A condition effect whose end-of-turn saves are counted: enough successes
+ * end it, and enough failures lock it in for its duration.
+ */
+export type ConditionEffectCountedEndTurnSaveEnd = {
+  readonly kind: "countedEndTurnSave";
+  readonly save: SpellConditionRepeatSave;
+  readonly successes: number;
+  readonly failures: number;
+  readonly successThreshold: number;
+  readonly failureThreshold: number;
+  readonly savingThrowDisadvantageAbility: Ability;
+  readonly lockedIn: boolean;
+};
+/** How a condition effect ends before it expires. */
+export type ConditionEffectEnd =
+  | ConditionEffectExpiryEnd
+  | ConditionEffectEscapeEnd
+  | ConditionEffectAnyDamageEnd
+  | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
+  | ConditionEffectShakeEnd
+  | ConditionEffectTargetActionEnd
+  | ConditionEffectRepeatSaveEnd
+  | ConditionEffectEndTurnSaveEnd
+  | ConditionEffectCountedEndTurnSaveEnd;
+type ConditionActiveEffectFields = BattleActiveEffectSource &
+  BattleReplayAddressableEffect & {
+    readonly kind: "condition";
+    /** Damage the creature takes at the start of each of its turns. */
+    readonly turnStartDamage: SpellTurnStartDamage | null;
+    /** Limits what the creature can do on its turns. */
+    readonly turnRestriction:
+      | null
+      | {
+          readonly kind: "moveActionOrBonusAction";
+        }
+      | {
+          readonly kind: "cannotEndProneOnItself";
+        }
+      /**
+       * On each of its turns the creature moves as far from the effect's
+       * source as it can, and then its turn ends (Turn Undead).
+       */
+      | {
+          readonly kind: "moveAwayFromSource";
+        };
+    /** The linked Incapacitated and Speed 0 consequences of Charmed. */
+    readonly speed: null | {
+      readonly kind: "zeroWhileCharmed";
+    };
+  };
+/**
+ * An active effect that gives a creature one or more conditions until it
+ * expires or its ending clause ends it.
+ */
+export type ConditionActiveEffect = ConditionActiveEffectFields &
+  (
+    | {
+        readonly conditions: ReadonlyNonEmptyArray<Condition>;
+        readonly end:
+          | ConditionEffectExpiryEnd
+          | ConditionEffectEscapeEnd
+          | ConditionEffectAnyDamageEnd
+          | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
+          | ConditionEffectShakeEnd
+          | ConditionEffectEndTurnSaveEnd
+          | ConditionEffectCountedEndTurnSaveEnd;
+        readonly expiresAt: BattleActiveEffectExpiration;
+      }
+    | {
+        readonly conditions: ReadonlyNonEmptyArray<Condition>;
+        readonly end: ConditionEffectTargetActionEnd;
+        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+      }
+    | {
+        readonly conditions: readonly [
+          CreatureTypeProtectionPreventedCondition,
+        ];
+        readonly end: ConditionEffectRepeatSaveEnd;
+        readonly expiresAt: BattleActiveEffectExpiration;
+      }
+  );
+/** A condition effect whose ending clause is of one kind. */
+export type ConditionActiveEffectEndingBy<
+  End extends ConditionEffectEnd["kind"],
+> = ConditionActiveEffect extends infer Effect
+  ? Effect extends ConditionActiveEffect
+    ? Effect extends {
+        readonly end: infer EffectEnd;
+      }
+      ? EffectEnd extends {
+          readonly kind: End;
+        }
+        ? Omit<Effect, "end"> & {
+            readonly end: EffectEnd;
+          }
+        : never
+      : never
+    : never
+  : never;
+export type BattleActiveEffect = (
+  | (BattleUnitFeatureEffectBase & {
+      readonly kind: "bardicInspirationDie";
+      readonly dieSize: DamageDieSize;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "duration";
+        }
+      >;
+    })
+  | (BattleUnitFeatureEffectBase & {
+      readonly kind: "druidWildShapeForm";
+      readonly formScopeRef: BattleStatBlockExecutionScopeRef;
+      readonly formLimbs: WildShapeFormLimbObjectHandlingWitness;
+      readonly equipmentDisposition: readonly ActiveWildShapeEquipmentDisposition[];
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "duration";
+        }
+      >;
+    })
+  | (BattleUnitFeatureEffectBase & {
+      readonly kind: "paladinSacredWeapon";
+      readonly weaponItemId: BattleObjectId;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "duration";
+        }
+      >;
+    })
+  | (BattleActiveEffectSource &
+      BattleReplayAddressableEffect &
+      SpeedModifier & {
+        readonly kind: "speedModifier";
+      })
+  | (BattleSpellEffectBase & {
+      readonly kind: "specialSpeedGrant";
+      readonly expiresAt: BattleActiveEffectExpiration;
+    } & (
+        | {
+            readonly speedKind: Exclude<BattleSpecialSpeedKind, "fly">;
+            readonly speed: {
+              readonly kind: "equalToSpeed";
+            };
+            readonly hover: false;
+          }
+        | {
+            readonly speedKind: Extract<BattleSpecialSpeedKind, "fly">;
+            readonly speed: {
+              readonly kind: "fixed";
+              readonly speedFeet: MovementFeet;
+            };
+            readonly hover: true;
+          }
+      ))
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "selfTransformation";
+        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+      } & SelfTransformationModeEffectPayload)
+  | SpellShapeShiftedFormActiveEffect
+  | ControlledVerticalSuspensionActiveEffect
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "spellArmorClassBonus";
+        /** The spell that made it: castings of one spell don't combine. */
+        readonly spellCombiningKey: SpellCombiningKey;
+        readonly bonus: number;
+        readonly negatesRepeatedDamageAllocation: boolean;
+        readonly expiresAt: BattleActiveEffectExpiration;
+      })
+  | (BattleSpellEffectBase & {
+      readonly kind: "spellArmorClassFloor";
+      readonly floor: ArmorClass;
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "hitPointMaximumIncrease";
+      /** The spell that made it: castings of one spell don't combine. */
+      readonly spellCombiningKey: SpellCombiningKey;
+      readonly amount: number;
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "spellBaseArmorClass";
+      readonly base: ArmorClass;
+      readonly ability: "dex";
+    } & (
+        | {
+            readonly earlyEnds: readonly [BattleTargetDonsArmorEarlyEnd];
+            readonly expiresAt: Extract<
+              BattleActiveEffectExpiration,
+              {
+                readonly kind: "duration";
+              }
+            >;
+          }
+        | {
+            readonly earlyEnds: readonly [BattleConcentrationBrokenEarlyEnd];
+            readonly expiresAt: Extract<
+              BattleActiveEffectExpiration,
+              {
+                readonly kind: "concentration";
+              }
+            >;
+          }
+      ))
+  | ConditionActiveEffect
+  | (BattleSpellEffectBase & {
+      readonly kind: "abilityD20TestRollModeEndTurnSave";
+      readonly ability: Ability;
+      readonly mode: AttackRollMode;
+      readonly save: SpellConditionRepeatSave;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "concentration";
+        }
+      > & {
+        readonly durationTicks: ElapsedTimeTicks;
+      };
+    })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "possession";
+        readonly save: SpellConditionRepeatSave;
+        readonly expiresAt: BattleActiveEffectExpiration;
+      })
+  | (BattleSpellEffectBase & {
+      readonly kind: "saveGatedTurnConstraintBundle";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "concentration";
+        }
+      > & {
+        readonly durationTicks: ElapsedTimeTicks;
+      };
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "persistentAreaSaveCondition";
+      readonly areaId: BattleAreaId;
+      readonly heightenedSpellTargetDisadvantage: AreaSpellEffectHeightenedRepeatSaveRider;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "duration";
+        }
+      >;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "persistentAreaSaveConditionEscape";
+      readonly areaId: BattleAreaId;
+      readonly entrySavedThisTurn: readonly CombatantId[];
+      readonly startTurnSavedThisTurn: readonly CombatantId[];
+      readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "persistentAreaSaveComposite";
+      readonly areaId: BattleAreaId;
+      readonly savedThisTurn: readonly CombatantId[];
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "concentration";
+        }
+      > & {
+        readonly durationTicks: ElapsedTimeTicks;
+      };
+    })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "persistentAreaSaveDamage";
+        readonly lifecycle: "stationary";
+        readonly appearanceOccurrence: BattleTurnAnchor;
+        readonly areaId: BattleAreaId;
+        readonly savedThisTurn: readonly CombatantId[];
+        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+      })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "persistentAreaSaveDamage";
+        readonly lifecycle: "sourceTurnTranslation";
+        readonly appearanceOccurrence: BattleTurnAnchor;
+        readonly areaId: BattleAreaId;
+        readonly savedThisTurn: readonly CombatantId[];
+        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+      })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "persistentAreaSaveDamage";
+        readonly lifecycle: "originAttached";
+        /** The turn the spell was cast on: with its procedure, its casting. */
+        readonly castOn: BattleTurnAnchor;
+        readonly areaId: BattleAreaId;
+        readonly savedThisTurn: readonly CombatantId[];
+        readonly unaffectedCreatureIds: readonly CombatantId[];
+        readonly damageType: DamageType;
+        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+      })
+  | (BattleSpellEffectBase & {
+      readonly kind: "persistentAreaSaveDamage";
+      readonly lifecycle: "collisionReposition";
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
+      readonly areaId: BattleAreaId;
+      readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "areaMovementDistanceDamage";
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
+      readonly areaId: BattleAreaId;
+      readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "persistentAreaSaveDamage";
+      readonly lifecycle: "directedReposition";
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
+      readonly areaId: BattleAreaId;
+      readonly savedThisTurn: readonly CombatantId[];
+      readonly shapeShiftSuppressed: readonly CombatantId[];
+      readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "directionalPersistentArea";
+      readonly areaId: BattleAreaId;
+      readonly directionId: BattleLineDirectionId;
+      readonly heightenedSpellTargetDisadvantage: AreaSpellEffectHeightenedRepeatSaveRider;
+      readonly castTurn: BattleTurnAnchor;
+      readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "persistentAreaTrait";
+      readonly areaId: BattleAreaId;
+      readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "magicalDarknessPointOrigin";
+      readonly areaId: BattleAreaId;
+      readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "spellEmanationAura";
+      /** The turn the spell was cast on: its grants' damage is that casting's. */
+      readonly castOn: BattleTurnAnchor;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "concentration";
+        }
+      >;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "magicSuppressionEmanation";
+      readonly areaId: BattleAreaId;
+      readonly auraMembership: BattleMagicSuppressionEmanationMembership;
+      readonly suppressedOngoingSpellEffects: readonly BattleMagicSuppressionOngoingSpellEffectRef[];
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "concentration";
+        }
+      >;
+    })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "compelledNextTurnBehavior";
+        readonly option: BattleCompelledBehaviorOption;
+        readonly expiresAt: Extract<
+          BattleActiveEffectExpiration,
+          {
+            readonly kind: "endOfTurn";
+          }
+        >;
+      })
+  | (BattleSpellEffectBase & {
+      readonly kind: "spellTurnStartDamageAndSave";
+      readonly source: SpellTurnStartDamageAndSaveSource;
+      readonly damage: SpellTurnStartDamage;
+      readonly save: SpellTurnStartDamageSave;
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "spellTurnEndDamage";
+      readonly damage: SpellTurnEndDamage;
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "endOfTurn";
+        }
+      >;
+    })
+  | ((BattleSpellEffectBase | BattleUnitFeatureEffectBase) & {
+      readonly kind: "opportunityAttackDenied";
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | ((BattleSpellEffectBase | BattleUnitFeatureEffectBase) & {
+      readonly kind: "nextAttackRollBySelf";
+      readonly mode: AttackRollMode;
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleUnitFeatureEffectBase & {
+      readonly kind: "vexNextAttackRoll";
+      readonly targetId: CombatantId;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "endOfTurn";
+        }
+      >;
+    })
+  | ((BattleSpellEffectBase | BattleUnitFeatureEffectBase) & {
+      readonly kind: "nextAttackRollAgainstSelf";
+      readonly mode: AttackRollMode;
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "perceptionGatedAttackRollDefense";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "concentration";
+        }
+      >;
+    })
+  | SpellDamageZeroHitPointProtectionEffect
+  | (BattleSpellEffectBase & {
+      readonly kind: "duplicateHitInterception";
+      readonly remainingDuplicates: DuplicateHitInterceptionDuplicateCount;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "duration";
+        }
+      >;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "hitPointRegainPrevented";
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "invisibleBenefitDenied";
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "seeInvisibleAndEthereal";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "duration";
+        }
+      >;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "spellConcentrationDuration";
+      readonly expiresAt:
+        | (Extract<
+            BattleActiveEffectExpiration,
+            {
+              readonly kind: "concentration";
+            }
+          > & {
+            readonly durationTicks: ElapsedTimeTicks;
+          })
+        | Extract<
+            BattleActiveEffectExpiration,
+            {
+              readonly kind: "duration";
+            }
+          >;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "d20RollModifier";
+      /** The spell that made it: castings of one spell don't combine. */
+      readonly spellCombiningKey: SpellCombiningKey;
+      readonly on: readonly BattleD20RollModifierKind[];
+      readonly delta: BattleD20RollModifierDelta;
+      readonly skillFilter: BattleD20RollModifierSkillFilter;
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "abilityCheckRollMode";
+      readonly mode: AttackRollMode;
+      readonly ability: Ability;
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | SpellCreatureSizeChangeActiveEffect
+  | (BattleSpellEffectBase & {
+      readonly kind: "temporaryAbilityCheckRollMode";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "duration";
+        }
+      >;
+    })
+  | (BattleSpellEffectBase &
+      CreatureTypeProtectionPolicy & {
+        readonly kind: "creatureTypeProtection";
+        readonly expiresAt: BattleActiveEffectExpiration;
+      })
+  | (BattleSpellEffectBase & {
+      readonly kind: "conditionSavingThrowRollMode";
+      readonly condition: Condition;
+      readonly mode: "advantage";
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "savingThrowRollMode";
+        readonly ability: Ability;
+        readonly mode: "advantage";
+        readonly expiresAt: BattleActiveEffectExpiration;
+      })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "spellGrantedActionResource";
+        readonly restriction: AttackOnceOrDashDisengageHideUtilizeActionRestriction;
+        readonly expiresAt: BattleActiveEffectExpiration;
+      })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "spellEndTargetState";
+        /** The spell that made it: castings of one spell don't combine. */
+        readonly spellCombiningKey: SpellCombiningKey;
+        readonly condition: "incapacitated";
+        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+      })
+  | (BattleSpellEffectBase & {
+      readonly kind: "damageResistance";
+      readonly damageType: DamageType;
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "saveGatedTargetProjection";
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "afterHitDamageAndIllumination";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "concentration";
+        }
+      > & {
+        readonly durationTicks: ElapsedTimeTicks;
+      };
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "conditionImmunity";
+      readonly condition: Condition;
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "turnStartTemporaryHitPoints";
+      readonly amount: number;
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "spellDamageReduction";
+      readonly damageType: DamageType;
+      readonly amount: {
+        readonly dice: 1;
+        readonly dieSize: 4;
+      };
+      readonly usedThisTurn: boolean;
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "sourceDamageRollPenalty";
+      readonly amount: {
+        readonly dice: 1;
+        readonly dieSize: 8;
+      };
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "linkedDefenseResistanceDamageShare";
+        readonly expiresAt: Extract<
+          BattleActiveEffectExpiration,
+          {
+            readonly kind: "duration";
+          }
+        >;
+      })
+  | (BattleSpellEffectBase & {
+      readonly kind: "spellWeaponDamageRider";
+      /** The hits whose damage it adds to. */
+      readonly trigger: AttackOutcomeTrigger;
+      /** The turn the spell was cast on: its rider damage is that casting's. */
+      readonly castOn: BattleTurnAnchor;
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: DamageType;
+      };
+      readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | Omit<SpellWeaponAttackOverrideEffect, "effectRef">
+  | (BattleSpellEffectBase & {
+      readonly kind: "weaponAttackDamageEnhancement";
+      readonly holderCombatantId: CombatantId;
+      readonly weaponItemId: BattleObjectId;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "duration";
+        }
+      >;
+    })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "spellMarkedDamageRider";
+        readonly targetCombatantId: CombatantId;
+        /** The turn the spell was cast on; a transferred mark keeps it. */
+        readonly castOn: BattleTurnAnchor;
+        readonly transfer: MarkedDamageRiderTransferState;
+        readonly abilityCheckBehavior: MarkedDamageRiderAbilityCheckBehavior;
+        readonly damage: {
+          readonly expr: DiceExpr;
+          readonly damageType: DamageType;
+        };
+        readonly expiresAt: BattleActiveEffectExpiration;
+      })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "spellBonusActionStandardAction";
+        /** The standard action the spell lets its caster take as a Bonus Action. */
+        readonly action: SpellBonusActionStandardAction;
+        readonly expiresAt: Extract<
+          BattleActiveEffectExpiration,
+          {
+            readonly kind: "concentration";
+          }
+        >;
+      })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "fixedCostMovementReplacement";
+        readonly usedThisTurn: boolean;
+        readonly expiresAt: Extract<
+          BattleActiveEffectExpiration,
+          {
+            readonly kind: "duration";
+          }
+        >;
+      })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "grantedAreaSaveDamageAction";
+        readonly damageType: DamageType;
+        /** The turn the spell was cast on: with its procedure, its casting. */
+        readonly castOn: BattleTurnAnchor;
+        readonly expiresAt: Extract<
+          BattleActiveEffectExpiration,
+          {
+            readonly kind: "concentration";
+          }
+        > & {
+          readonly durationTicks: ElapsedTimeTicks;
+        };
+      })
+  | (BattleSpellEffectBase & {
+      readonly kind: "fallingCreatureMitigationReaction";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "duration";
+        }
+      >;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "targetingSaveInterdiction";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "duration";
+        }
+      >;
+    })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "heldLight";
+        readonly brightRadiusFeet: MovementFeet;
+        readonly dimAdditionalFeet: MovementFeet;
+        readonly expiresAt: BattleActiveEffectExpiration;
+      })
+  | SpellCreatedHeldObjectActiveEffect
+  | SpellObjectContactDamageActiveEffect
+  | SpellSiphoningAttackActiveEffect
+  | SpatialMeleeSpellAttackProxyActiveEffect
+  | GlyphDurableOccurrenceActiveEffect
+  | ObjectContactPenaltyActiveEffect
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "movableLightManifestation";
+        readonly expiresAt: Extract<
+          BattleActiveEffectExpiration,
+          {
+            readonly kind: "concentration";
+          }
+        > & {
+          readonly durationTicks: ElapsedTimeTicks;
+        };
+      } & (
+        | {
+            readonly form: "separateLights";
+            readonly lights: BattleMovableLightList;
+          }
+        | {
+            readonly form: "combinedMediumForm";
+            readonly light: BattleMovableLight;
+          }
+      ))
+  | (BattleReplayAddressableEffect & {
+      readonly kind: "spawnedCompanionSharedSenses";
+      readonly source: {
+        readonly kind: "companionSharedSenses";
+        readonly ownerId: CombatantId;
+        readonly companionId: CombatantId;
+      };
+      readonly sourceCombatantId: CombatantId;
+      readonly familiarId: CombatantId;
+      readonly canSeeThroughFamiliar: true;
+      readonly canHearThroughFamiliar: true;
+      readonly familiarSenses: readonly CreatureSense[];
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        {
+          readonly kind: "startOfTurn";
+        }
+      >;
+    })
+) &
+  BattleEffectOccurrenceIdentity;
+/** Canonical discriminants for durable active-effect occurrence metadata. */
+export declare const BATTLE_ACTIVE_EFFECT_KINDS: readonly [
+  "abilityCheckRollMode",
+  "abilityD20TestRollModeEndTurnSave",
+  "magicSuppressionEmanation",
+  "bardicInspirationDie",
+  "perceptionGatedAttackRollDefense",
+  "persistentAreaSaveDamage",
+  "compelledNextTurnBehavior",
+  "condition",
+  "conditionImmunity",
+  "conditionSavingThrowRollMode",
+  "creatureTypeProtection",
+  "d20RollModifier",
+  "damageResistance",
+  "movableLightManifestation",
+  "grantedAreaSaveDamageAction",
+  "druidWildShapeForm",
+  "saveGatedTargetProjection",
+  "fallingCreatureMitigationReaction",
+  "spawnedCompanionSharedSenses",
+  "persistentAreaTrait",
+  "glyphDurableOccurrence",
+  "persistentAreaSaveCondition",
+  "directionalPersistentArea",
+  "heldLight",
+  "hitPointMaximumIncrease",
+  "hitPointRegainPrevented",
+  "invisibleBenefitDenied",
+  "fixedCostMovementReplacement",
+  "magicalDarknessPointOrigin",
+  "duplicateHitInterception",
+  "spellDamageZeroHitPointProtection",
+  "spellEmanationAura",
+  "nextAttackRollAgainstSelf",
+  "nextAttackRollBySelf",
+  "vexNextAttackRoll",
+  "opportunityAttackDenied",
+  "paladinSacredWeapon",
+  "possession",
+  "targetingSaveInterdiction",
+  "savingThrowRollMode",
+  "seeInvisibleAndEthereal",
+  "selfAttackRollAndAbilityCheckRollMode",
+  "selfTransformation",
+  "afterHitDamageAndIllumination",
+  "persistentAreaSaveComposite",
+  "saveGatedTurnConstraintBundle",
+  "sourceDamageRollPenalty",
+  "specialSpeedGrant",
+  "speedModifier",
+  "spellArmorClassBonus",
+  "spellArmorClassFloor",
+  "spellBaseArmorClass",
+  "spellConcentrationDuration",
+  "spellCreatedHeldObject",
+  "spellCreatureSizeChange",
+  "spellDamageReduction",
+  "spellBonusActionStandardAction",
+  "spellEndTargetState",
+  "spellGrantedActionResource",
+  "controlledVerticalSuspension",
+  "weaponAttackDamageEnhancement",
+  "spellMarkedDamageRider",
+  "spellObjectContactDamage",
+  "spellShapeShiftedForm",
+  "spellTurnEndDamage",
+  "spellTurnStartDamageAndSave",
+  "spellWeaponAttackOverride",
+  "spellWeaponDamageRider",
+  "areaMovementDistanceDamage",
+  "spellSiphoningAttack",
+  "spatialMeleeSpellAttackProxy",
+  "temporaryAbilityCheckRollMode",
+  "turnStartTemporaryHitPoints",
+  "linkedDefenseResistanceDamageShare",
+  "persistentAreaSaveConditionEscape",
+];
+export type PersistentArmorSpellActiveEffect = Extract<
+  BattleActiveEffect,
+  {
+    readonly kind: "spellBaseArmorClass";
+    readonly earlyEnds: readonly [BattleTargetDonsArmorEarlyEnd];
+    readonly expiresAt: {
+      readonly kind: "duration";
+    };
+  }
+>;
+export type SpellMarkedDamageRider = Extract<
+  BattleActiveEffect,
+  {
+    readonly kind: "spellMarkedDamageRider";
+  }
+>;
+/**
+ * The extra damage a spell's Emanation adds to its caster's hit on a creature
+ * the table reports in it (Conjure Minor Elementals), with the damage type the
+ * caster chose for the attack.
+ */
+export type SpellEmanationTargetDamageRider = {
+  readonly kind: "spellEmanationTargetDamageRider";
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly sourceCombatantId: CombatantId;
+  /** The turn the Emanation's spell was cast on. */
+  readonly castOn: BattleTurnAnchor;
+  readonly targetCombatantId: CombatantId;
+  readonly damage: {
+    readonly expr: DiceExpr;
+    readonly damageType: DamageType;
+  };
+};
+/**
+ * A spell's extra damage on its caster's hit on one creature: the creature
+ * the spell marks (Hunter's Mark, Hex), or a creature in the spell's
+ * Emanation (Conjure Minor Elementals).
+ */
+export type SpellTargetDamageRider =
+  | SpellMarkedDamageRider
+  | SpellEmanationTargetDamageRider;
+export type DirectConditionSpellActiveEffectTemplate =
+  BattleSpellActiveEffectTemplate<
+    ConditionActiveEffectEndingBy<"targetAction">
+  >;
+/** A spell's Speed modifier effect, whose change is of one kind. */
+export type BattleSpellSpeedModifierEffect<
+  Change extends SpeedModifierChange["kind"],
+> = BattleActiveEffectSource &
+  BattleReplayAddressableEffect &
+  SpellSpeedModifier<
+    Extract<
+      SpeedModifierChange,
+      {
+        readonly kind: Change;
+      }
+    >
+  > & {
+    readonly kind: "speedModifier";
+  };
+/** A Spirit Guardians-shaped Emanation's active effect: a persistent save-damage area attached to its caster. */
+export type OriginAttachedPersistentAreaSaveDamageActiveEffect = Extract<
+  BattleActiveEffect,
+  {
+    readonly kind: "persistentAreaSaveDamage";
+    readonly lifecycle: "originAttached";
+  }
+>;

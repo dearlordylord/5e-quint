@@ -106,6 +106,7 @@ import {
   type SpellMechanicsBranchPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
+import { currentTurnAnchor } from "../spell-casting-turn.ts";
 
 type SpellHostedWeaponAttackResolveInput =
   SpellProcedureProfileResolveInput<SpellHostedWeaponAttackInvocation>;
@@ -1013,6 +1014,7 @@ function resolveSpellHostedWeaponAttack(
   );
   const hostedWeaponDamageAdditions =
     spellHostedWeaponAttackBonusDamageAdditions(
+      input.input.state,
       input.invocation,
       input.actorId,
     );
@@ -1112,6 +1114,7 @@ function spellHostedWeaponAttackForExecution(
 }
 
 function spellHostedWeaponAttackBonusDamageAdditions(
+  state: BattleState,
   invocation: BattleExecutableSpellInvocation<SpellHostedWeaponAttackInvocation>,
   actorId: CombatantId,
 ): ReadonlyNonEmptyArray<AttackSpellDamageAddition> | undefined {
@@ -1125,6 +1128,7 @@ function spellHostedWeaponAttackBonusDamageAdditions(
           sourceProcedure: "spellHostedWeaponAttack",
           sourceProcedureRef: invocation.sourceProcedureRef,
           sourceCombatantId: actorId,
+          castOn: currentTurnAnchor(state),
           damage,
         },
       ],

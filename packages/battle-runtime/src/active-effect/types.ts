@@ -784,6 +784,8 @@ export type BattleActiveEffect = (
       // An aura its caster's spell gives the members of its Emanation (Aura
       // of Life); the grants are the spell's execution facts.
       readonly kind: "spellEmanationAura";
+      /** The turn the spell was cast on: its grants' damage is that casting's. */
+      readonly castOn: BattleTurnAnchor;
       readonly expiresAt: Extract<
         BattleActiveEffectExpiration,
         { readonly kind: "concentration" }
@@ -1000,6 +1002,8 @@ export type BattleActiveEffect = (
       readonly kind: "spellWeaponDamageRider";
       /** The hits whose damage it adds to. */
       readonly trigger: AttackOutcomeTrigger;
+      /** The turn the spell was cast on: its rider damage is that casting's. */
+      readonly castOn: BattleTurnAnchor;
       readonly damage: {
         readonly expr: DiceExpr;
         readonly damageType: DamageType;
@@ -1020,6 +1024,8 @@ export type BattleActiveEffect = (
       BattleReplayAddressableEffect & {
         readonly kind: "spellMarkedDamageRider";
         readonly targetCombatantId: CombatantId;
+        /** The turn the spell was cast on; a transferred mark keeps it. */
+        readonly castOn: BattleTurnAnchor;
         readonly transfer: MarkedDamageRiderTransferState;
         readonly abilityCheckBehavior: MarkedDamageRiderAbilityCheckBehavior;
         readonly damage: {
@@ -1233,6 +1239,8 @@ export type SpellEmanationTargetDamageRider = {
   readonly kind: "spellEmanationTargetDamageRider";
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly sourceCombatantId: CombatantId;
+  /** The turn the Emanation's spell was cast on. */
+  readonly castOn: BattleTurnAnchor;
   readonly targetCombatantId: CombatantId;
   readonly damage: {
     readonly expr: DiceExpr;

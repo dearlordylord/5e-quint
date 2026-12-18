@@ -259,10 +259,8 @@ import {
   spellDamageWithRollAbilityModifiers,
   withSpellDamageRollAbilityModifierOptions,
 } from "./spell-damage-roll-ability-modifier.ts";
-import {
-  SEEKING_METAMAGIC_EFFECT_KIND,
-  type SpellMetamagicApplicationFact,
-} from "./metamagic-support.ts";
+import { type SpellMetamagicApplicationFact } from "./metamagic-support.ts";
+import { SEEKING_METAMAGIC_EFFECT_KIND } from "./metamagic-seeking-facts.ts";
 import {
   spellCastingTimeResourceForSpellCast,
   spendSpellCastMetamagicResources,

@@ -104,6 +104,7 @@ import {
   type SpellProcedureMechanicsFacts,
   type SpellProcedureMechanicsInspection,
 } from "./spell-mechanics-admission.ts";
+import { currentTurnAnchor } from "../spell-casting-turn.ts";
 
 type SpellEmanationAuraSpellInvocation = Extract<
   SupportedSpellInvocation,
@@ -764,6 +765,7 @@ function applySpellEmanationAuraEffect(
     kind: "spellEmanationAura" as const,
     sourceProcedureRef: invocation.sourceProcedureRef,
     sourceCombatantId: actorId,
+    castOn: currentTurnAnchor(state),
     expiresAt: invocation.expiresAt,
   } satisfies BattleSourcedEffectOccurrenceTemplate;
   const withAura = replaceTargetActiveEffect(

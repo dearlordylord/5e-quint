@@ -78,6 +78,8 @@ import { currentActorId } from "./creature-state-leaves.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
 import { spellAttackRange } from "../procedure-execution/spell-attack-kind.ts";
 import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
+import type { BattleTurnAnchor } from "../active-effect/types.ts";
+import type { LaterSpellDamageRollSource } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
   isCharacterBattleCreatureState,
   ongoingFeatureProfileForSourceKey,
@@ -596,7 +598,29 @@ export type AttackDamageComponent = {
   readonly damageType: DamageType;
   readonly operation?: "add" | "subtract";
   readonly minimumDamageTotal?: 1;
+  /**
+   * The casting whose own damage roll this is, when it is a spell's damage
+   * added to the attack (a smite's, Divine Favor's, Hex's): a modifier on
+   * "one damage roll of that spell" can go on it.
+   */
+  readonly spellDamageRoll?: LaterSpellDamageRollSource;
 };
+
+function spellDamageRollSource(rider: {
+  readonly sourceCombatantId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly castOn: BattleTurnAnchor | null;
+}): { readonly spellDamageRoll?: LaterSpellDamageRollSource } {
+  return rider.castOn === null
+    ? {}
+    : {
+        spellDamageRoll: {
+          sourceCombatantId: rider.sourceCombatantId,
+          sourceProcedureRef: rider.sourceProcedureRef,
+          castOn: rider.castOn,
+        },
+      };
+}
 
 export function attackDamageRiderDiceCount(
   profile: Extract<
@@ -1279,6 +1303,7 @@ export function attackDamageComponents(
     damageType: rider.damage.damageType,
     ...optionalProperty("operation", rider.operation),
     ...optionalProperty("minimumDamageTotal", rider.minimumDamageTotal),
+    ...spellDamageRollSource(rider),
   }));
   const markedRiderComponents = spellTargetDamageRiders.map((rider) => ({
     expr: {
@@ -1286,6 +1311,7 @@ export function attackDamageComponents(
       dice: critical ? rider.damage.expr.dice * 2 : rider.damage.expr.dice,
     },
     damageType: rider.damage.damageType,
+    ...spellDamageRollSource(rider),
   }));
   const baseComponents = Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, (weaponAttack) => {

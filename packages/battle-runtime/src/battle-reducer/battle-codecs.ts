@@ -95,6 +95,7 @@ import {
 } from "@dnd/surface/surface/schema";
 import {
   BattleActiveEffectExpirationSchema,
+  BattleTurnAnchorSchema,
   SpellTargetDamageRiderSchema,
   SpellWeaponDamageRiderSchema,
 } from "../active-effect/codecs.ts";
@@ -241,6 +242,7 @@ import {
   TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES,
 } from "../unit-feature-support.ts";
 import {
+  ATTACK_SPELL_DAMAGE_ADDITION_SOURCE_PROCEDURES,
   BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES,
   WEAPON_CHANGE_AFTER_ATTACK_STATES,
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
@@ -2234,6 +2236,34 @@ const SpellDamageRerollHoleOptionsFields = (() => {
   };
 })();
 
+/**
+ * A spell's damage on a weapon attack's damage roll: a lasting rider effect's
+ * (Divine Favor's), one a spell cast at the hit adds (a smite's), or a change
+ * to the attack's own damage (Enlarge/Reduce's).
+ */
+const SpellAttackDamageComponentFields = {
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  sourceCombatantId: CombatantId,
+  castOn: Schema.NullOr(BattleTurnAnchorSchema),
+  damage: Schema.Struct({
+    expr: DiceExprSchema,
+    damageType: DamageTypeSchema,
+  }),
+  operation: Schema.optionalKey(Schema.Literals(["add", "subtract"])),
+  minimumDamageTotal: Schema.optionalKey(Schema.Literal(1)),
+};
+const SpellAttackDamageComponentSchema = Schema.Union([
+  SpellWeaponDamageRiderSchema,
+  Schema.Struct({
+    ...SpellAttackDamageComponentFields,
+    kind: Schema.Literal("attackSpellDamageAddition"),
+    sourceProcedure: Schema.Literals(
+      ATTACK_SPELL_DAMAGE_ADDITION_SOURCE_PROCEDURES,
+    ),
+  }),
+  Schema.Struct(SpellAttackDamageComponentFields),
+]);
+
 const SpellDamageRollAbilityModifierHoleOptionsFields = (() => {
   const member = pairedBattleHoleNestedMember({
     procedureRef: BattleProcedureExecutionRef,
@@ -3470,7 +3500,7 @@ const BattleHolePayloadMembers = [
         ),
       ),
       spellWeaponDamageRiders: Schema.optionalKey(
-        Schema.Array(SpellWeaponDamageRiderSchema),
+        Schema.Array(SpellAttackDamageComponentSchema),
       ),
       spellTargetDamageRiders: Schema.optionalKey(
         Schema.Array(SpellTargetDamageRiderSchema),
@@ -3487,7 +3517,10 @@ const BattleHolePayloadMembers = [
         labeled: {},
         mechanical: { attack: MechanicalSupportedAttackActionOptionSchema },
       },
-      AttackDamageAbilityModifierChoiceHoleFields,
+      mergeBattleHoleFieldPairs(
+        AttackDamageAbilityModifierChoiceHoleFields,
+        SpellDamageRollAbilityModifierHoleOptionsFields,
+      ),
     ),
   ),
   pairedBattleHoleMemberWithFields(
@@ -9882,9 +9915,10 @@ function serializedBattleHoleExecutionReferences(
         ...(hole.attackDamageRiders ?? []).map((rider) =>
           owned(rider.procedureRef, rider.attackerId),
         ),
-        ...spellDamageRiderReferences(
-          hole.spellWeaponDamageRiders,
-          "spellWeaponDamageRider",
+        ...(hole.spellWeaponDamageRiders ?? []).flatMap((rider) =>
+          "effectRef" in rider
+            ? spellDamageRiderReferences([rider], "spellWeaponDamageRider")
+            : [owned(rider.sourceProcedureRef, rider.sourceCombatantId)],
         ),
         ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
         ...(hole.weaponDamageDiceRollChoiceProcedureRefs ?? []).map((ref) =>
@@ -9895,6 +9929,9 @@ function serializedBattleHoleExecutionReferences(
         ),
         ...(hole.attackDamageAbilityModifierChoice?.procedureRefs ?? []).map(
           (ref) => bound(ref),
+        ),
+        ...(hole.spellDamageRollAbilityModifiers ?? []).map((option) =>
+          bound(option.procedureRef),
         ),
       ]),
       Match.when({ kind: "rolledDice" }, () => []),

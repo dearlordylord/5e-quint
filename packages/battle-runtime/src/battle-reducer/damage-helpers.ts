@@ -87,6 +87,8 @@ import {
   statBlockAttackDamage,
 } from "./statblock-attacks.ts";
 import type { ResolvedAttackDamageAbilityModifierChoice } from "./attack-damage-ability-modifier-choice.ts";
+import { attackSpellDamageRollAbilityModifierAdditions } from "./attack-spell-damage-roll-ability-modifier.ts";
+import { additionAmountForGroup } from "./spell-damage-roll-ability-modifier.ts";
 import {
   type AttackDamageDieFloorChoiceFill,
   attackDamageDieFloorApplied,
@@ -298,6 +300,12 @@ export function attackDamageByType(
     attackProcedureRef,
     damageRoll.attackDamageDieFloorChoice,
   );
+  const spellDamageRollAdditions =
+    attackSpellDamageRollAbilityModifierAdditions(
+      state,
+      components,
+      damageRoll,
+    );
   const damageByType = damageRoll.value.reduce<ReadonlyMap<DamageType, number>>(
     (totals, group, index) => {
       const component = components[index];
@@ -324,7 +332,11 @@ export function attackDamageByType(
       if (component.operation === "subtract") {
         return totals;
       }
-      const unadjusted = diceTotal + (component.expr.flat ?? 0) + modifier;
+      const unadjusted =
+        diceTotal +
+        (component.expr.flat ?? 0) +
+        modifier +
+        additionAmountForGroup(spellDamageRollAdditions, index);
       return addDamageAmountForType(totals, component.damageType, unadjusted);
     },
     damageAmountByTypeEntriesToMap(

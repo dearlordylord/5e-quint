@@ -1075,8 +1075,13 @@ lasting spell's rolls on later turns (Heat Metal's repeated damage, Acid
 Arrow's end-of-turn damage, each save damage roll of Cloudkill's area, and
 each exhalation Dragon's Breath grants, though the creature it touched
 exhales), but only one: once a roll of the casting takes
-the modifier, its other rolls don't offer it. A readied spell counts when it
-is released. Empowered Evocation's Intelligence modifier ("one damage roll of
+the modifier, its other rolls don't offer it. A spell's damage added to a
+weapon attack's damage roll is a damage roll of that spell too (a smite's,
+Divine Favor's, Hex's, Conjure Minor Elementals' extra damage): one attack's
+damage roll may carry two castings' rolls, such as a smite's and Conjure Minor
+Elementals', each offering its own casting's modifier. A spell that makes the
+weapon attack (True Strike) doesn't take the modifier for the rolls of the
+other spells on it. A readied spell counts when it is released. Empowered Evocation's Intelligence modifier ("one damage roll of
 that spell") goes on the same rolls, its one use counted apart from Elemental
 Affinity's.
 
@@ -1091,7 +1096,8 @@ later turns. The model reads "that spell" as the casting: any one of its damage
 rolls, on its casting turn or later, with the damage type the spell then deals.
 
 [Offered modifiers and their resolution](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts);
-[each casting's use](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts).
+[each casting's use](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts);
+[a weapon attack's spell rolls](packages/battle-runtime/src/battle-reducer/attack-spell-damage-roll-ability-modifier.ts).
 
 ## A96: A turned creature moves as far as the table rules it can, then its turn ends
 

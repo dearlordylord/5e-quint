@@ -40,7 +40,7 @@
       "module/binding:battleInitializationLeafIssueFromStateIssue": 10
     },
     "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts": {
-      "module/binding:attackDamageHole": 11,
+      "module/binding:attackDamageHole": 10,
       "module/binding:martialArtsLoadoutEligible": 10,
       "module/binding:offHandAttackActionOptionsForActor": 12,
       "module/binding:weaponAttackWithActiveSacredWeapon": 13
@@ -320,7 +320,6 @@
       "module/binding:resolveControlledVerticalSuspension": 13
     },
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/marked-damage-rider.ts": {
-      "module/binding:applyMarkedDamageRiderSpellEffect": 9,
       "module/binding:resolveMarkedDamageRider": 17
     },
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/ongoing-spell-end.ts": {

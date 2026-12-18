@@ -3,6 +3,7 @@ import {
   stateWithCurrentInterruptFrame,
 } from "./retained-object-outcomes.ts";
 import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
+import { answersWeaponAttackDamageRollHole } from "./attack-damage-apply.ts";
 import { resolveHeldHealingPotion } from "./held-healing-potion.ts";
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
 import type { BattleBlindsight } from "../battle-state-execution.ts";
@@ -266,6 +267,17 @@ type OwnEffectEndingCommandSubject =
   | Parameters<typeof resolveEndOngoingFeatureCommand>[0]["subject"];
 
 /** A creature ending its own Concentration or ongoing feature, with no action. */
+/**
+ * The fills whose modifiers a cast records for its casting: a weapon attack's
+ * damage roll the spell hosts (True Strike's) records its spell rolls' uses
+ * for their own castings.
+ */
+function spellOwnDamageRollFills(
+  fills: readonly BattleFill[],
+): readonly BattleFill[] {
+  return fills.filter((fill) => !answersWeaponAttackDamageRollHole(fill));
+}
+
 function isOwnEffectEndingCommandSubject(
   subject: BattleSubject,
 ): subject is OwnEffectEndingCommandSubject {
@@ -1329,7 +1341,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
           },
           options.executionRegistry,
         ),
-        { subject, fills: input.fills },
+        { subject, fills: spellOwnDamageRollFills(input.fills) },
       );
     }
     if (subject.tag === "bonusActionSpell") {
@@ -1342,7 +1354,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
           },
           options.executionRegistry,
         ),
-        { subject, fills: input.fills },
+        { subject, fills: spellOwnDamageRollFills(input.fills) },
       );
     }
     if (subject.tag === "bonusActionDashSpell") {
@@ -1461,7 +1473,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
               actorId: subject.readiedSpellCasterId,
               procedureRef: subject.procedureRef,
             },
-            fills: input.fills,
+            fills: spellOwnDamageRollFills(input.fills),
           },
         );
       }

@@ -61,8 +61,6 @@ export const TWINNED_METAMAGIC_EFFECT_KIND =
   "effective_spell_level_increase_for_extra_target" satisfies CharacterBattleMetamagicEffectKind;
 export const EMPOWERED_METAMAGIC_EFFECT_KIND =
   "damage_dice_reroll" satisfies CharacterBattleMetamagicEffectKind;
-export const SEEKING_METAMAGIC_EFFECT_KIND =
-  "missed_spell_attack_reroll" satisfies CharacterBattleMetamagicEffectKind;
 
 export const QUICKENED_SPELL_METAMAGIC_SELECTION = [
   { effectKind: QUICKENED_METAMAGIC_EFFECT_KIND },

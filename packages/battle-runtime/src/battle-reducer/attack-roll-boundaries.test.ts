@@ -1,3 +1,4 @@
+import { ATTACK_SPELL_DAMAGE_ROLL_ABILITY_MODIFIERS_UNOFFERED } from "./attack-spell-damage-roll-ability-modifier.ts";
 import { describe, expect, test } from "vitest";
 import { DieRollResult } from "@dnd/shared/types";
 import { Schema } from "effect";
@@ -175,6 +176,8 @@ describe("attack-roll reducer boundaries", () => {
       spellTargetDamageRiders: [],
       ongoingDamageModifier: 0,
       damageDieFloorChoiceProcedureRefs: [damageDieFloorProcedureRef],
+      spellDamageRollAbilityModifierOffer:
+        ATTACK_SPELL_DAMAGE_ROLL_ABILITY_MODIFIERS_UNOFFERED,
     } as const;
     const decode = Schema.decodeUnknownSync(BattleHoleSchema, {
       onExcessProperty: "error",

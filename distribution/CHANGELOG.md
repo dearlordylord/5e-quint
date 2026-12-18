@@ -2,6 +2,24 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: a spell's damage on a weapon attack takes a spell damage roll
+  modifier. A weapon attack's damage roll hole (the attack's own, an
+  Opportunity Attack's, Cleave's or Horde Breaker's) now offers
+  `spellDamageRollAbilityModifiers` on each roll group that is a spell's own
+  damage: a smite's, Divine Favor's, Hex's or Hunter's Mark's, or Conjure
+  Minor Elementals' extra damage, when the caster's Elemental Affinity or
+  Empowered Evocation admits that spell. Each casting takes one modifier, on
+  this roll or a later one (a smite's burning). A spell that makes the attack
+  (True Strike) doesn't record the other spells' modifiers for its own
+  casting. The `spellWeaponDamageRider`, `spellMarkedDamageRider` and
+  `spellEmanationAura` effects and the `spellEmanationTargetDamageRider` gain
+  `castOn`, the turn the spell was cast on (a transferred mark keeps its
+  own), and a damage roll hole's `spellWeaponDamageRiders` entries gain
+  `castOn`, null for Enlarge/Reduce's change to the weapon's damage; saved
+  battles and Play Session continuations that hold one must be migrated by
+  hand. A spell attack's damage roll still offers the modifier only on the
+  spell's own roll, not on a Hex or Conjure Minor Elementals roll it carries.
+
 - Breaking: Conjure Minor Elementals. The spell is supported in battle as a
   15-foot Emanation the table reports creatures in, its caster only if it
   decides to be in it. Any attack the caster makes that hits a reported

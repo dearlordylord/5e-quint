@@ -91,6 +91,7 @@ import {
   LeveledSpellAccessSchema,
   LeveledSpellInvocationResourceSchema,
 } from "../codec-building-blocks.ts";
+import { currentTurnAnchor } from "../spell-casting-turn.ts";
 
 type WeaponDamageRiderInvocation = Extract<
   SupportedSpellInvocation,
@@ -1199,6 +1200,7 @@ function resolveWeaponDamageRider(
     {
       ...input.invocation.activeEffect,
       sourceProcedureRef: input.invocation.sourceProcedureRef,
+      castOn: currentTurnAnchor(input.input.state),
     },
   );
   const resourced = spendSpellCastResources({

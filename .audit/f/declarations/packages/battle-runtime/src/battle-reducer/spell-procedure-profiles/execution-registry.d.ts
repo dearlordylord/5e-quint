@@ -1,0 +1,59 @@
+import type {
+  BattleActDiscoveryCandidate,
+  BattleResolutionResult,
+  BattleState,
+} from "../../battle-state-execution.ts";
+import type {
+  BattleSpellProcedureExecution,
+  BattleSpellProcedureKey,
+  SpellProcedureExecutionsOf,
+} from "../../character-execution.ts";
+import type { CombatantId } from "../../identity.ts";
+import type {
+  GlyphStoredSpellReleaseExecutionInput,
+  ReleaseGlyphStoredSpellResult,
+} from "../../glyph-durable-occurrence-execution-types.ts";
+import type { SpellProcedureExecutionCodec } from "./execution-schema-contract.ts";
+import type {
+  SpellProcedureExecutionResolution,
+  StoredGlyphSpellProcedureResolution,
+} from "./resolution-contract.ts";
+export type { SpellProcedureExecutionResolution } from "./resolution-contract.ts";
+export type RegisteredSpellProcedure = BattleSpellProcedureKey;
+export type RegisteredSpellProcedureExecution<
+  Procedure extends RegisteredSpellProcedure,
+> = {
+  readonly procedure: Procedure;
+  readonly executionSchema: SpellProcedureExecutionCodec<Procedure>;
+  readonly discoverCastAct: (
+    state: BattleState,
+    actorId: CombatantId,
+    invocation: BattleSpellProcedureExecution<
+      SpellProcedureExecutionsOf<Procedure>
+    >,
+  ) => readonly BattleActDiscoveryCandidate[];
+  readonly resolve: (
+    resolution: SpellProcedureExecutionResolution<Procedure>,
+  ) => BattleResolutionResult;
+};
+export type SpellProcedureExecutionRegistry = {
+  readonly executionFor: <Procedure extends RegisteredSpellProcedure>(
+    procedure: Procedure,
+  ) => RegisteredSpellProcedureExecution<Procedure>;
+  readonly resolveStoredGlyph: (
+    resolution: StoredGlyphSpellProcedureResolution,
+  ) => BattleResolutionResult;
+  readonly releaseStoredGlyph: (
+    input: GlyphStoredSpellReleaseExecutionInput,
+  ) => ReleaseGlyphStoredSpellResult;
+};
+export declare function spellProcedureExecutionFor<
+  Procedure extends RegisteredSpellProcedure,
+>(
+  registry: SpellProcedureExecutionRegistry,
+  procedure: Procedure,
+): RegisteredSpellProcedureExecution<Procedure>;
+export declare function resolveStoredGlyphSpellProcedure(
+  registry: SpellProcedureExecutionRegistry,
+  resolution: StoredGlyphSpellProcedureResolution,
+): BattleResolutionResult;

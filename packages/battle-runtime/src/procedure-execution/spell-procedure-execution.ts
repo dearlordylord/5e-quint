@@ -1657,7 +1657,11 @@ export type WeaponDamageRiderSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
     readonly actionCost: "magicAction" | "bonusAction";
-    readonly activeEffect: SpellActiveEffectTemplate<"spellWeaponDamageRider">;
+    /** The rider's facts; the casting's turn is bound when it is cast. */
+    readonly activeEffect: Omit<
+      SpellActiveEffectTemplate<"spellWeaponDamageRider">,
+      "castOn"
+    >;
     readonly procedure: "weaponDamageRider";
     readonly resource: LeveledSpellInvocationResource;
   };

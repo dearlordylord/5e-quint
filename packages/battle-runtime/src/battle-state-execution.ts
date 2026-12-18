@@ -3636,8 +3636,12 @@ type WeaponDamageRiderSpellInvocationShape = {
   readonly procedure: "weaponDamageRider";
   readonly spell: BattleSpellAdmissionSource;
   readonly actionCost: "magicAction" | "bonusAction";
-  readonly activeEffect: BattleSpellActiveEffectTemplate<
-    Extract<BattleActiveEffect, { readonly kind: "spellWeaponDamageRider" }>
+  /** The rider's facts; the casting's turn is bound when it is cast. */
+  readonly activeEffect: Omit<
+    BattleSpellActiveEffectTemplate<
+      Extract<BattleActiveEffect, { readonly kind: "spellWeaponDamageRider" }>
+    >,
+    "castOn"
   >;
 };
 export type WeaponDamageRiderSpellInvocation =
@@ -5016,6 +5020,13 @@ export type SpellWeaponDamageRider = Extract<
 export type SpellAttackDamageComponent = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly sourceCombatantId: CombatantId;
+  /**
+   * The turn the spell was cast on, when this is the spell's own damage (a
+   * smite's, Divine Favor's), so a modifier on "one damage roll of that
+   * spell" can name the casting; null when the spell changes the attack's own
+   * damage instead (Enlarge/Reduce's 1d4).
+   */
+  readonly castOn: BattleTurnAnchor | null;
   readonly damage: {
     readonly expr: DiceExpr;
     readonly damageType: DamageType;
@@ -5023,13 +5034,16 @@ export type SpellAttackDamageComponent = {
   readonly operation?: "add" | "subtract";
   readonly minimumDamageTotal?: 1;
 };
+/** The spell procedures whose damage joins the hit's damage roll. */
+export const ATTACK_SPELL_DAMAGE_ADDITION_SOURCE_PROCEDURES = [
+  "afterHitDamage",
+  "afterHitTimedDamageAndSave",
+  "afterHitDamageAndIllumination",
+  "spellHostedWeaponAttack",
+] as const;
 export type AttackSpellDamageAddition = SpellAttackDamageComponent & {
   readonly kind: "attackSpellDamageAddition";
-  readonly sourceProcedure:
-    | "afterHitDamage"
-    | "afterHitTimedDamageAndSave"
-    | "afterHitDamageAndIllumination"
-    | "spellHostedWeaponAttack";
+  readonly sourceProcedure: (typeof ATTACK_SPELL_DAMAGE_ADDITION_SOURCE_PROCEDURES)[number];
 };
 export type {
   MarkedDamageRiderAbilityCheckBehavior,
@@ -6813,6 +6827,11 @@ export type BattleDamageRollHole = Extract<
   readonly weaponDamageDiceRollChoiceProcedureRefs?: readonly BattleProcedureExecutionRef[];
   readonly attackDamageDieFloorChoiceProcedureRefs?: AttackDamageDieFloorChoiceProcedureRefs;
   readonly attackDamageAbilityModifierChoice?: AttackDamageAbilityModifierChoice;
+  /**
+   * The ability modifiers the casters' features can add to the roll groups
+   * that are a spell's own damage (a smite's, Divine Favor's, Hex's).
+   */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
 };
 type BattleSpellDamageRollContext = Extract<
   RuntimeHole & { readonly label: string },

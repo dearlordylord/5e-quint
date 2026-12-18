@@ -473,6 +473,7 @@ function codecFixture() {
           kind: "spellMarkedDamageRider",
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
+          castOn: { actorId: wizardId, round: Round(1) },
           targetCombatantId: skeletonId,
           transfer: { kind: "available", retargetTiming: "sameTurn" },
           abilityCheckBehavior: { kind: "none" },

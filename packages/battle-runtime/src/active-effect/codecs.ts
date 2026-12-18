@@ -57,6 +57,12 @@ function exactSchema<Expected>() {
   ): Schema.Codec<Actual, Encoded, never, never> => schema;
 }
 
+/** The turn a spell was cast on: its caster's turn and the round. */
+export const BattleTurnAnchorSchema = Schema.Struct({
+  actorId: CombatantId,
+  round: BattleRoundSchema,
+});
+
 export const MarkedDamageRiderTransferStateSchema =
   exactSchema<MarkedDamageRiderTransferState>()(
     Schema.Union([
@@ -138,6 +144,7 @@ export const SpellWeaponDamageRiderSchema =
     Schema.Struct({
       sourceProcedureRef: BattleProcedureExecutionRef,
       effectRef: BattleEffectExecutionRef,
+      castOn: BattleTurnAnchorSchema,
       ...SpellWeaponDamageRiderMechanicalFields,
     }),
   );
@@ -182,6 +189,7 @@ export const SpellMarkedDamageRiderSchema =
     Schema.Struct({
       sourceProcedureRef: BattleProcedureExecutionRef,
       effectRef: BattleEffectExecutionRef,
+      castOn: BattleTurnAnchorSchema,
       ...SpellMarkedDamageRiderMechanicalFields,
     }),
   );
@@ -192,6 +200,7 @@ export const SpellEmanationTargetDamageRiderSchema =
       kind: Schema.Literal("spellEmanationTargetDamageRider"),
       sourceProcedureRef: BattleProcedureExecutionRef,
       sourceCombatantId: CombatantId,
+      castOn: BattleTurnAnchorSchema,
       targetCombatantId: CombatantId,
       damage: Schema.Struct({
         expr: DiceExprSchema,

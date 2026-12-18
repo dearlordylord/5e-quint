@@ -132,6 +132,7 @@ function spellEmanationTargetDamagePick(
       kind: "spellEmanationTargetDamageRider",
       sourceProcedureRef: occurrence.aura.auraRef,
       sourceCombatantId: occurrence.aura.originId,
+      castOn: occurrence.source.castOn,
       targetCombatantId: input.targetId,
       damage: { expr: occurrence.grant.damage.expr, damageType: fill.value },
     },

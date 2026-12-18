@@ -26,6 +26,7 @@ import type { Condition, DamageType } from "@dnd/shared/types";
 import type { CreatureType } from "@dnd/shared/game-facts";
 import type { MovementFeet, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
+import type { BattleTurnAnchor } from "../active-effect/types.ts";
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import type {
   BattleActiveEffect,
@@ -86,6 +87,8 @@ export type BattleEmanationAuraSource =
       readonly kind: "spellArea";
       readonly origin: SpellEmanationAuraOriginRole;
       readonly unaffectedCreatureIds: readonly CombatantId[];
+      /** The turn the spell was cast on. */
+      readonly castOn: BattleTurnAnchor;
     };
 
 /**
@@ -194,6 +197,7 @@ function slowingSpellEmanationAuraOf(
         kind: "spellArea" as const,
         origin: "unaffected" as const,
         unaffectedCreatureIds: bound.effect.unaffectedCreatureIds,
+        castOn: bound.effect.castOn,
       },
       radiusFeet: bound.facts.targeting.radiusFeet,
       memberGrants: [
@@ -231,6 +235,7 @@ function grantingSpellEmanationAuraOf(
         kind: "spellArea",
         origin: facts.originRole,
         unaffectedCreatureIds: [],
+        castOn: effect.castOn,
       },
       radiusFeet: facts.targeting.radiusFeet,
       memberGrants: [first, ...rest],
@@ -450,6 +455,11 @@ export type SpellAuraGrantOccurrence<
   Kind extends SpellEmanationAuraMemberGrant["kind"],
 > = {
   readonly aura: BattleEmanationAuraOccurrence;
+  /** The spell's Emanation the grant comes from. */
+  readonly source: Extract<
+    BattleEmanationAuraSource,
+    { readonly kind: "spellArea" }
+  >;
   readonly grant: SpellAuraGrant<Kind>;
 };
 
@@ -465,11 +475,14 @@ function spellAuraGrantOccurrencesBenefiting<
 ): readonly SpellAuraGrantOccurrence<Kind>[] {
   return emanationAurasBenefiting(state, creatureId)
     .filter((aura) => emanationAuraIsActive(state, aura) && reaches(aura))
-    .flatMap((aura) =>
-      aura.memberGrants
-        .filter((grant) => isSpellAuraGrant(grant, kind))
-        .map((grant) => ({ aura, grant })),
-    );
+    .flatMap((aura) => {
+      const source = aura.source;
+      return source.kind === "spellArea"
+        ? aura.memberGrants
+            .filter((grant) => isSpellAuraGrant(grant, kind))
+            .map((grant) => ({ aura, source, grant }))
+        : [];
+    });
 }
 
 // The spell grants of this kind the creature gains from the active auras it

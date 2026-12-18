@@ -11,7 +11,7 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleObjectId } from "./identity.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { classLevel, PositiveInteger } from "@dnd/shared/types";
+import { classLevel, PositiveInteger, Round } from "@dnd/shared/types";
 import { Match, Result } from "effect";
 import {
   startBattleRight,
@@ -492,6 +492,7 @@ describe("battle runtime: attack rolls and damage", () => {
         "synthetic-statblock-mark-source",
       ),
       sourceCombatantId: fighterId,
+      castOn: { actorId: fighterId, round: Round(1) },
       targetCombatantId: goblinId,
       transfer: { kind: "awaitingTargetDrop", retargetTiming: "sameTurn" },
       abilityCheckBehavior: { kind: "none" },
@@ -513,12 +514,18 @@ describe("battle runtime: attack rolls and damage", () => {
     expect(criticalComponents).toContainEqual({
       expr: { dice: 2, dieSize: 6 },
       damageType: "fire",
+      spellDamageRoll: {
+        sourceCombatantId: markedRider.sourceCombatantId,
+        sourceProcedureRef: markedRider.sourceProcedureRef,
+        castOn: markedRider.castOn,
+      },
     });
     const subtractingRider: SpellAttackDamageComponent = {
       sourceProcedureRef: battleProcedureExecutionRefForTest(
         "synthetic-statblock-subtraction",
       ),
       sourceCombatantId: fighterId,
+      castOn: null,
       damage: { expr: { dice: 1, dieSize: 6 }, damageType: "fire" },
       operation: "subtract",
     };
@@ -865,6 +872,7 @@ describe("battle runtime: attack rolls and damage", () => {
         "synthetic-reduce-size-rider",
       ),
       sourceCombatantId: fighterId,
+      castOn: null,
       damage: { expr: { dice: 1, dieSize: 4 }, damageType: "slashing" },
       operation: "subtract",
       minimumDamageTotal: 1,

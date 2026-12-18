@@ -103,8 +103,19 @@ import {
   attackAbilityAndDamageTypeOptions,
   characterWeaponAttackDeliveryOptions,
   attackCanCarryKnockOutChoice,
+  attackDamageComponents,
   weaponAttackDamageExpression,
 } from "./statblock-attacks.ts";
+import {
+  ATTACK_SPELL_DAMAGE_ROLL_ABILITY_MODIFIERS_UNOFFERED,
+  type AttackSpellDamageRollAbilityModifierOffer,
+  attackSpellDamageRollAbilityModifierOptions,
+} from "./attack-spell-damage-roll-ability-modifier.ts";
+import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
+import {
+  HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
+  WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID,
+} from "./domain-constants.ts";
 import { activeSelfTransformationNaturalWeaponsEffect } from "./spells-active-effects.ts";
 import { scoreModifier } from "./domain-helpers.ts";
 import { statBlockAttackActionOptions } from "./statblock.ts";
@@ -145,6 +156,7 @@ export function attackDamageHole(
   ongoingDamageModifier = 0,
   weaponDamageDiceRollChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
   eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
+  spellDamageRollAbilityModifierOffer: AttackSpellDamageRollAbilityModifierOffer = ATTACK_SPELL_DAMAGE_ROLL_ABILITY_MODIFIERS_UNOFFERED,
 ): BattleDamageRollHole {
   const expression = weaponAttackDamageExpression(
     attack,
@@ -159,56 +171,79 @@ export function attackDamageHole(
   const damageDieFloorProcedureRefs = attackDamageDieFloorChoiceProcedureRefs(
     eligibleAttackDamageDieFloorChoiceProcedureRefs,
   );
-  return {
-    kind: "rolledDice",
-    holeId: attackDamageHoleId(
-      attack,
+  const spellDamageRollAbilityModifiers =
+    attackSpellDamageRollAbilityModifierOptions(
+      spellDamageRollAbilityModifierOffer,
+      attackDamageComponents(
+        attack,
+        critical,
+        attackRoll,
+        attackDamageRiders,
+        spellWeaponDamageRiders,
+        spellTargetDamageRiders,
+      ),
+    );
+  return withSpellDamageRollAbilityModifierOptions<BattleDamageRollHole>(
+    {
+      kind: "rolledDice",
+      holeId: attackDamageHoleId(
+        attack,
+        critical,
+        attackRoll,
+        spellWeaponDamageRiders,
+        spellTargetDamageRiders,
+        ongoingDamageModifier,
+      ),
+      holeInstanceKey: holeInstanceKey(
+        `battle:attack:damage-result:${expression}`,
+      ),
+      label: `${name} damage (${expression})`,
+      attack: unboundAttackActionOption(attack),
       critical,
-      attackRoll,
-      spellWeaponDamageRiders,
-      spellTargetDamageRiders,
-      ongoingDamageModifier,
-    ),
-    holeInstanceKey: holeInstanceKey(
-      `battle:attack:damage-result:${expression}`,
-    ),
-    label: `${name} damage (${expression})`,
-    attack: unboundAttackActionOption(attack),
-    critical,
-    damageDice: attackDamageDiceRequest({
-      attack,
-      critical,
-      ...optionalProperty("attackRoll", attackRoll),
-      attackDamageRiders,
-      spellWeaponDamageRiders,
-      spellTargetDamageRiders,
-    }),
-    ...nonEmptyArrayProperty("attackDamageRiders", attackDamageRiders),
-    ...nonEmptyArrayProperty(
-      "spellWeaponDamageRiders",
-      spellWeaponDamageRiders,
-    ),
-    ...nonEmptyArrayProperty(
-      "spellTargetDamageRiders",
-      spellTargetDamageRiders,
-    ),
-    ...nonEmptyArrayProperty(
-      "weaponDamageDiceRollChoiceProcedureRefs",
-      weaponDamageDiceRollChoiceProcedureRefs,
-    ),
-    ...(damageDieFloorProcedureRefs === null
-      ? {}
-      : {
-          attackDamageDieFloorChoiceProcedureRefs: damageDieFloorProcedureRefs,
-        }),
-    ...(attack.kind !== "weapon" ||
+      damageDice: attackDamageDiceRequest({
+        attack,
+        critical,
+        ...optionalProperty("attackRoll", attackRoll),
+        attackDamageRiders,
+        spellWeaponDamageRiders,
+        spellTargetDamageRiders,
+      }),
+      ...nonEmptyArrayProperty("attackDamageRiders", attackDamageRiders),
+      ...nonEmptyArrayProperty(
+        "spellWeaponDamageRiders",
+        spellWeaponDamageRiders,
+      ),
+      ...nonEmptyArrayProperty(
+        "spellTargetDamageRiders",
+        spellTargetDamageRiders,
+      ),
+      ...nonEmptyArrayProperty(
+        "weaponDamageDiceRollChoiceProcedureRefs",
+        weaponDamageDiceRollChoiceProcedureRefs,
+      ),
+      ...(damageDieFloorProcedureRefs === null
+        ? {}
+        : {
+            attackDamageDieFloorChoiceProcedureRefs:
+              damageDieFloorProcedureRefs,
+          }),
+      ...attackDamageAbilityModifierChoiceProperty(attack),
+    },
+    spellDamageRollAbilityModifiers,
+  );
+}
+
+/** The weapon attack's choice of ability modifier for its damage, if any. */
+function attackDamageAbilityModifierChoiceProperty(
+  attack: SupportedAttackActionOption,
+): Pick<BattleDamageRollHole, "attackDamageAbilityModifierChoice"> {
+  return attack.kind !== "weapon" ||
     attack.attackDamageAbilityModifierChoice === undefined
-      ? {}
-      : {
-          attackDamageAbilityModifierChoice:
-            attack.attackDamageAbilityModifierChoice,
-        }),
-  };
+    ? {}
+    : {
+        attackDamageAbilityModifierChoice:
+          attack.attackDamageAbilityModifierChoice,
+      };
 }
 
 export function attackDamageDispositionHole(input: {
@@ -415,6 +450,23 @@ export function zeroHitPointReplacementChoices(
   );
 }
 
+const ATTACK_DAMAGE_HOLE_ID_PREFIX = "battle:attack:damage-result:";
+
+/**
+ * Whether a fill answers a weapon attack's damage roll hole, the attack's own
+ * or a follow-up attack's (Cleave's, Horde Breaker's): its spell rolls'
+ * modifier uses are recorded for their own castings, not for a spell that
+ * hosts the attack (True Strike).
+ */
+export function answersWeaponAttackDamageRollHole(fill: BattleFill): boolean {
+  return (
+    fill.kind === "rolledDice" &&
+    (fill.holeId.startsWith(ATTACK_DAMAGE_HOLE_ID_PREFIX) ||
+      fill.holeId === WEAPON_MASTERY_CLEAVE_DAMAGE_HOLE_ID ||
+      fill.holeId === HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID)
+  );
+}
+
 export function attackDamageHoleId(
   attack: SupportedAttackActionOption,
   critical = false,
@@ -424,7 +476,7 @@ export function attackDamageHoleId(
   ongoingDamageModifier = 0,
 ): BattleHoleId {
   return holeId(
-    `battle:attack:damage-result:${weaponAttackDamageExpression(
+    `${ATTACK_DAMAGE_HOLE_ID_PREFIX}${weaponAttackDamageExpression(
       attack,
       critical,
       attackRoll,
