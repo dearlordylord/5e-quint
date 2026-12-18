@@ -8,33 +8,36 @@ import {
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import type { Ability } from "@dnd/surface/surface/types";
+import { Match } from "effect";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 
 import type {
   BattleCreatureState,
   BattleRolledDiceFill,
 } from "../battle-state-execution.ts";
-import { spellDamageRollAbilityModifierBindings } from "../character-execution-queries.ts";
+import {
+  spellDamageRollAbilityModifierBindings,
+  type SpellDamageRollAbilityModifier,
+} from "../character-execution-queries.ts";
 import type { RuntimeSpellProcedureExecution as RuntimeSpellProcedure } from "../character-execution.ts";
 import type { BattleProcedureExecutionRef } from "../identity.ts";
+import type { SpellRuleExecutionFacts } from "../procedure-execution/spell-rule-facts.ts";
 import { spellDamageRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 
 /**
  * A feature's ability modifier the caster can add to one damage roll of a
- * spell they cast that deals the feature's damage type: "you can add your
+ * spell they cast that the feature's filter admits: "you can add your
  * Charisma modifier to one damage roll of that spell" (SRD 5.2.1 classes.md:
- * Elemental Affinity). The spell's damage roll is the hole's rolled dice group
- * at `groupIndex`; any of the spell's own damage rolls qualifies once the
- * spell deals the type, so Ice Storm offers its Bludgeoning roll as well as
- * its Cold roll.
+ * Elemental Affinity; Empowered Evocation for Intelligence). The spell's
+ * damage roll is the hole's rolled dice group at `groupIndex`; any of the
+ * spell's own damage rolls qualifies once the filter admits the spell, so Ice
+ * Storm offers its Bludgeoning roll as well as its Cold roll.
  */
 export type BattleSpellDamageRollAbilityModifierOption = {
   readonly procedureRef: BattleProcedureExecutionRef;
   readonly groupIndex: Index;
   readonly label: string;
   readonly ability: Ability;
-  /** The feature's damage type, which the spell deals. */
-  readonly damageType: DamageType;
   readonly abilityModifier: AbilityModifier;
 };
 
@@ -62,15 +65,46 @@ export function spellDamageRollAbilityModifierUnsupportedIssue(
     : SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE;
 }
 
+/** The spell facts a modifier's filter reads: its school and casting source. */
+export type SpellDamageRollAbilityModifierSpellFacts = Pick<
+  SpellRuleExecutionFacts,
+  "school" | "castingSource"
+>;
+
+/**
+ * Whether a feature's filter admits the cast spell: it deals the damage type
+ * (Elemental Affinity), or it is of the school and cast through the class's
+ * Spellcasting feature (Empowered Evocation's "Wizard spell from the
+ * Evocation school"; a spell from another source, such as a feat's, isn't
+ * that class's spell).
+ */
+function spellDamageRollAbilityModifierAdmitsSpell(
+  filter: SpellDamageRollAbilityModifier["spellFilter"],
+  spell: SpellDamageRollAbilityModifierSpellFacts,
+  spellDamageTypes: readonly DamageType[],
+): boolean {
+  return Match.value(filter).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      dealsDamageType: ({ damageType }) =>
+        spellDamageTypes.includes(damageType),
+      classSpellSchool: ({ className, school }) =>
+        spell.school === school &&
+        spell.castingSource.tag === "classSpellcasting" &&
+        spell.castingSource.className === className,
+    }),
+  );
+}
+
 /**
  * The modifiers the caster can add to one damage roll of a spell, offered on
- * the rolls of one damage roll hole in roll order: each feature whose damage
- * type the spell deals offers every one of those rolls. A spell whose rolls
- * come in separate holes (Ice Knife's attack and burst) names all its damage
- * types in `spellDamageTypes`.
+ * the rolls of one damage roll hole in roll order: each feature whose filter
+ * admits the spell offers every one of those rolls. A spell whose rolls come
+ * in separate holes (Ice Knife's attack and burst) names all its damage types
+ * in `spellDamageTypes`.
  */
 export function spellDamageRollAbilityModifierOptions(
   caster: BattleCreatureState | undefined,
+  spell: SpellDamageRollAbilityModifierSpellFacts,
   rollDamageTypes: readonly DamageType[],
   spellDamageTypes: readonly DamageType[] = rollDamageTypes,
 ): ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption> | null {
@@ -81,13 +115,16 @@ export function spellDamageRollAbilityModifierOptions(
   const options = spellDamageRollAbilityModifierBindings(
     caster.origin.execution,
   ).flatMap(({ procedureRef, modifier }) =>
-    spellDamageTypes.includes(modifier.damageType)
+    spellDamageRollAbilityModifierAdmitsSpell(
+      modifier.spellFilter,
+      spell,
+      spellDamageTypes,
+    )
       ? rollDamageTypes.map((rollDamageType, groupIndex) => ({
           procedureRef,
           groupIndex: Index(groupIndex),
           label: `Add ${modifier.ability.toUpperCase()} modifier to the ${rollDamageType} damage roll`,
           ability: modifier.ability,
-          damageType: modifier.damageType,
           abilityModifier: abilityModifier(
             abilityScoreToMod(abilityScores[modifier.ability]),
           ),

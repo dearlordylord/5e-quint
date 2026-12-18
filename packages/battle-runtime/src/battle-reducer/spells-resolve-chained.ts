@@ -1580,7 +1580,11 @@ function chainedSpellDamageRollAbilityModifierOptions(
   input: ChainedSpellDamageRollInput,
 ): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
   return spellDamageRollAbilityModifierOptionsNotTaken(
-    spellDamageRollAbilityModifierOptions(input.caster, [input.damageType]),
+    spellDamageRollAbilityModifierOptions(
+      input.caster,
+      input.invocation.spellRuleFacts,
+      [input.damageType],
+    ),
     input.earlierDamageRolls,
   );
 }

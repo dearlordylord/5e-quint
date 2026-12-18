@@ -23,7 +23,7 @@ export function spellAttackDamageRollAbilityModifierOptions(
   return invocation.procedure === "spellAttackDamage" &&
     invocation.access.tag !== "spellEffect" &&
     spellAttackDamagePayloadIsResolved(invocation.damage)
-    ? spellDamageRollAbilityModifierOptions(caster, [
+    ? spellDamageRollAbilityModifierOptions(caster, invocation.spellRuleFacts, [
         invocation.damage.damageType,
       ])
     : null;

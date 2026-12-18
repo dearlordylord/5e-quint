@@ -263,6 +263,7 @@ function attackBurstAttackRollAbilityModifierOptions(
 ): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
   return spellDamageRollAbilityModifierOptions(
     caster,
+    invocation.spellRuleFacts,
     [invocation.damage.damageType],
     attackBurstSpellDamageTypes(invocation),
   );
@@ -277,6 +278,7 @@ function attackBurstBurstRollAbilityModifierOptions(
   return spellDamageRollAbilityModifierOptionsNotTaken(
     spellDamageRollAbilityModifierOptions(
       caster,
+      invocation.spellRuleFacts,
       [invocation.burst.damage.damageType],
       attackBurstSpellDamageTypes(invocation),
     ),

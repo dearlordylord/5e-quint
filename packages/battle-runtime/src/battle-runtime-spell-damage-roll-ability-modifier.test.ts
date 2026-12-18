@@ -14,6 +14,7 @@ import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import elementalAffinityInput from "../../surface/content/sorcerer_elemental_affinity.json";
+import empoweredEvocationInput from "../../surface/content/wizard_empowered_evocation.json";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import {
   attackRollFill,
@@ -88,6 +89,25 @@ function affinityUnitRef(damageType: DamageType) {
   });
   if (Result.isFailure(unitRef)) throw new Error(unitRef.failure.message);
   return unitRef.success;
+}
+
+/** The caster's class, Spellcasting source, scores and features. */
+type SpellCaster = Pick<
+  Parameters<typeof spellBattle>[0],
+  | "casterClassLevels"
+  | "casterSpellcastingSourceClassName"
+  | "casterD20Statistics"
+  | "casterUnitRefs"
+>;
+
+/** A Sorcerer 6 (Charisma 16) who chose the damage type. */
+function affinityCasterOptions(damageType: DamageType): SpellCaster {
+  return {
+    casterClassLevels: CLASS_LEVELS,
+    casterSpellcastingSourceClassName: "sorcerer",
+    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    casterUnitRefs: [affinityUnitRef(damageType)],
+  };
 }
 
 /**
@@ -187,7 +207,10 @@ describe("battle runtime: Elemental Affinity's spell damage roll modifier", () =
   test("admits the chosen damage type's modifier as a support profile", () => {
     expect(affinityCaster("fire").unitRef.supportProfiles).toContainEqual({
       kind: SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
-      spellDamageRollAbilityModifier: { ability: "cha", damageType: "fire" },
+      spellDamageRollAbilityModifier: {
+        ability: "cha",
+        spellFilter: { kind: "dealsDamageType", damageType: "fire" },
+      },
     });
   });
 
@@ -198,7 +221,6 @@ describe("battle runtime: Elemental Affinity's spell damage roll modifier", () =
         groupIndex: 0,
         label: "Add CHA modifier to the fire damage roll",
         ability: "cha",
-        damageType: "fire",
         abilityModifier: 3,
       }),
     ]);
@@ -292,7 +314,10 @@ describe("battle runtime: Elemental Affinity's spell damage roll modifier", () =
       caster.origin.execution,
     );
     if (cold === undefined) throw new Error("Expected the cold modifier.");
-    expect(cold.modifier).toEqual({ ability: "cha", damageType: "cold" });
+    expect(cold.modifier).toEqual({
+      ability: "cha",
+      spellFilter: { kind: "dealsDamageType", damageType: "cold" },
+    });
     const { hole, resolve } = fireBoltDamageRoll(session, 15);
     expect(offeredModifiers(hole)).toBeUndefined();
     expect(
@@ -339,6 +364,7 @@ const AREA_TARGET_HP = 50;
  * two creatures, up to its damage roll hole.
  */
 function areaSpellDamageRoll(input: {
+  readonly caster?: SpellCaster;
   readonly spellId: string;
   readonly slotLevel: 3 | 5;
   readonly outcomes: readonly {
@@ -349,10 +375,7 @@ function areaSpellDamageRoll(input: {
   const session = spellBattle({
     preparedSpells: [spellRecord(input.spellId)],
     spellSlots: [{ spellLevel: input.slotLevel, count: 1 }],
-    casterClassLevels: CLASS_LEVELS,
-    casterSpellcastingSourceClassName: "sorcerer",
-    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    casterUnitRefs: [affinityUnitRef("fire")],
+    ...(input.caster ?? affinityCasterOptions("fire")),
     targetHp: AREA_TARGET_HP,
     targetMaxHp: AREA_TARGET_HP,
     extraTargetIds: [SECOND_TARGET_ID],
@@ -426,7 +449,10 @@ describe("battle runtime: Elemental Affinity on an area save spell", () => {
     const [option, ...others] = offeredModifiers(hole) ?? [];
     if (option === undefined) throw new Error("Expected an offered modifier.");
     expect(others).toEqual([]);
-    expect(option).toMatchObject({ groupIndex: 0, damageType: "fire" });
+    expect(option).toMatchObject({
+      groupIndex: 0,
+      label: "Add CHA modifier to the fire damage roll",
+    });
     // 8d6 rolled as 4s is 32, plus Charisma +3: 35 on a failed save, 17 on a
     // successful one.
     const result = resolve({
@@ -1006,6 +1032,7 @@ function iceKnife(
   scene: {
     readonly attack?: SpellAttackOutcome;
     readonly burstFailures?: readonly CombatantId[];
+    readonly caster?: SpellCaster;
   } = {},
 ) {
   const attack = scene.attack ?? "hit";
@@ -1013,10 +1040,7 @@ function iceKnife(
   const session = spellBattle({
     preparedSpells: [spellRecord(iceKnifeUnitId)],
     spellSlots: [{ spellLevel: 1, count: 1 }],
-    casterClassLevels: CLASS_LEVELS,
-    casterSpellcastingSourceClassName: "sorcerer",
-    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    casterUnitRefs: [affinityUnitRef("cold")],
+    ...(scene.caster ?? affinityCasterOptions("cold")),
     targetHp: TARGET_HP,
     targetMaxHp: TARGET_HP,
     extraTargetIds: [SECOND_TARGET_ID],
@@ -1350,5 +1374,125 @@ describe("battle runtime: Elemental Affinity on Chromatic Orb", () => {
     const result = leap.resolveLeap(leapOption);
     expect(hpAfter(result, spellTargetId)).toBe(TARGET_HP - 9);
     expect(hpAfter(result, SECOND_TARGET_ID)).toBe(TARGET_HP - 9);
+  });
+});
+
+const WIZARD_CLASS_LEVELS = [{ className: "wizard", level: 10 }] as const;
+
+function empoweredEvocationUnitRef() {
+  const record = decodeUnitRecordSync(empoweredEvocationInput);
+  if (record.kind !== "class_feature") {
+    throw new Error("Expected the Empowered Evocation class feature.");
+  }
+  const unitRef = battleUnitRefWithSupportProfiles({
+    unitRef: { unitId: record.id },
+    unit: record,
+    classLevels: WIZARD_CLASS_LEVELS,
+  });
+  if (Result.isFailure(unitRef)) throw new Error(unitRef.failure.message);
+  return unitRef.success;
+}
+
+/**
+ * A Wizard 10 Evoker (Intelligence 18) with Empowered Evocation, casting
+ * through the Wizard's Spellcasting feature, or as a Wizard 10 / Sorcerer 6
+ * through the Sorcerer's.
+ */
+function evokerCaster(
+  sourceClassName: "wizard" | "sorcerer" = "wizard",
+): SpellCaster {
+  return {
+    casterClassLevels:
+      sourceClassName === "wizard"
+        ? WIZARD_CLASS_LEVELS
+        : [...WIZARD_CLASS_LEVELS, { className: "sorcerer", level: 6 }],
+    casterSpellcastingSourceClassName: sourceClassName,
+    casterD20Statistics: testCharacterD20Statistics({ int: 18 }),
+    casterUnitRefs: [empoweredEvocationUnitRef()],
+  };
+}
+
+describe("battle runtime: Empowered Evocation's spell damage roll modifier", () => {
+  test("admits the Wizard Evocation modifier as a support profile", () => {
+    expect(empoweredEvocationUnitRef().supportProfiles).toContainEqual({
+      kind: SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
+      spellDamageRollAbilityModifier: {
+        ability: "int",
+        spellFilter: {
+          kind: "classSpellSchool",
+          className: "wizard",
+          school: "evocation",
+        },
+      },
+    });
+  });
+
+  test("adds the Intelligence modifier to a Wizard's Fireball for every creature", () => {
+    const { hole, resolve } = areaSpellDamageRoll({
+      caster: evokerCaster(),
+      spellId: fireballUnitId,
+      slotLevel: 3,
+      outcomes: [
+        { targetId: spellTargetId, succeeded: false },
+        { targetId: SECOND_TARGET_ID, succeeded: true },
+      ],
+    });
+    const [option, ...others] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({
+      groupIndex: 0,
+      ability: "int",
+      abilityModifier: 4,
+      label: "Add INT modifier to the fire damage roll",
+    });
+    const result = resolve(
+      withChosenModifier(
+        damageRollFillWithGroups(hole, [[4, 4, 4, 4, 4, 4, 4, 4]]),
+        option,
+      ),
+    );
+    // 8d6 rolled as 4s is 32, plus Intelligence +4: 36, halved to 18.
+    expect(hpAfter(result, spellTargetId)).toBe(AREA_TARGET_HP - 36);
+    expect(hpAfter(result, SECOND_TARGET_ID)).toBe(AREA_TARGET_HP - 18);
+  });
+
+  test("offers nothing on a Fireball cast through another class's Spellcasting", () => {
+    const [wizardOption] =
+      offeredModifiers(
+        areaSpellDamageRoll({
+          caster: evokerCaster(),
+          spellId: fireballUnitId,
+          slotLevel: 3,
+          outcomes: [{ targetId: spellTargetId, succeeded: false }],
+        }).hole,
+      ) ?? [];
+    if (wizardOption === undefined) throw new Error("Expected the modifier.");
+    const { hole, resolve } = areaSpellDamageRoll({
+      caster: evokerCaster("sorcerer"),
+      spellId: fireballUnitId,
+      slotLevel: 3,
+      outcomes: [{ targetId: spellTargetId, succeeded: false }],
+    });
+    expect(offeredModifiers(hole)).toBeUndefined();
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, [[4, 4, 4, 4, 4, 4, 4, 4]]),
+        spellDamageRollAbilityModifiers: [
+          { procedureRef: wizardOption.procedureRef, groupIndex: Index(0) },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
+  });
+
+  test("offers nothing on either roll of a Wizard's Ice Knife, a Conjuration spell", () => {
+    const { attackOptions, burstOptions } = iceKnife("none", {
+      caster: evokerCaster(),
+    });
+    expect(attackOptions).toBeUndefined();
+    expect(burstOptions).toBeUndefined();
   });
 });

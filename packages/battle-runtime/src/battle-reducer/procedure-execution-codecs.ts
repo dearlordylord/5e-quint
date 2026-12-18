@@ -21,6 +21,7 @@ import {
   ClassNameSchema,
   D20_TEST_DIE_MINIMUM_FACE,
   SizeSchema,
+  SpellSchoolSchema,
   WeaponUsageSchema,
 } from "@dnd/surface/surface/schema";
 import {
@@ -506,7 +507,17 @@ export const SpellDamageRollAbilityModifierProcedureExecutionSchema =
     kind: Schema.Literal("spellDamageRollAbilityModifier"),
     spellDamageRollAbilityModifier: Schema.Struct({
       ability: AbilitySchema,
-      damageType: DamageTypeSchema,
+      spellFilter: Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("dealsDamageType"),
+          damageType: DamageTypeSchema,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("classSpellSchool"),
+          className: ClassNameSchema,
+          school: SpellSchoolSchema,
+        }),
+      ]),
     }),
   });
 

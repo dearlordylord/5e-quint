@@ -71,6 +71,7 @@ import type {
   FeatureAugmentAddition,
   PassiveMechanics,
   SpeciesLineageChoiceMechanics,
+  SpellSchool,
   StandardActionKind,
   AuthoredUnitSource,
   DcSource,
@@ -1176,13 +1177,26 @@ export type BattleClassCantripDamageModifierSupportProfile = {
   readonly classCantripDamageModifier: ClassCantripDamageModifierProfile;
 };
 /**
+ * The spells whose damage rolls a modifier joins: a spell the caster casts
+ * that deals the damage type (SRD 5.2.1 classes.md: Elemental Affinity), or a
+ * spell of the school the caster casts through the class's Spellcasting
+ * feature (Empowered Evocation: "a Wizard spell from the Evocation school").
+ */
+export type SpellDamageRollAbilityModifierSpellFilter =
+  | { readonly kind: "dealsDamageType"; readonly damageType: DamageType }
+  | {
+      readonly kind: "classSpellSchool";
+      readonly className: ClassName;
+      readonly school: SpellSchool;
+    };
+/**
  * The ability whose modifier the caster can add to one damage roll of a spell
- * they cast that deals the damage type (SRD 5.2.1 classes.md: Elemental
- * Affinity).
+ * the filter admits (SRD 5.2.1 classes.md: Elemental Affinity, Empowered
+ * Evocation).
  */
 export type SpellDamageRollAbilityModifierProfile = {
   readonly ability: Ability;
-  readonly damageType: DamageType;
+  readonly spellFilter: SpellDamageRollAbilityModifierSpellFilter;
 };
 export type BattleSpellDamageRollAbilityModifierSupportProfile = {
   readonly kind: typeof SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE;
@@ -5705,8 +5719,7 @@ function classFeaturePassiveGrants(
 
 /**
  * The spell damage roll ability modifiers a class feature gives, as its own
- * mechanics or as parts of a chosen composite option. A modifier for a class's
- * spells of one school has no battle owner yet, so it gives none.
+ * mechanics or as parts of a chosen composite option.
  */
 export function battleSpellDamageRollAbilityModifierSupportsForUnit(
   unit: AuthoredUnitSource,
@@ -5717,18 +5730,42 @@ export function battleSpellDamageRollAbilityModifierSupportsForUnit(
       ? unit.mechanics.parts
       : [unit.mechanics];
   return parts.flatMap((part) =>
-    part.family === "spell_damage_roll_ability_modifier" &&
-    part.spellFilter.kind === "deals_damage_type"
+    part.family === "spell_damage_roll_ability_modifier"
       ? [
           {
             kind: SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
             spellDamageRollAbilityModifier: {
               ability: part.ability,
-              damageType: part.spellFilter.damageType,
+              spellFilter: spellDamageRollAbilityModifierSpellFilter(
+                part.spellFilter,
+              ),
             },
           },
         ]
       : [],
+  );
+}
+
+type AuthoredSpellDamageRollAbilityModifierSpellFilter = Extract<
+  Extract<AuthoredUnitSource, { readonly kind: "class_feature" }>["mechanics"],
+  { readonly family: "spell_damage_roll_ability_modifier" }
+>["spellFilter"];
+
+function spellDamageRollAbilityModifierSpellFilter(
+  filter: AuthoredSpellDamageRollAbilityModifierSpellFilter,
+): SpellDamageRollAbilityModifierSpellFilter {
+  return Match.value(filter).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      deals_damage_type: ({ damageType }) => ({
+        kind: "dealsDamageType" as const,
+        damageType,
+      }),
+      class_spell_school: ({ spellSourceClassName, school }) => ({
+        kind: "classSpellSchool" as const,
+        className: spellSourceClassName,
+        school,
+      }),
+    }),
   );
 }
 

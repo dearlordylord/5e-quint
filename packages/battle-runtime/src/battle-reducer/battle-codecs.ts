@@ -2211,7 +2211,6 @@ const SpellDamageRollAbilityModifierHoleOptionsFields = (() => {
     procedureRef: BattleProcedureExecutionRef,
     groupIndex: DamageDieIndexSchema,
     ability: AbilitySchema,
-    damageType: DamageTypeSchema,
     abilityModifier: AbilityModifier,
   });
   return {

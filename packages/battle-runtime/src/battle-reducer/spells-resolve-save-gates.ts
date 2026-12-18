@@ -1207,12 +1207,16 @@ function saveGatedDamageRollAbilityModifierOptions(
   caster: BattleCreatureState | undefined,
   invocation: SaveGatedDamageInvocation,
 ): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
-  return spellDamageRollAbilityModifierOptions(caster, [
-    invocation.damage.damageType,
-    ...invocation.additionalDamageComponents.map(
-      (component) => component.damageType,
-    ),
-  ]);
+  return spellDamageRollAbilityModifierOptions(
+    caster,
+    invocation.spellRuleFacts,
+    [
+      invocation.damage.damageType,
+      ...invocation.additionalDamageComponents.map(
+        (component) => component.damageType,
+      ),
+    ],
+  );
 }
 
 /** The area save spell's damage roll hole, with the modifiers it offers. */

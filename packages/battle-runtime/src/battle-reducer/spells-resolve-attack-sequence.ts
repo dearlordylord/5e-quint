@@ -1333,9 +1333,11 @@ function spellAttackSequencePartDamageRollAbilityModifierOptions(
   input: SpellAttackSequencePartDamageRollInput,
 ): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
   return spellDamageRollAbilityModifierOptionsNotTaken(
-    spellDamageRollAbilityModifierOptions(input.caster, [
-      input.invocation.damage.damageType,
-    ]),
+    spellDamageRollAbilityModifierOptions(
+      input.caster,
+      input.invocation.spellRuleFacts,
+      [input.invocation.damage.damageType],
+    ),
     input.fillSet.attackSequencePartFills
       .slice(0, input.partIndex)
       .map((partFill) => partFill.damageRoll),
