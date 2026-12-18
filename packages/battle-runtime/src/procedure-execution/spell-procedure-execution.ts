@@ -1709,17 +1709,29 @@ export type SpellEmanationAuraMemberGrant =
     };
 
 /**
- * Whether a spell aura's caster is among its members: always, when the spell
- * says "you and your allies" (Aura of Life), or only when the caster chose
- * itself among the "creatures of your choice" (Holy Aura), which the table
- * reports as it reports the others.
+ * How a spell's Emanation treats its own caster: always one of its members
+ * (Aura of Life's "you and your allies"), a member when the table reports the
+ * caster among the creatures it chose (Holy Aura's "creatures of your
+ * choice"), or never affected (Spirit Guardians).
  */
-export const SPELL_EMANATION_AURA_CASTER_MEMBERSHIPS = [
-  "always",
-  "whenChosen",
+export const SPELL_EMANATION_AURA_ORIGIN_ROLES = [
+  "member",
+  "reported",
+  "unaffected",
 ] as const;
-export type SpellEmanationAuraCasterMembership =
-  (typeof SPELL_EMANATION_AURA_CASTER_MEMBERSHIPS)[number];
+
+/** How a spell's Emanation treats its own caster. */
+export type SpellEmanationAuraOriginRole =
+  (typeof SPELL_EMANATION_AURA_ORIGIN_ROLES)[number];
+
+/**
+ * The roles of the caster of a spell aura that gives its members grants: the
+ * caster is a member always or when reported.
+ */
+export const SPELL_EMANATION_AURA_GRANTING_ORIGIN_ROLES = [
+  "member",
+  "reported",
+] as const satisfies readonly SpellEmanationAuraOriginRole[];
 
 // A Concentration aura in a self-origin Emanation that moves with its caster
 // and gives its members the grants (Aura of Life, Holy Aura). The table
@@ -1728,7 +1740,7 @@ export type SpellEmanationAuraSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
     readonly actionCost: "magicAction" | "bonusAction";
-    readonly casterMembership: SpellEmanationAuraCasterMembership;
+    readonly originRole: (typeof SPELL_EMANATION_AURA_GRANTING_ORIGIN_ROLES)[number];
     readonly expiresAt: {
       readonly kind: "concentration";
       readonly combatantId: CombatantId;

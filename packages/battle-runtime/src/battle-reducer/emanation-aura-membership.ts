@@ -34,7 +34,10 @@ import type {
 } from "../battle-state-execution.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-damage-binding.ts";
 import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
-import type { SpellEmanationAuraMemberGrant } from "../procedure-execution/spell-procedure-execution.ts";
+import type {
+  SpellEmanationAuraMemberGrant,
+  SpellEmanationAuraOriginRole,
+} from "../procedure-execution/spell-procedure-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-vocabulary.ts";
@@ -70,22 +73,6 @@ export type BattleEmanationAuraMemberGrant =
   | (SpellEmanationAuraMemberGrant & {
       readonly spellCombiningKey: SpellCombiningKey;
     });
-
-/**
- * How a spell's Emanation treats its own caster: always one of its members
- * (Aura of Life's "you and your allies"), a member when the table reports the
- * caster among the creatures it chose (Holy Aura's "creatures of your
- * choice"), or never affected (Spirit Guardians).
- */
-export const SPELL_EMANATION_AURA_ORIGIN_ROLES = [
-  "member",
-  "reported",
-  "unaffected",
-] as const;
-
-/** How a spell's Emanation treats its own caster. */
-export type SpellEmanationAuraOriginRole =
-  (typeof SPELL_EMANATION_AURA_ORIGIN_ROLES)[number];
 
 /**
  * Where an Emanation comes from: a feature of its origin, whose origin is in
@@ -242,12 +229,7 @@ function grantingSpellEmanationAuraOf(
       auraRef: effect.sourceProcedureRef,
       source: {
         kind: "spellArea",
-        origin: Match.value(facts.casterMembership).pipe(
-          Match.withReturnType<SpellEmanationAuraOriginRole>(),
-          Match.when("always", () => "member"),
-          Match.when("whenChosen", () => "reported"),
-          Match.exhaustive,
-        ),
+        origin: facts.originRole,
         unaffectedCreatureIds: [],
       },
       radiusFeet: facts.targeting.radiusFeet,
@@ -463,6 +445,33 @@ function isSpellAuraGrant<Kind extends SpellEmanationAuraMemberGrant["kind"]>(
   return grant.kind === kind;
 }
 
+/** A spell aura's grant of one kind, with the aura that gives it. */
+type SpellAuraGrantOccurrence<
+  Kind extends SpellEmanationAuraMemberGrant["kind"],
+> = {
+  readonly aura: BattleEmanationAuraOccurrence;
+  readonly grant: SpellAuraGrant<Kind>;
+};
+
+// The spell grants of this kind the creature gains from the active auras it
+// benefits from that reach it, each with its aura.
+function spellAuraGrantOccurrencesBenefiting<
+  Kind extends SpellEmanationAuraMemberGrant["kind"],
+>(
+  state: EmanationAuraBattle,
+  creatureId: CombatantId,
+  kind: Kind,
+  reaches: (aura: BattleEmanationAuraOccurrence) => boolean,
+): readonly SpellAuraGrantOccurrence<Kind>[] {
+  return emanationAurasBenefiting(state, creatureId)
+    .filter((aura) => emanationAuraIsActive(state, aura) && reaches(aura))
+    .flatMap((aura) =>
+      aura.memberGrants
+        .filter((grant) => isSpellAuraGrant(grant, kind))
+        .map((grant) => ({ aura, grant })),
+    );
+}
+
 // The spell grants of this kind the creature gains from the active auras it
 // benefits from that reach it.
 function spellAuraGrantsBenefiting<
@@ -473,11 +482,12 @@ function spellAuraGrantsBenefiting<
   kind: Kind,
   reaches: (aura: BattleEmanationAuraOccurrence) => boolean,
 ): readonly SpellAuraGrant<Kind>[] {
-  return emanationAurasBenefiting(state, creatureId)
-    .filter((aura) => emanationAuraIsActive(state, aura) && reaches(aura))
-    .flatMap((aura) =>
-      aura.memberGrants.filter((grant) => isSpellAuraGrant(grant, kind)),
-    );
+  return spellAuraGrantOccurrencesBenefiting(
+    state,
+    creatureId,
+    kind,
+    reaches,
+  ).map(({ grant }) => grant);
 }
 
 /**
@@ -531,24 +541,24 @@ export function emanationAuraImposesAttackRollDisadvantage(
   attackerId: CombatantId,
 ): boolean {
   const attackerAuras = emanationAurasBenefiting(state, attackerId);
-  return emanationAurasBenefiting(state, targetId).some(
-    (aura) =>
-      emanationAuraIsActive(state, aura) &&
-      aura.memberGrants.some(
-        (grant) => grant.kind === "attackRollDisadvantageAgainst",
-      ) &&
-      !attackerAuras.some(
-        (chosen) =>
-          chosen.originId === aura.originId && chosen.auraRef === aura.auraRef,
-      ),
+  return (
+    spellAuraGrantsBenefiting(
+      state,
+      targetId,
+      "attackRollDisadvantageAgainst",
+      (aura) =>
+        !attackerAuras.some(
+          (chosen) =>
+            chosen.originId === aura.originId &&
+            chosen.auraRef === aura.auraRef,
+        ),
+    ).length > 0
   );
 }
 
 /** A spell aura's saving throw for an attacker that hits a member, with its aura. */
-export type EmanationAuraMeleeHitAttackerSave = {
-  readonly aura: BattleEmanationAuraOccurrence;
-  readonly grant: SpellAuraGrant<"meleeHitAttackerSave">;
-};
+export type EmanationAuraMeleeHitAttackerSave =
+  SpellAuraGrantOccurrence<"meleeHitAttackerSave">;
 
 /**
  * The saving throws an attacker of a creature type the grant names makes
@@ -564,15 +574,14 @@ export function emanationAuraMeleeHitAttackerSaves(
   creatureId: CombatantId,
   attackerCreatureType: CreatureType,
 ): readonly EmanationAuraMeleeHitAttackerSave[] {
-  return emanationAurasBenefiting(state, creatureId)
-    .filter((aura) => emanationAuraIsActive(state, aura))
-    .flatMap((aura) =>
-      aura.memberGrants
-        .filter((grant) => isSpellAuraGrant(grant, "meleeHitAttackerSave"))
-        .filter((grant) =>
-          grant.attackerCreatureTypes.includes(attackerCreatureType),
-        )
-        .map((grant) => ({ aura, grant })),
+  return spellAuraGrantOccurrencesBenefiting(
+    state,
+    creatureId,
+    "meleeHitAttackerSave",
+    () => true,
+  )
+    .filter(({ grant }) =>
+      grant.attackerCreatureTypes.includes(attackerCreatureType),
     )
     .filter(
       (save, index, saves) =>

@@ -325,6 +325,23 @@ describe("Holy Aura", () => {
     );
   });
 
+  test("a caster the table didn't report has Disadvantage against a creature it chose (A101)", () => {
+    const state = reported(castHolyAura(holyAuraBattle()), [allyId]);
+    expect(meleeRollModes(state, spellCasterId, allyId)).toContainEqual(
+      auraDisadvantage,
+    );
+  });
+
+  test("a caster the table reported has no Disadvantage against another chosen creature (A101)", () => {
+    const state = reported(castHolyAura(holyAuraBattle()), [
+      spellCasterId,
+      allyId,
+    ]);
+    expect(meleeRollModes(state, spellCasterId, allyId)).not.toContainEqual(
+      auraDisadvantage,
+    );
+  });
+
   test("the table can report the caster, but not a creature twice", () => {
     const state = castHolyAura(holyAuraBattle());
     expect(reportMembers(state, [spellCasterId])).toMatchObject({

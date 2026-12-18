@@ -55,8 +55,7 @@ import type { CombatantId } from "../../identity.ts";
 import { CombatantId as CombatantIdSchema } from "../../identity.ts";
 import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import {
-  SPELL_EMANATION_AURA_CASTER_MEMBERSHIPS,
-  type SpellEmanationAuraCasterMembership,
+  SPELL_EMANATION_AURA_GRANTING_ORIGIN_ROLES,
   type SpellEmanationAuraMemberGrant,
 } from "../../procedure-execution/spell-procedure-execution.ts";
 import { CreatureTypeSchema } from "@dnd/surface/surface/schema";
@@ -126,7 +125,7 @@ type SpellEmanationAuraFailure = {
 };
 type SpellEmanationAuraMechanicsFacts = SpellProcedureMechanicsFacts & {
   readonly radiusFeet: MovementFeetType;
-  readonly casterMembership: SpellEmanationAuraCasterMembership;
+  readonly originRole: (typeof SPELL_EMANATION_AURA_GRANTING_ORIGIN_ROLES)[number];
   readonly memberGrants: readonly [
     SpellEmanationAuraMemberGrant,
     ...SpellEmanationAuraMemberGrant[],
@@ -150,7 +149,7 @@ function hasNoOtherAreaFacts(
 
 type SpellEmanationAuraArea = {
   readonly radiusFeet: number;
-  readonly casterMembership: SpellEmanationAuraCasterMembership;
+  readonly originRole: (typeof SPELL_EMANATION_AURA_GRANTING_ORIGIN_ROLES)[number];
 };
 
 // The Emanation's size, when the spell gives it one fixed size.
@@ -168,7 +167,9 @@ function fixedEmanationRadiusFeet(
 // The aura's self-origin Emanation, with whether its caster is a member: an
 // Emanation over everyone in it includes its caster (Aura of Life's "you and
 // your allies"); one over "creatures of your choice", a choice the table makes
-// in the member reports, includes the caster when it chooses itself.
+// in the member reports, includes the caster when it chooses itself. A hole
+// over a self-origin Emanation can only be that choice: the area's origin and
+// size are fixed, so the creatures in it are all that is left to choose.
 function spellEmanationAuraArea(
   attachment: SpellEmanationAuraMechanics["attachment"],
 ): SpellEmanationAuraArea | undefined {
@@ -178,7 +179,7 @@ function spellEmanationAuraArea(
     area.kind === "area" ? fixedEmanationRadiusFeet(area) : undefined;
   return radiusFeet === undefined
     ? undefined
-    : { radiusFeet, casterMembership: chosen ? "whenChosen" : "always" };
+    : { radiusFeet, originRole: chosen ? "reported" : "member" };
 }
 
 // A passive operation that lasts as long as the member is in the aura.
@@ -292,23 +293,7 @@ function fixedHealingHitPoints(
     : undefined;
 }
 
-type SaveGateEffect = Extract<
-  SpellEmanationAuraEffect,
-  { readonly kind: "save_gate" }
->;
-
-// The attacker's saving throw against the caster's spell save DC, on a
-// failure having a condition until the end of its next turn.
 const isBattleCondition = Schema.is(BattleConditionSchema);
-
-function isAttackerSaveForCondition(effect: SaveGateEffect): boolean {
-  return (
-    effect.dc.kind === "caster_spell_save_dc" &&
-    effect.onFail.kind === "apply_condition" &&
-    effect.onFail.duration === "end_of_next_turn" &&
-    effect.onSuccess.kind === "none"
-  );
-}
 
 // "When a Fiend or an Undead hits an affected creature with a melee attack
 // roll, the attacker must succeed on a Constitution saving throw or have the
@@ -316,19 +301,11 @@ function isAttackerSaveForCondition(effect: SaveGateEffect): boolean {
 function meleeHitAttackerSaveGrant(
   operation: SpellEmanationAuraOperation,
 ): SpellEmanationAuraMemberGrant | undefined {
-  const { effect } = operation;
   const attackerCreatureTypes = meleeHitAttackerCreatureTypes(operation);
-  const failedSaveCondition = attackerSaveCondition(effect);
-  return attackerCreatureTypes === undefined ||
-    failedSaveCondition === undefined ||
-    effect.kind !== "save_gate"
+  const save = attackerSave(operation.effect);
+  return attackerCreatureTypes === undefined || save === undefined
     ? undefined
-    : {
-        kind: "meleeHitAttackerSave",
-        attackerCreatureTypes,
-        ability: effect.ability,
-        failedSaveCondition,
-      };
+    : { kind: "meleeHitAttackerSave", attackerCreatureTypes, ...save };
 }
 
 // The creature types of the attackers whose melee hit on a member triggers
@@ -351,16 +328,22 @@ type MeleeHitAttackerSaveGrant = Extract<
   { readonly kind: "meleeHitAttackerSave" }
 >;
 
-// The condition an attacker that fails the saving throw has, if the effect is
+// The attacker's saving throw against the caster's spell save DC, on a
+// failure having a condition until the end of its next turn, if the effect is
 // such a saving throw.
-function attackerSaveCondition(
-  effect: SpellEmanationAuraOperation["effect"],
-): MeleeHitAttackerSaveGrant["failedSaveCondition"] | undefined {
-  return effect.kind === "save_gate" &&
-    isAttackerSaveForCondition(effect) &&
-    effect.onFail.kind === "apply_condition" &&
-    isBattleCondition(effect.onFail.condition)
-    ? effect.onFail.condition
+function attackerSave(
+  effect: SpellEmanationAuraEffect,
+):
+  | Pick<MeleeHitAttackerSaveGrant, "ability" | "failedSaveCondition">
+  | undefined {
+  if (effect.kind !== "save_gate" || effect.onFail.kind !== "apply_condition")
+    return undefined;
+  const onFail = effect.onFail;
+  return effect.dc.kind === "caster_spell_save_dc" &&
+    onFail.duration === "end_of_next_turn" &&
+    effect.onSuccess.kind === "none" &&
+    isBattleCondition(onFail.condition)
+    ? { ability: effect.ability, failedSaveCondition: onFail.condition }
     : undefined;
 }
 
@@ -478,7 +461,7 @@ function admitSpellEmanationAura(
               ...slot.facts,
               procedure: "spellEmanationAura",
               actionCost: spellAdmissionActionCost(ctx, "magicAction"),
-              casterMembership: facts.casterMembership,
+              originRole: facts.originRole,
               targeting: {
                 kind: "selfOriginEmanation",
                 radiusFeet: facts.radiusFeet,
@@ -521,7 +504,7 @@ function spellEmanationAuraMechanicsAdmission(
   const facts = {
     ...source.spellDefinitionRuleFacts,
     radiusFeet: movementFeet(shape.radiusFeet),
-    casterMembership: shape.casterMembership,
+    originRole: shape.originRole,
     memberGrants: shape.memberGrants,
   } satisfies SpellEmanationAuraMechanicsFacts;
   return {
@@ -649,7 +632,7 @@ const SpellEmanationAuraInvocationSchema = spellProcedureExecutionSchema(
     procedure: Schema.Literal("spellEmanationAura"),
     spellRuleFacts: SpellRuleExecutionFactsSchema,
     actionCost: Schema.Literals(["magicAction", "bonusAction"]),
-    casterMembership: Schema.Literals(SPELL_EMANATION_AURA_CASTER_MEMBERSHIPS),
+    originRole: Schema.Literals(SPELL_EMANATION_AURA_GRANTING_ORIGIN_ROLES),
     targeting: Schema.Struct({
       kind: Schema.Literal("selfOriginEmanation"),
       radiusFeet: MovementFeet,
