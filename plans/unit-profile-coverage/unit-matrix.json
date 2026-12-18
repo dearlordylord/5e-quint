@@ -9026,7 +9026,9 @@
         "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts",
         "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
-        "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts"
+        "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts"
       ],
       "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same casting no longer offers a modifier an earlier roll took. A lasting spell's later-turn rolls (Heat Metal's Bonus Action repeat, end-of-turn and start-of-turn spell damage) offer it too: the caster's record of the modifiers each casting took (the spell procedure and the turn it was cast on) withholds one a casting's earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
       "taskRefs": [
@@ -36777,7 +36779,7 @@
               "owner": "future persistent area, spell effect attack and smite damage owners",
               "reason": "These owners roll damage for a casting on its casting turn or later, and each needs to read and record the casting's one use; until they do, their rolls offer no modifier and reject a fill that names one."
             },
-            "mechanic": "the modifier on the other later-turn damage roll owners (Moonbeam, a moved Flaming Sphere, Spike Growth's movement damage, Call Lightning's later bolts, Glyph of Warding's rune, Spiritual Weapon's later attacks, a spell condition's start-of-turn damage) and on a smite spell's damage added to a weapon attack's roll"
+            "mechanic": "the modifier on the other later-turn damage roll owners (Call Lightning's later bolts, Glyph of Warding's rune, Spiritual Weapon's later attacks, a spell condition's start-of-turn damage) and on a smite spell's damage added to a weapon attack's roll"
           }
         ],
         "profileIds": [
@@ -36798,7 +36800,7 @@
           "battle admits the chosen option's passive Resistance to that damage type",
           "battle offers the Charisma modifier on one damage roll of a cast spell that deals the chosen type: a single spell attack, any roll of an area save spell (applied to every creature and object it damages), one attack of a spell attack sequence, Ice Knife's attack or burst roll, and one Chromatic Orb orb or leap; also a spell attack against an object, a Reaction save spell's roll (Hellish Rebuke), one target's darts of Magic Missile, and an object-contact spell's roll at casting (Heat Metal)",
           "a later damage roll of the same cast no longer offers the modifier once an earlier roll took it",
-          "a lasting spell's later damage rolls of the same casting offer the modifier until one of the casting's rolls takes it: Heat Metal's damage on a later turn, Acid Arrow's end-of-turn damage, Searing Smite's start-of-turn damage, and a persistent area's save damage (Cloudkill and Insect Plague when the area appears and on later turns, Spirit Guardians' Emanation); the caster's battle state records each casting's one use per feature, at casting or on a later turn",
+          "a lasting spell's later damage rolls of the same casting offer the modifier until one of the casting's rolls takes it: Heat Metal's damage on a later turn, Acid Arrow's end-of-turn damage, Searing Smite's start-of-turn damage, a persistent area's save damage (Cloudkill and Insect Plague when the area appears and on later turns, Spirit Guardians' Emanation, Moonbeam, and Flaming Sphere at the end of a turn or when rammed), and Spike Growth's movement damage; the caster's battle state records each casting's one use per feature, at casting or on a later turn",
           "the modifier is added once to the roll's flat bonus, so a Critical Hit doubles only the dice and a halved save damage halves it with the roll"
         ],
         "tag": "profile-subset-supported"
@@ -36893,7 +36895,9 @@
             "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts",
             "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
-            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts"
+            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/movement-procedures.ts"
           ],
           "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same casting no longer offers a modifier an earlier roll took. A lasting spell's later-turn rolls (Heat Metal's Bonus Action repeat, end-of-turn and start-of-turn spell damage) offer it too: the caster's record of the modifiers each casting took (the spell procedure and the turn it was cast on) withholds one a casting's earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
           "taskRefs": [
@@ -37911,7 +37915,7 @@
               "owner": "future persistent area, spell effect attack and smite damage owners",
               "reason": "These owners roll damage for a casting on its casting turn or later, and each needs to read and record the casting's one use; until they do, their rolls offer no modifier and reject a fill that names one."
             },
-            "mechanic": "the modifier on the other later-turn damage roll owners (Moonbeam, a moved Flaming Sphere, Spike Growth's movement damage, Call Lightning's later bolts, Glyph of Warding's rune, Spiritual Weapon's later attacks, a spell condition's start-of-turn damage) and on a smite spell's damage added to a weapon attack's roll"
+            "mechanic": "the modifier on the other later-turn damage roll owners (Call Lightning's later bolts, Glyph of Warding's rune, Spiritual Weapon's later attacks, a spell condition's start-of-turn damage) and on a smite spell's damage added to a weapon attack's roll"
           }
         ],
         "profileIds": [
@@ -37936,7 +37940,7 @@
           "battle offers the Intelligence modifier on one damage roll of such a cast on the same damage-roll owners as Elemental Affinity: a single spell attack, any roll of an area save spell (applied to every creature and object it damages), one attack of a spell attack sequence, either roll of an attack-then-burst spell, one attack of a chained spell, a spell attack against an object, a Reaction save spell's roll, one target's darts of Magic Missile, and an object-contact spell's roll at casting",
           "a spell of another school, or one cast through another class's Spellcasting, offers no modifier and rejects a named one",
           "a later damage roll of the same cast no longer offers the modifier once an earlier roll took it, and the modifier is added once to the roll's flat bonus",
-          "a lasting spell's later damage rolls of the same casting offer the modifier until one of the casting's rolls takes it: Heat Metal's damage on a later turn, Acid Arrow's end-of-turn damage, Searing Smite's start-of-turn damage, and a persistent area's save damage (Cloudkill and Insect Plague when the area appears and on later turns, Spirit Guardians' Emanation); the caster's battle state records each casting's one use per feature, at casting or on a later turn"
+          "a lasting spell's later damage rolls of the same casting offer the modifier until one of the casting's rolls takes it: Heat Metal's damage on a later turn, Acid Arrow's end-of-turn damage, Searing Smite's start-of-turn damage, a persistent area's save damage (Cloudkill and Insect Plague when the area appears and on later turns, Spirit Guardians' Emanation, Moonbeam, and Flaming Sphere at the end of a turn or when rammed), and Spike Growth's movement damage; the caster's battle state records each casting's one use per feature, at casting or on a later turn"
         ],
         "tag": "profile-subset-supported"
       },
@@ -37999,7 +38003,9 @@
             "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts",
             "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
-            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts"
+            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/movement-procedures.ts"
           ],
           "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same casting no longer offers a modifier an earlier roll took. A lasting spell's later-turn rolls (Heat Metal's Bonus Action repeat, end-of-turn and start-of-turn spell damage) offer it too: the caster's record of the modifiers each casting took (the spell procedure and the turn it was cast on) withholds one a casting's earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
           "taskRefs": [

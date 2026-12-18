@@ -1,4 +1,4 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spike-growth-movement-hazard spell.invocation-jump-movement-replacement unit-feature.acrobatic-movement unit-feature.creature-space-movement-permission
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spike-growth-movement-hazard unit-feature.spell-damage-roll-ability-modifier spell.invocation-jump-movement-replacement unit-feature.acrobatic-movement unit-feature.creature-space-movement-permission
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND BATTLE.SPELL.JUMP_MOVEMENT_REPLACEMENT_LIFECYCLE BATTLE.SPELL.SPIKE_GROWTH_MOVEMENT_HAZARD
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.ORDINARY_CREATURE_SPACE_TABLE_ROUTE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
@@ -51,7 +51,6 @@ import type {
   BattleState,
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
-import { validateRolledDiceFillForDiceExpr } from "../battle-state-execution.ts";
 import {
   type BattleInterruptAttackExecutionSelection,
   type BattleRuntimeCommand,
@@ -85,6 +84,13 @@ import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { rolledDiceFillForHole } from "./fill-hole-protocol.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { validateControlledVerticalSuspensionMovementFact } from "./controlled-vertical-suspension.ts";
+import {
+  laterSpellDamageRollAbilityModifierAmount,
+  laterSpellDamageRollAbilityModifierOptions,
+  stateWithLaterSpellDamageRollAbilityModifierUses,
+  validateLaterSpellDamageRollFill,
+} from "./spell-damage-roll-ability-modifier-uses.ts";
+import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
 import {
   boundAreaMovementDistanceDamageEffect,
   type BoundAreaMovementDistanceDamageEffect,
@@ -1065,29 +1071,39 @@ function movementDistanceDamageRequestsForTarget(
 }
 
 function areaMovementDistanceDamageRollHole(
+  state: BattleState,
   targetId: CombatantId,
   request: AreaMovementDistanceDamageRequest,
 ): BattleAreaMovementDistanceDamageRollHole {
   const key = `battle:area-movement-distance-damage-movement-damage:${targetId}:${request.effect.effectRef}:${request.distanceFeet}`;
-  return {
-    kind: "rolledDice",
-    holeId: holeId(key),
-    holeInstanceKey: holeInstanceKey(key),
-    label: "Movement damage",
-    areaMovementDistanceDamage: {
-      targetId,
-      effectRef: request.effect.effectRef,
-      sourceProcedureRef: request.effect.sourceProcedureRef,
-      sourceCombatantId: request.effect.sourceCombatantId,
-      areaId: request.effect.areaId,
-      distanceFeet: request.distanceFeet,
-      damage: request.damage,
+  return withSpellDamageRollAbilityModifierOptions<BattleAreaMovementDistanceDamageRollHole>(
+    {
+      kind: "rolledDice",
+      holeId: holeId(key),
+      holeInstanceKey: holeInstanceKey(key),
+      label: "Movement damage",
+      areaMovementDistanceDamage: {
+        targetId,
+        effectRef: request.effect.effectRef,
+        sourceProcedureRef: request.effect.sourceProcedureRef,
+        sourceCombatantId: request.effect.sourceCombatantId,
+        areaId: request.effect.areaId,
+        distanceFeet: request.distanceFeet,
+        damage: request.damage,
+      },
+      critical: false,
     },
-    critical: false,
-  };
+    laterSpellDamageRollAbilityModifierOptions(
+      state,
+      request.effect,
+      request.damage.damageType,
+    ),
+  );
 }
 
 function validateAreaMovementDistanceDamageRoll(
+  state: BattleState,
+  request: AreaMovementDistanceDamageRequest,
   fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   hole: BattleAreaMovementDistanceDamageRollHole,
 ): string | null {
@@ -1096,9 +1112,11 @@ function validateAreaMovementDistanceDamageRoll(
     return "area movement-distance damage movement damage must use the selected damage hole.";
   }
   /* v8 ignore stop -- @preserve */
-  return validateRolledDiceFillForDiceExpr(
+  return validateLaterSpellDamageRollFill(
+    state,
+    request.effect,
+    request.damage,
     fill,
-    hole.areaMovementDistanceDamage.damage.expr,
   );
 }
 
@@ -1111,7 +1129,14 @@ function areaMovementDistanceDamageAmount(
   return damageAmountAfterTargetAdjustments(
     state,
     target,
-    rolledDiceTotal(fill.value) + (request.damage.expr.flat ?? 0),
+    rolledDiceTotal(fill.value) +
+      (request.damage.expr.flat ?? 0) +
+      laterSpellDamageRollAbilityModifierAmount(
+        state,
+        request.effect,
+        request.damage.damageType,
+        fill,
+      ),
     request.damage.damageType,
   );
 }
@@ -1229,6 +1254,7 @@ export function resolveMovementEffectsAfterMovement(input: {
     }
     /* v8 ignore stop -- @preserve */
     const damageHole = areaMovementDistanceDamageRollHole(
+      nextState,
       request.targetId,
       request,
     );
@@ -1244,14 +1270,14 @@ export function resolveMovementEffectsAfterMovement(input: {
     }
     consumedFills.add(damageFill);
     const damageValidation = validateAreaMovementDistanceDamageRoll(
+      nextState,
+      request,
       damageFill,
       damageHole,
     );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (damageValidation !== null) {
       return invalidResult(input.state, "invalidFill", damageValidation);
     }
-    /* v8 ignore stop -- @preserve */
 
     const damageAmount = areaMovementDistanceDamageAmount(
       input.state,
@@ -1354,11 +1380,8 @@ export function resolveMovementEffectsAfterMovement(input: {
       }
     }
 
-    nextState = applyPreparedSlotSpellDamage(
-      nextState,
-      request.targetId,
-      damageAmount,
-      {
+    nextState = stateWithLaterSpellDamageRollAbilityModifierUses(
+      applyPreparedSlotSpellDamage(nextState, request.targetId, damageAmount, {
         damageSourceId: request.effect.sourceCombatantId,
         concentrationSavingThrow: concentrationFill,
         damageDisposition: damageDispositionForTarget(
@@ -1369,7 +1392,9 @@ export function resolveMovementEffectsAfterMovement(input: {
         linkedDefenseResistanceDamageShareConcentrationSavingThrows: [],
         saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
         spatialFacts: [],
-      },
+      }),
+      request.effect,
+      damageFill,
     );
   }
   const remainingFills = input.extraFills.filter(

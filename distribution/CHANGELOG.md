@@ -197,8 +197,20 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   carry `spellDamageRollAbilityModifiers`, and a roll that takes one records
   the casting's use. Spirit Guardians' `persistentAreaSaveDamage` effect
   (`originAttached`) carries `castOn`, the turn it was cast on; saved battles
-  that hold one must be migrated by hand. Moonbeam, a moved Flaming Sphere
-  and the other later-turn owners still offer none.
+  that hold one must be migrated by hand.
+- Breaking: Moonbeam's and Flaming Sphere's save damage rolls (at the end of a
+  turn, when the area moves into a creature or a creature enters it, and a
+  Flaming Sphere ram) and Spike Growth's movement damage roll offer the spell
+  damage roll modifiers the same way. Their `rolledDice` holes (`movableZone`,
+  `areaMovementDistanceDamage`) may carry `spellDamageRollAbilityModifiers`.
+  The `movableZone` damage roll holes now encode their `damage` (their codec
+  wrongly required a `save` and dropped the hole's facts on a round trip), and
+  Moonbeam's damage roll hole has a codec of its own. Their effects
+  (`persistentAreaSaveDamage` with the `collisionReposition` and
+  `directedReposition` lifecycles, and `areaMovementDistanceDamage`) carry
+  `castOn`; saved battles that hold one must be migrated by hand. Call
+  Lightning, Glyph of Warding, Spiritual Weapon, a spell condition's
+  start-of-turn damage and a smite's damage still offer none.
 
 - Breaking: the spell damage roll modifiers go on any one damage roll of a
   casting, including a lasting spell's rolls on later turns (ASSUMPTIONS.md

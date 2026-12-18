@@ -6,7 +6,7 @@
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import type { DamageType } from "@dnd/shared/types";
-import { Result } from "effect";
+import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import cloudkillInput from "../../surface/content/cloudkill.json";
 import elementalAffinityInput from "../../surface/content/sorcerer_elemental_affinity.json";
@@ -30,11 +30,18 @@ import {
 import { battleAreaId } from "./identity.ts";
 import {
   cloudkillUnitId,
+  flamingSphereUnitId,
+  moonbeamUnitId,
   spellCasterId,
+  spikeGrowthAreaId,
+  spikeGrowthUnitId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import { BattleHoleSchema } from "./index.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   damageRollFillWithGroups,
+  movementFill,
   requireCombatant,
   requireHole,
   requireResultHole,
@@ -44,6 +51,13 @@ import {
   cloudkillAreaFill,
   cloudkillAreaHazardSaveAct,
   damageTypeChoiceFill,
+  flamingSphereAreaFill,
+  flamingSphereEndTurnAct,
+  flamingSphereRamAct,
+  flamingSphereRamMovementFill,
+  moonbeamAreaFill,
+  moonbeamEndTurnSaveAct,
+  spikeGrowthAreaFill,
   singleTargetSavingThrowOutcomeFill,
   spellAct,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -52,6 +66,8 @@ import {
   resolveBattleSubject,
 } from "./unit-profile-admission.test-support.ts";
 import { battleUnitRefWithSupportProfiles } from "./unit-feature-support.ts";
+import { testMovementPath } from "./battle-runtime.test-support.ts";
+import { movementFeet } from "./unit-profile-admission.test-support.ts";
 
 const TARGET_HP = 100;
 
@@ -260,25 +276,27 @@ type SpiritGuardiansEffect = Extract<
 >;
 
 /**
- * A synthetic Radiant affinity: Elemental Affinity's record with its Acid
- * option dealing Radiant damage, so an Emanation dealing Radiant damage
- * qualifies.
+ * A synthetic affinity: Elemental Affinity's record with its Acid option
+ * dealing another damage type, so a spell dealing that type qualifies.
  */
-function radiantAffinityUnitRef() {
-  const radiant = decodeUnitRecordSync(
+function syntheticAffinityUnitRef(damageType: DamageType) {
+  const record = decodeUnitRecordSync(
     JSON.parse(
-      JSON.stringify(elementalAffinityInput).replaceAll('"acid"', '"radiant"'),
+      JSON.stringify(elementalAffinityInput).replaceAll(
+        '"acid"',
+        `"${damageType}"`,
+      ),
     ),
   );
-  if (radiant.kind !== "class_feature") {
+  if (record.kind !== "class_feature") {
     throw new Error("Expected the class feature.");
   }
   const unitRef = battleUnitRefWithSupportProfiles({
     unitRef: {
-      unitId: radiant.id,
-      selectedOption: { kind: "classFeatureOption", optionId: "radiant" },
+      unitId: record.id,
+      selectedOption: { kind: "classFeatureOption", optionId: damageType },
     },
-    unit: radiant,
+    unit: record,
     classLevels: ELEMENTAL_AFFINITY_CLASS_LEVELS,
   });
   if (Result.isFailure(unitRef)) throw new Error(unitRef.failure.message);
@@ -292,7 +310,7 @@ function spiritGuardiansCast() {
     casterClassLevels: ELEMENTAL_AFFINITY_CLASS_LEVELS,
     casterSpellcastingSourceClassName: "sorcerer",
     casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    casterUnitRefs: [radiantAffinityUnitRef()],
+    casterUnitRefs: [syntheticAffinityUnitRef("radiant")],
     targetHp: TARGET_HP,
     targetMaxHp: TARGET_HP,
   });
@@ -393,5 +411,296 @@ describe("battle runtime: the modifier on an Emanation's damage rolls", () => {
     expect(
       offeredModifiers(spiritGuardiansEndTurnDamageRoll(nextTargetTurn).hole),
     ).toBeUndefined();
+  });
+});
+
+function repositionAreaFill(
+  spellId: string,
+  area: Extract<BattleHole, { kind: "spellAreaChoice" }>,
+) {
+  if (spellId === flamingSphereUnitId) return flamingSphereAreaFill(area);
+  if (spellId === moonbeamUnitId) return moonbeamAreaFill(area);
+  return spikeGrowthAreaFill(area);
+}
+
+/** A Sorcerer 6 (Charisma 16) with the affinity, who has the spell prepared. */
+function repositionCaster(
+  spellId: string,
+  affinity: ReturnType<typeof elementalAffinityUnitRef>,
+) {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(spellId)],
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+    casterClassLevels: ELEMENTAL_AFFINITY_CLASS_LEVELS,
+    casterSpellcastingSourceClassName: "sorcerer",
+    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    casterUnitRefs: [affinity],
+    targetHp: TARGET_HP,
+    targetMaxHp: TARGET_HP,
+  });
+  const act = spellAct({ session, spellId, slotLevel: 2 });
+  const area = requireHole(act.initialHoles, "spellAreaChoice");
+  const cast = requireResolved(
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [repositionAreaFill(spellId, area)],
+    }),
+  ).state;
+  return { session, cast };
+}
+
+/** The target's end-of-turn save against the moved area, up to its roll. */
+function repositionEndTurnDamageRoll(
+  session: ReturnType<typeof repositionCaster>["session"],
+  state: BattleState,
+  spellId: string,
+) {
+  const turnSession = battleRuntimeSessionForTest({ ...session, state });
+  const saveAct =
+    spellId === flamingSphereUnitId
+      ? flamingSphereEndTurnAct(turnSession)
+      : moonbeamEndTurnSaveAct(turnSession);
+  const saveFill = singleTargetSavingThrowOutcomeFill(
+    requireHole(saveAct.initialHoles, "savingThrowOutcome"),
+    spellTargetId,
+    false,
+  );
+  const hole = requireResultHole(
+    resolveBattleSubject({
+      state,
+      subject: saveAct.subject,
+      fills: [saveFill],
+    }),
+    "rolledDice",
+  );
+  return {
+    hole,
+    // 2d6 or 2d10 rolled as 3 and 4: 7.
+    roll: damageRollFillWithGroups(hole, [[3, 4]]),
+    resolve: (roll: RolledDiceFill) =>
+      resolveBattleSubject({
+        state,
+        subject: saveAct.subject,
+        fills: [saveFill, roll],
+      }),
+  };
+}
+
+describe("battle runtime: the modifier on a movable area's damage rolls", () => {
+  test("records the turn Flaming Sphere was cast on", () => {
+    const { cast } = repositionCaster(
+      flamingSphereUnitId,
+      elementalAffinityUnitRef("fire"),
+    );
+    const sphere = requireCombatant(cast, spellCasterId).activeEffects.find(
+      (effect) =>
+        effect.kind === "persistentAreaSaveDamage" &&
+        effect.lifecycle === "collisionReposition",
+    );
+    expect(sphere).toMatchObject({
+      castOn: { actorId: spellCasterId, round: cast.initiative.round },
+    });
+  });
+
+  test("offers it on Flaming Sphere's end-of-turn roll, then nothing once taken", () => {
+    const { session, cast } = repositionCaster(
+      flamingSphereUnitId,
+      elementalAffinityUnitRef("fire"),
+    );
+    const targetTurn = endedTurn(cast);
+    const first = repositionEndTurnDamageRoll(
+      session,
+      targetTurn,
+      flamingSphereUnitId,
+    );
+    const option = requireOption(first.hole);
+    expect(
+      Schema.decodeUnknownSync(BattleHoleSchema)(
+        Schema.encodeSync(BattleHoleSchema)(first.hole),
+      ),
+    ).toEqual(first.hole);
+    const afterFirst = requireResolved(
+      first.resolve(withChosenModifier(first.roll, option)),
+    ).state;
+    // 7 rolled, plus Charisma +3.
+    expect(hp(afterFirst)).toBe(TARGET_HP - 10);
+
+    // The save ended the target's turn; the caster's turn ends next.
+    const nextTargetTurn = endedTurn(afterFirst);
+    expect(currentActorId(nextTargetTurn)).toBe(spellTargetId);
+    const second = repositionEndTurnDamageRoll(
+      session,
+      nextTargetTurn,
+      flamingSphereUnitId,
+    );
+    expect(offeredModifiers(second.hole)).toBeUndefined();
+    expect(
+      second.resolve(withChosenModifier(second.roll, option)),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
+  });
+
+  test("adds it to a ram's roll, halved with it on a successful save", () => {
+    const { session, cast } = repositionCaster(
+      flamingSphereUnitId,
+      elementalAffinityUnitRef("fire"),
+    );
+    const ram = flamingSphereRamAct(
+      battleRuntimeSessionForTest({ ...session, state: cast }),
+    );
+    const fills = [
+      flamingSphereRamMovementFill(
+        requireHole(ram.initialHoles, "movableZoneRamMovement"),
+      ),
+      singleTargetSavingThrowOutcomeFill(
+        requireHole(ram.initialHoles, "savingThrowOutcome"),
+        spellTargetId,
+        true,
+      ),
+    ];
+    const hole = requireResultHole(
+      resolveBattleSubject({ state: cast, subject: ram.subject, fills }),
+      "rolledDice",
+    );
+    const after = requireResolved(
+      resolveBattleSubject({
+        state: cast,
+        subject: ram.subject,
+        fills: [
+          ...fills,
+          withChosenModifier(
+            damageRollFillWithGroups(hole, [[3, 4]]),
+            requireOption(hole),
+          ),
+        ],
+      }),
+    ).state;
+    // (7 + 3) halved.
+    expect(hp(after)).toBe(TARGET_HP - 5);
+  });
+
+  test("offers it on Moonbeam's end-of-turn roll", () => {
+    const { session, cast } = repositionCaster(
+      moonbeamUnitId,
+      syntheticAffinityUnitRef("radiant"),
+    );
+    const targetTurn = endedTurn(cast);
+    const roll = repositionEndTurnDamageRoll(
+      session,
+      targetTurn,
+      moonbeamUnitId,
+    );
+    const option = requireOption(roll.hole);
+    expect(
+      Schema.decodeUnknownSync(BattleHoleSchema)(
+        Schema.encodeSync(BattleHoleSchema)(roll.hole),
+      ),
+    ).toEqual(roll.hole);
+    const after = requireResolved(
+      roll.resolve(withChosenModifier(roll.roll, option)),
+    ).state;
+    expect(hp(after)).toBe(TARGET_HP - 10);
+  });
+});
+
+/** The target's move with `damageDistanceFeet` of it in Spike Growth. */
+function spikeGrowthMove(state: BattleState, damageDistanceFeet: number) {
+  const hazard = requireCombatant(state, spellCasterId).activeEffects.find(
+    (effect) => effect.kind === "areaMovementDistanceDamage",
+  );
+  if (hazard === undefined) throw new Error("Expected Spike Growth.");
+  const subject = {
+    tag: "runtimeCommand" as const,
+    actorId: spellTargetId,
+    command: "move" as const,
+  };
+  const move = movementFill(
+    requireResultHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "movement",
+    ),
+    {
+      path: testMovementPath({
+        distanceFeet: damageDistanceFeet,
+        difficultTerrain: "areaDifficultTerrain",
+      }),
+      provokedOpportunityAttacks: [],
+      areaDifficultTerrain: {
+        kind: "areaDifficultTerrain",
+        sources: [
+          {
+            kind: "areaMovementDistanceDamage",
+            effectRef: hazard.effectRef,
+            sourceCombatantId: spellCasterId,
+            sourceProcedureRef: hazard.sourceProcedureRef,
+            areaId: spikeGrowthAreaId,
+            damageDistanceFeet: movementFeet(damageDistanceFeet),
+          },
+        ],
+      },
+    },
+  );
+  const hole = requireResultHole(
+    resolveBattleSubject({ state, subject, fills: [move] }),
+    "rolledDice",
+  );
+  return {
+    hole,
+    resolve: (roll: RolledDiceFill) =>
+      resolveBattleSubject({ state, subject, fills: [move, roll] }),
+  };
+}
+
+describe("battle runtime: the modifier on Spike Growth's movement damage", () => {
+  test("offers it on a move's roll, then nothing on the casting's next roll", () => {
+    const { cast } = repositionCaster(
+      spikeGrowthUnitId,
+      syntheticAffinityUnitRef("piercing"),
+    );
+    const targetTurn = endedTurn(cast);
+    expect(
+      requireCombatant(targetTurn, spellCasterId).activeEffects,
+    ).toContainEqual(
+      expect.objectContaining({
+        kind: "areaMovementDistanceDamage",
+        castOn: { actorId: spellCasterId, round: cast.initiative.round },
+      }),
+    );
+    const first = spikeGrowthMove(targetTurn, 5);
+    const option = requireOption(first.hole);
+    expect(
+      Schema.decodeUnknownSync(BattleHoleSchema)(
+        Schema.encodeSync(BattleHoleSchema)(first.hole),
+      ),
+    ).toEqual(first.hole);
+    const afterFirst = requireResolved(
+      first.resolve(
+        withChosenModifier(
+          damageRollFillWithGroups(first.hole, [[1, 1]]),
+          option,
+        ),
+      ),
+    ).state;
+    // 2d4 rolled as 1 and 1, plus Charisma +3.
+    expect(hp(afterFirst)).toBe(TARGET_HP - 5);
+
+    const second = spikeGrowthMove(afterFirst, 5);
+    expect(offeredModifiers(second.hole)).toBeUndefined();
+    expect(
+      second.resolve(
+        withChosenModifier(
+          damageRollFillWithGroups(second.hole, [[1, 1]]),
+          option,
+        ),
+      ),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
   });
 });

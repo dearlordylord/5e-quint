@@ -3610,41 +3610,64 @@ const BattleHolePayloadMembers = [
     },
     SpellDamageRollAbilityModifierHoleOptionsFields,
   ),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("rolledDice"),
-    movableZone: Schema.Struct({
-      ...BattleProcedureSourceSchema,
-      effectRef: BattleEffectExecutionRef,
-      areaId: BattleAreaId,
-      trigger: Schema.Literals([
-        "endsTurnWithinFiveFeetOfSphere",
-        "rammedBySphere",
-      ]),
-      save: Schema.Struct({
-        ability: Schema.Literal("dex"),
-        dc: DcSourceSchema,
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      movableZone: Schema.Struct({
+        ...BattleProcedureSourceSchema,
+        effectRef: BattleEffectExecutionRef,
+        areaId: BattleAreaId,
+        trigger: Schema.Literals([
+          "endsTurnWithinFiveFeetOfSphere",
+          "rammedBySphere",
+        ]),
+        damage: SpellTurnDamageSchema,
       }),
-    }),
-    critical: Schema.Literal(false),
-  }),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("rolledDice"),
-    areaMovementDistanceDamage: Schema.Struct({
-      targetId: CombatantId,
-      effectRef: BattleEffectExecutionRef,
-      sourceProcedureRef: BattleProcedureExecutionRef,
-      sourceCombatantId: CombatantId,
-      areaId: BattleAreaId,
-      distanceFeet: MovementFeet,
-      damage: Schema.Struct({
-        expr: DiceExprSchema,
-        damageType: Schema.Literal("piercing"),
+      critical: Schema.Literal(false),
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      movableZone: Schema.Struct({
+        ...BattleProcedureSourceSchema,
+        effectRef: BattleEffectExecutionRef,
+        areaId: BattleAreaId,
+        trigger: Schema.Literals([
+          "appearsInArea",
+          "areaMovesIntoSpace",
+          "entersArea",
+          "endsTurnInArea",
+        ]),
+        damage: SpellTurnDamageSchema,
       }),
-    }),
-    critical: Schema.Literal(false),
-  }),
+      critical: Schema.Literal(false),
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      areaMovementDistanceDamage: Schema.Struct({
+        targetId: CombatantId,
+        effectRef: BattleEffectExecutionRef,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        sourceCombatantId: CombatantId,
+        areaId: BattleAreaId,
+        distanceFeet: MovementFeet,
+        damage: Schema.Struct({
+          expr: DiceExprSchema,
+          damageType: Schema.Literal("piercing"),
+        }),
+      }),
+      critical: Schema.Literal(false),
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
   pairedBattleHoleMemberWithFields(
     {
       ...BattleHoleBaseFieldsSchema,

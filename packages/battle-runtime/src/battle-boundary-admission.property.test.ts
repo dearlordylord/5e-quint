@@ -701,6 +701,7 @@ describe("battle boundary admission owners", () => {
               lifecycle: "collisionReposition",
               sourceProcedureRef: codecProcedureRef,
               sourceCombatantId: wizardId,
+              castOn: { actorId: wizardId, round: Round(1) },
               areaId: battleAreaId("boundary-movable"),
               expiresAt: {
                 kind: "duration",
@@ -715,6 +716,7 @@ describe("battle boundary admission owners", () => {
               kind: "areaMovementDistanceDamage",
               sourceProcedureRef: codecProcedureRef,
               sourceCombatantId: wizardId,
+              castOn: { actorId: wizardId, round: Round(1) },
               areaId: battleAreaId("boundary-spike"),
               expiresAt: {
                 kind: "duration",

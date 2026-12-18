@@ -641,6 +641,7 @@ function codecFixture() {
           lifecycle: "collisionReposition",
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
+          castOn: { actorId: wizardId, round: Round(1) },
           areaId: battleAreaId("area:codec-flaming-sphere"),
           expiresAt: {
             kind: "concentration",
@@ -714,6 +715,7 @@ function codecFixture() {
           kind: "areaMovementDistanceDamage",
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
+          castOn: { actorId: wizardId, round: Round(1) },
           areaId: battleAreaId("area:codec-spike-growth"),
           expiresAt: {
             kind: "concentration",
@@ -1384,7 +1386,7 @@ const rolledDiceCases: readonly CodecCase[] = [
         effectRef: fixture.movableZoneEffectRef,
         areaId: battleAreaId("area:codec-flaming-sphere"),
         trigger: "endsTurnWithinFiveFeetOfSphere",
-        save: save("dex"),
+        damage,
       },
     }),
   ),

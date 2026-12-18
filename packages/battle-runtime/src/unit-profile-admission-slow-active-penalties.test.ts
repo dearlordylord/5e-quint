@@ -20,7 +20,7 @@ import {
   canSpendBonusAction,
 } from "@dnd/shared-algebras/action-economy-algebra";
 import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
-import { proficiencyBonus } from "@dnd/shared/types";
+import { proficiencyBonus, Round } from "@dnd/shared/types";
 import { Schema } from "effect";
 import * as Result from "effect/Result";
 import { describe, expect, test } from "vitest";
@@ -1226,6 +1226,7 @@ function syntheticTargetOwnedFlamingSphereInteraction(
     lifecycle: "collisionReposition",
     sourceProcedureRef,
     sourceCombatantId: spellTargetId,
+    castOn: { actorId: spellTargetId, round: Round(1) },
     areaId: flamingSphereAreaId,
     expiresAt: {
       kind: "concentration",
