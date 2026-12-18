@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 225,
-    "covered": 209,
+    "total": 226,
+    "covered": 210,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 180,
+      "battle": 181,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 209,
+      "covered": 210,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -624,7 +624,8 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
         "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -8087,15 +8088,43 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
       ],
-      "reason": "The rule core models one admitted nonempty use, the associated per-target Wisdom saves, linked effects and ending causes, and the optional Sear dice shared across failed targets. The authored Turn Undead and Sear executions, exact Battle continuation and an earned Cleric SDK witness are pending; whether a deliberately empty selection spends a use remains unresolved.",
+      "reason": "The rule core models one admitted nonempty use, the associated per-target Wisdom saves, linked effects and ending causes, and the optional Sear dice shared across failed targets. Battle runs the authored Turn Undead use: Channel Divinity and Magic action spend, Wisdom saves against the spell save DC, the linked Frightened and Incapacitated effect with its damage and source-linked ends, the move-away turns, and Sear Undead's optional roll from the same use, dealt to failed targets before the effect so it doesn't end it. An exact Battle continuation witness and an earned Cleric SDK witness are pending; whether a deliberately empty selection spends a use remains unresolved.",
       "runtime": "battle",
-      "runtimeOwners": [],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+        "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts"
+      ],
       "status": "needs-parity-witness",
       "surfaceEvidence": [
         ".references/srd-5.2.1/classes.md#Level 2: Channel Divinity",
         ".references/srd-5.2.1/classes.md#Level 5: Sear Undead"
       ],
       "title": "Turn Undead spends Channel Divinity and applies linked failed-save effects, with Sear Undead damage from that use exempt from ending them"
+    },
+    {
+      "id": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/sear-undead-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.feature-failed-save-damage-roll"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/feature-failed-save-damage-roll.ts",
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 5: Sear Undead",
+        ".references/srd-5.2.1/classes.md#Level 2: Channel Divinity"
+      ],
+      "title": "A feature augment's optional damage roll on a save-gated feature use hits only the creatures that fail that use's save, without ending the effect that use gives"
     },
     {
       "id": "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
@@ -11764,6 +11793,10 @@
     },
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.spell-damage-roll-ability-modifier"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.cunning-strike"
     },
     {
@@ -11942,6 +11975,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY"],
       "profileId": "unit-feature.ongoing-feature-condition-immunity"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL"],
+      "profileId": "unit-feature.feature-failed-save-damage-roll"
     },
     {
       "obligationIds": ["BATTLE.FEATURE.WEAPON_MASTERY_VEX"],
@@ -14187,6 +14224,24 @@
       "role": "proof-only"
     },
     {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt carries shared rule-core facts for unit-feature.spell-damage-roll-ability-modifier without importing authored Unit catalog rows or battle-runtime reducers.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.spell-damage-roll-ability-modifier"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt is proof/example evidence for the shared rule-core facts of unit-feature.spell-damage-roll-ability-modifier.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-cunning-strike-core.qnt carries shared rule-core facts for unit-feature.cunning-strike without importing authored Unit catalog rows or battle-runtime reducers.",
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-cunning-strike-core.qnt",
@@ -16336,7 +16391,10 @@
     },
     {
       "evidence": "Models Turn Undead action and resource payment, the linked per-target effect, and Sear damage on the same admitted use.",
-      "obligationIds": ["BATTLE.FEATURE.TURN_UNDEAD"],
+      "obligationIds": [
+        "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+        "BATTLE.FEATURE.TURN_UNDEAD"
+      ],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead.qnt",
       "role": "semantic-core"
     },
@@ -19138,6 +19196,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-studied-attacks-core.qnt",
       "role": "semantic-core"
     },
@@ -19786,6 +19854,16 @@
       ]
     },
     {
+      "profileId": "unit-feature.spell-damage-roll-ability-modifier",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.spell-slot-healing-modifier",
       "qntOwners": [
         {
@@ -20320,7 +20398,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
@@ -20361,7 +20440,8 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
         "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -25533,6 +25613,38 @@
         "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "all-block",
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "constant-val",
+        "fold",
+        "forall",
+        "if-expression",
+        "int",
+        "let-binding",
+        "list",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "set",
+        "size",
+        "variant"
+      ],
+      "obligationId": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -25934,6 +26046,7 @@
     "unit-feature.emanation-aura-radius",
     "unit-feature.enemy-zero-hit-point-temporary-hit-points",
     "unit-feature.failed-saving-throw-reroll",
+    "unit-feature.feature-failed-save-damage-roll",
     "unit-feature.fighter-tactical-master",
     "unit-feature.first-attack-roll-reckless-advantage",
     "unit-feature.grappler",
@@ -25982,6 +26095,7 @@
     "unit-feature.self-bonus-action-healing",
     "unit-feature.self-restoration-end-turn",
     "unit-feature.spell-concentration-damage-protection",
+    "unit-feature.spell-damage-roll-ability-modifier",
     "unit-feature.spell-slot-healing-caster-recovery",
     "unit-feature.spell-slot-healing-modifier",
     "unit-feature.stunning-strike",

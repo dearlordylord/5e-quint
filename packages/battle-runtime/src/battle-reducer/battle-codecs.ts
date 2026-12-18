@@ -893,6 +893,10 @@ const UnitFeatureVisibleTargetFactRequestFields = {
   sourceProcedureRef: BattleProcedureExecutionRef,
   rangeFeet: MovementFeet,
 };
+const UnitFeatureTargetWithinRangeFactRequestFields = {
+  ...UnitFeatureVisibleTargetFactRequestFields,
+  kind: Schema.Literal("unitFeatureTargetWithinRange"),
+};
 const VisibleSecondaryDamageTargetRequest = Schema.Struct({
   observerId: CombatantId,
   originalTargetId: CombatantId,
@@ -1028,6 +1032,10 @@ const BattleTargetSpatialFactSchema = Schema.Union([
   ThrownWeaponLandingFactSchema,
   Schema.Struct({
     ...UnitFeatureVisibleTargetFactRequestFields,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    ...UnitFeatureTargetWithinRangeFactRequestFields,
     targetId: CombatantId,
   }),
   Schema.Struct({
@@ -2222,6 +2230,28 @@ const SpellDamageRerollHoleOptionsFields = (() => {
   return {
     labeled: { spellDamageRerolls: schemas.labeled },
     mechanical: { spellDamageRerolls: schemas.mechanical },
+  };
+})();
+
+const SpellDamageRollAbilityModifierHoleOptionsFields = (() => {
+  const member = pairedBattleHoleNestedMember({
+    procedureRef: BattleProcedureExecutionRef,
+    groupIndex: DamageDieIndexSchema,
+    ability: AbilitySchema,
+    damageType: DamageTypeSchema,
+    abilityModifier: AbilityModifier,
+  });
+  return {
+    labeled: {
+      spellDamageRollAbilityModifiers: Schema.optionalKey(
+        Schema.NonEmptyArray(member.labeled),
+      ),
+    },
+    mechanical: {
+      spellDamageRollAbilityModifiers: Schema.optionalKey(
+        Schema.NonEmptyArray(member.mechanical),
+      ),
+    },
   };
 })();
 
@@ -3471,7 +3501,10 @@ const BattleHolePayloadMembers = [
         Schema.Array(SpellMarkedDamageRiderSchema),
       ),
     },
-    SpellDamageRerollHoleOptionsFields,
+    mergeBattleHoleFieldPairs(
+      SpellDamageRerollHoleOptionsFields,
+      SpellDamageRollAbilityModifierHoleOptionsFields,
+    ),
   ),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -4110,9 +4143,10 @@ const BattleHolePayloadMembers = [
       ability: AbilitySchema,
       dc: DcSourceSchema,
       areaInput: Schema.optionalKey(Schema.Never),
-      targetSpatialFactRequest: Schema.Struct(
-        UnitFeatureVisibleTargetFactRequestFields,
-      ),
+      targetSpatialFactRequest: Schema.Union([
+        Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
+        Schema.Struct(UnitFeatureTargetWithinRangeFactRequestFields),
+      ]),
       targetIds: Schema.Array(CombatantId),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
       targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
@@ -7098,6 +7132,15 @@ export const BattleFillSchema: Schema.Codec<
           selection: AttackDamageAbilityModifierChoiceSelectionSchema,
         }),
       ),
+      spellDamageRollAbilityModifiers: Schema.optionalKey(
+        Schema.NonEmptyArray(
+          Schema.Struct({
+            procedureRef: BattleProcedureExecutionRef,
+            groupIndex: DamageDieIndexSchema,
+            unitId: Schema.optionalKey(Schema.Never),
+          }),
+        ),
+      ),
       spellDamageReroll: Schema.optionalKey(
         Schema.Struct({
           kind: Schema.Literal("reroll"),
@@ -9677,6 +9720,16 @@ function serializedBattleHoleExecutionReferences(
               spellDamage.spellMarkedDamageRiders,
               "spellMarkedDamageRider",
             ),
+          ),
+          Match.orElse(() => []),
+        ),
+        ...Match.value(hole).pipe(
+          Match.when(
+            { spellDamageRollAbilityModifiers: Match.any },
+            (spellDamage) =>
+              (spellDamage.spellDamageRollAbilityModifiers ?? []).map(
+                (option) => bound(option.procedureRef),
+              ),
           ),
           Match.orElse(() => []),
         ),

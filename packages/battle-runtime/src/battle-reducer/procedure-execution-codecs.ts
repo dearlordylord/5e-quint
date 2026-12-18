@@ -125,6 +125,26 @@ export const EmanationAuraSchema = Schema.Struct({
   memberGrants: Schema.NonEmptyArray(EmanationAuraMemberGrantSchema),
 });
 export type EmanationAura = typeof EmanationAuraSchema.Type;
+/**
+ * A damage roll the user may make when using another feature: its dice count
+ * is an ability modifier with a minimum, and each creature that fails its
+ * save against that use takes the total as damage (Sear Undead).
+ */
+export const FeatureFailedSaveDamageRollSchema = Schema.Struct({
+  dice: Schema.Struct({
+    count: Schema.Struct({
+      ability: AbilitySchema,
+      minimum: Schema.Number.check(
+        Schema.isInt(),
+        Schema.isGreaterThanOrEqualTo(1),
+      ),
+    }),
+    dieSize: DamageDieSizeSchema,
+  }),
+  damageType: DamageTypeSchema,
+});
+export type FeatureFailedSaveDamageRoll =
+  typeof FeatureFailedSaveDamageRollSchema.Type;
 
 export const LiteralUnitSupportProcedureExecutionSchema = Schema.Literals([
   "markedCreatureDefensesDisclosure",
@@ -539,6 +559,15 @@ export const PassiveAbilityCheckRollModeProcedureExecutionSchema =
         kind: Schema.Literal("endingCondition"),
         condition: Schema.Literal("grappled"),
       }),
+    }),
+  });
+
+export const SpellDamageRollAbilityModifierProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("spellDamageRollAbilityModifier"),
+    spellDamageRollAbilityModifier: Schema.Struct({
+      ability: AbilitySchema,
+      damageType: DamageTypeSchema,
     }),
   });
 
@@ -1308,25 +1337,41 @@ export const MagicActionSaveGatedConditionProcedureExecutionSchema =
         action: Schema.Literal("magic"),
       }),
       spends: MechanicalSingleResourceSpendSchema,
-      targetSelection: Schema.Struct({
-        kind: Schema.Literal("visibleCreaturesWithinRange"),
-        rangeFeet: MovementFeet,
-        count: Schema.Struct({
-          kind: Schema.Literal("abilityModifier"),
-          ability: Schema.Literal("cha"),
-          minimum: Schema.Literal(1),
+      targetSelection: Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("visibleCreaturesWithinRange"),
+          rangeFeet: MovementFeet,
+          count: Schema.Struct({
+            kind: Schema.Literal("abilityModifier"),
+            ability: Schema.Literal("cha"),
+            minimum: Schema.Literal(1),
+          }),
         }),
-      }),
+        Schema.Struct({
+          kind: Schema.Literal("chosenCreaturesOfTypeWithinRange"),
+          rangeFeet: MovementFeet,
+          creatureTypes: Schema.NonEmptyArray(Schema.Literals(CREATURE_TYPES)),
+        }),
+      ]),
       save: Schema.Struct({
         ability: Schema.Literal("wis"),
         dc: Schema.Literal("classSpellcastingSpellSaveDc"),
       }),
-      onFail: Schema.Struct({
-        condition: Schema.Literal("frightened"),
-        durationTicks: ElapsedTimeTicksSchema,
-        earlyEnd: Schema.Literal("targetTakesAnyDamage"),
-        turnRestriction: Schema.Literal("moveActionOrBonusAction"),
-      }),
+      onFail: Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("frightenedOneOfMoveActionOrBonusAction"),
+          durationTicks: ElapsedTimeTicksSchema,
+          conditions: Schema.Tuple([Schema.Literal("frightened")]),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("frightenedIncapacitatedMovingAway"),
+          durationTicks: ElapsedTimeTicksSchema,
+          conditions: Schema.Tuple([
+            Schema.Literal("frightened"),
+            Schema.Literal("incapacitated"),
+          ]),
+        }),
+      ]),
     }),
   });
 
@@ -1553,6 +1598,11 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
     grant: EmanationAuraMemberGrantSchema,
   }),
   Schema.Struct({
+    kind: Schema.Literal("featureFailedSaveDamageRoll"),
+    featureRef: BattleProcedureExecutionRef,
+    roll: FeatureFailedSaveDamageRollSchema,
+  }),
+  Schema.Struct({
     kind: Schema.Literal("ongoingFeatureActivationMovementRider"),
     activatesWith: Schema.Struct({
       resourcePoolRef: BattleResourcePoolExecutionRef,
@@ -1588,6 +1638,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   PassiveSavingThrowRollModeProcedureExecutionSchema,
   PassiveAbilityCheckRollModeProcedureExecutionSchema,
   PassiveDamageResistanceProcedureExecutionSchema,
+  SpellDamageRollAbilityModifierProcedureExecutionSchema,
   PassiveSpeedBonusProcedureExecutionSchema,
   PassiveSpeedKindGrantsProcedureExecutionSchema,
   AcrobaticMovementProcedureExecutionSchema,

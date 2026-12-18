@@ -720,3 +720,34 @@ describe("Spirit Guardians halves the Speed of the creatures in it", () => {
     expect(saveHole.targetBonuses).toEqual([]);
   });
 });
+test("rejects unsupported flat damage in Spirit Guardians", () => {
+  const mutated = structuredClone(spiritGuardiansInput);
+  let changed = 0;
+  function walk(value: unknown): void {
+    if (typeof value !== "object" || value === null) return;
+    if (
+      "kind" in value &&
+      value.kind === "linear_per_level" &&
+      "base" in value &&
+      typeof value.base === "object" &&
+      value.base !== null &&
+      "dice" in value.base &&
+      value.base.dice === 3
+    ) {
+      Object.assign(value.base, { flat: 100 });
+      changed++;
+    }
+    for (const child of Object.values(value)) walk(child);
+  }
+  walk(mutated);
+  expect(changed).toBeGreaterThan(0);
+  const record = decodeUnitRecordSync(mutated) as SpellRecord;
+  expect(() =>
+    spellBattle({
+      preparedSpells: [record],
+      spellSlots: [{ spellLevel: 3, count: 1 }],
+      targetHp: 40,
+      targetMaxHp: 40,
+    }),
+  ).toThrow("Unsupported moving-Emanation persistent-area mechanics fact");
+});

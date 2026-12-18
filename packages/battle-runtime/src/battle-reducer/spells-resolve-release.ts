@@ -35,7 +35,15 @@ import { attackRollIsCriticalHit } from "./attack-resolution.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
-import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
+import {
+  spellAttackRerollUnsupportedIssue,
+  spellDamageRerollUnsupportedIssue,
+} from "./spell-reroll-issues.ts";
+import {
+  spellAttackDamageRollAbilityModifierOptions,
+  spellAttackDamageRollOptionsResolution,
+} from "./spell-attack-damage-roll-options.ts";
+import { spellDamageWithRollAbilityModifiers } from "./spell-damage-roll-ability-modifier.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import { battleMovableLightId, type CombatantId } from "../identity.ts";
 import {
@@ -1442,14 +1450,22 @@ function resolveTargetedSpellAttackHitDamageOutcome(
       ),
     };
   }
+  const hole = spellDamageHole(
+    input.invocation,
+    input.critical,
+    input.spellMarkedDamageRiders,
+  );
+  // A readied or stored spell attack was cast; its release makes the roll.
+  const modifiers = spellAttackDamageRollAbilityModifierOptions(
+    input.input.state.combatants.get(input.input.subject.actorId),
+    input.invocation,
+  );
   return {
     tag: "result",
     result: needsHolesResult(input.input.state, input.input.subject, [
-      spellDamageHole(
-        input.invocation,
-        input.critical,
-        input.spellMarkedDamageRiders,
-      ),
+      modifiers === null
+        ? hole
+        : { ...hole, spellDamageRollAbilityModifiers: modifiers },
     ]),
   };
 }
@@ -1502,6 +1518,8 @@ type TargetedSpellDamagePreparation =
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | {
       readonly tag: "ready";
+      /** The spell with the caster's chosen damage roll modifiers added. */
+      readonly invocation: TargetedSpellDamageInput["invocation"];
       readonly damageRoll: TargetedSpellDamageRoll;
       readonly releaseDamageBaseState: BattleState;
       readonly critical: boolean;
@@ -1618,9 +1636,30 @@ function prepareTargetedSpellDamageWithRoll(
     };
   }
   /* v8 ignore stop -- @preserve */
+  // The release offers no Empowered Spell reroll, so it rejects one.
+  const abilityModifierAdditions = spellAttackDamageRollOptionsResolution({
+    empoweredRerollIssue: spellDamageRerollUnsupportedIssue(input.damageRoll),
+    caster: input.input.state.combatants.get(input.input.subject.actorId),
+    invocation: input.invocation,
+    damageRoll: input.damageRoll,
+  });
+  if (abilityModifierAdditions.tag === "invalid") {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.input.state,
+        "invalidFill",
+        abilityModifierAdditions.message,
+      ),
+    };
+  }
+  const invocation = spellDamageWithRollAbilityModifiers(
+    input.invocation,
+    abilityModifierAdditions.additions,
+  );
   const spellDamageByType = spellDamageByTypeForTarget(
     input.target,
-    input.invocation,
+    invocation,
     input.damageRoll,
     "full",
     input.spellMarkedDamageRiders,
@@ -1628,12 +1667,14 @@ function prepareTargetedSpellDamageWithRoll(
   );
   const sourcePreparation = resolveTargetedSpellSourceDamagePreparation({
     ...input,
+    invocation,
     releaseDamageBaseState,
     spellDamageByType,
   });
   if (sourcePreparation.tag === "result") return sourcePreparation;
   return {
     tag: "ready",
+    invocation,
     damageRoll: input.damageRoll,
     releaseDamageBaseState,
     critical,

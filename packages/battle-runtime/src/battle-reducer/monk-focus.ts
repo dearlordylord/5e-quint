@@ -343,12 +343,7 @@ function heightenedPatientDefenseTemporaryHitPointsRollRequest(
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    roll.weaponDamageDiceRollChoice !== undefined ||
-    roll.attackDamageDieFloorChoice !== undefined ||
-    roll.attackDamageAbilityModifierChoice !== undefined ||
-    roll.spellDamageReroll !== undefined
-  ) {
+  if (rolledDiceFillHasDamageRollFeatureChoice(roll)) {
     return {
       tag: "invalid",
       message:
@@ -363,6 +358,19 @@ function heightenedPatientDefenseTemporaryHitPointsRollRequest(
   return validation === null
     ? { tag: "roll", roll }
     : { tag: "invalid", message: validation.reason };
+}
+
+/** Whether a rolled dice fill carries any damage-roll feature choice. */
+function rolledDiceFillHasDamageRollFeatureChoice(
+  roll: BattleRolledDiceFill,
+): boolean {
+  return (
+    roll.weaponDamageDiceRollChoice !== undefined ||
+    roll.attackDamageDieFloorChoice !== undefined ||
+    roll.attackDamageAbilityModifierChoice !== undefined ||
+    roll.spellDamageReroll !== undefined ||
+    roll.spellDamageRollAbilityModifiers !== undefined
+  );
 }
 
 function singleRolledDiceFill(

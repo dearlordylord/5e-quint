@@ -138,6 +138,10 @@ import {
   EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
 } from "./spell-reroll-issues.ts";
 import {
+  SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
+  spellDamageRollOptionsUnsupportedIssue,
+} from "./spell-damage-roll-ability-modifier.ts";
+import {
   characterUnitProcedureBindings,
   type UnitFeatureProcedureExecution,
 } from "../character-execution-queries.ts";
@@ -1721,10 +1725,11 @@ export function validateSpellDamageFill(
     return attackDamageChoiceIssue;
   }
   if (invocation.procedure !== "spellAttackDamage") {
-    const spellDamageRerollIssue = spellDamageRerollUnsupportedIssue(fill);
-    /* v8 ignore start -- @preserve -- Malformed spell-damage fill: non-attack damage discovery never offers attack-only reroll choices, so any reported choice issue contradicts the discovered hole. */
-    if (spellDamageRerollIssue !== null) {
-      return spellDamageRerollIssue;
+    const spellDamageRollOptionsIssue =
+      spellDamageRollOptionsUnsupportedIssue(fill);
+    /* v8 ignore start -- @preserve -- Malformed spell-damage fill: non-attack damage discovery never offers the Empowered Spell reroll, and an owner that offers ability modifiers consumes that field before this shared check, so any reported choice issue contradicts the discovered hole. */
+    if (spellDamageRollOptionsIssue !== null) {
+      return spellDamageRollOptionsIssue;
     }
     /* v8 ignore stop -- @preserve */
   }
@@ -1912,9 +1917,10 @@ export function validateSpellAttackSequencePartDamageFill(
   if (attackDamageChoiceIssue !== null) {
     return attackDamageChoiceIssue;
   }
-  const spellDamageRerollIssue = spellDamageRerollUnsupportedIssue(fill);
-  if (spellDamageRerollIssue !== null) {
-    return spellDamageRerollIssue;
+  const spellDamageRollOptionsIssue =
+    spellDamageRollOptionsUnsupportedIssue(fill);
+  if (spellDamageRollOptionsIssue !== null) {
+    return spellDamageRollOptionsIssue;
   }
   if (
     fill.holeId !==
@@ -2020,6 +2026,11 @@ export const ALLOCATED_SPELL_DAMAGE_CHOICE_REJECTION_PRIORITY = [
   {
     field: "spellDamageReroll",
     message: EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
+  },
+  {
+    field: "spellDamageRollAbilityModifiers",
+    message:
+      SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
   },
 ] as const satisfies readonly {
   readonly field: keyof Extract<BattleFill, { readonly kind: "rolledDice" }>;
@@ -2437,7 +2448,25 @@ export function spellObjectRolledDamage(
       ),
     0,
   );
-  return diceTotal + (invocation.damage.expr.flat ?? 0);
+  return diceTotal + spellObjectDamageFlat(invocation);
+}
+
+/**
+ * The flat bonuses of the spell's damage rolls that an object takes: every
+ * roll of an area save spell, such as an ability modifier added to Ice
+ * Storm's Bludgeoning roll.
+ */
+function spellObjectDamageFlat(
+  invocation: SpellObjectDamageInvocation,
+): number {
+  const additionalFlat =
+    invocation.procedure === "saveGatedDamage"
+      ? invocation.additionalDamageComponents.reduce(
+          (total, component) => total + (component.expr.flat ?? 0),
+          0,
+        )
+      : 0;
+  return (invocation.damage.expr.flat ?? 0) + additionalFlat;
 }
 
 export function repeatedDamageAllocationNegatedForTarget(

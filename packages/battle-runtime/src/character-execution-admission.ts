@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.feature-failed-save-damage-roll
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-concentration-damage-protection
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
@@ -631,6 +632,34 @@ function isSecondPhaseSupportProfile(
   );
 }
 
+function featureFailedSaveDamageRollAdmissionIssue(
+  unit: BattleUnitSupportSource,
+  profile: BattleUnitSupportProfile,
+  classLevels: CharacterBattleClassLevels,
+  unitFeatureProcedures: readonly BoundUnitFeatureProcedureFacts[],
+): BattleUnitSupportProfileIssue | undefined {
+  if (
+    typeof profile !== "object" ||
+    profile.kind !== "featureFailedSaveDamageRoll"
+  ) {
+    return undefined;
+  }
+  const admitted =
+    isAcquiredClassFeature(unit, classLevels) &&
+    unitFeatureProcedures.some(
+      ({ sourceUnitId, facts }) =>
+        sourceUnitId === profile.featureUnitId &&
+        facts.kind === "magicActionSaveGatedCondition",
+    );
+  return admitted
+    ? undefined
+    : {
+        tag: "battleUnitSupportProfileIssue",
+        message:
+          "A failed-save damage roll requires an acquired feature and its referenced Magic action save-gated condition.",
+      };
+}
+
 export function characterExecutionFromUnits(input: {
   readonly battleId: BattleId;
   readonly combatantId: CombatantId;
@@ -801,6 +830,12 @@ export function characterExecutionFromUnits(input: {
             profile,
             input.classLevels,
             input.unitRefs,
+          ) ??
+          featureFailedSaveDamageRollAdmissionIssue(
+            unitRef.unit,
+            profile,
+            input.classLevels,
+            unitFeatureProcedures,
           );
         if (issue !== undefined) {
           supportProfileIssues.push(issue);
@@ -2031,6 +2066,10 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         resistance: value.resistance,
       }),
+      spellDamageRollAbilityModifier: (value) => ({
+        kind: value.kind,
+        spellDamageRollAbilityModifier: value.spellDamageRollAbilityModifier,
+      }),
       passiveSpeedBonus: (value) => ({
         kind: value.kind,
         deltaFeet: value.deltaFeet,
@@ -2210,6 +2249,14 @@ export function unitSupportProcedureExecution(
               ongoingFeatureRef,
               additions: value.additions,
             };
+      },
+      featureFailedSaveDamageRoll: (value) => {
+        const featureRef = context.unitFeatureProcedureRefsByUnitId.get(
+          value.featureUnitId,
+        );
+        return featureRef === undefined
+          ? undefined
+          : { kind: value.kind, featureRef, roll: value.roll };
       },
       ongoingFeatureActivationMovementRider: (value) => {
         const resourcePoolRef = context.resourcePoolRefsByUnitId.get(

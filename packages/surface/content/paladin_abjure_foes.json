@@ -8,9 +8,11 @@
       "action": "magic",
       "kind": "standard_action"
     },
-    "family": "abjure_foes",
+    "family": "magic_action_save_gated_condition",
     "onFail": {
-      "condition": "frightened",
+      "conditions": [
+        "frightened"
+      ],
       "duration": {
         "amount": 1,
         "endsOn": [
@@ -18,8 +20,8 @@
         ],
         "unit": "minute"
       },
-      "kind": "apply_condition",
-      "turnRestriction": {
+      "kind": "apply_conditions",
+      "turnBehavior": {
         "kind": "choose_only_one",
         "options": [
           "move",

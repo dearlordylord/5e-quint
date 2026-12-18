@@ -411,6 +411,13 @@ export type ConditionEffectShakerReach = "within5Feet" | "physicalReach";
 export type ConditionEffectAnyDamageEnd = { readonly kind: "anyDamage" };
 /**
  * A condition effect that ends when the creature takes any damage, or when
+ * its source has the Incapacitated condition or dies.
+ */
+export type ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd = {
+  readonly kind: "anyDamageOrSourceIncapacitatedOrDead";
+};
+/**
+ * A condition effect that ends when the creature takes any damage, or when
  * another creature takes an action to shake it out.
  */
 export type ConditionEffectShakeEnd = {
@@ -467,6 +474,7 @@ export type ConditionEffectEnd =
   | ConditionEffectExpiryEnd
   | ConditionEffectEscapeEnd
   | ConditionEffectAnyDamageEnd
+  | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
   | ConditionEffectShakeEnd
   | ConditionEffectTargetActionEnd
   | ConditionEffectRepeatSaveEnd
@@ -482,7 +490,12 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
     readonly turnRestriction:
       | null
       | { readonly kind: "moveActionOrBonusAction" }
-      | { readonly kind: "cannotEndProneOnItself" };
+      | { readonly kind: "cannotEndProneOnItself" }
+      /**
+       * On each of its turns the creature moves as far from the effect's
+       * source as it can, and then its turn ends (Turn Undead).
+       */
+      | { readonly kind: "moveAwayFromSource" };
     /** The linked Incapacitated and Speed 0 consequences of Charmed. */
     readonly speed: null | { readonly kind: "zeroWhileCharmed" };
   };
@@ -499,6 +512,7 @@ export type ConditionActiveEffect = ConditionActiveEffectFields &
           | ConditionEffectExpiryEnd
           | ConditionEffectEscapeEnd
           | ConditionEffectAnyDamageEnd
+          | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
           | ConditionEffectShakeEnd
           | ConditionEffectEndTurnSaveEnd
           | ConditionEffectCountedEndTurnSaveEnd;

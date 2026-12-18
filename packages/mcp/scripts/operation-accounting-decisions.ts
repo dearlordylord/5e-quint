@@ -4526,6 +4526,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    featureFailedSaveDamageRoll: account(
+      "internal",
+      "featureFailedSaveDamageRoll",
+      at(
+        "packages/battle-runtime/src/battle-reducer/feature-failed-save-damage-roll.ts",
+        "featureFailedSaveDamageRollForFeature",
+      ),
+      REASONS.unitFact,
+    ),
     ongoingFeatureActivationMovementRider: account(
       "continuation",
       "ongoingFeatureActivationMovementRider",
@@ -4832,6 +4841,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
         "characterExecutionGrantsPassiveDamageResistance",
+      ),
+      REASONS.unitFact,
+    ),
+    spellDamageRollAbilityModifier: account(
+      "internal",
+      "spellDamageRollAbilityModifier",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts",
+        "spellDamageRollAbilityModifierOptions",
       ),
       REASONS.unitFact,
     ),

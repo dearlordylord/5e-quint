@@ -274,6 +274,11 @@ function isOriginAttachedDamageAmount(
     amount.startingAtLevel === ORIGIN_ATTACHED_PERSISTENT_AREA_LEVEL &&
     amount.base.dice === ORIGIN_ATTACHED_PERSISTENT_AREA_BASE_DAMAGE_DICE &&
     amount.base.dieSize === ORIGIN_ATTACHED_PERSISTENT_AREA_DAMAGE_DIE_SIZE &&
+    amount.base.flat === undefined &&
+    amount.base.spellcastingMod === undefined &&
+    amount.base.abilityModifier === undefined &&
+    amount.perLevel?.flat === undefined &&
+    amount.perLevel?.dieSize === undefined &&
     amount.perLevel?.dice ===
       ORIGIN_ATTACHED_PERSISTENT_AREA_DAMAGE_DICE_PER_SLOT_LEVEL
   );

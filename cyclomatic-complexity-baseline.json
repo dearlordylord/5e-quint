@@ -199,7 +199,7 @@
       "module/binding:monkFocusResourceForActor": 11
     },
     "packages/battle-runtime/src/battle-reducer/monk-focus.ts": {
-      "module/binding:heightenedPatientDefenseTemporaryHitPointsRollRequest": 12,
+      "module/binding:heightenedPatientDefenseTemporaryHitPointsRollRequest": 9,
       "module/binding:heightenedStepOfTheWindCarryRequestForInput": 14,
       "module/binding:resolveMonkFocusOption": 11
     },
@@ -384,7 +384,7 @@
       "module/binding:resolveDirectionalPersistentAreaSpellAct": 31
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts": {
-      "module/binding:resolveAttackBurstSaveDamageSpellAct": 113
+      "module/binding:resolveAttackBurstSaveDamageSpellAct": 111
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": {
       "module/binding:resolveSpellAttackSequenceAct": 20,
@@ -561,7 +561,7 @@
       "module/binding:lightExtraAttackDamageAbilityModifierProfileForUnit": 9,
       "module/binding:magicActionAreaSaveDamageHealingProfileForUnit": 22,
       "module/binding:magicActionHealingPoolProfileForUnit": 16,
-      "module/binding:magicActionSaveGatedConditionProfileForUnit": 24,
+      "module/binding:magicActionSaveGatedConditionProfileForUnit": 10,
       "module/binding:martialArtsAttackProjectionMechanicsForUnit": 25,
       "module/binding:openHandTechniqueProfileForUnit": 13,
       "module/binding:parseAuthoredAttackDamageReductionZeroDamageRedirect": 28,

@@ -3,6 +3,7 @@ import type {
   ClassFeatureMechanics,
   EmanationAuraMemberGrant,
   FeatureAugmentAddition,
+  MagicActionSaveGatedConditionMechanics,
   PassiveMechanics,
   PassiveOperation,
   PassiveSuppressor,
@@ -38,6 +39,37 @@ import {
 } from "./tracer-rule-labels.ts";
 import { traceOnHitTriggerMechanics } from "./tracer-mastery.ts";
 
+function traceRestExhaustionReduction(
+  value: Extract<
+    ClassFeatureMechanics,
+    { family: "rest_triggered_exhaustion_reduction" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): TraceNodeId {
+  const effectId = ids("exhaustion-reduction");
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: value.effect.kind,
+    label: `${value.effect.kind}\n${value.effect.levels} after ${value.trigger.rest} rest`,
+  });
+  return effectId;
+}
+
+function describeSaveGatedConditionTargets(
+  targets: MagicActionSaveGatedConditionMechanics["targetSelection"],
+): string {
+  return Match.value(targets).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      visible_creatures_within_range: ({ rangeFeet, count }) =>
+        `${count.ability} targets min ${count.minimum} within ${rangeFeet} ft`,
+      chosen_creatures_of_type_within_range: ({ rangeFeet, creatureTypes }) =>
+        `chosen ${creatureTypes.join(" | ")} within ${rangeFeet} ft`,
+    }),
+  );
+}
+
 export function traceClassFeatureMechanics(
   m: ClassFeatureMechanics,
   nodes: TraceNode[],
@@ -46,21 +78,6 @@ export function traceClassFeatureMechanics(
 ): TraceNodeId[] {
   if (isResourceLinkedClassMechanics(m)) {
     return traceResourceLinkedClassMechanics(m, nodes, ids);
-  }
-  function traceRestExhaustionReduction(
-    value: Extract<
-      ClassFeatureMechanics,
-      { family: "rest_triggered_exhaustion_reduction" }
-    >,
-  ): TraceNodeId {
-    const effectId = ids("exhaustion-reduction");
-    nodes.push({
-      id: effectId,
-      category: "effect",
-      atomKind: value.effect.kind,
-      label: `${value.effect.kind}\n${value.effect.levels} after ${value.trigger.rest} rest`,
-    });
-    return effectId;
   }
 
   return Match.value(m).pipe(
@@ -118,21 +135,27 @@ export function traceClassFeatureMechanics(
           label: `class_feature_acquisition_choice\n${m.choiceKey}\n${m.options.map((option) => option.displayName).join(" | ")}`,
         });
         for (const option of m.options) {
-          const optionId = Match.value(option.mechanics).pipe(
+          const optionIds = Match.value(option.mechanics).pipe(
             Match.discriminatorsExhaustive("family")({
-              passive: (value) =>
+              passive: (value) => [
                 tracePassiveMechanics(value, nodes, edges, ids),
-              on_hit_trigger: (value) =>
+              ],
+              on_hit_trigger: (value) => [
                 traceOnHitTriggerMechanics(value, nodes, edges, ids),
-              class_cantrip_damage_ability_modifier: (value) =>
+              ],
+              class_cantrip_damage_ability_modifier: (value) => [
                 traceClassCantripDamageAbilityModifierMechanics(
                   value,
                   nodes,
                   ids,
                 ),
+              ],
+              composite: (value) =>
+                traceCompositeClassFeatureParts(value, nodes, edges, ids),
             }),
           );
-          edges.push({ from: choiceId, to: optionId, relation: option.id });
+          for (const optionId of optionIds)
+            edges.push({ from: choiceId, to: optionId, relation: option.id });
         }
         return [choiceId];
       },
@@ -386,19 +409,21 @@ export function traceClassFeatureMechanics(
         });
         return [tacticalId];
       },
-      abjure_foes: (m) => {
-        const abjureId = ids("abjure-foes");
+      magic_action_save_gated_condition: (m) => {
+        const conditionId = ids("magic-action-save-gated-condition");
         nodes.push({
-          id: abjureId,
+          id: conditionId,
           category: "procedure",
-          atomKind: "abjure_foes",
+          atomKind: "magic_action_save_gated_condition",
           label:
-            `abjure_foes\n${m.activationCost.kind}:${m.activationCost.action}\n` +
+            `magic_action_save_gated_condition\n${m.activationCost.kind}:${m.activationCost.action}\n` +
             `spend ${m.spends.amount} ${m.spends.resourceUnitId}\n` +
-            `${m.targetSelection.count.ability} targets min ${m.targetSelection.count.minimum}\n` +
-            `${m.save.ability} save\n${m.onFail.condition}`,
+            `${describeSaveGatedConditionTargets(m.targetSelection)}\n` +
+            `${m.save.ability} save\n${m.onFail.conditions.join(" + ")}\n` +
+            `ends on ${m.onFail.duration.endsOn.join(" | ")}\n` +
+            m.onFail.turnBehavior.kind,
         });
-        return [abjureId];
+        return [conditionId];
       },
       self_restoration: (m) => {
         const conditionRemovalId = ids("self-restoration-condition-removal");
@@ -687,52 +712,15 @@ export function traceClassFeatureMechanics(
         });
         return [expansionId];
       },
-      spell_damage_roll_ability_modifier: (m) => {
-        const modifierId = ids("spell-damage-roll-ability-modifier");
-        nodes.push({
-          id: modifierId,
-          category: "procedure",
-          atomKind: "spell_damage_roll_ability_modifier",
-          label:
-            `spell_damage_roll_ability_modifier\n${m.spellSourceClassName}:${m.school}\n` +
-            `${m.ability} to ${m.damageRollCount} damage roll`,
-        });
-        return [modifierId];
-      },
-      rest_triggered_exhaustion_reduction: (m) => [
-        traceRestExhaustionReduction(m),
+      spell_damage_roll_ability_modifier: (m) => [
+        traceSpellDamageRollAbilityModifierMechanics(m, nodes, ids),
       ],
-      composite: (m) => {
-        return m.parts.map((part) =>
-          Match.value(part).pipe(
-            Match.when({ family: "activation" }, (value) =>
-              traceActivatedAbility(value, nodes, edges, ids),
-            ),
-            Match.when({ family: "passive" }, (value) =>
-              tracePassiveMechanics(value, nodes, edges, ids),
-            ),
-            Match.when(
-              { family: "rest_triggered_exhaustion_reduction" },
-              traceRestExhaustionReduction,
-            ),
-            Match.when({ family: "alternate_action_cost" }, (value) =>
-              traceAlternateActionCostMechanics(value, nodes, ids),
-            ),
-            Match.when({ family: "on_hit_trigger" }, (value) =>
-              traceOnHitTriggerMechanics(value, nodes, edges, ids),
-            ),
-            Match.when({ family: "save_damage_replacement" }, (value) =>
-              traceSaveDamageReplacementMechanics(value, nodes, ids),
-            ),
-            Match.when(
-              { family: "reaction_roll_or_damage_reduction" },
-              (value) =>
-                traceReactionRollOrDamageReductionMechanics(value, nodes, ids),
-            ),
-            Match.exhaustive,
-          ),
-        );
-      },
+      rest_triggered_exhaustion_reduction: (m) => [
+        traceRestExhaustionReduction(m, nodes, ids),
+      ],
+      composite: (m) => [
+        ...traceCompositeClassFeatureParts(m, nodes, edges, ids),
+      ],
     }),
   );
 }
@@ -1013,6 +1001,8 @@ function describeEmanationAuraMemberGrant(
         `saving throw bonus: origin ${value.amount.ability} modifier (min ${value.amount.minimum})`,
       condition_immunity: (value) =>
         `immunity to ${value.conditions.join(", ")}`,
+      optional_damage_roll_on_failed_save: (value) =>
+        `optional roll: ${value.dice.count.ability} modifier d${value.dice.dieSize} (min ${value.dice.count.minimum}) ${value.damageType} damage to each creature that fails the save`,
     }),
   );
 }
@@ -1272,6 +1262,70 @@ export function traceAlternateActionCostMechanics(
     label: `alternate_action_cost\n${m.from.actions.join(", ")}\nas ${m.to.kind}`,
   });
   return alternateCostId;
+}
+
+function traceCompositeClassFeatureParts(
+  m: Extract<ClassFeatureMechanics, { readonly family: "composite" }>,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): readonly TraceNodeId[] {
+  return m.parts.map((part) =>
+    Match.value(part).pipe(
+      Match.when({ family: "activation" }, (value) =>
+        traceActivatedAbility(value, nodes, edges, ids),
+      ),
+      Match.when({ family: "passive" }, (value) =>
+        tracePassiveMechanics(value, nodes, edges, ids),
+      ),
+      Match.when({ family: "rest_triggered_exhaustion_reduction" }, (value) =>
+        traceRestExhaustionReduction(value, nodes, ids),
+      ),
+      Match.when({ family: "alternate_action_cost" }, (value) =>
+        traceAlternateActionCostMechanics(value, nodes, ids),
+      ),
+      Match.when({ family: "on_hit_trigger" }, (value) =>
+        traceOnHitTriggerMechanics(value, nodes, edges, ids),
+      ),
+      Match.when({ family: "save_damage_replacement" }, (value) =>
+        traceSaveDamageReplacementMechanics(value, nodes, ids),
+      ),
+      Match.when({ family: "reaction_roll_or_damage_reduction" }, (value) =>
+        traceReactionRollOrDamageReductionMechanics(value, nodes, ids),
+      ),
+      Match.when({ family: "spell_damage_roll_ability_modifier" }, (value) =>
+        traceSpellDamageRollAbilityModifierMechanics(value, nodes, ids),
+      ),
+      Match.exhaustive,
+    ),
+  );
+}
+
+function traceSpellDamageRollAbilityModifierMechanics(
+  m: Extract<
+    ClassFeatureMechanics,
+    { readonly family: "spell_damage_roll_ability_modifier" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): TraceNodeId {
+  const modifierId = ids("spell-damage-roll-ability-modifier");
+  const spells = Match.value(m.spellFilter).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      class_spell_school: (filter) =>
+        `${filter.spellSourceClassName}:${filter.school}`,
+      deals_damage_type: (filter) => `deals ${filter.damageType}`,
+    }),
+  );
+  nodes.push({
+    id: modifierId,
+    category: "procedure",
+    atomKind: "spell_damage_roll_ability_modifier",
+    label:
+      `spell_damage_roll_ability_modifier\n${spells}\n` +
+      `${m.ability} to ${m.damageRollCount} damage roll`,
+  });
+  return modifierId;
 }
 
 function traceClassCantripDamageAbilityModifierMechanics(

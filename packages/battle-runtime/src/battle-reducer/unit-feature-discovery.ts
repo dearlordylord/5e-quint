@@ -5,6 +5,7 @@ import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
+import { Match } from "effect";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
   CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
@@ -42,6 +43,7 @@ import {
 import {
   combatantCanSee,
   combatantWearingArmorCategory,
+  zeroHpLifecycleIsTerminal,
 } from "./creature-state-leaves.ts";
 import {
   activeOngoingFeatureOccurrencesForCombatant,
@@ -61,7 +63,7 @@ import {
 import { attackActionOptionsForActor } from "./attack-damage-apply.ts";
 import { spellSaveDcForCaster } from "./spell-save-dc.ts";
 import { ongoingFeatureLifecycleHasExtensionTrigger } from "./ongoing-feature-helpers.ts";
-import { scoreModifier } from "./domain-helpers.ts";
+import { battleCreatureType, scoreModifier } from "./domain-helpers.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import { combatantShapeShiftingSuppressed } from "./shape-shifting.ts";
 import {
@@ -72,6 +74,10 @@ import {
 import { attackActionOptionName } from "./statblock-attacks.ts";
 import { attackTargetHole } from "./hole-helpers.ts";
 import { characterEffectiveLoadout } from "./character-effective-loadout.ts";
+import {
+  featureFailedSaveDamageRollOpenDecisionHoles,
+  NO_FEATURE_FAILED_SAVE_DAMAGE_ROLL_FILLS,
+} from "./feature-failed-save-damage-roll.ts";
 import type {
   BattleActDiscoveryCandidate,
   BattleCreatureState,
@@ -83,6 +89,7 @@ import type {
   BattleUnitFeatureSphereFactsHole,
   BattleUnitFeatureRollHole,
   BattleUnitFeatureSavingThrowOutcomeHole,
+  BattleUnitFeatureTargetSpatialFactRequest,
   CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
 import {
@@ -419,6 +426,11 @@ function magicActionSaveGatedConditionActs(
                   unitFeature,
                   procedureRef,
                   spellSaveDc,
+                ),
+                ...featureFailedSaveDamageRollOpenDecisionHoles(
+                  actor,
+                  procedureRef,
+                  NO_FEATURE_FAILED_SAVE_DAMAGE_ROLL_FILLS,
                 ),
               ],
             },
@@ -1007,12 +1019,12 @@ export function magicActionSaveGatedConditionSavingThrowHole(
     holeInstanceKey:
       magicActionSaveGatedConditionSavingThrowHoleInstanceKey(procedureRef),
     label: "Magic Action condition Wisdom Saving Throws",
-    targetSpatialFactRequest: {
-      kind: "unitFeatureVisibleTargetWithinRange",
-      actorId,
-      sourceProcedureRef: procedureRef,
-      rangeFeet: unitFeature.condition.targetSelection.rangeFeet,
-    },
+    targetSpatialFactRequest:
+      magicActionSaveGatedConditionTargetSpatialFactRequest(
+        actorId,
+        procedureRef,
+        unitFeature,
+      ),
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
       actorId,
@@ -1041,16 +1053,66 @@ export function magicActionSaveGatedConditionTargetChoices(
   actorId: CombatantId,
   unitFeature: MagicActionSaveGatedConditionProfile,
 ): readonly CombatantId[] {
-  return [...state.combatants.keys()].filter(
-    (targetId) =>
-      combatantCanSee(state, actorId, targetId) &&
-      magicalEffectTargetsInterdictionMessage({
-        state,
-        source: OTHER_MAGICAL_EFFECT_SOURCE,
-        targetIds: [targetId],
-      }) === null &&
-      Number(unitFeature.condition.targetSelection.rangeFeet) === 60,
+  const selection = unitFeature.condition.targetSelection;
+  return [...state.combatants].flatMap(([targetId, target]) =>
+    !zeroHpLifecycleIsTerminal(target) &&
+    magicActionSaveGatedConditionTargetQualifies(
+      state,
+      actorId,
+      selection,
+      target,
+    ) &&
+    magicalEffectTargetsInterdictionMessage({
+      state,
+      source: OTHER_MAGICAL_EFFECT_SOURCE,
+      targetIds: [targetId],
+    }) === null
+      ? [targetId]
+      : [],
   );
+}
+
+/**
+ * Whether the creature is one the selection can choose: one the user sees
+ * (Abjure Foes), or one of the named creature types, seen or not (Turn
+ * Undead). The table supplies the range evidence.
+ */
+function magicActionSaveGatedConditionTargetQualifies(
+  state: BattleState,
+  actorId: CombatantId,
+  selection: MagicActionSaveGatedConditionProfile["condition"]["targetSelection"],
+  target: BattleCreatureState,
+): boolean {
+  return Match.value(selection).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      visibleCreaturesWithinRange: () =>
+        combatantCanSee(state, actorId, target.combatantId),
+      chosenCreaturesOfTypeWithinRange: (chosen) =>
+        target.combatantId !== actorId &&
+        chosen.creatureTypes.includes(battleCreatureType(target)),
+    }),
+  );
+}
+
+function magicActionSaveGatedConditionTargetSpatialFactRequest(
+  actorId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+  unitFeature: MagicActionSaveGatedConditionProfile,
+): BattleUnitFeatureTargetSpatialFactRequest {
+  const selection = unitFeature.condition.targetSelection;
+  return {
+    kind: Match.value(selection).pipe(
+      Match.discriminatorsExhaustive("kind")({
+        visibleCreaturesWithinRange: () =>
+          "unitFeatureVisibleTargetWithinRange" as const,
+        chosenCreaturesOfTypeWithinRange: () =>
+          "unitFeatureTargetWithinRange" as const,
+      }),
+    ),
+    actorId,
+    sourceProcedureRef: procedureRef,
+    rangeFeet: selection.rangeFeet,
+  };
 }
 
 function magicActionAreaSaveDamageHealingHoles(

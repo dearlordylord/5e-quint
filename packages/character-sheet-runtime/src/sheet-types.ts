@@ -76,12 +76,14 @@ import type {
 import type { SELF_RESTORATION_CONDITIONS } from "@dnd/shared/game-facts";
 import {
   type ChargePoolResource,
+  type ClassSpellSchoolSpellFilter,
   type CreatureType,
   type DamageType,
   type DruidCircleLandChoice,
   type PointPoolResource,
   type ResourceExchangeSpend,
   type RestResetCadence,
+  type SpellDamageRollAbilityModifierMechanics,
   type UnitRecord,
   type UseCountResource,
 } from "@dnd/surface/surface/types";
@@ -693,9 +695,9 @@ export type CharacterSheetSelfRestoration = {
 export type CharacterSheetEmpoweredEvocation = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly spellSourceUnitId: UnitRecord["id"];
-  readonly school: "evocation";
-  readonly damageRollAbility: "int";
-  readonly damageRollCount: 1;
+  readonly school: ClassSpellSchoolSpellFilter["school"];
+  readonly damageRollAbility: SpellDamageRollAbilityModifierMechanics["ability"];
+  readonly damageRollCount: SpellDamageRollAbilityModifierMechanics["damageRollCount"];
   readonly damageRollModifier: AbilityModifier;
 };
 

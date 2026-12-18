@@ -970,6 +970,11 @@ export type PreparedSpellListExpansionMechanics = Schema.Schema.Type<
 export type SpellDamageRollAbilityModifierMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.SpellDamageRollAbilityModifierMechanicsSchema
 >;
+/** A spell damage roll modifier's filter naming one class's spells of one school. */
+export type ClassSpellSchoolSpellFilter = Extract<
+  SpellDamageRollAbilityModifierMechanics["spellFilter"],
+  { readonly kind: "class_spell_school" }
+>;
 export type RiderExpiry = Schema.Schema.Type<
   typeof SurfaceSchema.RiderExpirySchema
 >;
@@ -1168,8 +1173,8 @@ export type IndomitableMechanics = Schema.Schema.Type<
 export type TacticalMasterMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.TacticalMasterMechanicsSchema
 >;
-export type AbjureFoesMechanics = Schema.Schema.Type<
-  typeof SurfaceSchema.AbjureFoesMechanicsSchema
+export type MagicActionSaveGatedConditionMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.MagicActionSaveGatedConditionMechanicsSchema
 >;
 export type AcrobaticMovementMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.AcrobaticMovementMechanicsSchema
@@ -1302,9 +1307,9 @@ export type ClassFeatureAcquisitionOption =
   ClassFeatureAcquisitionChoiceMechanics["options"][number];
 
 /**
- * The passive grants a chosen class feature option gives the character build.
- * An option whose mechanics run in battle, such as an on-hit trigger, gives
- * none.
+ * The passive grants a chosen class feature option gives the character build:
+ * its own, or those of its passive parts. An option whose mechanics run in
+ * battle, such as an on-hit trigger, gives none.
  */
 export function classFeatureAcquisitionOptionPassiveGrants(
   option: ClassFeatureAcquisitionOption,
@@ -1317,6 +1322,8 @@ export function classFeatureAcquisitionOptionPassiveGrants(
       passive: ({ grants }) => grants,
       on_hit_trigger: () => [],
       class_cantrip_damage_ability_modifier: () => [],
+      composite: ({ parts }) =>
+        parts.flatMap((part) => (part.family === "passive" ? part.grants : [])),
     }),
   );
 }

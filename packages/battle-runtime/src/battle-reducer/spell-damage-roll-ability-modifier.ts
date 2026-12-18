@@ -1,0 +1,336 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
+import {
+  abilityModifier,
+  abilityScoreToMod,
+  Index,
+  type AbilityModifier,
+  type DamageType,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
+import type { Ability } from "@dnd/surface/surface/types";
+import { isReadonlyArrayNonEmpty } from "effect/Array";
+
+import type {
+  BattleCreatureState,
+  BattleRolledDiceFill,
+} from "../battle-state-execution.ts";
+import { spellDamageRollAbilityModifierBindings } from "../character-execution-queries.ts";
+import type { RuntimeSpellProcedureExecution as RuntimeSpellProcedure } from "../character-execution.ts";
+import type { BattleProcedureExecutionRef } from "../identity.ts";
+import { spellDamageRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
+
+/**
+ * A feature's ability modifier the caster can add to one damage roll of a
+ * spell they cast that deals the feature's damage type: "you can add your
+ * Charisma modifier to one damage roll of that spell" (SRD 5.2.1 classes.md:
+ * Elemental Affinity). The spell's damage roll is the hole's rolled dice group
+ * at `groupIndex`; any of the spell's own damage rolls qualifies once the
+ * spell deals the type, so Ice Storm offers its Bludgeoning roll as well as
+ * its Cold roll.
+ */
+export type BattleSpellDamageRollAbilityModifierOption = {
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly groupIndex: Index;
+  readonly label: string;
+  readonly ability: Ability;
+  /** The feature's damage type, which the spell deals. */
+  readonly damageType: DamageType;
+  readonly abilityModifier: AbilityModifier;
+};
+
+/** A modifier the caster adds to the spell's damage roll at `groupIndex`. */
+export type BattleSpellDamageRollAbilityModifierFill = {
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly groupIndex: Index;
+};
+
+/** An amount the caster's modifiers add to one of the spell's damage rolls. */
+export type SpellDamageRollAbilityModifierAddition = {
+  readonly groupIndex: Index;
+  readonly amount: number;
+};
+
+export const SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE =
+  "Spell damage roll ability modifiers are not available for this damage-roll owner.";
+
+/** Rejects added ability modifiers on a damage roll that doesn't offer them. */
+export function spellDamageRollAbilityModifierUnsupportedIssue(
+  damageRoll: Pick<BattleRolledDiceFill, "spellDamageRollAbilityModifiers">,
+): string | null {
+  return damageRoll.spellDamageRollAbilityModifiers === undefined
+    ? null
+    : SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE;
+}
+
+/**
+ * The modifiers the caster can add to one damage roll of a spell, offered on
+ * the rolls of one damage roll hole in roll order: each feature whose damage
+ * type the spell deals offers every one of those rolls. A spell whose rolls
+ * come in separate holes (Ice Knife's attack and burst) names all its damage
+ * types in `spellDamageTypes`.
+ */
+export function spellDamageRollAbilityModifierOptions(
+  caster: BattleCreatureState | undefined,
+  rollDamageTypes: readonly DamageType[],
+  spellDamageTypes: readonly DamageType[] = rollDamageTypes,
+): ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption> | null {
+  // Only a casting's own rolls offer these, with the damage type the spell
+  // deals after Transmuted Spell (ASSUMPTIONS.md A95).
+  if (caster?.origin.kind !== "character") return null;
+  const abilityScores = caster.origin.d20Statistics.abilityScores;
+  const options = spellDamageRollAbilityModifierBindings(
+    caster.origin.execution,
+  ).flatMap(({ procedureRef, modifier }) =>
+    spellDamageTypes.includes(modifier.damageType)
+      ? rollDamageTypes.map((rollDamageType, groupIndex) => ({
+          procedureRef,
+          groupIndex: Index(groupIndex),
+          label: `Add ${modifier.ability.toUpperCase()} modifier to the ${rollDamageType} damage roll`,
+          ability: modifier.ability,
+          damageType: modifier.damageType,
+          abilityModifier: abilityModifier(
+            abilityScoreToMod(abilityScores[modifier.ability]),
+          ),
+        }))
+      : [],
+  );
+  return isReadonlyArrayNonEmpty(options) ? options : null;
+}
+
+/**
+ * The options a feature's modifier hasn't already taken: a spell's later
+ * damage roll hole (a later attack of a sequence, Ice Knife's burst) doesn't
+ * offer a modifier an earlier damage roll of the same cast took.
+ */
+export function spellDamageRollAbilityModifierOptionsNotTaken(
+  options: readonly BattleSpellDamageRollAbilityModifierOption[] | null,
+  earlierDamageRolls: readonly (
+    | Pick<BattleRolledDiceFill, "spellDamageRollAbilityModifiers">
+    | undefined
+  )[],
+): ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption> | null {
+  const taken = new Set(
+    earlierDamageRolls.flatMap((damageRoll) =>
+      (damageRoll?.spellDamageRollAbilityModifiers ?? []).map(
+        (modifier) => modifier.procedureRef,
+      ),
+    ),
+  );
+  const remaining = (options ?? []).filter(
+    (option) => !taken.has(option.procedureRef),
+  );
+  return isReadonlyArrayNonEmpty(remaining) ? remaining : null;
+}
+
+/**
+ * The amounts the caster's chosen modifiers add to the spell's damage rolls,
+ * or why the choice doesn't match the modifiers the roll offered. Each
+ * feature's modifier is added to one damage roll at most once.
+ */
+export function selectedSpellDamageRollAbilityModifierAdditions(
+  offered: readonly BattleSpellDamageRollAbilityModifierOption[],
+  damageRoll: Pick<BattleRolledDiceFill, "spellDamageRollAbilityModifiers">,
+):
+  | {
+      readonly tag: "additions";
+      readonly additions: readonly SpellDamageRollAbilityModifierAddition[];
+    }
+  | {
+      readonly tag: "invalid";
+      readonly message: string;
+    } {
+  const selected = damageRoll.spellDamageRollAbilityModifiers ?? [];
+  const procedureRefs = selected.map((fill) => fill.procedureRef);
+  if (new Set(procedureRefs).size !== procedureRefs.length) {
+    return {
+      tag: "invalid",
+      message:
+        "A spell damage roll ability modifier can be added to only one damage roll, once.",
+    };
+  }
+  const additions: SpellDamageRollAbilityModifierAddition[] = [];
+  for (const fill of selected) {
+    const option = offered.find(
+      (candidate) =>
+        candidate.procedureRef === fill.procedureRef &&
+        candidate.groupIndex === fill.groupIndex,
+    );
+    if (option === undefined) {
+      return {
+        tag: "invalid",
+        message: "The spell damage roll doesn't offer that ability modifier.",
+      };
+    }
+    additions.push({
+      groupIndex: option.groupIndex,
+      amount: option.abilityModifier,
+    });
+  }
+  return { tag: "additions", additions };
+}
+
+/** The flat bonus the additions give the spell's damage roll at `groupIndex`. */
+function additionAmountForGroup(
+  additions: readonly SpellDamageRollAbilityModifierAddition[],
+  groupIndex: number,
+): number {
+  return additions
+    .filter((addition) => addition.groupIndex === groupIndex)
+    .reduce((total, addition) => total + addition.amount, 0);
+}
+
+/** A damage roll's expression with a flat bonus added. */
+function withFlatBonus<D extends { readonly expr: { readonly flat?: number } }>(
+  damage: D,
+  bonus: number,
+): D {
+  return bonus === 0
+    ? damage
+    : {
+        ...damage,
+        expr: { ...damage.expr, flat: (damage.expr.flat ?? 0) + bonus },
+      };
+}
+
+/**
+ * One damage roll with the chosen modifiers that address its roll group
+ * (`groupIndex` in its hole) added to its flat bonus. A Critical Hit doubles
+ * only the dice.
+ */
+export function spellDamageRollWithAbilityModifiers<
+  D extends { readonly expr: { readonly flat?: number } },
+>(
+  damage: D,
+  additions: readonly SpellDamageRollAbilityModifierAddition[],
+  groupIndex: number,
+): D {
+  return withFlatBonus(damage, additionAmountForGroup(additions, groupIndex));
+}
+
+/**
+ * The spell's damage with the caster's chosen ability modifiers added to its
+ * damage rolls' flat bonuses: a spell attack's one roll, an attack
+ * sequence part's, attack-burst attack's or chained attack's roll, or an area
+ * save's primary or additional damage roll. A Critical Hit doubles only the
+ * dice.
+ */
+export function spellDamageWithRollAbilityModifiers<
+  I extends RuntimeSpellProcedure,
+>(
+  invocation: I,
+  additions: readonly SpellDamageRollAbilityModifierAddition[],
+): I {
+  if (additions.length === 0) return invocation;
+  if (invocation.procedure === "spellAttackDamage") {
+    // The procedure guard establishes the spell attack damage member, and the
+    // spread changes only its damage expression's flat bonus; object spread
+    // loses that generic correlation, so the assertion restates it.
+    return {
+      ...invocation,
+      damage: spellDamageRollWithAbilityModifiers(
+        invocation.damage,
+        additions,
+        0,
+      ),
+    } as I;
+  }
+  if (
+    invocation.procedure === "spellAttackSequence" ||
+    invocation.procedure === "attackBurstSaveDamage" ||
+    invocation.procedure === "chainedSpellAttackDamage"
+  ) {
+    // As above: the guard establishes the attack sequence, attack-burst or
+    // chained attack member, and the spread changes only its attack's damage
+    // roll flat bonus.
+    return {
+      ...invocation,
+      damage: spellDamageRollWithAbilityModifiers(
+        invocation.damage,
+        additions,
+        0,
+      ),
+    } as I;
+  }
+  if (invocation.procedure === "saveGatedDamage") {
+    // As above: the guard establishes the area save member, and the spread
+    // changes only its damage rolls' flat bonuses.
+    return {
+      ...invocation,
+      damage: spellDamageRollWithAbilityModifiers(
+        invocation.damage,
+        additions,
+        0,
+      ),
+      additionalDamageComponents: invocation.additionalDamageComponents.map(
+        (component, index) =>
+          spellDamageRollWithAbilityModifiers(component, additions, index + 1),
+      ),
+    } as I;
+  }
+  return invocation;
+}
+
+/** A damage roll fill without the ability modifiers its owner checks. */
+export type SpellDamageRollFillWithoutAbilityModifiers = Omit<
+  BattleRolledDiceFill,
+  "spellDamageRollAbilityModifiers"
+>;
+
+/**
+ * The spell's damage with the ability modifiers the caster added to its roll,
+ * or why the damage roll fill doesn't match its hole. The damage-roll owner
+ * offers the modifiers and validates the rest of the fill: its shared
+ * validation checks the rolled dice and rejects the choices it doesn't offer.
+ */
+export function spellDamageRollAbilityModifierResolution<
+  I extends RuntimeSpellProcedure,
+>(input: {
+  readonly offered: readonly BattleSpellDamageRollAbilityModifierOption[];
+  readonly damageRoll: BattleRolledDiceFill;
+  readonly invocation: I;
+  readonly validateRolledDamage: (
+    rolledDamage: SpellDamageRollFillWithoutAbilityModifiers,
+  ) => string | null;
+  /** Adds the amounts to the roll's damage; by default the spell's rolls. */
+  readonly applyAdditions?: (
+    invocation: I,
+    additions: readonly SpellDamageRollAbilityModifierAddition[],
+  ) => I;
+}):
+  | { readonly tag: "invalid"; readonly message: string }
+  | { readonly tag: "resolved"; readonly invocation: I } {
+  const additions = selectedSpellDamageRollAbilityModifierAdditions(
+    input.offered,
+    input.damageRoll,
+  );
+  if (additions.tag === "invalid") return additions;
+  const { spellDamageRollAbilityModifiers: _modifiers, ...rolledDamage } =
+    input.damageRoll;
+  const validation = input.validateRolledDamage(rolledDamage);
+  if (validation !== null) {
+    return { tag: "invalid", message: validation };
+  }
+  return {
+    tag: "resolved",
+    invocation: (input.applyAdditions ?? spellDamageWithRollAbilityModifiers)(
+      input.invocation,
+      additions.additions,
+    ),
+  };
+}
+
+/**
+ * Rejects the spell damage roll options, an Empowered Spell reroll or added
+ * ability modifiers, on a damage roll that offers neither.
+ */
+export function spellDamageRollOptionsUnsupportedIssue(
+  damageRoll: Pick<
+    BattleRolledDiceFill,
+    "spellDamageReroll" | "spellDamageRollAbilityModifiers"
+  >,
+): string | null {
+  return (
+    spellDamageRerollUnsupportedIssue(damageRoll) ??
+    spellDamageRollAbilityModifierUnsupportedIssue(damageRoll)
+  );
+}

@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 574,
-      "numerator": 432,
-      "percent": "75.3%"
+      "denominator": 577,
+      "numerator": 435,
+      "percent": "75.4%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 662,
-      "numerator": 505,
-      "percent": "76.3%"
+      "denominator": 665,
+      "numerator": 508,
+      "percent": "76.4%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,51 +135,51 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 506
+      "value": 509
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 272,
-      "numerator": 260,
+      "denominator": 273,
+      "numerator": 261,
       "percent": "95.6%"
     },
     "profileClassificationCoverage": {
-      "denominator": 506,
-      "numerator": 506,
+      "denominator": 509,
+      "numerator": 509,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 194,
-      "numerator": 189,
+      "denominator": 196,
+      "numerator": 191,
       "percent": "97.4%"
     },
     "qntProofCoverage": {
-      "denominator": 194,
-      "numerator": 183,
-      "percent": "94.3%"
+      "denominator": 196,
+      "numerator": 185,
+      "percent": "94.4%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 240,
-      "numerator": 215,
-      "percent": "89.6%"
+      "denominator": 242,
+      "numerator": 217,
+      "percent": "89.7%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 240,
-      "numerator": 238,
+      "denominator": 242,
+      "numerator": 240,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 257,
-      "numerator": 210,
-      "percent": "81.7%"
+      "denominator": 258,
+      "numerator": 211,
+      "percent": "81.8%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 194,
-      "numerator": 189,
+      "denominator": 196,
+      "numerator": 191,
       "percent": "97.4%"
     },
     "runtimeParityCoverage": {
-      "denominator": 194,
-      "numerator": 189,
+      "denominator": 196,
+      "numerator": 191,
       "percent": "97.4%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "92.6%"
     },
     "supportedProfileCoverage": {
-      "denominator": 433,
-      "numerator": 272,
-      "percent": "62.8%"
+      "denominator": 436,
+      "numerator": 273,
+      "percent": "62.6%"
     }
   },
   "profiles": [
@@ -957,11 +957,12 @@
         "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
         "packages/character-battle-runtime/src/battle-support-profiles.ts"
       ],
-      "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field.",
+      "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field. A class feature acquisition option's passive Resistance, such as Elemental Affinity's chosen damage type, comes from the passive grants of the option retained on the build.",
       "taskRefs": [
         "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE",
         "L3MSPEC-05-DWARVEN-RESILIENCE-RESISTANCE",
-        "SPECIES-LINEAGES"
+        "SPECIES-LINEAGES",
+        "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
       ],
       "title": "Unit feature passively grants target-side Resistance keyed to a typed or fixed damage fact",
       "verificationOwners": [
@@ -7084,17 +7085,52 @@
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/unit-feature-support.ts",
-        "packages/battle-runtime/src/battle-state-execution.ts"
+        "packages/battle-runtime/src/battle-state-execution.ts",
+        "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts"
       ],
-      "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
+      "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction or move-away turns. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
       "taskRefs": [
-        "L19D-06-PALADIN-ABJURE-FOES"
+        "L19D-06-PALADIN-ABJURE-FOES",
+        "GH695-CLERIC-TURN-UNDEAD"
       ],
       "title": "Unit feature spends a Magic Action and resource to apply save-gated conditions and turn restrictions",
       "verificationOwners": [
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-abjure-foes.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.feature-failed-save-damage-roll",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/feature-failed-save-damage-roll.ts",
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts"
+      ],
+      "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and an optional damage roll on failed saves: dice counted by an ability modifier with a minimum, a die size and a damage type. Battle binds the earned augment to the character's authored procedure for that feature, which must be a Magic action save-gated condition. Each use offers a use-or-decline decision with the saves; on use it asks for the dice, deals the total to each creature that failed, through the shared damage owner, before giving the failed-save conditions, so the damage can't end them, and gives them only to creatures still alive.",
+      "taskRefs": [
+        "GH695-CLERIC-SEAR-UNDEAD-QNT",
+        "GH695-CLERIC-SEAR-UNDEAD"
+      ],
+      "title": "An earned feature lets the user roll damage when using a save-gated feature, dealt to each creature that fails that use's save",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
         }
       ]
     },
@@ -8966,6 +9002,39 @@
       ]
     },
     {
+      "id": "unit-feature.spell-damage-roll-ability-modifier",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-queries.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-attack-damage-roll-options.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts"
+      ],
+      "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter (a damage type the spell deals). Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when the spell deals that type: a single spell attack's roll, any roll of an area save spell, one attack of a sequence or chain, or Ice Knife's attack or burst roll. The fill names the procedure and roll group it takes; a later roll of the same cast no longer offers a modifier an earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+      "taskRefs": [
+        "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER"
+      ],
+      "title": "Unit feature adds an ability modifier to one damage roll of a spell that deals a typed damage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-damage-roll-ability-modifier.test.ts"
+        }
+      ]
+    },
+    {
       "id": "unit-feature.weapon-mastery-vex",
       "profileKind": "persistent-effect",
       "qntOwners": [
@@ -9202,13 +9271,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 240,
-        "numerator": 215,
-        "percent": "89.6%"
+        "denominator": 242,
+        "numerator": 217,
+        "percent": "89.7%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 240,
-        "numerator": 238,
+        "denominator": 242,
+        "numerator": 240,
         "percent": "99.2%"
       }
     },
@@ -12505,6 +12574,22 @@
         ]
       },
       {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A feature augment's optional damage roll on a save-gated feature use hits only the creatures that fail that use's save, without ending the effect that use gives"
+          }
+        ],
+        "profileId": "unit-feature.feature-failed-save-damage-roll",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+        ]
+      },
+      {
         "joinStatus": "unmapped",
         "obligations": [],
         "profileId": "unit-feature.acrobatic-movement",
@@ -13298,6 +13383,22 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.spell-damage-roll-ability-modifier",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.FEATURE.WEAPON_MASTERY_VEX",
             "runtime": "battle",
             "status": "covered",
@@ -13416,9 +13517,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 257,
-          "numerator": 210,
-          "percent": "81.7%"
+          "denominator": 258,
+          "numerator": 211,
+          "percent": "81.8%"
         }
       },
       "units": [
@@ -14700,6 +14801,28 @@
             }
           ],
           "unitId": "cleric_preserve_life"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A feature augment's optional damage roll on a save-gated feature use hits only the creatures that fail that use's save, without ending the effect that use gives"
+                }
+              ],
+              "profileId": "unit-feature.feature-failed-save-damage-roll",
+              "profileKind": "battle-procedure",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+              ]
+            }
+          ],
+          "unitId": "cleric_sear_undead"
         },
         {
           "joinStatus": "covered",
@@ -26230,6 +26353,30 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The damage roll modifier core admits the modifier on any one roll of a spell that deals the feature's damage type, rejects a spell without that type or a missing roll, adds it once on a Critical Hit, and halves it with the roll.",
+      "profileIds": [
+        "unit-feature.spell-damage-roll-ability-modifier"
+      ],
+      "taskId": "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests offer and add the Charisma modifier on Fire Bolt, every creature and object Fireball or Shatter damages, either Flame Strike roll, one Scorching Ray ray, Ice Knife's attack or burst roll, and one Chromatic Orb orb or leap, and reject a second roll of the same cast.",
+      "profileIds": [
+        "unit-feature.spell-damage-roll-ability-modifier"
+      ],
+      "taskId": "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "The character battle tests admit the chosen SRD Elemental Affinity option's damage type and its passive Resistance from the class feature acquisition option retained on the build.",
+      "profileIds": [
+        "unit-feature.passive-damage-resistance"
+      ],
+      "taskId": "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "Rule-core examples model the ability modifier added to cantrip damage only for cantrips cast through the feature's class, including a negative modifier, and no bonus for another class's cantrips or for leveled spells.",
       "profileIds": [
         "unit-feature.class-cantrip-damage-modifier"
@@ -26301,6 +26448,30 @@
         "spell.invocation-spirit-guardians-moving-emanation"
       ],
       "taskId": "GH695-SPIRIT-GUARDIANS"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests offer Turn Undead's save on every living Undead within the table's 30-foot evidence, seen or not, give failed saves Frightened and Incapacitated that end on damage or once the Cleric is Incapacitated or at 0 Hit Points, and make each turned creature move away on its turns, ending its turn, until damage frees it mid-route.",
+      "profileIds": [
+        "unit-feature.magic-action-save-gated-condition"
+      ],
+      "taskId": "GH695-CLERIC-TURN-UNDEAD"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples settle a Turn Undead use with Sear Undead rolled, declined and at the one-die minimum, reject a roll with the wrong dice count, and keep the use's Sear damage from ending its own effect while other damage ends it.",
+      "profileIds": [
+        "unit-feature.feature-failed-save-damage-roll"
+      ],
+      "taskId": "GH695-CLERIC-SEAR-UNDEAD-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests offer a level-5 Cleric's Sear Undead decision with Turn Undead's saves, deal no damage on a decline, ask for Wisdom-modifier d8s (at least 1d8) on use and deal the total as Radiant damage only to creatures that failed, keep the Turn Undead effect on those it damages, and don't turn a creature the damage destroys.",
+      "profileIds": [
+        "unit-feature.feature-failed-save-damage-roll"
+      ],
+      "taskId": "GH695-CLERIC-SEAR-UNDEAD"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -26361,17 +26532,17 @@
         "unsupportedOrOtherUnits": 78
       },
       {
-        "executableUnitDenominator": 147,
-        "installedUnitDenominator": 147,
+        "executableUnitDenominator": 150,
+        "installedUnitDenominator": 150,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 213,
-        "profileSubsetSupportedUnits": 10,
+        "profileFactDenominator": 218,
+        "profileSubsetSupportedUnits": 12,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
-        "supportedProfileUnits": 135,
+        "supportedProfileUnits": 136,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -30702,6 +30873,176 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_preserve_life.json",
       "unitId": "cleric_preserve_life"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-battle-runtime",
+          "owner": "battle-runtime magic-action save-gated condition feature owner plus compelled flee owner and table/spatial range owner",
+          "reason": "The promoted runtime owns resource spend, save resolution, the linked condition lifecycle and its early ends, and the move-away turns. Range and the route away from the Cleric remain table spatial evidence. The deferred mechanics below are not checked."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future held or worn item requirement owner",
+              "reason": "Battle doesn't track whether the Cleric holds, wears or bears a Holy Symbol, so the table rules on it."
+            },
+            "mechanic": "presenting a Holy Symbol as part of the Magic action"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future empty-selection ruling",
+              "reason": "The save hole needs at least one target, since the rules don't say whether a use with no targets spends Channel Divinity."
+            },
+            "mechanic": "using Turn Undead with no Undead chosen"
+          }
+        ],
+        "profileIds": [
+          "unit-feature.magic-action-save-gated-condition"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime magic-action save-gated condition feature owner",
+          "reason": "Turn Undead is admitted from its typed Surface save-gated condition mechanics and runs through the shared resource spend, saving throw, condition effect and compelled flee owners. Focused runtime tests bind the authored SRD Unit record to the executable Magic Action profile; no separate selected Unit identity replay was run for this finite feature procedure.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Battle Unit admission consumes the authored Turn Undead Surface shape without Cleric authored-identity dispatch, from Cleric level 2",
+          "the feature is discovered as a Magic Action that spends one Channel Divinity use and the actor's Action",
+          "the save hole offers every living Undead other than the Cleric, seen or not, and asks the table for within-30-feet range evidence for each chosen target",
+          "chosen targets make Wisdom Saving Throws against the Cleric's spell save DC",
+          "a failed save gives Frightened and Incapacitated for 1 minute as one condition effect that ends when the creature takes any damage, or once the Cleric has the Incapacitated condition or is dead",
+          "on each of its turns a turned creature is offered only a compelled flee whose table-supplied route takes it as far from the Cleric as it can, after which its turn ends",
+          "damage that ends the effect partway through the route lets the creature finish it and keep the rest of its turn"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CLERIC-TURN-UNDEAD"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.magic-action-save-gated-condition",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-feature-bridge.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts",
+            "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts"
+          ],
+          "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction or move-away turns. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
+          "taskRefs": [
+            "L19D-06-PALADIN-ABJURE-FOES",
+            "GH695-CLERIC-TURN-UNDEAD"
+          ],
+          "title": "Unit feature spends a Magic Action and resource to apply save-gated conditions and turn restrictions",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-abjure-foes.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/cleric_turn_undead.json",
+      "unitId": "cleric_turn_undead"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.feature-failed-save-damage-roll",
+          "reason": "Sear Undead's augment is carried onto the character's battle init as a binding to the Turn Undead procedure; the existing Turn Undead use asks for the decision and roll and deals the damage through the shared damage owner. It adds no battle action, resource, target list or authored-identity dispatch."
+        },
+        "profileIds": [
+          "unit-feature.feature-failed-save-damage-roll"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.feature-failed-save-damage-roll",
+          "reason": "This record augments the existing Turn Undead use with an optional damage roll. Its source-scoped runtime witnesses cover the roll; Turn Undead's own evidence covers the use it augments.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Cleric grants Sear Undead at level 5, as a feature augment of Turn Undead.",
+          "Each use of Turn Undead offers the choice to roll Sear Undead alongside the saves; declining deals no damage.",
+          "On use the table rolls d8s equal to the Cleric's Wisdom modifier, at least one, and each creature that failed that use's save takes the total as Radiant damage.",
+          "That damage is dealt before the use's Frightened and Incapacitated effect, so it doesn't end the effect; a creature the damage destroys isn't turned."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CLERIC-SEAR-UNDEAD"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.feature-failed-save-damage-roll",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/feature-failed-save-damage-roll.ts",
+            "packages/battle-runtime/src/battle-reducer/unit-features.ts"
+          ],
+          "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and an optional damage roll on failed saves: dice counted by an ability modifier with a minimum, a die size and a damage type. Battle binds the earned augment to the character's authored procedure for that feature, which must be a Magic action save-gated condition. Each use offers a use-or-decline decision with the saves; on use it asks for the dice, deals the total to each creature that failed, through the shared damage owner, before giving the failed-save conditions, so the damage can't end them, and gives them only to creatures still alive.",
+          "taskRefs": [
+            "GH695-CLERIC-SEAR-UNDEAD-QNT",
+            "GH695-CLERIC-SEAR-UNDEAD"
+          ],
+          "title": "An earned feature lets the user roll damage when using a save-gated feature, dealt to each creature that fails that use's save",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/cleric_sear_undead.json",
+      "unitId": "cleric_sear_undead"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -36261,6 +36602,176 @@
       },
       "claim": {
         "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "character-creation-runtime class feature option owner plus battle-runtime passive Resistance and spell damage roll modifier owners",
+          "reason": "The retained option, its passive Resistance and the damage roll modifier on cast spell damage are promoted through generic owners without dispatching on Sorcerer, Draconic Sorcery, Elemental Affinity or spell identity. The deferred mechanics below are damage rolls whose owners don't yet offer the modifier."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future spell attack object-target damage owner",
+              "reason": "The object-target spell attack owner opens a damage roll hole but doesn't offer the modifier, and it rejects a fill that names one, until it offers it through the shared resolution helper."
+            },
+            "mechanic": "the modifier on a spell's damage roll against an object target of a spell attack"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future spell damage roll owners",
+              "reason": "Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper."
+            },
+            "mechanic": "the modifier on damage rolls of spell damage owners other than cast spell attacks, area saves, attack sequences, attack-then-burst and chained attacks (for example Cloudkill's cast damage)"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future ongoing spell damage owner",
+              "reason": "Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier."
+            },
+            "mechanic": "the modifier on a lasting spell's later-turn damage rolls"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future reaction spell damage owner",
+              "reason": "Reaction spell damage resolves through reaction owners that don't yet offer the modifier."
+            },
+            "mechanic": "the modifier on reaction spells' damage rolls"
+          }
+        ],
+        "profileIds": [
+          "character-creation.class-feature-option-projection",
+          "unit-feature.passive-damage-resistance",
+          "unit-feature.spell-damage-roll-ability-modifier"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.spell-damage-roll-ability-modifier",
+          "reason": "Elemental Affinity is a class feature acquisition choice whose option is retained on the build. Deterministic battle tests decode the authored SRD Unit record and admit its chosen option's Resistance and damage roll modifier through the generic passive Resistance and spell damage roll modifier owners; the feature has no activation or invocation of its own to replay.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Character Creation retains the chosen Acid, Cold, Fire, Lightning or Poison option of the class feature acquisition choice on the build",
+          "battle admits the chosen option's passive Resistance to that damage type",
+          "battle offers the Charisma modifier on one damage roll of a cast spell that deals the chosen type: a single spell attack, any roll of an area save spell (applied to every creature and object it damages), one attack of a spell attack sequence, Ice Knife's attack or burst roll, and one Chromatic Orb orb or leap",
+          "a later damage roll of the same cast no longer offers the modifier once an earlier roll took it",
+          "the modifier is added once to the roll's flat bonus, so a Critical Hit doubles only the dice and a halved save damage halves it with the roll"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-damage-roll-ability-modifier.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-creation.class-feature-option-projection",
+          "profileKind": "character-creation",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "Surface class-feature option records such as Divine Order and Primal Order projected from accepted Character Draft selections into CharacterBuild facts.",
+          "taskRefs": [
+            "AT-L1-03S"
+          ],
+          "title": "Character Creation projects class-feature option choices into build facts",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.passive-damage-resistance",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt",
+            "packages/battle-runtime/battle-runtime-damage-type-adjustment.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+            "packages/character-battle-runtime/src/battle-support-profiles.ts"
+          ],
+          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field. A class feature acquisition option's passive Resistance, such as Elemental Affinity's chosen damage type, comes from the passive grants of the option retained on the build.",
+          "taskRefs": [
+            "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE",
+            "L3MSPEC-05-DWARVEN-RESILIENCE-RESISTANCE",
+            "SPECIES-LINEAGES",
+            "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
+          ],
+          "title": "Unit feature passively grants target-side Resistance keyed to a typed or fixed damage fact",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.spell-damage-roll-ability-modifier",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-queries.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-attack-damage-roll-options.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts"
+          ],
+          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter (a damage type the spell deals). Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when the spell deals that type: a single spell attack's roll, any roll of an area save spell, one attack of a sequence or chain, or Ice Knife's attack or burst roll. The fill names the procedure and roll group it takes; a later roll of the same cast no longer offers a modifier an earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+          "taskRefs": [
+            "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER"
+          ],
+          "title": "Unit feature adds an ability modifier to one damage roll of a spell that deals a typed damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-damage-roll-ability-modifier.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/sorcerer_elemental_affinity.json",
+      "unitId": "sorcerer_elemental_affinity"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
           "kind": "selection-grant-container",
           "owner": "selected Eldritch Invocation option profiles",
           "reason": "The class feature owns selection and Warlock-level lifecycle, including Pact Magic prerequisite facts; selected invocation option profiles own executable battle behavior."
@@ -38952,17 +39463,23 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/unit-feature-support.ts",
-            "packages/battle-runtime/src/battle-state-execution.ts"
+            "packages/battle-runtime/src/battle-state-execution.ts",
+            "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts"
           ],
-          "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
+          "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction or move-away turns. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
           "taskRefs": [
-            "L19D-06-PALADIN-ABJURE-FOES"
+            "L19D-06-PALADIN-ABJURE-FOES",
+            "GH695-CLERIC-TURN-UNDEAD"
           ],
           "title": "Unit feature spends a Magic Action and resource to apply save-gated conditions and turn restrictions",
           "verificationOwners": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-abjure-foes.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
             }
           ]
         }
@@ -41332,11 +41849,12 @@
             "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
             "packages/character-battle-runtime/src/battle-support-profiles.ts"
           ],
-          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field.",
+          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field. A class feature acquisition option's passive Resistance, such as Elemental Affinity's chosen damage type, comes from the passive grants of the option retained on the build.",
           "taskRefs": [
             "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE",
             "L3MSPEC-05-DWARVEN-RESILIENCE-RESISTANCE",
-            "SPECIES-LINEAGES"
+            "SPECIES-LINEAGES",
+            "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
           ],
           "title": "Unit feature passively grants target-side Resistance keyed to a typed or fixed damage fact",
           "verificationOwners": [
@@ -41511,11 +42029,12 @@
             "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
             "packages/character-battle-runtime/src/battle-support-profiles.ts"
           ],
-          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field.",
+          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field. A class feature acquisition option's passive Resistance, such as Elemental Affinity's chosen damage type, comes from the passive grants of the option retained on the build.",
           "taskRefs": [
             "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE",
             "L3MSPEC-05-DWARVEN-RESILIENCE-RESISTANCE",
-            "SPECIES-LINEAGES"
+            "SPECIES-LINEAGES",
+            "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
           ],
           "title": "Unit feature passively grants target-side Resistance keyed to a typed or fixed damage fact",
           "verificationOwners": [
@@ -42722,11 +43241,12 @@
             "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
             "packages/character-battle-runtime/src/battle-support-profiles.ts"
           ],
-          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field.",
+          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field. A class feature acquisition option's passive Resistance, such as Elemental Affinity's chosen damage type, comes from the passive grants of the option retained on the build.",
           "taskRefs": [
             "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE",
             "L3MSPEC-05-DWARVEN-RESILIENCE-RESISTANCE",
-            "SPECIES-LINEAGES"
+            "SPECIES-LINEAGES",
+            "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
           ],
           "title": "Unit feature passively grants target-side Resistance keyed to a typed or fixed damage fact",
           "verificationOwners": [

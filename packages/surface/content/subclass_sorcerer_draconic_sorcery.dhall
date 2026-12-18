@@ -4,6 +4,7 @@ let draconicSorcery =
       , featureGrants =
           [ { level = 3, unitId = "sorcerer_draconic_resilience" }
           , { level = 3, unitId = "sorcerer_draconic_spells" }
+          , { level = 6, unitId = "sorcerer_elemental_affinity" }
           ]
       , id = "subclass_sorcerer_draconic_sorcery"
       , kind = "subclass"

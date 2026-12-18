@@ -403,7 +403,7 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
     expect(result).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: expect.stringContaining("visibility and range evidence"),
+      message: expect.stringContaining("target evidence its hole asks for"),
     });
   });
 

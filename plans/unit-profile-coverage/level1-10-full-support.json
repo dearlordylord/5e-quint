@@ -8338,6 +8338,44 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
+        "outside-battle-runtime"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "The object-target spell attack owner opens a damage roll hole but doesn't offer the modifier, and it rejects a fill that names one, until it offers it through the shared resolution helper.; Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper.; Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier.; Reaction spell damage resolves through reaction owners that don't yet offer the modifier.",
+      "selectedIdentity": {
+        "owner": "unit-feature.spell-damage-roll-ability-modifier",
+        "reason": "Elemental Affinity is a class feature acquisition choice whose option is retained on the build. Deterministic battle tests decode the authored SRD Unit record and admit its chosen option's Resistance and damage roll modifier through the generic passive Resistance and spell damage roll modifier owners; the feature has no activation or invocation of its own to replay.",
+        "status": "not-applicable"
+      },
+      "sourceRecordPath": "packages/surface/content/sorcerer_elemental_affinity.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "subclass feature",
+          "concept": "Sorcerer Elemental Affinity",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:level-6:subclass-feature-grant:sorcerer_elemental_affinity",
+          "levelBand": "level-6",
+          "rowKind": "subclass-feature-grant",
+          "source": {
+            "lineEnd": 8677,
+            "lineStart": 8672,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-outside-battle-runtime-boundary",
+      "strictTargetClosed": true,
+      "unitId": "sorcerer_elemental_affinity"
+    },
+    {
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
         "character-fact-and-runtime-detached-split"
       ],
       "collectionId": "srd-5.2.1",
@@ -10096,7 +10134,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 227,
+      "count": 228,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10146,6 +10184,7 @@
         "cleric_divine_order",
         "cleric_life_domain_spells",
         "cleric_preserve_life",
+        "cleric_sear_undead",
         "color_spray",
         "command",
         "cone_of_cold",
@@ -10426,7 +10465,7 @@
       ]
     },
     {
-      "count": 43,
+      "count": 44,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -10468,6 +10507,7 @@
         "rogue_fast_hands",
         "rogue_reliable_talent",
         "sleet_storm",
+        "sorcerer_elemental_affinity",
         "sorcerer_metamagic",
         "stinking_cloud",
         "stoneskin",
@@ -10531,25 +10571,25 @@
       "numerator": 1093,
       "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 670,
-        "accepted-no-battle-effect": 423,
+        "accepted": 672,
+        "accepted-no-battle-effect": 421,
         "owner-evidence-required": 2
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 147,
-      "numerator": 135,
-      "percent": "91.8%"
+      "denominator": 148,
+      "numerator": 136,
+      "percent": "91.9%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 147,
-      "numerator": 147,
+      "denominator": 148,
+      "numerator": 148,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 217,
-      "numerator": 172,
-      "percent": "79.3%"
+      "denominator": 218,
+      "numerator": 173,
+      "percent": "79.4%"
     },
     "strictFinalSupport": {
       "denominator": 399,
@@ -10557,13 +10597,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 380,
-      "numerator": 227,
+      "denominator": 382,
+      "numerator": 228,
       "percent": "59.7%"
     },
     "strictTargetClosure": {
-      "denominator": 380,
-      "numerator": 380,
+      "denominator": 382,
+      "numerator": 382,
       "percent": "100%"
     }
   },
@@ -10675,47 +10715,6 @@
           }
         ],
         "unitId": "black_tentacles"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "resource-option-rider-boundary",
-              "owner": "future Turn Undead Channel Divinity option execution owner",
-              "reason": "SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Cleric Sear Undead",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-5",
-            "rowId": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-5 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Cleric Sear Undead",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
-            "levelBand": "level-5",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 2238,
-              "lineStart": 2235,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "cleric_sear_undead"
       },
       {
         "decision": "catalog-only/no-runtime-profile",
@@ -11444,47 +11443,6 @@
           }
         ],
         "unitId": "secret_chest"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "character-fact-and-runtime-detached-split",
-              "owner": "future-owner-before-SDK character-sheet-runtime selected Elemental Affinity damage-type owner plus battle-runtime passive Resistance and spell damage-roll modifier owners",
-              "reason": "SRD Elemental Affinity chooses one of Acid, Cold, Fire, Lightning, or Poison, grants Resistance to that chosen damage type, and lets the Sorcerer add Charisma modifier to one damage roll of a spell that deals that damage type. The local SRD 5.2.1 text does not spend Sorcery Points for this feature. Existing passive damage Resistance support is scoped to fixed or species Draconic Ancestry facts, and existing spell damage owners do not admit a selected class-feature damage-type filter, one-roll-per-spell accounting, or a shared build-time damage-type binding across Resistance and the spell damage rider. A future owner must consume typed Surface facts for the selected Elemental Affinity feature, retain the single chosen damage type as a character-owned source fact, project target-side Resistance through the shared damage adjustment boundary, and project the optional Charisma modifier through the spell damage-roll owner without duplicating Spell Slot state, spell damage dice or totals, character ability state, damage adjustment state, Sorcery Point state, subclass selection state, or dispatching on Sorcerer, Draconic Sorcery, Elemental Affinity, or selected spell authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Sorcerer Elemental Affinity",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-6",
-            "rowId": "srd521:classes:level-6:subclass-feature-grant:sorcerer_elemental_affinity",
-            "rowKind": "subclass-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-6 SRD pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "subclass feature",
-            "concept": "Sorcerer Elemental Affinity",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-6:subclass-feature-grant:sorcerer_elemental_affinity",
-            "levelBand": "level-6",
-            "rowKind": "subclass-feature-grant",
-            "source": {
-              "lineEnd": 8677,
-              "lineStart": 8672,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "sorcerer_elemental_affinity"
       },
       {
         "decision": "catalog-only/no-runtime-profile",
@@ -15755,9 +15713,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 217,
-        "numerator": 172,
-        "percent": "79.3%"
+        "denominator": 218,
+        "numerator": 173,
+        "percent": "79.4%"
       }
     },
     "units": [
@@ -17017,6 +16975,28 @@
           }
         ],
         "unitId": "cleric_preserve_life"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "A feature augment's optional damage roll on a save-gated feature use hits only the creatures that fail that use's save, without ending the effect that use gives"
+              }
+            ],
+            "profileId": "unit-feature.feature-failed-save-damage-roll",
+            "profileKind": "battle-procedure",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+            ]
+          }
+        ],
+        "unitId": "cleric_sear_undead"
       },
       {
         "joinStatus": "covered",
@@ -22093,16 +22073,16 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 290,
-      "numerator": 290,
+      "denominator": 292,
+      "numerator": 292,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 44,
+      "not-applicable": 46,
       "witness-present": 246
     },
     "rowsByStatus": {
-      "not-applicable": 44,
+      "not-applicable": 46,
       "not-required": 90,
       "witness-present": 246
     }
@@ -22697,8 +22677,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 10",
         "metrics": {
-          "denominator": 115,
-          "numerator": 115,
+          "denominator": 117,
+          "numerator": 117,
           "percent": "100%"
         },
         "rows": [
@@ -22913,10 +22893,28 @@
             "kind": "class_feature",
             "ownerUnitId": "class_cleric",
             "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/cleric_turn_undead.json",
+            "status": "installed",
+            "unitId": "cleric_turn_undead"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_cleric",
+            "ready": true,
             "relation": "class.featureGrants.level-4",
             "sourceRecordPath": "packages/surface/content/cleric_ability_score_improvement_l4.json",
             "status": "installed",
             "unitId": "cleric_ability_score_improvement_l4"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_cleric",
+            "ready": true,
+            "relation": "class.featureGrants.level-5",
+            "sourceRecordPath": "packages/surface/content/cleric_sear_undead.json",
+            "status": "installed",
+            "unitId": "cleric_sear_undead"
           },
           {
             "kind": "class_feature",
@@ -23739,7 +23737,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 115
+          "installed": 117
         }
       },
       {
@@ -24035,8 +24033,8 @@
       }
     ],
     "metrics": {
-      "denominator": 191,
-      "numerator": 191,
+      "denominator": 193,
+      "numerator": 193,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -24045,8 +24043,8 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
-      "profile-subset-supported": 63,
-      "supported-profile": 227,
+      "profile-subset-supported": 64,
+      "supported-profile": 228,
       "unsupported-profile": 90
     },
     "groupsByStatus": {
@@ -24054,11 +24052,11 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 43,
+      "closed-outside-battle-runtime-boundary": 44,
       "closed-runtime-detached-table-adjudication": 89,
-      "supported-profile": 227
+      "supported-profile": 228
     },
-    "nonSupportedFrontier": 153,
-    "strictDenominator": 380
+    "nonSupportedFrontier": 154,
+    "strictDenominator": 382
   }
 }

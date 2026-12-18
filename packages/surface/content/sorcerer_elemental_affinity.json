@@ -1,0 +1,153 @@
+{
+  "acquiredAtLevel": 6,
+  "className": "sorcerer",
+  "id": "sorcerer_elemental_affinity",
+  "kind": "class_feature",
+  "mechanics": {
+    "choiceKey": "elemental_affinity",
+    "family": "class_feature_acquisition_choice",
+    "options": [
+      {
+        "displayName": "Acid",
+        "id": "acid",
+        "mechanics": {
+          "family": "composite",
+          "parts": [
+            {
+              "family": "passive",
+              "grants": [
+                {
+                  "damageType": "acid",
+                  "kind": "grant_resistance"
+                }
+              ]
+            },
+            {
+              "ability": "cha",
+              "damageRollCount": 1,
+              "family": "spell_damage_roll_ability_modifier",
+              "spellFilter": {
+                "damageType": "acid",
+                "kind": "deals_damage_type"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "displayName": "Cold",
+        "id": "cold",
+        "mechanics": {
+          "family": "composite",
+          "parts": [
+            {
+              "family": "passive",
+              "grants": [
+                {
+                  "damageType": "cold",
+                  "kind": "grant_resistance"
+                }
+              ]
+            },
+            {
+              "ability": "cha",
+              "damageRollCount": 1,
+              "family": "spell_damage_roll_ability_modifier",
+              "spellFilter": {
+                "damageType": "cold",
+                "kind": "deals_damage_type"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "displayName": "Fire",
+        "id": "fire",
+        "mechanics": {
+          "family": "composite",
+          "parts": [
+            {
+              "family": "passive",
+              "grants": [
+                {
+                  "damageType": "fire",
+                  "kind": "grant_resistance"
+                }
+              ]
+            },
+            {
+              "ability": "cha",
+              "damageRollCount": 1,
+              "family": "spell_damage_roll_ability_modifier",
+              "spellFilter": {
+                "damageType": "fire",
+                "kind": "deals_damage_type"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "displayName": "Lightning",
+        "id": "lightning",
+        "mechanics": {
+          "family": "composite",
+          "parts": [
+            {
+              "family": "passive",
+              "grants": [
+                {
+                  "damageType": "lightning",
+                  "kind": "grant_resistance"
+                }
+              ]
+            },
+            {
+              "ability": "cha",
+              "damageRollCount": 1,
+              "family": "spell_damage_roll_ability_modifier",
+              "spellFilter": {
+                "damageType": "lightning",
+                "kind": "deals_damage_type"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "displayName": "Poison",
+        "id": "poison",
+        "mechanics": {
+          "family": "composite",
+          "parts": [
+            {
+              "family": "passive",
+              "grants": [
+                {
+                  "damageType": "poison",
+                  "kind": "grant_resistance"
+                }
+              ]
+            },
+            {
+              "ability": "cha",
+              "damageRollCount": 1,
+              "family": "spell_damage_roll_ability_modifier",
+              "spellFilter": {
+                "damageType": "poison",
+                "kind": "deals_damage_type"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "timing": "class_feature_acquisition"
+  },
+  "name": "Elemental Affinity",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md#Level 6: Elemental Affinity"
+  }
+}

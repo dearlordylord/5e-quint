@@ -1064,3 +1064,64 @@ table reports its members (A97).
 
 [Emanation movement cost](packages/battle-runtime/src/battle-reducer/movement-path.ts) ·
 [Emanation members](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts).
+## A95: Elemental Affinity's modifier goes on a cast's own damage rolls, after Transmuted Spell
+
+**Assumption:** Elemental Affinity's Charisma modifier can be added to one
+damage roll that a spell's casting makes, when the spell deals the chosen damage
+type at that point. A Transmuted Spell that changes the spell's damage to the
+chosen type counts. A readied spell counts when it is released, since its
+damage roll is part of that casting. A lasting spell's damage rolls on later
+turns, such as Moonbeam's, don't get it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 6: Elemental
+Affinity": "when you cast a spell that deals damage of that type, you can add
+your Charisma modifier to one damage roll of that spell." "Transmuted Spell":
+"When you cast a spell that deals a type of damage from the following list, you
+can spend 1 Sorcery Point to change that damage type to one of the other listed
+types". The rules don't say whether a type changed during the casting counts,
+or whether "when you cast" covers damage rolled on later turns. The model
+reads the casting's own rolls, with the damage type the spell then deals, and
+leaves later turns' rolls out.
+
+[Offered modifiers and their resolution](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts).
+
+## A96: A turned creature moves as far as the table rules it can, then its turn ends
+
+**Assumption:** On each of its turns, a creature turned by Turn Undead must
+first move away from the Cleric along a route the table supplies. The route
+may be shorter than its remaining movement when that is as far as it can get,
+and the table may give no route when it can get no farther. Its turn then
+ends. Damage that ends the effect partway, such as an Opportunity Attack,
+lets it finish the route and keep the rest of its turn. Its targets need no
+sight: any Undead of the Cleric's choice within 30 feet qualifies. A turned
+creature that also has a Command order for that turn follows the order where
+its conditions allow: its Frightened condition keeps it from willingly moving
+closer to the Cleric, who may not be Command's caster. So the table's route for
+Command's Approach or Flee may be shorter than the order asks, or no route at
+all; once an Approach that didn't end its turn is done, it moves away from the
+Cleric with the movement it has left. Grovel, Drop and Halt are followed as
+written. It moves away again on its next turn.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 2: Channel
+Divinity", Turn Undead: "Each Undead of your choice within 30 feet of you must
+make a Wisdom saving throw. If the creature fails its save, it has the
+Frightened and Incapacitated conditions for 1 minute. For that duration, it
+tries to move as far from you as it can on its turns. This effect ends early
+on the creature if it takes any damage". `.references/srd-5.2.1/rules-glossary.md`,
+"Incapacitated": "You can't take any action, Bonus Action, or Reaction." The
+rules don't say how "as far from you as it can" is measured, so the model
+takes the table's route. Since an Incapacitated creature has nothing else to
+do with its turn, the model ends it after the move. The rules don't say what
+happens to a move in progress when the effect ends; the model completes the
+declared route, as it does for other movement an Opportunity Attack
+interrupts. The rules don't say which wins when a turned creature is also
+under Command (`.references/srd-5.2.1/spells.md`, Command: the target must
+"follow the command on its next turn", for example Flee: "The target spends
+its turn moving away from you by the fastest available means"); the two can
+pull toward different casters. The model lets Command's one-turn order win,
+as it already handles Command's orders before any other turn behavior, but
+Command doesn't lift the Frightened condition ("Can't Approach. You can't
+willingly move closer to the source of fear"), and following an order is
+willing movement.
+
+[Move-away resolution](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).

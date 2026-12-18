@@ -479,7 +479,11 @@ import type {
   KnockedOutConditionState,
   KnockedOutOneHp,
 } from "./battle-reducer/knocked-out-state.ts";
-import { spellDamageRerollUnsupportedIssue } from "./battle-reducer/spell-reroll-issues.ts";
+import {
+  spellDamageRollOptionsUnsupportedIssue,
+  type BattleSpellDamageRollAbilityModifierFill,
+  type BattleSpellDamageRollAbilityModifierOption,
+} from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
 import type {
   BattleEffectExecutionOrdinal,
   BattleEffectExecutionRef,
@@ -2137,6 +2141,11 @@ export type BattleCompelledApproachMovementFact = {
   readonly kind: "compelledApproachShortestDirectRouteTowardSource";
   readonly movedWithinFiveFeetOfSource: boolean;
 };
+/**
+ * The table's ruling that the route moves the creature away from the source
+ * compelling it: by the fastest available means (Command's Flee), or as far
+ * from the source as it can get (a move-away condition such as Turn Undead's).
+ */
 export type BattleCompelledFleeMovementFact = {
   readonly kind: "compelledFleeFastestAvailableRouteAwayFromSource";
 };
@@ -2310,6 +2319,17 @@ export type BattleTargetSpatialFact =
     }
   | {
       readonly kind: "unitFeatureVisibleTargetWithinRange";
+      readonly actorId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly rangeFeet: MovementFeet;
+    }
+  | {
+      /**
+       * Table-supplied evidence that a feature's target is within its range,
+       * whether or not the user sees it.
+       */
+      readonly kind: "unitFeatureTargetWithinRange";
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -6742,6 +6762,8 @@ type BattleSpellDamageRollContext = Extract<
 export type BattleSpellDamageRollHole = BattleSpellDamageRollContext & {
   readonly spellMarkedDamageRiders?: readonly SpellMarkedDamageRider[];
   readonly spellDamageRerolls?: readonly BattleSpellDamageRerollOption[];
+  /** The ability modifiers the caster's features can add to this roll. */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
   readonly allocatedDamageDice?: never;
 };
 export type BattleAllocatedSpellDamageRollHole =
@@ -7889,16 +7911,29 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
     }
   | {
       readonly areaInput?: never;
-      readonly targetSpatialFactRequest: Omit<
-        Extract<
-          BattleTargetSpatialFact,
-          { readonly kind: "unitFeatureVisibleTargetWithinRange" }
-        >,
-        "targetId"
-      >;
+      readonly targetSpatialFactRequest: BattleUnitFeatureTargetSpatialFactRequest;
     }
   | { readonly areaInput?: never; readonly targetSpatialFactRequest?: never }
 );
+/**
+ * The target evidence a feature's saving throw hole asks the table for: each
+ * target visible and within range, or only within range.
+ */
+export type BattleUnitFeatureTargetSpatialFactRequest =
+  | Omit<
+      Extract<
+        BattleTargetSpatialFact,
+        { readonly kind: "unitFeatureVisibleTargetWithinRange" }
+      >,
+      "targetId"
+    >
+  | Omit<
+      Extract<
+        BattleTargetSpatialFact,
+        { readonly kind: "unitFeatureTargetWithinRange" }
+      >,
+      "targetId"
+    >;
 export type BattleUnitFeatureRollHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "rolledDice" }
@@ -8753,6 +8788,7 @@ export type BattleRolledDiceFill = {
   readonly attackDamageDieFloorChoice?: AttackDamageDieFloorChoiceFill;
   readonly attackDamageAbilityModifierChoice?: AttackDamageAbilityModifierChoiceFill;
   readonly spellDamageReroll?: BattleSpellDamageRerollDecision;
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierFill>;
 };
 export const ATTACK_DAMAGE_DIE_FLOOR_CHOICE_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE =
   "Attack damage die floor choices are not available for this damage-roll owner.";
@@ -8776,9 +8812,10 @@ export function validateRolledDiceFillForDiceExpr(
   fill: BattleRolledDiceFill,
   expr: DiceExpr,
 ): string | null {
-  const spellDamageRerollIssue = spellDamageRerollUnsupportedIssue(fill);
-  if (spellDamageRerollIssue !== null) {
-    return spellDamageRerollIssue;
+  const spellDamageRollOptionsIssue =
+    spellDamageRollOptionsUnsupportedIssue(fill);
+  if (spellDamageRollOptionsIssue !== null) {
+    return spellDamageRollOptionsIssue;
   }
   const attackDamageDieFloorChoiceIssue =
     attackDamageDieFloorChoiceUnsupportedIssue(fill);
