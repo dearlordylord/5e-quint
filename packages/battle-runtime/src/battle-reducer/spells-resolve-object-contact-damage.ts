@@ -99,6 +99,8 @@ import {
   spellDamageRollAbilityModifierResolution,
   spellDamageRollWithAbilityModifiers,
   type SpellDamageRollAbilityModifierAddition,
+  type SpellDamageRollAbilityModifierOptions,
+  withSpellDamageRollAbilityModifierOptions,
 } from "./spell-damage-roll-ability-modifier.ts";
 import { spellInvocationEffectiveSpellLevel } from "./spells-effective-level.ts";
 import { type SpellFillSet } from "./spells-resolve-fill-set.ts";
@@ -1580,10 +1582,6 @@ function objectContactDamageUnrelatedFillsMessage(
   return null;
 }
 
-type SpellDamageRollAbilityModifierOptions = ReturnType<
-  typeof spellDamageRollAbilityModifierOptions
->;
-
 type ExecutableObjectContactDamageInvocation =
   BattleExecutableSpellInvocation<ObjectContactDamageAnyInvocation>;
 
@@ -1605,9 +1603,10 @@ function objectContactDamageRollHole(
   abilityModifierOptions: SpellDamageRollAbilityModifierOptions,
 ): ReturnType<typeof spellDamageHole> {
   const hole = spellDamageHole(invocation);
-  return abilityModifierOptions === null
-    ? hole
-    : { ...hole, spellDamageRollAbilityModifiers: abilityModifierOptions };
+  return withSpellDamageRollAbilityModifierOptions(
+    hole,
+    abilityModifierOptions,
+  );
 }
 
 /**

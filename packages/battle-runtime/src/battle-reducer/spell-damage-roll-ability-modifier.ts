@@ -134,6 +134,21 @@ export function spellDamageRollAbilityModifierOptions(
   return isReadonlyArrayNonEmpty(options) ? options : null;
 }
 
+/** The modifiers a damage roll offers: none, or at least one. */
+export type SpellDamageRollAbilityModifierOptions =
+  ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption> | null;
+
+/** A damage roll hole with the modifiers it offers, if any. */
+export function withSpellDamageRollAbilityModifierOptions<
+  Hole extends {
+    readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+  },
+>(hole: Hole, modifiers: SpellDamageRollAbilityModifierOptions): Hole {
+  return modifiers === null
+    ? hole
+    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+}
+
 /**
  * The options a feature's modifier hasn't already taken: a spell's later
  * damage roll hole (a later attack of a sequence, Ice Knife's burst) doesn't
@@ -336,6 +351,34 @@ export function spellDamageRollAbilityModifierResolution<
 }):
   | { readonly tag: "invalid"; readonly message: string }
   | { readonly tag: "resolved"; readonly invocation: I } {
+  const additions = spellDamageRollAbilityModifierAdditionsResolution(input);
+  if (additions.tag === "invalid") return additions;
+  return {
+    tag: "resolved",
+    invocation: (input.applyAdditions ?? spellDamageWithRollAbilityModifiers)(
+      input.invocation,
+      additions.additions,
+    ),
+  };
+}
+
+/**
+ * The amounts the modifiers a damage roll fill names add to its rolls, or why
+ * the fill doesn't match its hole: a modifier it doesn't offer, or rolled
+ * damage the owner's validation rejects.
+ */
+export function spellDamageRollAbilityModifierAdditionsResolution(input: {
+  readonly offered: readonly BattleSpellDamageRollAbilityModifierOption[];
+  readonly damageRoll: BattleRolledDiceFill;
+  readonly validateRolledDamage: (
+    rolledDamage: SpellDamageRollFillWithoutAbilityModifiers,
+  ) => string | null;
+}):
+  | { readonly tag: "invalid"; readonly message: string }
+  | {
+      readonly tag: "additions";
+      readonly additions: readonly SpellDamageRollAbilityModifierAddition[];
+    } {
   const additions = selectedSpellDamageRollAbilityModifierAdditions(
     input.offered,
     input.damageRoll,
@@ -350,13 +393,7 @@ export function spellDamageRollAbilityModifierResolution<
     return { tag: "invalid", message: validation };
   }
   /* v8 ignore stop -- @preserve */
-  return {
-    tag: "resolved",
-    invocation: (input.applyAdditions ?? spellDamageWithRollAbilityModifiers)(
-      input.invocation,
-      additions.additions,
-    ),
-  };
+  return additions;
 }
 
 /**

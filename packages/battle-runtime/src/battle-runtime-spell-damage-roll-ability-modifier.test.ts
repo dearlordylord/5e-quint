@@ -14,9 +14,12 @@ import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
-import elementalAffinityInput from "../../surface/content/sorcerer_elemental_affinity.json";
 import empoweredEvocationInput from "../../surface/content/wizard_empowered_evocation.json";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
+import {
+  ELEMENTAL_AFFINITY_CLASS_LEVELS,
+  elementalAffinityUnitRef,
+} from "./elemental-affinity.test-support.ts";
 import {
   armorClass,
   attackRollFill,
@@ -78,29 +81,8 @@ import {
 } from "./unit-feature-support.ts";
 
 const FIRE_BOLT_UNIT_ID = "fire_bolt";
-const CLASS_LEVELS = [{ className: "sorcerer", level: 6 }] as const;
+const CLASS_LEVELS = ELEMENTAL_AFFINITY_CLASS_LEVELS;
 const TARGET_HP = 40;
-
-function elementalAffinityRecord() {
-  const record = decodeUnitRecordSync(elementalAffinityInput);
-  if (record.kind !== "class_feature") {
-    throw new Error("Expected the Elemental Affinity class feature.");
-  }
-  return record;
-}
-
-function affinityUnitRef(damageType: DamageType) {
-  const unitRef = battleUnitRefWithSupportProfiles({
-    unitRef: {
-      unitId: elementalAffinityRecord().id,
-      selectedOption: { kind: "classFeatureOption", optionId: damageType },
-    },
-    unit: elementalAffinityRecord(),
-    classLevels: CLASS_LEVELS,
-  });
-  if (Result.isFailure(unitRef)) throw new Error(unitRef.failure.message);
-  return unitRef.success;
-}
 
 /** The caster's class, Spellcasting source, scores and features. */
 type SpellCaster = Pick<
@@ -117,7 +99,7 @@ function affinityCasterOptions(damageType: DamageType): SpellCaster {
     casterClassLevels: CLASS_LEVELS,
     casterSpellcastingSourceClassName: "sorcerer",
     casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    casterUnitRefs: [affinityUnitRef(damageType)],
+    casterUnitRefs: [elementalAffinityUnitRef(damageType)],
   };
 }
 
@@ -126,7 +108,7 @@ function affinityCasterOptions(damageType: DamageType): SpellCaster {
  * Acid Arrow.
  */
 function affinityCaster(damageType: DamageType) {
-  const unitRef = affinityUnitRef(damageType);
+  const unitRef = elementalAffinityUnitRef(damageType);
   return {
     unitRef,
     session: spellBattle({
@@ -926,7 +908,7 @@ function transmutedFireShatterAtObject(takeModifier: boolean) {
     casterClassLevels: CLASS_LEVELS,
     casterSpellcastingSourceClassName: "sorcerer",
     casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    casterUnitRefs: [affinityUnitRef("fire")],
+    casterUnitRefs: [elementalAffinityUnitRef("fire")],
     casterResources: [
       {
         unit: unitLibrary.requireUnit("sorcerer_font_of_magic"),
@@ -1735,6 +1717,40 @@ describe("battle runtime: Empowered Evocation on Magic Missile", () => {
     expect(hpAfter(result, spellTargetId)).toBe(AREA_TARGET_HP - 11);
     // One dart: 4 + 1.
     expect(hpAfter(result, SECOND_TARGET_ID)).toBe(AREA_TARGET_HP - 5);
+  });
+
+  test("adds the modifier to a later target's darts, labelled by target", () => {
+    const { hole, resolve } = magicMissileDamageRoll();
+    const [, second] = offeredModifiers(hole) ?? [];
+    if (second === undefined) throw new Error("Expected a second option.");
+    expect(second.label).toContain(SECOND_TARGET_ID);
+    const result = resolve(
+      withChosenModifier(damageRollFillWithGroups(hole, [[2, 3], [4]]), second),
+    );
+    // Two darts: 2 + 1 and 3 + 1.
+    expect(hpAfter(result, spellTargetId)).toBe(AREA_TARGET_HP - 7);
+    // One dart: 4 + 1, plus Intelligence +4.
+    expect(hpAfter(result, SECOND_TARGET_ID)).toBe(AREA_TARGET_HP - 9);
+  });
+
+  test("round-trips the allocated roll's offered and chosen modifiers through the codecs", () => {
+    const { hole } = magicMissileDamageRoll();
+    const [option] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    const fill = withChosenModifier(
+      damageRollFillWithGroups(hole, [[2, 3], [4]]),
+      option,
+    );
+    expect(
+      Schema.decodeUnknownSync(BattleHoleSchema)(
+        Schema.encodeUnknownSync(BattleHoleSchema)(hole),
+      ),
+    ).toEqual(hole);
+    expect(
+      Schema.decodeUnknownSync(BattleFillSchema)(
+        Schema.encodeUnknownSync(BattleFillSchema)(fill),
+      ),
+    ).toEqual(fill);
   });
 
   test("rejects the modifier on two targets' darts", () => {

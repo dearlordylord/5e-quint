@@ -137,10 +137,7 @@ import {
   spellDamageRerollUnsupportedIssue,
   EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
 } from "./spell-reroll-issues.ts";
-import {
-  SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
-  spellDamageRollOptionsUnsupportedIssue,
-} from "./spell-damage-roll-ability-modifier.ts";
+import { spellDamageRollOptionsUnsupportedIssue } from "./spell-damage-roll-ability-modifier.ts";
 import {
   characterUnitProcedureBindings,
   type UnitFeatureProcedureExecution,
@@ -1986,11 +1983,6 @@ export const ALLOCATED_SPELL_DAMAGE_CHOICE_REJECTION_PRIORITY = [
   {
     field: "spellDamageReroll",
     message: EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
-  },
-  {
-    field: "spellDamageRollAbilityModifiers",
-    message:
-      SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
   },
 ] as const satisfies readonly {
   readonly field: keyof Extract<BattleFill, { readonly kind: "rolledDice" }>;

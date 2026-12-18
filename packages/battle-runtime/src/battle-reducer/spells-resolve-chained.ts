@@ -149,6 +149,7 @@ import {
   spellDamageRollAbilityModifierOptions,
   spellDamageRollAbilityModifierOptionsNotTaken,
   spellDamageRollAbilityModifierResolution,
+  withSpellDamageRollAbilityModifierOptions,
 } from "./spell-damage-roll-ability-modifier.ts";
 
 type ChainedSpellTargetChoiceFill = Omit<
@@ -1598,9 +1599,7 @@ function chainedSpellDamageRollHoleWithModifiers(
     input.step,
   );
   const modifiers = chainedSpellDamageRollAbilityModifierOptions(input);
-  return modifiers === null
-    ? hole
-    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+  return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
 }
 
 /**

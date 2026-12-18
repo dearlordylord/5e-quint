@@ -6,6 +6,7 @@ import type {
 import {
   spellDamageRollAbilityModifierOptions,
   spellDamageRollAbilityModifierResolution,
+  withSpellDamageRollAbilityModifierOptions,
 } from "./spell-damage-roll-ability-modifier.ts";
 import {
   spellDamageHole,
@@ -50,9 +51,7 @@ export function saveGatedDamageRollHole(
     caster,
     invocation,
   );
-  return modifiers === null
-    ? hole
-    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+  return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
 }
 
 /**

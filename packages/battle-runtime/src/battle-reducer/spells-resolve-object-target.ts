@@ -52,7 +52,10 @@ import {
   spellAttackRerollUnsupportedIssue,
   spellDamageRerollUnsupportedIssue,
 } from "./spell-reroll-issues.ts";
-import { spellDamageWithRollAbilityModifiers } from "./spell-damage-roll-ability-modifier.ts";
+import {
+  spellDamageWithRollAbilityModifiers,
+  withSpellDamageRollAbilityModifierOptions,
+} from "./spell-damage-roll-ability-modifier.ts";
 import {
   spellAttackDamageRollAbilityModifierOptions,
   spellAttackDamageRollOptionsResolution,
@@ -598,9 +601,7 @@ function objectTargetSpellDamageHole(
     caster,
     invocation,
   );
-  return modifiers === null
-    ? hole
-    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+  return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
 }
 
 /**

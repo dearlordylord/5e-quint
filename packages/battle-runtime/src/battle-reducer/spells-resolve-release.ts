@@ -43,7 +43,10 @@ import {
   spellAttackDamageRollAbilityModifierOptions,
   spellAttackDamageRollOptionsResolution,
 } from "./spell-attack-damage-roll-options.ts";
-import { spellDamageWithRollAbilityModifiers } from "./spell-damage-roll-ability-modifier.ts";
+import {
+  spellDamageWithRollAbilityModifiers,
+  withSpellDamageRollAbilityModifierOptions,
+} from "./spell-damage-roll-ability-modifier.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import { battleMovableLightId, type CombatantId } from "../identity.ts";
 import {
@@ -1463,9 +1466,7 @@ function resolveTargetedSpellAttackHitDamageOutcome(
   return {
     tag: "result",
     result: needsHolesResult(input.input.state, input.input.subject, [
-      modifiers === null
-        ? hole
-        : { ...hole, spellDamageRollAbilityModifiers: modifiers },
+      withSpellDamageRollAbilityModifierOptions(hole, modifiers),
     ]),
   };
 }

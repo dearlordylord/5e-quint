@@ -7,8 +7,7 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.REACTION_CASTING_TIME
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import { Result } from "effect";
-import elementalAffinityInput from "../../surface/content/sorcerer_elemental_affinity.json";
-import { battleUnitRefWithSupportProfiles } from "./unit-feature-support.ts";
+import { elementalAffinityUnitRef } from "./elemental-affinity.test-support.ts";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import {
@@ -208,7 +207,7 @@ describe("Hellish Rebuke Reaction spell", () => {
   });
 
   test("adds a Fire Elemental Affinity caster's Charisma modifier to its damage roll", () => {
-    const affinity = elementalAffinityFireUnitRef();
+    const affinity = elementalAffinityUnitRef("fire");
     const state = battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId), {
       casterFeatures: {
         classLevels: [
@@ -2012,21 +2011,4 @@ function requireHole<K extends BattleHole["kind"]>(
     throw new Error(`Expected ${kind} hole.`);
   }
   return hole;
-}
-
-function elementalAffinityFireUnitRef() {
-  const record = decodeUnitRecordSync(elementalAffinityInput);
-  if (record.kind !== "class_feature") {
-    throw new Error("Expected the Elemental Affinity class feature.");
-  }
-  const unitRef = battleUnitRefWithSupportProfiles({
-    unitRef: {
-      unitId: record.id,
-      selectedOption: { kind: "classFeatureOption", optionId: "fire" },
-    },
-    unit: record,
-    classLevels: [{ className: "sorcerer", level: 6 }],
-  });
-  if (Result.isFailure(unitRef)) throw new Error(unitRef.failure.message);
-  return unitRef.success;
 }
