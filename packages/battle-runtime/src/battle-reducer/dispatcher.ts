@@ -42,6 +42,7 @@ import { resolveLongCastingCommand } from "./long-casting-lifecycle.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP BATTLE.STAT_BLOCK.MULTIATTACK
 
 import { Match } from "effect";
+import { resolveEmanationAuraMembersReport } from "./emanation-aura-report.ts";
 import { resolveReportReadyTriggerCommand } from "./ready-trigger.ts";
 import { optionalProperty } from "../optional-property.ts";
 
@@ -554,6 +555,43 @@ const INTERRUPT_COMMAND_REQUIRES_CHECKPOINT = {
   retaliationAttack: true,
 } as const satisfies Record<BattleInterruptSubject["command"], boolean>;
 
+// Table reports: facts the table tells the battle, which settle at once.
+const TABLE_REPORT_COMMANDS = [
+  "reportReadyTrigger",
+  "reportEmanationAuraMembers",
+] as const;
+
+type TableReportSubject = Extract<
+  BattleSubject,
+  {
+    readonly tag: "runtimeCommand";
+    readonly command: (typeof TABLE_REPORT_COMMANDS)[number];
+  }
+>;
+
+function isTableReportSubject(
+  subject: BattleSubject,
+): subject is TableReportSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    TABLE_REPORT_COMMANDS.some((command) => command === subject.command)
+  );
+}
+
+function resolveTableReport(
+  input: AdmittedBattleResolutionInput,
+  subject: TableReportSubject,
+): BattleResolutionResult {
+  return Match.value(subject).pipe(
+    Match.discriminatorsExhaustive("command")({
+      reportReadyTrigger: (report) =>
+        resolveReportReadyTriggerCommand({ ...input, subject: report }),
+      reportEmanationAuraMembers: (report) =>
+        resolveEmanationAuraMembersReport({ ...input, subject: report }),
+    }),
+  );
+}
+
 function interruptSubjectRequiresCheckpoint(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
@@ -910,7 +948,7 @@ function battleSubjectObligationAdmissionResult(
   }
   const compelledBehaviorObligationIssue =
     pendingCompelledBehaviorObligationIssue(input.state, input.subject);
-  /* v8 ignore start -- @preserve -- Defensive stale-subject rejection: rediscovery exposes the pending Command obligation instead of unrelated subjects. */
+  /* v8 ignore start -- @preserve -- Defensive stale-subject rejection: rediscovery exposes only the pending compelled follow-up and the side subjects it leaves free. */
   if (compelledBehaviorObligationIssue !== null) {
     return invalidResult(
       input.state,
@@ -1448,8 +1486,8 @@ function resolveBattleSubjectAfterD20TestRerolls(
           },
         );
       }
-      if (subject.command === "reportReadyTrigger") {
-        return resolveReportReadyTriggerCommand({ ...input, subject });
+      if (isTableReportSubject(subject)) {
+        return resolveTableReport(input, subject);
       }
       if (subject.command === "releaseSpellCreatedHeldObject") {
         return resolveReleaseSpellCreatedHeldObjectCommand({
@@ -1650,7 +1688,7 @@ function resolveMultiattackSubject(
   const actor = input.state.combatants.get(subject.actorId);
   if (
     !isStatBlockBattleCreatureState(actor) ||
-    !combatantCanTakeActions(actor)
+    !combatantCanTakeActions(input.state, actor)
   ) {
     return invalidResult(
       input.state,
@@ -1690,7 +1728,7 @@ function resolveStatBlockBonusActionOptionSubject(
   const actor = input.state.combatants.get(subject.actorId);
   if (
     !isStatBlockBattleCreatureState(actor) ||
-    !combatantCanTakeActions(actor)
+    !combatantCanTakeActions(input.state, actor)
   ) {
     return invalidResult(
       input.state,

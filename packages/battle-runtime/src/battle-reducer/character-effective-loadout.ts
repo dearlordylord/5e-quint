@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ACTION.OBJECT_INTERACTION_COST
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import type { CharacterBattleLoadoutRef } from "../character-creature-execution-facts.ts";
 import type {
   BattleCreatureState,
@@ -48,19 +49,19 @@ function carriedOwnedItem(
 }
 
 export function effectiveHeldOwnedItem(
-  state: BattleObjectCustodyQuery,
+  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
   actor: BattleCreatureState,
 ): HeldOwnedItem | undefined {
   if (
     actor.origin.kind !== "character" ||
-    combatantActiveDruidWildShape(actor) !== null
+    combatantActiveDruidWildShape(state, actor) !== null
   )
     return undefined;
   return carriedOwnedItem(state, actor.combatantId, actor.origin).heldItem;
 }
 
 export function characterEffectiveLoadout(
-  state: BattleObjectCustodyQuery,
+  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
   actor: CharacterBattleCreatureState,
 ): CharacterBattleLoadoutRef {
   const loadout = characterEffectiveLoadoutFromOrigin(
@@ -70,7 +71,7 @@ export function characterEffectiveLoadout(
   );
   if (
     loadout.heldItem === undefined ||
-    combatantActiveDruidWildShape(actor) === null
+    combatantActiveDruidWildShape(state, actor) === null
   )
     return loadout;
   const { heldItem: _heldItem, ...shifted } = loadout;

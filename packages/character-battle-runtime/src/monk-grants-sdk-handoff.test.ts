@@ -3,6 +3,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.self-restoration-end-turn
 import {
   battleFrontierHoles,
+  BATTLE_WITHOUT_AURAS,
   combatantConditions,
   combatantId,
   discoverBattleActs,
@@ -562,6 +563,7 @@ test.each([9, 10] as const)(
     if (level === 9) {
       const ended = resolvedFocus(ending);
       const conditions = combatantConditions(
+        BATTLE_WITHOUT_AURAS,
         requireCombatant(ended.state, monkId),
       );
       expect(hasCondition(conditions, "charmed")).toBe(true);
@@ -592,8 +594,12 @@ test.each([9, 10] as const)(
       }),
     );
     const monk = requireCombatant(ended.state, monkId);
-    expect(hasCondition(combatantConditions(monk), "poisoned")).toBe(false);
-    expect(hasCondition(combatantConditions(monk), "charmed")).toBe(true);
+    expect(
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, monk), "poisoned"),
+    ).toBe(false);
+    expect(
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, monk), "charmed"),
+    ).toBe(true);
     expect(focusUses(ended, monkId, subject.procedureRef)).toBe(level - 1);
   },
 );

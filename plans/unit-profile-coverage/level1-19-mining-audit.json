@@ -33,9 +33,9 @@
       "spell-level-9": 38
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-authored-review-required": 29,
-      "catalog-installed-owner-evidence-present": 53,
-      "catalog-only/dead-for-now": 70,
+      "catalog-authored-review-required": 28,
+      "catalog-installed-owner-evidence-present": 56,
+      "catalog-only/dead-for-now": 68,
       "missing-authored-record": 38,
       "missing-authored-runtime-closed": 8
     },
@@ -55,14 +55,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 679,
-      "accepted-no-battle-effect": 587,
+      "accepted": 687,
+      "accepted-no-battle-effect": 581,
       "battle-runtime-required": 82,
-      "owner-evidence-required": 139
+      "owner-evidence-required": 137
     },
     "rowsByCatalogAdmission": {
-      "installed": 1167,
-      "not-installed": 320
+      "installed": 1174,
+      "not-installed": 313
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 316,
@@ -76,11 +76,11 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-authored-review-required": 64,
-      "catalog-installed-owner-evidence-present": 683,
+      "catalog-authored-review-required": 63,
+      "catalog-installed-owner-evidence-present": 691,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 344,
-      "class-progression-follow-up-required": 72,
+      "catalog-only/dead-for-now": 338,
+      "class-progression-follow-up-required": 71,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 11,
       "non-runtime": 228
@@ -131,10 +131,10 @@
       "subclass-spell-access": 5
     },
     "rowsByUnitProfileDisposition": {
-      "not-recorded": 229,
-      "profile-subset-supported": 152,
-      "supported-profile": 400,
-      "unsupported-profile": 706
+      "not-recorded": 227,
+      "profile-subset-supported": 156,
+      "supported-profile": 404,
+      "unsupported-profile": 700
     }
   },
   "rows": [
@@ -7217,8 +7217,8 @@
         },
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
-          "owner": "Character Sheet passive defense projection owner plus table/aura membership consumers",
-          "reason": "Aura of Courage's promoted support projects the typed Frightened-immunity fact and Aura of Protection membership source. Spatial membership, ally relation, and aura overlap choice remain table/aura inputs rather than duplicated feature-local state.",
+          "owner": "unit-feature.emanation-aura-member-grant",
+          "reason": "Battle adds the Frightened Immunity to the Aura of Protection's member grants and reads it from the members the table reports; the Character Sheet keeps its separate passive projection.",
           "source": "unit-claim",
           "state": "recorded"
         },
@@ -17861,22 +17861,29 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/paladin_aura_expansion.json",
+          "state": "authored-record-present",
+          "unitId": "paladin_aura_expansion"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.emanation-aura-radius",
+          "reason": "Aura Expansion is carried onto the character's battle init as a binding to the Aura of Protection procedure; battle reports the aura at its larger size for the table to measure.",
+          "source": "unit-claim",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "paladin_aura_expansion"
         },
-        "finalDisposition": "class-progression-follow-up-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "supported-profile",
+          "state": "recorded"
         }
       }
     },
@@ -25620,26 +25627,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/cleric_sear_undead.json",
+          "state": "authored-record-present",
+          "unitId": "cleric_sear_undead"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "resource-option-rider-boundary",
-          "owner": "future Turn Undead Channel Divinity option execution owner",
-          "reason": "SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule.",
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.feature-failed-save-damage-roll",
+          "reason": "Sear Undead's augment is carried onto the character's battle init as a binding to the Turn Undead procedure; the existing Turn Undead use asks for the decision and roll and deals the damage through the shared damage owner. It adds no battle action, resource, target list or authored-identity dispatch.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "cleric_sear_undead"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -26809,26 +26818,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/paladin_aura_of_protection.json",
+          "state": "authored-record-present",
+          "unitId": "paladin_aura_of_protection"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future-owner-before-SDK battle-runtime passive class-feature aura and Saving Throw modifier owner plus table/spatial aura-membership witness owner",
-          "reason": "SRD Aura of Protection creates a 10-foot Emanation from the Paladin, inactive while the Paladin has the Incapacitated condition, and grants the Paladin and allies in the aura a Saving Throw bonus equal to the Paladin's Charisma modifier with a minimum of +1, while overlapping Paladin auras require the affected creature to choose one. Existing character facts own Paladin level and Charisma ability state, existing condition state owns Incapacitated, existing save procedure owners resolve Saving Throws, and spell aura support consumes caller/table-supplied area membership for spell-specific occurrences. The current promoted owners do not admit a selected passive class-feature aura with ally membership, source Charisma bonus projection, inactive gating, or overlapping-aura choice. A future owner must consume typed Surface facts for the selected Aura of Protection feature, existing character and condition state, explicit aura membership/choice witnesses, and the shared Saving Throw roll modifier boundary without duplicating Character Sheet ability state, condition state, table position state, Saving Throw result state, aura membership state, or dispatching on Paladin or Aura of Protection authored identity.",
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.emanation-aura",
+          "reason": "Aura of Protection is carried onto the character's battle init as an aura procedure; battle keeps the members the table reports and adds the bonus to saving throw holes. Battle doesn't measure the Emanation: which creatures are in it and which aura each chooses are table reports, offered as a table event act.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "paladin_aura_of_protection"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -28838,26 +28849,28 @@
       "subclassUnitId": "subclass_paladin_oath_of_devotion",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/paladin_aura_of_devotion.json",
+          "state": "authored-record-present",
+          "unitId": "paladin_aura_of_devotion"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future Aura of Protection membership owner plus passive class-feature Charmed condition-immunity and active-condition suppression owner",
-          "reason": "A future owner must consume the selected Aura of Devotion source fact, the selected Oath of Devotion subclass fact, and the existing/future Aura of Protection membership facts: 10-foot or expanded Emanation from the Paladin, self-and-allies membership, inactive-while-Incapacitated gating, and table/spatial membership witnesses. It must prevent new Charmed application for affected members and suppress the effects of already-applied Charmed while the ally is in the aura, without representing that suppression as condition removal unless a separate removal effect occurs. The closure must not create a second Aura of Devotion area model, duplicate Aura of Protection membership or Paladin position state, duplicate Charmed condition state, treat immunity as damage Resistance, ignore inactive-while-Incapacitated gating, or dispatch on Paladin, Oath of Devotion, Aura of Protection, Aura of Devotion, or Charmed source authored identity.",
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.emanation-aura-member-grant",
+          "reason": "Aura of Devotion is carried onto the character's battle init as a binding to the Aura of Protection procedure; battle reads the Charmed Immunity from the aura's reported members. Battle doesn't measure the Emanation.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "paladin_aura_of_devotion"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -53280,22 +53293,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Emanation area-hazard Spell Effect and table/spatial membership owner",
-          "reason": "Spirit Guardians' represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the caster-selected unaffected creatures, carry the caster-owned Concentration occurrence and self-origin 15-foot Emanation, project Speed halving only for affected creatures in the Emanation, and resolve Wisdom Saving Throw Radiant-or-Necrotic damage when the Emanation enters a creature's space, a creature enters the Emanation, or a creature ends its turn there, with a shared once-per-turn save limit. Table/spatial ownership must supply moving Emanation membership and area-entry witnesses rather than duplicating map or path state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's trigger facts and member reports; it doesn't infer positions or membership.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "spirit_guardians"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -59017,22 +59030,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active ally-aura defensive Spell Effect plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the caster-owned Concentration aura, project Necrotic Resistance for the caster and allies in the Emanation, block Hit Point maximum reduction while membership applies, and heal qualifying allied 0-HP creatures at their turn starts. Table/spatial ownership must provide moving Emanation membership and ally relation witnesses without duplicating positions, team state, HP maximum state, or damage adjustment ledgers in the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; future Hit Point maximum reduction owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "aura_of_life"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -60496,22 +60509,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active ally-aura defensive Spell Effect plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the caster-owned Concentration aura, project Necrotic Resistance for the caster and allies in the Emanation, block Hit Point maximum reduction while membership applies, and heal qualifying allied 0-HP creatures at their turn starts. Table/spatial ownership must provide moving Emanation membership and ally relation witnesses without duplicating positions, team state, HP maximum state, or damage adjustment ledgers in the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; future Hit Point maximum reduction owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "aura_of_life"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -74889,18 +74902,23 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.",
+          "source": "deferred-mechanics",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "holy_aura"
         },
-        "finalDisposition": "catalog-authored-review-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "profile-subset-supported",
+          "state": "recorded"
         }
       }
     },
@@ -80977,22 +80995,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Emanation area-hazard Spell Effect and table/spatial membership owner",
-          "reason": "Spirit Guardians' represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the caster-selected unaffected creatures, carry the caster-owned Concentration occurrence and self-origin 15-foot Emanation, project Speed halving only for affected creatures in the Emanation, and resolve Wisdom Saving Throw Radiant-or-Necrotic damage when the Emanation enters a creature's space, a creature enters the Emanation, or a creature ends its turn there, with a shared once-per-turn save limit. Table/spatial ownership must supply moving Emanation membership and area-entry witnesses rather than duplicating map or path state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's trigger facts and member reports; it doesn't infer positions or membership.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "spirit_guardians"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -81579,22 +81597,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active ally-aura defensive Spell Effect plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the caster-owned Concentration aura, project Necrotic Resistance for the caster and allies in the Emanation, block Hit Point maximum reduction while membership applies, and heal qualifying allied 0-HP creatures at their turn starts. Table/spatial ownership must provide moving Emanation membership and ally relation witnesses without duplicating positions, team state, HP maximum state, or damage adjustment ledgers in the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; future Hit Point maximum reduction owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "aura_of_life"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -89523,18 +89541,23 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.",
+          "source": "deferred-mechanics",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "holy_aura"
         },
-        "finalDisposition": "catalog-authored-review-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "profile-subset-supported",
+          "state": "recorded"
         }
       }
     },

@@ -5,7 +5,7 @@ import {
   type BattleHole,
   type BattleAllocatedSpellDamageRollHole,
 } from "@dnd/battle-runtime";
-import { Option, Schema } from "effect";
+import { Match, Option, Schema } from "effect";
 import {
   isJsonSchemaObject as schemaObject,
   jsonSchemaRecord as record,
@@ -222,7 +222,16 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
     hole.targetSpatialFactRequest !== undefined
   )
     return [
-      "Supply one spatialFacts entry matching targetSpatialFactRequest for each selected Saving Throw target, confirming that it is visible and within range.",
+      `Supply one spatialFacts entry matching targetSpatialFactRequest for each selected Saving Throw target, confirming that ${Match.value(
+        hole.targetSpatialFactRequest,
+      ).pipe(
+        Match.discriminatorsExhaustive("kind")({
+          unitFeatureVisibleTargetWithinRange: () =>
+            "it is visible and within range",
+          unitFeatureTargetWithinRange: () =>
+            "it is within range; it need not be visible",
+        }),
+      )}.`,
     ];
   return hole.kind === "savingThrowOutcome"
     ? savingThrowSpatialInstructions(hole)

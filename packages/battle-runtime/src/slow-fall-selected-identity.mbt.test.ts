@@ -1,4 +1,7 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L14G-03A-MONK-SLOW-FALL-RUNTIME monk_slow_fall
 // UNIT-IDENTITY-REPLAY: L14G-03A-MONK-SLOW-FALL-RUNTIME monk_slow_fall doSlowFallReduceDamage doSlowFallPreventDamage
@@ -133,7 +136,10 @@ function projectBattleState(
   return {
     reactionAvailable: monk.reactionAvailable,
     effectiveFallDamage,
-    fallingProne: hasCondition(combatantConditions(monk), "prone"),
+    fallingProne: hasCondition(
+      combatantConditions(BATTLE_WITHOUT_AURAS, monk),
+      "prone",
+    ),
     lastResult,
   };
 }

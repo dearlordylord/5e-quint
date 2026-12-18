@@ -11,6 +11,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import {
   difficultyClass,
   movementFeet,
@@ -232,7 +233,10 @@ export function opportunityAttackThreatsForMovement(
   }
   return movement.provokedOpportunityAttacks.filter(
     (threat) =>
-      combatantCanTakeReactions(state.combatants.get(threat.reactorId)) &&
+      combatantCanTakeReactions(
+        state,
+        state.combatants.get(threat.reactorId),
+      ) &&
       opportunityAttackOptionForReactor(
         state,
         threat.reactorId,
@@ -365,7 +369,7 @@ export function opportunityAttackExecutionCandidates(
     reactorId === moverId ||
     (moverId === currentActorId(state) &&
       state.currentTurnResources.disengaged) ||
-    !combatantCanTakeReactions(state.combatants.get(reactorId)) ||
+    !combatantCanTakeReactions(state, state.combatants.get(reactorId)) ||
     !combatantCanSee(state, reactorId, moverId)
   ) {
     return [];
@@ -509,7 +513,7 @@ export function grappleHoldForTarget(
       message: "Grapple target is already Grappled.",
     };
   }
-  if (activeDruidWildShapeForm(grappler) !== null) {
+  if (activeDruidWildShapeForm(state, grappler) !== null) {
     return {
       tag: "rejected",
       rejection: "grapplerInBeastForm",
@@ -539,7 +543,7 @@ export function grappleHoldForTarget(
     link: {
       grapplerId,
       targetId,
-      escapeDc: unarmedStrikeSaveDc(grappler),
+      escapeDc: unarmedStrikeSaveDc(state, grappler),
       reachFeet: GRAPPLE_TARGET_REACH_FEET,
       hand,
     },
@@ -594,33 +598,36 @@ export function shoveForTarget(
     };
   }
   /* v8 ignore stop -- @preserve */
-  return { tag: "ok", dc: unarmedStrikeSaveDc(shover) };
+  return { tag: "ok", dc: unarmedStrikeSaveDc(state, shover) };
 }
 
 export function grappleEscapeDc(
+  state: CombatantConditionsBattle,
   grappler: BattleCreatureState,
 ): DifficultyClass {
-  return unarmedStrikeSaveDc(grappler);
+  return unarmedStrikeSaveDc(state, grappler);
 }
 
 export function unarmedStrikeSaveDc(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): DifficultyClass {
   return difficultyClass(
     8 +
-      unarmedStrikeSaveDcAbilityModifier(combatant) +
+      unarmedStrikeSaveDcAbilityModifier(state, combatant) +
       combatantD20ProficiencyBonus(combatant),
   );
 }
 
 export function unarmedStrikeSaveDcAbilityModifier(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): number {
-  if (activeDruidWildShapeForm(combatant) !== null) {
-    return combatantD20AbilityModifier(combatant, "str");
+  if (activeDruidWildShapeForm(state, combatant) !== null) {
+    return combatantD20AbilityModifier(state, combatant, "str");
   }
   if (combatant.origin.kind === "statBlock") {
-    return combatantD20AbilityModifier(combatant, "str");
+    return combatantD20AbilityModifier(state, combatant, "str");
   }
   return Number(combatant.origin.unarmedStrike.attackAbilityModifier);
 }

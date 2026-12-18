@@ -7,6 +7,7 @@
 // proficiencies; the fill says whether the roller used it, and the table's
 // totals count it.
 
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import type { Skill } from "@dnd/surface/surface/types";
 import { Match } from "effect";
 
@@ -40,11 +41,13 @@ type AbilityCheckValue = Extract<
  * roller's own proficiency and the roller is proficient in the skill.
  */
 export function abilityCheckD20TestDieMinimumOption(
+  state: CombatantConditionsBattle,
   actor: BattleCreatureState | undefined,
   skill: Skill,
 ): BattleD20TestDieMinimumOption | undefined {
   if (actor?.origin.kind !== "character") return undefined;
-  if (!combatantSkillProficiencies(actor).includes(skill)) return undefined;
+  if (!combatantSkillProficiencies(state, actor).includes(skill))
+    return undefined;
   const faces = characterUnitProcedureBindings(actor.origin.execution).flatMap(
     ({ procedure }) =>
       procedure.kind === "unitFeature" &&

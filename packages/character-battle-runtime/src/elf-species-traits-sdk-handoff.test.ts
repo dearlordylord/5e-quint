@@ -7,6 +7,7 @@ import {
   combatantId,
   endTurn,
   resolveBattleSubject,
+  BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
@@ -318,12 +319,16 @@ describe("Elf species traits real-catalog SDK handoff", () => {
     const castSleep = sleepOnElfAndOrc();
     const resolved = requireResolved(castSleep([orcId])).state;
     expect(
-      combatantConditions(requireCombatant(resolved, elfId))
-        .directIncapacitated,
+      combatantConditions(
+        BATTLE_WITHOUT_AURAS,
+        requireCombatant(resolved, elfId),
+      ).directIncapacitated,
     ).toBe(false);
     expect(
-      combatantConditions(requireCombatant(resolved, orcId))
-        .directIncapacitated,
+      combatantConditions(
+        BATTLE_WITHOUT_AURAS,
+        requireCombatant(resolved, orcId),
+      ).directIncapacitated,
     ).toBe(true);
     expect(castSleep([elfId, orcId])).toMatchObject({
       tag: "invalid",
@@ -338,8 +343,10 @@ describe("Elf species traits real-catalog SDK handoff", () => {
     });
     const resolved = requireResolved(castSleep([elfId, orcId])).state;
     expect(
-      combatantConditions(requireCombatant(resolved, elfId))
-        .directIncapacitated,
+      combatantConditions(
+        BATTLE_WITHOUT_AURAS,
+        requireCombatant(resolved, elfId),
+      ).directIncapacitated,
     ).toBe(true);
   });
 });

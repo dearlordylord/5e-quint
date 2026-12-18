@@ -1,4 +1,5 @@
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
+import { currentActorId } from "./creature-state-leaves.ts";
 import {
   holeId,
   holeInstanceKey,
@@ -37,6 +38,36 @@ export function compelledNextTurnBehaviorEffectsForActor(
       effect.kind === "compelledNextTurnBehavior" &&
       effect.expiresAt.combatantId === actorId &&
       effect.expiresAt.round === state.initiative.round,
+  );
+}
+
+/**
+ * A condition effect that makes its creature move as far from the effect's
+ * source as it can on each of its turns (Turn Undead).
+ */
+export type MoveAwayConditionEffect = Extract<
+  BattleActiveEffect,
+  { readonly kind: "condition" }
+> & {
+  readonly turnRestriction: { readonly kind: "moveAwayFromSource" };
+};
+
+/**
+ * The actor's move-away condition effects, while it is the creature whose
+ * turn it is: each asks it to flee before it does anything else.
+ */
+export function moveAwayConditionEffectsForActor(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly MoveAwayConditionEffect[] {
+  const actor = state.combatants.get(actorId);
+  if (actor === undefined || currentActorId(state) !== actorId) {
+    return [];
+  }
+  return actor.activeEffects.filter(
+    (effect): effect is MoveAwayConditionEffect =>
+      effect.kind === "condition" &&
+      effect.turnRestriction?.kind === "moveAwayFromSource",
   );
 }
 

@@ -220,20 +220,14 @@ describe("saving throw modifier collector", () => {
         effectKind: "spellEffect" as const,
       },
     });
+    const concentrationRollMode = (state: BattleState) =>
+      concentrationSavingThrowHole(state, concentrating(state), 4)?.rollMode;
+    expect(concentrationRollMode(base.state)).toBeUndefined();
+    expect(concentrationRollMode(withSaveAdvantage(base.state, "con"))).toBe(
+      "advantage",
+    );
     expect(
-      concentrationSavingThrowHole(concentrating(base.state), 4)?.rollMode,
-    ).toBeUndefined();
-    expect(
-      concentrationSavingThrowHole(
-        concentrating(withSaveAdvantage(base.state, "con")),
-        4,
-      )?.rollMode,
-    ).toBe("advantage");
-    expect(
-      concentrationSavingThrowHole(
-        concentrating(withSaveAdvantage(base.state, "dex")),
-        4,
-      )?.rollMode,
+      concentrationRollMode(withSaveAdvantage(base.state, "dex")),
     ).toBeUndefined();
   });
 });

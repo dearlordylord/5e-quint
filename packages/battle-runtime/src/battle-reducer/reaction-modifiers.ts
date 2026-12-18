@@ -338,7 +338,7 @@ function reactionRollOrDamageReductionBindings(state: BattleState): readonly {
   return [...state.combatants].flatMap(([reactorId, reactor]) => {
     if (
       !isCharacterBattleCreatureState(reactor) ||
-      !combatantCanTakeReactions(reactor)
+      !combatantCanTakeReactions(state, reactor)
     ) {
       return [];
     }

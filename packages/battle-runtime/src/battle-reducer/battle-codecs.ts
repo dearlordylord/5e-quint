@@ -893,6 +893,10 @@ const UnitFeatureVisibleTargetFactRequestFields = {
   sourceProcedureRef: BattleProcedureExecutionRef,
   rangeFeet: MovementFeet,
 };
+const UnitFeatureTargetWithinRangeFactRequestFields = {
+  ...UnitFeatureVisibleTargetFactRequestFields,
+  kind: Schema.Literal("unitFeatureTargetWithinRange"),
+};
 const VisibleSecondaryDamageTargetRequest = Schema.Struct({
   observerId: CombatantId,
   originalTargetId: CombatantId,
@@ -1028,6 +1032,10 @@ const BattleTargetSpatialFactSchema = Schema.Union([
   ThrownWeaponLandingFactSchema,
   Schema.Struct({
     ...UnitFeatureVisibleTargetFactRequestFields,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    ...UnitFeatureTargetWithinRangeFactRequestFields,
     targetId: CombatantId,
   }),
   Schema.Struct({
@@ -1562,9 +1570,23 @@ const BattleD20RollModifierExhaustionTermFields = {
     amount: Schema.Literals(EXHAUSTION_D20_TEST_PENALTIES),
   }),
 };
+const BattleD20RollModifierEmanationAuraTermFields = {
+  source: Schema.Literal("emanationAura"),
+  sourceCombatantId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  delta: Schema.Struct({
+    kind: Schema.Literal("fixedNumber"),
+    sign: Schema.Literal("+"),
+    amount: Schema.Number.check(
+      Schema.isInt(),
+      Schema.isGreaterThanOrEqualTo(1),
+    ),
+  }),
+};
 const BattleD20RollModifierTermSchema = Schema.Union([
   Schema.Struct(BattleD20RollModifierEffectTermFields),
   Schema.Struct(BattleD20RollModifierExhaustionTermFields),
+  Schema.Struct(BattleD20RollModifierEmanationAuraTermFields),
 ]);
 const BattleD20RollModifierTermsField = {
   d20RollModifiers: Schema.optionalKey(
@@ -1582,6 +1604,11 @@ const BattleSavingThrowBonusProjectionSchema = Schema.Union([
     kind: Schema.Literal("rollModifier"),
     targetId: CombatantId,
     ...BattleD20RollModifierExhaustionTermFields,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("rollModifier"),
+    targetId: CombatantId,
+    ...BattleD20RollModifierEmanationAuraTermFields,
   }),
   Schema.Struct({
     kind: Schema.Literal("effect"),
@@ -2445,6 +2472,34 @@ const GenericSavingThrowHoleBaseMembers = [
     ...BattleHoleBaseSchema,
     kind: Schema.Literal("savingThrowOutcome"),
     label: Schema.String,
+    persistentAreaSaveDamage: Schema.Struct({
+      topology: Schema.Literal("originAttached"),
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      trigger: Schema.Literals([
+        "movesIntoSpace",
+        "entersArea",
+        "endsTurnInArea",
+      ]),
+      save: Schema.Struct({
+        ability: Schema.Literal("wis"),
+        dc: DcSourceSchema,
+      }),
+    }),
+    ability: Schema.Literal("wis"),
+    dc: DcSourceSchema,
+    areaChoices: EmptySpellAreaChoicesSchema,
+    targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
+    targetAutomaticFailures: Schema.Array(
+      BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+  }),
+  Schema.Struct({
+    ...BattleHoleBaseSchema,
+    kind: Schema.Literal("savingThrowOutcome"),
+    label: Schema.String,
     directionalPersistentArea: Schema.Struct({
       ...BattleProcedureSourceSchema,
       effectRef: BattleEffectExecutionRef,
@@ -2586,6 +2641,9 @@ const GenericSavingThrowHolePayloadMembers = [
   withSavingThrowAfterRollLabeledHoleOptions(
     GenericSavingThrowHoleBaseMembers[12],
   ),
+  withSavingThrowAfterRollLabeledHoleOptions(
+    GenericSavingThrowHoleBaseMembers[13],
+  ),
 ] as const satisfies {
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
 };
@@ -2629,6 +2687,9 @@ const GenericSavingThrowMechanicalHolePayloadMembers = [
   ),
   withSavingThrowAfterRollMechanicalHoleOptions(
     GenericSavingThrowHoleBaseMembers[12],
+  ),
+  withSavingThrowAfterRollMechanicalHoleOptions(
+    GenericSavingThrowHoleBaseMembers[13],
   ),
 ] as const satisfies {
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
@@ -3628,6 +3689,26 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("rolledDice"),
+    persistentAreaSaveDamage: Schema.Struct({
+      topology: Schema.Literal("originAttached"),
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      trigger: Schema.Literals([
+        "movesIntoSpace",
+        "entersArea",
+        "endsTurnInArea",
+      ]),
+      damage: Schema.Struct({
+        expr: DiceExprSchema,
+        damageType: Schema.Literals(["radiant", "necrotic"]),
+      }),
+    }),
+    critical: Schema.Literal(false),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("rolledDice"),
     sourceProcedureRef: BattleProcedureExecutionRef,
   }),
   pairedBattleHoleMember({
@@ -4070,9 +4151,10 @@ const BattleHolePayloadMembers = [
       ability: AbilitySchema,
       dc: DcSourceSchema,
       areaInput: Schema.optionalKey(Schema.Never),
-      targetSpatialFactRequest: Schema.Struct(
-        UnitFeatureVisibleTargetFactRequestFields,
-      ),
+      targetSpatialFactRequest: Schema.Union([
+        Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
+        Schema.Struct(UnitFeatureTargetWithinRangeFactRequestFields),
+      ]),
       targetIds: Schema.Array(CombatantId),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
       targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
@@ -5277,6 +5359,11 @@ type BattleFillEncoded =
               readonly kind: "spellCreatedLightOverlapsArea";
               readonly effectRef: string;
             }[];
+          }
+        | {
+            readonly kind: "casterDesignatedSelfEmanationArea";
+            readonly areaId: string;
+            readonly unaffectedCreatureIds: readonly string[];
           }
         | {
             readonly kind: "magicSuppressionSelfEmanation";
@@ -6664,6 +6751,11 @@ export const BattleFillSchema: Schema.Codec<
               effectRef: BattleEffectExecutionRef,
             }),
           ),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("casterDesignatedSelfEmanationArea"),
+          areaId: BattleAreaId,
+          unaffectedCreatureIds: Schema.Array(CombatantId),
         }),
         Schema.Struct({
           kind: Schema.Literal("magicSuppressionSelfEmanation"),
@@ -9282,13 +9374,13 @@ function savingThrowBonusReferences(
   );
 }
 
-// An effect's term names the procedure its creature owns; an Exhaustion term
-// names none.
+// An effect's or an aura's term names the procedure its creature owns; an
+// Exhaustion term names none.
 function d20RollModifierTermReferences(
   terms:
     | readonly (
         | {
-            readonly source: "rollModifierEffect";
+            readonly source: "rollModifierEffect" | "emanationAura";
             readonly sourceProcedureRef: BattleProcedureExecutionRef;
             readonly sourceCombatantId: CombatantId;
           }
@@ -9297,7 +9389,7 @@ function d20RollModifierTermReferences(
     | undefined,
 ): readonly SerializedExecutionReferenceOwnership[] {
   return (terms ?? []).flatMap((term) =>
-    term.source === "rollModifierEffect"
+    term.source !== "exhaustion"
       ? [
           serializedExecutionReference(
             term.sourceProcedureRef,
@@ -10242,6 +10334,7 @@ function serializedRuntimeCommandReferencePolicy(
       releaseSpellCreatedHeldObject: actorOwned,
       replaceSelfTransformationMode: actorOwned,
       reportReadyTrigger: actorOwned,
+      reportEmanationAuraMembers: (command) => combatantOwned(command.originId),
       retaliationAttack: (
         command,
       ): SerializedRuntimeCommandReferencePolicy => ({
@@ -11467,6 +11560,15 @@ const BattleSnapshotCommonFields = {
   }),
   helpAttackMarkers: Schema.Array(BattleHelpAttackSnapshotSchema),
   helpAbilityCheckMarkers: Schema.Array(BattleHelpAbilityCheckSnapshotSchema),
+  emanationAuras: Schema.Array(
+    Schema.Struct({
+      originId: CombatantId,
+      auraRef: BattleProcedureExecutionRef,
+      radiusFeet: MovementFeet,
+      active: Schema.Boolean,
+      memberIds: Schema.Array(CombatantId),
+    }),
+  ),
 };
 
 const BattleSnapshotExcludedFields = {

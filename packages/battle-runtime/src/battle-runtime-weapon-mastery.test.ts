@@ -12,7 +12,10 @@ import {
   requireSpellDamageReductionHole,
   withResistanceEffect,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import {
   HEROIC_INSPIRATION_AVAILABLE,
   NO_HEROIC_INSPIRATION,
@@ -1559,7 +1562,10 @@ describe("battle runtime: Weapon Mastery", () => {
       throw new Error("Expected Goblin after Topple resolution.");
     }
     expect(
-      hasCondition(combatantConditions(resolvedFailureTarget), "prone"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, resolvedFailureTarget),
+        "prone",
+      ),
     ).toBe(true);
 
     for (const toppleFills of [
@@ -3927,7 +3933,10 @@ describe("battle runtime: Weapon Mastery", () => {
     function goblinIsProne(state: BattleState): boolean {
       const goblin = state.combatants.get(goblinId);
       if (goblin === undefined) throw new Error("Expected the Goblin.");
-      return hasCondition(combatantConditions(goblin), "prone");
+      return hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, goblin),
+        "prone",
+      );
     }
 
     const topple = {

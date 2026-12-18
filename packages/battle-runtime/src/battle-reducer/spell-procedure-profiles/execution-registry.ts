@@ -6,7 +6,7 @@ import type {
 import type {
   BattleSpellProcedureExecution,
   BattleSpellProcedureKey,
-  SpellProcedureExecutionByProcedure,
+  SpellProcedureExecutionsOf,
 } from "../../character-execution.ts";
 import type { CombatantId } from "../../identity.ts";
 import type {
@@ -31,7 +31,7 @@ export type RegisteredSpellProcedureExecution<
     state: BattleState,
     actorId: CombatantId,
     invocation: BattleSpellProcedureExecution<
-      SpellProcedureExecutionByProcedure[Procedure]
+      SpellProcedureExecutionsOf<Procedure>
     >,
   ) => readonly BattleActDiscoveryCandidate[];
   readonly resolve: (

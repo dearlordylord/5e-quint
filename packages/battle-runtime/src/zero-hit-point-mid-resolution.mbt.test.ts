@@ -1,4 +1,7 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import {
@@ -536,7 +539,7 @@ function resolveEldritchBlast(
   );
   const zeroHpAppliedBeforeSecondBeam =
     Number(source.hp) === 0 &&
-    combatantConditions(source).unconscious === true &&
+    combatantConditions(BATTLE_WITHOUT_AURAS, source).unconscious === true &&
     source.concentration === null;
   const teardownBeforeSecondBeam = !shieldOfFaithPresent;
   return {
@@ -700,7 +703,8 @@ function zeroHitPointMidResolutionProjection(
   return {
     scenario: state.scenario,
     sourceHp: Number(source.hp),
-    sourceUnconscious: combatantConditions(source).unconscious === true,
+    sourceUnconscious:
+      combatantConditions(BATTLE_WITHOUT_AURAS, source).unconscious === true,
     sourceConcentrating: source.concentration !== null,
     shieldOfFaithPresent: shieldOfFaithPresentOnProtectedTarget(state.battle),
     protectedTargetHp: Number(protectedTarget.hp),

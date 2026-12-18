@@ -411,6 +411,13 @@ export type ConditionEffectShakerReach = "within5Feet" | "physicalReach";
 export type ConditionEffectAnyDamageEnd = { readonly kind: "anyDamage" };
 /**
  * A condition effect that ends when the creature takes any damage, or when
+ * its source has the Incapacitated condition or dies.
+ */
+export type ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd = {
+  readonly kind: "anyDamageOrSourceIncapacitatedOrDead";
+};
+/**
+ * A condition effect that ends when the creature takes any damage, or when
  * another creature takes an action to shake it out.
  */
 export type ConditionEffectShakeEnd = {
@@ -467,6 +474,7 @@ export type ConditionEffectEnd =
   | ConditionEffectExpiryEnd
   | ConditionEffectEscapeEnd
   | ConditionEffectAnyDamageEnd
+  | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
   | ConditionEffectShakeEnd
   | ConditionEffectTargetActionEnd
   | ConditionEffectRepeatSaveEnd
@@ -482,7 +490,12 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
     readonly turnRestriction:
       | null
       | { readonly kind: "moveActionOrBonusAction" }
-      | { readonly kind: "cannotEndProneOnItself" };
+      | { readonly kind: "cannotEndProneOnItself" }
+      /**
+       * On each of its turns the creature moves as far from the effect's
+       * source as it can, and then its turn ends (Turn Undead).
+       */
+      | { readonly kind: "moveAwayFromSource" };
     /** The linked Incapacitated and Speed 0 consequences of Charmed. */
     readonly speed: null | { readonly kind: "zeroWhileCharmed" };
   };
@@ -499,6 +512,7 @@ export type ConditionActiveEffect = ConditionActiveEffectFields &
           | ConditionEffectExpiryEnd
           | ConditionEffectEscapeEnd
           | ConditionEffectAnyDamageEnd
+          | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
           | ConditionEffectShakeEnd
           | ConditionEffectEndTurnSaveEnd
           | ConditionEffectCountedEndTurnSaveEnd;
@@ -699,6 +713,19 @@ export type BattleActiveEffect = (
         readonly savedThisTurn: readonly CombatantId[];
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "persistentAreaSaveDamage";
+        // The area is an Emanation that moves with its caster (Spirit
+        // Guardians); the caster designated the unaffected creatures and the
+        // damage type at casting.
+        readonly lifecycle: "originAttached";
+        readonly areaId: BattleAreaId;
+        readonly savedThisTurn: readonly CombatantId[];
+        readonly unaffectedCreatureIds: readonly CombatantId[];
+        readonly damageType: Extract<DamageType, "radiant" | "necrotic">;
+        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+      })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveDamage";
       readonly lifecycle: "collisionReposition";
@@ -735,6 +762,15 @@ export type BattleActiveEffect = (
       readonly kind: "magicalDarknessPointOrigin";
       readonly areaId: BattleAreaId;
       readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+    })
+  | (BattleSpellEffectBase & {
+      // An aura its caster's spell gives the members of its Emanation (Aura
+      // of Life); the grants are the spell's execution facts.
+      readonly kind: "spellEmanationAura";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      >;
     })
   | (BattleSpellEffectBase & {
       readonly kind: "magicSuppressionEmanation";
@@ -1098,6 +1134,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "magicalDarknessPointOrigin",
   "duplicateHitInterception",
   "spellDamageZeroHitPointProtection",
+  "spellEmanationAura",
   "nextAttackRollAgainstSelf",
   "nextAttackRollBySelf",
   "vexNextAttackRoll",
@@ -1179,3 +1216,12 @@ export type BattleSpellSpeedModifierEffect<
   SpellSpeedModifier<
     Extract<SpeedModifierChange, { readonly kind: Change }>
   > & { readonly kind: "speedModifier" };
+
+/** A Spirit Guardians-shaped Emanation's active effect: a persistent save-damage area attached to its caster. */
+export type OriginAttachedPersistentAreaSaveDamageActiveEffect = Extract<
+  BattleActiveEffect,
+  {
+    readonly kind: "persistentAreaSaveDamage";
+    readonly lifecycle: "originAttached";
+  }
+>;

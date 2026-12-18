@@ -1,0 +1,54 @@
+{
+  "acquiredAtLevel": 2,
+  "className": "cleric",
+  "id": "cleric_turn_undead",
+  "kind": "class_feature",
+  "mechanics": {
+    "activationCost": {
+      "action": "magic",
+      "kind": "standard_action"
+    },
+    "family": "magic_action_save_gated_condition",
+    "onFail": {
+      "conditions": [
+        "frightened",
+        "incapacitated"
+      ],
+      "duration": {
+        "amount": 1,
+        "endsOn": [
+          "target_takes_any_damage",
+          "source_has_incapacitated_condition",
+          "source_dies"
+        ],
+        "unit": "minute"
+      },
+      "kind": "apply_conditions",
+      "turnBehavior": {
+        "kind": "move_away_from_source"
+      }
+    },
+    "save": {
+      "ability": "wis",
+      "dc": {
+        "kind": "class_spellcasting_spell_save_dc"
+      }
+    },
+    "spends": {
+      "amount": 1,
+      "resourceUnitId": "cleric_channel_divinity"
+    },
+    "targetSelection": {
+      "creatureTypes": [
+        "undead"
+      ],
+      "kind": "chosen_creatures_of_type_within_range",
+      "rangeFeet": 30
+    }
+  },
+  "name": "Turn Undead",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md#Level 2: Channel Divinity"
+  }
+}

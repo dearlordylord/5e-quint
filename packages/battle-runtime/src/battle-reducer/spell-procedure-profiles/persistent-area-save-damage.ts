@@ -22,6 +22,10 @@ import {
   stationaryPersistentAreaSaveDamageProfile,
 } from "./stationary-persistent-area-save-damage.ts";
 import {
+  originAttachedPersistentAreaSaveDamageProfile,
+  resolveOriginAttachedPersistentAreaAreaHazard,
+} from "./origin-attached-persistent-area-save-damage.ts";
+import {
   directedRepositionPersistentAreaSaveDamageProfile,
   resolveMovablePersistentArea,
 } from "./directed-reposition-persistent-area-save-damage.ts";
@@ -36,6 +40,9 @@ type PersistentAreaSaveDamageAdmissionResult =
   | ReturnType<typeof stationaryPersistentAreaSaveDamageProfile.admitMechanics>
   | ReturnType<
       typeof directedRepositionPersistentAreaSaveDamageProfile.admitMechanics
+    >
+  | ReturnType<
+      typeof originAttachedPersistentAreaSaveDamageProfile.admitMechanics
     >;
 type PersistentAreaSaveDamageAdmissionIssue = Extract<
   PersistentAreaSaveDamageAdmissionResult,
@@ -55,6 +62,7 @@ function persistentAreaSaveDamageMechanicsAdmission(
     collisionRepositionPersistentAreaSaveDamageProfile.admitMechanics(source),
     stationaryPersistentAreaSaveDamageProfile.admitMechanics(source),
     directedRepositionPersistentAreaSaveDamageProfile.admitMechanics(source),
+    originAttachedPersistentAreaSaveDamageProfile.admitMechanics(source),
   ];
   const issues: PersistentAreaSaveDamageAdmissionIssue[] = [];
   for (const inspection of inspections) {
@@ -89,6 +97,7 @@ export const persistentAreaSaveDamageProfile: SpellProcedureDeclaration<
     collisionRepositionPersistentAreaSaveDamageProfile.executionSchema,
     stationaryPersistentAreaSaveDamageProfile.executionSchema,
     directedRepositionPersistentAreaSaveDamageProfile.executionSchema,
+    originAttachedPersistentAreaSaveDamageProfile.executionSchema,
   ]),
   casterRequirements: () => ({
     spellAttackBonus: "unused",
@@ -109,6 +118,12 @@ export const persistentAreaSaveDamageProfile: SpellProcedureDeclaration<
       ),
       Match.when({ lifecycle: { kind: "stationary" } }, (invocation) =>
         resolveStationaryPersistentAreaAreaHazard({
+          ...input,
+          invocation,
+        }),
+      ),
+      Match.when({ lifecycle: { kind: "originAttached" } }, (invocation) =>
+        resolveOriginAttachedPersistentAreaAreaHazard({
           ...input,
           invocation,
         }),

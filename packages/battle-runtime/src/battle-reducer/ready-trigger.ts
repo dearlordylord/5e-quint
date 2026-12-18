@@ -31,7 +31,7 @@ export function resolveReportReadyTriggerCommand(
   if (
     !input.state.readiedResponses.has(input.subject.readiedActorId) ||
     readiedActor === undefined ||
-    !combatantCanTakeReactions(readiedActor)
+    !combatantCanTakeReactions(input.state, readiedActor)
   ) {
     return invalidResult(
       input.state,

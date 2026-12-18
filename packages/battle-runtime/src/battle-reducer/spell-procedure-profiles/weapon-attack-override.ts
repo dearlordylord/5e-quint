@@ -3,6 +3,7 @@ import type {
   BattleState,
   CharacterBattleCreatureState,
 } from "../../battle-state-execution.ts";
+import { BATTLE_WITHOUT_AURAS } from "../combatant-conditions.ts";
 import { invalidResult } from "../result-helpers.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-weapon-attack-override
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS
@@ -1145,7 +1146,10 @@ function admitWeaponAttackOverrideMechanics(
               },
             },
             castingSource: ctx.castingSource,
-            activeDruidWildShape: activeDruidWildShapeEffect(actor),
+            activeDruidWildShape: activeDruidWildShapeEffect(
+              ctx.battle?.conditionFacts ?? BATTLE_WITHOUT_AURAS,
+              actor,
+            ),
           },
         );
       },

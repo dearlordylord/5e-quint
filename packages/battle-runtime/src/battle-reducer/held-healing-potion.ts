@@ -69,7 +69,7 @@ function canUseHeldHealingPotion(
   return (
     actor.combatantId === currentActorId(state) &&
     state.currentTurnStart === "started" &&
-    combatantCanTakeActions(actor) &&
+    combatantCanTakeActions(state, actor) &&
     canSpendBonusAction(state.currentTurnResources) &&
     !combatantInsideActiveMagicSuppressionEmanation(state, actor.combatantId)
   );

@@ -240,7 +240,13 @@ export function resolveInterruptLifecycleDecision(input: {
   }
   /* v8 ignore stop -- @preserve */
   const choiceTurnResource = interruptChoiceTurnResource(admittedChoice.choice);
-  if (interruptChoiceReactionIsUnavailable(choiceTurnResource, responder)) {
+  if (
+    interruptChoiceReactionIsUnavailable(
+      input.state,
+      choiceTurnResource,
+      responder,
+    )
+  ) {
     return withoutInterruptRoute(
       invalidResult(
         input.state,
@@ -343,10 +349,13 @@ export function resolveInterruptLifecycleDecision(input: {
 }
 
 function interruptChoiceReactionIsUnavailable(
+  state: BattleState,
   resource: ReturnType<typeof interruptChoiceTurnResource>,
   responder: BattleCreatureState,
 ): boolean {
-  return resource === "reaction" && !combatantCanTakeReactions(responder);
+  return (
+    resource === "reaction" && !combatantCanTakeReactions(state, responder)
+  );
 }
 
 function spatialMeleeSpellAttackProxyCommitCheckpoint(

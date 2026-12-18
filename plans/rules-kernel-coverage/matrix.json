@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 222,
-    "covered": 206,
+    "total": 227,
+    "covered": 211,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 177,
+      "battle": 182,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 206,
+      "covered": 211,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 232,
+    "total": 235,
     "bySubject": {
-      "battle-hole-family": 114,
+      "battle-hole-family": 117,
       "battle-fill-kind": 73,
       "battle-subject-kind": 45
     },
     "byClassification": {
-      "semantic-frontier": 171,
+      "semantic-frontier": 174,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 61,
       "unsupported-dead-branch": 0
@@ -8088,15 +8088,43 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
       ],
-      "reason": "The rule core models one admitted nonempty use, the associated per-target Wisdom saves, linked effects and ending causes, and the optional Sear dice shared across failed targets. The authored Turn Undead and Sear executions, exact Battle continuation and an earned Cleric SDK witness are pending; whether a deliberately empty selection spends a use remains unresolved.",
+      "reason": "The rule core models one admitted nonempty use, the associated per-target Wisdom saves, linked effects and ending causes, and the optional Sear dice shared across failed targets. Battle runs the authored Turn Undead use: Channel Divinity and Magic action spend, Wisdom saves against the spell save DC, the linked Frightened and Incapacitated effect with its damage and source-linked ends, the move-away turns, and Sear Undead's optional roll from the same use, dealt to failed targets before the effect so it doesn't end it. An exact Battle continuation witness and an earned Cleric SDK witness are pending; whether a deliberately empty selection spends a use remains unresolved.",
       "runtime": "battle",
-      "runtimeOwners": [],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+        "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts"
+      ],
       "status": "needs-parity-witness",
       "surfaceEvidence": [
         ".references/srd-5.2.1/classes.md#Level 2: Channel Divinity",
         ".references/srd-5.2.1/classes.md#Level 5: Sear Undead"
       ],
       "title": "Turn Undead spends Channel Divinity and applies linked failed-save effects, with Sear Undead damage from that use exempt from ending them"
+    },
+    {
+      "id": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/sear-undead-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.feature-failed-save-damage-roll"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/feature-failed-save-damage-roll.ts",
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 5: Sear Undead",
+        ".references/srd-5.2.1/classes.md#Level 2: Channel Divinity"
+      ],
+      "title": "A feature augment's optional damage roll on a save-gated feature use hits only the creatures that fail that use's save, without ending the effect that use gives"
     },
     {
       "id": "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
@@ -8253,6 +8281,143 @@
         ".references/srd-5.2.1/classes.md#Level 2: Metamagic"
       ],
       "title": "A feature augment raises the Metamagic options allowed on each spell while its linked Ongoing Feature is active; each selected option is checked by its own support gate and battle discovery offers the admitted pairs"
+    },
+    {
+      "id": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/aura-of-protection-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": [
+        "unit-feature.emanation-aura",
+        "unit-feature.emanation-aura-radius"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/emanation-aura.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 6: Aura of Protection",
+        ".references/srd-5.2.1/classes.md#Level 18: Aura Expansion",
+        ".references/srd-5.2.1/rules-glossary.md#Emanation [Area of Effect]"
+      ],
+      "title": "An active Emanation aura adds its origin's ability modifier, at least its minimum, to the saving throws of its origin and the creatures reported benefiting from it, one aura of a feature per creature"
+    },
+    {
+      "id": "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/aura-of-devotion-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.emanation-aura-member-grant"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-lapse.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 10: Aura of Courage",
+        ".references/srd-5.2.1/classes.md#Level 7: Aura of Devotion",
+        ".references/srd-5.2.1/rules-glossary.md#Immunity"
+      ],
+      "title": "An active Emanation aura's condition Immunity keeps those conditions from its origin and the creatures reported benefiting from it, and suppresses those they already have while they benefit"
+    },
+    {
+      "id": "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/spirit-guardians-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-spirit-guardians-moving-emanation"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-path.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Spirit Guardians",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        ".references/srd-5.2.1/rules-glossary.md#Emanation [Area of Effect]",
+        "UBIQUITOUS_LANGUAGE.md#Area of Effect",
+        "UBIQUITOUS_LANGUAGE.md#Saving Throw",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle moving Emanation leaves its caster and designated creatures unaffected, doubles what each foot moves costs the creatures reported in it, and resolves table-triggered once-per-turn Wisdom saves for full or half damage until Concentration ends"
+    },
+    {
+      "id": "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/aura-of-life-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-holy-aura.test.ts"
+        }
+      ],
+      "profiles": [
+        "spell.invocation-aura-of-life-emanation-aura",
+        "spell.invocation-holy-aura-emanation-aura"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-melee-hit-save.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Aura of Life",
+        ".references/srd-5.2.1/spells.md#Holy Aura",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        ".references/srd-5.2.1/rules-glossary.md#Emanation [Area of Effect]",
+        ".references/srd-5.2.1/rules-glossary.md#Resistance",
+        "UBIQUITOUS_LANGUAGE.md#Area of Effect",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell aura gives the creatures the table reports in its Emanation, and its caster when the spell includes it, the spell's grants until Concentration ends: Resistance to a damage type, Hit Points regained by an ally that starts its turn there with 0 Hit Points, Advantage on saving throws, and Disadvantage on attack rolls against a member by an attacker that isn't one, and a saving throw for an attacker of a named creature type that hits a member with a melee attack roll, castings of one spell not combining"
     }
   ],
   "battleHoleFrontier": [
@@ -9094,6 +9259,15 @@
       "holeKind": "savingThrowOutcome",
       "id": "BattleProtectionRelevantEffectSavingThrowOutcomeHole",
       "reason": "Protection-related repeat saves decide whether relevant Charmed, Frightened, or possession effects persist; the creature-type protection obligation owns scoped-source Advantage and successful-save cleanup.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
+      "followUpTaskIds": [],
+      "holeKind": "savingThrowOutcome",
+      "id": "BattleEmanationAuraMeleeHitSavingThrowOutcomeHole",
+      "reason": "An attacker's Saving Throw outcome against a spell aura it hit with a melee attack roll drives the aura's failed-save condition on that attacker. Supported spell aura profiles map to the Emanation aura member grants obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -10755,6 +10929,32 @@
       "reason": "The admitted held-vial command binds one selected owned instance. Its recipient and roll frontiers qualify that occurrence before Battle spends the Bonus Action, consumes the vial, and applies healing.",
       "subject": "battle-subject-kind",
       "subjectKind": "runtimeCommandConsumeHeldHealingPotion"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
+        "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "savingThrowOutcome",
+      "id": "BattleOriginAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole",
+      "reason": "Moving Emanation Wisdom saves consume table-triggered Emanation-enters-space, entry, or end-turn witnesses and drive save-for-half damage once per turn. Membership derivation stays table-owned; the moving Emanation owner covers who is affected, the once-per-turn ledger and damage sequencing.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
+        "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
+        "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattleOriginAttachedPersistentAreaSaveDamageRollHole",
+      "reason": "Moving Emanation damage rolls give the Radiant or Necrotic total the caster picked after the Wisdom save outcome is known. Shared HP damage and damage disposition own its application; the moving Emanation owner covers its sequencing.",
+      "subject": "battle-hole-family"
     }
   ],
   "profileObligations": [
@@ -11830,6 +12030,10 @@
       "profileId": "unit-feature.ongoing-feature-condition-immunity"
     },
     {
+      "obligationIds": ["BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL"],
+      "profileId": "unit-feature.feature-failed-save-damage-roll"
+    },
+    {
       "obligationIds": ["BATTLE.FEATURE.WEAPON_MASTERY_VEX"],
       "profileId": "unit-feature.weapon-mastery-vex"
     },
@@ -11844,6 +12048,30 @@
     {
       "obligationIds": ["BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL"],
       "profileId": "unit-feature.ongoing-feature-metamagic-options-per-spell"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"],
+      "profileId": "unit-feature.emanation-aura"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"],
+      "profileId": "unit-feature.emanation-aura-radius"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY"],
+      "profileId": "unit-feature.emanation-aura-member-grant"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE"],
+      "profileId": "spell.invocation-spirit-guardians-moving-emanation"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
+      "profileId": "spell.invocation-aura-of-life-emanation-aura"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
+      "profileId": "spell.invocation-holy-aura-emanation-aura"
     }
   ],
   "qntOwnerRoles": [
@@ -16224,7 +16452,10 @@
     },
     {
       "evidence": "Models Turn Undead action and resource payment, the linked per-target effect, and Sear damage on the same admitted use.",
-      "obligationIds": ["BATTLE.FEATURE.TURN_UNDEAD"],
+      "obligationIds": [
+        "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+        "BATTLE.FEATURE.TURN_UNDEAD"
+      ],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead.qnt",
       "role": "semantic-core"
     },
@@ -16310,6 +16541,45 @@
       "evidence": "Executable examples exercise threshold, suppression and Knock Out.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models which Emanation auras a creature benefits from under table-reported membership, one aura of a feature per creature, the aura's size, its saving throw bonus and the condition Immunities it gives.",
+      "obligationIds": [
+        "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+        "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for own-aura benefit, moving between two Paladins' auras, inactive origins, rejected reports, the bonus reaching a rolled save and condition Immunity suppressing and preventing conditions.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models who a moving Emanation affects, its once-per-turn save for full or half damage, its slot-scaled dice, the members the table reports and the halved Speed they keep, with castings of one spell not combining.",
+      "obligationIds": ["BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for full and half damage, the once-per-turn save, the caster and designated creatures unaffected, end-turn saves on the creature's own turn, slot scaling, half Speed with spent movement counted, and two castings halving once.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models who a spell aura's grants reach (its caster and the allies the table reports, or only the creatures the table reports the caster chose, the caster among them if it chose itself), the Resistance it gives, the Hit Points an ally with 0 Hit Points regains as it starts its turn there, Advantage on saving throws, Disadvantage on attack rolls against a member by an attacker that isn't one, the saving throw an attacker of a named creature type makes after hitting a member with a melee attack roll, and castings of one spell not combining.",
+      "obligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the caster resisting from casting, reported allies resisting only the aura's damage type, the table unable to report the caster, an ally healed only at 0 Hit Points and only in the aura, and two castings healing once, and for a chosen-creature aura: the caster reportable, Advantage only for reported creatures, and Disadvantage only for attackers not reported, and one melee-hit save per spell for a Fiend or Undead attacker of a reported creature, none for other attackers or creatures.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt",
       "role": "proof-only"
     }
   ],
@@ -17917,6 +18187,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/faithful-steed-examples.qnt",
       "role": "proof-only"
     },
@@ -18078,6 +18358,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/movement-spatial-grapple.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt",
       "role": "semantic-core"
     },
     {
@@ -18284,6 +18574,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-direct-damage-projection-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
       "role": "semantic-core"
     },
     {
@@ -25299,6 +25599,169 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-metamagic-spell-modification-admission-core.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "exists",
+        "filter",
+        "fold",
+        "forall",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "list",
+        "membership",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "variant"
+      ],
+      "obligationId": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "exists",
+        "filter",
+        "fold",
+        "forall",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "list",
+        "membership",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "variant"
+      ],
+      "obligationId": "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "forall",
+        "filter",
+        "fold",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "membership",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "variant",
+        "arithmetic",
+        "constant-val"
+      ],
+      "obligationId": "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "all-block",
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "constant-val",
+        "fold",
+        "forall",
+        "if-expression",
+        "int",
+        "let-binding",
+        "list",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "set",
+        "size",
+        "variant"
+      ],
+      "obligationId": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "exists",
+        "filter",
+        "fold",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "membership",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "variant",
+        "arithmetic",
+        "constant-val",
+        "map"
+      ],
+      "obligationId": "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -25547,6 +26010,7 @@
     "spell.invocation-after-hit-restraint-turn-start-damage",
     "spell.invocation-after-hit-timed-damage-save",
     "spell.invocation-attack-roll-advantage-save",
+    "spell.invocation-aura-of-life-emanation-aura",
     "spell.invocation-blur-attack-roll-defense",
     "spell.invocation-chained-attack-damage",
     "spell.invocation-chosen-damage-resistance",
@@ -25582,6 +26046,7 @@
     "spell.invocation-haste-positive",
     "spell.invocation-held-light-emitter",
     "spell.invocation-hideous-laughter-repeat-save-lifecycle",
+    "spell.invocation-holy-aura-emanation-aura",
     "spell.invocation-hypnotic-pattern-control",
     "spell.invocation-independent-attack-sequence",
     "spell.invocation-insect-plague-area-hazard",
@@ -25617,6 +26082,7 @@
     "spell.invocation-spell-created-held-object",
     "spell.invocation-spell-hosted-weapon-attack",
     "spell.invocation-spike-growth-movement-hazard",
+    "spell.invocation-spirit-guardians-moving-emanation",
     "spell.invocation-spiritual-weapon-attack-proxy",
     "spell.invocation-warding-bond-linked-effect",
     "spell.invocation-weapon-attack-override",
@@ -25694,8 +26160,12 @@
     "unit-feature.d20-test-feature-die",
     "unit-feature.d20-test-natural-one-reroll",
     "unit-feature.druid-wild-shape-known-form",
+    "unit-feature.emanation-aura",
+    "unit-feature.emanation-aura-member-grant",
+    "unit-feature.emanation-aura-radius",
     "unit-feature.enemy-zero-hit-point-temporary-hit-points",
     "unit-feature.failed-saving-throw-reroll",
+    "unit-feature.feature-failed-save-damage-roll",
     "unit-feature.fighter-tactical-master",
     "unit-feature.first-attack-roll-reckless-advantage",
     "unit-feature.grappler",

@@ -256,7 +256,7 @@ function spawnedCompanionReactionIssue(input: {
   const familiar = input.state.combatants.get(input.familiarId);
   if (
     input.commitment === "uncommitted" &&
-    !combatantCanTakeReactions(familiar)
+    !combatantCanTakeReactions(input.state, familiar)
   ) {
     return "Companion touch delivery requires the familiar's available Reaction.";
   }
@@ -380,7 +380,7 @@ function spendSpawnedCompanionReaction(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
-  if (!combatantCanTakeReactions(familiar)) {
+  if (!combatantCanTakeReactions(input.state, familiar)) {
     return {
       tag: "invalid",
       message:

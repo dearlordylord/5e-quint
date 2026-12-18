@@ -1,0 +1,28 @@
+{
+  "acquiredAtLevel": 6,
+  "className": "paladin",
+  "id": "paladin_aura_of_protection",
+  "kind": "class_feature",
+  "mechanics": {
+    "family": "emanation_aura",
+    "inactiveWhileOriginHas": "incapacitated",
+    "memberGrants": [
+      {
+        "amount": {
+          "ability": "cha",
+          "kind": "origin_ability_modifier",
+          "minimum": 1
+        },
+        "kind": "saving_throw_bonus"
+      }
+    ],
+    "members": "self_and_allies",
+    "overlap": "one_aura_of_this_feature",
+    "radiusFeet": 10
+  },
+  "name": "Aura of Protection",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:5696-5702"
+  }
+}

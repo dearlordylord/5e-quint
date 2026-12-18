@@ -624,7 +624,11 @@ export function resolveTriggeredReactionSaveGatedDamage(
       saveDamageResult,
     ),
   );
-  const concentrationSave = concentrationSavingThrowHole(target, damageAmount);
+  const concentrationSave = concentrationSavingThrowHole(
+    input.state,
+    target,
+    damageAmount,
+  );
   const concentrationLifecycleHoles =
     damageLifecycleConcentrationSavingThrowHoles({
       state: input.state,

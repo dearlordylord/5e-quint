@@ -944,7 +944,7 @@ function settleMarkedSecondaryHit(
   const disposition = readSecondaryDamageDisposition(answers, hit, application);
   if (disposition.tag !== "ok") return disposition;
   const { damageDisposition } = disposition;
-  const direct = concentrationSavingThrowHole(reduced.target, amount);
+  const direct = concentrationSavingThrowHole(state, reduced.target, amount);
   const relationship = readSecondaryDamageRelationship(
     answers,
     hit.damageRollId,

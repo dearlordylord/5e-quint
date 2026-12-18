@@ -1,4 +1,7 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-SPIKE-GROWTH-MOVEMENT-HAZARD-RUNTIME spike_growth
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-spike-growth-movement-hazard
@@ -1268,8 +1271,10 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
     // The condition leaves the target Prone, so it crawls: 10 feet, 5 of them
     // in Difficult Terrain, cost 10 + 10 crawling + 5 Difficult Terrain.
     expect(
-      combatantConditions(requireCombatant(movementTurn.state, spellTargetId))
-        .prone,
+      combatantConditions(
+        BATTLE_WITHOUT_AURAS,
+        requireCombatant(movementTurn.state, spellTargetId),
+      ).prone,
     ).toBe(true);
     const movementThroughHazard = movementFill(movement, {
       path: spikeGrowthMovementPath({

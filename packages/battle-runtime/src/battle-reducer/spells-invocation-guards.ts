@@ -2,6 +2,7 @@
 // Spell invocation predicates and lightweight projections keep narrowing logic
 // close to the spell invocation vocabulary.
 
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import type {
   BattleCreatureState,
   BattleState,
@@ -90,10 +91,10 @@ export function activeOngoingFeaturesPreventSpellInvocation(
   if (!spellInvocationIsSpellcasting(invocation)) {
     return false;
   }
-  const activeWildShape = activeDruidWildShapeEffect(actor);
+  const activeWildShape = activeDruidWildShapeEffect(state, actor);
   return (
     (activeWildShape !== null &&
-      !druidBeastSpellsAllowsInvocation(actor, invocation)) ||
+      !druidBeastSpellsAllowsInvocation(state, actor, invocation)) ||
     activeOngoingNonWildShapeFeaturesPreventSpellcasting(state, actor)
   );
 }
@@ -112,13 +113,18 @@ function activeOngoingNonWildShapeFeaturesPreventSpellcasting(
 }
 
 function druidBeastSpellsAllowsInvocation(
+  state: CombatantConditionsBattle,
   actor: BattleCreatureState,
   invocation: RuntimeSpellProcedure,
 ): boolean {
   if (actor.origin.kind !== "character") {
     return false;
   }
-  const profile = activeDruidWildShapeSupportProfile(actor, actor.origin);
+  const profile = activeDruidWildShapeSupportProfile(
+    state,
+    actor,
+    actor.origin,
+  );
   return (
     profile !== null &&
     Number(profile.classLevel) >= DRUID_BEAST_SPELLS_CLASS_LEVEL &&
@@ -130,13 +136,14 @@ function druidBeastSpellsAllowsInvocation(
 }
 
 function activeDruidWildShapeSupportProfile(
+  state: CombatantConditionsBattle,
   actor: BattleCreatureState,
   origin: Extract<
     BattleCreatureState["origin"],
     { readonly kind: "character" }
   >,
 ): BattleDruidWildShapeKnownFormSupportProfile | null {
-  const activeWildShape = activeDruidWildShapeEffect(actor);
+  const activeWildShape = activeDruidWildShapeEffect(state, actor);
   if (activeWildShape === null) {
     return null;
   }

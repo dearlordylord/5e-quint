@@ -1,3 +1,4 @@
+import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { battleObjectId, type CombatantId } from "./identity.ts";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
@@ -3593,7 +3594,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
     if (fighter === undefined) {
       throw new Error("Expected the Grapple helper fighter.");
     }
-    expect(grappleEscapeDc(fighter)).toBe(13);
+    expect(grappleEscapeDc(BATTLE_WITHOUT_AURAS, fighter)).toBe(13);
   });
 
   test("Grapple size helpers match size limit and drag-cost exceptions", () => {

@@ -1,4 +1,7 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -304,12 +307,18 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
       ),
     ).toBe(1);
     expect(resolved.currentTurnResources.actionResources).toHaveLength(0);
-    expect(hasCondition(combatantConditions(failedTarget), "frightened")).toBe(
-      true,
-    );
-    expect(hasCondition(combatantConditions(savedTarget), "frightened")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, failedTarget),
+        "frightened",
+      ),
+    ).toBe(true);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, savedTarget),
+        "frightened",
+      ),
+    ).toBe(false);
     expect(failedTarget.activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -355,9 +364,12 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
       damageSourceId: secondTargetId,
     });
     const damagedTarget = requireCombatant(damaged, spellTargetId);
-    expect(hasCondition(combatantConditions(damagedTarget), "frightened")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, damagedTarget),
+        "frightened",
+      ),
+    ).toBe(false);
     expect(
       damagedTarget.activeEffects.some(
         (effect) =>
@@ -391,7 +403,7 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
     expect(result).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: expect.stringContaining("visibility and range evidence"),
+      message: expect.stringContaining("target evidence its hole asks for"),
     });
   });
 

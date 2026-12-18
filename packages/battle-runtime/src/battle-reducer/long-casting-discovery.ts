@@ -73,7 +73,7 @@ export function discoverLongCastingSpellActs(input: {
 
 function casterCanProgress(state: BattleState, actorId: CombatantId): boolean {
   return (
-    combatantCanTakeActions(state.combatants.get(actorId)) &&
+    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     currentActorId(state) === actorId &&
     canSpendAction(state.currentTurnResources, "magic")
   );

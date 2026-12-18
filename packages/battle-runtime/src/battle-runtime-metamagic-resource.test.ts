@@ -1,4 +1,7 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import {
   spendSpellCastResources,
   spendSpellCastMetamagicResources,
@@ -674,7 +677,12 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
     if (target === undefined) {
       throw new Error("Expected Skeleton combatant.");
     }
-    expect(hasCondition(combatantConditions(target), "blinded")).toBe(true);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "blinded",
+      ),
+    ).toBe(true);
   });
 
   test("discovers Quickened save-gated condition-immunity spells as Bonus Action casts", () => {

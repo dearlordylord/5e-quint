@@ -1,8 +1,9 @@
 import { optionalCombatantConditions } from "../condition-ledger.test-support.ts";
+import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import {
+  BATTLE_WITHOUT_AURAS,
   combatantConditions,
-  isConditionActiveEffectEndingBy,
-} from "../active-effect/condition-ledger.ts";
+} from "./combatant-conditions.ts";
 import { SpellCombiningKeySchema } from "../procedure-execution/spell-combining-key.ts";
 import { battleResolutionHolesForTest } from "../battle-runtime.test-support.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
@@ -343,7 +344,7 @@ describe("turn-boundary active-effect occurrence updates", () => {
       activeEffects: [],
     });
     expect(optionalCombatantConditions(expired.get(fighterId))).toEqual(
-      combatantConditions(target),
+      combatantConditions(BATTLE_WITHOUT_AURAS, target),
     );
   });
 

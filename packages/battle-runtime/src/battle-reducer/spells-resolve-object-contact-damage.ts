@@ -1115,6 +1115,7 @@ function resolveObjectContactDamage(input: {
       }
       /* v8 ignore stop -- @preserve */
       const concentrationSave = concentrationSavingThrowHole(
+        state,
         target,
         damageAmount,
       );

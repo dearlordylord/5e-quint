@@ -101,7 +101,7 @@ function heldChargeMagicActionAvailable(
   return (
     actorId === currentActorId(state) &&
     state.currentTurnStart === "started" &&
-    combatantCanTakeActions(actor) &&
+    combatantCanTakeActions(state, actor) &&
     canSpendAction(state.currentTurnResources, "magic") &&
     !combatantInsideActiveMagicSuppressionEmanation(state, actorId)
   );

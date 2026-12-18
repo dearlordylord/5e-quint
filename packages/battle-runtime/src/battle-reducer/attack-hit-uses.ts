@@ -32,6 +32,11 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { punchAndGrabHitUseEntry } from "./punch-and-grab.ts";
 import { remarkableAthleteHitUseEntry } from "./remarkable-athlete-critical-movement.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { emanationAuraMeleeHitSaveEntries } from "./emanation-aura-melee-hit-save.ts";
+import { attackTargetConstraint } from "./statblock-attacks.ts";
+import type { SupportedAttackActionOption } from "../battle-action-options.ts";
+import { spellAttackRange } from "../procedure-execution/spell-attack-kind.ts";
+import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
 import { stunningStrikeHitUseEntry } from "./stunning-strike.ts";
 import {
   followUpAttackEntry,
@@ -534,6 +539,10 @@ function attackHitUseEntries(
         actorId: input.attacker.combatantId,
         criticalHit: input.criticalHit,
         fills: input.fills,
+        meleeHitCreatureId: weaponAttackMeleeHitCreatureId(
+          input.attack,
+          input.target.combatantId,
+        ),
       },
       point,
     ),
@@ -583,18 +592,57 @@ type AnyAttackHitUseInput = {
   readonly actorId: CombatantId;
   readonly criticalHit: boolean;
   readonly fills: TriggeredUseFills;
+  /**
+   * The creature the attack hit, if it is a melee attack roll that hit a
+   * creature: a ranged attack roll's hit, or a hit on an object, has none.
+   */
+  readonly meleeHitCreatureId: CombatantId | null;
 };
 
 /**
+ * The creature a weapon or Stat Block attack roll hit, if it is a melee
+ * attack, for the uses at a hit that only a melee attack roll triggers.
+ */
+export function weaponAttackMeleeHitCreatureId(
+  attack: SupportedAttackActionOption,
+  targetId: CombatantId,
+): CombatantId | null {
+  return attackTargetConstraint(attack).kind === "meleeReach" ? targetId : null;
+}
+
+/** The creature a spell's attack roll hit, if the spell's attack is a melee one. */
+export function spellAttackMeleeHitCreatureId(
+  attackKind: SpellAttackKind,
+  targetId: CombatantId,
+): CombatantId | null {
+  return spellAttackRange(attackKind) === "melee" ? targetId : null;
+}
+
+/**
  * The uses at a hit whose trigger admits any attack roll, not only a weapon
- * attack: Remarkable Athlete ("immediately after you score a Critical Hit").
+ * attack: Remarkable Athlete ("immediately after you score a Critical Hit"),
+ * and the saving throw a spell's aura gives an attacker whose melee attack
+ * roll hits one of its members (Holy Aura).
  */
 function anyAttackHitUseEntries(
   input: AnyAttackHitUseInput,
   point: BattleAttackOutcomePoint,
 ): readonly TriggeredUseBodyEntry[] {
   const entry = remarkableAthleteHitUseEntry(input, point);
-  return entry === null ? [] : [entry];
+  return [
+    ...(entry === null ? [] : [entry]),
+    ...(input.meleeHitCreatureId === null
+      ? []
+      : emanationAuraMeleeHitSaveEntries(
+          {
+            state: input.state,
+            attackerId: input.actorId,
+            targetId: input.meleeHitCreatureId,
+            fills: input.fills,
+          },
+          point,
+        )),
+  ];
 }
 
 /**

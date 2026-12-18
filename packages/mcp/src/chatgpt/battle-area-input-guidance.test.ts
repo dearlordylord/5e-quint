@@ -236,6 +236,26 @@ describe("Battle area input guidance", () => {
     );
   });
 
+  it("asks for range alone when the request needs no sight", () => {
+    const hole = {
+      ...holeBase,
+      targetIds: [actorId],
+      targetSpatialFactRequest: {
+        kind: "unitFeatureTargetWithinRange",
+        actorId,
+        sourceProcedureRef,
+        rangeFeet: movementFeet(30),
+      },
+    } satisfies BattleHole;
+    const [guidance] = battleInputGuidance(hole);
+    if (guidance === undefined) throw new Error("Expected range guidance.");
+
+    expect(guidance.instructions.join(" ")).toContain(
+      "confirming that it is within range; it need not be visible.",
+    );
+    expect(guidance.instructions.join(" ")).not.toContain("is visible and");
+  });
+
   it("returns the canonical required ignition shape and explicit empty-object answer", () => {
     const guidance = guidanceFor("pointOriginSphereSaveDamageArea");
     const validate = validateArea("pointOriginSphereSaveDamageArea");

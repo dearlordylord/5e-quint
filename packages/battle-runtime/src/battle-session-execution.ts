@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
+import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
 import { battleBlindsightForContext } from "./creature-perception-communication.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
@@ -963,7 +964,9 @@ function resolveBattleSubjectFillsWithInterruptRoute(
       )
     : mechanical;
   const routeEvents = battleReducerRouteForResolution(admission.input, result);
-  return routeEvents === undefined ? result : { ...result, routeEvents };
+  const routed =
+    routeEvents === undefined ? result : { ...result, routeEvents };
+  return resultAfterEmanationAuraSuppressionLapses(input.state, routed);
 }
 
 function resolveSubjectMechanicalContinuation(input: {

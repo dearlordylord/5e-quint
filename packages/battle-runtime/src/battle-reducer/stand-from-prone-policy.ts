@@ -1,7 +1,5 @@
-import {
-  combatantConditions,
-  isConditionActiveEffect,
-} from "../active-effect/condition-ledger.ts";
+import { isConditionActiveEffect } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 
 import type { BattleState } from "../battle-state-execution.ts";
@@ -18,7 +16,7 @@ export function standFromProneCostFeet(
   const actor = state.combatants.get(actorId);
   if (
     actor === undefined ||
-    !hasCondition(combatantConditions(actor), "prone")
+    !hasCondition(combatantConditions(state, actor), "prone")
   ) {
     return null;
   }

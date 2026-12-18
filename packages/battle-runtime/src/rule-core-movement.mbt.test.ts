@@ -1,3 +1,4 @@
+import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import {
   ordinaryMovementPath,
   plainStepMovementActivity,
@@ -221,7 +222,7 @@ function createRuleCoreMovementDriver() {
           fills: [
             movementFill(hole, {
               distanceFeet: input.distanceFeet,
-              activity: plainStepMovementActivity(mover),
+              activity: plainStepMovementActivity(BATTLE_WITHOUT_AURAS, mover),
               provokedOpportunityAttacks: input.provokesOpportunityAttack
                 ? [
                     {

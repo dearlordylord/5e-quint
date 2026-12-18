@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // Spell active-effect application extracted from spells-holes-fills.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-self-transformation-mode spell.invocation-spell-created-held-object
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-dragons-breath-initial
@@ -32,12 +34,9 @@
 export { applyDirectConditionSpellEffects } from "./direct-condition-lifecycle.ts";
 
 import { currentTurnAnchor } from "./spell-casting-turn.ts";
-import {
-  combatantConditions,
-  givesCondition,
-} from "../active-effect/condition-ledger.ts";
+import { givesCondition } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
-import { conditionApplicationPreventedByOngoingFeatureImmunity } from "./ongoing-feature-augment.ts";
 import { Match } from "effect";
 import { persistentAreaSaveDamageRepositionKind } from "./persistent-area-save-damage-lifecycle.ts";
 import {
@@ -84,6 +83,7 @@ import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   conditionApplicationPreventedByCreatureTypeProtection,
+  conditionApplicationPreventedByFeatureImmunity,
   removeConditionEffect,
 } from "./spell-condition-effects-helpers.ts";
 import {
@@ -110,9 +110,12 @@ import {
   type BattleObjectOutline,
   type BattleSightObserver,
   type BattleSightObscurement,
+  type BattleCasterDesignatedSelfEmanationAreaChoice,
   type BattleSpellAreaChoice,
   type BattleState,
   type BattleExecutableSpellInvocation,
+  type BattleOriginAttachedPersistentAreaSaveDamageInvocation,
+  type OriginAttachedPersistentAreaSaveDamageActiveEffect,
   type BattleStoredLightEmitter,
   type BattleStoredLightEmitterTemplate,
   type SpatialMeleeSpellAttackProxyRepeatTargeting,
@@ -1782,7 +1785,7 @@ export function applyFailedSaveSpellConditionEffects(
     }
     /* v8 ignore stop -- @preserve */
     if (
-      conditionApplicationPreventedByOngoingFeatureImmunity(
+      conditionApplicationPreventedByFeatureImmunity(
         nextState,
         target,
         appliedEffect.condition,
@@ -1909,7 +1912,7 @@ function breakConcentrationIfCombatantIsIncapacitated(
   const combatant = state.combatants.get(combatantId);
   return combatant !== undefined &&
     combatant.concentration !== null &&
-    hasCondition(combatantConditions(combatant), "incapacitated")
+    hasCondition(combatantConditions(state, combatant), "incapacitated")
     ? breakBattleConcentration(state, combatantId)
     : state;
 }
@@ -2081,7 +2084,7 @@ export function applySaveGatedConditionWithRepeatEffects(
     const target = combatants.get(targetId);
     return (
       target !== undefined &&
-      hasCondition(combatantConditions(target), "incapacitated")
+      hasCondition(combatantConditions(state, target), "incapacitated")
     );
   });
   return incapacitatedTargetIds.reduce(
@@ -2610,6 +2613,44 @@ export function applyTranslatingPersistentAreaAreaHazardCastEffect(input: {
   });
 }
 
+export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly area: BattleCasterDesignatedSelfEmanationAreaChoice;
+  readonly damageType: BattleOriginAttachedPersistentAreaSaveDamageInvocation["damage"]["damageTypeChoices"][number];
+  readonly invocation: BattleOriginAttachedPersistentAreaSaveDamageInvocation;
+}): BattleState {
+  const cast = battleStateAfterReplacingCasterActiveEffect({
+    state: input.state,
+    actorId: input.actorId,
+    activeEffect: {
+      kind: "persistentAreaSaveDamage" as const,
+      lifecycle: input.invocation.lifecycle.kind,
+      sourceProcedureRef: input.invocation.sourceProcedureRef,
+      sourceCombatantId: input.actorId,
+      areaId: input.area.areaId,
+      savedThisTurn: [],
+      unaffectedCreatureIds: input.area.unaffectedCreatureIds,
+      damageType: input.damageType,
+      expiresAt: {
+        kind: "concentration" as const,
+        combatantId: input.actorId,
+        durationTicks: input.invocation.durationTicks,
+      },
+    },
+  });
+  // A new casting's Emanation has no members until the table reports them,
+  // whoever an earlier casting's had.
+  return {
+    ...cast,
+    emanationAuraMembers: cast.emanationAuraMembers.filter(
+      (entry) =>
+        entry.originId !== input.actorId ||
+        entry.auraRef !== input.invocation.sourceProcedureRef,
+    ),
+  };
+}
+
 export function applyDirectionalPersistentAreaCastEffect(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
@@ -2688,6 +2729,7 @@ function isSingleSaveAreaActiveEffect(
   return Match.value(activeEffect.lifecycle).pipe(
     Match.when("stationary", () => true),
     Match.when("sourceTurnTranslation", () => true),
+    Match.when("originAttached", () => true),
     Match.when("collisionReposition", () => false),
     Match.when("directedReposition", () => true),
     Match.exhaustive,
@@ -2780,6 +2822,17 @@ export function resetAllTranslatingPersistentAreaSavedThisTurn(
     (effect) =>
       effect.kind === "persistentAreaSaveDamage" &&
       effect.lifecycle === "sourceTurnTranslation",
+  );
+}
+
+export function resetAllOriginAttachedPersistentAreaSavedThisTurn(
+  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+): ReadonlyMap<CombatantId, BattleCreatureState> {
+  return resetAllSingleSaveAreaEffectsForTurn(
+    combatants,
+    (effect) =>
+      effect.kind === "persistentAreaSaveDamage" &&
+      effect.lifecycle === "originAttached",
   );
 }
 
@@ -2965,6 +3018,23 @@ export function markTranslatingPersistentAreaAreaHazardSavedThisTurn(
   locatedEffect: {
     readonly effectOwnerId: CombatantId;
     readonly effect: TranslatingPersistentAreaSaveDamageActiveEffect;
+  },
+): BattleState {
+  return markSingleSaveAreaHazardSavedThisTurn(
+    state,
+    targetId,
+    locatedEffect.effect,
+    locatedEffect.effectOwnerId,
+  );
+}
+
+/** Records that a creature has made its save against an origin-attached area this turn. */
+export function markOriginAttachedPersistentAreaAreaHazardSavedThisTurn(
+  state: BattleState,
+  targetId: CombatantId,
+  locatedEffect: {
+    readonly effectOwnerId: CombatantId;
+    readonly effect: OriginAttachedPersistentAreaSaveDamageActiveEffect;
   },
 ): BattleState {
   return markSingleSaveAreaHazardSavedThisTurn(

@@ -1,4 +1,7 @@
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
@@ -355,8 +358,18 @@ test.each(["damageFirst", "repeatFirst"] as const)(
     const target = requireCombatant(result, spellTargetId);
     expect(target.hp).toBe(Hp(20));
     expect(target.concentration).toBeNull();
-    expect(hasCondition(combatantConditions(target), "frightened")).toBe(false);
-    expect(hasCondition(combatantConditions(target), "deafened")).toBe(false);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "frightened",
+      ),
+    ).toBe(false);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "deafened",
+      ),
+    ).toBe(false);
     expect(target.activeEffects).toEqual([]);
     expect(currentActing(result.initiative)).toBe(spellCasterId);
     expect(result.initiative.round).toBe(
@@ -440,7 +453,7 @@ test("orders Sleep's failed repeat save before Self-Restoration removes Poisoned
     conditions: ["unconscious"],
     end: { kind: "shake", followUpSave: null },
   });
-  const conditions = combatantConditions(monk);
+  const conditions = combatantConditions(BATTLE_WITHOUT_AURAS, monk);
   expect(hasCondition(conditions, "unconscious")).toBe(true);
   expect(hasCondition(conditions, "prone")).toBe(true);
   expect(hasCondition(conditions, "poisoned")).toBe(false);

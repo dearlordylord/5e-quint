@@ -1,6 +1,9 @@
 import type { AttackOutcomeFacts } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import type {
   BattleActiveEffect,
   BattleAttackOutcomePoint,
@@ -2108,7 +2111,7 @@ export function attackResultAfterHit(
   const attackRollWithExpectedProneMode =
     attackRoll.rollMode === undefined &&
     target !== undefined &&
-    hasCondition(combatantConditions(target), "prone")
+    hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone")
       ? { ...attackRoll, rollMode: "advantage" as const }
       : attackRoll;
   return resolveBattleSubject({
@@ -2150,7 +2153,8 @@ export function criticalAttackDamageResult(
   });
   const target = state.combatants.get(targetId);
   const rollMode =
-    target !== undefined && hasCondition(combatantConditions(target), "prone")
+    target !== undefined &&
+    hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, target), "prone")
       ? ("advantage" as const)
       : undefined;
 
@@ -6113,7 +6117,7 @@ export function bardicInspirationBattle(input: {
       ...target,
       standaloneConditions: input.targetConditions.reduce(
         (conditions, condition) => applyCondition(conditions, condition),
-        combatantConditions(target),
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
       ),
     });
   }

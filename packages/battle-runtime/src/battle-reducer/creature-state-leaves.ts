@@ -3,7 +3,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  type CombatantConditionsBattle,
+} from "./combatant-conditions.ts";
 import {
   hasCondition,
   isIncapacitated,
@@ -57,9 +60,9 @@ export function combatantCanSee(
   const invisibleBenefitDenied = combatantInvisibleBenefitDenied(seen);
   return (
     seen !== undefined &&
-    !hasCondition(combatantConditions(viewer), "blinded") &&
+    !hasCondition(combatantConditions(state, viewer), "blinded") &&
     (seen.hidden === null || invisibleBenefitDenied) &&
-    (!hasCondition(combatantConditions(seen), "invisible") ||
+    (!hasCondition(combatantConditions(state, seen), "invisible") ||
       invisibleBenefitDenied ||
       combatantHasSeeInvisibleAndEtherealEffect(viewer))
   );
@@ -147,8 +150,8 @@ function combatantArmorWearIsEffective(
   combatant: BattleCreatureState,
 ): boolean {
   if (
-    combatantActiveDruidWildShape(combatant) !== null &&
-    !combatantDruidWildShapeEquipmentWearsKind(combatant, "armor")
+    combatantActiveDruidWildShape(state, combatant) !== null &&
+    !combatantDruidWildShapeEquipmentWearsKind(state, combatant, "armor")
   ) {
     return false;
   }
@@ -171,8 +174,8 @@ export function combatantWieldingShield(
   combatant: BattleCreatureState,
 ): boolean {
   if (
-    combatantActiveDruidWildShape(combatant) !== null &&
-    !combatantDruidWildShapeEquipmentWearsKind(combatant, "shield")
+    combatantActiveDruidWildShape(state, combatant) !== null &&
+    !combatantDruidWildShapeEquipmentWearsKind(state, combatant, "shield")
   ) {
     return false;
   }
@@ -203,15 +206,17 @@ export function grappledBy(
 type BattleHandOccupancy = HandUse | "ownedItem";
 
 export function combatantHandUses(
-  state: BattleObjectCustodyQuery,
+  state: BattleObjectCustodyQuery & CombatantConditionsBattle,
   combatant: BattleCreatureState,
   grapples: readonly BattleGrappleLink[],
 ): Readonly<Record<BattleHand, BattleHandOccupancy>> {
   const leftHandUse = combatantWildShapeEffectiveHandUse(
+    state,
     combatant,
     combatant.armorClass.leftHandUse,
   );
   const rightHandUse = combatantWildShapeEffectiveHandUse(
+    state,
     combatant,
     combatant.armorClass.rightHandUse,
   );
@@ -309,15 +314,16 @@ export function handUseWithUnheldLoadout(
 }
 
 function combatantWildShapeEffectiveHandUse(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   handUse: HandUse,
 ): HandUse {
-  const activeForm = combatantActiveDruidWildShape(combatant);
+  const activeForm = combatantActiveDruidWildShape(state, combatant);
   if (activeForm === null) return handUse;
   const wildShapeEffect = activeForm.effect;
   return Match.value(handUse).pipe(
     Match.when("shield", () =>
-      combatantDruidWildShapeEquipmentWearsKind(combatant, "shield")
+      combatantDruidWildShapeEquipmentWearsKind(state, combatant, "shield")
         ? handUse
         : "free",
     ),
@@ -347,10 +353,11 @@ function combatantWildShapeEffectiveHandUse(
 }
 
 function combatantDruidWildShapeEquipmentWearsKind(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   kind: WildShapeArmorClassWornKind,
 ): boolean {
-  const activeForm = combatantActiveDruidWildShape(combatant);
+  const activeForm = combatantActiveDruidWildShape(state, combatant);
   if (activeForm === null) {
     return false;
   }
@@ -395,7 +402,7 @@ export function normalizeBattleGrapples(state: BattleState): BattleState {
     return (
       grappler !== undefined &&
       target !== undefined &&
-      grappleEndingCause(grappler, target) === null
+      grappleEndingCause(state, grappler, target) === null
     );
   });
   return grapples.length === state.grapples.length
@@ -410,10 +417,11 @@ export function normalizeBattleGrapples(state: BattleState): BattleState {
  * dead grappler nor a dead target is in a grapple.
  */
 export function grappleEndingCause(
+  state: CombatantConditionsBattle,
   grappler: BattleCreatureState,
   target: BattleCreatureState,
 ): BattleGrappleEndingCause | null {
-  if (isIncapacitated(combatantConditions(grappler)))
+  if (isIncapacitated(combatantConditions(state, grappler)))
     return "grapplerIncapacitated";
   if (
     zeroHpLifecycleIsTerminal(grappler) ||
@@ -425,20 +433,22 @@ export function grappleEndingCause(
 }
 
 export function combatantCanTakeActions(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): combatant is BattleCreatureState {
   return (
     combatant != null &&
-    !isIncapacitated(combatantConditions(combatant)) &&
+    !isIncapacitated(combatantConditions(state, combatant)) &&
     !zeroHpLifecycleIsTerminal(combatant)
   );
 }
 
 export function combatantCanTakeReactions(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): boolean {
   return (
-    combatantCanTakeActions(combatant) &&
+    combatantCanTakeActions(state, combatant) &&
     combatant.reactionAvailable &&
     !combatant.activeEffects.some(
       (effect) => effect.kind === "saveGatedTurnConstraintBundle",
