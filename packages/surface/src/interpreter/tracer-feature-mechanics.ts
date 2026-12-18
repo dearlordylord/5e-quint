@@ -984,6 +984,8 @@ function describeFeatureAugmentAddition(
         `${value.conditions.join(", ")} end on activation`,
       metamagic_options_per_spell_while_active: (value) =>
         `${value.count} Metamagic options per spell while active`,
+      optional_damage_roll_on_failed_save: (value) =>
+        `optional roll: ${value.dice.count.ability} modifier d${value.dice.dieSize} (min ${value.dice.count.minimum}) ${value.damageType} damage to each creature that fails the save`,
       emanation_aura_radius: (value) =>
         `aura is a ${value.radiusFeet}-foot Emanation`,
       emanation_aura_member_grant: (value) =>
@@ -1001,8 +1003,6 @@ function describeEmanationAuraMemberGrant(
         `saving throw bonus: origin ${value.amount.ability} modifier (min ${value.amount.minimum})`,
       condition_immunity: (value) =>
         `immunity to ${value.conditions.join(", ")}`,
-      optional_damage_roll_on_failed_save: (value) =>
-        `optional roll: ${value.dice.count.ability} modifier d${value.dice.dieSize} (min ${value.dice.count.minimum}) ${value.damageType} damage to each creature that fails the save`,
     }),
   );
 }
