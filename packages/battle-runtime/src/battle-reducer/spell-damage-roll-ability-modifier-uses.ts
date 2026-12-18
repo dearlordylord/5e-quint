@@ -1,5 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
-import type { DamageType, ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type { DamageType } from "@dnd/shared/types";
 import type { DiceExpr } from "@dnd/surface/surface/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 
