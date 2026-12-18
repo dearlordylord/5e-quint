@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { Result } from "effect";
 import { armorClassBehindCover } from "@dnd/shared-algebras/cover-algebra";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
@@ -16,7 +17,6 @@ import {
   type BattleObjectIgnitionOutcome,
   type BattleCreatureState,
   type BattleResolutionResult,
-  type BattleRolledDiceFill,
   type BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
@@ -48,17 +48,11 @@ import { invalidResult } from "./result-helpers.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
-import {
-  spellAttackRerollUnsupportedIssue,
-  spellDamageRerollUnsupportedIssue,
-} from "./spell-reroll-issues.ts";
-import {
-  spellDamageWithRollAbilityModifiers,
-  withSpellDamageRollAbilityModifierOptions,
-} from "./spell-damage-roll-ability-modifier.ts";
+import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
+import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
 import {
   spellAttackDamageRollAbilityModifierOptions,
-  spellAttackDamageRollOptionsResolution,
+  spellAttackDamageWithRollOptionsWithoutReroll,
 } from "./spell-attack-damage-roll-options.ts";
 import {
   transmutedSpellDamageInvocation,
@@ -460,7 +454,7 @@ function resolveObjectTargetSpellAttackCore(
     return invalidResult(input.input.state, "invalidFill", damageValidation);
   }
   /* v8 ignore stop -- @preserve */
-  const modifiedDamage = objectTargetSpellDamageWithRollOptions(
+  const modifiedDamage = spellAttackDamageWithRollOptionsWithoutReroll(
     postAttackHitUsesState.combatants.get(input.actorId),
     damageInvocation,
     input.fillSet.damageRoll,
@@ -602,37 +596,6 @@ function objectTargetSpellDamageHole(
     invocation,
   );
   return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
-}
-
-/**
- * The spell's damage with the ability modifiers the caster added to the
- * object target's damage roll, or why the roll's options don't match its
- * hole. Empowered Spell isn't offered against an object.
- */
-function objectTargetSpellDamageWithRollOptions<
-  I extends ObjectTargetSpellAttackInvocation,
->(
-  caster: BattleCreatureState | undefined,
-  invocation: I,
-  damageRoll: BattleRolledDiceFill,
-):
-  | { readonly tag: "invalid"; readonly message: string }
-  | { readonly tag: "resolved"; readonly invocation: I } {
-  const additions = spellAttackDamageRollOptionsResolution({
-    empoweredRerollIssue: spellDamageRerollUnsupportedIssue(damageRoll),
-    caster,
-    invocation,
-    damageRoll,
-  });
-  return additions.tag === "invalid"
-    ? additions
-    : {
-        tag: "resolved",
-        invocation: spellDamageWithRollAbilityModifiers(
-          invocation,
-          additions.additions,
-        ),
-      };
 }
 
 function objectTargetIgnitionFactIsMissing(

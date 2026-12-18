@@ -35,12 +35,9 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   attack-then-burst spell (Ice Knife's Piercing attack roll or Cold burst
   roll, once a Cold caster's spell deals Cold), and on one attack's damage
   roll of a chained spell attack (Chromatic Orb's first orb or a leap; a leap
-  doesn't offer what an earlier orb's roll took). Other damage-roll owners
-  reject the field. Elemental Affinity is now supported as a profile subset;
-  its deferred mechanics are spell attacks against objects, other spell damage
-  owners such as Cloudkill's cast damage, a lasting spell's later-turn damage
-  rolls and reaction spells' damage rolls. ASSUMPTIONS.md A95 records which
-  rolls count as the casting's.
+  doesn't offer what an earlier orb's roll took). Elemental Affinity is now
+  supported as a profile subset; the entries below add more damage-roll
+  owners. ASSUMPTIONS.md A95 records which rolls count as the casting's.
 
 - Breaking: an offered `spellDamageRollAbilityModifiers` option no longer
   carries `damageType`. Battle admits Empowered Evocation: a Wizard 10 Evoker
@@ -59,7 +56,7 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   Missile: the modifier joins that target's roll once, not once per dart), and
   an object-contact spell's roll at casting (Heat Metal). The allocated-dice
   damage roll hole (`allocatedDamageDice`) may now carry
-  `spellDamageRollAbilityModifiers`, one per target group. A persistent area's
+  `spellDamageRollAbilityModifiers`, one per feature for each target group. A persistent area's
   per-creature rolls and a lasting spell's later-turn rolls still offer none.
 
 - Breaking: the spell damage roll modifiers go on any one damage roll of a

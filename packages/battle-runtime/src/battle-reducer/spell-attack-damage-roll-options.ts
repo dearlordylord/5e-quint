@@ -8,8 +8,10 @@ import type { RuntimeSpellProcedureExecution as RuntimeSpellProcedure } from "..
 import {
   selectedSpellDamageRollAbilityModifierAdditions,
   spellDamageRollAbilityModifierOptions,
+  spellDamageWithRollAbilityModifiers,
   type BattleSpellDamageRollAbilityModifierOption,
 } from "./spell-damage-roll-ability-modifier.ts";
+import { spellDamageRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 
 /**
  * The ability modifiers the caster's features can add to the one damage roll
@@ -53,4 +55,36 @@ export function spellAttackDamageRollOptionsResolution(input: {
     offered,
     input.damageRoll,
   );
+}
+
+/**
+ * The spell's damage with the ability modifiers the caster added to a spell
+ * attack's damage roll that offers no Empowered Spell reroll (an attack
+ * against an object, or a readied spell's release), or why the roll's options
+ * don't match its hole. Both owners share it, so a rule change reaches both.
+ */
+export function spellAttackDamageWithRollOptionsWithoutReroll<
+  I extends RuntimeSpellProcedure,
+>(
+  caster: BattleCreatureState | undefined,
+  invocation: I,
+  damageRoll: BattleRolledDiceFill,
+):
+  | { readonly tag: "invalid"; readonly message: string }
+  | { readonly tag: "resolved"; readonly invocation: I } {
+  const additions = spellAttackDamageRollOptionsResolution({
+    empoweredRerollIssue: spellDamageRerollUnsupportedIssue(damageRoll),
+    caster,
+    invocation,
+    damageRoll,
+  });
+  return additions.tag === "invalid"
+    ? additions
+    : {
+        tag: "resolved",
+        invocation: spellDamageWithRollAbilityModifiers(
+          invocation,
+          additions.additions,
+        ),
+      };
 }

@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { spellDamageApplication } from "./spells-damage-fills.ts";
 import { spellFillSetTargetSelection } from "./spells-resolve-fill-set.ts";
 import { optionalProperty } from "../optional-property.ts";
