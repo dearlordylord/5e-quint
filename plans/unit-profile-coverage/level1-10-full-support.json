@@ -10025,6 +10025,44 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
+        "outside-battle-runtime"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "The object-target spell attack owner opens a damage roll hole but doesn't offer the modifier, and it rejects a fill that names one, until it offers it through the shared resolution helper.; Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper.; Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier.; Reaction spell damage resolves through reaction owners that don't yet offer the modifier.",
+      "selectedIdentity": {
+        "owner": "unit-feature.spell-damage-roll-ability-modifier",
+        "reason": "Empowered Evocation is a level-10 Evoker class feature retained on the build. Deterministic Character Sheet and battle tests decode the authored SRD Unit record and admit its Wizard Evocation damage roll modifier through the generic spell damage roll modifier owner, and an SDK test reaches it through Wizard 8 to 10 advancement; the feature has no activation or invocation of its own to replay.",
+        "status": "not-applicable"
+      },
+      "sourceRecordPath": "packages/surface/content/wizard_empowered_evocation.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "subclass feature",
+          "concept": "Wizard Empowered Evocation",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:level-10:subclass-feature-grant:wizard_empowered_evocation",
+          "levelBand": "level-10",
+          "rowKind": "subclass-feature-grant",
+          "source": {
+            "lineEnd": 11539,
+            "lineStart": 11536,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-outside-battle-runtime-boundary",
+      "strictTargetClosed": true,
+      "unitId": "wizard_empowered_evocation"
+    },
+    {
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
         "follow-up-split"
       ],
       "collectionId": "srd-5.2.1",
@@ -10131,7 +10169,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 228,
+      "count": 227,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10358,7 +10396,6 @@
         "web",
         "wizard_ability_score_improvement_l4",
         "wizard_arcane_recovery",
-        "wizard_empowered_evocation",
         "wizard_memorize_spell",
         "wizard_potent_cantrip",
         "wizard_ritual_adept",
@@ -10462,7 +10499,7 @@
       ]
     },
     {
-      "count": 44,
+      "count": 45,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -10509,7 +10546,8 @@
         "stinking_cloud",
         "stoneskin",
         "wall_of_fire",
-        "wind_wall"
+        "wind_wall",
+        "wizard_empowered_evocation"
       ]
     },
     {
@@ -10595,8 +10633,8 @@
     },
     "strictRuntimeProfileSupport": {
       "denominator": 382,
-      "numerator": 228,
-      "percent": "59.7%"
+      "numerator": 227,
+      "percent": "59.4%"
     },
     "strictTargetClosure": {
       "denominator": 382,
@@ -24040,8 +24078,8 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
-      "profile-subset-supported": 65,
-      "supported-profile": 228,
+      "profile-subset-supported": 66,
+      "supported-profile": 227,
       "unsupported-profile": 89
     },
     "groupsByStatus": {
@@ -24049,11 +24087,11 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 44,
+      "closed-outside-battle-runtime-boundary": 45,
       "closed-runtime-detached-table-adjudication": 89,
-      "supported-profile": 228
+      "supported-profile": 227
     },
-    "nonSupportedFrontier": 154,
+    "nonSupportedFrontier": 155,
     "strictDenominator": 382
   }
 }
