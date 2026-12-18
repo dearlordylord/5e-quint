@@ -31,7 +31,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE
 export { applyDirectConditionSpellEffects } from "./direct-condition-lifecycle.ts";
 
-import { spellCastingOnCurrentTurn } from "./spell-casting-turn.ts";
+import { currentTurnAnchor } from "./spell-casting-turn.ts";
 import {
   combatantConditions,
   givesCondition,
@@ -376,8 +376,7 @@ export function applyCreatureSpellAttackHitEffects(
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
         damage: invocation.laterDamage,
-        castOn: spellCastingOnCurrentTurn(state, invocation.sourceProcedureRef)
-          .castOn,
+        castOn: currentTurnAnchor(state),
         expiresAt: endOfNextTurnExpiration(
           state,
           targetId,

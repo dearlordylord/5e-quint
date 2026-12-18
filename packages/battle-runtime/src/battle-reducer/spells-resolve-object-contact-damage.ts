@@ -104,10 +104,11 @@ import {
   withSpellDamageRollAbilityModifierOptions,
 } from "./spell-damage-roll-ability-modifier.ts";
 import {
-  activeEffectSpellCasting,
-  spellDamageRollAbilityModifierOptionsUnusedByCasting,
-  stateWithSpellDamageRollAbilityModifierUses,
+  laterSpellDamageRollAbilityModifierOptions,
+  type LaterSpellDamageRollSource,
+  stateWithLaterSpellDamageRollAbilityModifierUses,
 } from "./spell-damage-roll-ability-modifier-uses.ts";
+import { currentTurnAnchor } from "./spell-casting-turn.ts";
 import { spellInvocationEffectiveSpellLevel } from "./spells-effective-level.ts";
 import { type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
@@ -400,6 +401,11 @@ export function resolveObjectContactDamageRepeatSpellAct(input: {
     input.input.state,
     input.actorId,
   );
+  const repeatSource: LaterSpellDamageRollSource = {
+    sourceCombatantId: input.actorId,
+    sourceProcedureRef: input.invocation.activeEffect.sourceProcedureRef,
+    castOn: input.invocation.activeEffect.startedOn,
+  };
   const damageResolution = resolveObjectContactDamage({
     state: actionState,
     errorState: input.input.state,
@@ -411,20 +417,23 @@ export function resolveObjectContactDamageRepeatSpellAct(input: {
     targetIds: contactSelection.targetIds,
     contactFacts: contactSelection.spatialFacts,
     holdingOrWearingByTarget: contactSelection.holdingOrWearingByTarget,
-    abilityModifierOptions: objectContactDamageRepeatAbilityModifierOptions(
-      input.input.state.combatants.get(input.actorId),
-      input.invocation,
+    abilityModifierOptions: laterSpellDamageRollAbilityModifierOptions(
+      input.input.state,
+      repeatSource,
+      input.invocation.activeEffect.damage.damageType,
     ),
   });
   if (damageResolution.tag !== "resolved") {
     return damageResolution;
   }
-  const recorded = stateWithSpellDamageRollAbilityModifierUses(
-    damageResolution.state,
-    input.actorId,
-    activeEffectSpellCasting(input.invocation.activeEffect),
-    optionalFillList(input.fillSet.damageRoll),
-  );
+  const recorded =
+    input.fillSet.damageRoll === undefined
+      ? damageResolution.state
+      : stateWithLaterSpellDamageRollAbilityModifierUses(
+          damageResolution.state,
+          repeatSource,
+          input.fillSet.damageRoll,
+        );
   const spent = spendActivationResource(recorded.currentTurnResources, {
     kind: "bonusAction",
   });
@@ -1479,10 +1488,7 @@ function applyObjectContactDamageActiveEffect(input: {
       objectId: input.objectId,
       rangeFeet: input.invocation.rangeFeet,
       damage: input.invocation.damage,
-      startedOn: {
-        actorId: input.actorId,
-        round: input.state.initiative.round,
-      },
+      startedOn: currentTurnAnchor(input.state),
       expiresAt: {
         kind: "concentration",
         combatantId: input.actorId,
@@ -1608,29 +1614,6 @@ function objectContactDamageAbilityModifierOptions(
     invocation.spellRuleFacts,
     [invocation.damage.damageType],
   );
-}
-
-/**
- * The modifiers the caster can add to a later turn's Heat Metal damage roll:
- * those its casting hasn't used on an earlier roll (ASSUMPTIONS.md A95).
- */
-function objectContactDamageRepeatAbilityModifierOptions(
-  caster: BattleCreatureState | undefined,
-  invocation: BattleExecutableSpellInvocation<ObjectContactDamageRepeatInvocation>,
-): SpellDamageRollAbilityModifierOptions {
-  return spellDamageRollAbilityModifierOptionsUnusedByCasting(
-    caster,
-    activeEffectSpellCasting(invocation.activeEffect),
-    spellDamageRollAbilityModifierOptions(caster, invocation.spellRuleFacts, [
-      invocation.activeEffect.damage.damageType,
-    ]),
-  );
-}
-
-function optionalFillList(
-  fill: BattleRolledDiceFill | undefined,
-): readonly BattleRolledDiceFill[] {
-  return fill === undefined ? [] : [fill];
 }
 
 /** The object-contact damage roll hole, with the modifiers it offers. */

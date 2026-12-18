@@ -161,13 +161,25 @@ export function spellDamageRollAbilityModifierOptionsNotTaken(
     | undefined
   )[],
 ): ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption> | null {
-  const taken = new Set(
+  return spellDamageRollAbilityModifierOptionsWithoutFeatures(
+    options,
     earlierDamageRolls.flatMap((damageRoll) =>
       (damageRoll?.spellDamageRollAbilityModifiers ?? []).map(
         (modifier) => modifier.procedureRef,
       ),
     ),
   );
+}
+
+/**
+ * The options whose feature isn't among the taken ones: each feature's
+ * modifier goes on one damage roll of a casting.
+ */
+export function spellDamageRollAbilityModifierOptionsWithoutFeatures(
+  options: readonly BattleSpellDamageRollAbilityModifierOption[] | null,
+  takenFeatureRefs: readonly BattleSpellDamageRollAbilityModifierOption["procedureRef"][],
+): ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption> | null {
+  const taken = new Set(takenFeatureRefs);
   const remaining = (options ?? []).filter(
     (option) => !taken.has(option.procedureRef),
   );

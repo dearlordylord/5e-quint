@@ -1,7 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import type { DamageType } from "@dnd/shared/types";
 import type { DiceExpr } from "@dnd/surface/surface/types";
-import { isReadonlyArrayNonEmpty } from "effect/Array";
 
 import type { BattleTurnAnchor } from "../active-effect/types.ts";
 import {
@@ -25,23 +24,10 @@ import {
   type BattleSpellDamageRollAbilityModifierOption,
   selectedSpellDamageRollAbilityModifierAdditions,
   spellDamageRollAbilityModifierOptions,
+  spellDamageRollAbilityModifierOptionsWithoutFeatures,
   type SpellDamageRollAbilityModifierOptions,
   type SpellDamageRollAbilityModifierSpellFacts,
 } from "./spell-damage-roll-ability-modifier.ts";
-
-/**
- * The casting a lasting spell's effect came from: its spell procedure, on the
- * turn the effect started.
- */
-export function activeEffectSpellCasting(effect: {
-  readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly startedOn: BattleSpellCasting["castOn"];
-}): BattleSpellCasting {
-  return {
-    spellProcedureRef: effect.sourceProcedureRef,
-    castOn: effect.startedOn,
-  };
-}
 
 function sameSpellCasting(
   left: BattleSpellCasting,
@@ -67,19 +53,17 @@ function spellDamageRollAbilityModifierUses(
  * later damage roll doesn't offer a modifier an earlier roll of the same
  * casting took, on its casting turn or a later one (ASSUMPTIONS.md A95).
  */
-export function spellDamageRollAbilityModifierOptionsUnusedByCasting(
+function spellDamageRollAbilityModifierOptionsUnusedByCasting(
   caster: BattleCreatureState | undefined,
   casting: BattleSpellCasting,
   options: readonly BattleSpellDamageRollAbilityModifierOption[] | null,
 ): SpellDamageRollAbilityModifierOptions {
-  const used = spellDamageRollAbilityModifierUses(caster).filter((use) =>
-    sameSpellCasting(use.casting, casting),
+  return spellDamageRollAbilityModifierOptionsWithoutFeatures(
+    options,
+    spellDamageRollAbilityModifierUses(caster)
+      .filter((use) => sameSpellCasting(use.casting, casting))
+      .map((use) => use.featureProcedureRef),
   );
-  const remaining = (options ?? []).filter(
-    (option) =>
-      !used.some((use) => use.featureProcedureRef === option.procedureRef),
-  );
-  return isReadonlyArrayNonEmpty(remaining) ? remaining : null;
 }
 
 /**
@@ -149,7 +133,32 @@ function procedureCastsSpell(
 }
 
 /**
- * A resolved cast with the modifiers its damage rolls took recorded against
+ * Whether the cast's result holds its final state: resolved, or stopped at a
+ * durable checkpoint whose continuation finishes without replaying the cast
+ * (an after-damage Reaction window opened once its damage was dealt). A
+ * replayed cast comes back through the dispatcher, which records it then.
+ */
+function castResultHoldsItsDamage(
+  result: BattleResolutionResult,
+): result is Extract<
+  BattleResolutionResult,
+  { readonly tag: "resolved" | "needsHoles" }
+> {
+  if (result.tag === "resolved") return true;
+  if (result.tag !== "needsHoles" || result.checkpointBoundary === undefined) {
+    return false;
+  }
+  const frame = result.state.interruptStack.at(-1);
+  return (
+    frame !== undefined &&
+    frame.kind !== "replayContinuation" &&
+    (frame.kind !== "interruptCheckpoint" ||
+      frame.frame.continuation.kind !== "replay")
+  );
+}
+
+/**
+ * A cast's result with the modifiers its damage rolls took recorded against
  * the casting: the cast subject's spell procedure on the current turn.
  */
 export function castResultWithSpellDamageRollAbilityModifierUses(
@@ -163,7 +172,7 @@ export function castResultWithSpellDamageRollAbilityModifierUses(
   },
 ): BattleResolutionResult {
   if (
-    result.tag !== "resolved" ||
+    !castResultHoldsItsDamage(result) ||
     !procedureCastsSpell(
       result.state.combatants.get(cast.subject.actorId),
       cast.subject.procedureRef,

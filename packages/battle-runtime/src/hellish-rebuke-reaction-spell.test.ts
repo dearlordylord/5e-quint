@@ -7,7 +7,10 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.spell-damage-roll-ability-modifier
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.REACTION_CASTING_TIME
 import { Result } from "effect";
-import { elementalAffinityUnitRef } from "./elemental-affinity.test-support.ts";
+import {
+  ELEMENTAL_AFFINITY_CLASS_LEVELS,
+  elementalAffinityUnitRef,
+} from "./elemental-affinity.test-support.ts";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import {
@@ -51,10 +54,14 @@ import {
 } from "./battle-runtime.test-support.ts";
 import type { BattleInterruptSubject } from "./battle-subjects.ts";
 import { saveGatedConditionWithRepeatDurationTicks } from "./unit-profile-admission-catalog.test-support.ts";
-import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  requireCombatant,
+  requireResultHole,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { decodeSpellRecordForTest } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   spellAct,
+  spellTargetFill,
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
@@ -93,6 +100,7 @@ const unitLibrary = unitCatalogResult.catalog;
 const hellishRebukeUnitId = "hellish_rebuke";
 const saveGatedConditionWithRepeatUnitId = "hideous_laughter";
 const magicMissileUnitId = "magic_missile";
+const acidArrowUnitId = "acid_arrow";
 const spellCasterId = combatantId("hellish-rebuke-caster");
 const laughterCasterId = combatantId("hideous-laughter-caster");
 const damagerId = combatantId("hellish-rebuke-damager");
@@ -196,6 +204,95 @@ function hellishRebukeAffinityDamageRoll() {
       ),
     });
   return { option, damage, resolve };
+}
+
+/**
+ * An Acid-affinity Sorcerer's Acid Arrow hitting the Hellish Rebuke caster,
+ * with Elemental Affinity's modifier on the hit's damage roll, up to the
+ * after-damage Reaction window it opens.
+ */
+function acidArrowTakingAffinityBeforeHellishRebuke() {
+  const session = battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId), {
+    damagerSpellcasting: {
+      spellcastingSource: {
+        tag: "classSpellcasting",
+        className: "sorcerer",
+        abilityModifier: abilityModifier(3),
+      },
+      proficiencyBonus: proficiencyBonus(3),
+      canCastSpells: true,
+      cantrips: [],
+      preparedSpells: [srdSpellRecord(acidArrowUnitId)],
+      featurePreparedSpells: [],
+      spellAccesses: [],
+      spellbookRitualSpellAccesses: [],
+      invocationSpellAccesses: [],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+    },
+    damagerFeatures: {
+      classLevels: ELEMENTAL_AFFINITY_CLASS_LEVELS,
+      characterUnitRefs: [elementalAffinityUnitRef("acid")],
+      d20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    },
+  });
+  const act = spellAct({ session, spellId: acidArrowUnitId, slotLevel: 2 });
+  const plainTargetFill = spellTargetFill(
+    requireHole(act.initialHoles, "targetChoice"),
+    acidArrowUnitId,
+    damagerId,
+    spellCasterId,
+  );
+  const targetFill: typeof plainTargetFill = {
+    ...plainTargetFill,
+    spatialFacts: [
+      ...(plainTargetFill.spatialFacts ?? []),
+      {
+        kind: "damageSourceWithinReactionRange",
+        reactorId: spellCasterId,
+        damageSourceId: damagerId,
+        sourceProcedureRef: hellishRebukeProcedureRef(
+          session.state,
+          spellCasterId,
+        ),
+        rangeFeet: movementFeet(60),
+        reactorCanSeeSource: true,
+      },
+    ],
+  };
+  const resolveCast = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [targetFill, ...fills],
+    });
+  const attackRollHole = requireResultHole(resolveCast([]), "attackRoll");
+  const attackRoll: BattleFill = {
+    kind: "attackRoll",
+    holeId: attackRollHole.holeId,
+    value: {
+      total: 25,
+      d20TestRoll: { tag: "single", naturalD20: DieRollResult(15) },
+    },
+  };
+  const damageHole = requireResultHole(resolveCast([attackRoll]), "rolledDice");
+  const [option] =
+    "spellDamageRollAbilityModifiers" in damageHole
+      ? (damageHole.spellDamageRollAbilityModifiers ?? [])
+      : [];
+  if (option === undefined) throw new Error("Expected the Acid modifier.");
+  const awaitingReaction = resolveCast([
+    attackRoll,
+    {
+      ...damageRollFillWithGroups(damageHole, [[1, 1, 1, 1]]),
+      spellDamageRollAbilityModifiers: [
+        { procedureRef: option.procedureRef, groupIndex: option.groupIndex },
+      ],
+    },
+  ]);
+  if (awaitingReaction.tag !== "needsHoles") {
+    throw new Error("Expected Acid Arrow's damage to offer Hellish Rebuke.");
+  }
+  return { awaitingReaction, featureProcedureRef: option.procedureRef };
 }
 
 describe("Hellish Rebuke Reaction spell", () => {
@@ -313,6 +410,50 @@ describe("Hellish Rebuke Reaction spell", () => {
       message:
         "A spell damage roll ability modifier can be added to only one damage roll, once.",
     });
+  });
+
+  test("records Elemental Affinity's use by a cast that stops for an after-damage Reaction", () => {
+    const { awaitingReaction, featureProcedureRef } =
+      acidArrowTakingAffinityBeforeHellishRebuke();
+    const declined = resolveBattleInterrupt({
+      state: awaitingReaction.state,
+      fill: interruptDecisionFill(
+        requireHole(
+          battleResolutionHolesForTest(awaitingReaction),
+          "interruptDecision",
+        ),
+        { kind: "decline", responderId: spellCasterId },
+      ),
+    });
+    if (declined.tag !== "resolved") {
+      throw new Error("Expected the declined Reaction to finish the cast.");
+    }
+    const damager = requireCombatant(declined.state, damagerId);
+    if (damager.origin.kind !== "character") {
+      throw new Error("Expected a character damager.");
+    }
+    expect(damager.origin.spellDamageRollAbilityModifierUses).toEqual([
+      {
+        featureProcedureRef,
+        casting: expect.objectContaining({
+          castOn: { actorId: damagerId, round: 1 },
+        }),
+      },
+    ]);
+    const targetTurn = endTurn({ state: declined.state, actorId: damagerId });
+    if (targetTurn.tag !== "resolved") {
+      throw new Error("Expected the Hellish Rebuke caster's turn to start.");
+    }
+    const laterRoll = requireResultHole(
+      endTurn({ state: targetTurn.state, actorId: spellCasterId }),
+      "rolledDice",
+    );
+    // The casting took the modifier on the hit, so its later roll offers none.
+    expect(
+      "spellDamageRollAbilityModifiers" in laterRoll
+        ? laterRoll.spellDamageRollAbilityModifiers
+        : undefined,
+    ).toBeUndefined();
   });
 
   test("rejects contradictory damage-source visibility facts at the attack target boundary", () => {
@@ -1474,6 +1615,10 @@ function battleWithHellishRebuke(
       Parameters<typeof characterCreature>[0],
       "classLevels" | "characterUnitRefs" | "d20Statistics"
     >;
+    readonly damagerFeatures?: Pick<
+      Parameters<typeof characterCreature>[0],
+      "classLevels" | "characterUnitRefs" | "d20Statistics"
+    >;
   } = {},
 ): BattleRuntimeSession {
   const result = startBattle({
@@ -1483,6 +1628,7 @@ function battleWithHellishRebuke(
         combatantId: damagerId,
         displayName: "Damager",
         initiative: 20,
+        ...input.damagerFeatures,
         spellcasting: input.damagerSpellcasting,
       }),
       characterCreature({
