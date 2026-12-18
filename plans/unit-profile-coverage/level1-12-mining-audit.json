@@ -24,8 +24,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 9,
-      "catalog-installed-owner-evidence-present": 53,
-      "catalog-only/dead-for-now": 60,
+      "catalog-installed-owner-evidence-present": 54,
+      "catalog-only/dead-for-now": 59,
       "missing-authored-record": 15,
       "missing-authored-runtime-closed": 8
     },
@@ -42,14 +42,14 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 667,
-      "accepted-no-battle-effect": 453,
+      "accepted": 668,
+      "accepted-no-battle-effect": 452,
       "battle-runtime-required": 27,
       "owner-evidence-required": 38
     },
     "rowsByCatalogAdmission": {
-      "installed": 1037,
-      "not-installed": 148
+      "installed": 1038,
+      "not-installed": 147
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 232,
@@ -64,9 +64,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 671,
+      "catalog-installed-owner-evidence-present": 672,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 294,
+      "catalog-only/dead-for-now": 293,
       "class-progression-follow-up-required": 15,
       "missing-authored-record": 27,
       "missing-authored-runtime-closed": 11,
@@ -109,9 +109,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 73,
-      "profile-subset-supported": 141,
+      "profile-subset-supported": 142,
       "supported-profile": 399,
-      "unsupported-profile": 572
+      "unsupported-profile": 571
     }
   },
   "rows": [
@@ -49407,22 +49407,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active ally-aura defensive Spell Effect plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the caster-owned Concentration aura, project Necrotic Resistance for the caster and allies in the Emanation, block Hit Point maximum reduction while membership applies, and heal qualifying allied 0-HP creatures at their turn starts. Table/spatial ownership must provide moving Emanation membership and ally relation witnesses without duplicating positions, team state, HP maximum state, or damage adjustment ledgers in the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; future Hit Point maximum reduction owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "aura_of_life"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -64414,22 +64414,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active ally-aura defensive Spell Effect plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the caster-owned Concentration aura, project Necrotic Resistance for the caster and allies in the Emanation, block Hit Point maximum reduction while membership applies, and heal qualifying allied 0-HP creatures at their turn starts. Table/spatial ownership must provide moving Emanation membership and ally relation witnesses without duplicating positions, team state, HP maximum state, or damage adjustment ledgers in the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; future Hit Point maximum reduction owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "aura_of_life"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

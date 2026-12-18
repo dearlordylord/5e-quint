@@ -1126,3 +1126,49 @@ willingly move closer to the source of fear"), and following an order is
 willing movement.
 
 [Move-away resolution](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).
+
+## A101: Holy Aura's chosen creatures are its reported members, and only other attackers have Disadvantage
+
+**Assumption:** The creatures Holy Aura's caster chooses are the members the
+table reports in its Emanation, and the table may report the caster itself.
+The choice can change with each report, so a creature that enters the aura
+can be chosen then. An attack roll against a reported member has Disadvantage
+only when the attacker isn't itself reported in that same aura. A creature
+the caster chose that attacks another chosen creature (for example while
+Charmed) rolls normally.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Holy Aura": "While
+in the aura, creatures of your choice have Advantage on all saving throws, and
+other creatures have Disadvantage on attack rolls against them." The text
+doesn't say when the caster chooses (at casting, or whenever a creature is in
+the aura), whether the caster can choose itself, or whether "other creatures"
+means every attacker or the creatures the caster didn't choose. The model
+reads the choice as part of each membership report (A97), lets the caster
+choose itself as it would any creature, and reads "other creatures" as the
+creatures not chosen (owner ruling, 2026-12-18).
+
+[Emanation members](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts) ·
+[Attack roll modes](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).
+
+## A102: Holy Aura's Blinding save happens whatever the hit's damage does to the spell
+
+**Assumption:** When a Fiend or an Undead hits a creature that benefits from
+Holy Aura with a melee attack roll, the attacker makes its Constitution saving
+throw even if the hit's damage ends the spell first (the caster drops to 0
+Hit Points or fails its Concentration save). The save is one of the things at
+the hit, ordered with the attack's damage by the creature whose turn it is
+(A88), and the order doesn't change whether it happens. A Blinded condition
+the attacker already has from the save lasts until the end of its next turn,
+even if the spell then ends.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Holy Aura": "when
+a Fiend or an Undead hits an affected creature with a melee attack roll, the
+attacker must succeed on a Constitution saving throw or have the Blinded
+condition until the end of its next turn." The hit is the trigger, and it
+happens while the creature is affected. The rules don't say whether a save
+that comes after the hit's damage still happens once that damage ended the
+spell. Under A88 the attacker would order its damage first to skip the save,
+so the model ties the save to the hit alone (owner ruling).
+
+[Melee hit save](packages/battle-runtime/src/battle-reducer/emanation-aura-melee-hit-save.ts) ·
+[Hit uses](packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts).

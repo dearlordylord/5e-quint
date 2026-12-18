@@ -364,6 +364,7 @@ import type {
   TemporaryAbilityCheckRollModeConcurrentDurationModeLimit,
   TemporaryAbilityCheckRollModeSelectedMode,
   SaveGatedDamageCastingTime,
+  SpellEmanationAuraSpellProcedureExecution,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
   CantripSpellAccess,
@@ -3370,6 +3371,26 @@ type ChosenDamageResistanceSpellInvocationShape = {
 };
 export type ChosenDamageResistanceSpellInvocation =
   CanonicalAuthoredSpellInvocation<ChosenDamageResistanceSpellInvocationShape>;
+type SpellEmanationAuraSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "spellEmanationAura";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly originRole: SpellEmanationAuraSpellProcedureExecution["originRole"];
+  readonly targeting: {
+    readonly kind: "selfOriginEmanation";
+    readonly radiusFeet: MovementFeet;
+  };
+  readonly memberGrants: SpellEmanationAuraSpellProcedureExecution["memberGrants"];
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "concentration" }
+  > & { readonly durationTicks: ElapsedTimeTicks };
+  readonly rangeFeet: MovementFeet;
+};
+export type SpellEmanationAuraSpellInvocation =
+  CanonicalAuthoredSpellInvocation<SpellEmanationAuraSpellInvocationShape>;
 type DirectConditionRemovalSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4026,6 +4047,7 @@ type SupportedSpellInvocationShape =
   | SpellHostedWeaponAttackInvocation
   | WeaponAttackOverrideSpellInvocation
   | ChosenDamageResistanceSpellInvocation
+  | SpellEmanationAuraSpellInvocation
   | DamageReductionSpellInvocation
   | LinkedDefenseResistanceDamageShareSpellInvocation
   | TemporaryAbilityCheckRollModeSpellInvocation
@@ -4737,6 +4759,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "conditionRemovalProtection"
       | "spellDamageZeroHitPointProtection"
       | "chosenDamageResistance"
+      | "spellEmanationAura"
       | "conditionImmunityAndTurnStartTemporaryHitPoints"
       | "selfTransformationMode"
       | "scalarBuff"
@@ -7934,6 +7957,34 @@ export type BattleUnitFeatureTargetSpatialFactRequest =
       >,
       "targetId"
     >;
+/**
+ * The saving throw an attacker makes after hitting a member of a spell's
+ * aura with a melee attack roll (Holy Aura): the attacker is its one target,
+ * against the aura's caster's spell save DC.
+ */
+export type BattleEmanationAuraMeleeHitSavingThrowOutcomeHole = {
+  readonly kind: "savingThrowOutcome";
+  /** The spell whose aura gives the saving throw, and its caster. */
+  readonly auraRef: BattleProcedureExecutionRef;
+  readonly auraOriginId: CombatantId;
+} & Pick<
+  BattleUnitFeatureSavingThrowOutcomeHole,
+  | "holeInstanceKey"
+  | "holeId"
+  | "label"
+  | "ability"
+  | "dc"
+  | "targetIds"
+  | "targetRollModes"
+  | "targetBonuses"
+  | "targetAutomaticFailures"
+  | "relationshipFactRequest"
+  | "d20TestNaturalOneRerolls"
+  | "heroicInspirationRerolls"
+  | "failedSavingThrowRerolls"
+  | "bardicInspirationDice"
+  | "d20TestFeatureDice"
+>;
 export type BattleUnitFeatureRollHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "rolledDice" }
@@ -8353,6 +8404,7 @@ export const BATTLE_START_TURN_OCCURRENCE_KINDS = [
   "statBlockRecharge",
   "turnStartTemporaryHitPoints",
   "turnStartHeroicInspiration",
+  "spellAuraTurnStartHealing",
   "conditionTurnStartDamage",
   "spellTurnStartDamageAndSave",
   "persistentAreaSourceTurnTranslation",
@@ -8739,6 +8791,7 @@ export type BattleHole =
   | BattleDirectedRepositionPersistentAreaSaveDamageRollHole
   | BattleProtectionRelevantEffectSavingThrowOutcomeHole
   | BattleUnitFeatureSavingThrowOutcomeHole
+  | BattleEmanationAuraMeleeHitSavingThrowOutcomeHole
   | BattleUnitFeatureRollHole
   | BattleUnitFeatureDecisionHole
   | BattleHeroicInspirationDamageDieDecisionHole

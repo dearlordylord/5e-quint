@@ -418,6 +418,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "conditionRemovalProtection",
   "spellDamageZeroHitPointProtection",
   "chosenDamageResistance",
+  "spellEmanationAura",
   "compositeTargetBuffWithAftermath",
   "directConditionRemoval",
   "weaponDamageRider",

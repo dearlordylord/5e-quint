@@ -1,10 +1,13 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura
 //
 // The table reports which creatures besides its origin benefit from an
-// Emanation aura. The battle has no positions, so the table, which knows where
+// Emanation aura, and its origin too when a spell lets its caster choose
+// itself (Holy Aura). The battle has no positions, so the table, which knows where
 // each creature is, who is whose ally and which aura a creature in several
 // chose, reports the members whenever they change; each save reads the members
 // last reported (ASSUMPTIONS A97).
@@ -23,6 +26,7 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import {
   battleEmanationAura,
+  emanationAuraOriginReportable,
   type BattleEmanationAuraOccurrence,
 } from "./emanation-aura-membership.ts";
 import { emanationAuraMembersAfterReport } from "./emanation-aura.ts";
@@ -72,11 +76,12 @@ function memberIdsIssue(
   const { memberIds, originId } = input.subject;
   if (
     new Set(memberIds).size !== memberIds.length ||
-    memberIds.includes(originId)
+    (memberIds.includes(originId) && !emanationAuraOriginReportable(aura))
   ) {
     return {
       reason: "unsupportedActOption",
-      message: "Report each member of an aura once, without its origin.",
+      message:
+        "Report each member of an aura once, without its origin unless it chose itself.",
     };
   }
   const unaffected = unaffectedMemberIssue(aura, memberIds);

@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ROLL_MODE_COLLECTOR
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE BATTLE.ATTACK.PRONE_ATTACKER_ROLL_MODE BATTLE.ATTACK.CONDITION_ROLL_MODE BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.grappler
@@ -51,6 +53,7 @@ import {
   ongoingFeatureProfileForSourceKey,
 } from "./creature-state-queries.ts";
 import { hasDodgeBenefit } from "./dodge-benefit.ts";
+import { emanationAuraImposesAttackRollDisadvantage } from "./emanation-aura-membership.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
 import { combatantD20AbilityScore } from "./druid-wild-shape.ts";
 import { combatantHasGrapplerSupportProfile } from "./grappler-support-profile.ts";
@@ -96,6 +99,7 @@ const ATTACK_ROLL_MODE_SOURCES = [
   "longRange",
   "rangedCloseCombat",
   "outlinedObject",
+  "emanationAura",
 ] as const;
 export type AttackRollModeSource = (typeof ATTACK_ROLL_MODE_SOURCES)[number];
 
@@ -316,6 +320,16 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
             facts.target.kind === "object" &&
             outline.objectId === facts.target.objectId,
         ),
+    ),
+  emanationAura: (facts) =>
+    forCreatureTarget(facts, (target) =>
+      disadvantageIf(
+        emanationAuraImposesAttackRollDisadvantage(
+          facts.state,
+          target.combatantId,
+          facts.attackerId,
+        ),
+      ),
     ),
 } as const satisfies Record<AttackRollModeSource, SourceContributions>;
 

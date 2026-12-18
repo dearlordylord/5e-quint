@@ -9,15 +9,12 @@ import {
   combatantId,
   discoverBattleActs,
   snapshotBattle,
-  type BattleHole,
   type BattleRuntimeSession,
   type BattleSubject,
-  type CombatantId,
 } from "@dnd/battle-runtime";
 import {
   ordinaryMovementPath,
   resolveBattleRuntimeSubject,
-  type BattleRuntimeResolutionResult,
 } from "@dnd/battle-runtime/consumer-protocol";
 import { unitId } from "@dnd/shared/game-facts";
 import { movementFeet } from "@dnd/shared/types";
@@ -32,6 +29,9 @@ import {
   requireHoleFromList,
   savingThrowOutcomeFill,
   spellSlotActForProcedure,
+  resolvedRuntimeSubject,
+  runtimeResolutionHole,
+  withEmanationAuraMembers,
 } from "./sdk-integration.test-support.ts";
 
 const clericId = combatantId("combatant:spirit-guardians-cleric");
@@ -61,43 +61,6 @@ function spiritGuardiansBattle(): BattleRuntimeSession {
   });
 }
 
-function resolved(
-  session: BattleRuntimeSession,
-  subject: BattleSubject,
-  fills: Parameters<typeof resolveBattleRuntimeSubject>[0]["fills"],
-): BattleRuntimeSession {
-  const result = resolveBattleRuntimeSubject({ session, subject, fills });
-  if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
-  return result.session;
-}
-
-function hole<K extends BattleHole["kind"]>(
-  result: BattleRuntimeResolutionResult,
-  kind: K,
-): Extract<BattleHole, { readonly kind: K }> {
-  if (result.tag !== "needsHoles" || result.envelope.frontier.kind !== "holes")
-    throw new Error(`Expected ${kind} Battle hole, got ${result.tag}.`);
-  return requireHoleFromList(result.envelope.frontier.holes, kind);
-}
-
-function withMembers(
-  session: BattleRuntimeSession,
-  memberIds: readonly CombatantId[],
-): BattleRuntimeSession {
-  const act = discoverBattleActs(session).find(
-    (candidate) =>
-      candidate.subject.tag === "runtimeCommand" &&
-      candidate.subject.command === "reportEmanationAuraMembers" &&
-      candidate.subject.originId === clericId,
-  );
-  if (
-    act?.subject.tag !== "runtimeCommand" ||
-    act.subject.command !== "reportEmanationAuraMembers"
-  )
-    throw new Error("Expected the Emanation's member report.");
-  return resolved(session, { ...act.subject, memberIds: [...memberIds] }, []);
-}
-
 test("a level 5 Cleric's Spirit Guardians damages a reported enemy as it enters and doubles what its movement costs", () => {
   const session = spiritGuardiansBattle();
   const act = spellSlotActForProcedure(
@@ -116,7 +79,7 @@ test("a level 5 Cleric's Spirit Guardians damages a reported enemy as it enters 
       unaffectedCreatureIds: [],
     },
   };
-  const damageType = hole(
+  const damageType = runtimeResolutionHole(
     resolveBattleRuntimeSubject({
       session,
       subject: act.subject,
@@ -124,11 +87,11 @@ test("a level 5 Cleric's Spirit Guardians damages a reported enemy as it enters 
     }),
     "damageTypeChoice",
   );
-  const cast = resolved(session, act.subject, [
+  const cast = resolvedRuntimeSubject(session, act.subject, [
     areaFill,
     { kind: "damageTypeChoice", holeId: damageType.holeId, value: "radiant" },
   ]);
-  const inside = withMembers(cast, [fighterId]);
+  const inside = withEmanationAuraMembers(cast, clericId, [fighterId]);
   expect(snapshotBattle(inside.state).emanationAuras).toEqual([
     expect.objectContaining({ originId: clericId, memberIds: [fighterId] }),
   ]);
@@ -150,14 +113,14 @@ test("a level 5 Cleric's Spirit Guardians damages a reported enemy as it enters 
       effectRef: effect.effectRef,
     },
   };
-  const save = hole(
+  const save = runtimeResolutionHole(
     resolveBattleRuntimeSubject({ session: inside, subject, fills: [] }),
     "savingThrowOutcome",
   );
   const saveFill = savingThrowOutcomeFill(save, [
     { targetId: fighterId, succeeded: false, withoutRoll: true },
   ]);
-  const damage = hole(
+  const damage = runtimeResolutionHole(
     resolveBattleRuntimeSubject({
       session: inside,
       subject,
@@ -166,7 +129,7 @@ test("a level 5 Cleric's Spirit Guardians damages a reported enemy as it enters 
     "rolledDice",
   );
   const hpBefore = Number(requireCombatant(inside.state, fighterId).hp);
-  const damaged = resolved(inside, subject, [
+  const damaged = resolvedRuntimeSubject(inside, subject, [
     saveFill,
     damageRollFillWithGroups(damage, [[5, 5, 5]]),
   ]);
@@ -174,7 +137,7 @@ test("a level 5 Cleric's Spirit Guardians damages a reported enemy as it enters 
     hpBefore - 15,
   );
 
-  const fighterTurn = resolved(
+  const fighterTurn = resolvedRuntimeSubject(
     damaged,
     { tag: "runtimeCommand", command: "endTurn", actorId: clericId },
     [],

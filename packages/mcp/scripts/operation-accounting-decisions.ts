@@ -3081,6 +3081,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    spellEmanationAura: account(
+      "dispatch",
+      "spellEmanationAura",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     spellHostedWeaponAttack: account(
       "dispatch",
       "spellHostedWeaponAttack",
@@ -3788,6 +3797,15 @@ export const OPERATION_ACCOUNTING = {
     spellCreatedHeldObjectReEvoke: account(
       "operation",
       "follow-up:spellCreatedHeldObjectReEvoke",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    spellEmanationAura: account(
+      "operation",
+      "cast:spellEmanationAura",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
