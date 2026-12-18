@@ -4,23 +4,33 @@
 // Conjure Minor Elementals' extra damage) is a damage roll of that spell: the
 // attack's damage roll offers a feature's spell damage roll modifier on it
 // until one of the casting's rolls takes it (ASSUMPTIONS.md A95).
+import { statBlockId } from "@dnd/shared/game-facts";
 import type { DamageType } from "@dnd/shared/types";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
+  admitSelectedWeaponMasteryForCharacterSeed,
   attackDamageSpellUseHoles,
   attackExecutionSelectionForSubjectForTest,
+  attackTargetSpatialFact,
   battleFrontierInterruptDecisionForState,
   battleResolutionHolesForTest,
   characterAttackSubjectForTest,
+  greataxeWeaponMasterySelections,
   interruptDecisionFill,
+  masteryCleaveUnitRefs,
   movementFill,
   opportunityAttackProcedureSelectionForTest,
   reactionChoiceWithSubject,
+  statBlockCatalog,
+  targetFill,
+  testGreataxeAttack,
   triggeredUseDecisionFill,
+  unitFeatureDecisionFill,
 } from "./battle-runtime.test-support.ts";
 import type {
   BattleFill,
@@ -33,8 +43,9 @@ import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   ELEMENTAL_AFFINITY_CLASS_LEVELS,
   elementalAffinityUnitRef,
+  syntheticElementalAffinityRecord,
 } from "./elemental-affinity.test-support.ts";
-import { BattleHoleSchema, type CombatantId } from "./index.ts";
+import { BattleHoleSchema, combatantId, type CombatantId } from "./index.ts";
 import {
   searingSmiteUnitId,
   spellCasterId,
@@ -42,6 +53,7 @@ import {
   trueStrikeUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
+  attackDamageDispositionFill,
   attackRollFill,
   attackTargetFill,
   damageRollFillWithGroups,
@@ -51,7 +63,10 @@ import {
   zeroAbilityWeaponAttack,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
-import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  bonusSpellAct,
+  spellAct,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   decodeSpellRecordForTest,
   spellRecord,
@@ -69,6 +84,8 @@ const TARGET_HP = 60;
 /** Charisma 16: the modifier is +3. */
 const CHARISMA_MODIFIER = 3;
 const CONJURE_MINOR_ELEMENTALS_ID = "conjure_minor_elementals";
+const HUNTERS_MARK_ID = "hunters_mark";
+const SECOND_TARGET_ID = combatantId("unit-profile-modifier-second-target");
 
 type RolledDiceHole = Extract<BattleHole, { readonly kind: "rolledDice" }>;
 type RolledDiceFill = Extract<BattleFill, { readonly kind: "rolledDice" }>;
@@ -156,8 +173,11 @@ function affinityBattle(
   });
 }
 
-/** Casts Conjure Minor Elementals, the table reports the target in it. */
-function withElementals(session: BattleRuntimeSession): BattleState {
+/** Casts Conjure Minor Elementals, the table reports the members in it. */
+function withElementals(
+  session: BattleRuntimeSession,
+  memberIds: readonly CombatantId[] = [spellTargetId],
+): BattleState {
   const act = spellAct({
     session: battleRuntimeSessionForTest(session),
     spellId: CONJURE_MINOR_ELEMENTALS_ID,
@@ -181,7 +201,7 @@ function withElementals(session: BattleRuntimeSession): BattleState {
       command: "reportEmanationAuraMembers",
       originId: spellCasterId,
       auraRef: aura.auraRef,
-      memberIds: [spellTargetId],
+      memberIds,
     },
     fills: [],
   });
@@ -256,6 +276,125 @@ function smiteHit(
     smiteRef: smiteOffer.useRef,
     resolve: (damageRoll: RolledDiceFill) => run([...fills, damageRoll]),
   };
+}
+
+/**
+ * A Sorcerer 6 (Charisma 16) with a synthetic Force Elemental Affinity, a
+ * Longsword and Hunter's Mark, facing a Cat (which one Longsword hit drops)
+ * and a second target.
+ */
+function markBattle(): BattleRuntimeSession {
+  return spellBattle({
+    preparedSpells: [spellRecord(HUNTERS_MARK_ID)],
+    spellSlots: [{ spellLevel: 1, count: 1 }],
+    casterClassLevels: ELEMENTAL_AFFINITY_CLASS_LEVELS,
+    casterSpellcastingSourceClassName: "sorcerer",
+    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    casterUnitRefs: [
+      elementalAffinityUnitRef(
+        "force",
+        syntheticElementalAffinityRecord("force"),
+      ),
+    ],
+    casterWeaponProficiencies: [
+      { kind: "weapon_category", category: "martial" },
+    ],
+    attack: zeroAbilityWeaponAttack("weapon_longsword"),
+    targetStatBlock: assertStatBlockForTest(
+      statBlockCatalog,
+      statBlockId("stat_block_cat"),
+    ),
+    extraTargetIds: [SECOND_TARGET_ID],
+    extraTargetHp: TARGET_HP,
+    extraTargetMaxHp: TARGET_HP,
+  });
+}
+
+/** The caster's hit with its weapon on the target, up to the damage roll. */
+function weaponHit(
+  session: BattleRuntimeSession,
+  state: BattleState,
+  targetId: CombatantId,
+  weaponName = "Longsword",
+) {
+  const subject = weaponAttackSubject(
+    battleRuntimeSessionForTest({ ...session, state }),
+    weaponName,
+  );
+  const run = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({ state, subject, fills });
+  const target = attackTargetFill(
+    requireResultHole(run([]), "targetChoice"),
+    spellCasterId,
+    targetId,
+  );
+  const roll = attackRollFill(requireResultHole(run([target]), "attackRoll"), {
+    total: 25,
+    naturalD20: 10,
+  });
+  return { subject, run, fills: [target, roll] as const };
+}
+
+/** Casts or moves Hunter's Mark onto the target with the caster's Bonus Action. */
+function markOn(
+  session: BattleRuntimeSession,
+  state: BattleState,
+  targetId: CombatantId,
+): BattleState {
+  const act = bonusSpellAct({
+    session: battleRuntimeSessionForTest({ ...session, state }),
+    spellId: HUNTERS_MARK_ID,
+  });
+  const hole = act.initialHoles.find(
+    (candidate) => candidate.kind === "targetChoice",
+  );
+  if (hole === undefined) throw new Error("Expected the mark's target.");
+  const marked = resolveBattleSubject({
+    state,
+    subject: act.subject,
+    fills: [targetFill(hole, targetId)],
+  });
+  if (marked.tag !== "resolved") throw new Error(JSON.stringify(marked));
+  return marked.state;
+}
+
+/**
+ * Hunter's Mark's hit that drops the Cat, taking the modifier on the mark's
+ * roll or not, then the mark moved to the second target on the caster's next
+ * turn: that target's hit's damage roll.
+ */
+function movedMarkHit(takeModifier: boolean) {
+  const session = markBattle();
+  const marked = markOn(session, session.state, spellTargetId);
+  const hit = weaponHit(session, marked, spellTargetId);
+  const damage = requireResultHole(hit.run(hit.fills), "rolledDice");
+  const options = offeredModifiers(damage);
+  // The Longsword's roll is group 0, the mark's 1d6 Force group 1.
+  expect(options.map((option) => option.groupIndex)).toEqual([1]);
+  const roll = damageRollFillWithGroups(damage, [[5], [1]]);
+  const damageFills = [
+    ...hit.fills,
+    takeModifier ? withModifiers(roll, options) : roll,
+  ];
+  // The Cat drops: the hit kills it rather than knocking it out.
+  const disposition = attackDamageDispositionFill(
+    requireResultHole(hit.run(damageFills), "attackDamageDisposition"),
+    { kind: "ordinaryDamage" },
+  );
+  const dropped = hit.run([...damageFills, disposition]);
+  if (dropped.tag !== "resolved") throw new Error(JSON.stringify(dropped));
+  expect(hpOf(dropped.state, spellTargetId)).toBe(0);
+  const moved = markOn(
+    session,
+    turnOf(dropped.state, spellCasterId),
+    SECOND_TARGET_ID,
+  );
+  const next = weaponHit(session, moved, SECOND_TARGET_ID);
+  return requireResultHole(next.run(next.fills), "rolledDice");
+}
+
+function damageGroupCount(hole: RolledDiceHole): number {
+  return "damageDice" in hole ? hole.damageDice.groups.length : 0;
 }
 
 describe("battle runtime: the modifier on a spell's damage added to a weapon attack", () => {
@@ -538,5 +677,134 @@ describe("battle runtime: the modifier on a spell's damage added to a weapon att
     expect(Schema.decodeUnknownSync(BattleHoleSchema)(encoded)).toEqual(
       hit.damage,
     );
+  });
+
+  test("a moved Hunter's Mark keeps its casting: once a roll took it, the new target's hits offer none", () => {
+    const damage = movedMarkHit(true);
+    expect(damageGroupCount(damage)).toBe(2);
+    expect(offeredModifiers(damage)).toEqual([]);
+  });
+
+  test("a moved Hunter's Mark offers it on the new target when no roll took it", () => {
+    const damage = movedMarkHit(false);
+    expect(offeredModifiers(damage)).toEqual([
+      expect.objectContaining({ groupIndex: 1, ability: "cha" }),
+    ]);
+  });
+
+  test("a Cleave hit offers it on the Emanation's roll and records it", () => {
+    const session = spellBattle({
+      preparedSpells: [decodeSpellRecordForTest(conjureMinorElementalsInput)],
+      spellSlots: [{ spellLevel: 4, count: 1 }],
+      casterClassLevels: ELEMENTAL_AFFINITY_CLASS_LEVELS,
+      casterSpellcastingSourceClassName: "sorcerer",
+      // Strength 13 or more: the Heavy Greataxe has no Disadvantage.
+      casterD20Statistics: testCharacterD20Statistics({ str: 16, cha: 16 }),
+      casterUnitRefs: [
+        elementalAffinityUnitRef("fire"),
+        ...masteryCleaveUnitRefs(),
+      ],
+      casterWeaponMasteries: greataxeWeaponMasterySelections(),
+      casterWeaponProficiencies: [
+        { kind: "weapon_category", category: "martial" },
+      ],
+      attack: admitSelectedWeaponMasteryForCharacterSeed(
+        testGreataxeAttack(),
+        greataxeWeaponMasterySelections(),
+      ),
+      targetHp: TARGET_HP,
+      targetMaxHp: TARGET_HP,
+      extraTargetIds: [SECOND_TARGET_ID],
+      extraTargetHp: TARGET_HP,
+      extraTargetMaxHp: TARGET_HP,
+    });
+    const state = turnOf(
+      withElementals(session, [spellTargetId, SECOND_TARGET_ID]),
+      spellCasterId,
+    );
+    const hit = weaponHit(session, state, spellTargetId, "Greataxe");
+    const firstType = damageTypeFill(hit.run(hit.fills), "fire");
+    const firstDamage = requireResultHole(
+      hit.run([...hit.fills, firstType]),
+      "rolledDice",
+    );
+    // The first hit's roll leaves the casting's modifier unused.
+    const firstFills = [
+      ...hit.fills,
+      firstType,
+      damageRollFillWithGroups(firstDamage, [[6], [3, 3]]),
+    ];
+    const cleave = requireResultHole(
+      hit.run(firstFills),
+      "unitFeatureDecision",
+    );
+    const used = [...firstFills, unitFeatureDecisionFill(cleave, "use")];
+    const cleaveTarget = targetFill(
+      requireResultHole(hit.run(used), "targetChoice"),
+      SECOND_TARGET_ID,
+      [
+        attackTargetSpatialFact(
+          spellCasterId,
+          SECOND_TARGET_ID,
+          attackExecutionSelectionForSubjectForTest(hit.subject),
+        ),
+        {
+          kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
+          attackerId: spellCasterId,
+          firstTargetId: spellTargetId,
+          secondTargetId: SECOND_TARGET_ID,
+        },
+      ],
+    );
+    const cleaveRoll = attackRollFill(
+      requireResultHole(hit.run([...used, cleaveTarget]), "attackRoll"),
+      { total: 25, naturalD20: 10 },
+    );
+    const cleaveFills = [...used, cleaveTarget, cleaveRoll];
+    const afterCleaveHit = hit.run(cleaveFills);
+    const cleaveType =
+      afterCleaveHit.tag === "needsHoles" &&
+      battleResolutionHolesForTest(afterCleaveHit).some(
+        (candidate) => candidate.kind === "damageTypeChoice",
+      )
+        ? [damageTypeFill(afterCleaveHit, "fire")]
+        : [];
+    const damage = requireResultHole(
+      hit.run([...cleaveFills, ...cleaveType]),
+      "rolledDice",
+    );
+    const options = offeredModifiers(damage);
+    // The Greataxe's roll is group 0, the Emanation's 2d8 group 1.
+    expect(options.map((option) => option.groupIndex)).toEqual([1]);
+    const resolved = hit.run([
+      ...cleaveFills,
+      ...cleaveType,
+      withModifiers(damageRollFillWithGroups(damage, [[6], [3, 3]]), options),
+    ]);
+    if (resolved.tag !== "resolved") throw new Error(JSON.stringify(resolved));
+    expect(hpOf(resolved.state, SECOND_TARGET_ID)).toBe(
+      TARGET_HP - 6 - 6 - CHARISMA_MODIFIER,
+    );
+    expect(castingsUsed(resolved.state)).toEqual([auraRefOf(state)]);
+  });
+
+  test("a smite's addition with a misnamed procedure doesn't decode as a kindless component", () => {
+    const session = affinityBattle();
+    const hit = smiteHit(session, session.state);
+    const encoded = Schema.encodeSync(BattleHoleSchema)(hit.damage);
+    // A typo in the smite's addition's procedure.
+    const misnamed = JSON.parse(
+      JSON.stringify(encoded).replace(
+        /"sourceProcedure":"(\w+)"/,
+        '"sourceProcedure":"$1Typo"',
+      ),
+    );
+    expect(JSON.stringify(misnamed)).toContain("Typo");
+    // No rider member takes it, so the hole doesn't decode as this attack's
+    // damage roll with the addition turned into a change to the weapon's own
+    // damage.
+    expect(
+      Schema.decodeUnknownSync(BattleHoleSchema)(misnamed),
+    ).not.toHaveProperty("spellWeaponDamageRiders");
   });
 });

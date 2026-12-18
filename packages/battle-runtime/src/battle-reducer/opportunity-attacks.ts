@@ -117,7 +117,6 @@ import { stateWithAttackSpellDamageRollAbilityModifierUses } from "./attack-spel
 import { parseAttackRollRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import {
   attackOutcomeFactsForAttack,
-  attackDamageComponents,
   attackGrantForHostSubject,
   CREATURE_ATTACK_TARGET,
   eligibleAttackDamageRiders,
@@ -1543,14 +1542,7 @@ function resolveReactionAttackRolledDamage(
     // The casting of each spell roll the damage took a modifier on uses it.
     preConsumptionState: stateWithAttackSpellDamageRollAbilityModifierUses(
       attackRolledState,
-      attackDamageComponents(
-        input.attack,
-        input.critical,
-        input.effectiveAttackRoll,
-        input.hitDamageRiders,
-        input.spellWeaponDamageRiders,
-        input.spellTargetDamageRiders,
-      ),
+      damageValidation.success.components,
       input.damageRoll,
     ),
     attacker: input.context.reactor,

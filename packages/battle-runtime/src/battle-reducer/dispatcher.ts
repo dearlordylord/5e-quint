@@ -266,7 +266,6 @@ type OwnEffectEndingCommandSubject =
   | Parameters<typeof resolveEndConcentrationCommand>[0]["subject"]
   | Parameters<typeof resolveEndOngoingFeatureCommand>[0]["subject"];
 
-/** A creature ending its own Concentration or ongoing feature, with no action. */
 /**
  * The fills whose modifiers a cast records for its casting: a weapon attack's
  * damage roll the spell hosts (True Strike's) records its spell rolls' uses
@@ -278,6 +277,7 @@ function spellOwnDamageRollFills(
   return fills.filter((fill) => !answersWeaponAttackDamageRollHole(fill));
 }
 
+/** A creature ending its own Concentration or ongoing feature, with no action. */
 function isOwnEffectEndingCommandSubject(
   subject: BattleSubject,
 ): subject is OwnEffectEndingCommandSubject {
