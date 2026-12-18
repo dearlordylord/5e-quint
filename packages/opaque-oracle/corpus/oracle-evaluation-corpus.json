@@ -89,8 +89,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -314,8 +314,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -513,8 +513,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -718,8 +718,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -920,8 +920,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -1139,8 +1139,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -1367,8 +1367,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -1604,8 +1604,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -1867,8 +1867,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -2111,8 +2111,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -8537,12 +8537,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -15455,12 +15455,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -22000,12 +22000,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -28717,12 +28717,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -35127,12 +35127,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -41768,12 +41768,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -48411,12 +48411,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -55126,12 +55126,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -61921,12 +61921,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -68705,12 +68705,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [

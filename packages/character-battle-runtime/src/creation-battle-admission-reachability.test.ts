@@ -36,6 +36,8 @@ import {
   type PreferredSupportedFillOptionIdsBySource,
 } from "@dnd/character-creation-runtime/test-support";
 
+import { admitWeaponDefinition } from "@dnd/battle-runtime/weapon-definition-admission";
+
 import { characterBattleSupportAdmission } from "./battle-support-profiles.ts";
 
 /**
@@ -196,6 +198,25 @@ describe("creation → battle admission reachability join", () => {
       ).toMatchObject({ _tag: "Success" });
     },
   );
+
+  test("creation offers the mastery of every published weapon whose mastery Battle runs", () => {
+    const battleMasteryWeaponUnitIds = unitLibrary
+      .listUnits()
+      .flatMap((unit) => {
+        if (unit.kind !== "weapon") return [];
+        const admission = admitWeaponDefinition({
+          weapon: unit,
+          unitCatalog: unitLibrary,
+        });
+        return admission.tag === "admitted" &&
+          admission.masterySupport === "supported"
+          ? [unit.id]
+          : [];
+      });
+    expect([...PHASE1_WEAPON_MASTERY_UNIT_IDS].sort()).toEqual(
+      [...battleMasteryWeaponUnitIds].sort(),
+    );
+  });
 
   test("every manifest species finalizes to a build battle admission accepts", () => {
     const failures: ReachabilityFailure[] = [];
