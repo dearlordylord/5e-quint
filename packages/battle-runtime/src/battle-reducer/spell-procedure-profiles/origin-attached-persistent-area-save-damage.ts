@@ -268,10 +268,10 @@ function isOriginAttachedSpeedOperation(
 function isOriginAttachedDamageAmount(
   amount: OriginAttachedPersistentAreaDamageAmount,
 ): boolean {
+  if (amount.kind !== "linear_per_level") return false;
   const perLevel = amount.perLevel;
   if (perLevel === undefined) return false;
   return (
-    amount.kind === "linear_per_level" &&
     amount.axis === "slot" &&
     amount.startingAtLevel === ORIGIN_ATTACHED_PERSISTENT_AREA_LEVEL &&
     amount.base.dice === ORIGIN_ATTACHED_PERSISTENT_AREA_BASE_DAMAGE_DICE &&

@@ -2,10 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
-import {
-  battleCreatureWithActiveEffects,
-  givesCondition,
-} from "../active-effect/condition-ledger.ts";
+import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { conditionsEndedOnOngoingFeatureEntry } from "./ongoing-feature-augment.ts";
 import { battleAfterEndingConditionContributions } from "./spell-condition-effects-helpers.ts";
