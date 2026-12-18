@@ -72,6 +72,7 @@ import {
 import { battleMechanicalFrontier } from "./battle-mechanical-frontier.ts";
 import { TRANSMUTED_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-transmuted-facts.ts";
 import type { BattleSpellDamageRollAbilityModifierOption } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
+import { EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE } from "./battle-reducer/spell-reroll-issues.ts";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import { requireResolved } from "./battle-runtime.test-support.ts";
@@ -1637,6 +1638,23 @@ describe("battle runtime: spell damage roll modifiers against an object", () => 
         "A spell damage roll ability modifier can be added to only one damage roll, once.",
     });
   });
+
+  test("rejects an Empowered Spell reroll on the object's damage roll", () => {
+    const { hole, resolve } = fireBoltAtObject();
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, [[5, 5]]),
+        spellDamageReroll: {
+          kind: "reroll",
+          effectKind: "damage_dice_reroll",
+          dice: [{ original: DieRollResult(5), replacement: DieRollResult(9) }],
+        },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
+    });
+  });
 });
 
 /**
@@ -1698,7 +1716,81 @@ function magicMissileDamageRoll() {
   return { hole, resolve };
 }
 
+/**
+ * A Wizard 10 Evoker's readied Magic Missile, released on the target's turn
+ * with two darts at the target, up to the release's damage roll hole.
+ */
+function readiedMagicMissileDamageRoll() {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(magicMissileUnitId)],
+    spellSlots: [{ spellLevel: 1, count: 1 }],
+    ...evokerCaster(),
+    targetHp: AREA_TARGET_HP,
+    targetMaxHp: AREA_TARGET_HP,
+  });
+  const act = spellAct({ session, spellId: magicMissileUnitId, slotLevel: 1 });
+  const readied = requireResolved(
+    resolveBattleSubject({
+      state: session.state,
+      subject: { ...act.subject, mode: { tag: "ready", trigger: "attackHit" } },
+      fills: [],
+    }),
+  ).state;
+  const targetTurn = requireResolved(
+    endTurn({ state: readied, actorId: spellCasterId }),
+  ).state;
+  const release: BattleSubject = {
+    tag: "runtimeCommand",
+    actorId: spellTargetId,
+    command: "releaseReadiedSpell",
+    readiedSpellCasterId: spellCasterId,
+    procedureRef: act.subject.procedureRef,
+  };
+  const allocationHole = requireResultHole(
+    resolveBattleSubject({ state: targetTurn, subject: release, fills: [] }),
+    "spellTargetAllocation",
+  );
+  const fills: readonly BattleFill[] = [
+    {
+      kind: "spellTargetAllocation",
+      holeId: allocationHole.holeId,
+      value: { allocations: [{ targetId: spellTargetId, count: 3 }] },
+      spatialFacts: [
+        {
+          kind: "spellTarget",
+          casterId: spellCasterId,
+          targetId: spellTargetId,
+          sourceProcedureRef: act.subject.procedureRef,
+        },
+      ],
+    },
+  ];
+  const hole = requireResultHole(
+    resolveBattleSubject({ state: targetTurn, subject: release, fills }),
+    "rolledDice",
+  );
+  const resolve = (damageRoll: Extract<BattleFill, { kind: "rolledDice" }>) =>
+    resolveBattleSubject({
+      state: targetTurn,
+      subject: release,
+      fills: [...fills, damageRoll],
+    });
+  return { hole, resolve };
+}
+
 describe("battle runtime: Empowered Evocation on Magic Missile", () => {
+  test("adds the modifier once to a readied Magic Missile's released darts", () => {
+    const { hole, resolve } = readiedMagicMissileDamageRoll();
+    const [option, ...others] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    const result = resolve(
+      withChosenModifier(damageRollFillWithGroups(hole, [[1, 2, 3]]), option),
+    );
+    // Three darts: 1 + 1, 2 + 1 and 3 + 1, plus Intelligence +4 once.
+    expect(hpAfter(result, spellTargetId)).toBe(AREA_TARGET_HP - 13);
+  });
+
   test("offers the Intelligence modifier on each target's darts", () => {
     const { hole } = magicMissileDamageRoll();
     expect(offeredModifiers(hole)).toEqual([

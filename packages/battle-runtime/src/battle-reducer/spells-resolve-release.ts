@@ -4,6 +4,7 @@ import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources
 import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
 // Held-light, rider, ready, and release spell resolution extracted from spells-resolve.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spell-created-held-object spell.invocation-glyph-stored-summon-object-placement
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-dancing-lights-movable-dim-light
@@ -35,18 +36,12 @@ import { attackRollIsCriticalHit } from "./attack-resolution.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
-import {
-  spellAttackRerollUnsupportedIssue,
-  spellDamageRerollUnsupportedIssue,
-} from "./spell-reroll-issues.ts";
+import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 import {
   spellAttackDamageRollAbilityModifierOptions,
-  spellAttackDamageRollOptionsResolution,
+  spellAttackDamageWithRollOptionsWithoutReroll,
 } from "./spell-attack-damage-roll-options.ts";
-import {
-  spellDamageWithRollAbilityModifiers,
-  withSpellDamageRollAbilityModifierOptions,
-} from "./spell-damage-roll-ability-modifier.ts";
+import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import { battleMovableLightId, type CombatantId } from "../identity.ts";
 import {
@@ -1638,26 +1633,22 @@ function prepareTargetedSpellDamageWithRoll(
   }
   /* v8 ignore stop -- @preserve */
   // The release offers no Empowered Spell reroll, so it rejects one.
-  const abilityModifierAdditions = spellAttackDamageRollOptionsResolution({
-    empoweredRerollIssue: spellDamageRerollUnsupportedIssue(input.damageRoll),
-    caster: input.input.state.combatants.get(input.input.subject.actorId),
-    invocation: input.invocation,
-    damageRoll: input.damageRoll,
-  });
-  if (abilityModifierAdditions.tag === "invalid") {
+  const withRollOptions = spellAttackDamageWithRollOptionsWithoutReroll(
+    input.input.state.combatants.get(input.input.subject.actorId),
+    input.invocation,
+    input.damageRoll,
+  );
+  if (withRollOptions.tag === "invalid") {
     return {
       tag: "result",
       result: invalidResult(
         input.input.state,
         "invalidFill",
-        abilityModifierAdditions.message,
+        withRollOptions.message,
       ),
     };
   }
-  const invocation = spellDamageWithRollAbilityModifiers(
-    input.invocation,
-    abilityModifierAdditions.additions,
-  );
+  const invocation = withRollOptions.invocation;
   const spellDamageByType = spellDamageByTypeForTarget(
     input.target,
     invocation,

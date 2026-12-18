@@ -8981,9 +8981,15 @@
         "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts"
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
+        "packages/battle-runtime/src/battle-reducer/save-gated-damage-roll-options.ts",
+        "packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-object-target.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-prepared-slot.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts"
       ],
-      "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll, any roll of an area save spell, one attack of a sequence or chain, or Ice Knife's attack or burst roll. The fill names the procedure and roll group it takes; a later roll of the same cast no longer offers a modifier an earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+      "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same cast no longer offers a modifier an earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
       "taskRefs": [
         "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER",
         "GH965-EMPOWERED-EVOCATION-DAMAGE-ROLL-MODIFIER"
@@ -9001,6 +9007,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/wizard-empowered-evocation-sdk.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
         }
       ]
     },
@@ -36152,9 +36162,15 @@
             "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts"
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
+            "packages/battle-runtime/src/battle-reducer/save-gated-damage-roll-options.ts",
+            "packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-object-target.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-prepared-slot.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts"
           ],
-          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll, any roll of an area save spell, one attack of a sequence or chain, or Ice Knife's attack or burst roll. The fill names the procedure and roll group it takes; a later roll of the same cast no longer offers a modifier an earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same cast no longer offers a modifier an earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
           "taskRefs": [
             "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER",
             "GH965-EMPOWERED-EVOCATION-DAMAGE-ROLL-MODIFIER"
@@ -36172,6 +36188,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/wizard-empowered-evocation-sdk.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
             }
           ]
         }
@@ -37251,9 +37271,15 @@
             "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts"
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
+            "packages/battle-runtime/src/battle-reducer/save-gated-damage-roll-options.ts",
+            "packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-object-target.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-prepared-slot.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts"
           ],
-          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll, any roll of an area save spell, one attack of a sequence or chain, or Ice Knife's attack or burst roll. The fill names the procedure and roll group it takes; a later roll of the same cast no longer offers a modifier an earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same cast no longer offers a modifier an earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
           "taskRefs": [
             "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER",
             "GH965-EMPOWERED-EVOCATION-DAMAGE-ROLL-MODIFIER"
@@ -37271,6 +37297,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/wizard-empowered-evocation-sdk.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
             }
           ]
         }

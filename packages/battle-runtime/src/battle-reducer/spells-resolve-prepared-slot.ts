@@ -1,6 +1,7 @@
 import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources.ts";
 // Prepared-slot repeated-damage-allocation spell resolution extracted from spells-resolve.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { damageAmount as toDamageAmount } from "@dnd/shared/types";
@@ -874,10 +875,14 @@ function repeatedDamageAllocationAbilityModifierOptions(
     allocatedDamageDice.groups.map(() => invocation.damage.damageType),
   );
   // Every group deals the same damage type, so the label names the target.
-  const labeled = (options ?? []).map((option) => ({
-    ...option,
-    label: `${option.label} of the darts at ${allocatedDamageDice.groups[option.groupIndex]?.targetId ?? "their target"}`,
-  }));
+  const labeled = allocatedDamageDice.groups.flatMap((group, groupIndex) =>
+    (options ?? [])
+      .filter((option) => option.groupIndex === groupIndex)
+      .map((option) => ({
+        ...option,
+        label: `${option.label} of the darts at ${group.targetId}`,
+      })),
+  );
   return isReadonlyArrayNonEmpty(labeled) ? labeled : null;
 }
 
@@ -905,13 +910,8 @@ function repeatedDamageAllocationDamageRollResolution(input: {
   readonly invocation: RepeatedDamageAllocationInvocation;
   readonly damageRoll: BattleRolledDiceFill;
   readonly allocatedDamageDice: AllocatedDamageDice;
-}):
-  | { readonly tag: "invalid"; readonly message: string }
-  | {
-      readonly tag: "resolved";
-      readonly additions: readonly SpellDamageRollAbilityModifierAddition[];
-    } {
-  const additions = spellDamageRollAbilityModifierAdditionsResolution({
+}): ReturnType<typeof spellDamageRollAbilityModifierAdditionsResolution> {
+  return spellDamageRollAbilityModifierAdditionsResolution({
     offered:
       repeatedDamageAllocationAbilityModifierOptions(
         input.caster,
@@ -926,7 +926,4 @@ function repeatedDamageAllocationDamageRollResolution(input: {
         input.allocatedDamageDice,
       ),
   });
-  return additions.tag === "invalid"
-    ? additions
-    : { tag: "resolved", additions: additions.additions };
 }
