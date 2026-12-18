@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 227,
-    "covered": 211,
+    "total": 228,
+    "covered": 212,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 182,
+      "battle": 183,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 211,
+      "covered": 212,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 235,
+    "total": 236,
     "bySubject": {
       "battle-hole-family": 117,
       "battle-fill-kind": 73,
-      "battle-subject-kind": 45
+      "battle-subject-kind": 46
     },
     "byClassification": {
-      "semantic-frontier": 174,
+      "semantic-frontier": 175,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 61,
       "unsupported-dead-branch": 0
@@ -8418,6 +8418,31 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell aura gives the creatures the table reports in its Emanation, and its caster when the spell includes it, the spell's grants until Concentration ends: Resistance to a damage type, Hit Points regained by an ally that starts its turn there with 0 Hit Points, Advantage on saving throws, and Disadvantage on attack rolls against a member by an attacker that isn't one, and a saving throw for an attacker of a named creature type that hits a member with a melee attack roll, castings of one spell not combining"
+    },
+    {
+      "id": "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
+      "kind": "resource-sequencing",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.spell-slot-feature-use-exchange"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+      ],
+      "reason": "The QNT owner admits the exchange only on the character's own turn, not yet made that turn, with no uses of the feature left and an unexpended Spell Slot of the chosen level; it gives one use, expends the slot and marks the turn. Battle keeps the round of the character's turn it last made each exchange in, refuses other creatures' turns through the current-actor check, and offers one exchange for each Spell Slot level with an unexpended slot.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-slot-feature-use-exchange.ts",
+        "packages/battle-runtime/src/character-battle-resources.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 5: Wild Resurgence"
+      ],
+      "title": "A feature lets a character, once on each of its own turns and with no action, expend a Spell Slot to give itself one use of a feature that has no uses left"
     }
   ],
   "battleHoleFrontier": [
@@ -10817,6 +10842,18 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
+        "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"
+      ],
+      "followUpTaskIds": [],
+      "id": "runtimeSpellSlotForFeatureUseExchange",
+      "reason": "The admitted runtime command names the use-count resource's pool and the Spell Slot level. The owning transition expends the slot, gives one use and marks the character's turn, with no fills.",
+      "subject": "battle-subject-kind",
+      "subjectKind": "runtimeSpellSlotForFeatureUseExchange"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
         "BATTLE.ITEM.HELD_CHARGE_HEALING",
         "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"
       ],
@@ -12072,6 +12109,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
       "profileId": "spell.invocation-holy-aura-emanation-aura"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"],
+      "profileId": "unit-feature.spell-slot-feature-use-exchange"
     }
   ],
   "qntOwnerRoles": [
@@ -16581,6 +16622,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt is the covered obligation QNT owner for the once-per-own-turn no-action exchange of a Spell Slot for one use of a feature with no uses left, without importing authored Unit catalog rows.",
+      "obligationIds": ["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable focused examples for the Spell Slot for feature use exchange core.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18694,6 +18747,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-expenditure.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -25762,6 +25825,29 @@
         "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "all-block",
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pure-def",
+        "record",
+        "record-update"
+      ],
+      "obligationId": "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26215,6 +26301,7 @@
     "unit-feature.self-restoration-end-turn",
     "unit-feature.spell-concentration-damage-protection",
     "unit-feature.spell-damage-roll-ability-modifier",
+    "unit-feature.spell-slot-feature-use-exchange",
     "unit-feature.spell-slot-healing-caster-recovery",
     "unit-feature.spell-slot-healing-modifier",
     "unit-feature.stunning-strike",

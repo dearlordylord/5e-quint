@@ -12002,7 +12002,7 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "character-sheet.resource-exchange",
-          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state on the Character Sheet; it adds no battle action, second pool, or authored-identity dispatch.",
+          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state. Its own-turn exchange is carried onto the character's battle init as a pool reference and made by a no-action battle command; the Long Rest exchange stays on the Character Sheet. It adds no second pool or authored-identity dispatch.",
           "source": "unit-claim",
           "state": "recorded"
         },

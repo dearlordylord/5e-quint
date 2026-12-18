@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 198,
-      "numerator": 193,
+      "denominator": 199,
+      "numerator": 194,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 198,
-      "numerator": 187,
-      "percent": "94.4%"
+      "denominator": 199,
+      "numerator": 188,
+      "percent": "94.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 244,
-      "numerator": 219,
+      "denominator": 245,
+      "numerator": 220,
       "percent": "89.8%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 244,
-      "numerator": 242,
+      "denominator": 245,
+      "numerator": 243,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.8%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 198,
-      "numerator": 193,
+      "denominator": 199,
+      "numerator": 194,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 198,
-      "numerator": 193,
+      "denominator": 199,
+      "numerator": 194,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
@@ -9331,18 +9331,49 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-holy-aura.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.spell-slot-feature-use-exchange",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-slot-feature-use-exchange.ts",
+        "packages/battle-runtime/src/character-battle-resources.ts",
+        "packages/character-battle-runtime/src/battle-creature-init.ts"
+      ],
+      "sourceBoundary": "A typed Surface resource exchange on an earned class feature with no action cost, a Spell Slot spend, a gain of one expended use of a named use-count resource only when it has no unexpended uses, and a once-per-own-turn limit becomes a battle command on the character's own turn, one for each Spell Slot level with an unexpended slot. The other exchanges of the record stay on the Character Sheet.",
+      "taskRefs": [
+        "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+      ],
+      "title": "Unit feature expends a Spell Slot to give one use of a feature with no uses left, once on each of the character's own turns",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-slot-feature-use-exchange.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 244,
-        "numerator": 219,
+        "denominator": 245,
+        "numerator": 220,
         "percent": "89.8%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 244,
-        "numerator": 242,
+        "denominator": 245,
+        "numerator": 243,
         "percent": "99.2%"
       }
     },
@@ -13605,6 +13636,22 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A feature lets a character, once on each of its own turns and with no action, expend a Spell Slot to give itself one use of a feature that has no uses left"
+          }
+        ],
+        "profileId": "unit-feature.spell-slot-feature-use-exchange",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -15523,6 +15570,22 @@
               "qntOwners": [
                 "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
                 "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A feature lets a character, once on each of its own turns and with no action, expend a Spell Slot to give itself one use of a feature that has no uses left"
+                }
+              ],
+              "profileId": "unit-feature.spell-slot-feature-use-exchange",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
               ]
             }
           ],
@@ -26601,6 +26664,22 @@
         "spell.invocation-holy-aura-emanation-aura"
       ],
       "taskId": "GH695-HOLY-AURA"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "A Character Battle SDK test builds a level 5 Druid with both Wild Shape uses expended: Battle offers the exchange at Spell Slot levels 1 to 3, the level 1 exchange gives one Wild Shape use and expends the slot, settlement writes both back to the Character Sheet, a second exchange in the same turn after Wild Shape is refused, another creature's turn refuses it, and the Druid's next turn offers it again.",
+      "profileIds": [
+        "unit-feature.spell-slot-feature-use-exchange"
+      ],
+      "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The exchange core gives one use for one Spell Slot only on the character's own turn, once per turn, with no uses left and an unexpended slot, and allows it again on the next own turn.",
+      "profileIds": [
+        "unit-feature.spell-slot-feature-use-exchange"
+      ],
+      "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -26665,7 +26744,7 @@
         "installedUnitDenominator": 150,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 218,
+        "profileFactDenominator": 219,
         "profileSubsetSupportedUnits": 12,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
@@ -32192,20 +32271,21 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "character-sheet.resource-exchange",
-          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state on the Character Sheet; it adds no battle action, second pool, or authored-identity dispatch."
+          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state. Its own-turn exchange is carried onto the character's battle init as a pool reference and made by a no-action battle command; the Long Rest exchange stays on the Character Sheet. It adds no second pool or authored-identity dispatch."
         },
         "profileIds": [
           "character-sheet.resource-exchange",
-          "character-sheet.class-feature-use-count-resource"
+          "character-sheet.class-feature-use-count-resource",
+          "unit-feature.spell-slot-feature-use-exchange"
         ],
         "selectedIdentityEvidenceDisposition": {
           "owner": "character-sheet.resource-exchange",
-          "reason": "This record owns resource exchanges only. Its source-scoped runtime witnesses cover that boundary; any spell cast with a created slot owns its separate invocation behavior.",
+          "reason": "This record owns resource exchanges only. Its source-scoped runtime witnesses, on the Character Sheet and in Battle, cover that boundary; any spell cast with a created slot owns its separate invocation behavior.",
           "tag": "not-applicable"
         },
         "supportedMechanics": [
           "Druid grants Wild Resurgence at level 5.",
-          "Once on each of the Druid's own turns, with no Wild Shape uses left, one no-action exchange spends one Spell Slot to regain one Wild Shape use.",
+          "Once on each of the Druid's own turns, with no Wild Shape uses left, one no-action exchange spends one Spell Slot to regain one Wild Shape use, on the Character Sheet or in Battle.",
           "A second no-action exchange spends one Wild Shape use to create one extra level 1 Spell Slot, which vanishes on a Long Rest; it cannot be made again until a Long Rest."
         ],
         "tag": "supported-profile"
@@ -32216,6 +32296,11 @@
           "ownerPath": "packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts",
           "tag": "deterministic-admission-projection",
           "taskId": "GH560-DRUID-WILD-RESURGENCE"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
         }
       ],
       "executableMechanics": true,
@@ -32290,6 +32375,37 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.spell-slot-feature-use-exchange",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-slot-feature-use-exchange.ts",
+            "packages/battle-runtime/src/character-battle-resources.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
+          ],
+          "sourceBoundary": "A typed Surface resource exchange on an earned class feature with no action cost, a Spell Slot spend, a gain of one expended use of a named use-count resource only when it has no unexpended uses, and a once-per-own-turn limit becomes a battle command on the character's own turn, one for each Spell Slot level with an unexpended slot. The other exchanges of the record stay on the Character Sheet.",
+          "taskRefs": [
+            "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+          ],
+          "title": "Unit feature expends a Spell Slot to give one use of a feature with no uses left, once on each of the character's own turns",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-slot-feature-use-exchange.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
             }
           ]
         }

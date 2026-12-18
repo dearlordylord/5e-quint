@@ -1336,12 +1336,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 76,
-              "numerator": 76
+              "denominator": 77,
+              "numerator": 77
             },
             "qntCoveredObligations": {
-              "denominator": 87,
-              "numerator": 87
+              "denominator": 88,
+              "numerator": 88
             }
           },
           "generatorBlockingRows": [],
@@ -1353,11 +1353,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 87,
-              "numerator": 87
+              "denominator": 88,
+              "numerator": 88
             },
             "witnessKinds": {
-              "contract-test": 23,
+              "contract-test": 24,
               "deterministic-qnt-replay": 17,
               "focused-mbt": 86,
               "runtime-test": 57
@@ -1465,6 +1465,7 @@
         "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
         "BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+        "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
@@ -1593,12 +1594,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 82,
-              "numerator": 82
+              "denominator": 83,
+              "numerator": 83
             },
             "qntCoveredObligations": {
-              "denominator": 93,
-              "numerator": 93
+              "denominator": 94,
+              "numerator": 94
             }
           },
           "generatorBlockingRows": [],
@@ -1610,11 +1611,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 93,
-              "numerator": 93
+              "denominator": 94,
+              "numerator": 94
             },
             "witnessKinds": {
-              "contract-test": 29,
+              "contract-test": 30,
               "deterministic-qnt-replay": 18,
               "focused-mbt": 86,
               "runtime-test": 59
@@ -1725,6 +1726,7 @@
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+        "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
@@ -1856,12 +1858,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             },
             "qntCoveredObligations": {
-              "denominator": 97,
-              "numerator": 97
+              "denominator": 98,
+              "numerator": 98
             }
           },
           "generatorBlockingRows": [],
@@ -1873,11 +1875,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 97,
-              "numerator": 97
+              "denominator": 98,
+              "numerator": 98
             },
             "witnessKinds": {
-              "contract-test": 32,
+              "contract-test": 33,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 61
@@ -1992,6 +1994,7 @@
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+        "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
@@ -2123,12 +2126,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             },
             "qntCoveredObligations": {
-              "denominator": 97,
-              "numerator": 97
+              "denominator": 98,
+              "numerator": 98
             }
           },
           "generatorBlockingRows": [],
@@ -2140,11 +2143,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 97,
-              "numerator": 97
+              "denominator": 98,
+              "numerator": 98
             },
             "witnessKinds": {
-              "contract-test": 32,
+              "contract-test": 33,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 61
@@ -2259,6 +2262,7 @@
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+        "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
@@ -2390,12 +2394,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 86,
-              "numerator": 86
+              "denominator": 87,
+              "numerator": 87
             },
             "qntCoveredObligations": {
-              "denominator": 97,
-              "numerator": 97
+              "denominator": 98,
+              "numerator": 98
             }
           },
           "generatorBlockingRows": [],
@@ -2407,11 +2411,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 97,
-              "numerator": 97
+              "denominator": 98,
+              "numerator": 98
             },
             "witnessKinds": {
-              "contract-test": 32,
+              "contract-test": 33,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 61
@@ -2514,6 +2518,7 @@
         "BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY",
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+        "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",
@@ -2645,12 +2650,12 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 87,
-              "numerator": 87
+              "denominator": 88,
+              "numerator": 88
             },
             "qntCoveredObligations": {
-              "denominator": 98,
-              "numerator": 98
+              "denominator": 99,
+              "numerator": 99
             }
           },
           "generatorBlockingRows": [],
@@ -2662,11 +2667,11 @@
           "blockingCount": 0,
           "evidence": {
             "parityWitnessedObligations": {
-              "denominator": 98,
-              "numerator": 98
+              "denominator": 99,
+              "numerator": 99
             },
             "witnessKinds": {
-              "contract-test": 32,
+              "contract-test": 33,
               "deterministic-qnt-replay": 19,
               "focused-mbt": 86,
               "runtime-test": 63
@@ -2770,6 +2775,7 @@
         "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
         "BATTLE.FEATURE.SELF_RESTORATION_END_TURN",
         "BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY",
+        "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.REACTION.OFFER_DECLINE_RESUME",
         "BATTLE.SANCTUARY.TARGETING_INTERDICTION",

@@ -208,6 +208,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "consumeHeldHealingPotion",
   "activateHeldItemCharge",
   "changeWeaponGrip",
+  "exchangeSpellSlotForFeatureUse",
   "releaseReadiedSpell",
   "releaseReadiedMovement",
   "reportReadyTrigger",
@@ -898,6 +899,19 @@ const BattleChangeWeaponGripSubjectSchema = Schema.Struct({
   grip: WeaponGripSchema,
 });
 
+// SRD 5.2.1 classes.md "Wild Resurgence": once on each of the Druid's turns,
+// with no Wild Shape uses left, it can expend a Spell Slot (no action
+// required) to regain one Wild Shape use.
+const BattleSpellSlotForFeatureUseExchangeSubjectSchema = Schema.Struct({
+  tag: Schema.Literal("runtimeCommand"),
+  actorId: CombatantId,
+  command: Schema.Literal("exchangeSpellSlotForFeatureUse"),
+  /** The use-count resource the exchange restores a use of. */
+  resourcePoolRef: BattleResourcePoolExecutionRef,
+  /** The level of the Spell Slot the exchange expends. */
+  spellSlotLevel: SpellSlotLevel,
+});
+
 export const BattleReadyActionSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("action"),
@@ -1286,6 +1300,7 @@ export const BattleSubjectSchema = Schema.Union([
   BattleHeldHealingPotionSubjectSchema,
   BattleHeldItemChargeActivationSubjectSchema,
   BattleChangeWeaponGripSubjectSchema,
+  BattleSpellSlotForFeatureUseExchangeSubjectSchema,
   BattleInterruptReleaseReadiedSpellSubjectSchema,
   BattleInterruptReleaseReadiedMovementSubjectSchema,
   Schema.Struct({
@@ -1666,6 +1681,7 @@ function battleRuntimeCommandProcedureRefs(
       consumeHeldHealingPotion: noProcedureExecutionReferences,
       activateHeldItemCharge: noProcedureExecutionReferences,
       changeWeaponGrip: noProcedureExecutionReferences,
+      exchangeSpellSlotForFeatureUse: noProcedureExecutionReferences,
       releaseReadiedSpell: (value) => [value.procedureRef],
       releaseReadiedMovement: noProcedureExecutionReferences,
       reportReadyTrigger: noProcedureExecutionReferences,
@@ -1766,6 +1782,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         consumeHeldHealingPotion: (v) => v.actorId,
         activateHeldItemCharge: (v) => v.actorId,
         changeWeaponGrip: (v) => v.actorId,
+        exchangeSpellSlotForFeatureUse: (v) => v.actorId,
         releaseReadiedSpell: (v) => v.readiedSpellCasterId,
         releaseReadiedMovement: (v) => v.actorId,
         reportReadyTrigger: (v) => v.actorId,
@@ -1973,6 +1990,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       consumeHeldHealingPotion: noBoundExecutionReferences,
       activateHeldItemCharge: noBoundExecutionReferences,
       changeWeaponGrip: noBoundExecutionReferences,
+      exchangeSpellSlotForFeatureUse: noBoundExecutionReferences,
       releaseReadiedSpell: noBoundExecutionReferences,
       releaseReadiedMovement: noBoundExecutionReferences,
       reportReadyTrigger: noBoundExecutionReferences,
@@ -2417,6 +2435,20 @@ function battleSubjectKey(subject: BattleSubject): string {
                 command.command,
                 command.instanceId,
                 command.activationId,
+              ]),
+          ),
+          Match.when(
+            {
+              tag: "runtimeCommand",
+              command: "exchangeSpellSlotForFeatureUse",
+            },
+            (command) =>
+              JSON.stringify([
+                command.tag,
+                command.actorId,
+                command.command,
+                command.resourcePoolRef,
+                command.spellSlotLevel,
               ]),
           ),
           Match.when(

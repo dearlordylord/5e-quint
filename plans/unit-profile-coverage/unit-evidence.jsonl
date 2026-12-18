@@ -717,3 +717,4 @@
 {"unitId":"cleric_sear_undead","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-CLERIC-SEAR-UNDEAD","ownerPath":"packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"}}
 {"unitId":"aura_of_life","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-AURA-OF-LIFE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-aura-of-life.test.ts"}}
 {"unitId":"holy_aura","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-HOLY-AURA","ownerPath":"packages/battle-runtime/src/unit-profile-admission-holy-aura.test.ts"}}
+{"unitId":"druid_wild_resurgence","evidence":{"tag":"deterministic-admission-projection","taskId":"GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE","ownerPath":"packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"}}

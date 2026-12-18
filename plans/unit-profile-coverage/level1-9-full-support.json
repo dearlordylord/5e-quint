@@ -10546,13 +10546,13 @@
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 145,
-      "numerator": 133,
-      "percent": "91.7%"
+      "denominator": 146,
+      "numerator": 134,
+      "percent": "91.8%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 145,
-      "numerator": 145,
+      "denominator": 146,
+      "numerator": 146,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -17333,6 +17333,22 @@
             "qntOwners": [
               "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
               "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "A feature lets a character, once on each of its own turns and with no action, expend a Spell Slot to give itself one use of a feature that has no uses left"
+              }
+            ],
+            "profileId": "unit-feature.spell-slot-feature-use-exchange",
+            "profileKind": "resource",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
             ]
           }
         ],

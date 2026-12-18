@@ -250,6 +250,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     family: "battleActions",
     description: "Attempt to shove a creature.",
   },
+  spend_spell_slot_for_feature_use: {
+    family: "battleActions",
+    description:
+      "Use when the active combatant expends a Spell Slot of the offered level to regain a use of a feature that has none left. It costs no action, once on each of its turns.",
+  },
   stand_up: {
     family: "battleActions",
     description:

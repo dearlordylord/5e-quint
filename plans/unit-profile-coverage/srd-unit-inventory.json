@@ -29214,7 +29214,7 @@
         "source": "unit-claim",
         "kind": "character-fact-and-runtime-detached-split",
         "owner": "character-sheet.resource-exchange",
-        "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state on the Character Sheet; it adds no battle action, second pool, or authored-identity dispatch."
+        "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state. Its own-turn exchange is carried onto the character's battle init as a pool reference and made by a no-action battle command; the Long Rest exchange stays on the Character Sheet. It adds no second pool or authored-identity dispatch."
       },
       "ownerEvidence": [
         {
@@ -29223,8 +29223,8 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "character-sheet-runtime",
-          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH560-DRUID-WILD-RESURGENCE at packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts",
+          "owner": "character-sheet-runtime; battle-runtime",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE at packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts",
           "status": "owner evidence present"
         }
       ],

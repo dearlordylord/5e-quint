@@ -218,7 +218,13 @@ import {
 import {
   isWeaponGripChangeSubject,
   resolveWeaponGripChange,
+  type WeaponGripChangeSubject,
 } from "./weapon-grip.ts";
+import {
+  isSpellSlotFeatureUseExchangeSubject,
+  resolveSpellSlotFeatureUseExchange,
+  type SpellSlotFeatureUseExchangeSubject,
+} from "./spell-slot-feature-use-exchange.ts";
 import {
   resolveEndTurnCommand,
   resolveStartTurnCommand,
@@ -1155,6 +1161,28 @@ function routeImmediateBattleSubject(
   return { kind: "deferred", subject } as const;
 }
 
+/**
+ * A choice that costs the character nothing on its own turn: a change of
+ * weapon grip, or a Spell Slot exchanged for a use of a feature.
+ */
+function resolveFreeOwnTurnChoice(
+  input: AdmittedBattleResolutionInput,
+  subject: WeaponGripChangeSubject | SpellSlotFeatureUseExchangeSubject,
+): BattleResolutionResult {
+  return isWeaponGripChangeSubject(subject)
+    ? resolveWeaponGripChange({ ...input, subject })
+    : resolveSpellSlotFeatureUseExchange({ ...input, subject });
+}
+
+function isFreeOwnTurnChoiceSubject(
+  subject: BattleSubject,
+): subject is WeaponGripChangeSubject | SpellSlotFeatureUseExchangeSubject {
+  return (
+    isWeaponGripChangeSubject(subject) ||
+    isSpellSlotFeatureUseExchangeSubject(subject)
+  );
+}
+
 function resolveBattleSubjectAfterD20TestRerolls(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
@@ -1383,8 +1411,8 @@ function resolveBattleSubjectAfterD20TestRerolls(
     if (isObjectInteractionSubject(subject)) {
       return resolveObjectInteraction({ ...input, subject });
     }
-    if (isWeaponGripChangeSubject(subject)) {
-      return resolveWeaponGripChange({ ...input, subject });
+    if (isFreeOwnTurnChoiceSubject(subject)) {
+      return resolveFreeOwnTurnChoice(input, subject);
     }
     if (isPersistentSpatialSpellProcedureSubject(subject)) {
       return resolvePersistentSpatialSpellProcedureCommand({
