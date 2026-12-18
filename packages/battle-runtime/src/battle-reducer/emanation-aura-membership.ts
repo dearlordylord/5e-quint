@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.HIT_POINTS.MAXIMUM_DECREASE
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura spell.invocation-holy-aura-emanation-aura spell.invocation-conjure-minor-elementals-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
@@ -539,6 +540,25 @@ export function emanationAuraResistsDamageType(
     "resistedDamageType",
     () => true,
   ).some((grant) => grant.damageType === damageType);
+}
+
+/**
+ * Whether an active spell aura the creature benefits from keeps its Hit Point
+ * maximum from being reduced. RAW: spells.md, "Aura of Life": "While in the
+ * aura, you and your allies ... your Hit Point maximums can't be reduced."
+ */
+export function emanationAuraProtectsHitPointMaximum(
+  state: EmanationAuraBattle,
+  creatureId: CombatantId,
+): boolean {
+  return (
+    spellAuraGrantsBenefiting(
+      state,
+      creatureId,
+      "hitPointMaximumProtection",
+      () => true,
+    ).length > 0
+  );
 }
 
 /**

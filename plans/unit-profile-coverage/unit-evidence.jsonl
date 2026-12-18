@@ -719,3 +719,4 @@
 {"unitId":"aura_of_life","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-AURA-OF-LIFE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-aura-of-life.test.ts"}}
 {"unitId":"holy_aura","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-HOLY-AURA","ownerPath":"packages/battle-runtime/src/unit-profile-admission-holy-aura.test.ts"}}
 {"unitId":"conjure_minor_elementals","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-CONJURE-MINOR-ELEMENTALS","ownerPath":"packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts"}}
+{"unitId":"harm","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-HIT-POINT-MAXIMUM-DECREASE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-harm.test.ts"}}

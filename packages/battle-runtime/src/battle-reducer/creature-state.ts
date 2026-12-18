@@ -586,6 +586,7 @@ export function battleCreatureStateAdmissionFromInit(
     combatantId: input.combatantId,
     initiative: input.initiative,
     maxHp,
+    hitPointMaximumReduction: Hp(0),
     tempHp: creatureInit.tempHp,
     ...initialKnockOutLifecycleFields(creatureInit, initialConditions),
     activeEffects: [],

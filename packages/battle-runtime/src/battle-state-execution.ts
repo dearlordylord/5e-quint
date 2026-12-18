@@ -5178,6 +5178,13 @@ type BattleCreatureStateCommon = {
   readonly combatantId: CombatantId;
   readonly initiative: InitiativeScore;
   readonly maxHp: Hp;
+  /**
+   * How much this battle has reduced the creature's Hit Point maximum below
+   * `maxHp` (SRD 5.2.1 playing-the-game.md, "Hit Point Maximum of 0":
+   * "Certain effects drain life energy, reducing a creature's Hit Point
+   * maximum"). A character's settlement adds it to its sheet's reduction.
+   */
+  readonly hitPointMaximumReduction: Hp;
   readonly tempHp: Hp;
   readonly activeEffects: readonly BattleActiveEffect[];
   readonly nextEffectOrdinal: BattleEffectExecutionOrdinal;

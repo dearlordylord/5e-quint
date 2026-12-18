@@ -138,8 +138,8 @@
       "value": 511
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 272,
-      "numerator": 260,
+      "denominator": 273,
+      "numerator": 261,
       "percent": "95.6%"
     },
     "profileClassificationCoverage": {
@@ -148,49 +148,49 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 200,
-      "numerator": 195,
+      "denominator": 201,
+      "numerator": 196,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 200,
-      "numerator": 189,
+      "denominator": 201,
+      "numerator": 190,
       "percent": "94.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 246,
-      "numerator": 221,
-      "percent": "89.8%"
+      "denominator": 247,
+      "numerator": 222,
+      "percent": "89.9%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 246,
-      "numerator": 244,
+      "denominator": 247,
+      "numerator": 245,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 258,
-      "numerator": 211,
-      "percent": "81.8%"
+      "denominator": 259,
+      "numerator": 212,
+      "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 200,
-      "numerator": 195,
+      "denominator": 201,
+      "numerator": 196,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 200,
-      "numerator": 195,
+      "denominator": 201,
+      "numerator": 196,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 229,
+      "denominator": 230,
       "numerator": 212,
-      "percent": "92.6%"
+      "percent": "92.2%"
     },
     "supportedProfileCoverage": {
       "denominator": 438,
-      "numerator": 272,
-      "percent": "62.1%"
+      "numerator": 273,
+      "percent": "62.3%"
     }
   },
   "profiles": [
@@ -9330,14 +9330,15 @@
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
         "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
         "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
-        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
       ],
-      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives Necrotic Resistance and Hit Point maximum protection, and 1 Hit Point to an ally that starts its turn in it with 0 Hit Points. The caster is always in its aura; the table reports the allies in it. Battle has no Hit Point maximum reduction for the protection to block.",
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives Necrotic Resistance and Hit Point maximum protection, and 1 Hit Point to an ally that starts its turn in it with 0 Hit Points. The caster is always in its aura; the table reports the allies in it. A drain's damage to a creature that benefits from the aura still applies, but its Hit Point maximum isn't reduced.",
       "taskRefs": [
         "GH695-AURA-OF-LIFE-QNT",
         "GH695-AURA-OF-LIFE"
       ],
-      "title": "Spell invocation creates an Aura of Life Emanation that moves with its caster and gives the caster and the allies the table reports in it Necrotic Resistance, and 1 Hit Point to an ally that starts its turn there with 0 Hit Points",
+      "title": "Spell invocation creates an Aura of Life Emanation that moves with its caster and gives the caster and the allies the table reports in it Necrotic Resistance and a Hit Point maximum drains can't reduce, and 1 Hit Point to an ally that starts its turn there with 0 Hit Points",
       "verificationOwners": [
         {
           "kind": "qnt-proof",
@@ -9350,6 +9351,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/aura-of-life-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts"
         }
       ]
     },
@@ -9418,18 +9423,48 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-failed-save-hit-point-maximum-decrease",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/hit-point-maximum.ts",
+        "packages/character-battle-runtime/src/index.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits a save-gated damage spell whose failed-save composite adds a Hit Point maximum decrease linked to the full damage taken, with an optional floor of 0 or 1. On a failed save the target's maximum drops by the damage it took (after Resistance, including what Temporary Hit Points absorbed), not below the floor; Hit Points above the new maximum drop to it; a creature whose maximum reaches 0 dies; a creature an Aura of Life protects keeps its maximum. A successful save deals its damage only. A character's battle reduction is added to its sheet's reduction at settlement.",
+      "taskRefs": [
+        "GH695-HIT-POINT-MAXIMUM-DECREASE-QNT",
+        "GH695-HIT-POINT-MAXIMUM-DECREASE"
+      ],
+      "title": "Spell invocation's failed save drains the target: its Hit Point maximum drops by the damage it took, to the spell's floor, and the creature dies if the maximum reaches 0",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 246,
-        "numerator": 221,
-        "percent": "89.8%"
+        "denominator": 247,
+        "numerator": 222,
+        "percent": "89.9%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 246,
-        "numerator": 244,
+        "denominator": 247,
+        "numerator": 245,
         "percent": "99.2%"
       }
     },
@@ -13730,6 +13765,22 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A drain reduces the creature's Hit Point maximum by the damage it took, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
+          }
+        ],
+        "profileId": "spell.invocation-failed-save-hit-point-maximum-decrease",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -13739,9 +13790,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 258,
-          "numerator": 211,
-          "percent": "81.8%"
+          "denominator": 259,
+          "numerator": 212,
+          "percent": "81.9%"
         }
       },
       "units": [
@@ -16824,6 +16875,83 @@
             }
           ],
           "unitId": "guiding_bolt"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families"
+                },
+                {
+                  "obligationId": "BATTLE.SPELL.INVOCATION_RESOURCE_PROCEDURE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure"
+                }
+              ],
+              "profileId": "spell.invocation-damage-save-or-attack",
+              "profileKind": "spell-invocation",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/spell-invocation-resource-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles.qnt"
+              ],
+              "semanticOwnerPolicy": "profile-local-semantic-core"
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A drain reduces the creature's Hit Point maximum by the damage it took, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
+                }
+              ],
+              "profileId": "spell.invocation-failed-save-hit-point-maximum-decrease",
+              "profileKind": "spell-invocation",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.REACTION.OFFER_DECLINE_RESUME",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Reaction offer, Ready declaration and release, decline, spend, bounded continuation resume, and damage-triggered Concentration Saving Throw protocol"
+                },
+                {
+                  "obligationId": "BATTLE.SPELL.INVOCATION_RESOURCE_PROCEDURE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure"
+                },
+                {
+                  "obligationId": "BATTLE.SPELL.READIED_RESPONSE_PROCEDURE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure"
+                }
+              ],
+              "profileId": "spell.readied-action-time-spell",
+              "profileKind": "spell-invocation",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/reactions-continuations-concentration.qnt",
+                "packages/shared-algebras/proofs/rule-core/spell-invocation-resource-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/spell-readied-spell-response-core.qnt"
+              ],
+              "semanticOwnerPolicy": "profile-local-semantic-core"
+            }
+          ],
+          "unitId": "harm"
         },
         {
           "joinStatus": "covered",
@@ -21037,7 +21165,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 20,
+    "rowCount": 21,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -21384,6 +21512,25 @@
           "tag": "supported-profile"
         },
         "unitId": "species_tiefling_otherworldly_presence"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "spell",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/harm.json",
+        "support": {
+          "profileIds": [
+            "spell.invocation-damage-save-or-attack",
+            "spell.invocation-failed-save-hit-point-maximum-decrease",
+            "spell.readied-action-time-spell"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "harm"
       }
     ]
   },
@@ -26767,6 +26914,22 @@
         "spell.invocation-conjure-minor-elementals-emanation-aura"
       ],
       "taskId": "GH695-CONJURE-MINOR-ELEMENTALS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples reduce the maximum by the damage taken, drop Hit Points to the new maximum, stop at a floor of 1, kill the creature at maximum 0, leave a protected creature's maximum and add drains up.",
+      "profileIds": [
+        "spell.invocation-failed-save-hit-point-maximum-decrease"
+      ],
+      "taskId": "GH695-HIT-POINT-MAXIMUM-DECREASE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Harm from its Surface record as save-gated damage with a failed-save drain to a floor of 1, reduce the maximum by the damage taken on a failed save, deal half damage only on a success, count damage Temporary Hit Points absorb, drop Hit Points to the new maximum, kill a creature whose maximum a floorless synthetic drain takes to 0, and leave the maximum of a caster in its Aura of Life.",
+      "profileIds": [
+        "spell.invocation-failed-save-hit-point-maximum-decrease"
+      ],
+      "taskId": "GH695-HIT-POINT-MAXIMUM-DECREASE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -26817,14 +26980,14 @@
         "installedUnitDenominator": 235,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 215,
+        "profileFactDenominator": 218,
         "profileSubsetSupportedUnits": 57,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 150,
-        "selectedIdentityReplayGapUnits": 0,
+        "selectedIdentityReplayDenominator": 151,
+        "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 150,
-        "supportedProfileUnits": 100,
-        "unsupportedOrOtherUnits": 78
+        "supportedProfileUnits": 101,
+        "unsupportedOrOtherUnits": 77
       },
       {
         "executableUnitDenominator": 150,
@@ -44092,19 +44255,139 @@
         "status": "installed"
       },
       "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future save-damage and Hit Point maximum effect owner",
-          "reason": "A future owner must resolve the Constitution Saving Throw, 14d6 Necrotic damage, and failed-save Hit Point maximum reduction bounded not to reduce the maximum below 1, with active-effect cleanup."
-        },
-        "reason": "Harm is authored and installed, but Constitution-save Necrotic damage and the failed-save Hit Point maximum reduction are not owned by a promoted runtime profile.",
-        "tag": "unsupported-profile"
+        "profileIds": [
+          "spell.invocation-damage-save-or-attack",
+          "spell.invocation-failed-save-hit-point-maximum-decrease",
+          "spell.readied-action-time-spell"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "tag": "supported-profile"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-HIT-POINT-MAXIMUM-DECREASE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-damage-save-or-attack",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles.qnt",
+            "packages/shared-algebras/proofs/rule-core/spell-invocation-resource-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE10",
+            "QMBT5",
+            "SRDINV29E",
+            "SRDINV32B",
+            "SRDINV34",
+            "SRDINV59A",
+            "SRDINV59B",
+            "SRDINV79",
+            "SRDINV51",
+            "SRDINV52",
+            "SRDINV64",
+            "SRDINV67",
+            "SRDINV69B",
+            "SRDINV84A",
+            "SRDINV84B",
+            "SRDINV89A",
+            "L19E-01-L5-AREA-SAVE-DAMAGE"
+          ],
+          "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-damage-resolution-tests.qnt"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "spell.invocation-failed-save-hit-point-maximum-decrease",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
+            "packages/battle-runtime/src/battle-reducer/hit-point-maximum.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits a save-gated damage spell whose failed-save composite adds a Hit Point maximum decrease linked to the full damage taken, with an optional floor of 0 or 1. On a failed save the target's maximum drops by the damage it took (after Resistance, including what Temporary Hit Points absorbed), not below the floor; Hit Points above the new maximum drop to it; a creature whose maximum reaches 0 dies; a creature an Aura of Life protects keeps its maximum. A successful save deals its damage only. A character's battle reduction is added to its sheet's reduction at settlement.",
+          "taskRefs": [
+            "GH695-HIT-POINT-MAXIMUM-DECREASE-QNT",
+            "GH695-HIT-POINT-MAXIMUM-DECREASE"
+          ],
+          "title": "Spell invocation's failed save drains the target: its Hit Point maximum drops by the damage it took, to the spell's floor, and the creature dies if the maximum reaches 0",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "spell.readied-action-time-spell",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-readied-spell-response-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/reactions-continuations-concentration.qnt",
+            "packages/shared-algebras/proofs/rule-core/spell-invocation-resource-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE8",
+            "QCORE10",
+            "QMBT5"
+          ],
+          "title": "Action-time spell can be readied and released through the reaction protocol",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/harm.json",
       "unitId": "harm"
     },
@@ -61163,7 +61446,7 @@
         "battleReadinessClosure": {
           "kind": "table-spatial-derivation",
           "owner": "battle-runtime spell-aura owner plus table/spatial owners",
-          "reason": "The runtime owns cast admission, the aura's lifecycle, the Resistance its members have, the turn-start healing and Concentration cleanup. Where creatures are, who is in the aura and who is an ally remain table-reported facts."
+          "reason": "The runtime owns cast admission, the aura's lifecycle, the Resistance its members have, their Hit Point maximum protection, the turn-start healing and Concentration cleanup. Where creatures are, who is in the aura and who is an ally remain table-reported facts."
         },
         "deferredMechanics": [
           {
@@ -61173,14 +61456,6 @@
               "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations."
             },
             "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Hit Point maximum reduction owner",
-              "reason": "No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does."
-            },
-            "mechanic": "Hit Point maximums that can't be reduced"
           }
         ],
         "profileIds": [
@@ -61199,6 +61474,7 @@
           "caster-owned Concentration up to 10 minutes",
           "a 30-foot Emanation that originates from the caster and moves with it, the caster always in it",
           "the caster and each ally the table reports in the aura have Resistance to Necrotic damage",
+          "a drain doesn't reduce the Hit Point maximum of the caster or an ally the table reports in the aura; its damage still applies",
           "an ally the table reports in the aura that starts its turn with 0 Hit Points regains 1 Hit Point, ordered with its other start-of-turn occurrences; castings of the spell don't combine",
           "Concentration and duration cleanup remove the aura"
         ],
@@ -61225,14 +61501,15 @@
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
             "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
             "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
-            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
           ],
-          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives Necrotic Resistance and Hit Point maximum protection, and 1 Hit Point to an ally that starts its turn in it with 0 Hit Points. The caster is always in its aura; the table reports the allies in it. Battle has no Hit Point maximum reduction for the protection to block.",
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives Necrotic Resistance and Hit Point maximum protection, and 1 Hit Point to an ally that starts its turn in it with 0 Hit Points. The caster is always in its aura; the table reports the allies in it. A drain's damage to a creature that benefits from the aura still applies, but its Hit Point maximum isn't reduced.",
           "taskRefs": [
             "GH695-AURA-OF-LIFE-QNT",
             "GH695-AURA-OF-LIFE"
           ],
-          "title": "Spell invocation creates an Aura of Life Emanation that moves with its caster and gives the caster and the allies the table reports in it Necrotic Resistance, and 1 Hit Point to an ally that starts its turn there with 0 Hit Points",
+          "title": "Spell invocation creates an Aura of Life Emanation that moves with its caster and gives the caster and the allies the table reports in it Necrotic Resistance and a Hit Point maximum drains can't reduce, and 1 Hit Point to an ally that starts its turn there with 0 Hit Points",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -61245,6 +61522,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/aura-of-life-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts"
             }
           ]
         }

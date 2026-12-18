@@ -20,6 +20,7 @@ import {
   castRaiseDeadOnSheet,
   castReincarnateOnSheet,
   characterSheetId,
+  characterSheetNormalHitPointMaximum,
   characterSheetSpellSlots,
   rebuildCharacterSheetFixture,
   druidWildShapeFixtureKnownFormStatBlockIds,
@@ -275,6 +276,58 @@ describe("Character Sheet runtime / restoration and death spells", () => {
     ]);
   });
 
+  test("Raise Dead can't revive a creature a drain killed: its Hit Point maximum is 0", () => {
+    const caster = restorationCasterSheet({
+      characterId: "character:raise-dead-caster",
+      spellId: "raise_dead",
+    });
+    const build = armorClassBuild({ startingClass: "class_fighter" });
+    const normalMaximum = requireSuccess(
+      characterSheetNormalHitPointMaximum({ sheet: { build }, unitLibrary }),
+    );
+    const target = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:raise-dead-drained-target"),
+        build,
+        currentHp: Hp(0),
+        tempHp: Hp(0),
+        hitPointMaximumReduction: normalMaximum,
+        zeroHpLifecycle: {
+          tag: "dead",
+          deathSaves: {
+            successes: deathSaveCount(0),
+            failures: deathSaveCount(3),
+          },
+        },
+        conditions: [],
+        unitLibrary,
+      }),
+    );
+
+    expect(
+      castRaiseDeadOnSheet({
+        caster,
+        target,
+        unitLibrary,
+        spellId: authoredUnitId("raise_dead"),
+        castLevel: spellSlotLevel(5),
+        casting: completedTouchCasting,
+        eligibility: {
+          deadForDays: 3,
+          wasUndeadWhenDied: false,
+          hasIntegralBodyParts: true,
+          spiritConsent: "accepted",
+        },
+      }),
+    ).toEqual(
+      Result.fail({
+        tag: "characterSheetIssue",
+        message:
+          "Raise Dead can't revive a creature whose Hit Point maximum is below the Hit Points it returns with.",
+      }),
+    );
+  });
+
   test(reincarnateSheetSessionTestName, () => {
     const caster = restorationCasterSheet({
       characterId: "character:reincarnate-caster",
@@ -308,7 +361,7 @@ describe("Character Sheet runtime / restoration and death spells", () => {
     expect(characterSheetSpellSlots(result.caster)).toEqual([
       { spellLevel: 5, count: 1, expended: 1 },
     ]);
-    expect(result.target).toBe(target);
+    expect(result.target).toEqual(target);
     expect(result.speciesReplacement).toEqual({
       tag: "tableSessionSpeciesReplacement",
       previousSpeciesUnitId: "species_orc",
@@ -330,6 +383,44 @@ describe("Character Sheet runtime / restoration and death spells", () => {
       "reincarnate_current_hit_points_owner",
       "dead_glossary_exhaustion_and_attunement_return_cleanup",
     ]);
+  });
+
+  test("Reincarnate's new body sheds the old body's Hit Point maximum drain", () => {
+    const caster = restorationCasterSheet({
+      characterId: "character:reincarnate-caster",
+      spellId: "reincarnate",
+    });
+    const build = armorClassBuild({ startingClass: "class_fighter" });
+    const normalMaximum = requireSuccess(
+      characterSheetNormalHitPointMaximum({ sheet: { build }, unitLibrary }),
+    );
+    const target = reincarnateTargetSheet(normalMaximum);
+
+    const result = requireSuccess(
+      castReincarnateOnSheet({
+        caster,
+        target,
+        unitLibrary,
+        spellId: authoredUnitId("reincarnate"),
+        castLevel: spellSlotLevel(5),
+        casting: {
+          ...completedTouchCasting,
+          materialComponent: {
+            tag: "consumedMaterialComponent",
+            costGp: 1000,
+            consumed: true,
+          },
+        },
+        eligibility: {
+          deadForDays: 3,
+          targetRemains: "deadHumanoid",
+          soulConsent: "accepted",
+        },
+      }),
+    );
+
+    expect(target.hitPointMaximumReduction).toBe(normalMaximum);
+    expect(result.target.hitPointMaximumReduction).toBe(0);
   });
 
   test("Reincarnate requires prepared class Spell Access", () => {
@@ -548,13 +639,14 @@ function raiseDeadTargetSheet() {
   );
 }
 
-function reincarnateTargetSheet() {
+function reincarnateTargetSheet(hitPointMaximumReduction: Hp = Hp(0)) {
   return requireSuccess(
     rebuildCharacterSheetFixture({
       characterId: characterSheetId("character:reincarnate-target"),
       build: armorClassBuild({ startingClass: "class_fighter" }),
       currentHp: Hp(0),
       tempHp: Hp(0),
+      hitPointMaximumReduction,
       zeroHpLifecycle: {
         tag: "dead",
         deathSaves: {

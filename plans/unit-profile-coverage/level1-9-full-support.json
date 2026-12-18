@@ -540,13 +540,12 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime",
         "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+      "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.",
       "selectedIdentity": {
         "owner": "battle-runtime deterministic Aura of Life admission owner",
         "reason": "Aura of Life support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
@@ -587,7 +586,7 @@
           "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-outside-battle-runtime-boundary",
+      "status": "closed-runtime-detached-table-adjudication",
       "strictTargetClosed": true,
       "unitId": "aura_of_life"
     },
@@ -10340,7 +10339,7 @@
       ]
     },
     {
-      "count": 91,
+      "count": 92,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -10352,6 +10351,7 @@
         "arcane_lock",
         "arcanists_magic_aura",
         "augury",
+        "aura_of_life",
         "awaken",
         "calm_emotions",
         "charm_person",
@@ -10438,11 +10438,10 @@
       ]
     },
     {
-      "count": 42,
+      "count": 41,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
-        "aura_of_life",
         "banishment",
         "beacon_of_hope",
         "bestow_curse",
@@ -23660,8 +23659,8 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 42,
-      "closed-runtime-detached-table-adjudication": 91,
+      "closed-outside-battle-runtime-boundary": 41,
+      "closed-runtime-detached-table-adjudication": 92,
       "supported-profile": 216
     },
     "nonSupportedFrontier": 154,

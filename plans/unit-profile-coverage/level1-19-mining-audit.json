@@ -34,8 +34,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 28,
-      "catalog-installed-owner-evidence-present": 56,
-      "catalog-only/dead-for-now": 68,
+      "catalog-installed-owner-evidence-present": 57,
+      "catalog-only/dead-for-now": 67,
       "missing-authored-record": 38,
       "missing-authored-runtime-closed": 8
     },
@@ -55,8 +55,8 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 687,
-      "accepted-no-battle-effect": 577,
+      "accepted": 688,
+      "accepted-no-battle-effect": 576,
       "battle-runtime-required": 82,
       "owner-evidence-required": 137,
       "partial-battle-runtime": 4
@@ -78,9 +78,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 63,
-      "catalog-installed-owner-evidence-present": 691,
+      "catalog-installed-owner-evidence-present": 692,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 338,
+      "catalog-only/dead-for-now": 337,
       "class-progression-follow-up-required": 71,
       "missing-authored-record": 82,
       "missing-authored-runtime-closed": 11,
@@ -134,8 +134,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 227,
       "profile-subset-supported": 160,
-      "supported-profile": 404,
-      "unsupported-profile": 696
+      "supported-profile": 405,
+      "unsupported-profile": 695
     }
   },
   "rows": [
@@ -59035,8 +59035,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "shared table/spatial area geometry owner; future Hit Point maximum reduction owner",
-          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -60514,8 +60514,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "shared table/spatial area geometry owner; future Hit Point maximum reduction owner",
-          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -69209,22 +69209,18 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future save-damage and Hit Point maximum effect owner",
-          "reason": "A future owner must resolve the Constitution Saving Throw, 14d6 Necrotic damage, and failed-save Hit Point maximum reduction bounded not to reduce the maximum below 1, with active-effect cleanup.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "harm"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -81602,8 +81598,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "shared table/spatial area geometry owner; future Hit Point maximum reduction owner",
-          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -86858,22 +86854,18 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future save-damage and Hit Point maximum effect owner",
-          "reason": "A future owner must resolve the Constitution Saving Throw, 14d6 Necrotic damage, and failed-save Hit Point maximum reduction bounded not to reduce the maximum below 1, with active-effect cleanup.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "harm"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

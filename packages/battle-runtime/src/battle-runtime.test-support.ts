@@ -7137,10 +7137,12 @@ export function wizardVsRogueBattle(input: {
 export function wizardSpellcasting(input?: {
   readonly cantrips?: readonly SpellRecord[];
   readonly preparedSpells?: readonly SpellRecord[];
-  readonly spellSlots?: readonly {
-    readonly spellLevel: 1 | 2 | 3 | 4 | 5;
-    readonly count: number;
-  }[];
+  readonly spellSlots?: NonNullable<
+    Extract<
+      CharacterBattleCombatantInit["creatureInit"],
+      { readonly kind: "character" }
+    >["spellcasting"]
+  >["spellSlots"];
   readonly invocationSpellAccesses?: NonNullable<
     Extract<
       CharacterBattleCombatantInit["creatureInit"],

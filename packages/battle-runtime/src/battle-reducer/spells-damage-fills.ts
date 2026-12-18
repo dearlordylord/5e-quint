@@ -1,4 +1,5 @@
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
+import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // Spell hole construction, fill validation, and damage application extracted from spells-holes-fills.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-self-transformation-mode
@@ -2120,6 +2121,7 @@ type ResolvedSpellDamageContext = {
   readonly damageSourceId?: CombatantId | undefined;
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
   readonly relationshipDecisions?: BattleDamageRelationshipDecisions;
+  readonly hitPointMaximumDecrease?: HitPointMaximumDecrease | undefined;
 };
 
 type SpellDamageContext = ResolvedSpellDamageContext & {
@@ -2172,6 +2174,7 @@ export function resolvedSpellDamageApplication(
     damageSourceId,
     spatialFacts,
     relationshipDecisions,
+    hitPointMaximumDecrease,
   } = context;
   const liveTarget = state.combatants.get(resolved.targetId);
   if (liveTarget == null) {
@@ -2187,6 +2190,7 @@ export function resolvedSpellDamageApplication(
     state,
     target,
     damageAmount: resolved.damageAmount,
+    hitPointMaximumDecrease,
     deathFailuresAtZeroHp: critical ? 2 : 1,
     damageDisposition,
     damageSourceId,

@@ -41239,8 +41239,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "shared table/spatial area geometry owner; future Hit Point maximum reduction owner",
-          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48071,8 +48071,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "shared table/spatial area geometry owner; future Hit Point maximum reduction owner",
-          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

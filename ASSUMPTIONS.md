@@ -1185,3 +1185,36 @@ so the model ties the save to the hit alone (owner ruling).
 
 [Melee hit save](packages/battle-runtime/src/battle-reducer/emanation-aura-melee-hit-save.ts) ·
 [Hit uses](packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts).
+
+## A104: A drain counts all the damage taken, and a character it kills keeps it
+
+**Assumption:** An effect that reduces a creature's Hit Point maximum "by an
+amount equal to the damage taken" (Harm's failed save) counts the damage the
+creature takes after Resistance and Vulnerability, including what Temporary
+Hit Points absorb (as in A72), and not capped at the Hit Points it had left.
+The damage applies first, so the Massive Damage and 0 Hit Points tests use the
+maximum before the drain. Hit Points above the new maximum drop to it. A
+character whose maximum a drain takes to 0 dies, and its sheet keeps the
+whole reduction: its maximum stays 0, so a revival that returns it "with 1
+Hit Point" (Raise Dead) can't, until something removes the reduction.
+Reincarnate forms a new body, which starts without the old body's drain, so
+it clears the reduction.
+
+**Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Hit
+Point Maximum of 0": "A creature dies if its Hit Point maximum reaches 0.
+Certain effects drain life energy, reducing a creature's Hit Point maximum."
+`spells.md`, "Harm": "its Hit Point maximum is reduced by an amount equal to
+the Necrotic damage it took". The rules don't say whether damage Temporary
+Hit Points absorb is "damage taken" for a drain, nor what a revival does for
+a creature whose maximum is 0. The sheet's reduction is the owner's ruling
+(2026-12-18); a dead creature is an object, so Greater Restoration can't
+reach it either. Reincarnate "forms a new body" for the soul; the owner ruled
+(2026-12-18) that what affected the old body doesn't carry over, so the drain
+goes and the new body's Hit Points stay with the table as before. Battle and
+the sheet don't model Resurrection or True Resurrection, so this note settles
+nothing for them; the owner's reading of True Resurrection is that it lifts
+what affected the creature's old body, the drain included.
+
+[Drain](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
+[Sheet maximum](packages/character-sheet-runtime/src/hit-points.ts) ·
+[Reincarnate](packages/character-sheet-runtime/src/restoration-death-spells.ts).

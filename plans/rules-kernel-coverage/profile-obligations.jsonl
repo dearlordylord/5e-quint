@@ -242,3 +242,4 @@
 {"profileId":"spell.invocation-aura-of-life-emanation-aura","obligationIds":["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"]}
 {"profileId":"spell.invocation-holy-aura-emanation-aura","obligationIds":["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"]}
 {"profileId":"spell.invocation-conjure-minor-elementals-emanation-aura","obligationIds":["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"]}
+{"profileId":"spell.invocation-failed-save-hit-point-maximum-decrease","obligationIds":["BATTLE.HIT_POINTS.MAXIMUM_DECREASE"]}

@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: Hit Point maximum drains. Harm is supported in battle: a failed
+  Constitution save takes its Necrotic damage and reduces the target's Hit
+  Point maximum by the damage taken (Temporary Hit Points' share included),
+  not below 1; a success takes half damage only. A save-gated damage spell's
+  `failedSavePostDamageRiders` may hold `hitPointMaximumDecrease`
+  (`amount: "damageTaken"`, `floor` 0 or 1). Battle creatures gain
+  `hitPointMaximumReduction`, what drains took in this battle: Hit Points
+  above the new maximum drop to it, and a creature whose maximum reaches 0
+  dies. Aura of Life now keeps the maximum of the creatures it protects. A
+  character's settlement adds the battle's reduction to its sheet's
+  `hitPointMaximumReduction`; a dead character's sheet may keep a maximum of 0
+  (the reduction equals its normal maximum), and Raise Dead refuses to revive
+  it. Reincarnate's result clears the target sheet's reduction. Saved battles
+  and Play Session continuations need `hitPointMaximumReduction: 0` on each
+  creature, by hand.
+
 - Breaking: a spell's damage on a weapon attack takes a spell damage roll
   modifier. A weapon attack's damage roll hole (the attack's own, an
   Opportunity Attack's, Cleave's or Horde Breaker's) now offers

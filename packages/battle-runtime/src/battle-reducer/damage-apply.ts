@@ -1,3 +1,6 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
+// KERNEL-COVERAGE: runtime-owner BATTLE.HIT_POINTS.MAXIMUM_DECREASE
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION
@@ -30,13 +33,17 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
+import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
 import { savingThrowD20RollModifierHoleField } from "./emanation-aura.ts";
-import { emanationAuraGrantsSavingThrowAdvantage } from "./emanation-aura-membership.ts";
+import {
+  emanationAuraGrantsSavingThrowAdvantage,
+  emanationAuraProtectsHitPointMaximum,
+} from "./emanation-aura-membership.ts";
 import { optionalProperty } from "../optional-property.ts";
 import {
   applyCondition,
@@ -451,7 +458,11 @@ export function applyHitPointMaximumIncreaseExpiration(
     nextHp,
     combatant.standaloneConditions,
   );
-  return Number(nextHp) > 0 ? updated : applyInitialZeroHpLifecycle(updated);
+  if (Number(nextHp) > 0) return updated;
+  // An earlier drain may leave no maximum once the increase ends.
+  return effectiveHitPointMaximum(updated) === 0
+    ? applyInstantDeath(updated)
+    : applyInitialZeroHpLifecycle(updated);
 }
 
 function applyCurrentHitPointIncrease(
@@ -502,6 +513,8 @@ export type BattleHitPointDamageApplication = {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
   readonly damageAmount: number;
+  /** The damage also reduces the target's Hit Point maximum (a drain). */
+  readonly hitPointMaximumDecrease?: HitPointMaximumDecrease | undefined;
   readonly deathFailuresAtZeroHp: 1 | 2;
   readonly damageDisposition?: BattleAttackDamageDisposition | undefined;
   readonly damageSourceId?: CombatantId | undefined;
@@ -543,29 +556,24 @@ export type PreparedBattleHitPointDamage = {
 export function prepareBattleHitPointDamage(
   input: BattleHitPointDamageFactsApplication,
 ): PreparedBattleHitPointDamage {
-  const { damaged, targetReducedToZeroHitPoints } = resolveHpDamage({
-    state: input.state,
-    target: input.target,
-    damageAmount: input.damageAmount,
-    deathFailuresAtZeroHp: input.deathFailuresAtZeroHp,
-    ...optionalProperty("damageDisposition", input.damageDisposition),
-  });
+  const { drained, targetReducedToZeroHitPoints } =
+    damagedAndDrainedCreature(input);
   const targetId = input.target.combatantId;
   const nextState = {
     ...input.state,
-    combatants: new Map(input.state.combatants).set(targetId, damaged),
+    combatants: new Map(input.state.combatants).set(targetId, drained),
   };
   const afterMarkDrop = markMarkedDamageRiderTransferAvailable(
     nextState,
     targetId,
     input.target.hp,
-    damaged.hp,
+    drained.hp,
   );
   const afterConcentration =
     input.damageAmount > 0 &&
     concentrationEndsAfterDamage(
       input.target,
-      damaged,
+      drained,
       input.concentrationSavingThrow,
     )
       ? breakBattleConcentrationAfterDamage({
@@ -600,9 +608,101 @@ export function prepareBattleHitPointDamage(
   return {
     application: input,
     state: afterSaveGatedConditionWithRepeat,
-    targetHpAfterDamage: damaged.hp,
+    targetHpAfterDamage: drained.hp,
     targetReducedToZeroHitPoints,
   };
+}
+
+/**
+ * The target after the damage and then its drain, if the application carries
+ * one. A drain that lowers the maximum to the creature's Hit Points' floor of
+ * 0 also counts as reducing it to 0 Hit Points.
+ */
+function damagedAndDrainedCreature(
+  input: BattleHitPointDamageFactsApplication,
+): {
+  readonly drained: BattleCreatureState;
+  readonly targetReducedToZeroHitPoints: boolean;
+} {
+  const { damaged, targetReducedToZeroHitPoints } = resolveHpDamage({
+    state: input.state,
+    target: input.target,
+    damageAmount: input.damageAmount,
+    deathFailuresAtZeroHp: input.deathFailuresAtZeroHp,
+    ...optionalProperty("damageDisposition", input.damageDisposition),
+  });
+  if (input.hitPointMaximumDecrease === undefined) {
+    return { drained: damaged, targetReducedToZeroHitPoints };
+  }
+  const drained = creatureAfterHitPointMaximumDecrease(
+    input.state,
+    damaged,
+    input.hitPointMaximumDecrease,
+    input.damageAmount,
+  );
+  return {
+    drained,
+    targetReducedToZeroHitPoints:
+      targetReducedToZeroHitPoints || (input.target.hp > 0 && drained.hp === 0),
+  };
+}
+
+/**
+ * The creature after a drain reduces its Hit Point maximum by the damage it
+ * took, never below the floor. A creature an aura protects keeps its maximum
+ * (Aura of Life), a dead one is past it, and Hit Points above the new maximum
+ * drop to it ("You can't have more Hit Points than your Hit Point maximum").
+ * The creature dies if its maximum reaches 0 (playing-the-game.md, "Hit Point
+ * Maximum of 0").
+ */
+function creatureAfterHitPointMaximumDecrease(
+  state: BattleState,
+  creature: BattleCreatureState,
+  decrease: HitPointMaximumDecrease,
+  damageTaken: number,
+): BattleCreatureState {
+  const maximum = Number(effectiveHitPointMaximum(creature));
+  const reduction = Math.min(
+    Math.max(0, Math.floor(damageTaken)),
+    Math.max(0, maximum - decrease.floor),
+  );
+  if (
+    reduction === 0 ||
+    zeroHpLifecycleIsTerminal(creature) ||
+    emanationAuraProtectsHitPointMaximum(state, creature.combatantId)
+  ) {
+    return creature;
+  }
+  return creatureWithHitPointMaximumReduction(
+    creature,
+    Hp(Number(creature.hitPointMaximumReduction) + reduction),
+  );
+}
+
+/** The creature with this reduction of its maximum, its Hit Points within it. */
+function creatureWithHitPointMaximumReduction(
+  creature: BattleCreatureState,
+  hitPointMaximumReduction: Hp,
+): BattleCreatureState {
+  const reduced = { ...creature, hitPointMaximumReduction };
+  const maximum = effectiveHitPointMaximum(reduced);
+  if (maximum === 0) {
+    return applyInstantDeath(
+      battleCreatureStateWithoutKnockOut(
+        reduced,
+        Hp(0),
+        reduced.standaloneConditions,
+      ),
+    );
+  }
+  // A knocked-out creature's 1 Hit Point never exceeds a maximum above 0.
+  return reduced.hp > maximum
+    ? battleCreatureStateWithoutKnockOut(
+        reduced,
+        maximum,
+        reduced.standaloneConditions,
+      )
+    : reduced;
 }
 
 function damageAttributedConditionEscapes(

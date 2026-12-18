@@ -1,4 +1,6 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
+import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { spellFillSetTargetSelection } from "./spells-resolve-fill-set.ts";
 import {
   admitSpellAreaOrigin,
@@ -2109,6 +2111,11 @@ export function resolveSaveGateDamageSpellAct(input: {
           damageDisposition: damageDispositionByTargetId.get(targetId),
           damageSourceId: input.actorId,
           spatialFacts: input.fillSet.targetSpatialFacts,
+          hitPointMaximumDecrease: failedSaveHitPointMaximumDecrease(
+            input.invocation,
+            failedTargets,
+            targetId,
+          ),
         },
       );
     },
@@ -4254,4 +4261,26 @@ function validatePersistentAreaSaveConditionTargets(input: {
     return null;
   }
   return "ground-area prone hazard Saving Throw outcomes must cover every table-supplied ground-area affected target.";
+}
+
+/**
+ * The drain a failed save adds to the target's damage: Harm's "On a failed
+ * save, it takes 14d6 Necrotic damage, and its Hit Point maximum is reduced
+ * by an amount equal to the Necrotic damage it took." A successful save
+ * deals "half as much damage only".
+ */
+function failedSaveHitPointMaximumDecrease(
+  invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "saveGatedDamage" }
+  >,
+  failedTargetIds: readonly CombatantId[],
+  targetId: CombatantId,
+): HitPointMaximumDecrease | undefined {
+  const rider = invocation.failedSavePostDamageRiders.find(
+    (candidate) => candidate.kind === "hitPointMaximumDecrease",
+  );
+  return rider === undefined || !failedTargetIds.includes(targetId)
+    ? undefined
+    : { amount: rider.amount, floor: rider.floor };
 }

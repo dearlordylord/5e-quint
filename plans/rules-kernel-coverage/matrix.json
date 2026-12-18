@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 227,
-    "covered": 211,
+    "total": 228,
+    "covered": 212,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 182,
+      "battle": 183,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 211,
+      "covered": 212,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8423,6 +8423,33 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell aura gives the creatures the table reports in its Emanation, and its caster when the spell includes it, the spell's grants until Concentration ends: Resistance to a damage type, Hit Points regained by an ally that starts its turn there with 0 Hit Points, Advantage on saving throws, and Disadvantage on attack rolls against a member by an attacker that isn't one, and a saving throw for an attacker of a named creature type that hits a member with a melee attack roll, castings of one spell not combining"
+    },
+    {
+      "id": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-failed-save-hit-point-maximum-decrease"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/hit-point-maximum.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/playing-the-game.md#Hit Point Maximum of 0",
+        ".references/srd-5.2.1/spells.md#Harm",
+        ".references/srd-5.2.1/spells.md#Aura of Life"
+      ],
+      "title": "A drain reduces the creature's Hit Point maximum by the damage it took, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
     }
   ],
   "battleHoleFrontier": [
@@ -12088,6 +12115,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
       "profileId": "spell.invocation-conjure-minor-elementals-emanation-aura"
+    },
+    {
+      "obligationIds": ["BATTLE.HIT_POINTS.MAXIMUM_DECREASE"],
+      "profileId": "spell.invocation-failed-save-hit-point-maximum-decrease"
     }
   ],
   "qntOwnerRoles": [
@@ -16597,6 +16628,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models a drain's Hit Point maximum reduction by the damage taken, its floor, Hit Points kept within the new maximum, death at maximum 0 and an aura's protection.",
+      "obligationIds": ["BATTLE.HIT_POINTS.MAXIMUM_DECREASE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for Harm's failed-save drain, Hit Points dropping to the new maximum, the floor of 1, death at maximum 0, Aura of Life's protection and drains adding up.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18289,6 +18332,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt",
       "role": "semantic-core"
     },
     {
@@ -25778,6 +25831,27 @@
         "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "comparison",
+        "if-expression",
+        "int",
+        "let-binding",
+        "pure-def",
+        "record"
+      ],
+      "obligationId": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26050,6 +26124,7 @@
     "spell.invocation-dragons-breath-granted-action",
     "spell.invocation-dragons-breath-initial",
     "spell.invocation-expeditious-retreat-dash",
+    "spell.invocation-failed-save-hit-point-maximum-decrease",
     "spell.invocation-feather-fall-mitigation",
     "spell.invocation-flaming-sphere-hazard-ram",
     "spell.invocation-fog-cloud-obscurement",

@@ -4023,7 +4023,7 @@ describe("Character Sheet battle handoff", () => {
         reason: "characterBuildProjection",
         phase: "hitPoints",
         message:
-          "Character Sheet Hit Point maximum reduction must leave a positive Hit Point maximum.",
+          "Character Sheet Hit Point maximum reduction can't exceed the normal Hit Point maximum.",
       },
     });
   });
@@ -4503,6 +4503,95 @@ describe("Character Sheet battle handoff", () => {
       ),
     ).toBe(expectedMaximumHp);
     expect(characterSheetCurrentHp(handoff.success)).toBe(6);
+  });
+
+  test("adds the battle's Hit Point maximum drain to the sheet's reduction", () => {
+    const sheet = rebuildCharacterSheetFixture({
+      characterId: characterSheetId("character:sheet-drained-maximum"),
+      build,
+      hitPointMaximumReduction: Hp(3),
+      currentHp: Hp(7),
+      tempHp: Hp(0),
+      unitLibrary,
+    });
+    expect(Result.isSuccess(sheet)).toBe(true);
+    if (Result.isFailure(sheet)) return;
+    const sheetMaximumBeforeBattle = sheetMaximumHp(sheet.success);
+
+    const handoff = settleHandoffBranchToCharacterSheet({
+      sheet: sheet.success,
+      unitLibrary,
+      combatant: handoffBranchCombatant({
+        origin: {
+          kind: "character",
+          characterId: characterId("character:sheet-drained-maximum"),
+        },
+        hp: Hp(4),
+        maxHp: sheetMaximumBeforeBattle,
+        hitPointMaximumReduction: Hp(2),
+        tempHp: Hp(0),
+        positiveHpUnconscious: null,
+      }),
+    });
+
+    expect(Result.isSuccess(handoff)).toBe(true);
+    if (Result.isFailure(handoff)) return;
+    expect(handoff.success.hitPointMaximumReduction).toBe(5);
+    expect(
+      expectSuccess(
+        characterSheetHitPointMaximum({
+          sheet: handoff.success,
+          unitLibrary,
+        }),
+      ),
+    ).toBe(Number(sheetMaximumBeforeBattle) - 2);
+    expect(characterSheetCurrentHp(handoff.success)).toBe(4);
+  });
+
+  test("keeps the full drain of a character a drain killed: its maximum is 0", () => {
+    const sheet = rebuildCharacterSheetFixture({
+      characterId: characterSheetId("character:sheet-drained-to-death"),
+      build,
+      currentHp: Hp(5),
+      tempHp: Hp(0),
+      unitLibrary,
+    });
+    expect(Result.isSuccess(sheet)).toBe(true);
+    if (Result.isFailure(sheet)) return;
+    const maximum = sheetMaximumHp(sheet.success);
+
+    const handoff = settleHandoffBranchToCharacterSheet({
+      sheet: sheet.success,
+      unitLibrary,
+      combatant: handoffBranchCombatant({
+        origin: {
+          kind: "character",
+          characterId: characterId("character:sheet-drained-to-death"),
+        },
+        hp: Hp(0),
+        maxHp: maximum,
+        hitPointMaximumReduction: maximum,
+        tempHp: Hp(0),
+        positiveHpUnconscious: null,
+        zeroHpLifecycle: {
+          policy: "usesDeathSavingThrows",
+          deathSaves: { tag: "dead" },
+        },
+      }),
+    });
+
+    expect(Result.isSuccess(handoff)).toBe(true);
+    if (Result.isFailure(handoff)) return;
+    expect(handoff.success.hitPointMaximumReduction).toBe(maximum);
+    expect(handoff.success.hitPoints).toMatchObject({
+      tag: "zero",
+      lifecycle: { tag: "dead" },
+    });
+    expect(
+      expectSuccess(
+        characterSheetHitPointMaximum({ sheet: handoff.success, unitLibrary }),
+      ),
+    ).toBe(0);
   });
 
   test("preserves remaining Temporary Hit Points from battle handoff", () => {
@@ -17069,6 +17158,7 @@ function handoffBranchCombatant(
     combatantId: combatantId("combatant:handoff-branch"),
     standaloneConditions: EMPTY_CONDITION_STATE,
     activeEffects: [],
+    hitPointMaximumReduction: Hp(0),
     ...combatant,
     origin: {
       classLevels: [{ className: "fighter", level: classLevel(1) }],
