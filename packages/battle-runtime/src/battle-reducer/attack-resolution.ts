@@ -171,6 +171,7 @@ import {
 
 import {
   attackDamageComponents,
+  type AttackDamageComponent,
   clearPendingAttackRollMissToHitReplacementSelection,
   selectedAttackDamageDieFloorChoice,
   selectedWeaponDamageDiceRollChoice,
@@ -2152,6 +2153,8 @@ export function shoveFillSet(fills: readonly BattleFill[]): ShoveFillSet {
 type ResolvedAttackDamageSelection = {
   readonly abilityModifierChoice: ResolvedAttackDamageAbilityModifierChoice;
   readonly weaponDamageDiceRollChoice: WeaponDamageDiceRollChoiceFill | null;
+  /** The roll groups the fill was checked against, for recording its uses. */
+  readonly components: readonly AttackDamageComponent[];
 };
 
 export function validateAttackDamageFill(
@@ -2231,6 +2234,7 @@ export function validateAttackDamageFill(
       ? Result.succeed({
           abilityModifierChoice: choice,
           weaponDamageDiceRollChoice,
+          components,
         })
       : Result.fail(diceIssue);
   });

@@ -2261,7 +2261,12 @@ const SpellAttackDamageComponentSchema = Schema.Union([
       ATTACK_SPELL_DAMAGE_ADDITION_SOURCE_PROCEDURES,
     ),
   }),
-  Schema.Struct(SpellAttackDamageComponentFields),
+  // A change to the attack's own damage has no kind: one that names a kind
+  // the members above refuse fails rather than decoding as this.
+  Schema.Struct({
+    ...SpellAttackDamageComponentFields,
+    kind: Schema.optionalKey(Schema.Never),
+  }),
 ]);
 
 const SpellDamageRollAbilityModifierHoleOptionsFields = (() => {

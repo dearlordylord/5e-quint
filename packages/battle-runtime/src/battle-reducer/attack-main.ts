@@ -3268,14 +3268,7 @@ function resolveSelectedAttackBeforeDamage<
     // The casting of each spell roll the damage took a modifier on uses it.
     const damageState = stateWithAttackSpellDamageRollAbilityModifierUses(
       heroicDamage.state,
-      attackDamageComponents(
-        attack,
-        critical,
-        effectiveAttackRoll,
-        hitDamageRiders,
-        spellWeaponDamageRiders,
-        spellTargetDamageRiders,
-      ),
+      damageValidation.success.components,
       fillSet.damageRoll,
     );
     const damageSource = attackRolledState.combatants.get(attackerId);
@@ -6754,18 +6747,19 @@ function followUpAttackDamageRoll(
       ]),
     };
   }
+  const components = attackDamageComponents(
+    prepared.attack,
+    rolled.critical,
+    prepared.attackRoll.attackRoll,
+    hitDamageRiders,
+    riders.spellWeapon,
+    riders.spellTarget,
+  );
   const issue = followUpAttackDamageRollIssue({
     state: rolled.state,
     damageRoll,
     damageDieFloorChoiceProcedureRefs,
-    components: attackDamageComponents(
-      prepared.attack,
-      rolled.critical,
-      prepared.attackRoll.attackRoll,
-      hitDamageRiders,
-      riders.spellWeapon,
-      riders.spellTarget,
-    ),
+    components,
   });
   /* v8 ignore start -- @preserve -- Malformed fill: the damage roll must answer the damage hole this follow-up attack exposes. */
   if (issue !== null) {
@@ -6779,6 +6773,7 @@ function followUpAttackDamageRoll(
     ...stage,
     damageRoll,
     selectedRiders: hitDamageRiders,
+    components,
   });
 }
 
@@ -6817,6 +6812,8 @@ function followUpAttackDamageEvent(
     readonly riders: FollowUpAttackRiders;
     readonly damageRoll: FollowUpAttackDamageRolled["damageRoll"];
     readonly selectedRiders: readonly AttackDamageRider[];
+    /** The roll groups the damage roll was checked against. */
+    readonly components: ReturnType<typeof attackDamageComponents>;
   },
 ):
   | FollowUpAttackDamageRolled
@@ -6889,14 +6886,7 @@ function followUpAttackDamageEvent(
     // The casting of each spell roll the damage took a modifier on uses it.
     state: stateWithAttackSpellDamageRollAbilityModifierUses(
       rolled.state,
-      attackDamageComponents(
-        prepared.attack,
-        rolled.critical,
-        prepared.attackRoll.attackRoll,
-        selectedRiders,
-        riders.spellWeapon,
-        riders.spellTarget,
-      ),
+      stage.components,
       damageRoll,
     ),
     damageRoll,

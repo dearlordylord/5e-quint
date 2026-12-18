@@ -4401,7 +4401,7 @@ export function rolledDiceGroup(
   };
 }
 
-function admitSelectedWeaponMasteryForCharacterSeed(
+export function admitSelectedWeaponMasteryForCharacterSeed(
   attack: CharacterBattleCreatureInitWeaponAttack,
   weaponMasteries: Extract<
     CharacterBattleCombatantInit["creatureInit"],
