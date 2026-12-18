@@ -80,6 +80,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "continueSpellCasting":
       return "runtimeSpellCastingProgress";
     case "reportReadyTrigger":
+    case "reportEmanationAuraMembers":
     case "resolveFallDamageLanding":
     case "resolveGrantedFlightEnd":
       return "runtimeTableDecision";

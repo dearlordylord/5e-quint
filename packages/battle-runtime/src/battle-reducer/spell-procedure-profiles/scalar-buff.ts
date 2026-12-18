@@ -379,6 +379,7 @@ type ScalarBuffFailedFact =
   | "occupantDispositionFilter"
   | "occupantPerceptionFilter"
   | "excludedAreas"
+  | "unaffectedCreatures"
   | "predicate"
   | "targetLimit"
   | "usageLimit"
@@ -977,6 +978,7 @@ function scalarBuffAttachmentFailedFact(
       "occupantDispositionFilter",
       "occupantPerceptionFilter",
       "excludedAreas",
+      "unaffectedCreatures",
       () => "attachment" as const,
     ),
     Match.exhaustive,

@@ -4,6 +4,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WILD_SHAPE_FORM_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP BATTLE.STAT_BLOCK.BONUS_ACTION_LIFECYCLE BATTLE.STAT_BLOCK.LEGENDARY_ACTION_LIFECYCLE BATTLE.STAT_BLOCK.MULTIATTACK BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import type {
   CharacterAttackExecutionSelection,
   StatBlockAttackExecutionSelection,
@@ -66,15 +67,18 @@ export function statBlockAttackProcedureSection(
   procedureRef: BattleStatBlockProcedureExecutionRef,
 ): StatBlockAttackSection | null {
   const actor = state.combatants.get(actorId);
-  const execution = statBlockExecutionForActor(actor);
+  const execution = statBlockExecutionForActor(state, actor);
   if (execution === undefined) return null;
   const binding = statBlockProcedureBinding(execution, procedureRef);
   return statBlockAttackBindingSection(binding);
 }
 
-function statBlockExecutionForActor(actor: BattleCreatureState | undefined) {
+function statBlockExecutionForActor(
+  state: CombatantConditionsBattle,
+  actor: BattleCreatureState | undefined,
+) {
   if (actor?.origin.kind === "statBlock") return actor.origin.execution;
-  return activeDruidWildShape(actor)?.admission.execution;
+  return activeDruidWildShape(state, actor)?.admission.execution;
 }
 
 function statBlockAttackBindingSection(
@@ -94,13 +98,14 @@ export function spendStatBlockAttackResources(input: {
 }): BattleState {
   if (input.attack.kind !== "statBlockAttack") return input.state;
   const actor = input.state.combatants.get(input.actorId);
-  const wildShape = activeDruidWildShape(actor);
+  const wildShape = activeDruidWildShape(input.state, actor);
   if (actor?.origin.kind === "character" && wildShape !== null) {
     return {
       ...input.state,
       combatants: new Map(input.state.combatants).set(
         input.actorId,
         spendActiveDruidWildShapeProcedureResources(
+          input.state,
           actor,
           input.attack.procedureRef,
         ),

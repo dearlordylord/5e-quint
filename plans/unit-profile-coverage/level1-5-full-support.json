@@ -5322,26 +5322,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime"
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Spirit Guardians' represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the caster-selected unaffected creatures, carry the caster-owned Concentration occurrence and self-origin 15-foot Emanation, project Speed halving only for affected creatures in the Emanation, and resolve Wisdom Saving Throw Radiant-or-Necrotic damage when the Emanation enters a creature's space, a creature enters the Emanation, or a creature ends its turn there, with a shared once-per-turn save limit. Table/spatial ownership must supply moving Emanation membership and area-entry witnesses rather than duplicating map or path state inside generic Spell Invocation reducers.",
+      "reason": "The runtime consumes the table's trigger facts and member reports; it doesn't infer positions or membership.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Spirit Guardians admission owner",
+        "reason": "Spirit Guardians support is a spell-slot battle procedure with table-supplied area and membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/spirit_guardians.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Spirit Guardians",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_spirit_guardians",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -5350,10 +5351,10 @@
             "lineStart": 2599,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-outside-battle-runtime-boundary",
+      "status": "closed-runtime-detached-table-adjudication",
       "strictTargetClosed": true,
       "unitId": "spirit_guardians"
     },
@@ -6045,7 +6046,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 185,
+      "count": 186,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -6085,6 +6086,7 @@
         "cleric_divine_order",
         "cleric_life_domain_spells",
         "cleric_preserve_life",
+        "cleric_sear_undead",
         "color_spray",
         "command",
         "counterspell",
@@ -6237,7 +6239,7 @@
       ]
     },
     {
-      "count": 54,
+      "count": 55,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -6288,6 +6290,7 @@
         "speak_with_dead",
         "speak_with_plants",
         "spike_growth",
+        "spirit_guardians",
         "suggestion",
         "thaumaturgy",
         "tiny_hut",
@@ -6298,7 +6301,7 @@
       ]
     },
     {
-      "count": 20,
+      "count": 19,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -6319,7 +6322,6 @@
         "rogue_fast_hands",
         "sleet_storm",
         "sorcerer_metamagic",
-        "spirit_guardians",
         "stinking_cloud",
         "wind_wall"
       ]
@@ -6376,25 +6378,25 @@
       "numerator": 789,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 517,
-        "accepted-no-battle-effect": 272,
+        "accepted": 519,
+        "accepted-no-battle-effect": 270,
         "owner-evidence-required": 2
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 126,
-      "numerator": 114,
-      "percent": "90.5%"
+      "denominator": 127,
+      "numerator": 115,
+      "percent": "90.6%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 126,
-      "numerator": 126,
+      "denominator": 127,
+      "numerator": 127,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 183,
-      "numerator": 146,
-      "percent": "79.8%"
+      "denominator": 184,
+      "numerator": 147,
+      "percent": "79.9%"
     },
     "strictFinalSupport": {
       "denominator": 283,
@@ -6402,13 +6404,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 276,
-      "numerator": 185,
-      "percent": "67%"
+      "denominator": 277,
+      "numerator": 186,
+      "percent": "67.1%"
     },
     "strictTargetClosure": {
-      "denominator": 276,
-      "numerator": 276,
+      "denominator": 277,
+      "numerator": 277,
       "percent": "100%"
     }
   },
@@ -6439,47 +6441,6 @@
       }
     ],
     "noMatrixSrdPressure": [
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "resource-option-rider-boundary",
-              "owner": "future Turn Undead Channel Divinity option execution owner",
-              "reason": "SRD Sear Undead triggers only when the Cleric uses Turn Undead: it optionally rolls Wisdom-modifier d8s, minimum 1d8, and applies Radiant damage to each Undead that fails that use's Wisdom saving throw, while the damage does not end the turn effect. The future Turn Undead owner must derive Sear Undead from the selected Cleric feature and existing Channel Divinity procedure state instead of adding a separate Sear Undead action, resource, target list, or Turn Undead cleanup rule.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Cleric Sear Undead",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-5",
-            "rowId": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-5 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Cleric Sear Undead",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-5:class-feature-grant:cleric_sear_undead",
-            "levelBand": "level-5",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 2238,
-              "lineStart": 2235,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "cleric_sear_undead"
-      },
       {
         "decision": "catalog-only/no-runtime-profile",
         "inventoryAccounting": [
@@ -10049,9 +10010,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 183,
-        "numerator": 146,
-        "percent": "79.8%"
+        "denominator": 184,
+        "numerator": 147,
+        "percent": "79.9%"
       }
     },
     "units": [
@@ -11092,6 +11053,28 @@
           }
         ],
         "unitId": "cleric_preserve_life"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "A feature augment's optional damage roll on a save-gated feature use hits only the creatures that fail that use's save, without ending the effect that use gives"
+              }
+            ],
+            "profileId": "unit-feature.feature-failed-save-damage-roll",
+            "profileKind": "battle-procedure",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+            ]
+          }
+        ],
+        "unitId": "cleric_sear_undead"
       },
       {
         "joinStatus": "covered",
@@ -15449,17 +15432,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 210,
-      "numerator": 210,
+      "denominator": 212,
+      "numerator": 212,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 22,
+      "not-applicable": 24,
       "witness-present": 188
     },
     "rowsByStatus": {
-      "not-applicable": 22,
-      "not-required": 66,
+      "not-applicable": 24,
+      "not-required": 65,
       "witness-present": 188
     }
   },
@@ -16053,8 +16036,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 5",
         "metrics": {
-          "denominator": 77,
-          "numerator": 77,
+          "denominator": 79,
+          "numerator": 79,
           "percent": "100%"
         },
         "rows": [
@@ -16206,10 +16189,28 @@
             "kind": "class_feature",
             "ownerUnitId": "class_cleric",
             "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/cleric_turn_undead.json",
+            "status": "installed",
+            "unitId": "cleric_turn_undead"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_cleric",
+            "ready": true,
             "relation": "class.featureGrants.level-4",
             "sourceRecordPath": "packages/surface/content/cleric_ability_score_improvement_l4.json",
             "status": "installed",
             "unitId": "cleric_ability_score_improvement_l4"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_cleric",
+            "ready": true,
+            "relation": "class.featureGrants.level-5",
+            "sourceRecordPath": "packages/surface/content/cleric_sear_undead.json",
+            "status": "installed",
+            "unitId": "cleric_sear_undead"
           },
           {
             "kind": "class_feature",
@@ -16753,7 +16754,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 77
+          "installed": 79
         }
       },
       {
@@ -17049,8 +17050,8 @@
       }
     ],
     "metrics": {
-      "denominator": 153,
-      "numerator": 153,
+      "denominator": 155,
+      "numerator": 155,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -17059,20 +17060,20 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 296,
     "groupsByClaimTag": {
-      "profile-subset-supported": 25,
-      "supported-profile": 185,
-      "unsupported-profile": 66
+      "profile-subset-supported": 26,
+      "supported-profile": 186,
+      "unsupported-profile": 65
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 3,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 20,
-      "closed-runtime-detached-table-adjudication": 54,
-      "supported-profile": 185
+      "closed-outside-battle-runtime-boundary": 19,
+      "closed-runtime-detached-table-adjudication": 55,
+      "supported-profile": 186
     },
     "nonSupportedFrontier": 91,
-    "strictDenominator": 276
+    "strictDenominator": 277
   }
 }

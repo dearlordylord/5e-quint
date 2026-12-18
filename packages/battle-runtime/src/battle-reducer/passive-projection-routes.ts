@@ -1,7 +1,8 @@
+import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import {
   combatantConditions,
-  isConditionActiveEffectEndingBy,
-} from "../active-effect/condition-ledger.ts";
+  type CombatantConditionsBattle,
+} from "./combatant-conditions.ts";
 import { passiveSavingThrowRollModeDisposition } from "../unit-feature-execution-constants.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type {
@@ -299,6 +300,7 @@ function passiveSavingThrowRollModeRouteDisposition(input: {
   let suppressed = false;
   for (const target of input.state.combatants.values()) {
     const disposition = passiveSavingThrowRollModeDispositionForTarget(
+      input.state,
       target,
       input.ability,
       input.condition === undefined ? [] : [input.condition],
@@ -310,13 +312,16 @@ function passiveSavingThrowRollModeRouteDisposition(input: {
 }
 
 function passiveSavingThrowRollModeDispositionForTarget(
+  state: CombatantConditionsBattle,
   target: BattleCreatureState,
   ability: Ability,
   avoidsConditions: readonly Condition[],
 ): PassiveSavingThrowRollModeRouteDisposition | null {
   if (target.origin.kind !== "character") return null;
 
-  const targetIncapacitated = isIncapacitated(combatantConditions(target));
+  const targetIncapacitated = isIncapacitated(
+    combatantConditions(state, target),
+  );
   let suppressed = false;
   for (const { savingThrow } of characterUnitProcedureExecutionsOfKind(
     target.origin.execution,
@@ -348,6 +353,7 @@ function passiveSavingThrowEndTurnRouteContext(state: BattleState):
     if (!isConditionActiveEffectEndingBy(effect, "endTurnSave")) continue;
     if (
       passiveSavingThrowRollModeDispositionForTarget(
+        state,
         actor,
         effect.end.save.ability,
         effect.conditions,

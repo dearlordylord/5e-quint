@@ -224,6 +224,7 @@ function skillCheck(
       ...optionalProperty(
         "d20TestDieMinimum",
         abilityCheckD20TestDieMinimumOption(
+          state,
           state.combatants.get(actorId),
           check.skill,
         ),
@@ -738,7 +739,7 @@ export function bonusActionStandardActionActs(
 ): readonly BattleActDiscoveryCandidate[] {
   const actor = state.combatants.get(actorId);
   if (
-    !combatantCanTakeActions(actor) ||
+    !combatantCanTakeActions(state, actor) ||
     !canSpendBonusAction(state.currentTurnResources)
   ) {
     return [];

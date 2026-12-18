@@ -106,6 +106,10 @@ const SHARED_EMPTY_CONTEXT_PROJECTION_FAILURES = [
   },
   { unitId: unitId("cleric_preserve_life"), kind: "magicActionHealingPool" },
   {
+    unitId: unitId("cleric_turn_undead"),
+    kind: "magicActionSaveGatedCondition",
+  },
+  {
     unitId: unitId("druid_lands_aid"),
     kind: "magicActionAreaSaveDamageHealing",
   },
@@ -148,6 +152,22 @@ const UNIT_SUPPORT_EMPTY_CONTEXT_ADDITIONAL_FAILURES = [
   {
     unitId: unitId("sorcerer_sorcery_incarnate"),
     kind: "ongoingFeatureAugment",
+  },
+  {
+    unitId: unitId("paladin_aura_expansion"),
+    kind: "emanationAuraRadius",
+  },
+  {
+    unitId: unitId("paladin_aura_of_courage"),
+    kind: "emanationAuraMemberGrant",
+  },
+  {
+    unitId: unitId("paladin_aura_of_devotion"),
+    kind: "emanationAuraMemberGrant",
+  },
+  {
+    unitId: unitId("cleric_sear_undead"),
+    kind: "featureFailedSaveDamageRoll",
   },
   {
     unitId: unitId("fighter_tactical_shift"),

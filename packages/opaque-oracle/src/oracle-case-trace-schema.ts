@@ -743,6 +743,8 @@ const BATTLE_SUBJECT_REFERENCE_PROPERTIES = {
   effectOwnerId: true,
   fallingCreatureId: true,
   familiarId: true,
+  memberIds: true,
+  originId: true,
   reactorId: true,
   readiedActorId: true,
   readiedMovementActorId: true,

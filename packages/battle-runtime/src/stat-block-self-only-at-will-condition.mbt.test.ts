@@ -1,10 +1,11 @@
 // RAW-COVERAGE: verification-owner:focused-mbt RAW-STAT-BLOCK-SPELL-INVOCATION-SELF-ONLY-AT-WILL-CONDITION-001
 // KERNEL-COVERAGE: parity-witness BATTLE.STAT_BLOCK.SPELL_INVOCATION_RESTRICTED_SELF_ONLY_AT_WILL_CONDITION
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt stat-block.spell-invocation.restricted-self-only-at-will-condition
+import { isConditionActiveEffectEndingBy } from "./active-effect/condition-ledger.ts";
 import {
+  BATTLE_WITHOUT_AURAS,
   combatantConditions,
-  isConditionActiveEffectEndingBy,
-} from "./active-effect/condition-ledger.ts";
+} from "./battle-reducer/combatant-conditions.ts";
 import { isDeepStrictEqual } from "node:util";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { CastingTimeSchema } from "@dnd/surface/surface/schema";
@@ -427,8 +428,14 @@ function startReplay() {
         (resource) => resource.source === "turn",
       ),
       bonusAvailable: turn.bonusActionQuotaAvailable,
-      casterInvisible: hasCondition(combatantConditions(caster), "invisible"),
-      otherInvisible: hasCondition(combatantConditions(other), "invisible"),
+      casterInvisible: hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, caster),
+        "invisible",
+      ),
+      otherInvisible: hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, other),
+        "invisible",
+      ),
       sourceMatches:
         caster.concentration?.sourceProcedureRef === procedureRef &&
         effects.length === 1 &&

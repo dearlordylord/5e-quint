@@ -58,7 +58,7 @@ export function attackHitBonusActionSpellCaster(input: {
   return !input.attackMadeWithBonusAction &&
     currentActorId(state) === attackerId &&
     isCharacterBattleCreatureState(attacker) &&
-    combatantCanTakeActions(attacker) &&
+    combatantCanTakeActions(state, attacker) &&
     canSpendBonusAction(state.currentTurnResources) &&
     !combatantInsideActiveMagicSuppressionEmanation(state, attackerId)
     ? attacker

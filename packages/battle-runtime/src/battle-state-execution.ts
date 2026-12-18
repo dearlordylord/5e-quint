@@ -364,6 +364,7 @@ import type {
   TemporaryAbilityCheckRollModeConcurrentDurationModeLimit,
   TemporaryAbilityCheckRollModeSelectedMode,
   SaveGatedDamageCastingTime,
+  SpellEmanationAuraSpellProcedureExecution,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
   CantripSpellAccess,
@@ -545,6 +546,7 @@ export type {
   MarkedDamageRiderRetargetTiming,
   MarkedDamageRiderTransferState,
   ObjectContactPenaltyActiveEffect,
+  OriginAttachedPersistentAreaSaveDamageActiveEffect,
   CreatureTypeProtectionPreventedCondition,
   SelfTransformationModeEffectPayload,
   SelfTransformationNaturalWeaponFacts,
@@ -863,6 +865,18 @@ export type BattleHelpAbilityCheck = {
   readonly helperId: CombatantId;
   readonly allyId: CombatantId;
   readonly skill: Skill;
+};
+/**
+ * The creatures besides its origin that the table reported one Emanation
+ * aura reaches: those that benefit from a creature's aura, or those a spell's
+ * Emanation affects. A creature is listed for at most one aura of a feature;
+ * the origin benefits from its own aura unless it is listed for another. An
+ * aura the table reported empty has no entry.
+ */
+export type BattleEmanationAuraMembers = {
+  readonly originId: CombatantId;
+  readonly auraRef: BattleProcedureExecutionRef;
+  readonly memberIds: ReadonlyNonEmptyArray<CombatantId>;
 };
 export type GlyphStoredSpellReleaseReplayContext = {
   readonly profile: GlyphStoredSpellReleaseProfile;
@@ -2128,6 +2142,11 @@ export type BattleCompelledApproachMovementFact = {
   readonly kind: "compelledApproachShortestDirectRouteTowardSource";
   readonly movedWithinFiveFeetOfSource: boolean;
 };
+/**
+ * The table's ruling that the route moves the creature away from the source
+ * compelling it: by the fastest available means (Command's Flee), or as far
+ * from the source as it can get (a move-away condition such as Turn Undead's).
+ */
 export type BattleCompelledFleeMovementFact = {
   readonly kind: "compelledFleeFastestAvailableRouteAwayFromSource";
 };
@@ -2301,6 +2320,17 @@ export type BattleTargetSpatialFact =
     }
   | {
       readonly kind: "unitFeatureVisibleTargetWithinRange";
+      readonly actorId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly rangeFeet: MovementFeet;
+    }
+  | {
+      /**
+       * Table-supplied evidence that a feature's target is within its range,
+       * whether or not the user sees it.
+       */
+      readonly kind: "unitFeatureTargetWithinRange";
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -2942,6 +2972,10 @@ export type BattleMagicSuppressionAreaChoice = Extract<
   BattleSpellAreaIdentityChoice,
   { readonly kind: "magicSuppressionSelfEmanation" }
 >;
+export type BattleCasterDesignatedSelfEmanationAreaChoice = Extract<
+  BattleSpellAreaIdentityChoice,
+  { readonly kind: "casterDesignatedSelfEmanationArea" }
+>;
 export type BattlePointOriginCubeAreaChoice = Extract<
   BattleSpellAreaIdentityChoice,
   { readonly kind: "pointOriginCubeArea" }
@@ -2981,6 +3015,13 @@ export type BattleSpellAreaIdentityChoice =
       readonly areaId: BattleAreaId;
       readonly originAnchor: BattleSpellAreaOriginAnchor;
       readonly spellCreatedLightOverlaps: readonly BattleSpellCreatedLightAreaOverlap[];
+    }
+  | {
+      // A self-origin Emanation and the creatures its caster designated, at
+      // casting, to be unaffected by it (Spirit Guardians).
+      readonly kind: "casterDesignatedSelfEmanationArea";
+      readonly areaId: BattleAreaId;
+      readonly unaffectedCreatureIds: readonly CombatantId[];
     }
   | {
       readonly kind: "magicSuppressionSelfEmanation";
@@ -3330,6 +3371,26 @@ type ChosenDamageResistanceSpellInvocationShape = {
 };
 export type ChosenDamageResistanceSpellInvocation =
   CanonicalAuthoredSpellInvocation<ChosenDamageResistanceSpellInvocationShape>;
+type SpellEmanationAuraSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "spellEmanationAura";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly originRole: SpellEmanationAuraSpellProcedureExecution["originRole"];
+  readonly targeting: {
+    readonly kind: "selfOriginEmanation";
+    readonly radiusFeet: MovementFeet;
+  };
+  readonly memberGrants: SpellEmanationAuraSpellProcedureExecution["memberGrants"];
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "concentration" }
+  > & { readonly durationTicks: ElapsedTimeTicks };
+  readonly rangeFeet: MovementFeet;
+};
+export type SpellEmanationAuraSpellInvocation =
+  CanonicalAuthoredSpellInvocation<SpellEmanationAuraSpellInvocationShape>;
 type DirectConditionRemovalSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -3986,6 +4047,7 @@ type SupportedSpellInvocationShape =
   | SpellHostedWeaponAttackInvocation
   | WeaponAttackOverrideSpellInvocation
   | ChosenDamageResistanceSpellInvocation
+  | SpellEmanationAuraSpellInvocation
   | DamageReductionSpellInvocation
   | LinkedDefenseResistanceDamageShareSpellInvocation
   | TemporaryAbilityCheckRollModeSpellInvocation
@@ -4328,6 +4390,32 @@ type SupportedSpellInvocationShape =
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: {
+        readonly kind: "originAttached";
+        readonly unaffectedCreatures: "casterDesignatesAtCasting";
+        readonly speedRatio: { readonly numerator: 1; readonly denominator: 2 };
+      };
+      readonly spell: BattleSpellAdmissionSource;
+      readonly ability: Extract<Ability, "wis">;
+      readonly dc: DcSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "selfOriginEmanation" }
+      >;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageTypeChoices: readonly [
+          Extract<DamageType, "radiant">,
+          Extract<DamageType, "necrotic">,
+        ];
+      };
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "directionalPersistentArea";
       readonly spell: BattleSpellExecutionSource;
       readonly ability: Extract<Ability, "str">;
@@ -4638,6 +4726,15 @@ export type BattleExecutableSpellInvocation<
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
 };
 
+/** An executable cast of an Emanation that moves with its caster. */
+export type BattleOriginAttachedPersistentAreaSaveDamageInvocation = Extract<
+  BattleExecutableSpellInvocation,
+  {
+    readonly procedure: "persistentAreaSaveDamage";
+    readonly lifecycle: { readonly kind: "originAttached" };
+  }
+>;
+
 type AnySupportedDamageSpellInvocation = Exclude<
   SupportedSpellInvocation,
   {
@@ -4662,6 +4759,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "conditionRemovalProtection"
       | "spellDamageZeroHitPointProtection"
       | "chosenDamageResistance"
+      | "spellEmanationAura"
       | "conditionImmunityAndTurnStartTemporaryHitPoints"
       | "selfTransformationMode"
       | "scalarBuff"
@@ -5240,6 +5338,11 @@ export type BattleState = {
   readonly helpAttacks: readonly BattleHelpAttack[];
   readonly helpAbilityChecks: readonly BattleHelpAbilityCheck[];
   readonly grapples: readonly BattleGrappleLink[];
+  /**
+   * The members the table last reported for each Emanation aura, one entry
+   * per aura. An aura with no entry has only its origin in it.
+   */
+  readonly emanationAuraMembers: readonly BattleEmanationAuraMembers[];
   readonly interruptStack: readonly BattleInterruptFrame[];
   readonly legendaryActionWindow: LegendaryActionWindow | null;
 };
@@ -7051,6 +7154,55 @@ export type BattleTranslatingPersistentAreaSaveDamageRollHole = Extract<
   };
   readonly critical: false;
 };
+/**
+ * The occurrences that make a creature save against a persistent area attached
+ * to its origin: the area moving into its space as the origin moves, entering
+ * the area, and ending its turn there. The area's appearance gives no save.
+ */
+export type BattleOriginAttachedPersistentAreaSaveDamageTrigger = Exclude<
+  BattleTranslatingPersistentAreaSaveDamageTrigger,
+  "appearsInArea"
+>;
+type BattleOriginAttachedPersistentAreaSaveDamageFacts = {
+  readonly topology: "originAttached";
+  readonly targetId: CombatantId;
+  readonly effectRef: BattleEffectExecutionRef;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly sourceCombatantId: CombatantId;
+  readonly areaId: BattleAreaId;
+  readonly trigger: BattleOriginAttachedPersistentAreaSaveDamageTrigger;
+};
+export type BattleOriginAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole =
+  {
+    readonly holeInstanceKey: HoleInstanceKey;
+    readonly holeId: BattleHoleId;
+    readonly kind: "savingThrowOutcome";
+    readonly label: string;
+    readonly persistentAreaSaveDamage: BattleOriginAttachedPersistentAreaSaveDamageFacts & {
+      readonly save: {
+        readonly ability: Extract<Ability, "wis">;
+        readonly dc: DcSource;
+      };
+    };
+    readonly ability: Extract<Ability, "wis">;
+    readonly dc: DcSource;
+    readonly areaChoices: readonly [];
+    readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
+    readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
+    readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  } & BattleSavingThrowAfterRollHoleOptions;
+export type BattleOriginAttachedPersistentAreaSaveDamageRollHole = Extract<
+  RuntimeHole & { readonly label: string },
+  { readonly kind: "rolledDice" }
+> & {
+  readonly persistentAreaSaveDamage: BattleOriginAttachedPersistentAreaSaveDamageFacts & {
+    readonly damage: {
+      readonly expr: DiceExpr;
+      readonly damageType: Extract<DamageType, "radiant" | "necrotic">;
+    };
+  };
+  readonly critical: false;
+};
 export type BattleDirectionalPersistentAreaTrigger = "endsTurnInLine";
 export type BattleDirectionalPersistentAreaSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7573,7 +7725,23 @@ export type BattleD20RollModifierTerm =
         readonly sign: "-";
         readonly amount: ExhaustionD20TestPenalty;
       };
-    };
+    }
+  | BattleD20RollModifierEmanationAuraTerm;
+
+/**
+ * The saving throw bonus an active Emanation aura gives a creature in it
+ * (Aura of Protection): the aura's origin and procedure, and the bonus.
+ */
+export type BattleD20RollModifierEmanationAuraTerm = {
+  readonly source: "emanationAura";
+  readonly sourceCombatantId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly delta: {
+    readonly kind: "fixedNumber";
+    readonly sign: "+";
+    readonly amount: number;
+  };
+};
 
 /** A term from a roll modifier effect, which names the effect's procedure. */
 export type BattleD20RollModifierEffectTerm = Extract<
@@ -7771,16 +7939,57 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
     }
   | {
       readonly areaInput?: never;
-      readonly targetSpatialFactRequest: Omit<
-        Extract<
-          BattleTargetSpatialFact,
-          { readonly kind: "unitFeatureVisibleTargetWithinRange" }
-        >,
-        "targetId"
-      >;
+      readonly targetSpatialFactRequest: BattleUnitFeatureTargetSpatialFactRequest;
     }
   | { readonly areaInput?: never; readonly targetSpatialFactRequest?: never }
 );
+/**
+ * The target evidence a feature's saving throw hole asks the table for: each
+ * target visible and within range, or only within range.
+ */
+export type BattleUnitFeatureTargetSpatialFactRequest =
+  | Omit<
+      Extract<
+        BattleTargetSpatialFact,
+        { readonly kind: "unitFeatureVisibleTargetWithinRange" }
+      >,
+      "targetId"
+    >
+  | Omit<
+      Extract<
+        BattleTargetSpatialFact,
+        { readonly kind: "unitFeatureTargetWithinRange" }
+      >,
+      "targetId"
+    >;
+/**
+ * The saving throw an attacker makes after hitting a member of a spell's
+ * aura with a melee attack roll (Holy Aura): the attacker is its one target,
+ * against the aura's caster's spell save DC.
+ */
+export type BattleEmanationAuraMeleeHitSavingThrowOutcomeHole = {
+  readonly kind: "savingThrowOutcome";
+  /** The spell whose aura gives the saving throw, and its caster. */
+  readonly auraRef: BattleProcedureExecutionRef;
+  readonly auraOriginId: CombatantId;
+} & Pick<
+  BattleUnitFeatureSavingThrowOutcomeHole,
+  | "holeInstanceKey"
+  | "holeId"
+  | "label"
+  | "ability"
+  | "dc"
+  | "targetIds"
+  | "targetRollModes"
+  | "targetBonuses"
+  | "targetAutomaticFailures"
+  | "relationshipFactRequest"
+  | "d20TestNaturalOneRerolls"
+  | "heroicInspirationRerolls"
+  | "failedSavingThrowRerolls"
+  | "bardicInspirationDice"
+  | "d20TestFeatureDice"
+>;
 export type BattleUnitFeatureRollHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "rolledDice" }
@@ -8200,6 +8409,7 @@ export const BATTLE_START_TURN_OCCURRENCE_KINDS = [
   "statBlockRecharge",
   "turnStartTemporaryHitPoints",
   "turnStartHeroicInspiration",
+  "spellAuraTurnStartHealing",
   "conditionTurnStartDamage",
   "spellTurnStartDamageAndSave",
   "persistentAreaSourceTurnTranslation",
@@ -8551,6 +8761,7 @@ export type BattleHole =
   | BattleAreaMovementDistanceDamageRollHole
   | BattleStationaryPersistentAreaSaveDamageRollHole
   | BattleTranslatingPersistentAreaSaveDamageRollHole
+  | BattleOriginAttachedPersistentAreaSaveDamageRollHole
   | BattleSpellHealingRollHole
   | BattleSpellSkillChoiceHole
   | BattleSpellAbilityChoiceHole
@@ -8571,6 +8782,7 @@ export type BattleHole =
   | BattlePersistentAreaSaveCompositeSavingThrowOutcomeHole
   | BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole
   | BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole
+  | BattleOriginAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole
   | BattleDirectionalPersistentAreaSavingThrowOutcomeHole
   | BattleDirectionalPersistentAreaDirectionChoiceHole
   | BattleConditionEndTurnSavingThrowOutcomeHole
@@ -8584,6 +8796,7 @@ export type BattleHole =
   | BattleDirectedRepositionPersistentAreaSaveDamageRollHole
   | BattleProtectionRelevantEffectSavingThrowOutcomeHole
   | BattleUnitFeatureSavingThrowOutcomeHole
+  | BattleEmanationAuraMeleeHitSavingThrowOutcomeHole
   | BattleUnitFeatureRollHole
   | BattleUnitFeatureDecisionHole
   | BattleHeroicInspirationDamageDieDecisionHole
@@ -9689,6 +9902,18 @@ export type BattleResolutionResult =
       readonly snapshot: BattleSnapshot;
       readonly routeEvents?: BattleReducerRouteEvents;
     };
+/**
+ * A result commits its state when it resolves, or when it stops for holes at a
+ * durable checkpoint boundary.
+ */
+export function battleResolutionResultCommitsState(
+  result: BattleResolutionResult,
+): boolean {
+  return (
+    result.tag === "resolved" ||
+    (result.tag === "needsHoles" && result.checkpointBoundary !== undefined)
+  );
+}
 
 export type BattleOrdinaryNeedsHolesResult<
   Holes extends ReadonlyNonEmptyArray<BattleOrdinaryHole> =
@@ -9786,6 +10011,20 @@ export type BattleSnapshot = {
   };
   readonly helpAttackMarkers: readonly BattleHelpAttackSnapshot[];
   readonly helpAbilityCheckMarkers: readonly BattleHelpAbilityCheckSnapshot[];
+  readonly emanationAuras: readonly BattleEmanationAuraSnapshot[];
+};
+
+/**
+ * One Emanation aura in the battle: its origin and procedure, its size, whether
+ * it gives its grants now, and the creatures besides its origin the table last
+ * reported it reaches.
+ */
+export type BattleEmanationAuraSnapshot = {
+  readonly originId: CombatantId;
+  readonly auraRef: BattleProcedureExecutionRef;
+  readonly radiusFeet: MovementFeet;
+  readonly active: boolean;
+  readonly memberIds: readonly CombatantId[];
 };
 
 /**

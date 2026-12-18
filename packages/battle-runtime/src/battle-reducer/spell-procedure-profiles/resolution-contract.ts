@@ -21,7 +21,7 @@ import type {
 } from "../spell-execution-facts.ts";
 import type {
   BattleSpellProcedureExecution,
-  SpellProcedureExecutionByProcedure,
+  SpellProcedureExecutionsOf,
   BattleSpellProcedureKey,
 } from "../../character-execution.ts";
 import type {
@@ -181,7 +181,7 @@ type OrdinarySpellProcedureExecutionResolution<
   readonly input: SpellProcedureResolutionInput<P>;
   readonly actorId: CombatantId;
   readonly invocation: BattleSpellProcedureExecution<
-    SpellProcedureExecutionByProcedure[P]
+    SpellProcedureExecutionsOf<P>
   >;
   readonly fillSet: SpellProcedureResolutionFillSet<P>;
 };

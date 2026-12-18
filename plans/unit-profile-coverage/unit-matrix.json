@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 572,
-      "numerator": 430,
-      "percent": "75.2%"
+      "denominator": 577,
+      "numerator": 437,
+      "percent": "75.7%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 660,
-      "numerator": 503,
-      "percent": "76.2%"
+      "denominator": 665,
+      "numerator": 510,
+      "percent": "76.7%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,52 +135,52 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 504
+      "value": 511
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 268,
-      "numerator": 256,
-      "percent": "95.5%"
+      "denominator": 272,
+      "numerator": 260,
+      "percent": "95.6%"
     },
     "profileClassificationCoverage": {
-      "denominator": 504,
-      "numerator": 504,
+      "denominator": 511,
+      "numerator": 511,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 191,
-      "numerator": 186,
-      "percent": "97.4%"
+      "denominator": 198,
+      "numerator": 193,
+      "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 191,
-      "numerator": 180,
-      "percent": "94.2%"
+      "denominator": 198,
+      "numerator": 187,
+      "percent": "94.4%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 237,
-      "numerator": 212,
-      "percent": "89.5%"
+      "denominator": 244,
+      "numerator": 219,
+      "percent": "89.8%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 237,
-      "numerator": 235,
+      "denominator": 244,
+      "numerator": 242,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 253,
-      "numerator": 206,
-      "percent": "81.4%"
+      "denominator": 258,
+      "numerator": 211,
+      "percent": "81.8%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 191,
-      "numerator": 186,
-      "percent": "97.4%"
+      "denominator": 198,
+      "numerator": 193,
+      "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 191,
-      "numerator": 186,
-      "percent": "97.4%"
+      "denominator": 198,
+      "numerator": 193,
+      "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
       "denominator": 229,
@@ -188,9 +188,9 @@
       "percent": "92.6%"
     },
     "supportedProfileCoverage": {
-      "denominator": 431,
-      "numerator": 268,
-      "percent": "62.2%"
+      "denominator": 438,
+      "numerator": 272,
+      "percent": "62.1%"
     }
   },
   "profiles": [
@@ -7085,17 +7085,52 @@
       ],
       "runtimeOwners": [
         "packages/battle-runtime/src/unit-feature-support.ts",
-        "packages/battle-runtime/src/battle-state-execution.ts"
+        "packages/battle-runtime/src/battle-state-execution.ts",
+        "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts"
       ],
-      "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
+      "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction or move-away turns. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
       "taskRefs": [
-        "L19D-06-PALADIN-ABJURE-FOES"
+        "L19D-06-PALADIN-ABJURE-FOES",
+        "GH695-CLERIC-TURN-UNDEAD"
       ],
       "title": "Unit feature spends a Magic Action and resource to apply save-gated conditions and turn restrictions",
       "verificationOwners": [
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-abjure-foes.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.feature-failed-save-damage-roll",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/feature-failed-save-damage-roll.ts",
+        "packages/battle-runtime/src/battle-reducer/unit-features.ts"
+      ],
+      "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and an optional damage roll on failed saves: dice counted by an ability modifier with a minimum, a die size and a damage type. Battle binds the earned augment to the character's authored procedure for that feature, which must be a Magic action save-gated condition. Each use offers a use-or-decline decision with the saves; on use it asks for the dice, deals the total to each creature that failed, through the shared damage owner, before giving the failed-save conditions, so the damage can't end them, and gives them only to creatures still alive.",
+      "taskRefs": [
+        "GH695-CLERIC-SEAR-UNDEAD-QNT",
+        "GH695-CLERIC-SEAR-UNDEAD"
+      ],
+      "title": "An earned feature lets the user roll damage when using a save-gated feature, dealt to each creature that fails that use's save",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
         }
       ]
     },
@@ -9120,18 +9155,209 @@
           "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.emanation-aura",
+      "profileKind": "passive",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts"
+      ],
+      "sourceBoundary": "A typed Surface emanation aura gives its radius, that it reaches the user and allies, that it is inactive while the user is Incapacitated, that a creature benefits from one aura of the feature at a time, and each member grant: a saving throw bonus equal to the user's modifier in one ability with a minimum. Battle doesn't measure the Emanation: the table reports which creatures benefit from each aura, a creature reported in one aura of a feature leaves the others, and the user benefits from its own aura unless reported in another. Saving throws, Concentration saves and death saves show each active aura's bonus as its own term.",
+      "taskRefs": [
+        "GH695-PALADIN-AURA-OF-PROTECTION-QNT",
+        "GH695-PALADIN-AURA-OF-PROTECTION"
+      ],
+      "title": "An earned feature gives its user an Emanation aura: while the user isn't Incapacitated, the user and the creatures the table reports benefiting from it gain a saving throw bonus from the user's ability modifier, one aura of that feature per creature",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.emanation-aura-radius",
+      "profileKind": "passive",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura.ts"
+      ],
+      "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a new Emanation radius. Battle admits it only when the character also has that feature's aura, binds it to that aura's procedure, and reports the aura at the largest radius its features give.",
+      "taskRefs": [
+        "GH695-PALADIN-AURA-OF-PROTECTION-QNT",
+        "GH695-PALADIN-AURA-OF-PROTECTION"
+      ],
+      "title": "An earned feature augment makes another earned feature's Emanation aura larger",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.emanation-aura-member-grant",
+      "profileKind": "passive",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-lapse.ts"
+      ],
+      "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a member grant: Immunity to a list of conditions. Battle admits it only when the character also has that feature's aura and adds the grant to that aura. While the aura is active, its origin and the creatures benefiting from it can't be given those conditions, and those they already have don't affect them; the stored conditions are kept and hold again once the creature no longer benefits from the aura. Whether the aura is active reads its origin's conditions apart from auras.",
+      "taskRefs": [
+        "GH695-PALADIN-AURA-COURAGE-DEVOTION-QNT",
+        "GH695-PALADIN-AURA-COURAGE-DEVOTION"
+      ],
+      "title": "An earned feature augment gives the creatures benefiting from another earned feature's Emanation aura Immunity to conditions while the aura is active",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-spirit-guardians-moving-emanation",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-path.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-3 Concentration Spell Slot casting whose self-origin Emanation moves with its caster, the creatures the caster designates at casting are unaffected, every other creature's Speed is halved in it, and a Wisdom save for full or half Radiant or Necrotic damage follows when the Emanation enters a creature's space, a creature enters it, or ends its turn there, once per turn. The table supplies the area identity, the designated creatures, the damage type, each save's trigger and the creatures in the Emanation; battle doesn't measure the Emanation.",
+      "taskRefs": [
+        "GH695-SPIRIT-GUARDIANS-QNT",
+        "GH695-SPIRIT-GUARDIANS"
+      ],
+      "title": "Spell invocation creates a Spirit Guardians Emanation that moves with its caster, doubles what each foot moves costs the creatures the table reports in it, and resolves table-triggered once-per-turn saves and damage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-spirit-guardians.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/spirit-guardians-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-aura-of-life-emanation-aura",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives Necrotic Resistance and Hit Point maximum protection, and 1 Hit Point to an ally that starts its turn in it with 0 Hit Points. The caster is always in its aura; the table reports the allies in it. Battle has no Hit Point maximum reduction for the protection to block.",
+      "taskRefs": [
+        "GH695-AURA-OF-LIFE-QNT",
+        "GH695-AURA-OF-LIFE"
+      ],
+      "title": "Spell invocation creates an Aura of Life Emanation that moves with its caster and gives the caster and the allies the table reports in it Necrotic Resistance, and 1 Hit Point to an ally that starts its turn there with 0 Hit Points",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-aura-of-life.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/aura-of-life-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-holy-aura-emanation-aura",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-melee-hit-save.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-8 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives the chosen creatures in it Advantage on saving throws and Disadvantage on attack rolls against them. The table reports the chosen creatures, the caster among them if it chose itself; an attacker the table reports in the same aura rolls normally (ASSUMPTIONS A101). A Fiend or Undead whose melee attack roll hits a chosen creature makes a Constitution saving throw at the hit, ordered with the attack's damage, or is Blinded until the end of its next turn; it happens whatever the damage does to the spell (ASSUMPTIONS A102).",
+      "taskRefs": [
+        "GH695-HOLY-AURA-QNT",
+        "GH695-HOLY-AURA"
+      ],
+      "title": "Spell invocation creates a Holy Aura Emanation that moves with its caster and gives the creatures the table reports the caster chose in it, the caster among them if it chose itself, Advantage on saving throws, and Disadvantage on attack rolls against them to attackers it didn't choose, and a Constitution saving throw against Blinded to a Fiend or Undead that hits one of them with a melee attack roll",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-holy-aura.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 237,
-        "numerator": 212,
-        "percent": "89.5%"
+        "denominator": 244,
+        "numerator": 219,
+        "percent": "89.8%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 237,
-        "numerator": 235,
+        "denominator": 244,
+        "numerator": 242,
         "percent": "99.2%"
       }
     },
@@ -12428,6 +12654,22 @@
         ]
       },
       {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A feature augment's optional damage roll on a save-gated feature use hits only the creatures that fail that use's save, without ending the effect that use gives"
+          }
+        ],
+        "profileId": "unit-feature.feature-failed-save-damage-roll",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+        ]
+      },
+      {
         "joinStatus": "unmapped",
         "obligations": [],
         "profileId": "unit-feature.acrobatic-movement",
@@ -13282,6 +13524,102 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "An active Emanation aura adds its origin's ability modifier, at least its minimum, to the saving throws of its origin and the creatures reported benefiting from it, one aura of a feature per creature"
+          }
+        ],
+        "profileId": "unit-feature.emanation-aura",
+        "profileKind": "passive",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "An active Emanation aura adds its origin's ability modifier, at least its minimum, to the saving throws of its origin and the creatures reported benefiting from it, one aura of a feature per creature"
+          }
+        ],
+        "profileId": "unit-feature.emanation-aura-radius",
+        "profileKind": "passive",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "An active Emanation aura's condition Immunity keeps those conditions from its origin and the creatures reported benefiting from it, and suppresses those they already have while they benefit"
+          }
+        ],
+        "profileId": "unit-feature.emanation-aura-member-grant",
+        "profileKind": "passive",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle moving Emanation leaves its caster and designated creatures unaffected, doubles what each foot moves costs the creatures reported in it, and resolves table-triggered once-per-turn Wisdom saves for full or half damage until Concentration ends"
+          }
+        ],
+        "profileId": "spell.invocation-spirit-guardians-moving-emanation",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell aura gives the creatures the table reports in its Emanation, and its caster when the spell includes it, the spell's grants until Concentration ends: Resistance to a damage type, Hit Points regained by an ally that starts its turn there with 0 Hit Points, Advantage on saving throws, and Disadvantage on attack rolls against a member by an attacker that isn't one, and a saving throw for an attacker of a named creature type that hits a member with a melee attack roll, castings of one spell not combining"
+          }
+        ],
+        "profileId": "spell.invocation-aura-of-life-emanation-aura",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell aura gives the creatures the table reports in its Emanation, and its caster when the spell includes it, the spell's grants until Concentration ends: Resistance to a damage type, Hit Points regained by an ally that starts its turn there with 0 Hit Points, Advantage on saving throws, and Disadvantage on attack rolls against a member by an attacker that isn't one, and a saving throw for an attacker of a named creature type that hits a member with a melee attack roll, castings of one spell not combining"
+          }
+        ],
+        "profileId": "spell.invocation-holy-aura-emanation-aura",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -13291,9 +13629,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 253,
-          "numerator": 206,
-          "percent": "81.4%"
+          "denominator": 258,
+          "numerator": 211,
+          "percent": "81.8%"
         }
       },
       "units": [
@@ -14575,6 +14913,28 @@
             }
           ],
           "unitId": "cleric_preserve_life"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A feature augment's optional damage roll on a save-gated feature use hits only the creatures that fail that use's save, without ending the effect that use gives"
+                }
+              ],
+              "profileId": "unit-feature.feature-failed-save-damage-roll",
+              "profileKind": "battle-procedure",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+              ]
+            }
+          ],
+          "unitId": "cleric_sear_undead"
         },
         {
           "joinStatus": "covered",
@@ -17820,6 +18180,94 @@
             }
           ],
           "unitId": "paladin_abjure_foes"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "An active Emanation aura adds its origin's ability modifier, at least its minimum, to the saving throws of its origin and the creatures reported benefiting from it, one aura of a feature per creature"
+                }
+              ],
+              "profileId": "unit-feature.emanation-aura-radius",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+              ]
+            }
+          ],
+          "unitId": "paladin_aura_expansion"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "An active Emanation aura's condition Immunity keeps those conditions from its origin and the creatures reported benefiting from it, and suppresses those they already have while they benefit"
+                }
+              ],
+              "profileId": "unit-feature.emanation-aura-member-grant",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+              ]
+            }
+          ],
+          "unitId": "paladin_aura_of_courage"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "An active Emanation aura's condition Immunity keeps those conditions from its origin and the creatures reported benefiting from it, and suppresses those they already have while they benefit"
+                }
+              ],
+              "profileId": "unit-feature.emanation-aura-member-grant",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+              ]
+            }
+          ],
+          "unitId": "paladin_aura_of_devotion"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "An active Emanation aura adds its origin's ability modifier, at least its minimum, to the saving throws of its origin and the creatures reported benefiting from it, one aura of a feature per creature"
+                }
+              ],
+              "profileId": "unit-feature.emanation-aura",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+              ]
+            }
+          ],
+          "unitId": "paladin_aura_of_protection"
         },
         {
           "joinStatus": "mapped-open",
@@ -26065,6 +26513,112 @@
     },
     {
       "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples give the largest aura size, the origin's own aura when unreported, an ally moved between two Paladins' auras, a Paladin reported in another's aura leaving its own, no bonus while the origin is Incapacitated, rejected reports, and the bonus reaching the rolled save; each creature benefits from one aura of the feature.",
+      "profileIds": [
+        "unit-feature.emanation-aura",
+        "unit-feature.emanation-aura-radius"
+      ],
+      "taskId": "GH695-PALADIN-AURA-OF-PROTECTION-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit a level-6 Paladin's Aura of Protection and a level-18 Aura Expansion, give the Paladin its own Charisma bonus unreported, give reported allies the bonus (+1 at the minimum) on saving throw, Concentration and death save holes, clear it on an empty report, show nothing while the Paladin is Incapacitated, move a creature between two Paladins' auras, offer the report act with its current members, and reject reports naming the origin, a duplicate or an unknown creature.",
+      "profileIds": [
+        "unit-feature.emanation-aura",
+        "unit-feature.emanation-aura-radius"
+      ],
+      "taskId": "GH695-PALADIN-AURA-OF-PROTECTION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block example gives the origin its own aura's Immunities unreported, suppresses a reported ally's existing condition and prevents new ones, keeps the suppressed condition, and gives nothing from an aura the ally didn't choose or from an inactive aura.",
+      "profileIds": [
+        "unit-feature.emanation-aura-member-grant"
+      ],
+      "taskId": "GH695-PALADIN-AURA-COURAGE-DEVOTION-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Aura of Courage and Aura of Devotion as Immunity grants on Aura of Protection, suppress a reported ally's Frightened and Charmed while it is in the aura and restore them after, prevent new Frightened and Charmed for members and the unreported Paladin, give nothing while the Paladin is Incapacitated or to a creature that chose another Paladin's aura, and keep Charm Person from charming a Paladin with Aura of Devotion; an SDK test does the same for an earned level-7 Oath of Devotion Paladin's reported ally.",
+      "profileIds": [
+        "unit-feature.emanation-aura-member-grant"
+      ],
+      "taskId": "GH695-PALADIN-AURA-COURAGE-DEVOTION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples give full damage on a failed save and half on a success, one save per creature per turn, none for the caster or a designated creature, an end-turn save only on the creature's own turn, 1d8 more per slot level, a doubled cost for each foot a reported member moves, so the movement it has left halves on entering, and one doubling from two castings of the spell.",
+      "profileIds": [
+        "spell.invocation-spirit-guardians-moving-emanation"
+      ],
+      "taskId": "GH695-SPIRIT-GUARDIANS-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Spirit Guardians from its Surface record, cast it with designated creatures and a damage type, resolve the Wisdom save for full or half damage on each trigger once per turn, refuse it for the caster and designated creatures, scale the damage by slot, end it with Concentration, double what each foot a reported member moves costs until it leaves or the spell ends, Difficult Terrain included, halving the movement it has left, refuse the caster and designated creatures as members, and clear the members on a new casting; an SDK test does the same for a level-5 Cleric.",
+      "profileIds": [
+        "spell.invocation-spirit-guardians-moving-emanation"
+      ],
+      "taskId": "GH695-SPIRIT-GUARDIANS"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests offer Turn Undead's save on every living Undead within the table's 30-foot evidence, seen or not, give failed saves Frightened and Incapacitated that end on damage or once the Cleric is Incapacitated or at 0 Hit Points, and make each turned creature move away on its turns, ending its turn, until damage frees it mid-route.",
+      "profileIds": [
+        "unit-feature.magic-action-save-gated-condition"
+      ],
+      "taskId": "GH695-CLERIC-TURN-UNDEAD"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples settle a Turn Undead use with Sear Undead rolled, declined and at the one-die minimum, reject a roll with the wrong dice count, and keep the use's Sear damage from ending its own effect while other damage ends it.",
+      "profileIds": [
+        "unit-feature.feature-failed-save-damage-roll"
+      ],
+      "taskId": "GH695-CLERIC-SEAR-UNDEAD-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests offer a level-5 Cleric's Sear Undead decision with Turn Undead's saves, deal no damage on a decline, ask for Wisdom-modifier d8s (at least 1d8) on use and deal the total as Radiant damage only to creatures that failed, keep the Turn Undead effect on those it damages, and don't turn a creature the damage destroys.",
+      "profileIds": [
+        "unit-feature.feature-failed-save-damage-roll"
+      ],
+      "taskId": "GH695-CLERIC-SEAR-UNDEAD"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples give the caster Necrotic Resistance from casting and reported allies only that Resistance, refuse the caster as a reported member, heal an ally 1 Hit Point only at 0 Hit Points and only in the aura, never heal the caster as an ally, and heal once from two castings of the spell.",
+      "profileIds": [
+        "spell.invocation-aura-of-life-emanation-aura"
+      ],
+      "taskId": "GH695-AURA-OF-LIFE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Aura of Life from its Surface record, cast it with no fills, give the caster and reported allies Necrotic Resistance and nobody else, refuse the caster as a member, end the grants with Concentration, clear the members on a new casting, and heal an ally at 0 Hit Points in the aura 1 Hit Point at its turn start, ordered before its Death Saving Throw, which it then skips; an SDK test halves Inflict Wounds' Necrotic damage to a reported ally of a level-7 Cleric.",
+      "profileIds": [
+        "spell.invocation-aura-of-life-emanation-aura"
+      ],
+      "taskId": "GH695-AURA-OF-LIFE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples let the table report a chosen-creature aura's caster, give Advantage on saving throws only to reported creatures, no Resistance, and Disadvantage on attack rolls against a reported creature only to attackers not reported in that aura, and one melee-hit save per spell for a Fiend or Undead attacker of a reported creature.",
+      "profileIds": [
+        "spell.invocation-holy-aura-emanation-aura"
+      ],
+      "taskId": "GH695-HOLY-AURA-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Holy Aura from its Surface record, cast it with no fills and nobody chosen, give the reported creatures (the caster too when reported) Advantage on saving throws and Death Saving Throws, give an attacker not reported Disadvantage against a reported creature and a reported attacker none, refuse a creature reported twice, end the grants with Concentration, and make a Fiend or Undead (not a Humanoid, not a ranged attack, not a hit on a creature not chosen) that hits a chosen creature with a melee attack save or be Blinded until the end of its next turn, in either order with the damage, also when the damage ends the spell, with no decision asked.",
+      "profileIds": [
+        "spell.invocation-holy-aura-emanation-aura"
+      ],
+      "taskId": "GH695-HOLY-AURA"
+    },
+    {
+      "claimKind": "qnt-proof",
       "note": "The damage roll modifier core admits a class-school filter's modifier on any one roll of a spell of that school cast through that class's Spellcasting, and rejects another school, another class's Spellcasting or another spell source.",
       "profileIds": [
         "unit-feature.spell-damage-roll-ability-modifier"
@@ -26124,31 +26678,31 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 233,
-        "installedUnitDenominator": 233,
+        "executableUnitDenominator": 235,
+        "installedUnitDenominator": 235,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 212,
-        "profileSubsetSupportedUnits": 54,
+        "profileFactDenominator": 215,
+        "profileSubsetSupportedUnits": 57,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 150,
         "selectedIdentityReplayGapUnits": 0,
         "selectedIdentityReplayWitnessUnits": 150,
         "supportedProfileUnits": 100,
-        "unsupportedOrOtherUnits": 79
+        "unsupportedOrOtherUnits": 78
       },
       {
-        "executableUnitDenominator": 145,
-        "installedUnitDenominator": 145,
+        "executableUnitDenominator": 150,
+        "installedUnitDenominator": 150,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 213,
-        "profileSubsetSupportedUnits": 12,
+        "profileFactDenominator": 219,
+        "profileSubsetSupportedUnits": 13,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
-        "supportedProfileUnits": 131,
+        "supportedProfileUnits": 135,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -30479,6 +31033,176 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_preserve_life.json",
       "unitId": "cleric_preserve_life"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-battle-runtime",
+          "owner": "battle-runtime magic-action save-gated condition feature owner plus compelled flee owner and table/spatial range owner",
+          "reason": "The promoted runtime owns resource spend, save resolution, the linked condition lifecycle and its early ends, and the move-away turns. Range and the route away from the Cleric remain table spatial evidence. The deferred mechanics below are not checked."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future held or worn item requirement owner",
+              "reason": "Battle doesn't track whether the Cleric holds, wears or bears a Holy Symbol, so the table rules on it."
+            },
+            "mechanic": "presenting a Holy Symbol as part of the Magic action"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future empty-selection ruling",
+              "reason": "The save hole needs at least one target, since the rules don't say whether a use with no targets spends Channel Divinity."
+            },
+            "mechanic": "using Turn Undead with no Undead chosen"
+          }
+        ],
+        "profileIds": [
+          "unit-feature.magic-action-save-gated-condition"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime magic-action save-gated condition feature owner",
+          "reason": "Turn Undead is admitted from its typed Surface save-gated condition mechanics and runs through the shared resource spend, saving throw, condition effect and compelled flee owners. Focused runtime tests bind the authored SRD Unit record to the executable Magic Action profile; no separate selected Unit identity replay was run for this finite feature procedure.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Battle Unit admission consumes the authored Turn Undead Surface shape without Cleric authored-identity dispatch, from Cleric level 2",
+          "the feature is discovered as a Magic Action that spends one Channel Divinity use and the actor's Action",
+          "the save hole offers every living Undead other than the Cleric, seen or not, and asks the table for within-30-feet range evidence for each chosen target",
+          "chosen targets make Wisdom Saving Throws against the Cleric's spell save DC",
+          "a failed save gives Frightened and Incapacitated for 1 minute as one condition effect that ends when the creature takes any damage, or once the Cleric has the Incapacitated condition or is dead",
+          "on each of its turns a turned creature is offered only a compelled flee whose table-supplied route takes it as far from the Cleric as it can, after which its turn ends",
+          "damage that ends the effect partway through the route lets the creature finish it and keep the rest of its turn"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CLERIC-TURN-UNDEAD"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.magic-action-save-gated-condition",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-feature-bridge.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts",
+            "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts"
+          ],
+          "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction or move-away turns. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
+          "taskRefs": [
+            "L19D-06-PALADIN-ABJURE-FOES",
+            "GH695-CLERIC-TURN-UNDEAD"
+          ],
+          "title": "Unit feature spends a Magic Action and resource to apply save-gated conditions and turn restrictions",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-abjure-foes.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/cleric_turn_undead.json",
+      "unitId": "cleric_turn_undead"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.feature-failed-save-damage-roll",
+          "reason": "Sear Undead's augment is carried onto the character's battle init as a binding to the Turn Undead procedure; the existing Turn Undead use asks for the decision and roll and deals the damage through the shared damage owner. It adds no battle action, resource, target list or authored-identity dispatch."
+        },
+        "profileIds": [
+          "unit-feature.feature-failed-save-damage-roll"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.feature-failed-save-damage-roll",
+          "reason": "This record augments the existing Turn Undead use with an optional damage roll. Its source-scoped runtime witnesses cover the roll; Turn Undead's own evidence covers the use it augments.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Cleric grants Sear Undead at level 5, as a feature augment of Turn Undead.",
+          "Each use of Turn Undead offers the choice to roll Sear Undead alongside the saves; declining deals no damage.",
+          "On use the table rolls d8s equal to the Cleric's Wisdom modifier, at least one, and each creature that failed that use's save takes the total as Radiant damage.",
+          "That damage is dealt before the use's Frightened and Incapacitated effect, so it doesn't end the effect; a creature the damage destroys isn't turned."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CLERIC-SEAR-UNDEAD"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.feature-failed-save-damage-roll",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/turn-undead.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/feature-failed-save-damage-roll.ts",
+            "packages/battle-runtime/src/battle-reducer/unit-features.ts"
+          ],
+          "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and an optional damage roll on failed saves: dice counted by an ability modifier with a minimum, a die size and a damage type. Battle binds the earned augment to the character's authored procedure for that feature, which must be a Magic action save-gated condition. Each use offers a use-or-decline decision with the saves; on use it asks for the dice, deals the total to each creature that failed, through the shared damage owner, before giving the failed-save conditions, so the damage can't end them, and gives them only to creatures still alive.",
+          "taskRefs": [
+            "GH695-CLERIC-SEAR-UNDEAD-QNT",
+            "GH695-CLERIC-SEAR-UNDEAD"
+          ],
+          "title": "An earned feature lets the user roll damage when using a save-gated feature, dealt to each creature that fails that use's save",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/turn-undead-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/cleric_sear_undead.json",
+      "unitId": "cleric_sear_undead"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -38848,6 +39572,81 @@
       },
       "claim": {
         "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.emanation-aura-member-grant",
+          "reason": "Aura of Devotion is carried onto the character's battle init as a binding to the Aura of Protection procedure; battle reads the Charmed Immunity from the aura's reported members. Battle doesn't measure the Emanation."
+        },
+        "profileIds": [
+          "unit-feature.emanation-aura-member-grant"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.emanation-aura-member-grant",
+          "reason": "This record augments Aura of Protection with a passive Immunity and has no selected identity; its source-scoped runtime witnesses cover it.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Oath of Devotion grants Aura of Devotion at level 7, as a feature augment of Aura of Protection.",
+          "While the aura is active, the Paladin and each creature the table reports benefiting from it can't be given the Charmed condition, and a Charmed condition one already has doesn't affect it while there."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-PALADIN-AURA-COURAGE-DEVOTION"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.emanation-aura-member-grant",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-lapse.ts"
+          ],
+          "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a member grant: Immunity to a list of conditions. Battle admits it only when the character also has that feature's aura and adds the grant to that aura. While the aura is active, its origin and the creatures benefiting from it can't be given those conditions, and those they already have don't affect them; the stored conditions are kept and hold again once the creature no longer benefits from the aura. Whether the aura is active reads its origin's conditions apart from auras.",
+          "taskRefs": [
+            "GH695-PALADIN-AURA-COURAGE-DEVOTION-QNT",
+            "GH695-PALADIN-AURA-COURAGE-DEVOTION"
+          ],
+          "title": "An earned feature augment gives the creatures benefiting from another earned feature's Emanation aura Immunity to conditions while the aura is active",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/paladin_aura_of_devotion.json",
+      "unitId": "paladin_aura_of_devotion"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
           "kind": "outside-battle-runtime",
           "owner": "battle-runtime magic-action save-gated condition feature owner plus table/spatial target visibility owner",
           "reason": "The promoted runtime owns resource spend, save resolution, Frightened condition lifecycle, damage-ending cleanup, and target-turn restriction. Automatic target visibility/range derivation remains table/spatial evidence."
@@ -38894,17 +39693,23 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/unit-feature-support.ts",
-            "packages/battle-runtime/src/battle-state-execution.ts"
+            "packages/battle-runtime/src/battle-state-execution.ts",
+            "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts"
           ],
-          "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
+          "sourceBoundary": "Battle Unit admission consumes authored class-feature save-gated condition facts and projects a Magic Action feature procedure with a resource cost, target-list spatial facts, Saving Throw ability/DC, failed-save condition, damage-ending cleanup, duration, and target-turn action restriction or move-away turns. Runtime spends the existing feature resource, consumes existing action economy and Saving Throw fill owners, applies conditions through the shared condition/effect lifecycle, and uses existing movement/action/bonus-action exclusion state without duplicating resources, conditions, target state, or map visibility.",
           "taskRefs": [
-            "L19D-06-PALADIN-ABJURE-FOES"
+            "L19D-06-PALADIN-ABJURE-FOES",
+            "GH695-CLERIC-TURN-UNDEAD"
           ],
           "title": "Unit feature spends a Magic Action and resource to apply save-gated conditions and turn restrictions",
           "verificationOwners": [
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-abjure-foes.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts"
             }
           ]
         }
@@ -39078,11 +39883,12 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
-          "owner": "Character Sheet passive defense projection owner plus table/aura membership consumers",
-          "reason": "Aura of Courage's promoted support projects the typed Frightened-immunity fact and Aura of Protection membership source. Spatial membership, ally relation, and aura overlap choice remain table/aura inputs rather than duplicated feature-local state."
+          "owner": "unit-feature.emanation-aura-member-grant",
+          "reason": "Battle adds the Frightened Immunity to the Aura of Protection's member grants and reads it from the members the table reports; the Character Sheet keeps its separate passive projection."
         },
         "profileIds": [
-          "character-sheet.passive-defense-projection"
+          "character-sheet.passive-defense-projection",
+          "unit-feature.emanation-aura-member-grant"
         ],
         "rawRequirementIds": [
           "RAW-SRD521-PALADIN-AURA-OF-COURAGE-LEVEL-10"
@@ -39095,7 +39901,7 @@
         "supportedMechanics": [
           "level-10 Paladin Aura of Courage ownership is read from retained CharacterBuild feature facts",
           "Character Sheet passive projection exposes Frightened condition immunity for the Paladin and table/aura consumers",
-          "the projection records Aura of Protection as the membership source so downstream aura/table owners can consume membership without duplicating position or ally state"
+          "Aura of Courage is a feature augment of Aura of Protection: in battle, while the aura is active, the Paladin and each creature the table reports benefiting from it can't be given the Frightened condition, and a Frightened condition one already has doesn't affect it while there."
         ],
         "tag": "supported-profile"
       },
@@ -39105,6 +39911,11 @@
           "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts",
           "tag": "deterministic-admission-projection",
           "taskId": "L110D-09-MONK-PALADIN-WIZARD-LEVEL10-SHEET"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-PALADIN-AURA-COURAGE-DEVOTION"
         }
       ],
       "executableMechanics": true,
@@ -39132,10 +39943,189 @@
               "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
             }
           ]
+        },
+        {
+          "id": "unit-feature.emanation-aura-member-grant",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-lapse.ts"
+          ],
+          "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a member grant: Immunity to a list of conditions. Battle admits it only when the character also has that feature's aura and adds the grant to that aura. While the aura is active, its origin and the creatures benefiting from it can't be given those conditions, and those they already have don't affect them; the stored conditions are kept and hold again once the creature no longer benefits from the aura. Whether the aura is active reads its origin's conditions apart from auras.",
+          "taskRefs": [
+            "GH695-PALADIN-AURA-COURAGE-DEVOTION-QNT",
+            "GH695-PALADIN-AURA-COURAGE-DEVOTION"
+          ],
+          "title": "An earned feature augment gives the creatures benefiting from another earned feature's Emanation aura Immunity to conditions while the aura is active",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-courage-devotion.test.ts"
+            }
+          ]
         }
       ],
       "sourceRecordPath": "packages/surface/content/paladin_aura_of_courage.json",
       "unitId": "paladin_aura_of_courage"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.emanation-aura",
+          "reason": "Aura of Protection is carried onto the character's battle init as an aura procedure; battle keeps the members the table reports and adds the bonus to saving throw holes. Battle doesn't measure the Emanation: which creatures are in it and which aura each chooses are table reports, offered as a table event act."
+        },
+        "profileIds": [
+          "unit-feature.emanation-aura"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.emanation-aura",
+          "reason": "This record gives a passive aura with no selected identity; its source-scoped runtime witnesses cover the aura.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Paladin grants Aura of Protection at level 6.",
+          "The Paladin and each creature the table reports benefiting from the aura gain a bonus to saving throws equal to the Paladin's Charisma modifier, at least +1, shown on saving throws, Concentration saves and death saves.",
+          "The aura gives nothing while the Paladin has the Incapacitated condition.",
+          "A creature benefits from only one Aura of Protection: reporting it in one Paladin's aura removes it from another's, and a Paladin reported in another's aura no longer benefits from its own."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-PALADIN-AURA-OF-PROTECTION"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.emanation-aura",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+            "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts"
+          ],
+          "sourceBoundary": "A typed Surface emanation aura gives its radius, that it reaches the user and allies, that it is inactive while the user is Incapacitated, that a creature benefits from one aura of the feature at a time, and each member grant: a saving throw bonus equal to the user's modifier in one ability with a minimum. Battle doesn't measure the Emanation: the table reports which creatures benefit from each aura, a creature reported in one aura of a feature leaves the others, and the user benefits from its own aura unless reported in another. Saving throws, Concentration saves and death saves show each active aura's bonus as its own term.",
+          "taskRefs": [
+            "GH695-PALADIN-AURA-OF-PROTECTION-QNT",
+            "GH695-PALADIN-AURA-OF-PROTECTION"
+          ],
+          "title": "An earned feature gives its user an Emanation aura: while the user isn't Incapacitated, the user and the creatures the table reports benefiting from it gain a saving throw bonus from the user's ability modifier, one aura of that feature per creature",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/paladin_aura_of_protection.json",
+      "unitId": "paladin_aura_of_protection"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "unit-feature.emanation-aura-radius",
+          "reason": "Aura Expansion is carried onto the character's battle init as a binding to the Aura of Protection procedure; battle reports the aura at its larger size for the table to measure."
+        },
+        "profileIds": [
+          "unit-feature.emanation-aura-radius"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.emanation-aura-radius",
+          "reason": "This record augments Aura of Protection's size; its source-scoped runtime witnesses cover the size and Aura of Protection's evidence covers the aura.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Paladin grants Aura Expansion at level 18, as a feature augment of Aura of Protection.",
+          "The Paladin's Aura of Protection is reported as a 30-foot Emanation."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-PALADIN-AURA-OF-PROTECTION"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.emanation-aura-radius",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura.ts"
+          ],
+          "sourceBoundary": "A typed Surface feature augment names the augmented feature's Unit and a new Emanation radius. Battle admits it only when the character also has that feature's aura, binds it to that aura's procedure, and reports the aura at the largest radius its features give.",
+          "taskRefs": [
+            "GH695-PALADIN-AURA-OF-PROTECTION-QNT",
+            "GH695-PALADIN-AURA-OF-PROTECTION"
+          ],
+          "title": "An earned feature augment makes another earned feature's Emanation aura larger",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-paladin-aura-of-protection.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/paladin_aura_expansion.json",
+      "unitId": "paladin_aura_expansion"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -43269,18 +44259,93 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Emanation area-hazard Spell Effect and table/spatial membership owner",
-          "reason": "Spirit Guardians' represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the caster-selected unaffected creatures, carry the caster-owned Concentration occurrence and self-origin 15-foot Emanation, project Speed halving only for affected creatures in the Emanation, and resolve Wisdom Saving Throw Radiant-or-Necrotic damage when the Emanation enters a creature's space, a creature enters the Emanation, or a creature ends its turn there, with a shared once-per-turn save limit. Table/spatial ownership must supply moving Emanation membership and area-entry witnesses rather than duplicating map or path state inside generic Spell Invocation reducers."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime moving-Emanation owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the once-per-turn save ledger, save-for-half damage, the doubled cost of each foot its members move and Concentration cleanup. Where creatures are, which ones the Emanation enters or that enter it, and who is in it remain table-reported facts."
         },
-        "reason": "Spirit Guardians is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, Self range, V/S/M prayer-scroll components, caster-owned Concentration up to 10 minutes, a self-origin 15-foot Emanation, passive halving of affected creatures' Speed in the Emanation, a Wisdom Saving Throw gate, Radiant-or-Necrotic damage with half damage on success, and +1d8 damage per Spell Slot level above 3. No promoted battle-runtime profile is claimed because full support needs an active Emanation area-hazard Spell Effect that carries the caster-selected unaffected creature set, self-moving Emanation identity, area-membership trigger facts, Speed projection, save-gated damage timing, and per-creature once-per-turn save ledger without authored-identity dispatch.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's trigger facts and member reports; it doesn't infer positions or membership."
+            },
+            "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-spirit-guardians-moving-emanation"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Spirit Guardians admission owner",
+          "reason": "Spirit Guardians support is a spell-slot battle procedure with table-supplied area and membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Spirit Guardians Unit",
+          "caster-owned Concentration up to 10 minutes",
+          "a 15-foot Emanation that originates from the caster and moves with it, with the creatures the caster designates at casting unaffected and the caster outside it",
+          "the caster picks Radiant or Necrotic damage at casting",
+          "caller-supplied Emanation-enters-space, first-entry-on-a-turn and end-turn trigger facts are accepted as Wisdom Saving Throw command subjects with one once-per-turn save ledger",
+          "failed saves take full damage and successful saves half",
+          "the damage increases by 1d8 for each slot level above 3",
+          "the Speed of each creature the table reports in the Emanation is halved while it is there: each foot it moves costs 2 feet, so the movement it has left halves on entering (ASSUMPTIONS A100); castings of the spell don't combine",
+          "Concentration and duration cleanup remove the Emanation"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-spirit-guardians.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-SPIRIT-GUARDIANS"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-spirit-guardians-moving-emanation",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+            "packages/battle-runtime/src/battle-reducer/movement-path.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-3 Concentration Spell Slot casting whose self-origin Emanation moves with its caster, the creatures the caster designates at casting are unaffected, every other creature's Speed is halved in it, and a Wisdom save for full or half Radiant or Necrotic damage follows when the Emanation enters a creature's space, a creature enters it, or ends its turn there, once per turn. The table supplies the area identity, the designated creatures, the damage type, each save's trigger and the creatures in the Emanation; battle doesn't measure the Emanation.",
+          "taskRefs": [
+            "GH695-SPIRIT-GUARDIANS-QNT",
+            "GH695-SPIRIT-GUARDIANS"
+          ],
+          "title": "Spell invocation creates a Spirit Guardians Emanation that moves with its caster, doubles what each foot moves costs the creatures the table reports in it, and resolves table-triggered once-per-turn saves and damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-spirit-guardians.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/spirit-guardians-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/spirit_guardians.json",
       "unitId": "spirit_guardians"
     },
@@ -59956,6 +61021,196 @@
       "unitId": "death_ward"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime spell-aura owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the aura's lifecycle, the Resistance its members have, the turn-start healing and Concentration cleanup. Where creatures are, who is in the aura and who is an ally remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations."
+            },
+            "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Hit Point maximum reduction owner",
+              "reason": "No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does."
+            },
+            "mechanic": "Hit Point maximums that can't be reduced"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-aura-of-life-emanation-aura"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Aura of Life admission owner",
+          "reason": "Aura of Life support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Aura of Life Unit",
+          "caster-owned Concentration up to 10 minutes",
+          "a 30-foot Emanation that originates from the caster and moves with it, the caster always in it",
+          "the caster and each ally the table reports in the aura have Resistance to Necrotic damage",
+          "an ally the table reports in the aura that starts its turn with 0 Hit Points regains 1 Hit Point, ordered with its other start-of-turn occurrences; castings of the spell don't combine",
+          "Concentration and duration cleanup remove the aura"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-aura-of-life.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-AURA-OF-LIFE"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-aura-of-life-emanation-aura",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives Necrotic Resistance and Hit Point maximum protection, and 1 Hit Point to an ally that starts its turn in it with 0 Hit Points. The caster is always in its aura; the table reports the allies in it. Battle has no Hit Point maximum reduction for the protection to block.",
+          "taskRefs": [
+            "GH695-AURA-OF-LIFE-QNT",
+            "GH695-AURA-OF-LIFE"
+          ],
+          "title": "Spell invocation creates an Aura of Life Emanation that moves with its caster and gives the caster and the allies the table reports in it Necrotic Resistance, and 1 Hit Point to an ally that starts its turn there with 0 Hit Points",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-aura-of-life.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/aura-of-life-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/aura_of_life.json",
+      "unitId": "aura_of_life"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime spell-aura owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the aura's lifecycle, the saving throw Advantage and attack roll Disadvantage its members have, the Fiend or Undead attacker's saving throw at a melee hit, and Concentration cleanup. Where creatures are and which the caster chose remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership."
+            },
+            "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-holy-aura-emanation-aura"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Holy Aura admission owner",
+          "reason": "Holy Aura support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-8 Spell Slot casting from the authored SRD Holy Aura Unit",
+          "caster-owned Concentration up to 1 minute",
+          "a 30-foot Emanation that originates from the caster and moves with it",
+          "the creatures the table reports the caster chose in the aura, the caster among them if it chose itself, have Advantage on saving throws, Death Saving Throws included",
+          "attack rolls against a reported creature have Disadvantage unless the attacker is reported in the same aura (ASSUMPTIONS A101)",
+          "a Fiend or Undead whose melee attack roll (weapon, Stat Block or melee spell attack) hits a reported creature makes a Constitution saving throw against the caster's spell save DC, ordered with the attack's damage, or has the Blinded condition until the end of its next turn; it happens whatever the damage does to the spell (ASSUMPTIONS A102)",
+          "Concentration and duration cleanup remove the aura"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-holy-aura.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-HOLY-AURA"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-holy-aura-emanation-aura",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+            "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-melee-hit-save.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-8 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives the chosen creatures in it Advantage on saving throws and Disadvantage on attack rolls against them. The table reports the chosen creatures, the caster among them if it chose itself; an attacker the table reports in the same aura rolls normally (ASSUMPTIONS A101). A Fiend or Undead whose melee attack roll hits a chosen creature makes a Constitution saving throw at the hit, ordered with the attack's damage, or is Blinded until the end of its next turn; it happens whatever the damage does to the spell (ASSUMPTIONS A102).",
+          "taskRefs": [
+            "GH695-HOLY-AURA-QNT",
+            "GH695-HOLY-AURA"
+          ],
+          "title": "Spell invocation creates a Holy Aura Emanation that moves with its caster and gives the creatures the table reports the caster chose in it, the caster among them if it chose itself, Advantage on saving throws, and Disadvantage on attack rolls against them to attackers it didn't choose, and a Constitution saving throw against Blinded to a Fiend or Undead that hits one of them with a melee attack roll",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-holy-aura.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/holy_aura.json",
+      "unitId": "holy_aura"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -60157,34 +61412,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/armor_breastplate.json",
       "unitId": "armor_breastplate"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active ally-aura defensive Spell Effect plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the caster-owned Concentration aura, project Necrotic Resistance for the caster and allies in the Emanation, block Hit Point maximum reduction while membership applies, and heal qualifying allied 0-HP creatures at their turn starts. Table/spatial ownership must provide moving Emanation membership and ally relation witnesses without duplicating positions, team state, HP maximum state, or damage adjustment ledgers in the spell."
-        },
-        "reason": "Aura of Life is an SRD level-4 Spell Definition whose local SRD text creates a self-origin 30-foot Emanation granting allies Necrotic Resistance, Hit Point maximum reduction prevention, and 0-HP ally turn-start healing. No promoted profile is claimed until an aura Spell Effect owner can consume table-supplied aura membership.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/aura_of_life.json",
-      "unitId": "aura_of_life"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -60983,24 +62210,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/heal.json",
       "unitId": "heal"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/holy_aura.json",
-      "unitId": "holy_aura"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

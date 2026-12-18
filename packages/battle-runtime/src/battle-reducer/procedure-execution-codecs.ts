@@ -86,6 +86,67 @@ export const OngoingFeatureAugmentAdditionSchema = Schema.Union([
 export type OngoingFeatureAugmentAddition =
   typeof OngoingFeatureAugmentAdditionSchema.Type;
 
+const PositiveIntegerNumberSchema = Schema.Number.check(
+  Schema.isInt(),
+  Schema.isGreaterThanOrEqualTo(1),
+);
+
+/**
+ * What each creature that benefits from an active Emanation aura gains: a
+ * bonus to its saving throws (Aura of Protection), or Immunity to conditions
+ * (Aura of Courage, Aura of Devotion).
+ */
+export const EmanationAuraMemberGrantSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("savingThrowBonus"),
+    amount: Schema.Struct({
+      kind: Schema.Literal("originAbilityModifier"),
+      ability: AbilitySchema,
+      minimum: PositiveIntegerNumberSchema,
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("conditionImmunity"),
+    conditions: Schema.NonEmptyArray(Schema.Literals(CONDITIONS)),
+  }),
+]);
+export type EmanationAuraMemberGrant =
+  typeof EmanationAuraMemberGrantSchema.Type;
+
+/**
+ * An Emanation aura that originates from its owner: who can be in it, when it
+ * is inactive, what a creature in more than one such aura benefits from, and
+ * what each member gains (Aura of Protection). The table reports the members.
+ */
+export const EmanationAuraSchema = Schema.Struct({
+  radiusFeet: MovementFeet,
+  members: Schema.Literal("selfAndAllies"),
+  inactiveWhileOriginHas: Schema.Literal("incapacitated"),
+  overlap: Schema.Literal("oneAuraOfThisFeature"),
+  memberGrants: Schema.NonEmptyArray(EmanationAuraMemberGrantSchema),
+});
+export type EmanationAura = typeof EmanationAuraSchema.Type;
+/**
+ * A damage roll the user may make when using another feature: its dice count
+ * is an ability modifier with a minimum, and each creature that fails its
+ * save against that use takes the total as damage (Sear Undead).
+ */
+export const FeatureFailedSaveDamageRollSchema = Schema.Struct({
+  dice: Schema.Struct({
+    count: Schema.Struct({
+      ability: AbilitySchema,
+      minimum: Schema.Number.check(
+        Schema.isInt(),
+        Schema.isGreaterThanOrEqualTo(1),
+      ),
+    }),
+    dieSize: DamageDieSizeSchema,
+  }),
+  damageType: DamageTypeSchema,
+});
+export type FeatureFailedSaveDamageRoll =
+  typeof FeatureFailedSaveDamageRollSchema.Type;
+
 export const LiteralUnitSupportProcedureExecutionSchema = Schema.Literals([
   "markedCreatureDefensesDisclosure",
   "combatTurnStartHeroicInspiration",
@@ -1298,25 +1359,41 @@ export const MagicActionSaveGatedConditionProcedureExecutionSchema =
         action: Schema.Literal("magic"),
       }),
       spends: MechanicalSingleResourceSpendSchema,
-      targetSelection: Schema.Struct({
-        kind: Schema.Literal("visibleCreaturesWithinRange"),
-        rangeFeet: MovementFeet,
-        count: Schema.Struct({
-          kind: Schema.Literal("abilityModifier"),
-          ability: Schema.Literal("cha"),
-          minimum: Schema.Literal(1),
+      targetSelection: Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("visibleCreaturesWithinRange"),
+          rangeFeet: MovementFeet,
+          count: Schema.Struct({
+            kind: Schema.Literal("abilityModifier"),
+            ability: Schema.Literal("cha"),
+            minimum: Schema.Literal(1),
+          }),
         }),
-      }),
+        Schema.Struct({
+          kind: Schema.Literal("chosenCreaturesOfTypeWithinRange"),
+          rangeFeet: MovementFeet,
+          creatureTypes: Schema.NonEmptyArray(Schema.Literals(CREATURE_TYPES)),
+        }),
+      ]),
       save: Schema.Struct({
         ability: Schema.Literal("wis"),
         dc: Schema.Literal("classSpellcastingSpellSaveDc"),
       }),
-      onFail: Schema.Struct({
-        condition: Schema.Literal("frightened"),
-        durationTicks: ElapsedTimeTicksSchema,
-        earlyEnd: Schema.Literal("targetTakesAnyDamage"),
-        turnRestriction: Schema.Literal("moveActionOrBonusAction"),
-      }),
+      onFail: Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("frightenedOneOfMoveActionOrBonusAction"),
+          durationTicks: ElapsedTimeTicksSchema,
+          conditions: Schema.Tuple([Schema.Literal("frightened")]),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("frightenedIncapacitatedMovingAway"),
+          durationTicks: ElapsedTimeTicksSchema,
+          conditions: Schema.Tuple([
+            Schema.Literal("frightened"),
+            Schema.Literal("incapacitated"),
+          ]),
+        }),
+      ]),
     }),
   });
 
@@ -1527,6 +1604,25 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
     kind: Schema.Literal("ongoingFeatureAugment"),
     ongoingFeatureRef: BattleProcedureExecutionRef,
     additions: Schema.NonEmptyArray(OngoingFeatureAugmentAdditionSchema),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("emanationAura"),
+    aura: EmanationAuraSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("emanationAuraRadius"),
+    auraRef: BattleProcedureExecutionRef,
+    radiusFeet: MovementFeet,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("emanationAuraMemberGrant"),
+    auraRef: BattleProcedureExecutionRef,
+    grant: EmanationAuraMemberGrantSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("featureFailedSaveDamageRoll"),
+    featureRef: BattleProcedureExecutionRef,
+    roll: FeatureFailedSaveDamageRollSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("ongoingFeatureActivationMovementRider"),

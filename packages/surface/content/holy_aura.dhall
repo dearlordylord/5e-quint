@@ -1,6 +1,6 @@
 -- Holy Aura — SRD 5.2.1 Spell, level 8, Abjuration.
 --
--- RAW (Spells/Descriptions-E-L#Holy Aura):
+-- RAW (spells.md#Holy Aura):
 --   "For the duration, you emit an aura in a 30-foot Emanation."
 --   "While in the aura, creatures of your choice have Advantage on all
 --    saving throws, and other creatures have Disadvantage on attack
@@ -12,6 +12,7 @@
 let Effect : Type =
       { kind : Text
       , mode : Optional Text
+      , affects : Optional Text
       , on : Optional (List Text)
       , condition : Optional Text
       , duration : Optional Text
@@ -23,6 +24,7 @@ let Effect : Type =
 
 let none =
       { mode = None Text
+      , affects = None Text
       , on = None (List Text)
       , condition = None Text
       , duration = None Text
@@ -43,6 +45,7 @@ let attackDisadvantage : Effect =
       none
         //  { kind = "modify_roll_advantage"
             , mode = Some "disadvantage"
+            , affects = Some "rolls_against_self"
             , on = Some [ "attack_roll" ]
             }
 
@@ -98,7 +101,7 @@ let holyAura =
       , name = "Holy Aura"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-E-L#Holy Aura"
+          , section = "spells.md#Holy Aura"
           }
 
       , mechanics =

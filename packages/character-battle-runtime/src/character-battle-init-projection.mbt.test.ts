@@ -13,6 +13,7 @@ import {
   initiativeScore,
   startBattle,
   type BattleCreatureState,
+  BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "@dnd/battle-runtime";
 import {
@@ -599,7 +600,10 @@ function projectionFromCombatant(input: {
     maxHp: input.combatant.maxHp,
     temporaryHitPoints: input.combatant.tempHp,
     armorClass: currentArmorClass(input.combatant.armorClass),
-    poisoned: hasCondition(combatantConditions(input.combatant), "poisoned"),
+    poisoned: hasCondition(
+      combatantConditions(BATTLE_WITHOUT_AURAS, input.combatant),
+      "poisoned",
+    ),
     spellLevel1Count: spellSlot1.count,
     spellLevel1Expended: spellSlot1.expended,
     spellLevel2Count: spellSlot2.count,

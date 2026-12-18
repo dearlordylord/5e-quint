@@ -10,7 +10,10 @@ import {
   settleBattleRuntimeTransaction,
 } from "./battle-runtime-transaction.ts";
 import { classLevel } from "@dnd/shared/types";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import {
   battleOpenHandTechniqueSupportForUnit,
@@ -997,7 +1000,8 @@ function goblinHasCondition(
 ): boolean {
   const goblin = state.combatants.get(goblinId);
   return (
-    goblin !== undefined && hasCondition(combatantConditions(goblin), condition)
+    goblin !== undefined &&
+    hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, goblin), condition)
   );
 }
 

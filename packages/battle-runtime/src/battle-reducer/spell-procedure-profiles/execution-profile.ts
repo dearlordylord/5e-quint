@@ -15,7 +15,7 @@ import type {
   BattleSpellProcedureExecution,
   BattleSpellProcedureKey,
   SpellProcedureInput,
-  SpellProcedureExecutionByProcedure,
+  SpellProcedureExecutionsOf,
 } from "../../character-execution.ts";
 import type { CombatantId } from "../../identity.ts";
 import type { SpellFillSet } from "../spells-resolve-fill-set.ts";
@@ -82,9 +82,7 @@ export type SpellProcedureExecutionDeclaration<
   (
     state: BattleState,
     actorId: CombatantId,
-    invocation: BattleSpellProcedureExecution<
-      SpellProcedureExecutionByProcedure[P]
-    >,
+    invocation: BattleSpellProcedureExecution<SpellProcedureExecutionsOf<P>>,
   ) => readonly BattleActDiscoveryCandidate[],
   (
     input: SpellProcedureDeclarationResolution<P>,

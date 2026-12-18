@@ -110,7 +110,7 @@ function admitLongCastingCommand(
 ): Result.Result<BattleExecutableSpellInvocation, BattleResolutionResult> {
   const actor = input.state.combatants.get(input.subject.actorId);
   if (
-    !combatantCanTakeActions(actor) ||
+    !combatantCanTakeActions(input.state, actor) ||
     currentActorId(input.state) !== input.subject.actorId
   )
     return Result.fail(

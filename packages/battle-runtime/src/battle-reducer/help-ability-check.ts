@@ -53,7 +53,7 @@ function helpAbilityCheckHole(
 ): BattleHelpAbilityCheckDecisionHole | undefined {
   const helperId = helper.combatantId;
   const allyChoices = helpParticipantChoices(state, helperId);
-  const skillChoices = combatantSkillProficiencies(helper);
+  const skillChoices = combatantSkillProficiencies(state, helper);
   if (!isReadonlyArrayNonEmpty(allyChoices)) return undefined;
   if (!isReadonlyArrayNonEmpty(skillChoices)) return undefined;
   return {
@@ -76,7 +76,7 @@ export function helpAbilityCheckActCandidates(
   if (helper === undefined) return [];
   const hole = helpAbilityCheckHole(state, helper);
   return hole !== undefined &&
-    combatantCanTakeActions(helper) &&
+    combatantCanTakeActions(state, helper) &&
     canSpendAction(state.currentTurnResources, "help")
     ? [
         {

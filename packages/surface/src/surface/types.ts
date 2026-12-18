@@ -61,6 +61,8 @@ export type {
   ResourceExchangesMechanics,
   FeatureAugmentMechanics,
   FeatureAugmentAddition,
+  EmanationAuraMechanics,
+  EmanationAuraMemberGrant,
   ResourceExchange,
   ResourceExchangeSpend,
   ResourceExchangeGain,
@@ -477,6 +479,9 @@ export type AreaOccupantPerceptionFilter = Schema.Schema.Type<
 >;
 export type AreaExclusion = Schema.Schema.Type<
   typeof SurfaceSchema.AreaExclusionSchema
+>;
+export type AreaUnaffectedCreatureDesignation = Schema.Schema.Type<
+  typeof SurfaceSchema.AreaUnaffectedCreatureDesignationSchema
 >;
 export type TargetCastingRequirement = Schema.Schema.Type<
   typeof SurfaceSchema.TargetCastingRequirementSchema
@@ -1168,8 +1173,8 @@ export type IndomitableMechanics = Schema.Schema.Type<
 export type TacticalMasterMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.TacticalMasterMechanicsSchema
 >;
-export type AbjureFoesMechanics = Schema.Schema.Type<
-  typeof SurfaceSchema.AbjureFoesMechanicsSchema
+export type MagicActionSaveGatedConditionMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.MagicActionSaveGatedConditionMechanicsSchema
 >;
 export type AcrobaticMovementMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.AcrobaticMovementMechanicsSchema

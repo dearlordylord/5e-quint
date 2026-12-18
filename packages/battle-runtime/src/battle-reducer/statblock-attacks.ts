@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { explicitThrownWeaponDelivery } from "../weapon-attack-delivery.ts";
 // The mutual import cycle with statblock.ts is tolerated
 // because all imported bindings are function values used only at call time.
@@ -301,7 +301,10 @@ function attackMadeWith(
     })),
     Match.when({ kind: "statBlockAttack" }, () => ({
       attackSource:
-        combatantActiveDruidWildShape(state.combatants.get(attackerId)) === null
+        combatantActiveDruidWildShape(
+          state,
+          state.combatants.get(attackerId),
+        ) === null
           ? ("statBlockAttack" as const)
           : ("wildShapeFormAttack" as const),
     })),
@@ -878,7 +881,7 @@ export function targetHasAdjacentNonIncapacitatedAlly(
       ally !== undefined &&
       fact.allyId !== attackerId &&
       fact.allyId !== targetId &&
-      !isIncapacitated(combatantConditions(ally))
+      !isIncapacitated(combatantConditions(state, ally))
     );
   });
 }

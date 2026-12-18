@@ -1,8 +1,8 @@
 import {
-  combatantConditions,
   givesCondition,
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import type {
   BattleActiveEffect,
   BattleState,
@@ -79,8 +79,8 @@ export function combatantsConditionsChanged(
     return (
       beforeCombatant !== undefined &&
       !conditionStatesEqual(
-        combatantConditions(beforeCombatant),
-        combatantConditions(combatant),
+        combatantConditions(before, beforeCombatant),
+        combatantConditions(after, combatant),
       )
     );
   });

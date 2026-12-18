@@ -8488,8 +8488,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 2",
         "metrics": {
-          "denominator": 46,
-          "numerator": 46,
+          "denominator": 47,
+          "numerator": 47,
           "percent": "100%"
         },
         "rows": [
@@ -8582,6 +8582,15 @@
             "sourceRecordPath": "packages/surface/content/cleric_channel_divinity.json",
             "status": "installed",
             "unitId": "cleric_channel_divinity"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_cleric",
+            "ready": true,
+            "relation": "class.featureGrants.level-2",
+            "sourceRecordPath": "packages/surface/content/cleric_turn_undead.json",
+            "status": "installed",
+            "unitId": "cleric_turn_undead"
           },
           {
             "kind": "class_feature",
@@ -8909,7 +8918,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 46
+          "installed": 47
         }
       },
       {
@@ -9205,8 +9214,8 @@
       }
     ],
     "metrics": {
-      "denominator": 122,
-      "numerator": 122,
+      "denominator": 123,
+      "numerator": 123,
       "percent": "100%"
     },
     "openBlockerCount": 0

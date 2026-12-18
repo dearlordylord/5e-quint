@@ -19,6 +19,7 @@ import {
   describeAreaOccupantPerceptionFilter,
   describeAreaShape,
   describeAreaShapeFixed,
+  describeAreaUnaffectedCreatures,
   describeAttachmentHole,
   describeAttachmentRange,
   describeBonusActionTrigger,
@@ -183,6 +184,13 @@ describe("Surface trace rule labels", () => {
     expect(describeAreaOccupantPerceptionFilter("can_see_area_effect")).toBe(
       "\naffects: creatures that can see the area effect",
     );
+    expect(describeAreaUnaffectedCreatures(undefined)).toBe("");
+    expect(
+      describeAreaUnaffectedCreatures({
+        designatedBy: "caster",
+        designatedAt: "casting",
+      }),
+    ).toBe("\nunaffected: creatures the caster designates at casting");
     expect(
       describeAreaShape(
         decodeAreaShape({

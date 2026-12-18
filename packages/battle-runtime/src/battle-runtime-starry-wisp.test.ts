@@ -1,4 +1,7 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   startBattleSessionRight,
@@ -326,9 +329,12 @@ describe("battle runtime: Starry Wisp", () => {
         }),
       ]),
     );
-    expect(hasCondition(combatantConditions(hitTarget), "invisible")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, hitTarget),
+        "invisible",
+      ),
+    ).toBe(true);
     expect(combatantCanSee(hit.state, allyId, skeletonId)).toBe(true);
 
     const allyTurn = requireResolved(
@@ -375,9 +381,12 @@ describe("battle runtime: Starry Wisp", () => {
         expect.objectContaining({ kind: "invisibleBenefitDenied" }),
       ]),
     );
-    expect(hasCondition(combatantConditions(expiredTarget), "invisible")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, expiredTarget),
+        "invisible",
+      ),
+    ).toBe(true);
     expect(combatantCanSee(expired.state, allyId, skeletonId)).toBe(false);
   });
 

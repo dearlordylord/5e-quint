@@ -3,6 +3,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-size-change
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WILD_SHAPE_FORM_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CREATURE_SIZE_CHANGE_LIFECYCLE
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import {
   abilityModifier,
   armorClass,
@@ -94,27 +95,31 @@ export function druidWildShapeAvailableFormsIssueForProfile(
 }
 
 export function activeDruidWildShapeEffect(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): Extract<BattleActiveEffect, { readonly kind: "druidWildShapeForm" }> | null {
-  return activeDruidWildShape(combatant)?.effect ?? null;
+  return activeDruidWildShape(state, combatant)?.effect ?? null;
 }
 
 export function combatantHasActiveDruidWildShape(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): boolean {
-  return activeDruidWildShapeEffect(combatant) !== null;
+  return activeDruidWildShapeEffect(state, combatant) !== null;
 }
 
 export function activeDruidWildShapeForm(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): BattleDruidWildShapeKnownFormRuntime | null {
-  return activeDruidWildShape(combatant)?.admission.statBlock ?? null;
+  return activeDruidWildShape(state, combatant)?.admission.statBlock ?? null;
 }
 
 export function activeDruidWildShape(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): ActiveDruidWildShape | null {
-  return combatantActiveDruidWildShape(combatant);
+  return combatantActiveDruidWildShape(state, combatant);
 }
 
 /** The combatant's size, with any size its active ongoing feature sets. */
@@ -123,6 +128,7 @@ export function combatantEffectiveSize(
   combatant: BattleCreatureState,
 ): Size {
   return combatantSizeWithSizeSetting(
+    state,
     combatant,
     activeOngoingFeatureSizeSetting(state, combatant),
   );
@@ -136,10 +142,11 @@ export function combatantEffectiveSize(
  * a creature in a form.
  */
 export function combatantSizeWithSizeSetting(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   sizeSetting: OngoingFeatureSizeSetting | null,
 ): Size {
-  const form = activeDruidWildShapeForm(combatant);
+  const form = activeDruidWildShapeForm(state, combatant);
   const baseSize =
     sizeSetting?.size ??
     (form === null ? combatant.size : literalStatBlockSize(form));
@@ -159,9 +166,10 @@ function shiftedCreatureSize(
 }
 
 export function combatantDruidWildShapeArmorClassState(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): ArmorClassState | null {
-  const active = activeDruidWildShape(combatant);
+  const active = activeDruidWildShape(state, combatant);
   if (active === null) return null;
   const formArmorClassState = {
     ...statBlockArmorClassState(
@@ -230,10 +238,11 @@ export function combatantD20ProficiencyBonus(
 }
 
 export function combatantD20AbilityScore(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   ability: Ability,
 ): number {
-  const activeForm = activeDruidWildShapeForm(combatant);
+  const activeForm = activeDruidWildShapeForm(state, combatant);
   if (activeForm !== null && isWildShapeBeastAbilityScoreAbility(ability)) {
     return activeForm.statBlock.abilityScores[ability];
   }
@@ -241,20 +250,24 @@ export function combatantD20AbilityScore(
 }
 
 export function combatantD20AbilityModifier(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   ability: Ability,
 ): number {
-  return abilityScoreModifier(combatantD20AbilityScore(combatant, ability));
+  return abilityScoreModifier(
+    combatantD20AbilityScore(state, combatant, ability),
+  );
 }
 
 export function combatantAbilityCheckModifier(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   input: { readonly ability: Ability; readonly skill?: Skill },
 ): number {
   const ownModifier =
-    combatantD20AbilityModifier(combatant, input.ability) +
+    combatantD20AbilityModifier(state, combatant, input.ability) +
     characterSkillProficiencyBonus(combatant, input.skill);
-  const activeForm = activeDruidWildShapeForm(combatant);
+  const activeForm = activeDruidWildShapeForm(state, combatant);
   const beastSkillModifier =
     input.skill === undefined || activeForm === null
       ? undefined
@@ -273,10 +286,11 @@ export function combatantAbilityCheckModifier(
 }
 
 export function combatantSkillModifier(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   skill: Skill,
 ): number {
-  return combatantAbilityCheckModifier(combatant, {
+  return combatantAbilityCheckModifier(state, combatant, {
     ability: SKILL_ABILITIES[skill],
     skill,
   });
@@ -290,9 +304,10 @@ export function combatantSkillModifier(
  * a monster's skill proficiencies".
  */
 export function combatantSkillProficiencies(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): readonly Skill[] {
-  const activeForm = activeDruidWildShapeForm(combatant);
+  const activeForm = activeDruidWildShapeForm(state, combatant);
   const statBlockSkillModifiers =
     combatant.origin.kind === "statBlock"
       ? combatant.origin.mechanics.skillModifiers
@@ -309,13 +324,14 @@ export function combatantSkillProficiencies(
 }
 
 export function combatantSavingThrowModifier(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   ability: Ability,
 ): number {
   const ownModifier =
-    combatantD20AbilityModifier(combatant, ability) +
+    combatantD20AbilityModifier(state, combatant, ability) +
     characterSavingThrowProficiencyBonus(combatant, ability);
-  const activeForm = activeDruidWildShapeForm(combatant);
+  const activeForm = activeDruidWildShapeForm(state, combatant);
   const beastSavingThrowModifier =
     activeForm === null
       ? undefined
@@ -334,9 +350,10 @@ export function combatantSavingThrowModifier(
 }
 
 export function removeEndedDruidWildShapeEffects(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): BattleCreatureState["activeEffects"] {
-  if (combatantHasUnendedDruidWildShapeEffect(combatant)) {
+  if (combatantHasUnendedDruidWildShapeEffect(state, combatant)) {
     return combatant.activeEffects;
   }
   return combatant.activeEffects.filter(
@@ -391,10 +408,11 @@ export function assumeDruidWildShapeForm(input: {
 }
 
 function mapActiveDruidWildShapeExecution(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   update: (execution: StatBlockExecutionState) => StatBlockExecutionState,
 ): BattleCreatureState {
-  const active = activeDruidWildShape(combatant);
+  const active = activeDruidWildShape(state, combatant);
   if (active === null) return combatant;
   if (combatant.origin.kind !== "character") return combatant;
   const admissions = combatant.origin.druidWildShapeAvailableForms;
@@ -413,30 +431,34 @@ function mapActiveDruidWildShapeExecution(
 }
 
 export function spendActiveDruidWildShapeProcedureResources(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   procedureRef: BattleStatBlockProcedureExecutionRef,
 ): BattleCreatureState {
-  return mapActiveDruidWildShapeExecution(combatant, (execution) =>
+  return mapActiveDruidWildShapeExecution(state, combatant, (execution) =>
     spendStatBlockProcedureResources(execution, procedureRef),
   );
 }
 
 export function applyActiveDruidWildShapeRechargeRolls(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   rolls: readonly {
     readonly target: BattleResourcePoolExecutionRef;
     readonly roll: D6RollResult;
   }[],
 ): BattleCreatureState {
-  return mapActiveDruidWildShapeExecution(combatant, (execution) =>
+  return mapActiveDruidWildShapeExecution(state, combatant, (execution) =>
     applyStatBlockRechargeRolls(execution, rolls),
   );
 }
 
 export function refreshActiveDruidWildShapeStartTurnExecution(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): BattleCreatureState {
   return mapActiveDruidWildShapeExecution(
+    state,
     combatant,
     refreshStatBlockStartTurnExecution,
   );

@@ -197,6 +197,11 @@ describe("BattleSubject identity", () => {
       },
       releaseReadiedMovement: { readiedMovementActorId: targetId },
       reportReadyTrigger: { readiedActorId: targetId },
+      reportEmanationAuraMembers: {
+        originId: targetId,
+        auraRef: targetProcedureRef,
+        memberIds: [actorId],
+      },
       releaseReadiedAction: { reactorId: targetId },
       releaseReadiedAttack: {
         reactorId: targetId,

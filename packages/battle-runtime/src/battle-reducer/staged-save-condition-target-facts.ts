@@ -1,4 +1,5 @@
 import type { BattleCreatureState } from "../battle-state-execution.ts";
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import {
   characterUnitProcedureBindings,
   unitSupportProfileKind,
@@ -8,9 +9,10 @@ import { SLEEPLESS_SUPPORT_PROFILE } from "../unit-feature-execution-constants.t
 import { combatantActiveDruidWildShape } from "./creature-state-leaves.ts";
 
 export function stagedSaveConditionTargetAutomaticallySucceeds(
+  state: CombatantConditionsBattle,
   target: BattleCreatureState,
 ): boolean {
-  const form = combatantActiveDruidWildShape(target);
+  const form = combatantActiveDruidWildShape(state, target);
   if (form !== null) {
     const immunities = form.admission.statBlock.statBlock.immunities;
     return (

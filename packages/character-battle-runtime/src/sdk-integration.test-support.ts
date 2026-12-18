@@ -1,4 +1,8 @@
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
+import {
+  resolveBattleRuntimeSubject,
+  type BattleRuntimeResolutionResult,
+} from "@dnd/battle-runtime/consumer-protocol";
 import type { BattleSheetHistory } from "./battle-creature-init.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
@@ -1849,4 +1853,52 @@ export function assumeFirstKnownWildShapeForm(
     context: session.context,
     state: assumed.state,
   });
+}
+
+/** The session after the subject resolves with these fills. */
+export function resolvedRuntimeSubject(
+  session: BattleRuntimeSession,
+  subject: BattleSubject,
+  fills: Parameters<typeof resolveBattleRuntimeSubject>[0]["fills"],
+): BattleRuntimeSession {
+  const result = resolveBattleRuntimeSubject({ session, subject, fills });
+  if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+  return result.session;
+}
+
+/** The hole of this kind that a resolution asks for. */
+export function runtimeResolutionHole<K extends BattleHole["kind"]>(
+  result: BattleRuntimeResolutionResult,
+  kind: K,
+): Extract<BattleHole, { readonly kind: K }> {
+  if (result.tag !== "needsHoles" || result.envelope.frontier.kind !== "holes")
+    throw new Error(`Expected ${kind} Battle hole, got ${result.tag}.`);
+  return requireHoleFromList(result.envelope.frontier.holes, kind);
+}
+
+/**
+ * The session after the table reports these members in the origin's
+ * Emanation, through the member report the battle offers.
+ */
+export function withEmanationAuraMembers(
+  session: BattleRuntimeSession,
+  originId: CombatantId,
+  memberIds: readonly CombatantId[],
+): BattleRuntimeSession {
+  const act = discoverBattleActs(session).find(
+    (candidate) =>
+      candidate.subject.tag === "runtimeCommand" &&
+      candidate.subject.command === "reportEmanationAuraMembers" &&
+      candidate.subject.originId === originId,
+  );
+  if (
+    act?.subject.tag !== "runtimeCommand" ||
+    act.subject.command !== "reportEmanationAuraMembers"
+  )
+    throw new Error("Expected the Emanation's member report.");
+  return resolvedRuntimeSubject(
+    session,
+    { ...act.subject, memberIds: [...memberIds] },
+    [],
+  );
 }

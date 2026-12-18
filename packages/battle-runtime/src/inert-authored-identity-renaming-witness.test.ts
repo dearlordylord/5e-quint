@@ -1,4 +1,7 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { describe, expect, test } from "vitest";
@@ -132,7 +135,7 @@ function combatantMechanicalProjection(combatant: BattleCreatureState) {
     size: combatant.size,
     movementSpentFeet: Number(combatant.movementSpentFeet),
     reactionAvailable: combatant.reactionAvailable,
-    conditions: combatantConditions(combatant),
+    conditions: combatantConditions(BATTLE_WITHOUT_AURAS, combatant),
     activeEffects: combatant.activeEffects.map(
       activeEffectMechanicalProjection,
     ),

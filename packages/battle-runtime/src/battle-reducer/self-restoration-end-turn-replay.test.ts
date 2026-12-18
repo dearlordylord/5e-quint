@@ -1,4 +1,7 @@
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./combatant-conditions.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   battleActUnitPresentation,
@@ -333,10 +336,18 @@ test.each(["saveFirst", "electionFirst"] as const)(
       }
     })();
     const target = requireCombatant(final.state, spellTargetId);
-    expect(hasCondition(combatantConditions(target), "charmed")).toBe(false);
-    expect(hasCondition(combatantConditions(target), "paralyzed")).toBe(
-      !saveFirst,
-    );
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "charmed",
+      ),
+    ).toBe(false);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "paralyzed",
+      ),
+    ).toBe(!saveFirst);
     expect(
       target.activeEffects.map((effect) => effect.effectRef),
     ).not.toContain(charm.effectRef);
@@ -506,9 +517,12 @@ test.each([
       checkpointActor.activeEffects.map((effect) => effect.effectRef),
     ).toEqual(beforeRefs);
     expect(effectiveWalkSpeed(reopened.session.state, checkpointActor)).toBe(0);
-    expect(hasCondition(combatantConditions(checkpointActor), "charmed")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, checkpointActor),
+        "charmed",
+      ),
+    ).toBe(true);
 
     const completed = settled(
       answer(reopened, subject, {
@@ -522,7 +536,9 @@ test.each([
     expect(afterRefs).not.toContain(speedEffect.effectRef);
     expect(afterRefs).not.toContain(attackBenefit.effectRef);
     expect(effectiveWalkSpeed(completed.state, actor)).toBe(30);
-    expect(hasCondition(combatantConditions(actor), "charmed")).toBe(false);
+    expect(
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, actor), "charmed"),
+    ).toBe(false);
     expect(currentActing(completed.state.initiative)).toBe(goblinId);
   },
 );
@@ -666,7 +682,12 @@ test.each([false, true])(
     expect(
       after.activeEffects.some((effect) => effect.effectRef === effectRef),
     ).toBe(false);
-    expect(hasCondition(combatantConditions(after), "poisoned")).toBe(false);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, after),
+        "poisoned",
+      ),
+    ).toBe(false);
   },
 );
 
@@ -782,7 +803,9 @@ test.each([false, true])(
     );
     const after = requireCombatant(completed.state, spellTargetId);
     expect(after.activeEffects).not.toContainEqual(penalty);
-    expect(hasCondition(combatantConditions(after), "charmed")).toBe(false);
+    expect(
+      hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, after), "charmed"),
+    ).toBe(false);
     expect(currentActing(completed.state.initiative)).toBe(spellCasterId);
     expect(Number(completed.state.initiative.round)).toBe(Number(round) + 1);
   },
@@ -1148,7 +1171,10 @@ test.each(crossHolderAttackRiders)(
       }
       expect(
         hasCondition(
-          combatantConditions(requireCombatant(completed.state, spellCasterId)),
+          combatantConditions(
+            BATTLE_WITHOUT_AURAS,
+            requireCombatant(completed.state, spellCasterId),
+          ),
           "charmed",
         ),
       ).toBe(false);

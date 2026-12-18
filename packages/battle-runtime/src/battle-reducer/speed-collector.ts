@@ -23,9 +23,9 @@
 //   "Your Speed is reduced by a number of feet equal to 5 times your
 //   Exhaustion level."
 import {
+  combatantConditionEffectHasCharmedConsequences,
   combatantConditions,
-  conditionEffectHasCharmedConsequences,
-} from "../active-effect/condition-ledger.ts";
+} from "./combatant-conditions.ts";
 import { Match } from "effect";
 import { movementDeltaFeet, type MovementDeltaFeet } from "@dnd/shared/types";
 import {
@@ -401,7 +401,8 @@ function heavyArmorStrengthDelta(
     combatant.origin.selectedLoadout.armor?.strengthRequirement;
   return strengthRequirement !== undefined &&
     combatantWearingArmor(state, combatant) &&
-    combatantD20AbilityScore(combatant, "str") < Number(strengthRequirement)
+    combatantD20AbilityScore(state, combatant, "str") <
+      Number(strengthRequirement)
     ? -HEAVY_ARMOR_STRENGTH_SPEED_REDUCTION_FEET
     : 0;
 }
@@ -444,7 +445,7 @@ function zeroContributions(
       ? [{ role: "zero" as const, source: "grappleLink" as const }]
       : []),
     ...SPEED_ZERO_CONDITIONS.filter((condition) =>
-      hasCondition(combatantConditions(combatant), condition),
+      hasCondition(combatantConditions(state, combatant), condition),
     ).map((condition) => ({
       role: "zero" as const,
       source: "targetCondition" as const,
@@ -452,7 +453,7 @@ function zeroContributions(
     })),
     ...withRole(modifiers, "zero"),
     ...(combatant.activeEffects.some((effect) =>
-      conditionEffectHasCharmedConsequences(combatant, effect),
+      combatantConditionEffectHasCharmedConsequences(state, combatant, effect),
     )
       ? [{ role: "zero" as const, source: "conditionEffect" as const }]
       : []),

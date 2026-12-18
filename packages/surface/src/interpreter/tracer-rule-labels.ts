@@ -17,6 +17,7 @@ import type {
   AreaOrigin,
   AreaShapeDescriptor,
   AreaShapeSpec,
+  AreaUnaffectedCreatureDesignation,
   Attachment,
   AttachmentRangeOrigin,
   Ability,
@@ -254,7 +255,10 @@ export function describeAttachmentHole(
         a.value.occupantPerceptionFilter,
       );
       const exclusionLabel = describeAreaExclusions(a.value.excludedAreas);
-      return `${labelPrefix}\narea\n${describeAreaShape(a.value.shape)}\n${originLabel}${occupantLabel}${perceptionLabel}${exclusionLabel}`;
+      const unaffectedLabel = describeAreaUnaffectedCreatures(
+        a.value.unaffectedCreatures,
+      );
+      return `${labelPrefix}\narea\n${describeAreaShape(a.value.shape)}\n${originLabel}${occupantLabel}${perceptionLabel}${exclusionLabel}${unaffectedLabel}`;
     }
     case "mark": {
       const transferLabel = a.value.transfer
@@ -540,6 +544,13 @@ export function describeAreaExclusions(
     ),
     Match.exhaustive,
   );
+}
+
+export function describeAreaUnaffectedCreatures(
+  unaffectedCreatures: AreaUnaffectedCreatureDesignation | undefined,
+): string {
+  if (unaffectedCreatures === undefined) return "";
+  return `\nunaffected: creatures the ${unaffectedCreatures.designatedBy} designates at ${unaffectedCreatures.designatedAt}`;
 }
 
 export function describeAreaShape(s: AreaShapeSpec): string {

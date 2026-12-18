@@ -1,5 +1,8 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { attackRollModeForTest } from "./attack-roll-spatial.test-support.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
@@ -123,7 +126,12 @@ describe("battle runtime: Stunning Strike", () => {
     expect(Number(target.nextEffectOrdinal)).toBe(
       Number(targetBefore?.nextEffectOrdinal) + 1,
     );
-    expect(hasCondition(combatantConditions(target), "stunned")).toBe(true);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "stunned",
+      ),
+    ).toBe(true);
     expect(target?.activeEffects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -162,9 +170,12 @@ describe("battle runtime: Stunning Strike", () => {
     if (goblinTurnTarget === undefined) {
       throw new Error("Expected Stunning Strike target after Monk turn.");
     }
-    expect(hasCondition(combatantConditions(goblinTurnTarget), "stunned")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, goblinTurnTarget),
+        "stunned",
+      ),
+    ).toBe(true);
     // RAW rules-glossary.md#Stunned: "Attack rolls against you have
     // Advantage." The Stunned condition supplies it however it was imposed.
     expect(
@@ -183,9 +194,12 @@ describe("battle runtime: Stunning Strike", () => {
     if (monkTurnTarget === undefined) {
       throw new Error("Expected Stunning Strike target after target turn.");
     }
-    expect(hasCondition(combatantConditions(monkTurnTarget), "stunned")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, monkTurnTarget),
+        "stunned",
+      ),
+    ).toBe(false);
     expect(
       attackRollModeForTest(
         monkTurn,
@@ -238,7 +252,12 @@ describe("battle runtime: Stunning Strike", () => {
     expect(Number(target.nextEffectOrdinal)).toBe(
       Number(targetBefore?.nextEffectOrdinal) + 2,
     );
-    expect(hasCondition(combatantConditions(target), "stunned")).toBe(false);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, target),
+        "stunned",
+      ),
+    ).toBe(false);
     expect(effectiveWalkSpeed(resolved.state, target)).toBe(15);
     expect(
       attackRollModeForTest(

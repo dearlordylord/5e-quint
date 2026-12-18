@@ -15,7 +15,7 @@ import type { BattleStatBlockExecutionSource } from "./stat-block-execution-stat
 import type { AdmittedSpawnedCompanionReappearance } from "./companion-admission-state.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
-import { removeBattleCombatants } from "./battle-reducer/combatant-removal.ts";
+import { removeCombatantsFromBattle } from "./battle-reducer/combatant-removal.ts";
 import { addBattleStatBlockCombatant } from "./battle-reducer/stat-block-combatant-execution.ts";
 import type { CombatantId, InitiativeScore } from "./identity.ts";
 import { findPresentFamiliarById } from "./spawned-companion-state.ts";
@@ -580,7 +580,7 @@ function withoutPresentSpawnedCompanionCombatant(
   // removed): removing the familiar combatant must not disturb the owner-keyed
   // companions map.
   const companions = state.companions;
-  const removed = removeBattleCombatants({
+  const removed = removeCombatantsFromBattle({
     state,
     combatantIds: [familiarId],
   });

@@ -20,6 +20,7 @@ import {
   normalizeBattleGrapples,
 } from "./creature-state-leaves.ts";
 import { battleStateInitIssue } from "./domain-helpers.ts";
+import { emanationAuraMembersEntry } from "./emanation-aura.ts";
 import { resetBattleTurnResources } from "./turn-resource-reset.ts";
 
 function retiredExecutionScopeOwnership(
@@ -42,7 +43,7 @@ function retiredExecutionScopeOwnership(
       };
 }
 
-export function removeBattleCombatants(input: {
+export function removeCombatantsFromBattle(input: {
   readonly state: BattleState;
   readonly combatantIds: readonly CombatantId[];
 }): Result.Result<BattleState, BattleStateInitIssue> {
@@ -163,6 +164,14 @@ export function removeBattleCombatants(input: {
         (grapple) =>
           !removeIds.has(grapple.grapplerId) &&
           !removeIds.has(grapple.targetId),
+      ),
+      emanationAuraMembers: input.state.emanationAuraMembers.flatMap((entry) =>
+        removeIds.has(entry.originId)
+          ? []
+          : emanationAuraMembersEntry(
+              entry,
+              entry.memberIds.filter((id) => !removeIds.has(id)),
+            ),
       ),
       interruptStack: [],
       legendaryActionWindow:

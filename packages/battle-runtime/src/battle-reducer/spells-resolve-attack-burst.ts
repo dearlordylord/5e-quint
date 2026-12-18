@@ -45,6 +45,7 @@ import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
 import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
@@ -86,7 +87,10 @@ import {
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import {
+  resolveAnyAttackHitUsesForSubject,
+  spellAttackMeleeHitCreatureId,
+} from "./attack-hit-uses.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import {
   targetingSaveInterdictionCheck,
@@ -399,6 +403,18 @@ function attackBurstBurstDamageRollResolution(input: {
       validateSpellBurstDamageFill(rolledDamage, input.invocation),
     applyAdditions: attackBurstWithBurstRollAbilityModifiers,
   });
+}
+
+/**
+ * The creature a burst's melee spell attack hit, or null when the roll missed
+ * or a duplicate took the hit instead of the target.
+ */
+function burstMeleeHitCreatureId(
+  hitTarget: boolean,
+  attackKind: SpellAttackKind,
+  targetId: CombatantId,
+): CombatantId | null {
+  return hitTarget ? spellAttackMeleeHitCreatureId(attackKind, targetId) : null;
 }
 
 function resolveAttackBurstSaveDamageSpellAct(input: {
@@ -856,6 +872,11 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     hit,
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
+    meleeHitCreatureId: burstMeleeHitCreatureId(
+      hitTarget,
+      input.invocation.attackKind,
+      target.combatantId,
+    ),
   });
   if (hitUses.tag === "result") return hitUses.result;
   const postAttackHitUsesState = hitUses.state;

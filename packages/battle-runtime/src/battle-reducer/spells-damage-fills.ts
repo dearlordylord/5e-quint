@@ -21,7 +21,7 @@ import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
 
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { stagedSaveConditionTargetAutomaticallySucceeds } from "./staged-save-condition-target-facts.ts";
 import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 import {
@@ -424,43 +424,83 @@ function spellAttackRollHoleBase(
   };
 }
 
-export function spellDamageTypeChoiceHole(
-  invocation: BattleExecutableSpellInvocation<
-    Extract<
+// The procedures whose cast takes the damage type fill (a chained spell
+// attack takes its damage type with each leap).
+const SPELL_DAMAGE_TYPE_CHOICE_PROCEDURES = [
+  "chosenDamageResistance",
+  "damageReduction",
+  "grantedAreaSaveDamageAction",
+  "selfTransformationMode",
+  "spellAttackDamage",
+  "spellHostedWeaponAttack",
+] as const;
+
+export type SpellDamageTypeChoiceProcedure =
+  | Extract<
       RuntimeSpellProcedure,
       {
-        readonly procedure:
-          | "chainedSpellAttackDamage"
-          | "chosenDamageResistance"
-          | "damageReduction"
-          | "grantedAreaSaveDamageAction"
-          | "selfTransformationMode"
-          | "spellAttackDamage"
-          | "spellHostedWeaponAttack";
+        readonly procedure: (typeof SPELL_DAMAGE_TYPE_CHOICE_PROCEDURES)[number];
       }
     >
+  | Extract<
+      RuntimeSpellProcedure,
+      {
+        readonly procedure: "persistentAreaSaveDamage";
+        readonly lifecycle: { readonly kind: "originAttached" };
+      }
+    >;
+
+const spellDamageTypeChoiceProcedures: ReadonlySet<string> = new Set(
+  SPELL_DAMAGE_TYPE_CHOICE_PROCEDURES,
+);
+
+/** Whether the spell's caster picks a damage type at casting. */
+export function offersSpellDamageTypeChoice(
+  invocation: RuntimeSpellProcedure,
+): invocation is SpellDamageTypeChoiceProcedure {
+  if (invocation.procedure === "persistentAreaSaveDamage")
+    return invocation.lifecycle.kind === "originAttached";
+  if (invocation.procedure === "spellAttackDamage")
+    return invocation.damage.kind === "spellAttackDamageTypeChoice";
+  return spellDamageTypeChoiceProcedures.has(invocation.procedure);
+}
+
+export function spellDamageTypeChoiceHole(
+  invocation: BattleExecutableSpellInvocation<
+    | SpellDamageTypeChoiceProcedure
+    | Extract<
+        RuntimeSpellProcedure,
+        { readonly procedure: "chainedSpellAttackDamage" }
+      >
   >,
 ): BattleDamageTypeChoiceHole {
   const protocolId =
     invocation.procedure === "spellHostedWeaponAttack"
       ? `battle:spell:damage-type:${invocation.procedure}:${invocation.componentWeaponObjectId}`
       : `battle:spell:damage-type:${invocation.procedure}`;
-  const choices =
-    invocation.procedure === "selfTransformationMode"
-      ? invocation.naturalWeaponFacts.damage.damageTypeChoices
-      : invocation.procedure === "spellAttackDamage"
-        ? invocation.damage.kind === "spellAttackDamageTypeChoice"
-          ? invocation.damage.damageTypeChoices
-          : []
-        : invocation.damageTypeChoices;
   return {
     kind: "damageTypeChoice",
     holeId: holeId(protocolId),
     holeInstanceKey: holeInstanceKey(protocolId),
     label: `Spell damage type`,
     sourceProcedureRef: invocation.sourceProcedureRef,
-    choices,
+    choices: spellDamageTypeChoices(invocation),
   };
+}
+
+// The damage types the caster picks among at casting.
+function spellDamageTypeChoices(
+  invocation: Parameters<typeof spellDamageTypeChoiceHole>[0],
+): readonly DamageType[] {
+  if (invocation.procedure === "persistentAreaSaveDamage")
+    return invocation.damage.damageTypeChoices;
+  return invocation.procedure === "selfTransformationMode"
+    ? invocation.naturalWeaponFacts.damage.damageTypeChoices
+    : invocation.procedure === "spellAttackDamage"
+      ? invocation.damage.kind === "spellAttackDamageTypeChoice"
+        ? invocation.damage.damageTypeChoices
+        : []
+      : invocation.damageTypeChoices;
 }
 
 export type SaveGatedConditionChoiceInvocation = Extract<
@@ -1211,7 +1251,7 @@ function spellSaveAutomaticSuccessTargets(
   return procedure === "stagedSaveCondition"
     ? [...state.combatants]
         .filter(([, target]) =>
-          stagedSaveConditionTargetAutomaticallySucceeds(target),
+          stagedSaveConditionTargetAutomaticallySucceeds(state, target),
         )
         .map(([targetId]) => targetId)
     : metamagicTargets;
@@ -2452,7 +2492,11 @@ export function saveGateDamageResultForOutcome(
   const baseResult: SaveDamageResult = savingThrowSucceeded
     ? invocation.successDamage
     : "full";
-  const replacement = saveDamageReplacementForInvocation(target, invocation);
+  const replacement = saveDamageReplacementForInvocation(
+    state,
+    target,
+    invocation,
+  );
   if (replacement === null) {
     return baseResult;
   }
@@ -2460,6 +2504,7 @@ export function saveGateDamageResultForOutcome(
 }
 
 export function saveDamageReplacementForInvocation(
+  state: BattleState,
   target: BattleCreatureState | undefined,
   invocation: Extract<
     RuntimeSpellProcedure,
@@ -2472,7 +2517,7 @@ export function saveDamageReplacementForInvocation(
   if (
     target?.origin.kind !== "character" ||
     invocation.successDamage !== "half" ||
-    isIncapacitated(combatantConditions(target))
+    isIncapacitated(combatantConditions(state, target))
   ) {
     return null;
   }

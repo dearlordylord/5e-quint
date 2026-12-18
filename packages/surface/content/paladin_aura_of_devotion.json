@@ -1,0 +1,26 @@
+{
+  "acquiredAtLevel": 7,
+  "className": "paladin",
+  "id": "paladin_aura_of_devotion",
+  "kind": "class_feature",
+  "mechanics": {
+    "additions": [
+      {
+        "grant": {
+          "conditions": [
+            "charmed"
+          ],
+          "kind": "condition_immunity"
+        },
+        "kind": "emanation_aura_member_grant"
+      }
+    ],
+    "family": "feature_augment",
+    "featureUnitId": "paladin_aura_of_protection"
+  },
+  "name": "Aura of Devotion",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:6051-6053"
+  }
+}

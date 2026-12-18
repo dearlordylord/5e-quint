@@ -1,9 +1,10 @@
 import type { ConditionActiveEffectEndingBy } from "./battle-state-execution.ts";
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
+import { givesCondition } from "./active-effect/condition-ledger.ts";
 import {
+  BATTLE_WITHOUT_AURAS,
   combatantConditions,
-  givesCondition,
-} from "./active-effect/condition-ledger.ts";
+} from "./battle-reducer/combatant-conditions.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -1050,9 +1051,12 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
     }
 
     const poisonedTarget = requireCombatant(resolved.state, spellTargetId);
-    expect(hasCondition(combatantConditions(poisonedTarget), "poisoned")).toBe(
-      true,
-    );
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, poisonedTarget),
+        "poisoned",
+      ),
+    ).toBe(true);
     expect(poisonedTarget.activeEffects).toContainEqual(
       expect.objectContaining({
         kind: "condition",
@@ -1100,7 +1104,10 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
     successState = resolveContagionTargetEndTurnSave(successState, true);
     expect(
       hasCondition(
-        combatantConditions(requireCombatant(successState, spellTargetId)),
+        combatantConditions(
+          BATTLE_WITHOUT_AURAS,
+          requireCombatant(successState, spellTargetId),
+        ),
         "poisoned",
       ),
     ).toBe(false);
@@ -1225,7 +1232,10 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
     );
     expect(
       hasCondition(
-        combatantConditions(requireCombatant(lockedState, spellTargetId)),
+        combatantConditions(
+          BATTLE_WITHOUT_AURAS,
+          requireCombatant(lockedState, spellTargetId),
+        ),
         "poisoned",
       ),
     ).toBe(true);
@@ -1887,10 +1897,18 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
       throw new Error("Expected Lesser Restoration to resolve.");
     }
     const cleansed = requireCombatant(resolved.state, spellTargetId);
-    expect(hasCondition(combatantConditions(cleansed), "paralyzed")).toBe(
-      false,
-    );
-    expect(hasCondition(combatantConditions(cleansed), "poisoned")).toBe(true);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, cleansed),
+        "paralyzed",
+      ),
+    ).toBe(false);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, cleansed),
+        "poisoned",
+      ),
+    ).toBe(true);
     expect(cleansed.activeEffects).not.toContainEqual(paralyzedEffect);
     expect(cleansed.activeEffects).toContainEqual(poisonedEffect);
     const caster = requireCombatant(resolved.state, spellCasterId);
@@ -2011,9 +2029,12 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
     }
 
     const cleansed = requireCombatant(resolved.state, spellTargetId);
-    expect(hasCondition(combatantConditions(cleansed), "paralyzed")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, cleansed),
+        "paralyzed",
+      ),
+    ).toBe(false);
     expect(cleansed.activeEffects).not.toContainEqual(paralyzedEffect);
     expect(
       requireCombatant(resolved.state, spellCasterId).concentration,

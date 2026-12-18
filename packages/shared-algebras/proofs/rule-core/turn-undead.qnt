@@ -1,5 +1,6 @@
 // -*- mode: Bluespec; -*-
-// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.TURN_UNDEAD
+// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.TURN_UNDEAD BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL
+// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.feature-failed-save-damage-roll
 // RAW: .references/srd-5.2.1/classes.md:2213-2237, Channel Divinity and Sear Undead.
 // RAW: .references/srd-5.2.1/playing-the-game.md, Time in Combat.
 

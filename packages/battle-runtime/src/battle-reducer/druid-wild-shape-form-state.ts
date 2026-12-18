@@ -1,16 +1,20 @@
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  type CombatantConditionsBattle,
+} from "./combatant-conditions.ts";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
 
 export function combatantActiveDruidWildShape(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): ActiveDruidWildShape | null {
   if (
     combatant === undefined ||
     combatant.origin.kind !== "character" ||
-    !combatantHasUnendedDruidWildShapeEffect(combatant)
+    !combatantHasUnendedDruidWildShapeEffect(state, combatant)
   ) {
     return null;
   }
@@ -27,6 +31,7 @@ export function combatantActiveDruidWildShape(
 }
 
 export function combatantHasUnendedDruidWildShapeEffect(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): boolean {
   return (
@@ -34,7 +39,7 @@ export function combatantHasUnendedDruidWildShapeEffect(
       (effect) => effect.kind === "druidWildShapeForm",
     ) === true &&
     Number(combatant.hp) > 0 &&
-    !isIncapacitated(combatantConditions(combatant)) &&
+    !isIncapacitated(combatantConditions(state, combatant)) &&
     (combatant.zeroHpLifecycle === undefined ||
       !zeroHpLifecycleIsTerminal(combatant))
   );
