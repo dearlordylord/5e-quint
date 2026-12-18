@@ -5,7 +5,10 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV69B hellish_rebuke
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.reaction-hellish-rebuke spell.invocation-damage-save-or-attack
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.REACTION_CASTING_TIME
+import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import { Result } from "effect";
+import elementalAffinityInput from "../../surface/content/sorcerer_elemental_affinity.json";
+import { battleUnitRefWithSupportProfiles } from "./unit-feature-support.ts";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import {
@@ -202,6 +205,94 @@ describe("Hellish Rebuke Reaction spell", () => {
         }),
       ]),
     );
+  });
+
+  test("adds a Fire Elemental Affinity caster's Charisma modifier to its damage roll", () => {
+    const affinity = elementalAffinityFireUnitRef();
+    const state = battleWithHellishRebuke(srdSpellRecord(hellishRebukeUnitId), {
+      casterFeatures: {
+        classLevels: [
+          { className: "wizard", level: 3 },
+          { className: "sorcerer", level: 6 },
+        ],
+        characterUnitRefs: [affinity],
+        d20Statistics: testCharacterD20Statistics({ cha: 16 }),
+      },
+    });
+    const awaitingReaction = resolveUnarmedStrikeAgainstCaster({
+      state,
+      includeHellishRebukeTriggerFact: true,
+    });
+    if (awaitingReaction.tag !== "needsHoles") {
+      throw new Error("Expected Hellish Rebuke after-damage Reaction window.");
+    }
+    const choice = requireHellishRebukeChoice(
+      awaitingReaction,
+      spellCasterId,
+      state,
+    );
+    const save = requireHole(choice.initialHoles, "savingThrowOutcome");
+    const damage = requireHole(choice.initialHoles, "rolledDice");
+    const [option, ...others] =
+      "spellDamageRollAbilityModifiers" in damage
+        ? (damage.spellDamageRollAbilityModifiers ?? [])
+        : [];
+    if (option === undefined) throw new Error("Expected the Fire modifier.");
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({ groupIndex: 0, abilityModifier: 3 });
+    const resolve = (
+      damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+    ) =>
+      resolveBattleInterrupt({
+        state: awaitingReaction.state,
+        fill: interruptDecisionFill(
+          requireHole(
+            battleResolutionHolesForTest(awaitingReaction),
+            "interruptDecision",
+          ),
+          {
+            kind: "resolve",
+            responderId: spellCasterId,
+            choice: {
+              kind: "castTriggeredReactionSpell",
+              procedureRef: choice.subject.procedureRef,
+              fills: [
+                savingThrowOutcomeFill(save, [
+                  {
+                    targetId: damagerId,
+                    succeeded: false,
+                    withoutRoll: true as const,
+                  },
+                ]),
+                damageRoll,
+              ],
+            },
+          },
+        ),
+      });
+    const chosen = {
+      procedureRef: option.procedureRef,
+      groupIndex: option.groupIndex,
+    };
+    const resolved = resolve({
+      ...damageRollFillWithGroups(damage, [[1, 1, 1]]),
+      spellDamageRollAbilityModifiers: [chosen],
+    });
+    if (resolved.tag !== "resolved") {
+      throw new Error("Expected Hellish Rebuke Reaction to resolve.");
+    }
+    // 3d10 rolled as 1s, plus Charisma +3.
+    expect(resolved.snapshot.combatants).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ combatantId: damagerId, hp: 6 }),
+      ]),
+    );
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(damage, [[1, 1, 1]]),
+        spellDamageRollAbilityModifiers: [chosen, chosen],
+      }),
+    ).toMatchObject({ tag: "invalid" });
   });
 
   test("rejects contradictory damage-source visibility facts at the attack target boundary", () => {
@@ -1359,6 +1450,10 @@ function battleWithHellishRebuke(
       CharacterBattleCombatantInit["creatureInit"],
       { readonly kind: "character" }
     >["spellcasting"];
+    readonly casterFeatures?: Pick<
+      Parameters<typeof characterCreature>[0],
+      "classLevels" | "characterUnitRefs" | "d20Statistics"
+    >;
   } = {},
 ): BattleRuntimeSession {
   const result = startBattle({
@@ -1374,6 +1469,7 @@ function battleWithHellishRebuke(
         combatantId: spellCasterId,
         displayName: "Hellish Rebuke caster",
         initiative: 10,
+        ...input.casterFeatures,
         spellcasting: input.casterSpellcasting ?? {
           spellcastingSource: {
             tag: "classSpellcasting",
@@ -1517,6 +1613,11 @@ function characterCreature(input: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["spellcasting"];
+  readonly characterUnitRefs?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["characterUnitRefs"];
+  readonly d20Statistics?: ReturnType<typeof testCharacterD20Statistics>;
 }): BattleCreatureInit {
   return {
     combatantId: input.combatantId,
@@ -1526,10 +1627,10 @@ function characterCreature(input: {
       kind: "character",
       ammunitionStocks: [],
       characterId: characterId(`${input.combatantId}-character`),
-      characterUnitRefs: [],
+      characterUnitRefs: input.characterUnitRefs ?? [],
       classLevels: input.classLevels ?? [{ className: "wizard", level: 3 }],
       knownLanguages: ["Common"],
-      d20Statistics: testCharacterD20Statistics(),
+      d20Statistics: input.d20Statistics ?? testCharacterD20Statistics(),
       weaponMasteries: [],
       armorClass: defaultArmorClassState(),
       size: "medium",
@@ -1911,4 +2012,21 @@ function requireHole<K extends BattleHole["kind"]>(
     throw new Error(`Expected ${kind} hole.`);
   }
   return hole;
+}
+
+function elementalAffinityFireUnitRef() {
+  const record = decodeUnitRecordSync(elementalAffinityInput);
+  if (record.kind !== "class_feature") {
+    throw new Error("Expected the Elemental Affinity class feature.");
+  }
+  const unitRef = battleUnitRefWithSupportProfiles({
+    unitRef: {
+      unitId: record.id,
+      selectedOption: { kind: "classFeatureOption", optionId: "fire" },
+    },
+    unit: record,
+    classLevels: [{ className: "sorcerer", level: 6 }],
+  });
+  if (Result.isFailure(unitRef)) throw new Error(unitRef.failure.message);
+  return unitRef.success;
 }

@@ -176,9 +176,9 @@ import {
 } from "./cantrip-damage-temporary-hit-points.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import {
-  spellDamageRollAbilityModifierOptions,
-  spellDamageRollAbilityModifierResolution,
-} from "./spell-damage-roll-ability-modifier.ts";
+  saveGatedDamageRollHole,
+  saveGatedDamageRollResolution,
+} from "./save-gated-damage-roll-options.ts";
 
 type SaveMetamagicSelectionHole =
   | ReturnType<typeof carefulSpellProtectedTargetsHole>
@@ -1198,66 +1198,6 @@ type SaveGatedDamageInvocation = Extract<
   BattleExecutableSpellInvocation,
   { readonly procedure: "saveGatedDamage" }
 >;
-
-/**
- * The ability modifiers the caster's features can add to one of an area
- * save spell's damage rolls: Fireball's one roll, or either of Ice Storm's.
- */
-function saveGatedDamageRollAbilityModifierOptions(
-  caster: BattleCreatureState | undefined,
-  invocation: SaveGatedDamageInvocation,
-): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
-  return spellDamageRollAbilityModifierOptions(
-    caster,
-    invocation.spellRuleFacts,
-    [
-      invocation.damage.damageType,
-      ...invocation.additionalDamageComponents.map(
-        (component) => component.damageType,
-      ),
-    ],
-  );
-}
-
-/** The area save spell's damage roll hole, with the modifiers it offers. */
-function saveGatedDamageRollHole(
-  caster: BattleCreatureState | undefined,
-  invocation: SaveGatedDamageInvocation,
-): ReturnType<typeof spellDamageHole> {
-  const hole = spellDamageHole(invocation);
-  const modifiers = saveGatedDamageRollAbilityModifierOptions(
-    caster,
-    invocation,
-  );
-  return modifiers === null
-    ? hole
-    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
-}
-
-/**
- * The area save spell's damage with the ability modifiers the caster added to
- * its damage rolls, or why the damage roll fill doesn't match its hole. The
- * one roll applies to every creature and object the spell damages.
- */
-function saveGatedDamageRollResolution(
-  caster: BattleCreatureState | undefined,
-  invocation: SaveGatedDamageInvocation,
-  damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
-):
-  | { readonly tag: "invalid"; readonly message: string }
-  | {
-      readonly tag: "resolved";
-      readonly invocation: SaveGatedDamageInvocation;
-    } {
-  return spellDamageRollAbilityModifierResolution({
-    offered:
-      saveGatedDamageRollAbilityModifierOptions(caster, invocation) ?? [],
-    damageRoll,
-    invocation,
-    validateRolledDamage: (rolledDamage) =>
-      validateSpellDamageFill(rolledDamage, invocation, false),
-  });
-}
 
 export function resolveSaveGateDamageSpellRelease(input: {
   readonly input: ActionSpellBattleResolutionInput;
