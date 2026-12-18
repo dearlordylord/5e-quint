@@ -364,6 +364,7 @@ import type {
   TemporaryAbilityCheckRollModeConcurrentDurationModeLimit,
   TemporaryAbilityCheckRollModeSelectedMode,
   SaveGatedDamageCastingTime,
+  SpellEmanationAuraSpellProcedureExecution,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
   CantripSpellAccess,
@@ -3350,6 +3351,25 @@ type ChosenDamageResistanceSpellInvocationShape = {
 };
 export type ChosenDamageResistanceSpellInvocation =
   CanonicalAuthoredSpellInvocation<ChosenDamageResistanceSpellInvocationShape>;
+type SpellEmanationAuraSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "spellEmanationAura";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly targeting: {
+    readonly kind: "selfOriginEmanation";
+    readonly radiusFeet: MovementFeet;
+  };
+  readonly memberGrants: SpellEmanationAuraSpellProcedureExecution["memberGrants"];
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "concentration" }
+  > & { readonly durationTicks: ElapsedTimeTicks };
+  readonly rangeFeet: MovementFeet;
+};
+export type SpellEmanationAuraSpellInvocation =
+  CanonicalAuthoredSpellInvocation<SpellEmanationAuraSpellInvocationShape>;
 type DirectConditionRemovalSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4006,6 +4026,7 @@ type SupportedSpellInvocationShape =
   | SpellHostedWeaponAttackInvocation
   | WeaponAttackOverrideSpellInvocation
   | ChosenDamageResistanceSpellInvocation
+  | SpellEmanationAuraSpellInvocation
   | DamageReductionSpellInvocation
   | LinkedDefenseResistanceDamageShareSpellInvocation
   | TemporaryAbilityCheckRollModeSpellInvocation
@@ -4717,6 +4738,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "conditionRemovalProtection"
       | "spellDamageZeroHitPointProtection"
       | "chosenDamageResistance"
+      | "spellEmanationAura"
       | "conditionImmunityAndTurnStartTemporaryHitPoints"
       | "selfTransformationMode"
       | "scalarBuff"
@@ -8318,6 +8340,7 @@ export const BATTLE_START_TURN_OCCURRENCE_KINDS = [
   "statBlockRecharge",
   "turnStartTemporaryHitPoints",
   "turnStartHeroicInspiration",
+  "spellAuraTurnStartHealing",
   "conditionTurnStartDamage",
   "spellTurnStartDamageAndSave",
   "persistentAreaSourceTurnTranslation",

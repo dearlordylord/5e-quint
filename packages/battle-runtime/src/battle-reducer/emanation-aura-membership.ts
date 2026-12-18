@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY
@@ -20,7 +22,7 @@
 import { Match, Schema } from "effect";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
-import type { Condition } from "@dnd/shared/types";
+import type { Condition, DamageType } from "@dnd/shared/types";
 import type { MovementFeet, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
@@ -30,6 +32,8 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-damage-binding.ts";
+import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
+import type { SpellEmanationAuraMemberGrant } from "../procedure-execution/spell-procedure-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-vocabulary.ts";
@@ -49,28 +53,35 @@ export type EmanationAuraBattle = Pick<
 >;
 
 /**
- * What a member of an Emanation gains: a feature aura's grants, or what each
+ * What a member of an Emanation gains: a feature aura's grants, what each
  * foot its members move costs under a spell's Emanation that slows them
- * (Spirit Guardians halves their Speed: each foot costs 2, ASSUMPTIONS A100).
+ * (Spirit Guardians halves their Speed: each foot costs 2, ASSUMPTIONS A100),
+ * or a spell aura's grants (Aura of Life). A spell's grants name the spell,
+ * since castings of one spell don't combine.
  */
 export type BattleEmanationAuraMemberGrant =
   | EmanationAuraMemberGrant
   | {
       readonly kind: "movementCostMultiplier";
       readonly multiplier: number;
-      /** The spell, since castings of one spell don't combine. */
       readonly spellCombiningKey: SpellCombiningKey;
-    };
+    }
+  | (SpellEmanationAuraMemberGrant & {
+      readonly spellCombiningKey: SpellCombiningKey;
+    });
 
 /**
  * Where an Emanation comes from: a feature of its origin, whose origin is in
- * its own aura, or a spell its origin cast, whose origin and the creatures it
- * designated at casting are unaffected.
+ * its own aura, or a spell its origin cast. A spell's Emanation affects its
+ * origin only when the spell says so (Aura of Life's "you and your allies";
+ * Spirit Guardians leaves its caster out), and never the creatures the caster
+ * designated at casting.
  */
 export type BattleEmanationAuraSource =
   | { readonly kind: "feature"; readonly aura: EmanationAura }
   | {
       readonly kind: "spellArea";
+      readonly origin: "member" | "unaffected";
       readonly unaffectedCreatureIds: readonly CombatantId[];
     };
 
@@ -158,38 +169,82 @@ function featureEmanationAurasOf(
   });
 }
 
-// The Emanations of the spells the creature cast that move with it (Spirit
-// Guardians), each with what each foot its members move costs.
+// The Emanation of a spell the creature cast that moves with it and slows its
+// members (Spirit Guardians), with what each foot its members move costs.
+function slowingSpellEmanationAuraOf(
+  creature: BattleCreatureState,
+  effect: Extract<
+    BattleActiveEffect,
+    { readonly kind: "persistentAreaSaveDamage" }
+  >,
+): readonly BattleEmanationAuraOccurrence[] {
+  if (effect.lifecycle !== "originAttached") return [];
+  const bound = boundPersistentAreaSaveDamageEffect(creature, effect);
+  if (bound?.kind !== "originAttached") return [];
+  return [
+    {
+      originId: creature.combatantId,
+      auraRef: bound.effect.sourceProcedureRef,
+      source: {
+        kind: "spellArea" as const,
+        origin: "unaffected" as const,
+        unaffectedCreatureIds: bound.effect.unaffectedCreatureIds,
+      },
+      radiusFeet: bound.facts.targeting.radiusFeet,
+      memberGrants: [
+        {
+          kind: "movementCostMultiplier" as const,
+          multiplier:
+            bound.facts.lifecycle.speedRatio.denominator /
+            bound.facts.lifecycle.speedRatio.numerator,
+          spellCombiningKey: bound.facts.spellCombiningKey,
+        },
+      ],
+    },
+  ];
+}
+
+// The aura of a spell the creature cast that gives its members the spell's
+// grants (Aura of Life), the caster among them.
+function grantingSpellEmanationAuraOf(
+  creature: BattleCreatureState,
+  effect: Extract<BattleActiveEffect, { readonly kind: "spellEmanationAura" }>,
+): readonly BattleEmanationAuraOccurrence[] {
+  const facts = creatureRetainedSpellProcedureExecution(
+    creature,
+    effect.sourceProcedureRef,
+  );
+  if (facts?.procedure !== "spellEmanationAura") return [];
+  const [first, ...rest] = facts.memberGrants.map((grant) => ({
+    ...grant,
+    spellCombiningKey: facts.spellCombiningKey,
+  }));
+  return [
+    {
+      originId: creature.combatantId,
+      auraRef: effect.sourceProcedureRef,
+      source: {
+        kind: "spellArea",
+        origin: "member",
+        unaffectedCreatureIds: [],
+      },
+      radiusFeet: facts.targeting.radiusFeet,
+      memberGrants: [first, ...rest],
+    },
+  ];
+}
+
+// The Emanations of the spells the creature cast that move with it.
 function spellEmanationAurasOf(
   creature: BattleCreatureState,
 ): readonly BattleEmanationAuraOccurrence[] {
   return creature.activeEffects.flatMap(
-    (effect: BattleActiveEffect): BattleEmanationAuraOccurrence[] => {
-      if (effect.kind !== "persistentAreaSaveDamage") return [];
-      if (effect.lifecycle !== "originAttached") return [];
-      const bound = boundPersistentAreaSaveDamageEffect(creature, effect);
-      if (bound?.kind !== "originAttached") return [];
-      return [
-        {
-          originId: creature.combatantId,
-          auraRef: bound.effect.sourceProcedureRef,
-          source: {
-            kind: "spellArea" as const,
-            unaffectedCreatureIds: bound.effect.unaffectedCreatureIds,
-          },
-          radiusFeet: bound.facts.targeting.radiusFeet,
-          memberGrants: [
-            {
-              kind: "movementCostMultiplier" as const,
-              multiplier:
-                bound.facts.lifecycle.speedRatio.denominator /
-                bound.facts.lifecycle.speedRatio.numerator,
-              spellCombiningKey: bound.facts.spellCombiningKey,
-            },
-          ],
-        },
-      ];
-    },
+    (effect): readonly BattleEmanationAuraOccurrence[] =>
+      effect.kind === "persistentAreaSaveDamage"
+        ? slowingSpellEmanationAuraOf(creature, effect)
+        : effect.kind === "spellEmanationAura"
+          ? grantingSpellEmanationAuraOf(creature, effect)
+          : [],
   );
 }
 
@@ -278,11 +333,24 @@ export function sameEmanationAuraFeature(
   );
 }
 
+// Whether the aura's origin is in it: a feature aura's always is, a spell's
+// Emanation's when the spell says so.
+function emanationAuraIncludesOrigin(
+  aura: BattleEmanationAuraOccurrence,
+): boolean {
+  return Match.value(aura.source).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      feature: () => true,
+      spellArea: ({ origin }) => origin === "member",
+    }),
+  );
+}
+
 /**
  * The auras the creature benefits from: each aura the table reports it in,
  * and its own feature aura unless the table reports it in another aura of
- * that feature. The table lists a creature in only the aura it chose
- * (ASSUMPTIONS A97). A spell's Emanation never includes its origin.
+ * that feature, or the Emanation of its own spell that includes it. The
+ * table lists a creature in only the aura it chose (ASSUMPTIONS A97).
  */
 export function emanationAurasBenefiting(
   state: EmanationAuraBattle,
@@ -295,7 +363,7 @@ export function emanationAurasBenefiting(
   const own = auras.filter(
     (aura) =>
       aura.originId === creatureId &&
-      aura.source.kind === "feature" &&
+      emanationAuraIncludesOrigin(aura) &&
       !reportedIn.some((chosen) => sameEmanationAuraFeature(chosen, aura)),
   );
   return [...reportedIn, ...own];
@@ -345,4 +413,73 @@ export function emanationAuraMovementCostMultiplier(
     multipliers,
     ({ multiplier }) => multiplier,
   ).reduce((product, { multiplier }) => product * multiplier, 1);
+}
+
+type SpellAuraGrant<Kind extends SpellEmanationAuraMemberGrant["kind"]> =
+  Extract<BattleEmanationAuraMemberGrant, { readonly kind: Kind }>;
+
+function isSpellAuraGrant<Kind extends SpellEmanationAuraMemberGrant["kind"]>(
+  grant: BattleEmanationAuraMemberGrant,
+  kind: Kind,
+): grant is SpellAuraGrant<Kind> {
+  return grant.kind === kind;
+}
+
+// The spell grants of this kind the creature gains from the active auras it
+// benefits from that reach it.
+function spellAuraGrantsBenefiting<
+  Kind extends SpellEmanationAuraMemberGrant["kind"],
+>(
+  state: EmanationAuraBattle,
+  creatureId: CombatantId,
+  kind: Kind,
+  reaches: (aura: BattleEmanationAuraOccurrence) => boolean,
+): readonly SpellAuraGrant<Kind>[] {
+  return emanationAurasBenefiting(state, creatureId)
+    .filter((aura) => emanationAuraIsActive(state, aura) && reaches(aura))
+    .flatMap((aura) =>
+      aura.memberGrants.filter((grant) => isSpellAuraGrant(grant, kind)),
+    );
+}
+
+/**
+ * Whether an active spell aura the creature benefits from gives it Resistance
+ * to the damage type. RAW: spells.md, "Aura of Life": "While in the aura, you
+ * and your allies have Resistance to Necrotic damage".
+ */
+export function emanationAuraResistsDamageType(
+  state: EmanationAuraBattle,
+  creatureId: CombatantId,
+  damageType: DamageType,
+): boolean {
+  return spellAuraGrantsBenefiting(
+    state,
+    creatureId,
+    "resistedDamageType",
+    () => true,
+  ).some((grant) => grant.damageType === damageType);
+}
+
+/**
+ * The Hit Points an ally with 0 Hit Points regains as it starts its turn in
+ * the active spell auras it benefits from, none when it is in none: of the
+ * castings of one spell only the most potent applies ("Combining Spell
+ * Effects"). The aura's own caster is no ally of itself. RAW: spells.md,
+ * "Aura of Life": "If an ally with 0 Hit Points starts its turn in the aura,
+ * that ally regains 1 Hit Point."
+ */
+export function emanationAuraZeroHitPointTurnStartHitPoints(
+  state: EmanationAuraBattle,
+  creatureId: CombatantId,
+): number {
+  const grants = spellAuraGrantsBenefiting(
+    state,
+    creatureId,
+    "zeroHitPointTurnStartHealing",
+    (aura) => aura.originId !== creatureId,
+  );
+  return combinedSpellEffects(grants, ({ hitPoints }) => hitPoints).reduce(
+    (total, { hitPoints }) => total + hitPoints,
+    0,
+  );
 }

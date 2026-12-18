@@ -36609,6 +36609,90 @@
               "section": "spells.md#Death Ward"
             },
             "rulesExcerpt": "## Spell Descriptions\n#### Death Ward\n\n_Level 4 Abjuration (Cleric, Paladin)_\n\n**Casting Time:** Action\n**Range:** Touch\n**Components:** V, S\n**Duration:** 8 hours\n\nYou touch a creature and grant it a measure of protection from death. The first time the target would drop to 0 Hit Points before the spell ends, the target instead drops to 1 Hit Point, and the spell ends.\n\nIf the spell is still in effect when the target is subjected to an effect that would kill it instantly without dealing damage, that effect is negated against the target, and the spell ends."
+          },
+          {
+            "id": "aura_of_life",
+            "name": "Aura of Life",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "abjuration",
+              "range": {
+                "kind": "self"
+              },
+              "components": {
+                "v": true,
+                "s": false,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 10
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "area",
+                "shape": {
+                  "kind": "emanation",
+                  "radiusFeet": 30
+                },
+                "origin": {
+                  "kind": "self"
+                }
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "grant_resistance",
+                    "damageType": "necrotic"
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "block_max_hp_reduction"
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_attached_turn_start"
+                  },
+                  "predicate": {
+                    "kind": "at_hp_threshold",
+                    "threshold": 0,
+                    "comparison": "eq"
+                  },
+                  "effect": {
+                    "kind": "heal_hp",
+                    "amount": {
+                      "kind": "fixed",
+                      "expr": {
+                        "dice": 0,
+                        "dieSize": 1,
+                        "flat": 1
+                      }
+                    },
+                    "target": "target_creature"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Aura of Life"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Aura of Life\n\n_Level 4 Abjuration (Cleric, Paladin)_\n\n**Casting Time:** Action\n**Range:** Self\n**Components:** V\n**Duration:** Concentration, up to 10 minutes\n\nAn aura radiates from you in a 30-foot Emanation for the duration. While in the aura, you and your allies have Resistance to Necrotic damage, and your Hit Point maximums can't be reduced. If an ally with 0 Hit Points starts its turn in the aura, that ally regains 1 Hit Point."
           }
         ],
         "statBlocks": [

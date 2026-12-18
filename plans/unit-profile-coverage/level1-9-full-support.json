@@ -537,32 +537,29 @@
       "unitId": "augury"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime"
+        "outside-battle-runtime",
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must carry the caster-owned Concentration aura, project Necrotic Resistance for the caster and allies in the Emanation, block Hit Point maximum reduction while membership applies, and heal qualifying allied 0-HP creatures at their turn starts. Table/spatial ownership must provide moving Emanation membership and ally relation witnesses without duplicating positions, team state, HP maximum state, or damage adjustment ledgers in the spell.",
+      "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Aura of Life admission owner",
+        "reason": "Aura of Life support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/aura_of_life.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Aura of Life",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_aura_of_life",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -571,14 +568,14 @@
             "lineStart": 2628,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Paladin spell list Aura of Life",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:paladin_spell_list_aura_of_life",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -587,7 +584,7 @@
             "lineStart": 5935,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -10503,8 +10500,8 @@
       "numerator": 1068,
       "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 657,
-        "accepted-no-battle-effect": 411,
+        "accepted": 659,
+        "accepted-no-battle-effect": 409,
         "owner-evidence-required": 2
       }
     },
@@ -21764,17 +21761,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 278,
-      "numerator": 278,
+      "denominator": 279,
+      "numerator": 279,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 37,
+      "not-applicable": 38,
       "witness-present": 241
     },
     "rowsByStatus": {
-      "not-applicable": 37,
-      "not-required": 90,
+      "not-applicable": 38,
+      "not-required": 89,
       "witness-present": 241
     }
   },
@@ -23653,9 +23650,9 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 400,
     "groupsByClaimTag": {
-      "profile-subset-supported": 63,
+      "profile-subset-supported": 64,
       "supported-profile": 215,
-      "unsupported-profile": 90
+      "unsupported-profile": 89
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,

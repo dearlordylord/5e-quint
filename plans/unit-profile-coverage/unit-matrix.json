@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 574,
-      "numerator": 432,
-      "percent": "75.3%"
+      "numerator": 433,
+      "percent": "75.4%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 662,
-      "numerator": 505,
-      "percent": "76.3%"
+      "numerator": 506,
+      "percent": "76.4%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 506
+      "value": 507
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 272,
@@ -143,28 +143,28 @@
       "percent": "95.6%"
     },
     "profileClassificationCoverage": {
-      "denominator": 506,
-      "numerator": 506,
+      "denominator": 507,
+      "numerator": 507,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 194,
-      "numerator": 189,
+      "denominator": 195,
+      "numerator": 190,
       "percent": "97.4%"
     },
     "qntProofCoverage": {
-      "denominator": 194,
-      "numerator": 183,
-      "percent": "94.3%"
+      "denominator": 195,
+      "numerator": 184,
+      "percent": "94.4%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 240,
-      "numerator": 215,
+      "denominator": 241,
+      "numerator": 216,
       "percent": "89.6%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 240,
-      "numerator": 238,
+      "denominator": 241,
+      "numerator": 239,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 194,
-      "numerator": 189,
+      "denominator": 195,
+      "numerator": 190,
       "percent": "97.4%"
     },
     "runtimeParityCoverage": {
-      "denominator": 194,
-      "numerator": 189,
+      "denominator": 195,
+      "numerator": 190,
       "percent": "97.4%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "92.6%"
     },
     "supportedProfileCoverage": {
-      "denominator": 433,
+      "denominator": 434,
       "numerator": 272,
-      "percent": "62.8%"
+      "percent": "62.7%"
     }
   },
   "profiles": [
@@ -9197,18 +9197,51 @@
           "ownerPath": "packages/character-battle-runtime/src/spirit-guardians-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-aura-of-life-emanation-aura",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives Necrotic Resistance and Hit Point maximum protection, and 1 Hit Point to an ally that starts its turn in it with 0 Hit Points. The caster is always in its aura; the table reports the allies in it. Battle has no Hit Point maximum reduction for the protection to block.",
+      "taskRefs": [
+        "GH695-AURA-OF-LIFE-QNT",
+        "GH695-AURA-OF-LIFE"
+      ],
+      "title": "Spell invocation creates an Aura of Life Emanation that moves with its caster and gives the caster and the allies the table reports in it Necrotic Resistance, and 1 Hit Point to an ally that starts its turn there with 0 Hit Points",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-aura-of-life.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/aura-of-life-sdk-handoff.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 240,
-        "numerator": 215,
+        "denominator": 241,
+        "numerator": 216,
         "percent": "89.6%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 240,
-        "numerator": 238,
+        "denominator": 241,
+        "numerator": 239,
         "percent": "99.2%"
       }
     },
@@ -13406,6 +13439,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell aura gives its caster and the allies the table reports in its Emanation the spell's grants until Concentration ends: Resistance to a damage type, and Hit Points regained by an ally that starts its turn there with 0 Hit Points, castings of one spell not combining"
+          }
+        ],
+        "profileId": "spell.invocation-aura-of-life-emanation-aura",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
         ]
       }
     ],
@@ -26301,6 +26350,22 @@
         "spell.invocation-spirit-guardians-moving-emanation"
       ],
       "taskId": "GH695-SPIRIT-GUARDIANS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples give the caster Necrotic Resistance from casting and reported allies only that Resistance, refuse the caster as a reported member, heal an ally 1 Hit Point only at 0 Hit Points and only in the aura, never heal the caster as an ally, and heal once from two castings of the spell.",
+      "profileIds": [
+        "spell.invocation-aura-of-life-emanation-aura"
+      ],
+      "taskId": "GH695-AURA-OF-LIFE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Aura of Life from its Surface record, cast it with no fills, give the caster and reported allies Necrotic Resistance and nobody else, refuse the caster as a member, end the grants with Concentration, clear the members on a new casting, and heal an ally at 0 Hit Points in the aura 1 Hit Point at its turn start, ordered before its Death Saving Throw, which it then skips; an SDK test halves Inflict Wounds' Necrotic damage to a reported ally of a level-7 Cleric.",
+      "profileIds": [
+        "spell.invocation-aura-of-life-emanation-aura"
+      ],
+      "taskId": "GH695-AURA-OF-LIFE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -26347,12 +26412,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 233,
-        "installedUnitDenominator": 233,
+        "executableUnitDenominator": 234,
+        "installedUnitDenominator": 234,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 213,
-        "profileSubsetSupportedUnits": 55,
+        "profileFactDenominator": 214,
+        "profileSubsetSupportedUnits": 56,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 150,
         "selectedIdentityReplayGapUnits": 0,
@@ -60271,6 +60336,105 @@
       "unitId": "death_ward"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime spell-aura owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the aura's lifecycle, the Resistance its members have, the turn-start healing and Concentration cleanup. Where creatures are, who is in the aura and who is an ally remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations."
+            },
+            "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Hit Point maximum reduction owner",
+              "reason": "No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does."
+            },
+            "mechanic": "Hit Point maximums that can't be reduced"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-aura-of-life-emanation-aura"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Aura of Life admission owner",
+          "reason": "Aura of Life support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Aura of Life Unit",
+          "caster-owned Concentration up to 10 minutes",
+          "a 30-foot Emanation that originates from the caster and moves with it, the caster always in it",
+          "the caster and each ally the table reports in the aura have Resistance to Necrotic damage",
+          "an ally the table reports in the aura that starts its turn with 0 Hit Points regains 1 Hit Point, ordered with its other start-of-turn occurrences; castings of the spell don't combine",
+          "Concentration and duration cleanup remove the aura"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-aura-of-life.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-AURA-OF-LIFE"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-aura-of-life-emanation-aura",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives Necrotic Resistance and Hit Point maximum protection, and 1 Hit Point to an ally that starts its turn in it with 0 Hit Points. The caster is always in its aura; the table reports the allies in it. Battle has no Hit Point maximum reduction for the protection to block.",
+          "taskRefs": [
+            "GH695-AURA-OF-LIFE-QNT",
+            "GH695-AURA-OF-LIFE"
+          ],
+          "title": "Spell invocation creates an Aura of Life Emanation that moves with its caster and gives the caster and the allies the table reports in it Necrotic Resistance, and 1 Hit Point to an ally that starts its turn there with 0 Hit Points",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-aura-of-life.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/aura-of-life-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/aura_of_life.json",
+      "unitId": "aura_of_life"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -60472,34 +60636,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/armor_breastplate.json",
       "unitId": "armor_breastplate"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active ally-aura defensive Spell Effect plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the caster-owned Concentration aura, project Necrotic Resistance for the caster and allies in the Emanation, block Hit Point maximum reduction while membership applies, and heal qualifying allied 0-HP creatures at their turn starts. Table/spatial ownership must provide moving Emanation membership and ally relation witnesses without duplicating positions, team state, HP maximum state, or damage adjustment ledgers in the spell."
-        },
-        "reason": "Aura of Life is an SRD level-4 Spell Definition whose local SRD text creates a self-origin 30-foot Emanation granting allies Necrotic Resistance, Hit Point maximum reduction prevention, and 0-HP ally turn-start healing. No promoted profile is claimed until an aura Spell Effect owner can consume table-supplied aura membership.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/aura_of_life.json",
-      "unitId": "aura_of_life"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

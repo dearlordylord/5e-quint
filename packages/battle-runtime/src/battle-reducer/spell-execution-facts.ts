@@ -128,6 +128,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     resolution: ACTION_COST_OVERRIDE_RESOLUTION,
   },
   chosenDamageResistance: { executionClass: "actionCast" },
+  spellEmanationAura: { executionClass: "actionCast" },
   persistentAreaSaveDamage: { executionClass: "actionCast" },
   compelledNextTurnBehavior: {
     executionClass: "actionCast",

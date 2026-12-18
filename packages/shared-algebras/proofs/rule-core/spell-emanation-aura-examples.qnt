@@ -1,0 +1,68 @@
+// -*- mode: Bluespec; -*-
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof spell.invocation-aura-of-life-emanation-aura
+
+module spellEmanationAuraExamples {
+  import spellEmanationAura.* from "./spell-emanation-aura"
+
+  // Cleo casts the spell; Al is her ally and Gob an enemy; Dee is a second
+  // Cleric with the same spell.
+  pure val cleo = 1
+  pure val al = 2
+  pure val gob = 3
+  pure val dee = 4
+  pure val lifeSpell = 100
+  pure val otherSpell = 200
+  pure val necrotic = 10
+  pure val radiant = 11
+
+  pure val cast = castAura(cleo, lifeSpell, necrotic, 1)
+
+  pure def settled(result: AuraMembersResult): SpellAura =
+    match result {
+      | AuraMembersRejected => cast
+      | AuraMembersSettled(aura) => aura
+    }
+
+  pure def rejected(result: AuraMembersResult): bool =
+    match result {
+      | AuraMembersRejected => true
+      | AuraMembersSettled(_) => false
+    }
+
+  pure val withAl = settled(reportMembers(cast, Set(al)))
+
+  run test_spell_aura_caster_resists_from_casting = all {
+    assert(resists(Set(cast), cleo, necrotic)),
+    assert(not(resists(Set(cast), al, necrotic))),
+    assert(damageTaken(Set(cast), cleo, necrotic, 9) == 4),
+  }
+
+  run test_spell_aura_reported_allies_resist_only_its_damage_type = all {
+    assert(resists(Set(withAl), al, necrotic)),
+    assert(not(resists(Set(withAl), al, radiant))),
+    assert(not(resists(Set(withAl), gob, necrotic))),
+    assert(damageTaken(Set(withAl), gob, necrotic, 9) == 9),
+  }
+
+  run test_spell_aura_table_cannot_report_the_caster = all {
+    assert(rejected(reportMembers(cast, Set(cleo)))),
+    assert(not(rejected(reportMembers(cast, Set(al, gob))))),
+  }
+
+  run test_spell_aura_heals_an_ally_at_zero_hit_points = all {
+    assert(turnStartHitPoints(Set(withAl), al, 0) == 1),
+    assert(turnStartHitPoints(Set(withAl), al, 3) == 0),
+    assert(turnStartHitPoints(Set(cast), al, 0) == 0),
+    assert(turnStartHitPoints(Set(withAl), cleo, 0) == 0),
+  }
+
+  run test_spell_aura_castings_of_one_spell_dont_combine = {
+    val deeAura = settled(reportMembers(castAura(dee, lifeSpell, necrotic, 1), Set(al)))
+    val otherAura = settled(reportMembers(castAura(dee, otherSpell, necrotic, 1), Set(al)))
+    all {
+      assert(turnStartHitPoints(Set(withAl, deeAura), al, 0) == 1),
+      assert(turnStartHitPoints(Set(withAl, otherAura), al, 0) == 2),
+      assert(damageTaken(Set(withAl, deeAura), al, necrotic, 9) == 4),
+    }
+  }
+}

@@ -2,6 +2,17 @@
 
 ## 0.2.0 — unreleased
 
+- Aura of Life. The spell joins the SRD unit catalog and is supported in
+  battle: casting it starts a `spellEmanationAura` active effect on the
+  caster, listed with the battle's `emanationAuras`, and the creatures the
+  table reports in it with `reportEmanationAuraMembers` have Resistance to
+  Necrotic damage, as does the caster. A reported creature that starts its
+  turn with 0 Hit Points can regain 1 Hit Point; this is a start-of-turn
+  occurrence (`spellAuraTurnStartHealing`), so the table can order it before
+  the death saving throw. Two castings of the spell don't combine. The record's
+  protection for the Hit Point maximum stays unsupported, since no battle
+  mechanic reduces a creature's Hit Point maximum yet.
+
 - Spirit Guardians. An area attachment can carry `unaffectedCreatures`
   (designated by the caster at casting), and Spirit Guardians' record now
   lists its save triggers: the Emanation entering a creature's space, a

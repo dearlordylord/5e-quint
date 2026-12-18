@@ -1679,6 +1679,46 @@ export type SpawnedCompanionLifecycleExecutionFacts = {
   };
 };
 
+/**
+ * What a member of a spell's aura gains (Aura of Life): Resistance to a
+ * damage type, a Hit Point maximum that can't be reduced, and, for a member
+ * that starts its turn with 0 Hit Points, Hit Points it regains.
+ */
+export type SpellEmanationAuraMemberGrant =
+  | { readonly kind: "resistedDamageType"; readonly damageType: DamageType }
+  | { readonly kind: "hitPointMaximumProtection" }
+  | {
+      readonly kind: "zeroHitPointTurnStartHealing";
+      readonly hitPoints: PositiveInteger;
+    };
+
+// A Concentration aura in a self-origin Emanation that moves with its caster
+// and gives its members the grants (Aura of Life). The caster is in its own
+// aura; the table reports the other members.
+export type SpellEmanationAuraSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly expiresAt: {
+      readonly kind: "concentration";
+      readonly combatantId: CombatantId;
+      readonly durationTicks: ElapsedTimeTicks;
+    };
+    readonly memberGrants: readonly [
+      SpellEmanationAuraMemberGrant,
+      ...SpellEmanationAuraMemberGrant[],
+    ];
+    readonly procedure: "spellEmanationAura";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly targeting: {
+      readonly kind: "selfOriginEmanation";
+      readonly radiusFeet: MovementFeet;
+    };
+    /** The spell, since castings of one spell don't combine. */
+    readonly spellCombiningKey: SpellCombiningKey;
+  };
+
 export interface SpellProcedureExecutionByProcedure {
   readonly abilityD20TestRollModeSaveGate: AbilityD20TestRollModeSaveGateSpellProcedureExecution;
   readonly afterHitDamage: AfterHitDamageSpellProcedureExecution;
@@ -1690,6 +1730,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly perceptionGatedAttackRollDefense: PerceptionGatedAttackRollDefenseSpellProcedureExecution;
   readonly chainedSpellAttackDamage: ChainedSpellAttackDamageSpellProcedureExecution;
   readonly chosenDamageResistance: ChosenDamageResistanceSpellProcedureExecution;
+  readonly spellEmanationAura: SpellEmanationAuraSpellProcedureExecution;
   readonly persistentAreaSaveDamage:
     | StationaryPersistentAreaSaveDamageSpellProcedureExecution
     | SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution

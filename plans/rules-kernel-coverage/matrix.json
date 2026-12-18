@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 225,
-    "covered": 209,
+    "total": 226,
+    "covered": 210,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 180,
+      "battle": 181,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 209,
+      "covered": 210,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8345,6 +8345,37 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle moving Emanation leaves its caster and designated creatures unaffected, doubles what each foot moves costs the creatures reported in it, and resolves table-triggered once-per-turn Wisdom saves for full or half damage until Concentration ends"
+    },
+    {
+      "id": "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/aura-of-life-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-aura-of-life-emanation-aura"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Aura of Life",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        ".references/srd-5.2.1/rules-glossary.md#Emanation [Area of Effect]",
+        ".references/srd-5.2.1/rules-glossary.md#Resistance",
+        "UBIQUITOUS_LANGUAGE.md#Area of Effect",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell aura gives its caster and the allies the table reports in its Emanation the spell's grants until Concentration ends: Resistance to a damage type, and Hit Points regained by an ally that starts its turn there with 0 Hit Points, castings of one spell not combining"
     }
   ],
   "battleHoleFrontier": [
@@ -11974,6 +12005,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE"],
       "profileId": "spell.invocation-spirit-guardians-moving-emanation"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
+      "profileId": "spell.invocation-aura-of-life-emanation-aura"
     }
   ],
   "qntOwnerRoles": [
@@ -16450,6 +16485,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models who a spell aura's grants reach (its caster and the allies the table reports), the Resistance it gives, the Hit Points an ally with 0 Hit Points regains as it starts its turn there, and castings of one spell not combining.",
+      "obligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for the caster resisting from casting, reported allies resisting only the aura's damage type, the table unable to report the caster, an ally healed only at 0 Hit Points and only in the aura, and two castings healing once.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18443,6 +18490,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-direct-damage-projection-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
       "role": "semantic-core"
     },
     {
@@ -25533,6 +25590,40 @@
         "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "exists",
+        "filter",
+        "fold",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "membership",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "set-operators",
+        "variant",
+        "arithmetic",
+        "constant-val",
+        "map"
+      ],
+      "obligationId": "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -25781,6 +25872,7 @@
     "spell.invocation-after-hit-restraint-turn-start-damage",
     "spell.invocation-after-hit-timed-damage-save",
     "spell.invocation-attack-roll-advantage-save",
+    "spell.invocation-aura-of-life-emanation-aura",
     "spell.invocation-blur-attack-roll-defense",
     "spell.invocation-chained-attack-damage",
     "spell.invocation-chosen-damage-resistance",

@@ -105,6 +105,15 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      spellEmanationAura: (value) => ({
+        expiresAt: value.expiresAt,
+        memberGrants: value.memberGrants,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        ...projectCastingFacts(value),
+      }),
       compelledNextTurnBehavior: (value) => ({
         ability: value.ability,
         dc: value.dc,

@@ -750,6 +750,15 @@ export type BattleActiveEffect = (
       readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
     })
   | (BattleSpellEffectBase & {
+      // An aura its caster's spell gives the members of its Emanation (Aura
+      // of Life); the grants are the spell's execution facts.
+      readonly kind: "spellEmanationAura";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      >;
+    })
+  | (BattleSpellEffectBase & {
       readonly kind: "magicSuppressionEmanation";
       readonly areaId: BattleAreaId;
       readonly auraMembership: BattleMagicSuppressionEmanationMembership;
@@ -1107,6 +1116,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "magicalDarknessPointOrigin",
   "duplicateHitInterception",
   "spellDamageZeroHitPointProtection",
+  "spellEmanationAura",
   "nextAttackRollAgainstSelf",
   "nextAttackRollBySelf",
   "vexNextAttackRoll",

@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_VEX
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SELF_RESTORATION_END_TURN
@@ -151,7 +153,11 @@ import {
   turnStartHeroicInspirationOffer,
 } from "./turn-start-heroic-inspiration.ts";
 import { applyCompelledHaltAtTurnStart } from "./compelled-behavior-halt.ts";
-import { currentActorId } from "./creature-state-leaves.ts";
+import {
+  currentActorId,
+  zeroHpLifecycleIsTerminal,
+} from "./creature-state-leaves.ts";
+import { emanationAuraZeroHitPointTurnStartHitPoints } from "./emanation-aura-membership.ts";
 import {
   battleStateAfterSavingThrowAfterRollUses,
   deathSavingThrowAfterRollDecisions,
@@ -167,6 +173,7 @@ import { savingThrowOutcomeFillThatStands } from "./d20-test-rolls-that-stand.ts
 import {
   applyHitPointMaximumIncreaseExpiration,
   applyStartTurnDeathSavingThrow,
+  applyHpHealing,
   applyTemporaryHitPoints,
   battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks,
   breakCombatantConcentration,
@@ -389,6 +396,7 @@ type StartTurnOccurrenceHandle =
       >;
     }
   | { readonly kind: "turnStartHeroicInspiration" }
+  | { readonly kind: "spellAuraTurnStartHealing" }
   | {
       readonly kind: "conditionTurnStartDamage";
       readonly effect: Extract<
@@ -466,6 +474,13 @@ function startTurnOccurrenceOptionForHandle(
         "Offer start-turn Heroic Inspiration",
       ),
     ),
+    Match.when({ kind: "spellAuraTurnStartHealing" }, () =>
+      startTurnOccurrenceOption(
+        "spellAuraTurnStartHealing",
+        {},
+        "Regain Hit Points from an aura",
+      ),
+    ),
     Match.when({ kind: "conditionTurnStartDamage" }, ({ effect }) =>
       spellTurnStartDamageOccurrenceOption(effect),
     ),
@@ -515,6 +530,9 @@ function startTurnOccurrenceHandlesForState(
     ...(turnStartHeroicInspirationOffer(actor) === undefined
       ? []
       : [{ kind: "turnStartHeroicInspiration" as const }]),
+    ...(spellAuraTurnStartHealingHitPoints(state, actor) > 0
+      ? [{ kind: "spellAuraTurnStartHealing" as const }]
+      : []),
     ...spellTurnStartDamageEffects(state, actor).map(
       (effect): StartTurnOccurrenceHandle =>
         effect.kind === "condition"
@@ -3772,6 +3790,9 @@ function resolveOrderedStartTurnOccurrenceHandle(input: {
         occurrence,
       }),
     ),
+    Match.when({ kind: "spellAuraTurnStartHealing" }, () =>
+      resolveOrderedSpellAuraTurnStartHealingOccurrence(input),
+    ),
     Match.when({ kind: "conditionTurnStartDamage" }, (handle) =>
       resolveOrderedSpellTurnStartDamageOccurrence({
         ...input,
@@ -4039,6 +4060,40 @@ function resolveOrderedTemporaryHitPointOccurrence(input: {
 // yourself Heroic Inspiration whenever you start your turn without it."
 // The offer is taken from the creature as earlier ordered occurrences left it,
 // so the choice applies to that creature.
+// The Hit Points the creature regains as it starts its turn with 0 Hit Points
+// in a spell's aura, none when it has Hit Points, is dead, or is in no such
+// aura. RAW: spells.md, "Aura of Life": "If an ally with 0 Hit Points starts
+// its turn in the aura, that ally regains 1 Hit Point."
+function spellAuraTurnStartHealingHitPoints(
+  state: BattleState,
+  actor: BattleCreatureState | undefined,
+): number {
+  return actor === undefined ||
+    Number(actor.hp) > 0 ||
+    zeroHpLifecycleIsTerminal(actor)
+    ? 0
+    : emanationAuraZeroHitPointTurnStartHitPoints(state, actor.combatantId);
+}
+
+// Checked again when it resolves, since an occurrence ordered before it may
+// already have brought the creature above 0 Hit Points.
+function resolveOrderedSpellAuraTurnStartHealingOccurrence(input: {
+  readonly input: OrderedStartTurnOccurrenceInput;
+  readonly state: BattleState;
+}): OrderedStartTurnOccurrenceSequenceResult {
+  const actor = input.state.combatants.get(input.input.sourceTurn.actorId);
+  const hitPoints = spellAuraTurnStartHealingHitPoints(input.state, actor);
+  return actor === undefined || hitPoints === 0
+    ? ordinaryStartTurnOccurrenceAdvance(input.state)
+    : ordinaryStartTurnOccurrenceAdvance({
+        ...input.state,
+        combatants: new Map(input.state.combatants).set(
+          actor.combatantId,
+          applyHpHealing(actor, hitPoints),
+        ),
+      });
+}
+
 function resolveOrderedTurnStartHeroicInspirationOccurrence(input: {
   readonly input: OrderedStartTurnOccurrenceInput;
   readonly state: BattleState;
