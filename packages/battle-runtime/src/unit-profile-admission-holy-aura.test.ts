@@ -49,7 +49,10 @@ import {
   damageRollFill,
   savingThrowOutcomeFill,
   simultaneousEffectOrderFill,
+  targetFill,
 } from "./battle-runtime.test-support.ts";
+import { syntheticSpellcastingProcedureEntry } from "./stat-block-spellcasting-procedure.test-support.ts";
+import { unitId } from "@dnd/shared/game-facts";
 import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { EMANATION_AURA_MELEE_HIT_SAVE_LABEL } from "./battle-reducer/emanation-aura-melee-hit-save.ts";
@@ -81,6 +84,7 @@ function holyAuraSpellRecord(): SpellRecord {
 function holyAuraBattle(input?: {
   readonly allyHp?: number;
   readonly attackerType?: StatBlockRecord["statBlock"]["creatureType"];
+  readonly attackerCastsSpells?: true;
 }) {
   return spellBattle({
     preparedSpells: [holyAuraSpellRecord()],
@@ -93,12 +97,43 @@ function holyAuraBattle(input?: {
           statBlockTargets: [
             {
               combatantId: attackerId,
-              statBlock: statBlockWithCreatureType(input.attackerType),
+              statBlock:
+                input.attackerCastsSpells === undefined
+                  ? statBlockWithCreatureType(input.attackerType)
+                  : spellcastingStatBlock(input.attackerType),
               initiative: 19,
             },
           ],
         }),
   });
+}
+
+// A stat block of the creature type that can cast a melee spell attack
+// cantrip (Chill Touch) and a ranged one (Fire Bolt) at will.
+function spellcastingStatBlock(
+  creatureType: StatBlockRecord["statBlock"]["creatureType"],
+): StatBlockRecord {
+  const base = statBlockWithCreatureType(creatureType);
+  const entry = syntheticSpellcastingProcedureEntry();
+  const [group] = entry.procedure.groups;
+  if (group?.kind !== "at_will") throw new Error("Expected at-will fixture.");
+  const spells = [
+    { spellId: unitId("chill_touch") },
+    { spellId: unitId("fire_bolt") },
+  ] as const;
+  return {
+    ...base,
+    statBlock: {
+      ...base.statBlock,
+      actions: [
+        {
+          ...entry,
+          procedure: { ...entry.procedure, groups: [{ ...group, spells }] },
+        },
+        ...(base.statBlock.actions ?? []),
+      ],
+    },
+  };
 }
 
 function castHolyAura(session: BattleRuntimeSession): BattleState {
@@ -190,12 +225,13 @@ type MeleeHitAnswers = {
   readonly order: readonly string[];
   readonly saveSucceeds: boolean;
   readonly attackName?: "Scimitar" | "Shortbow";
+  readonly spellId?: "chill_touch" | "fire_bolt";
   readonly extraFills?: readonly BattleFill[];
 };
 
-// The attacker hits the target (with its Scimitar unless the answers name
-// its Shortbow); each question the hit
-// asks is answered, and the holes asked are kept.
+// The attacker hits the target with its Scimitar, or with the weapon or
+// spell the answers name; each question the hit asks is answered, and the
+// holes asked are kept.
 function attackerHits(
   session: BattleRuntimeSession,
   state: BattleState,
@@ -203,22 +239,26 @@ function attackerHits(
   answers: MeleeHitAnswers,
 ) {
   const turn = attackerTurn(state);
-  const attack = statBlockAttackAct(
-    battleRuntimeSessionForTest({ ...session, state: turn }),
-    attackerId,
-    answers.attackName ?? "Scimitar",
-  );
+  const turnSession = battleRuntimeSessionForTest({ ...session, state: turn });
+  const subject =
+    answers.spellId === undefined
+      ? statBlockAttackAct(
+          turnSession,
+          attackerId,
+          answers.attackName ?? "Scimitar",
+        ).subject
+      : spellAct({ session: turnSession, spellId: answers.spellId }).subject;
   const resolve = (fills: readonly BattleFill[]) =>
-    resolveBattleSubject({ state: turn, subject: attack.subject, fills });
-  const targetFill = attackTargetFill(
-    requireResultHole(resolve([]), "targetChoice"),
-    attackerId,
-    targetId,
-  );
-  const rollHole = requireResultHole(resolve([targetFill]), "attackRoll");
+    resolveBattleSubject({ state: turn, subject, fills });
+  const targetHole = requireResultHole(resolve([]), "targetChoice");
+  const chosenTarget =
+    answers.spellId === undefined
+      ? attackTargetFill(targetHole, attackerId, targetId)
+      : targetFill(targetHole, targetId);
+  const rollHole = requireResultHole(resolve([chosenTarget]), "attackRoll");
   const fills: BattleFill[] = [
     ...(answers.extraFills ?? []),
-    targetFill,
+    chosenTarget,
     attackRollFill(rollHole, {
       total: 30,
       naturalD20: 15,
@@ -478,6 +518,44 @@ describe("Holy Aura's saving throw for a Fiend or Undead that hits a chosen crea
       extraFills: [decision],
     });
     expect(withDecision.result).toMatchObject({ tag: "invalid" });
+  });
+
+  test("a Fiend's melee spell attack that hits calls for the saving throw", () => {
+    const session = holyAuraBattle({
+      attackerType: "fiend",
+      attackerCastsSpells: true,
+    });
+    const state = reported(castHolyAura(session), [allyId]);
+    const { result, asked } = attackerHits(session, state, allyId, {
+      order: saveFirst,
+      saveSucceeds: false,
+      spellId: "chill_touch",
+    });
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    expect(blinded(result.state, attackerId)).toBe(true);
+    expect(asked).toContainEqual(
+      expect.objectContaining({
+        kind: "savingThrowOutcome",
+        targetIds: [attackerId],
+        auraOriginId: spellCasterId,
+      }),
+    );
+  });
+
+  test("a Fiend's ranged spell attack calls for no saving throw", () => {
+    const session = holyAuraBattle({
+      attackerType: "fiend",
+      attackerCastsSpells: true,
+    });
+    const state = reported(castHolyAura(session), [allyId]);
+    const { result, asked } = attackerHits(session, state, allyId, {
+      order: saveFirst,
+      saveSucceeds: false,
+      spellId: "fire_bolt",
+    });
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    expect(blinded(result.state, attackerId)).toBe(false);
+    expect(asked.map((hole) => hole.kind)).not.toContain("savingThrowOutcome");
   });
 
   test("a Humanoid attacker, a ranged attack roll, or a hit on a creature not chosen calls for no saving throw", () => {

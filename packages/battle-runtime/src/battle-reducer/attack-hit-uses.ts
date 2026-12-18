@@ -34,6 +34,7 @@ import { remarkableAthleteHitUseEntry } from "./remarkable-athlete-critical-move
 import { invalidResult } from "./result-helpers.ts";
 import { emanationAuraMeleeHitSaveEntries } from "./emanation-aura-melee-hit-save.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
+import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import { spellAttackRange } from "../procedure-execution/spell-attack-kind.ts";
 import type { SpellAttackKind } from "../active-effect/execution-vocabulary.ts";
 import { stunningStrikeHitUseEntry } from "./stunning-strike.ts";
@@ -538,10 +539,10 @@ function attackHitUseEntries(
         actorId: input.attacker.combatantId,
         criticalHit: input.criticalHit,
         fills: input.fills,
-        meleeHitCreatureId:
-          attackTargetConstraint(input.attack).kind === "meleeReach"
-            ? input.target.combatantId
-            : null,
+        meleeHitCreatureId: weaponAttackMeleeHitCreatureId(
+          input.attack,
+          input.target.combatantId,
+        ),
       },
       point,
     ),
@@ -597,6 +598,17 @@ type AnyAttackHitUseInput = {
    */
   readonly meleeHitCreatureId: CombatantId | null;
 };
+
+/**
+ * The creature a weapon or Stat Block attack roll hit, if it is a melee
+ * attack, for the uses at a hit that only a melee attack roll triggers.
+ */
+export function weaponAttackMeleeHitCreatureId(
+  attack: SupportedAttackActionOption,
+  targetId: CombatantId,
+): CombatantId | null {
+  return attackTargetConstraint(attack).kind === "meleeReach" ? targetId : null;
+}
 
 /** The creature a spell's attack roll hit, if the spell's attack is a melee one. */
 export function spellAttackMeleeHitCreatureId(

@@ -267,6 +267,7 @@ import {
   HIT_ORDER_WITHOUT_REACTION_WINDOWS,
   NO_HIT_SPELL_CASTING,
   type AttackHitOrder,
+  weaponAttackMeleeHitCreatureId,
 } from "./attack-hit-uses.ts";
 import {
   attackHitDamageSpellCastAt,
@@ -6540,10 +6541,10 @@ function resolveCleaveHitUsesAndMiss(
     criticalHit: rolled.critical,
     fills: input.fillSet.triggeredUseFills,
     damageRiders: stage.riders.eligible,
-    meleeHitCreatureId:
-      attackTargetConstraint(prepared.attack).kind === "meleeReach"
-        ? prepared.secondTargetId
-        : null,
+    meleeHitCreatureId: weaponAttackMeleeHitCreatureId(
+      prepared.attack,
+      prepared.secondTargetId,
+    ),
   });
   if (hitUses.tag === "result") return hitUses;
   const miss = resolveFollowUpAttackMiss(stage);
