@@ -58,6 +58,7 @@ import type {
 import {
   allocateBattleEffectOccurrenceForCreature,
   allocateBattleStoredLightEmitterForCreature,
+  type BattleActiveEffectOccurrenceTemplate,
   type BattleSourcedEffectOccurrenceTemplate,
 } from "../effect-execution-ref.ts";
 import {
@@ -2168,6 +2169,21 @@ function battleStateAfterReplacingCasterActiveEffect(input: {
   readonly actorId: CombatantId;
   readonly activeEffect: CasterAreaSpellActiveEffectTemplate;
 }): BattleState {
+  return battleStateAfterReplacingActiveEffect({
+    ...input,
+    replaces: (activeEffect) =>
+      sameCasterAreaSpellOccurrence(activeEffect, input.activeEffect),
+  });
+}
+
+// The state with the effect given to the creature in place of the effects it
+// replaces.
+function battleStateAfterReplacingActiveEffect(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly activeEffect: BattleActiveEffectOccurrenceTemplate;
+  readonly replaces: (activeEffect: BattleActiveEffect) => boolean;
+}): BattleState {
   const owner = input.state.combatants.get(input.actorId);
   if (owner === undefined) return input.state;
   const allocation = allocateBattleEffectOccurrenceForCreature({
@@ -2180,8 +2196,7 @@ function battleStateAfterReplacingCasterActiveEffect(input: {
       ...allocation.owner,
       activeEffects: [
         ...allocation.owner.activeEffects.filter(
-          (activeEffect) =>
-            !sameCasterAreaSpellOccurrence(activeEffect, input.activeEffect),
+          (activeEffect) => !input.replaces(activeEffect),
         ),
         allocation.effect,
       ],
@@ -2675,11 +2690,11 @@ function stateWithOriginAttachedCasterBonusAction(
   invocation: BattleOriginAttachedPersistentAreaSaveDamageInvocation,
 ): BattleState {
   const casterBonusAction = invocation.casterBonusAction;
-  const caster = state.combatants.get(actorId);
-  if (casterBonusAction.kind === "none" || caster === undefined) return state;
-  const allocation = allocateBattleEffectOccurrenceForCreature({
-    owner: caster,
-    effect: {
+  if (casterBonusAction.kind === "none") return state;
+  return battleStateAfterReplacingActiveEffect({
+    state,
+    actorId,
+    activeEffect: {
       kind: "spellBonusActionStandardAction",
       action: casterBonusAction.action,
       sourceProcedureRef: invocation.sourceProcedureRef,
@@ -2690,21 +2705,10 @@ function stateWithOriginAttachedCasterBonusAction(
         durationTicks: invocation.durationTicks,
       },
     },
+    replaces: (effect) =>
+      effect.kind === "spellBonusActionStandardAction" &&
+      effect.sourceProcedureRef === invocation.sourceProcedureRef,
   });
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(actorId, {
-      ...allocation.owner,
-      activeEffects: [
-        ...allocation.owner.activeEffects.filter(
-          (effect) =>
-            effect.kind !== "spellBonusActionStandardAction" ||
-            effect.sourceProcedureRef !== invocation.sourceProcedureRef,
-        ),
-        allocation.effect,
-      ],
-    }),
-  };
 }
 
 export function applyDirectionalPersistentAreaCastEffect(input: {

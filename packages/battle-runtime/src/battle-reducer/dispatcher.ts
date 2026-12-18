@@ -1638,25 +1638,7 @@ function resolveGrantedAlternateActionCost(
     }
   >,
 ): BattleResolutionResult {
-  const actor = input.bonusActionStandardActionAdmission.actor;
-  return Match.value(input.subject).pipe(
-    Match.when({ action: "dash" }, (dashSubject) =>
-      resolveBonusActionDash({
-        ...input,
-        subject: dashSubject,
-        actor,
-        dashTemporaryHitPoints: { kind: "notGranted" },
-      }),
-    ),
-    Match.when({ action: "disengage" }, (disengageSubject) =>
-      resolveBonusActionDisengage({
-        ...input,
-        subject: disengageSubject,
-        actor,
-      }),
-    ),
-    Match.exhaustive,
-  );
+  return resolveBonusActionDashOrDisengage(input, input.subject);
 }
 
 function resolveSupportedAlternateActionCost(
@@ -1671,8 +1653,33 @@ function resolveSupportedAlternateActionCost(
     }
   >,
 ): BattleResolutionResult {
+  return Match.value(input.subject).pipe(
+    Match.when({ action: "dash" }, (dashSubject) =>
+      resolveBonusActionDashOrDisengage(input, dashSubject),
+    ),
+    Match.when({ action: "disengage" }, (disengageSubject) =>
+      resolveBonusActionDashOrDisengage(input, disengageSubject),
+    ),
+    Match.when({ action: "hide" }, (hideSubject) =>
+      resolveHide({
+        ...input,
+        subject: hideSubject,
+        actor: input.bonusActionStandardActionAdmission.actor,
+      }),
+    ),
+    Match.exhaustive,
+  );
+}
+
+// The Dash or Disengage action an alternate action cost lets the actor take
+// as a Bonus Action: a Dash grants no temporary Hit Points.
+function resolveBonusActionDashOrDisengage(
+  input: AdmittedBonusActionStandardActionBattleResolutionInput,
+  subject:
+    | Parameters<typeof resolveBonusActionDash>[0]["subject"]
+    | Parameters<typeof resolveBonusActionDisengage>[0]["subject"],
+): BattleResolutionResult {
   const actor = input.bonusActionStandardActionAdmission.actor;
-  const subject = input.subject;
   return Match.value(subject).pipe(
     Match.when({ action: "dash" }, (dashSubject) =>
       resolveBonusActionDash({
@@ -1688,9 +1695,6 @@ function resolveSupportedAlternateActionCost(
         subject: disengageSubject,
         actor,
       }),
-    ),
-    Match.when({ action: "hide" }, (hideSubject) =>
-      resolveHide({ ...input, subject: hideSubject, actor }),
     ),
     Match.exhaustive,
   );

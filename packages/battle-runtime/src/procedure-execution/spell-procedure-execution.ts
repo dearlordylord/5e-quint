@@ -867,9 +867,19 @@ export type OriginAttachedPersistentAreaDamage =
     };
 
 /**
+ * Whether each trigger of a moving Emanation forces the creature's save, or
+ * the caster may force it ("you can force that creature to make a ... save").
+ */
+export const ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_APPLICATIONS = [
+  "forcedOnEveryTrigger",
+  "casterMayForce",
+] as const;
+
+/**
  * How a moving Emanation treats the creatures in it: whether the caster
- * designates creatures it leaves unaffected at casting, and whether the
- * others' Speed is halved in it.
+ * designates creatures it leaves unaffected at casting, whether the others'
+ * Speed is halved in it, and whether its triggers force the save or let the
+ * caster force it.
  */
 export type OriginAttachedPersistentAreaLifecycle = {
   readonly kind: "originAttached";
@@ -881,6 +891,7 @@ export type OriginAttachedPersistentAreaLifecycle = {
         readonly denominator: 2;
       }
     | { readonly kind: "unchanged" };
+  readonly saveApplication: (typeof ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_APPLICATIONS)[number];
 };
 
 /** The standard action, if any, a moving Emanation lets its caster take as a Bonus Action. */
