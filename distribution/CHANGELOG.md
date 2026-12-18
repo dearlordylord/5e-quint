@@ -208,9 +208,16 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   Moonbeam's damage roll hole has a codec of its own. Their effects
   (`persistentAreaSaveDamage` with the `collisionReposition` and
   `directedReposition` lifecycles, and `areaMovementDistanceDamage`) carry
-  `castOn`; saved battles that hold one must be migrated by hand. Call
-  Lightning, Glyph of Warding, Spiritual Weapon, a spell condition's
-  start-of-turn damage and a smite's damage still offer none.
+  `castOn`; saved battles that hold one must be migrated by hand.
+- Breaking: each exhalation Dragon's Breath grants is a damage roll of the
+  casting that granted it, so its roll offers the caster's spell damage roll
+  modifiers until one exhalation takes one; the modifier is added before a
+  successful save halves the damage. Its `rolledDice` hole
+  (`grantedAreaSaveDamageAction`) may carry `spellDamageRollAbilityModifiers`,
+  and its `grantedAreaSaveDamageAction` effect carries `castOn`; saved battles
+  that hold one must be migrated by hand. Glyph of Warding's explosive rune,
+  Spiritual Weapon's later attacks, a spell condition's start-of-turn damage
+  and a spell's damage added to a weapon attack's roll still offer none.
 
 - Breaking: the spell damage roll modifiers go on any one damage roll of a
   casting, including a lasting spell's rolls on later turns (ASSUMPTIONS.md

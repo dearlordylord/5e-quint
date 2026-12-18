@@ -562,9 +562,10 @@ export type GrantedAreaSaveDamageActionSpellProcedureExecution =
     readonly access: LeveledSpellAccess;
     readonly actionCost: typeof GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS.actionCost;
     readonly ability: typeof GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS.ability;
+    /** The effect's facts; the casting's turn is bound when it is cast. */
     readonly activeEffect: Omit<
       SpellActiveEffectTemplate<"grantedAreaSaveDamageAction">,
-      "damageType"
+      "damageType" | "castOn"
     >;
     readonly dc: DcSource;
     readonly coneLengthFeet: MovementFeet &

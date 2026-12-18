@@ -3523,19 +3523,22 @@ const BattleHolePayloadMembers = [
     },
     SpellDamageRollAbilityModifierHoleOptionsFields,
   ),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("rolledDice"),
-    grantedAreaSaveDamageAction: Schema.Struct({
-      sourceCombatantId: CombatantId,
-      sourceProcedureRef: BattleProcedureExecutionRef,
-      damageType: DamageTypeSchema,
-      expr: Schema.Struct({
-        dice: PositiveIntegerSchema,
-        dieSize: GrantedAreaSaveDamageDieSizeSchema,
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      grantedAreaSaveDamageAction: Schema.Struct({
+        sourceCombatantId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        damageType: DamageTypeSchema,
+        expr: Schema.Struct({
+          dice: PositiveIntegerSchema,
+          dieSize: GrantedAreaSaveDamageDieSizeSchema,
+        }),
       }),
-    }),
-  }),
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("rolledDice"),

@@ -1040,6 +1040,8 @@ export type BattleActiveEffect = (
       BattleReplayAddressableEffect & {
         readonly kind: "grantedAreaSaveDamageAction";
         readonly damageType: DamageType;
+        /** The turn the spell was cast on: with its procedure, its casting. */
+        readonly castOn: BattleTurnAnchor;
         readonly expiresAt: Extract<
           BattleActiveEffectExpiration,
           { readonly kind: "concentration" }

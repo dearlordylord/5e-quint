@@ -14022,8 +14022,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future persistent area, spell effect attack and smite damage owners",
-          "reason": "These owners roll damage for a casting on its casting turn or later, and each needs to read and record the casting's one use; until they do, their rolls offer no modifier and reject a fill that names one.",
+          "owner": "future glyph release, spell effect attack, spell condition and weapon attack spell damage owners",
+          "reason": "A Glyph of Warding is inscribed outside the battle and its completed-inscription witness names neither the spell procedure nor the class Spellcasting it was cast through, so the battle can't read the spell facts a feature's filter needs; the other owners roll damage for a casting on its casting turn or later and each needs to read and record the casting's one use. Until they do, their rolls offer no modifier and reject a fill that names one.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

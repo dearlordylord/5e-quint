@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
 // Granted area Save damage target-granted Magic action.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-dragons-breath-granted-action
@@ -52,7 +53,13 @@ import type {
   BattleSpellAreaChoice,
   BattleState,
 } from "../battle-state-execution.ts";
-import { validateRolledDiceFillForDiceExpr } from "../battle-state-execution.ts";
+import {
+  laterSpellDamageRollAbilityModifierAmount,
+  laterSpellDamageRollAbilityModifierOptions,
+  stateWithLaterSpellDamageRollAbilityModifierUses,
+  validateLaterSpellDamageRollFill,
+} from "./spell-damage-roll-ability-modifier-uses.ts";
+import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 
 import {
@@ -217,7 +224,10 @@ function resolveGrantedAreaSaveDamageActionDamage(stage: {
     relationshipFacts,
   } = stage;
   const input = stage.input;
-  const damageHole = grantedAreaSaveDamageActionDamageRollHole(effect);
+  const damageHole = grantedAreaSaveDamageActionDamageRollHole(
+    input.state,
+    effect,
+  );
   const damageFill = rolledDiceFillFor(input.fills, damageHole.holeId);
   if (damageFill === undefined) {
     const damageFillsValidation = validateExpectedGrantedAreaSaveDamageFillKind(
@@ -232,15 +242,15 @@ function resolveGrantedAreaSaveDamageActionDamage(stage: {
     /* v8 ignore stop -- @preserve */
     return needsHolesResult(input.state, input.subject, [damageHole]);
   }
-  const damageValidation = validateRolledDiceFillForDiceExpr(
+  const damageValidation = validateLaterSpellDamageRollFill(
+    input.state,
+    effect,
+    damageHole.grantedAreaSaveDamageAction,
     damageFill,
-    damageHole.grantedAreaSaveDamageAction.expr,
   );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (damageValidation !== null) {
     return invalidResult(input.state, "invalidFill", damageValidation);
   }
-  /* v8 ignore stop -- @preserve */
 
   const preparation = prepareGrantedAreaSaveDamageEntries({
     input,
@@ -254,6 +264,7 @@ function resolveGrantedAreaSaveDamageActionDamage(stage: {
     input,
     saveHole,
     damageHole,
+    damageRoll: { source: effect, fill: damageFill },
     savingThrowTargetIds,
     relationshipFacts,
     resolvedDamageEntries: preparation.entries,
@@ -289,13 +300,21 @@ function prepareGrantedAreaSaveDamageEntries(stage: {
       fill.kind === "rolledDice" && isSpellDamageReductionRollFill(fill),
   );
   const damageEntriesByTarget: GrantedAreaSaveDamageActionDamageEntry[] = [];
+  const rolledDamage =
+    rolledDiceTotal(damageFill.value) +
+    laterSpellDamageRollAbilityModifierAmount(
+      input.state,
+      effect,
+      effect.damageType,
+      damageFill,
+    );
   for (const outcome of outcomes) {
     // Saving-throw fill validation proves every affected outcome target belongs
     // to this battle before damage entries are projected.
     const target = input.state.combatants.get(outcome.targetId)!;
     const unadjusted = outcome.succeeded
-      ? Math.floor(rolledDiceTotal(damageFill.value) / 2)
-      : rolledDiceTotal(damageFill.value);
+      ? Math.floor(rolledDamage / 2)
+      : rolledDamage;
     const damageByType = damageAmountByTypeEntriesToMap([
       { damageType: effect.damageType, amount: unadjusted },
     ]);
@@ -413,6 +432,7 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
     typeof grantedAreaSaveDamageActionSavingThrowOutcomeHole
   >;
   readonly damageHole: BattleGrantedAreaSaveDamageActionDamageRollHole;
+  readonly damageRoll: GrantedAreaSaveDamageRoll;
   readonly savingThrowTargetIds: readonly CombatantId[];
   readonly relationshipFacts: Parameters<
     typeof extendSavingThrowOngoingFeatures
@@ -423,6 +443,7 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
     input,
     saveHole,
     damageHole,
+    damageRoll,
     savingThrowTargetIds,
     relationshipFacts,
     resolvedDamageEntries,
@@ -539,6 +560,7 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
 
   return applyGrantedAreaSaveDamageEntries({
     input,
+    damageRoll,
     savingThrowTargetIds,
     relationshipFacts,
     resolvedDamageEntries,
@@ -547,8 +569,15 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
   });
 }
 
+/** The exhalation's damage roll: the casting it belongs to and its fill. */
+type GrantedAreaSaveDamageRoll = {
+  readonly source: GrantedAreaSaveDamageActionEffect;
+  readonly fill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
+};
+
 function applyGrantedAreaSaveDamageEntries(stage: {
   readonly input: BattleResolutionInputForSubject<GrantedAreaSaveDamageActionSubject>;
+  readonly damageRoll: GrantedAreaSaveDamageRoll;
   readonly savingThrowTargetIds: readonly CombatantId[];
   readonly relationshipFacts: Parameters<
     typeof extendSavingThrowOngoingFeatures
@@ -565,16 +594,21 @@ function applyGrantedAreaSaveDamageEntries(stage: {
 }): BattleResolutionResult {
   const {
     input,
+    damageRoll,
     savingThrowTargetIds,
     relationshipFacts,
     resolvedDamageEntries,
     concentrationFills,
     damageDispositions,
   } = stage;
-  let damaged = battleStateAfterSpendingGrantedAreaSaveDamageActionMagicAction(
-    input,
-    savingThrowTargetIds,
-    relationshipFacts,
+  let damaged = stateWithLaterSpellDamageRollAbilityModifierUses(
+    battleStateAfterSpendingGrantedAreaSaveDamageActionMagicAction(
+      input,
+      savingThrowTargetIds,
+      relationshipFacts,
+    ),
+    damageRoll.source,
+    damageRoll.fill,
   );
   for (const entry of resolvedDamageEntries) {
     // Damage application preserves combatant membership, and fill validation
@@ -669,7 +703,13 @@ function battleStateAfterSpendingGrantedAreaSaveDamageActionMagicAction(
   );
 }
 
+/**
+ * The exhalation's damage roll hole. Each exhalation's roll is a damage roll
+ * of the casting that granted it, so it offers the caster's modifiers until
+ * one of the casting's rolls takes one (ASSUMPTIONS.md A95).
+ */
 function grantedAreaSaveDamageActionDamageRollHole(
+  state: BattleState,
   effect: GrantedAreaSaveDamageActionEffect,
 ): BattleGrantedAreaSaveDamageActionDamageRollHole {
   const expr = grantedAreaSaveDamageActionDamageExpr(effect);
@@ -677,6 +717,25 @@ function grantedAreaSaveDamageActionDamageRollHole(
     spellActiveEffectExecutionRef(effect),
     `damage-result:${expr.dice}d${expr.dieSize}`,
   );
+  return withSpellDamageRollAbilityModifierOptions<BattleGrantedAreaSaveDamageActionDamageRollHole>(
+    grantedAreaSaveDamageActionDamageRollHoleWithoutModifiers(
+      key,
+      effect,
+      expr,
+    ),
+    laterSpellDamageRollAbilityModifierOptions(
+      state,
+      effect,
+      effect.damageType,
+    ),
+  );
+}
+
+function grantedAreaSaveDamageActionDamageRollHoleWithoutModifiers(
+  key: ReturnType<typeof grantedAreaSaveDamageActionHoleKey>,
+  effect: GrantedAreaSaveDamageActionEffect,
+  expr: ReturnType<typeof grantedAreaSaveDamageActionDamageExpr>,
+): BattleGrantedAreaSaveDamageActionDamageRollHole {
   return {
     kind: "rolledDice",
     holeId: holeId(key),

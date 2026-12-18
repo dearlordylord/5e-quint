@@ -3643,6 +3643,7 @@ export function applyGrantedAreaSaveDamageActionSpellEffect(
       sourceProcedureRef: procedureRef,
       sourceCombatantId: actorId,
       damageType,
+      castOn: currentTurnAnchor(state),
       expiresAt: invocation.activeEffect.expiresAt,
     },
   });

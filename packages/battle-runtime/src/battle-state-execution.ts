@@ -3524,7 +3524,7 @@ type GrantedAreaSaveDamageActionSpellInvocationShape = {
         { readonly kind: "grantedAreaSaveDamageAction" }
       >
     >,
-    "damageType"
+    "damageType" | "castOn"
   >;
   readonly dc: DcSource;
   readonly coneLengthFeet: GrantedAreaSaveDamageActionSpellProcedureExecution["coneLengthFeet"];
@@ -6846,6 +6846,8 @@ export type BattleGrantedAreaSaveDamageActionDamageRollHole = Extract<
       readonly dieSize: GrantedAreaSaveDamageActionSpellInvocation["damageDieSize"];
     };
   };
+  /** The modifiers the caster's features can add to this later roll. */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
 };
 export type BattleGlyphExplosiveRuneDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
