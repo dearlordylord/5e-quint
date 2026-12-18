@@ -3,12 +3,9 @@
 // A lasting spell effect's later damage rolls are damage rolls of its casting:
 // each one offers a feature's spell damage roll modifier until one of the
 // casting's rolls takes it (ASSUMPTIONS.md A95).
-import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
-import type { SpellRecord } from "@dnd/surface/surface/types";
 import type { DamageType } from "@dnd/shared/types";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
-import dragonsBreathInput from "../../surface/content/dragons_breath.json";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { requireResolved } from "./battle-runtime.test-support.ts";
 import type {
@@ -16,6 +13,7 @@ import type {
   BattleHole,
   BattleState,
 } from "./battle-state-execution.ts";
+import type { CombatantId } from "./index.ts";
 import type { BattleSpellDamageRollAbilityModifierOption } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
@@ -27,7 +25,7 @@ import {
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
-import { BattleHoleSchema } from "./index.ts";
+import { BattleHoleSchema, combatantId } from "./index.ts";
 import {
   damageRollFillWithGroups,
   requireCombatant,
@@ -40,6 +38,7 @@ import {
   damageTypeChoiceFill,
   knownWillingSpellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   discoverBattleActCandidates,
   endTurn,
@@ -47,15 +46,12 @@ import {
 } from "./unit-profile-admission.test-support.ts";
 
 const CASTER_HP = 100;
+const BYSTANDER_HP = 100;
+/** A creature with no Resistance, caught in the exhalation's cone too. */
+const bystanderId = combatantId("later-effects-exhalation-bystander");
 
 type RolledDiceHole = Extract<BattleHole, { kind: "rolledDice" }>;
 type RolledDiceFill = Extract<BattleFill, { kind: "rolledDice" }>;
-
-function spellRecordFrom(input: unknown): SpellRecord {
-  const unit = decodeUnitRecordSync(input);
-  if (unit.kind !== "spell") throw new Error("Expected a spell.");
-  return unit;
-}
 
 function offeredModifiers(hole: RolledDiceHole) {
   return "spellDamageRollAbilityModifiers" in hole
@@ -87,8 +83,19 @@ function endedTurn(state: BattleState): BattleState {
     .state;
 }
 
+/** Ends turns until the target, who exhales, is next to act again. */
+function targetTurnAfter(state: BattleState): BattleState {
+  let next = endedTurn(state);
+  while (currentActorId(next) !== spellTargetId) next = endedTurn(next);
+  return next;
+}
+
 function casterHp(state: BattleState): number {
   return Number(requireCombatant(state, spellCasterId).hp);
+}
+
+function bystanderHp(state: BattleState): number {
+  return Number(requireCombatant(state, bystanderId).hp);
 }
 
 /**
@@ -100,7 +107,7 @@ function dragonsBreathTargetTurn(
   damageType: DamageType,
 ): BattleState {
   const session = spellBattle({
-    preparedSpells: [spellRecordFrom(dragonsBreathInput)],
+    preparedSpells: [spellRecord(dragonsBreathUnitId)],
     spellSlots: [{ spellLevel: 2, count: 1 }],
     casterClassLevels: ELEMENTAL_AFFINITY_CLASS_LEVELS,
     casterSpellcastingSourceClassName: "sorcerer",
@@ -108,6 +115,9 @@ function dragonsBreathTargetTurn(
     casterUnitRefs: [elementalAffinityUnitRef(affinity)],
     casterHp: CASTER_HP,
     casterMaxHp: CASTER_HP,
+    extraTargetIds: [bystanderId],
+    extraTargetHp: BYSTANDER_HP,
+    extraTargetMaxHp: BYSTANDER_HP,
   });
   const act = bonusSpellAct({
     session,
@@ -135,8 +145,21 @@ function dragonsBreathTargetTurn(
   return endedTurn(cast);
 }
 
-/** The target exhales at the caster, who fails the save; up to the roll. */
-function exhaleDamageRoll(state: BattleState) {
+type ExhalationSaveOutcome = {
+  readonly targetId: CombatantId;
+  readonly succeeded: boolean;
+  readonly withoutRoll: true;
+};
+
+const CASTER_FAILS: readonly ExhalationSaveOutcome[] = [
+  { targetId: spellCasterId, succeeded: false, withoutRoll: true },
+];
+
+/** The target exhales (by default at the caster, who fails); up to the roll. */
+function exhaleDamageRoll(
+  state: BattleState,
+  outcomes: readonly ExhalationSaveOutcome[] = CASTER_FAILS,
+) {
   const exhaleAct = discoverBattleActCandidates(state).find(
     (act) =>
       act.subject.tag === "runtimeCommand" &&
@@ -149,11 +172,9 @@ function exhaleDamageRoll(state: BattleState) {
     value: {
       area: {
         originAnchorId: spellTargetId,
-        affectedTargetIds: [spellCasterId],
+        affectedTargetIds: outcomes.map((outcome) => outcome.targetId),
       },
-      outcomes: [
-        { targetId: spellCasterId, succeeded: false, withoutRoll: true },
-      ],
+      outcomes,
     },
   };
   const resolve = (fills: readonly BattleFill[]) =>
@@ -209,12 +230,9 @@ describe("battle runtime: the modifier on Dragon's Breath exhalations", () => {
     const targetTurn = dragonsBreathTargetTurn("lightning", "lightning");
     const first = exhaleDamageRoll(targetTurn);
     const option = requireOption(first.hole);
-    const nextTargetTurn = endedTurn(
-      endedTurn(
-        requireResolved(
-          first.resolveWith(withChosenModifier(first.roll, option)),
-        ).state,
-      ),
+    const nextTargetTurn = targetTurnAfter(
+      requireResolved(first.resolveWith(withChosenModifier(first.roll, option)))
+        .state,
     );
     const later = exhaleDamageRoll(nextTargetTurn);
     expect(offeredModifiers(later.hole)).toBeUndefined();
@@ -230,8 +248,8 @@ describe("battle runtime: the modifier on Dragon's Breath exhalations", () => {
   test("offers it on a later exhalation when an earlier one didn't take it", () => {
     const targetTurn = dragonsBreathTargetTurn("lightning", "lightning");
     const first = exhaleDamageRoll(targetTurn);
-    const nextTargetTurn = endedTurn(
-      endedTurn(requireResolved(first.resolveWith(first.roll)).state),
+    const nextTargetTurn = targetTurnAfter(
+      requireResolved(first.resolveWith(first.roll)).state,
     );
     const later = exhaleDamageRoll(nextTargetTurn);
     const after = requireResolved(
@@ -241,6 +259,31 @@ describe("battle runtime: the modifier on Dragon's Breath exhalations", () => {
     ).state;
     // (9 + 3) halved by the caster's Resistance.
     expect(casterHp(after)).toBe(casterHp(nextTargetTurn) - 6);
+  });
+
+  test("adds it to every target's damage before a successful save halves it", () => {
+    const targetTurn = dragonsBreathTargetTurn("lightning", "lightning");
+    const { hole, roll, resolveWith } = exhaleDamageRoll(targetTurn, [
+      { targetId: spellCasterId, succeeded: false, withoutRoll: true },
+      { targetId: bystanderId, succeeded: true, withoutRoll: true },
+    ]);
+    const option = requireOption(hole);
+    const after = requireResolved(
+      resolveWith(withChosenModifier(roll, option)),
+    ).state;
+    // (9 + 3) halved by the bystander's successful save; adding the modifier
+    // after halving would deal 4 + 3 = 7.
+    expect(bystanderHp(after)).toBe(BYSTANDER_HP - 6);
+    // (9 + 3) halved by the caster's own Resistance.
+    expect(casterHp(after)).toBe(CASTER_HP - 6);
+    const caster = requireCombatant(after, spellCasterId);
+    expect(
+      caster.origin.kind === "character"
+        ? caster.origin.spellDamageRollAbilityModifierUses
+        : [],
+    ).toEqual([
+      expect.objectContaining({ featureProcedureRef: option.procedureRef }),
+    ]);
   });
 
   test("offers nothing when the chosen type isn't the affinity's", () => {

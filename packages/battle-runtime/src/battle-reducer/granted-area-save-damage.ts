@@ -264,7 +264,8 @@ function resolveGrantedAreaSaveDamageActionDamage(stage: {
     input,
     saveHole,
     damageHole,
-    damageRoll: { source: effect, fill: damageFill },
+    effect,
+    damageFill,
     savingThrowTargetIds,
     relationshipFacts,
     resolvedDamageEntries: preparation.entries,
@@ -432,7 +433,8 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
     typeof grantedAreaSaveDamageActionSavingThrowOutcomeHole
   >;
   readonly damageHole: BattleGrantedAreaSaveDamageActionDamageRollHole;
-  readonly damageRoll: GrantedAreaSaveDamageRoll;
+  readonly effect: GrantedAreaSaveDamageActionEffect;
+  readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
   readonly savingThrowTargetIds: readonly CombatantId[];
   readonly relationshipFacts: Parameters<
     typeof extendSavingThrowOngoingFeatures
@@ -443,7 +445,8 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
     input,
     saveHole,
     damageHole,
-    damageRoll,
+    effect,
+    damageFill,
     savingThrowTargetIds,
     relationshipFacts,
     resolvedDamageEntries,
@@ -560,7 +563,8 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
 
   return applyGrantedAreaSaveDamageEntries({
     input,
-    damageRoll,
+    effect,
+    damageFill,
     savingThrowTargetIds,
     relationshipFacts,
     resolvedDamageEntries,
@@ -569,15 +573,10 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
   });
 }
 
-/** The exhalation's damage roll: the casting it belongs to and its fill. */
-type GrantedAreaSaveDamageRoll = {
-  readonly source: GrantedAreaSaveDamageActionEffect;
-  readonly fill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
-};
-
 function applyGrantedAreaSaveDamageEntries(stage: {
   readonly input: BattleResolutionInputForSubject<GrantedAreaSaveDamageActionSubject>;
-  readonly damageRoll: GrantedAreaSaveDamageRoll;
+  readonly effect: GrantedAreaSaveDamageActionEffect;
+  readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
   readonly savingThrowTargetIds: readonly CombatantId[];
   readonly relationshipFacts: Parameters<
     typeof extendSavingThrowOngoingFeatures
@@ -594,7 +593,8 @@ function applyGrantedAreaSaveDamageEntries(stage: {
 }): BattleResolutionResult {
   const {
     input,
-    damageRoll,
+    effect,
+    damageFill,
     savingThrowTargetIds,
     relationshipFacts,
     resolvedDamageEntries,
@@ -607,8 +607,8 @@ function applyGrantedAreaSaveDamageEntries(stage: {
       savingThrowTargetIds,
       relationshipFacts,
     ),
-    damageRoll.source,
-    damageRoll.fill,
+    effect,
+    damageFill,
   );
   for (const entry of resolvedDamageEntries) {
     // Damage application preserves combatant membership, and fill validation
@@ -718,36 +718,24 @@ function grantedAreaSaveDamageActionDamageRollHole(
     `damage-result:${expr.dice}d${expr.dieSize}`,
   );
   return withSpellDamageRollAbilityModifierOptions<BattleGrantedAreaSaveDamageActionDamageRollHole>(
-    grantedAreaSaveDamageActionDamageRollHoleWithoutModifiers(
-      key,
-      effect,
-      expr,
-    ),
+    {
+      kind: "rolledDice",
+      holeId: holeId(key),
+      holeInstanceKey: holeInstanceKey(key),
+      label: `Granted area Save damage damage (${expr.dice}d${expr.dieSize})`,
+      grantedAreaSaveDamageAction: {
+        sourceCombatantId: effect.sourceCombatantId,
+        sourceProcedureRef: effect.sourceProcedureRef,
+        damageType: effect.damageType,
+        expr,
+      },
+    },
     laterSpellDamageRollAbilityModifierOptions(
       state,
       effect,
       effect.damageType,
     ),
   );
-}
-
-function grantedAreaSaveDamageActionDamageRollHoleWithoutModifiers(
-  key: ReturnType<typeof grantedAreaSaveDamageActionHoleKey>,
-  effect: GrantedAreaSaveDamageActionEffect,
-  expr: ReturnType<typeof grantedAreaSaveDamageActionDamageExpr>,
-): BattleGrantedAreaSaveDamageActionDamageRollHole {
-  return {
-    kind: "rolledDice",
-    holeId: holeId(key),
-    holeInstanceKey: holeInstanceKey(key),
-    label: `Granted area Save damage damage (${expr.dice}d${expr.dieSize})`,
-    grantedAreaSaveDamageAction: {
-      sourceCombatantId: effect.sourceCombatantId,
-      sourceProcedureRef: effect.sourceProcedureRef,
-      damageType: effect.damageType,
-      expr,
-    },
-  };
 }
 
 function grantedAreaSaveDamageActionDamageExpr(
