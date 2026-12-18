@@ -1649,7 +1649,10 @@ export function applyHpHealing(
     : combatant;
 }
 
-function hitPointRegainPrevented(combatant: BattleCreatureState): boolean {
+/** Whether an effect keeps the creature from regaining Hit Points. */
+export function hitPointRegainPrevented(
+  combatant: BattleCreatureState,
+): boolean {
   return combatant.activeEffects.some(
     (effect) => effect.kind === "hitPointRegainPrevented",
   );

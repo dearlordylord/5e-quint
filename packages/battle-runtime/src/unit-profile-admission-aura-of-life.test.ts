@@ -25,8 +25,11 @@ import { combatantHasDamageResistance } from "./battle-reducer/damage-helpers.ts
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   battleResolutionHolesForTest,
+  deathSavingThrowFill,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { emanationAuraZeroHitPointTurnStartHitPoints } from "./battle-reducer/emanation-aura-membership.ts";
+import type { DeathSaveRuntimeState } from "@dnd/shared-algebras/death-saves-algebra";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -141,25 +144,48 @@ function resolvedEndTurn(
   return result.state;
 }
 
-// The ally regains Hit Points before rolling its Death Saving Throw, which it
-// then no longer needs.
-function healFirstFill(hole: BattleHole | undefined): BattleFill {
+// The order of the ally's start-turn occurrences, the named one first.
+function orderFill(
+  hole: BattleHole | undefined,
+  first: "spellAuraTurnStartHealing" | "deathSavingThrow",
+): BattleFill {
   if (hole?.kind !== "startTurnOccurrenceOrder") {
     throw new Error("Expected the simultaneous start-turn order.");
   }
-  const heal = hole.occurrences.find(
-    (occurrence) => occurrence.kind === "spellAuraTurnStartHealing",
+  const firstOccurrence = hole.occurrences.find(
+    (occurrence) => occurrence.kind === first,
   );
-  const deathSave = hole.occurrences.find(
-    (occurrence) => occurrence.kind === "deathSavingThrow",
+  const second = hole.occurrences.find(
+    (occurrence) => occurrence.kind !== first,
   );
-  if (heal === undefined || deathSave === undefined) {
+  if (
+    firstOccurrence === undefined ||
+    second === undefined ||
+    hole.occurrences.length !== 2
+  ) {
     throw new Error("Expected both start-turn occurrences.");
   }
   return {
     kind: "startTurnOccurrenceOrder",
     holeId: hole.holeId,
-    value: { occurrenceIds: [heal.occurrenceId, deathSave.occurrenceId] },
+    value: {
+      occurrenceIds: [firstOccurrence.occurrenceId, second.occurrenceId],
+    },
+  };
+}
+
+// The battle with the ally's Death Saving Throws in this state.
+function withAllyDeathSaves(
+  state: BattleState,
+  deathSaves: DeathSaveRuntimeState,
+): BattleState {
+  const ally = requireCombatant(state, allyId);
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(allyId, {
+      ...ally,
+      zeroHpLifecycle: { policy: "usesDeathSavingThrows", deathSaves },
+    }),
   };
 }
 
@@ -247,7 +273,9 @@ describe("Aura of Life at the start of an ally's turn", () => {
     if (result.tag !== "needsHoles") throw new Error(JSON.stringify(result));
     const [orderHole] = battleResolutionHolesForTest(result);
     // The turn starts with the order alone: no Death Saving Throw is rolled.
-    const healed = resolvedEndTurn(before, [healFirstFill(orderHole)]);
+    const healed = resolvedEndTurn(before, [
+      orderFill(orderHole, "spellAuraTurnStartHealing"),
+    ]);
     expect(currentActorId(healed)).toBe(allyId);
     expect(Number(requireCombatant(healed, allyId).hp)).toBe(1);
   });
@@ -267,5 +295,73 @@ describe("Aura of Life at the start of an ally's turn", () => {
     const allyTurn = resolvedEndTurn(resolvedEndTurn(state));
     expect(currentActorId(allyTurn)).toBe(allyId);
     expect(Number(requireCombatant(allyTurn, allyId).hp)).toBe(ally);
+  });
+  test("a Stable ally with 0 Hit Points in the aura regains 1 Hit Point", () => {
+    const state = reported(castAuraOfLife(auraOfLifeBattle({ allyHp: 0 })), [
+      allyId,
+    ]);
+    const { result } = allyTurnStart(
+      withAllyDeathSaves(state, { tag: "stable" }),
+    );
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    expect(Number(requireCombatant(result.state, allyId).hp)).toBe(1);
+  });
+
+  test("a dead ally regains nothing", () => {
+    const state = reported(castAuraOfLife(auraOfLifeBattle({ allyHp: 0 })), [
+      allyId,
+    ]);
+    const { result } = allyTurnStart(
+      withAllyDeathSaves(state, { tag: "dead" }),
+    );
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    expect(Number(requireCombatant(result.state, allyId).hp)).toBe(0);
+  });
+
+  test("a Death Saving Throw ordered first that restores 1 Hit Point leaves the aura nothing to heal", () => {
+    const state = reported(castAuraOfLife(auraOfLifeBattle({ allyHp: 0 })), [
+      allyId,
+    ]);
+    const { before, result } = allyTurnStart(state);
+    if (result.tag !== "needsHoles") throw new Error(JSON.stringify(result));
+    const order = orderFill(
+      battleResolutionHolesForTest(result)[0],
+      "deathSavingThrow",
+    );
+    const asked = endedTurn(before, [order]);
+    if (asked.tag !== "needsHoles") throw new Error(JSON.stringify(asked));
+    const [deathSaveHole] = battleResolutionHolesForTest(asked);
+    if (deathSaveHole === undefined) throw new Error("Expected the save.");
+    const rolled = resolvedEndTurn(before, [
+      order,
+      deathSavingThrowFill(deathSaveHole, 20),
+    ]);
+    expect(Number(requireCombatant(rolled, allyId).hp)).toBe(1);
+  });
+
+  test("two castings don't combine, and a caster isn't healed by its own aura", () => {
+    const state = reported(castAuraOfLife(auraOfLifeBattle()), [
+      spellTargetId,
+      allyId,
+    ]);
+    const allyTurn = resolvedEndTurn(resolvedEndTurn(state));
+    expect(currentActorId(allyTurn)).toBe(allyId);
+    const bothAuras = reported(
+      castAuraOfLife(auraOfLifeBattle(), allyTurn),
+      [spellTargetId, spellCasterId],
+      allyId,
+    );
+    expect(
+      emanationAuraZeroHitPointTurnStartHitPoints(bothAuras, spellTargetId),
+    ).toBe(1);
+    expect(emanationAuraZeroHitPointTurnStartHitPoints(bothAuras, allyId)).toBe(
+      1,
+    );
+    expect(
+      emanationAuraZeroHitPointTurnStartHitPoints(
+        reported(bothAuras, [], allyId),
+        spellCasterId,
+      ),
+    ).toBe(0);
   });
 });

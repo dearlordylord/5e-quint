@@ -174,6 +174,7 @@ import {
   applyHitPointMaximumIncreaseExpiration,
   applyStartTurnDeathSavingThrow,
   applyHpHealing,
+  hitPointRegainPrevented,
   applyTemporaryHitPoints,
   battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks,
   breakCombatantConcentration,
@@ -4056,13 +4057,9 @@ function resolveOrderedTemporaryHitPointOccurrence(input: {
   return ordinaryStartTurnOccurrenceAdvance(state, [hole]);
 }
 
-// SRD 5.2.1 classes.md, Champion, Heroic Warrior: "During combat, you can give
-// yourself Heroic Inspiration whenever you start your turn without it."
-// The offer is taken from the creature as earlier ordered occurrences left it,
-// so the choice applies to that creature.
 // The Hit Points the creature regains as it starts its turn with 0 Hit Points
-// in a spell's aura, none when it has Hit Points, is dead, or is in no such
-// aura. RAW: spells.md, "Aura of Life": "If an ally with 0 Hit Points starts
+// in a spell's aura, none when it has Hit Points, is dead, can't regain Hit
+// Points, or is in no such aura. RAW: spells.md, "Aura of Life": "If an ally with 0 Hit Points starts
 // its turn in the aura, that ally regains 1 Hit Point."
 function spellAuraTurnStartHealingHitPoints(
   state: BattleState,
@@ -4070,7 +4067,8 @@ function spellAuraTurnStartHealingHitPoints(
 ): number {
   return actor === undefined ||
     Number(actor.hp) > 0 ||
-    zeroHpLifecycleIsTerminal(actor)
+    zeroHpLifecycleIsTerminal(actor) ||
+    hitPointRegainPrevented(actor)
     ? 0
     : emanationAuraZeroHitPointTurnStartHitPoints(state, actor.combatantId);
 }
@@ -4094,6 +4092,10 @@ function resolveOrderedSpellAuraTurnStartHealingOccurrence(input: {
       });
 }
 
+// SRD 5.2.1 classes.md, Champion, Heroic Warrior: "During combat, you can give
+// yourself Heroic Inspiration whenever you start your turn without it."
+// The offer is taken from the creature as earlier ordered occurrences left it,
+// so the choice applies to that creature.
 function resolveOrderedTurnStartHeroicInspirationOccurrence(input: {
   readonly input: OrderedStartTurnOccurrenceInput;
   readonly state: BattleState;

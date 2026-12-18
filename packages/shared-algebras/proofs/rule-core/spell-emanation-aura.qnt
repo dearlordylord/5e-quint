@@ -43,8 +43,6 @@ module spellEmanationAura {
     | AuraMembersRejected
     | AuraMembersSettled(SpellAura)
 
-  pure val radiusFeet = 30
-
   // A new casting's aura: the table hasn't reported anyone in it yet.
   pure def castAura(
     originId: AuraCreatureId,

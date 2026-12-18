@@ -5,18 +5,12 @@
 // you and your allies have Resistance to Necrotic damage".
 import {
   combatantId,
-  discoverBattleActs,
   snapshotBattle,
   type BattleFill,
-  type BattleHole,
   type BattleRuntimeSession,
-  type BattleSubject,
   type CombatantId,
 } from "@dnd/battle-runtime";
-import {
-  resolveBattleRuntimeSubject,
-  type BattleRuntimeResolutionResult,
-} from "@dnd/battle-runtime/consumer-protocol";
+import { resolveBattleRuntimeSubject } from "@dnd/battle-runtime/consumer-protocol";
 import { finalizeCharacterDraft } from "@dnd/character-creation-runtime";
 import {
   completeSupportedProgressionDraft,
@@ -36,6 +30,9 @@ import {
   savingThrowOutcomeFill,
   spellSlotActForProcedure,
   unitLibrary,
+  resolvedRuntimeSubject,
+  runtimeResolutionHole,
+  withEmanationAuraMembers,
 } from "./sdk-integration.test-support.ts";
 
 const clericId = combatantId("combatant:aura-of-life-cleric");
@@ -88,48 +85,11 @@ function auraOfLifeBattle(): BattleRuntimeSession {
   });
 }
 
-function resolved(
-  session: BattleRuntimeSession,
-  subject: BattleSubject,
-  fills: readonly BattleFill[],
-): BattleRuntimeSession {
-  const result = resolveBattleRuntimeSubject({ session, subject, fills });
-  if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
-  return result.session;
-}
-
-function hole<K extends BattleHole["kind"]>(
-  result: BattleRuntimeResolutionResult,
-  kind: K,
-): Extract<BattleHole, { readonly kind: K }> {
-  if (result.tag !== "needsHoles" || result.envelope.frontier.kind !== "holes")
-    throw new Error(`Expected ${kind} Battle hole, got ${result.tag}.`);
-  return requireHoleFromList(result.envelope.frontier.holes, kind);
-}
-
-function withMembers(
-  session: BattleRuntimeSession,
-  memberIds: readonly CombatantId[],
-): BattleRuntimeSession {
-  const act = discoverBattleActs(session).find(
-    (candidate) =>
-      candidate.subject.tag === "runtimeCommand" &&
-      candidate.subject.command === "reportEmanationAuraMembers" &&
-      candidate.subject.originId === clericId,
-  );
-  if (
-    act?.subject.tag !== "runtimeCommand" ||
-    act.subject.command !== "reportEmanationAuraMembers"
-  )
-    throw new Error("Expected the aura's member report.");
-  return resolved(session, { ...act.subject, memberIds: [...memberIds] }, []);
-}
-
 function endTurn(
   session: BattleRuntimeSession,
   actorId: CombatantId,
 ): BattleRuntimeSession {
-  return resolved(
+  return resolvedRuntimeSubject(
     session,
     { tag: "runtimeCommand", command: "endTurn", actorId },
     [],
@@ -160,7 +120,7 @@ function inflictWoundsOnFighter(session: BattleRuntimeSession) {
       },
     ],
   };
-  const save = hole(
+  const save = runtimeResolutionHole(
     resolveBattleRuntimeSubject({
       session,
       subject: act.subject,
@@ -171,7 +131,7 @@ function inflictWoundsOnFighter(session: BattleRuntimeSession) {
   const saveFill = savingThrowOutcomeFill(save, [
     { targetId: fighterId, succeeded: false, withoutRoll: true },
   ]);
-  const damage = hole(
+  const damage = runtimeResolutionHole(
     resolveBattleRuntimeSubject({
       session,
       subject: act.subject,
@@ -179,7 +139,7 @@ function inflictWoundsOnFighter(session: BattleRuntimeSession) {
     }),
     "rolledDice",
   );
-  return resolved(session, act.subject, [
+  return resolvedRuntimeSubject(session, act.subject, [
     targetFill,
     saveFill,
     damageRollFillWithGroups(damage, [[5, 5]]),
@@ -195,8 +155,8 @@ test("a level 7 Cleric's Aura of Life halves the Necrotic damage a reported ally
     "spellEmanationAura",
   );
   expect(act.initialHoles).toEqual([]);
-  const cast = resolved(session, act.subject, []);
-  const inside = withMembers(cast, [fighterId]);
+  const cast = resolvedRuntimeSubject(session, act.subject, []);
+  const inside = withEmanationAuraMembers(cast, clericId, [fighterId]);
   expect(snapshotBattle(inside.state).emanationAuras).toEqual([
     expect.objectContaining({ originId: clericId, memberIds: [fighterId] }),
   ]);
