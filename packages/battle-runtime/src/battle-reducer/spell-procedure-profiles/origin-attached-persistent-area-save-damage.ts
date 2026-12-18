@@ -57,6 +57,7 @@ import type {
   OriginAttachedPersistentAreaDamage,
   OriginAttachedPersistentAreaLifecycle,
 } from "../../procedure-execution/spell-procedure-execution.ts";
+import { ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_APPLICATIONS } from "../../procedure-execution/spell-procedure-execution.ts";
 import { Match, Result, Schema } from "effect";
 
 import type {
@@ -164,10 +165,23 @@ type OriginAttachedPersistentAreaDamageTypeFact =
   | { readonly kind: "castingChoice" }
   | { readonly kind: "fixed"; readonly damageType: DamageType };
 
-// The damage the saves deal, as the first save carries it.
+// Damage that grows by whole dice of the base's size for each slot level
+// above the spell's.
+type OriginAttachedSlotScaledDamageAmount = Extract<
+  OriginAttachedPersistentAreaDamageAmount,
+  { readonly kind: "linear_per_level" }
+>;
+
+// The damage the saves deal: every save deals the same.
 type OriginAttachedPersistentAreaSaveDamage = {
-  readonly amount: OriginAttachedPersistentAreaDamageAmount;
+  readonly amount: OriginAttachedSlotScaledDamageAmount;
   readonly damageType: OriginAttachedPersistentAreaDamageTypeFact;
+};
+
+// One save trigger's save: its damage, and whether the trigger forces it.
+type OriginAttachedPersistentAreaSave = {
+  readonly saveDamage: OriginAttachedPersistentAreaSaveDamage;
+  readonly saveApplication: OriginAttachedPersistentAreaLifecycle["saveApplication"];
 };
 
 type OriginAttachedPersistentAreaMechanicsFacts =
@@ -328,22 +342,33 @@ function isOriginAttachedCasterDisengageOperation(
 function isOriginAttachedDamageAmount(
   amount: OriginAttachedPersistentAreaDamageAmount,
   level: number,
-): boolean {
+): amount is OriginAttachedSlotScaledDamageAmount {
   if (amount.kind !== "linear_per_level") return false;
-  const perLevel = amount.perLevel;
-  if (perLevel === undefined) return false;
   return (
     amount.axis === "slot" &&
     (amount.startingAtLevel === level ||
       amount.startingAtLevel === level + 1) &&
+    hasOnlyWholeDice(amount)
+  );
+}
+
+// Whole dice of one size and nothing else: the base rolls some dice of a real
+// die, and no flat or modifier term is added.
+function hasOnlyWholeDice(
+  amount: OriginAttachedSlotScaledDamageAmount,
+): boolean {
+  const { base, perLevel } = amount;
+  return (
+    base.dice > 0 &&
+    base.dieSize > 1 &&
     [
-      amount.base.flat,
-      amount.base.spellcastingMod,
-      amount.base.abilityModifier,
-      perLevel.flat,
-      perLevel.dieSize,
+      base.flat,
+      base.spellcastingMod,
+      base.abilityModifier,
+      perLevel?.flat,
+      perLevel?.dieSize,
     ].every((modifier) => modifier === undefined) &&
-    (perLevel.dice ?? 0) > 0
+    (perLevel?.dice ?? 0) > 0
   );
 }
 
@@ -384,17 +409,60 @@ function originAttachedSaveGate(
     : null;
 }
 
-function originAttachedSaveDamage(
+// The save the operation's effect gives, if the battle supports it.
+function originAttachedSave(
   operation: OriginAttachedPersistentAreaOperation,
   level: number,
-): OriginAttachedPersistentAreaSaveDamage | null {
-  const onFail = originAttachedSaveGate(operation)?.onFail;
-  if (onFail?.kind !== "damage") return null;
-  const damageType = originAttachedDamageTypeFact(onFail.damageType);
-  return damageType !== null &&
-    isOriginAttachedDamageAmount(onFail.amount, level)
-    ? { amount: onFail.amount, damageType }
+): OriginAttachedPersistentAreaSave | null {
+  const gate = originAttachedSaveGate(operation);
+  if (gate?.onFail.kind !== "damage") return null;
+  const { amount } = gate.onFail;
+  const damageType = originAttachedDamageTypeFact(gate.onFail.damageType);
+  return damageType !== null && isOriginAttachedDamageAmount(amount, level)
+    ? {
+        saveDamage: { amount, damageType },
+        saveApplication:
+          gate.saveApplication === undefined
+            ? "forcedOnEveryTrigger"
+            : "casterMayForce",
+      }
     : null;
+}
+
+// Whether two saves deal the same damage the same way. The amounts carry
+// only the fields isOriginAttachedDamageAmount admits.
+function sameOriginAttachedSave(
+  save: OriginAttachedPersistentAreaSave,
+  other: OriginAttachedPersistentAreaSave,
+): boolean {
+  const amount = save.saveDamage.amount;
+  const otherAmount = other.saveDamage.amount;
+  return (
+    save.saveApplication === other.saveApplication &&
+    amount.startingAtLevel === otherAmount.startingAtLevel &&
+    amount.base.dice === otherAmount.base.dice &&
+    amount.base.dieSize === otherAmount.base.dieSize &&
+    amount.perLevel?.dice === otherAmount.perLevel?.dice &&
+    sameOriginAttachedDamageType(
+      save.saveDamage.damageType,
+      other.saveDamage.damageType,
+    )
+  );
+}
+
+function sameOriginAttachedDamageType(
+  damageType: OriginAttachedPersistentAreaDamageTypeFact,
+  other: OriginAttachedPersistentAreaDamageTypeFact,
+): boolean {
+  return Match.value(damageType).pipe(
+    Match.when({ kind: "castingChoice" }, () => other.kind === "castingChoice"),
+    Match.when(
+      { kind: "fixed" },
+      (fixed) =>
+        other.kind === "fixed" && other.damageType === fixed.damageType,
+    ),
+    Match.exhaustive,
+  );
 }
 
 // A self Emanation, a save trigger on the Emanation entering a creature's
@@ -438,6 +506,33 @@ function originAttachedFailureIf(
   return supported ? [] : [{ failedFact, mechanicsPath }];
 }
 
+// The header either holds, with the Emanation's radius, or fails.
+type OriginAttachedHeaderCheck =
+  | { readonly tag: "held"; readonly radiusFeet: number }
+  | Extract<OriginAttachedOperationCheck, { readonly tag: "failed" }>;
+
+function originAttachedHeaderCheck(
+  mechanics: OriginAttachedPersistentAreaMechanics,
+): OriginAttachedHeaderCheck {
+  const radiusFeet = originAttachedRadiusFeet(mechanics.attachment);
+  if (radiusFeet === null) {
+    return {
+      tag: "failed",
+      failures: [
+        {
+          failedFact: "attachment",
+          mechanicsPath: spellOngoingAttachmentPath(),
+        },
+        ...originAttachedHeaderFailures(mechanics),
+      ],
+    };
+  }
+  const [first, ...rest] = originAttachedHeaderFailures(mechanics);
+  return first === undefined
+    ? { tag: "held", radiusFeet }
+    : { tag: "failed", failures: [first, ...rest] };
+}
+
 function originAttachedHeaderFailures(
   mechanics: OriginAttachedPersistentAreaMechanics,
 ): readonly OriginAttachedPersistentAreaFailure[] {
@@ -467,11 +562,6 @@ function originAttachedHeaderFailures(
       "durationTicks",
       spellDurationValuePath(),
     ),
-    ...originAttachedFailureIf(
-      originAttachedRadiusFeet(mechanics.attachment) !== null,
-      "attachment",
-      spellOngoingAttachmentPath(),
-    ),
   ];
 }
 
@@ -499,14 +589,13 @@ function originAttachedOperationLayout(
 }
 
 // The operations either hold or fail. They hold when each holds its role, in
-// order, and the three saves share one once-per-turn limit; the held check
-// carries the save damage it validated on the first save, which the later
-// saves must repeat.
+// order, the three saves are the same save, and they share one once-per-turn
+// limit; the held check carries that save.
 type OriginAttachedOperationCheck =
   | {
       readonly tag: "held";
       readonly layout: readonly OriginAttachedPersistentAreaOperationRole[];
-      readonly saveDamage: OriginAttachedPersistentAreaSaveDamage;
+      readonly save: OriginAttachedPersistentAreaSave;
     }
   | {
       readonly tag: "failed";
@@ -518,65 +607,100 @@ function originAttachedOperationCheck(
   level: number,
 ): OriginAttachedOperationCheck {
   const layout = originAttachedOperationLayout(operations);
-  const saveIndexes = layout.flatMap((role, index) =>
-    role === "speed" || role === "casterBonusAction" ? [] : [index],
+  const saveOffset = layout.indexOf(
+    ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_ROLES[0],
   );
-  const firstSaveIndex = saveIndexes[0] ?? 0;
-  const firstSave = operations[firstSaveIndex];
-  const saveDamage = operationHasRole(firstSave, "areaEntersSpace")
-    ? originAttachedSaveDamage(firstSave, level)
-    : null;
+  const saves = originAttachedSavesCheck(operations, saveOffset, level);
   const failures = [
     ...layout.flatMap((role, index) =>
-      originAttachedRoleFailures(operations[index], role, index, level),
+      originAttachedRoleFailures(operations[index], role, index),
     ),
+    ...(saves.tag === "failed" ? saves.failures : []),
     ...originAttachedExtraOperationFailures(operations, layout.length),
-    ...originAttachedLimitFailures(operations, saveIndexes),
+    ...originAttachedLimitFailures(
+      operations,
+      ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_ROLES.map(
+        (_, index) => saveOffset + index,
+      ),
+    ),
   ];
   const [first, ...rest] = failures;
   if (first !== undefined) return { tag: "failed", failures: [first, ...rest] };
-  return saveDamage === null
-    ? originAttachedFirstSaveFailure(firstSaveIndex)
-    : { tag: "held", layout, saveDamage };
+  return saves.tag === "held"
+    ? { tag: "held", layout, save: saves.save }
+    : saves;
 }
 
-/* v8 ignore start -- @preserve -- The role check above already fails a first save without supported damage; this keeps the held branch total. */
-function originAttachedFirstSaveFailure(
+type OriginAttachedSavesCheck =
+  | { readonly tag: "held"; readonly save: OriginAttachedPersistentAreaSave }
+  | Extract<OriginAttachedOperationCheck, { readonly tag: "failed" }>;
+
+// The three save triggers' save, parsed once: the first trigger's, which the
+// later triggers must repeat.
+function originAttachedSavesCheck(
+  operations: readonly OriginAttachedPersistentAreaOperation[],
+  saveOffset: number,
+  level: number,
+): OriginAttachedSavesCheck {
+  const [firstRole, ...laterRoles] = ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_ROLES;
+  const first = originAttachedRoleSave(
+    operations,
+    firstRole,
+    saveOffset,
+    level,
+  );
+  if (first === null) {
+    return {
+      tag: "failed",
+      failures: [originAttachedSaveFailure(firstRole, saveOffset)],
+    };
+  }
+  const [failure, ...rest] = laterRoles.flatMap((role, laterIndex) => {
+    const index = saveOffset + laterIndex + 1;
+    const later = originAttachedRoleSave(operations, role, index, level);
+    return later !== null && sameOriginAttachedSave(later, first)
+      ? []
+      : [originAttachedSaveFailure(role, index)];
+  });
+  return failure === undefined
+    ? { tag: "held", save: first }
+    : { tag: "failed", failures: [failure, ...rest] };
+}
+
+function originAttachedRoleSave(
+  operations: readonly OriginAttachedPersistentAreaOperation[],
+  role: (typeof ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_ROLES)[number],
   index: number,
-): Extract<OriginAttachedOperationCheck, { readonly tag: "failed" }> {
+  level: number,
+): OriginAttachedPersistentAreaSave | null {
+  const operation = operations[index];
+  return operationHasRole(operation, role)
+    ? originAttachedSave(operation, level)
+    : null;
+}
+
+function originAttachedSaveFailure(
+  role: (typeof ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_ROLES)[number],
+  index: number,
+): OriginAttachedPersistentAreaFailure {
   return {
-    tag: "failed",
-    failures: [
-      {
-        failedFact: "areaEntersSpaceOperation",
-        mechanicsPath: spellOngoingOperationEffectPath(
-          PositiveInteger(index + 1),
-        ),
-      },
-    ],
+    failedFact: `${role}Operation`,
+    mechanicsPath: spellOngoingOperationEffectPath(PositiveInteger(index + 1)),
   };
 }
-/* v8 ignore stop -- @preserve */
 
-// Whether the operation at a role's place holds that role. The later saves
-// repeat the first save's damage, so each save only has to be a supported
-// one.
+// Whether the operation at a role's place holds that role. A save trigger's
+// save is checked with the others, in originAttachedSavesCheck.
 function originAttachedRoleHolds(
   operation: OriginAttachedPersistentAreaOperation,
   role: OriginAttachedPersistentAreaOperationRole,
-  level: number,
 ): boolean {
   return Match.value(role).pipe(
     Match.when("speed", () => isOriginAttachedSpeedOperation(operation)),
     Match.when("casterBonusAction", () =>
       isOriginAttachedCasterDisengageOperation(operation),
     ),
-    Match.whenOr(
-      "areaEntersSpace",
-      "enter",
-      "endTurn",
-      () => originAttachedSaveDamage(operation, level) !== null,
-    ),
+    Match.whenOr("areaEntersSpace", "enter", "endTurn", () => true),
     Match.exhaustive,
   );
 }
@@ -585,11 +709,10 @@ function originAttachedRoleFailures(
   operation: OriginAttachedPersistentAreaOperation | undefined,
   role: OriginAttachedPersistentAreaOperationRole,
   index: number,
-  level: number,
 ): readonly OriginAttachedPersistentAreaFailure[] {
   return originAttachedFailureIf(
     operationHasRole(operation, role) &&
-      originAttachedRoleHolds(operation, role, level),
+      originAttachedRoleHolds(operation, role),
     `${role}Operation`,
     spellOngoingOperationEffectPath(PositiveInteger(index + 1)),
   );
@@ -735,6 +858,7 @@ function originAttachedPersistentAreaConsumedPaths(
 function originAttachedLifecycleFacts(
   mechanics: OriginAttachedPersistentAreaMechanics,
   layout: readonly OriginAttachedPersistentAreaOperationRole[],
+  saveApplication: OriginAttachedPersistentAreaLifecycle["saveApplication"],
 ): Pick<
   OriginAttachedPersistentAreaMechanicsFacts,
   "lifecycle" | "casterBonusAction"
@@ -748,6 +872,7 @@ function originAttachedLifecycleFacts(
       memberSpeed: layout.includes("speed")
         ? ORIGIN_ATTACHED_PERSISTENT_AREA_SPEED_RATIO
         : { kind: "unchanged" },
+      saveApplication,
     },
     casterBonusAction: layout.includes("casterBonusAction")
       ? ORIGIN_ATTACHED_PERSISTENT_AREA_CASTER_BONUS_ACTION
@@ -771,14 +896,11 @@ function originAttachedPersistentAreaMechanicsAdmission(
     mechanics.operations,
     mechanics.level,
   );
-  const [first, ...rest] = originAttachedHeaderFailures(mechanics);
-  const radiusFeet = originAttachedRadiusFeet(mechanics.attachment);
-  if (first !== undefined || radiusFeet === null) {
+  const header = originAttachedHeaderCheck(mechanics);
+  if (header.tag === "failed") {
+    const [first, ...rest] = header.failures;
     return originAttachedUnsupported([
-      first ?? {
-        failedFact: "attachment",
-        mechanicsPath: spellOngoingAttachmentPath(),
-      },
+      first,
       ...rest,
       ...(operations.tag === "failed" ? operations.failures : []),
     ]);
@@ -788,9 +910,13 @@ function originAttachedPersistentAreaMechanicsAdmission(
   }
   const facts = {
     ...source.spellDefinitionRuleFacts,
-    radiusFeet: movementFeet(radiusFeet),
-    saveDamage: operations.saveDamage,
-    ...originAttachedLifecycleFacts(mechanics, operations.layout),
+    radiusFeet: movementFeet(header.radiusFeet),
+    saveDamage: operations.save.saveDamage,
+    ...originAttachedLifecycleFacts(
+      mechanics,
+      operations.layout,
+      operations.save.saveApplication,
+    ),
   } satisfies OriginAttachedPersistentAreaMechanicsFacts;
   return {
     tag: "supported",
@@ -856,6 +982,9 @@ const OriginAttachedPersistentAreaInvocationSchema =
           }),
           Schema.Struct({ kind: Schema.Literal("unchanged") }),
         ]),
+        saveApplication: Schema.Literals(
+          ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_APPLICATIONS,
+        ),
       }),
       casterBonusAction: Schema.Union([
         Schema.Struct({ kind: Schema.Literal("none") }),

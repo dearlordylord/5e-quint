@@ -1004,8 +1004,8 @@ function parsedOriginAttachedSelfEmanation(
 }
 
 // The damage type the casting deals: the one the caster picked, when the
-// spell offers a choice, or the spell's own. Undefined when a pick is still
-// needed.
+// spell offers a choice, or the spell's own. The fill-set parser already
+// refuses a pick for a spell whose damage type is fixed.
 function originAttachedCastDamageType(
   invocation: BattleOriginAttachedPersistentAreaSaveDamageInvocation,
   damageTypeChoice: Extract<
@@ -1017,14 +1017,10 @@ function originAttachedCastDamageType(
   | { readonly tag: "needsChoice"; readonly hole: BattleDamageTypeChoiceHole }
   | { readonly tag: "invalid"; readonly message: string } {
   return Match.value(invocation.damage).pipe(
-    Match.when({ kind: "fixed" }, ({ damageType }) =>
-      damageTypeChoice === undefined
-        ? { tag: "ok" as const, damageType }
-        : {
-            tag: "invalid" as const,
-            message: "The spell's damage type is fixed.",
-          },
-    ),
+    Match.when({ kind: "fixed" }, ({ damageType }) => ({
+      tag: "ok" as const,
+      damageType,
+    })),
     Match.when({ kind: "castingChoice" }, (damage) => {
       if (damageTypeChoice === undefined)
         return {

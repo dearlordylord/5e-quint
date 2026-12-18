@@ -24,7 +24,8 @@
   with an `action` of `dash` or `disengage`, and a `bonusActionStandardAction`
   Disengage subject can carry the `sourceEffectRef` of that effect. The
   moving Emanation's invocation now carries its `lifecycle`
-  (`unaffectedCreatures`, `memberSpeed`), its `damage` (a casting choice or
+  (`unaffectedCreatures`, `memberSpeed`, and `saveApplication`:
+  `forcedOnEveryTrigger` or `casterMayForce`), its `damage` (a casting choice or
   a fixed type) and its `casterBonusAction`, and its damage roll hole's
   `damageType` is any damage type.
 

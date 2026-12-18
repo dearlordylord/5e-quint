@@ -245,7 +245,11 @@ describe("Conjure Woodland Beings moving Emanation", () => {
           ),
         ],
       }),
-    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "Spell damage type choice does not match this spell act.",
+    });
   });
 
   test("refuses designated unaffected creatures: the spell has none", () => {
@@ -327,18 +331,35 @@ describe("Conjure Woodland Beings moving Emanation", () => {
     });
   });
 
-  test("the caster can decline a trigger's save and force a later one that turn", () => {
-    // The Emanation moved into the target's space and the caster didn't
-    // force a save, so the target can still be made to save when it enters.
-    const state = castWoodlandBeings();
-    expect(emanationEffect(state).savedThisTurn).toEqual([]);
+  test("a trigger the caster doesn't force spends nothing: it can force a later one that turn", () => {
+    // The caster Disengages and moves the Emanation into the target's space,
+    // and doesn't force that save: the table runs no command for it. The
+    // target then enters the Emanation the same turn, and the caster forces
+    // that save, which spends the target's one save this turn.
+    const cast = castWoodlandBeings();
+    const disengaged = resolveBattleSubject({
+      state: cast,
+      subject: requireDisengageAct(cast).subject,
+      fills: [],
+    });
+    if (disengaged.tag !== "resolved") {
+      throw new Error(JSON.stringify(disengaged));
+    }
+    expect(emanationEffect(disengaged.state).savedThisTurn).toEqual([]);
     const { state: after } = forcedSave({
-      state,
+      state: disengaged.state,
       trigger: "entersArea",
       succeeded: false,
       dice: [2, 2, 2, 2, 2],
     });
     expect(targetHp(after)).toBe(TARGET_HP - 10);
+    expect(
+      resolveBattleSubject({
+        state: after,
+        subject: saveSubject(after, spellTargetId, "endsTurnInArea"),
+        fills: [],
+      }),
+    ).toMatchObject({ tag: "invalid" });
   });
 
   test("the caster makes no save", () => {
