@@ -502,22 +502,33 @@ export const PassiveAbilityCheckRollModeProcedureExecutionSchema =
     }),
   });
 
+/**
+ * The spells whose damage rolls a modifier joins: a spell the caster casts
+ * that deals the damage type (SRD 5.2.1 classes.md: Elemental Affinity), or a
+ * spell of the school the caster casts through the class's Spellcasting
+ * feature (Empowered Evocation: "a Wizard spell from the Evocation school").
+ */
+export const SpellDamageRollAbilityModifierSpellFilterSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("dealsDamageType"),
+    damageType: DamageTypeSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("classSpellSchool"),
+    className: ClassNameSchema,
+    school: SpellSchoolSchema,
+  }),
+]);
+export type SpellDamageRollAbilityModifierSpellFilter = Schema.Schema.Type<
+  typeof SpellDamageRollAbilityModifierSpellFilterSchema
+>;
+
 export const SpellDamageRollAbilityModifierProcedureExecutionSchema =
   Schema.Struct({
     kind: Schema.Literal("spellDamageRollAbilityModifier"),
     spellDamageRollAbilityModifier: Schema.Struct({
       ability: AbilitySchema,
-      spellFilter: Schema.Union([
-        Schema.Struct({
-          kind: Schema.Literal("dealsDamageType"),
-          damageType: DamageTypeSchema,
-        }),
-        Schema.Struct({
-          kind: Schema.Literal("classSpellSchool"),
-          className: ClassNameSchema,
-          school: SpellSchoolSchema,
-        }),
-      ]),
+      spellFilter: SpellDamageRollAbilityModifierSpellFilterSchema,
     }),
   });
 

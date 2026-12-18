@@ -48,7 +48,9 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   cast through the Wizard's Spellcasting feature (Cone of Cold, Fireball), on
   the same damage-roll owners as Elemental Affinity. A spell of another school,
   or one cast through another class's Spellcasting, offers nothing. Spell rule
-  facts carry the spell's `school`.
+  facts carry the spell's `school`; saved battles and Play Session
+  continuations that hold a spell procedure execution must be migrated by hand
+  (add the spell's `school` to its spell rule facts).
 
 - Battle offers the spell damage roll modifiers (Elemental Affinity,
   Empowered Evocation) on more damage rolls of a casting: a spell attack's

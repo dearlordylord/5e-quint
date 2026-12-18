@@ -15,6 +15,7 @@ import {
   type CharacterBuild,
 } from "@dnd/character-creation-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { Index } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
@@ -29,7 +30,6 @@ import {
   characterSheet,
   damageRollFillWithGroups,
   monsterBattleInput,
-  requireCharacterCombatant,
   requireHole,
   requireHoleFromList,
   requireResolved,
@@ -201,20 +201,28 @@ function skeletonHp(
 }
 
 describe("Wizard Empowered Evocation through Character Creation and battle", () => {
-  test("a level 9 Evoker's Cone of Cold offers no Intelligence modifier and rejects a forged one", () => {
+  test("a level 9 Evoker's Cone of Cold offers no Intelligence modifier and rejects a level 10 Evoker's", () => {
+    const [levelTenOption] =
+      offeredModifiers(
+        coneOfColdDamageRoll(evokerBattle(wizardTen()).session).hole,
+      ) ?? [];
+    if (levelTenOption === undefined) {
+      throw new Error("Expected the level 10 Evoker's Int modifier.");
+    }
     const { session } = evokerBattle(wizardNine());
     const { hole, resolve } = coneOfColdDamageRoll(session);
     expect(offeredModifiers(hole)).toBeUndefined();
-    const forged = resolve({
-      ...damageRollFillWithGroups(hole, CONE_OF_COLD_ROLL),
-      spellDamageRollAbilityModifiers: [
-        {
-          procedureRef: "procedure:forged" as never,
-          groupIndex: 0 as never,
-        },
-      ],
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, CONE_OF_COLD_ROLL),
+        spellDamageRollAbilityModifiers: [
+          { procedureRef: levelTenOption.procedureRef, groupIndex: Index(0) },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "The spell damage roll doesn't offer that ability modifier.",
     });
-    expect(forged.tag).toBe("invalid");
   });
 
   test("a level 10 Evoker adds the Intelligence modifier once to Cone of Cold's roll for every creature", () => {
@@ -230,16 +238,13 @@ describe("Wizard Empowered Evocation through Character Creation and battle", () 
     const [option, ...others] = offeredModifiers(hole) ?? [];
     if (option === undefined) throw new Error("Expected the Int modifier.");
     expect(others).toEqual([]);
+    // The Character Creation fixture's Intelligence modifier is -1.
     expect(option).toMatchObject({
       groupIndex: 0,
       ability: "int",
+      abilityModifier: -1,
       label: "Add INT modifier to the cold damage roll",
     });
-    const intelligence = Number(
-      requireCharacterCombatant(session.state, wizardId).origin.d20Statistics
-        .abilityScores.int,
-    );
-    expect(option.abilityModifier).toBe(Math.floor((intelligence - 10) / 2));
     const before = skeletonHp(session.state, firstSkeletonId);
     const resolved = requireResolved(
       resolve({
@@ -249,9 +254,9 @@ describe("Wizard Empowered Evocation through Character Creation and battle", () 
         ],
       }),
     );
-    const dealt = 8 + option.abilityModifier;
-    expect(skeletonHp(resolved.state, firstSkeletonId)).toBe(before - dealt);
-    expect(skeletonHp(resolved.state, secondSkeletonId)).toBe(before - dealt);
+    // Cone of Cold's 8d8 rolled as 1s is 8, plus Intelligence -1.
+    expect(skeletonHp(resolved.state, firstSkeletonId)).toBe(before - 7);
+    expect(skeletonHp(resolved.state, secondSkeletonId)).toBe(before - 7);
     const repeated = resolve({
       ...damageRollFillWithGroups(hole, CONE_OF_COLD_ROLL),
       spellDamageRollAbilityModifiers: [
@@ -259,7 +264,11 @@ describe("Wizard Empowered Evocation through Character Creation and battle", () 
         { procedureRef: option.procedureRef, groupIndex: option.groupIndex },
       ],
     });
-    expect(repeated.tag).toBe("invalid");
+    expect(repeated).toMatchObject({
+      tag: "invalid",
+      message:
+        "A spell damage roll ability modifier can be added to only one damage roll, once.",
+    });
   });
 
   test("Empowered Evocation survives a battle save and restore and settles back to the sheet", () => {
