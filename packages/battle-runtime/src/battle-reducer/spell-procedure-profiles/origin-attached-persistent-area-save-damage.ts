@@ -268,19 +268,22 @@ function isOriginAttachedSpeedOperation(
 function isOriginAttachedDamageAmount(
   amount: OriginAttachedPersistentAreaDamageAmount,
 ): boolean {
+  const perLevel = amount.perLevel;
+  if (perLevel === undefined) return false;
   return (
     amount.kind === "linear_per_level" &&
     amount.axis === "slot" &&
     amount.startingAtLevel === ORIGIN_ATTACHED_PERSISTENT_AREA_LEVEL &&
     amount.base.dice === ORIGIN_ATTACHED_PERSISTENT_AREA_BASE_DAMAGE_DICE &&
     amount.base.dieSize === ORIGIN_ATTACHED_PERSISTENT_AREA_DAMAGE_DIE_SIZE &&
-    amount.base.flat === undefined &&
-    amount.base.spellcastingMod === undefined &&
-    amount.base.abilityModifier === undefined &&
-    amount.perLevel?.flat === undefined &&
-    amount.perLevel?.dieSize === undefined &&
-    amount.perLevel?.dice ===
-      ORIGIN_ATTACHED_PERSISTENT_AREA_DAMAGE_DICE_PER_SLOT_LEVEL
+    [
+      amount.base.flat,
+      amount.base.spellcastingMod,
+      amount.base.abilityModifier,
+      perLevel.flat,
+      perLevel.dieSize,
+    ].every((modifier) => modifier === undefined) &&
+    perLevel.dice === ORIGIN_ATTACHED_PERSISTENT_AREA_DAMAGE_DICE_PER_SLOT_LEVEL
   );
 }
 

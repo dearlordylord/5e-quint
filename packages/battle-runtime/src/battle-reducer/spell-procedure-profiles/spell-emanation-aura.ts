@@ -285,13 +285,15 @@ function fixedHealingHitPoints(
     effect.target !== "target_creature" ||
     effect.amount.kind !== "fixed" ||
     effect.amount.expr.dice !== 0 ||
-    effect.amount.expr.spellcastingMod !== undefined ||
-    effect.amount.expr.abilityModifier !== undefined
+    [
+      effect.amount.expr.spellcastingMod,
+      effect.amount.expr.abilityModifier,
+    ].some((modifier) => modifier !== undefined)
   ) {
     return undefined;
   }
   const hitPoints = effect.amount.expr.flat;
-  return hitPoints !== undefined && Number.isInteger(hitPoints) && hitPoints > 0
+  return Schema.is(HitPointsRegainedSchema)(hitPoints)
     ? PositiveInteger(hitPoints)
     : undefined;
 }
