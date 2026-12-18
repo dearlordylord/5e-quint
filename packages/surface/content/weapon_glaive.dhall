@@ -23,7 +23,7 @@ let weapon =
       , name = "Glaive"
       , category = "martial"
       , usage = "melee"
-      , provenance = { kind = "srd-5.2.1", section = "Equipment#Weapons" }
+      , provenance = { kind = "srd-5.2.1", section = "equipment.md:265-272" }
 
       , damage =
         { kind = "dice"

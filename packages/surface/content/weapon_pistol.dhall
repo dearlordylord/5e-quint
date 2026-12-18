@@ -23,7 +23,7 @@ let weapon =
       , name = "Pistol"
       , category = "martial"
       , usage = "ranged"
-      , provenance = { kind = "srd-5.2.1", section = "Equipment#Weapons" }
+      , provenance = { kind = "srd-5.2.1", section = "equipment.md:436-443" }
 
       , damage =
         { kind = "dice"

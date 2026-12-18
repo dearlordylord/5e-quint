@@ -24,7 +24,7 @@
   ],
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "Equipment#Weapons"
+    "section": "equipment.md:265-272"
   },
   "usage": "melee",
   "weightPounds": 6
