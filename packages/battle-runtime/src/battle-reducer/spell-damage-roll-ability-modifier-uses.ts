@@ -25,6 +25,7 @@ import {
   type BattleSpellDamageRollAbilityModifierOption,
   selectedSpellDamageRollAbilityModifierAdditions,
   spellDamageRollAbilityModifierOptions,
+  type SpellDamageRollAbilityModifierOptions,
   type SpellDamageRollAbilityModifierSpellFacts,
 } from "./spell-damage-roll-ability-modifier.ts";
 
@@ -70,7 +71,7 @@ export function spellDamageRollAbilityModifierOptionsUnusedByCasting(
   caster: BattleCreatureState | undefined,
   casting: BattleSpellCasting,
   options: readonly BattleSpellDamageRollAbilityModifierOption[] | null,
-): ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption> | null {
+): SpellDamageRollAbilityModifierOptions {
   const used = spellDamageRollAbilityModifierUses(caster).filter((use) =>
     sameSpellCasting(use.casting, casting),
   );
@@ -224,7 +225,7 @@ export function laterSpellDamageRollAbilityModifierOptions(
   state: BattleState,
   source: LaterSpellDamageRollSource,
   damageType: DamageType,
-): ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption> | null {
+): SpellDamageRollAbilityModifierOptions {
   const caster = state.combatants.get(source.sourceCombatantId);
   const spell = castSpellRuleFacts(caster, source.sourceProcedureRef);
   return spell === undefined

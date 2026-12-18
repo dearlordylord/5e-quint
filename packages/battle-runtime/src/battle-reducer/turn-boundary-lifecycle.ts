@@ -118,6 +118,7 @@ import type {
   BattleTurnStartEntry,
 } from "../battle-state-execution.ts";
 import { validateRolledDiceFillForDiceExpr } from "../battle-state-execution.ts";
+import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
 import {
   type LaterSpellDamageRollSource,
   laterSpellDamageRollAbilityModifierAmount,
@@ -1691,7 +1692,7 @@ function spellTurnEndDamageRollHole(
 ): BattleSpellTurnEndDamageRollHole {
   const expr = `${effect.damage.expr.dice}d${effect.damage.expr.dieSize}`;
   const key = `battle:spell-turn-end-damage:${targetId}:${effect.effectRef}:${expr}`;
-  return withLaterSpellDamageRollAbilityModifiers(
+  return withSpellDamageRollAbilityModifierOptions<BattleSpellTurnEndDamageRollHole>(
     {
       kind: "rolledDice",
       holeId: holeId(key),
@@ -1711,20 +1712,6 @@ function spellTurnEndDamageRollHole(
       effect.damage.damageType,
     ),
   );
-}
-
-/** A lasting spell's later damage roll hole with the modifiers it offers. */
-function withLaterSpellDamageRollAbilityModifiers<
-  Hole extends
-    | BattleSpellTurnEndDamageRollHole
-    | BattleSpellTurnStartDamageRollHole,
->(
-  hole: Hole,
-  modifiers: ReturnType<typeof laterSpellDamageRollAbilityModifierOptions>,
-): Hole {
-  return modifiers === null
-    ? hole
-    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
 }
 
 function spellTurnEndDamageRollFor(
@@ -1892,7 +1879,7 @@ function spellTurnStartDamageRollHole(
   const occurrenceId =
     spellTurnStartDamageOccurrenceOption(effect).occurrenceId;
   const key = `battle:spell-turn-start-damage:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${occurrenceId}`;
-  return withLaterSpellDamageRollAbilityModifiers(
+  return withSpellDamageRollAbilityModifierOptions<BattleSpellTurnStartDamageRollHole>(
     {
       kind: "rolledDice",
       holeId: holeId(key),
