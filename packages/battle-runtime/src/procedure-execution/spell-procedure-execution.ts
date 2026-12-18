@@ -204,7 +204,11 @@ export type AfterHitTimedDamageAndSaveSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
     readonly actionCost: "magicAction" | "bonusAction";
-    readonly activeEffect: SpellActiveEffectTemplate<"spellTurnStartDamageAndSave">;
+    /** The effect's facts; the casting's turn is bound when it is cast. */
+    readonly activeEffect: Omit<
+      SpellActiveEffectTemplate<"spellTurnStartDamageAndSave">,
+      "castOn"
+    >;
     readonly immediateDamage: {
       readonly expr: DiceExpr;
       readonly damageType: DamageType;

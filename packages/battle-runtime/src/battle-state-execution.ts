@@ -437,6 +437,7 @@ import type {
   SpellCreatedHeldObjectActiveEffect,
   ControlledVerticalSuspensionActiveEffect,
   SpellObjectContactDamageActiveEffect,
+  BattleTurnAnchor,
   SpellMarkedDamageRider,
   SpellTurnEndDamage,
   SpellTurnStartDamage,
@@ -3625,11 +3626,15 @@ type AfterHitTimedDamageAndSaveSpellInvocationShape = {
     readonly expr: DiceExpr;
     readonly damageType: DamageType;
   };
-  readonly activeEffect: BattleSpellActiveEffectTemplate<
-    Extract<
-      BattleActiveEffect,
-      { readonly kind: "spellTurnStartDamageAndSave" }
-    >
+  /** The effect's facts; the casting's turn is bound when it is cast. */
+  readonly activeEffect: Omit<
+    BattleSpellActiveEffectTemplate<
+      Extract<
+        BattleActiveEffect,
+        { readonly kind: "spellTurnStartDamageAndSave" }
+      >
+    >,
+    "castOn"
   >;
 };
 export type AfterHitTimedDamageAndSaveSpellInvocation =
@@ -5028,6 +5033,25 @@ export type CharacterBattleUnarmoredArmorClassBases = {
   >;
 };
 
+/**
+ * One casting of a spell: the caster's spell procedure and the turn it was
+ * cast on, which its lasting effects record as the turn they started on. A
+ * caster can expend only one spell slot on a turn (SRD 5.2.1 spells.md), so a
+ * leveled spell's procedure and turn name one casting.
+ */
+export type BattleSpellCasting = {
+  readonly spellProcedureRef: BattleProcedureExecutionRef;
+  readonly castOn: BattleTurnAnchor;
+};
+/**
+ * A feature's spell damage roll modifier taken by one damage roll of a
+ * casting: "one damage roll of that spell" (SRD 5.2.1 classes.md: Elemental
+ * Affinity, Empowered Evocation; ASSUMPTIONS.md A95).
+ */
+export type BattleSpellDamageRollAbilityModifierUse = {
+  readonly featureProcedureRef: BattleProcedureExecutionRef;
+  readonly casting: BattleSpellCasting;
+};
 type BattleCreatureStateCommon = {
   readonly combatantId: CombatantId;
   readonly initiative: InitiativeScore;
@@ -5083,6 +5107,11 @@ type BattleCreatureStateCommon = {
         readonly metamagic?: CharacterBattleMetamagicState;
         readonly activationAlternateCosts?: readonly CharacterBattleActivationAlternateCost[];
         readonly spellcasting?: CharacterBattleSpellcastingExecutionState;
+        /**
+         * The castings whose damage roll took a feature's spell damage roll
+         * modifier: that casting's later rolls don't offer it again.
+         */
+        readonly spellDamageRollAbilityModifierUses: readonly BattleSpellDamageRollAbilityModifierUse[];
       }
     // Authored identity retained for companion settlement and snapshot
     // restoration. Mechanics are taken from StatBlockBattleOrigin.mechanics;
@@ -6774,6 +6803,8 @@ export type BattleSpellTurnStartDamageRollHole = Extract<
         };
     readonly damage: SpellTurnStartDamage;
   };
+  /** The modifiers the caster's features can add to this later roll. */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
 };
 export type BattleSpellTurnEndDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -6786,6 +6817,8 @@ export type BattleSpellTurnEndDamageRollHole = Extract<
     readonly sourceCombatantId: CombatantId;
     readonly damage: SpellTurnEndDamage;
   };
+  /** The modifiers the caster's features can add to this later roll. */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
 };
 export type BattleSpellTurnStartSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;

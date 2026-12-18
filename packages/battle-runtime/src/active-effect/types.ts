@@ -760,11 +760,15 @@ export type BattleActiveEffect = (
       readonly source: SpellTurnStartDamageAndSaveSource;
       readonly damage: SpellTurnStartDamage;
       readonly save: SpellTurnStartDamageSave;
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
       readonly expiresAt: BattleActiveEffectExpiration;
     })
   | (BattleSpellEffectBase & {
       readonly kind: "spellTurnEndDamage";
       readonly damage: SpellTurnEndDamage;
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
       readonly expiresAt: Extract<
         BattleActiveEffectExpiration,
         { readonly kind: "endOfTurn" }

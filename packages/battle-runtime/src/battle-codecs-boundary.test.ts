@@ -10,6 +10,7 @@ import {
   Integer,
   NonNegativeInteger,
   PositiveInteger,
+  Round,
 } from "@dnd/shared/types";
 import {
   statBlockId as parseSharedStatBlockId,
@@ -496,6 +497,7 @@ function codecFixture() {
             dc: { kind: "caster_spell_save_dc" },
             successEnds: "spell",
           },
+          castOn: { actorId: wizardId, round: Round(1) },
           expiresAt: {
             kind: "duration",
             durationTicks: elapsedTimeTicks(10),
@@ -655,6 +657,7 @@ function codecFixture() {
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
           damage: { expr: { dice: 1, dieSize: 6 }, damageType: "cold" },
+          castOn: { actorId: wizardId, round: Round(1) },
           expiresAt: {
             kind: "endOfTurn",
             combatantId: skeletonId,

@@ -12393,8 +12393,8 @@
       "battleReadinessClosure": {
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
-        "owner": "future persistent area save damage owner; future ongoing spell damage owner",
-        "reason": "Each creature in the area rolls its own damage in its own hole, so the one roll of the casting needs the casting's record of whether the modifier was taken; until then those rolls offer no modifier and reject a fill that names one.; Any one damage roll of the casting qualifies, including a later turn's, so later-turn owners need the casting's record of whether the modifier was taken; until then rolls such as Moonbeam's end-of-turn damage or Heat Metal's repeat offer no modifier and reject a fill that names one."
+        "owner": "future persistent area, spell effect attack and smite damage owners",
+        "reason": "These owners roll damage for a casting on its casting turn or later, and each needs to read and record the casting's one use; until they do, their rolls offer no modifier and reject a fill that names one."
       },
       "ownerEvidence": [
         {
@@ -31000,8 +31000,8 @@
       "battleReadinessClosure": {
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
-        "owner": "future persistent area save damage owner; future ongoing spell damage owner",
-        "reason": "Each creature in the area rolls its own damage in its own hole, so the one roll of the casting needs the casting's record of whether the modifier was taken; until then those rolls offer no modifier and reject a fill that names one.; Any one damage roll of the casting qualifies, including a later turn's, so later-turn owners need the casting's record of whether the modifier was taken; until then rolls such as Moonbeam's end-of-turn damage or Heat Metal's repeat offer no modifier and reject a fill that names one."
+        "owner": "future persistent area, spell effect attack and smite damage owners",
+        "reason": "These owners roll damage for a casting on its casting turn or later, and each needs to read and record the casting's one use; until they do, their rolls offer no modifier and reject a fill that names one."
       },
       "ownerEvidence": [
         {

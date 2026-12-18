@@ -2,6 +2,7 @@ import {
   continueWithObjectOutcomes,
   stateWithCurrentInterruptFrame,
 } from "./retained-object-outcomes.ts";
+import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { resolveHeldHealingPotion } from "./held-healing-potion.ts";
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
 import type { BattleBlindsight } from "../battle-state-execution.ts";
@@ -1279,23 +1280,29 @@ function resolveBattleSubjectAfterD20TestRerolls(
       );
     }
     if (subject.tag === "actionSpell") {
-      return resolveSpellAct(
-        {
-          ...input,
-          subject,
-          ...interruptConsumerOptions,
-        },
-        options.executionRegistry,
+      return castResultWithSpellDamageRollAbilityModifierUses(
+        resolveSpellAct(
+          {
+            ...input,
+            subject,
+            ...interruptConsumerOptions,
+          },
+          options.executionRegistry,
+        ),
+        { subject, fills: input.fills },
       );
     }
     if (subject.tag === "bonusActionSpell") {
-      return resolveBonusActionSpellAct(
-        {
-          ...input,
-          subject,
-          ...interruptConsumerOptions,
-        },
-        options.executionRegistry,
+      return castResultWithSpellDamageRollAbilityModifierUses(
+        resolveBonusActionSpellAct(
+          {
+            ...input,
+            subject,
+            ...interruptConsumerOptions,
+          },
+          options.executionRegistry,
+        ),
+        { subject, fills: input.fills },
       );
     }
     if (subject.tag === "bonusActionDashSpell") {
@@ -1402,10 +1409,19 @@ function resolveBattleSubjectAfterD20TestRerolls(
         });
       }
       if (subject.command === "releaseReadiedSpell") {
-        return resolveReleaseReadiedSpellCommand(
-          { ...input, subject },
+        return castResultWithSpellDamageRollAbilityModifierUses(
+          resolveReleaseReadiedSpellCommand(
+            { ...input, subject },
+            {
+              ...handledInterruptRouteOption,
+            },
+          ),
           {
-            ...handledInterruptRouteOption,
+            subject: {
+              actorId: subject.readiedSpellCasterId,
+              procedureRef: subject.procedureRef,
+            },
+            fills: input.fills,
           },
         );
       }

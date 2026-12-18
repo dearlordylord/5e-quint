@@ -100,6 +100,11 @@ import {
   spellDamageRollWithAbilityModifiers,
   type SpellDamageRollAbilityModifierAddition,
 } from "./spell-damage-roll-ability-modifier.ts";
+import {
+  activeEffectSpellCasting,
+  spellDamageRollAbilityModifierOptionsUnusedByCasting,
+  stateWithSpellDamageRollAbilityModifierUses,
+} from "./spell-damage-roll-ability-modifier-uses.ts";
 import { spellInvocationEffectiveSpellLevel } from "./spells-effective-level.ts";
 import { type SpellFillSet } from "./spells-resolve-fill-set.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
@@ -403,16 +408,23 @@ export function resolveObjectContactDamageRepeatSpellAct(input: {
     targetIds: contactSelection.targetIds,
     contactFacts: contactSelection.spatialFacts,
     holdingOrWearingByTarget: contactSelection.holdingOrWearingByTarget,
-    // A later turn's roll offers no modifier yet.
-    abilityModifierOptions: null,
+    abilityModifierOptions: objectContactDamageRepeatAbilityModifierOptions(
+      input.input.state.combatants.get(input.actorId),
+      input.invocation,
+    ),
   });
   if (damageResolution.tag !== "resolved") {
     return damageResolution;
   }
-  const spent = spendActivationResource(
-    damageResolution.state.currentTurnResources,
-    { kind: "bonusAction" },
+  const recorded = stateWithSpellDamageRollAbilityModifierUses(
+    damageResolution.state,
+    input.actorId,
+    activeEffectSpellCasting(input.invocation.activeEffect),
+    optionalFillList(input.fillSet.damageRoll),
   );
+  const spent = spendActivationResource(recorded.currentTurnResources, {
+    kind: "bonusAction",
+  });
   /* v8 ignore start -- @preserve -- Repeat admission proves this spend; damage lifecycle cannot consume the caster's Bonus Action, and interruptions redispatch. */
   if (Result.isFailure(spent)) {
     return invalidResult(
@@ -423,7 +435,7 @@ export function resolveObjectContactDamageRepeatSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   return finishObjectContactDamageResolution({
-    state: { ...damageResolution.state, currentTurnResources: spent.success },
+    state: { ...recorded, currentTurnResources: spent.success },
     subject: input.input.subject,
     events: damageResolution.events,
     droppedObjects: damageResolution.droppedObjects,
@@ -1597,6 +1609,29 @@ function objectContactDamageAbilityModifierOptions(
     invocation.spellRuleFacts,
     [invocation.damage.damageType],
   );
+}
+
+/**
+ * The modifiers the caster can add to a later turn's Heat Metal damage roll:
+ * those its casting hasn't used on an earlier roll (ASSUMPTIONS.md A95).
+ */
+function objectContactDamageRepeatAbilityModifierOptions(
+  caster: BattleCreatureState | undefined,
+  invocation: BattleExecutableSpellInvocation<ObjectContactDamageRepeatInvocation>,
+): SpellDamageRollAbilityModifierOptions {
+  return spellDamageRollAbilityModifierOptionsUnusedByCasting(
+    caster,
+    activeEffectSpellCasting(invocation.activeEffect),
+    spellDamageRollAbilityModifierOptions(caster, invocation.spellRuleFacts, [
+      invocation.activeEffect.damage.damageType,
+    ]),
+  );
+}
+
+function optionalFillList(
+  fill: BattleRolledDiceFill | undefined,
+): readonly BattleRolledDiceFill[] {
+  return fill === undefined ? [] : [fill];
 }
 
 /** The object-contact damage roll hole, with the modifiers it offers. */

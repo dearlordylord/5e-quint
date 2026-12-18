@@ -3533,16 +3533,22 @@ const BattleHolePayloadMembers = [
       ),
     }),
   }),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("rolledDice"),
-    spellTurnStartDamage: BattleSpellTurnStartDamageSourceSchema,
-  }),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("rolledDice"),
-    spellTurnEndDamage: BattleSpellTurnEndDamageSourceSchema,
-  }),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      spellTurnStartDamage: BattleSpellTurnStartDamageSourceSchema,
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      spellTurnEndDamage: BattleSpellTurnEndDamageSourceSchema,
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("rolledDice"),

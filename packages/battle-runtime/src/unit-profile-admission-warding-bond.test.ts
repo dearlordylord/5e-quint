@@ -26,6 +26,7 @@ import {
   DieRollResult,
   Hp,
   PositiveInteger,
+  Round,
 } from "@dnd/shared/types";
 import type { SpellMechanics, SpellRecord } from "@dnd/surface/surface/types";
 import {
@@ -2023,6 +2024,7 @@ function withTurnStartDamageOnTarget(state: BattleState): BattleState {
         dc: { kind: "caster_spell_save_dc" as const },
         successEnds: "spell" as const,
       },
+      castOn: { actorId: spellCasterId, round: Round(1) },
       expiresAt: {
         kind: "duration" as const,
         durationTicks: elapsedTimeTicks(60),

@@ -975,15 +975,18 @@ different option, so the model applies both, at any limit.
 [Metamagic options per spell](packages/battle-runtime/src/battle-reducer/metamagic.ts) ·
 [Limit while Innate Sorcery is active](packages/battle-runtime/src/battle-reducer/ongoing-feature-augment.ts).
 
-## A95: Elemental Affinity's modifier goes on a cast's own damage rolls, after Transmuted Spell
+## A95: Elemental Affinity's modifier goes on any one damage roll of a casting, after Transmuted Spell
 
 **Assumption:** Elemental Affinity's Charisma modifier can be added to one
-damage roll that a spell's casting makes, when the spell deals the chosen damage
-type at that point. A Transmuted Spell that changes the spell's damage to the
-chosen type counts. A readied spell counts when it is released, since its
-damage roll is part of that casting. A lasting spell's damage rolls on later
-turns, such as Moonbeam's, don't get it. Empowered Evocation's Intelligence
-modifier ("one damage roll of that spell") goes on the same rolls.
+damage roll of a spell's casting, when the spell deals the chosen damage type
+at that point. A Transmuted Spell that changes the spell's damage to the
+chosen type counts. Any damage roll of the casting qualifies, including a
+lasting spell's rolls on later turns (Heat Metal's repeated damage, Acid
+Arrow's end-of-turn damage), but only one: once a roll of the casting takes
+the modifier, its other rolls don't offer it. A readied spell counts when it
+is released. Empowered Evocation's Intelligence modifier ("one damage roll of
+that spell") goes on the same rolls, its one use counted apart from Elemental
+Affinity's.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 6: Elemental
 Affinity": "when you cast a spell that deals damage of that type, you can add
@@ -991,8 +994,9 @@ your Charisma modifier to one damage roll of that spell." "Transmuted Spell":
 "When you cast a spell that deals a type of damage from the following list, you
 can spend 1 Sorcery Point to change that damage type to one of the other listed
 types". The rules don't say whether a type changed during the casting counts,
-or whether "when you cast" covers damage rolled on later turns. The model
-reads the casting's own rolls, with the damage type the spell then deals, and
-leaves later turns' rolls out.
+or whether "one damage roll of that spell" includes damage the spell rolls on
+later turns. The model reads "that spell" as the casting: any one of its damage
+rolls, on its casting turn or later, with the damage type the spell then deals.
 
-[Offered modifiers and their resolution](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts).
+[Offered modifiers and their resolution](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts);
+[each casting's use](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts).

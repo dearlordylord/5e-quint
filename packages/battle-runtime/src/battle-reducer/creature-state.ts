@@ -815,6 +815,7 @@ export function battleCreatureStateAdmissionFromInit(
           attackExecution.execution.otherOwnedWeaponAttacks,
         resources,
         heroicInspiration: heroicInspirationAtBattleEntry(creatureInit),
+        spellDamageRollAbilityModifierUses: [],
         ...optionalProperty("metamagic", metamagic),
         ...optionalProperty(
           "activationAlternateCosts",

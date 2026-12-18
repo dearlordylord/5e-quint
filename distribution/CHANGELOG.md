@@ -62,6 +62,21 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   `spellDamageRollAbilityModifiers`, one per target group. A persistent area's
   per-creature rolls and a lasting spell's later-turn rolls still offer none.
 
+- Breaking: the spell damage roll modifiers go on any one damage roll of a
+  casting, including a lasting spell's rolls on later turns (ASSUMPTIONS.md
+  A95 rewritten). Heat Metal's damage on a later turn, Acid Arrow's
+  end-of-turn damage and Searing Smite's start-of-turn damage offer a
+  feature's modifier until one of the casting's rolls takes it; their
+  `rolledDice` holes (`spellTurnEndDamage`, `spellTurnStartDamage`) may carry
+  `spellDamageRollAbilityModifiers`. A character's battle state records each
+  casting's use (`spellDamageRollAbilityModifierUses`: the feature procedure,
+  the spell procedure and the turn it was cast on), and the
+  `spellTurnEndDamage` and `spellTurnStartDamageAndSave` effects carry
+  `castOn`, the turn their spell was cast on. Saved battles that hold a
+  character or one of those effects must be migrated by hand (an empty
+  `spellDamageRollAbilityModifierUses`; the effect's `castOn`). A persistent
+  area's rolls and the other later-turn owners still offer none.
+
 - Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
   Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and
   `{ kind: "spell_outcome", on: "saving_throw_succeeded" }`, each with the

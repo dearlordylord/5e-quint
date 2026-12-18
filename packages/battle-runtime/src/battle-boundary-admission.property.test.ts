@@ -6,6 +6,7 @@ import {
   PositiveInteger,
   damageAmount,
   resourceCount,
+  Round,
 } from "@dnd/shared/types";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
@@ -582,6 +583,7 @@ describe("battle boundary admission owners", () => {
                 dc: { kind: "fixed", dc: 12 },
                 successEnds: "spell",
               },
+              castOn: { actorId: wizardId, round: Round(1) },
               expiresAt: {
                 kind: "duration",
                 durationTicks: elapsedTimeTicks(10),
@@ -682,6 +684,7 @@ describe("battle boundary admission owners", () => {
               sourceProcedureRef: codecProcedureRef,
               sourceCombatantId: wizardId,
               damage: { expr: { dice: 1, dieSize: 6 }, damageType: "cold" },
+              castOn: { actorId: wizardId, round: Round(1) },
               expiresAt: {
                 kind: "endOfTurn",
                 combatantId: goblinId,

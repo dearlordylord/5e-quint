@@ -36036,18 +36036,10 @@
           {
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
-              "owner": "future persistent area save damage owner",
-              "reason": "Each creature in the area rolls its own damage in its own hole, so the one roll of the casting needs the casting's record of whether the modifier was taken; until then those rolls offer no modifier and reject a fill that names one."
+              "owner": "future persistent area, spell effect attack and smite damage owners",
+              "reason": "These owners roll damage for a casting on its casting turn or later, and each needs to read and record the casting's one use; until they do, their rolls offer no modifier and reject a fill that names one."
             },
-            "mechanic": "the modifier on a persistent area's per-creature damage rolls when it appears (for example Cloudkill's)"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future ongoing spell damage owner",
-              "reason": "Any one damage roll of the casting qualifies, including a later turn's, so later-turn owners need the casting's record of whether the modifier was taken; until then rolls such as Moonbeam's end-of-turn damage or Heat Metal's repeat offer no modifier and reject a fill that names one."
-            },
-            "mechanic": "the modifier on a lasting spell's later-turn damage rolls"
+            "mechanic": "the modifier on a persistent area's damage rolls and the other later-turn damage roll owners (Moonbeam, Cloudkill, Spirit Guardians, a moved Flaming Sphere, Call Lightning's later bolts, Glyph of Warding's rune, Spiritual Weapon's later attacks, a spell condition's start-of-turn damage) and on a smite spell's damage added to a weapon attack's roll"
           }
         ],
         "profileIds": [
@@ -36068,6 +36060,7 @@
           "battle admits the chosen option's passive Resistance to that damage type",
           "battle offers the Charisma modifier on one damage roll of a cast spell that deals the chosen type: a single spell attack, any roll of an area save spell (applied to every creature and object it damages), one attack of a spell attack sequence, Ice Knife's attack or burst roll, and one Chromatic Orb orb or leap; also a spell attack against an object, a Reaction save spell's roll (Hellish Rebuke), one target's darts of Magic Missile, and an object-contact spell's roll at casting (Heat Metal)",
           "a later damage roll of the same cast no longer offers the modifier once an earlier roll took it",
+          "a lasting spell's later damage rolls of the same casting offer the modifier until one of the casting's rolls takes it: Heat Metal's damage on a later turn, Acid Arrow's end-of-turn damage and Searing Smite's start-of-turn damage; the caster's battle state records each casting's one use per feature, at casting or on a later turn",
           "the modifier is added once to the roll's flat bonus, so a Critical Hit doubles only the dice and a halved save damage halves it with the roll"
         ],
         "tag": "profile-subset-supported"
@@ -37163,18 +37156,10 @@
           {
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
-              "owner": "future persistent area save damage owner",
-              "reason": "Each creature in the area rolls its own damage in its own hole, so the one roll of the casting needs the casting's record of whether the modifier was taken; until then those rolls offer no modifier and reject a fill that names one."
+              "owner": "future persistent area, spell effect attack and smite damage owners",
+              "reason": "These owners roll damage for a casting on its casting turn or later, and each needs to read and record the casting's one use; until they do, their rolls offer no modifier and reject a fill that names one."
             },
-            "mechanic": "the modifier on a persistent area's per-creature damage rolls when it appears (for example Cloudkill's)"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future ongoing spell damage owner",
-              "reason": "Any one damage roll of the casting qualifies, including a later turn's, so later-turn owners need the casting's record of whether the modifier was taken; until then rolls such as Moonbeam's end-of-turn damage or Heat Metal's repeat offer no modifier and reject a fill that names one."
-            },
-            "mechanic": "the modifier on a lasting spell's later-turn damage rolls"
+            "mechanic": "the modifier on a persistent area's damage rolls and the other later-turn damage roll owners (Moonbeam, Cloudkill, Spirit Guardians, a moved Flaming Sphere, Call Lightning's later bolts, Glyph of Warding's rune, Spiritual Weapon's later attacks, a spell condition's start-of-turn damage) and on a smite spell's damage added to a weapon attack's roll"
           }
         ],
         "profileIds": [
@@ -37198,7 +37183,8 @@
           "battle admits the feature's modifier as a filter for Evocation spells cast through the Wizard's Spellcasting feature",
           "battle offers the Intelligence modifier on one damage roll of such a cast on the same damage-roll owners as Elemental Affinity: a single spell attack, any roll of an area save spell (applied to every creature and object it damages), one attack of a spell attack sequence, either roll of an attack-then-burst spell, one attack of a chained spell, a spell attack against an object, a Reaction save spell's roll, one target's darts of Magic Missile, and an object-contact spell's roll at casting",
           "a spell of another school, or one cast through another class's Spellcasting, offers no modifier and rejects a named one",
-          "a later damage roll of the same cast no longer offers the modifier once an earlier roll took it, and the modifier is added once to the roll's flat bonus"
+          "a later damage roll of the same cast no longer offers the modifier once an earlier roll took it, and the modifier is added once to the roll's flat bonus",
+          "a lasting spell's later damage rolls of the same casting offer the modifier until one of the casting's rolls takes it: Heat Metal's damage on a later turn, Acid Arrow's end-of-turn damage and Searing Smite's start-of-turn damage; the caster's battle state records each casting's one use per feature, at casting or on a later turn"
         ],
         "tag": "profile-subset-supported"
       },
