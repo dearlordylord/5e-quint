@@ -19,6 +19,7 @@ import type {
 } from "./battle-state-execution.ts";
 import type { CombatantId } from "./identity.ts";
 import { combatantId } from "./identity.ts";
+import { allocateBattleEffectOccurrenceForCreature } from "./effect-execution-ref.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { combatantHasDamageResistance } from "./battle-reducer/damage-helpers.ts";
@@ -189,6 +190,30 @@ function withAllyDeathSaves(
   };
 }
 
+// The battle with the ally unable to regain Hit Points, from the caster's spell.
+function withAllyRegainPrevented(state: BattleState): BattleState {
+  const auraEffect = requireCombatant(state, spellCasterId).activeEffects.find(
+    (effect) => effect.kind === "spellEmanationAura",
+  );
+  if (auraEffect === undefined) throw new Error("Expected the aura effect.");
+  const allocation = allocateBattleEffectOccurrenceForCreature({
+    owner: requireCombatant(state, allyId),
+    effect: {
+      kind: "hitPointRegainPrevented",
+      sourceProcedureRef: auraEffect.sourceProcedureRef,
+      sourceCombatantId: spellCasterId,
+      expiresAt: { kind: "untilDispelled" },
+    },
+  });
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(allyId, {
+      ...allocation.owner,
+      activeEffects: [...allocation.owner.activeEffects, allocation.effect],
+    }),
+  };
+}
+
 // The battle as the ally's turn starts: the target ends its turn.
 function allyTurnStart(state: BattleState) {
   const targetTurn = resolvedEndTurn(state);
@@ -305,6 +330,17 @@ describe("Aura of Life at the start of an ally's turn", () => {
     );
     if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
     expect(Number(requireCombatant(result.state, allyId).hp)).toBe(1);
+  });
+
+  test("an ally that can't regain Hit Points makes its Death Saving Throw with no healing to order", () => {
+    const state = reported(castAuraOfLife(auraOfLifeBattle({ allyHp: 0 })), [
+      allyId,
+    ]);
+    const { result } = allyTurnStart(withAllyRegainPrevented(state));
+    if (result.tag !== "needsHoles") throw new Error(JSON.stringify(result));
+    expect(battleResolutionHolesForTest(result)).toEqual([
+      expect.objectContaining({ kind: "deathSavingThrow" }),
+    ]);
   });
 
   test("a dead ally regains nothing", () => {
