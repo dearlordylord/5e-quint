@@ -2569,6 +2569,13 @@ export const AreaOccupantPerceptionFilterSchema = Schema.Literal(
   "can_see_area_effect",
 );
 
+// "When you cast this spell, you can designate creatures to be unaffected by
+// it": the caster names, at casting, creatures the area's effects skip.
+export const AreaUnaffectedCreatureDesignationSchema = Schema.Struct({
+  designatedBy: Schema.Literal("caster"),
+  designatedAt: Schema.Literal("casting"),
+});
+
 export const AreaExclusionSchema = Schema.Struct({
   chooser: Schema.Literal("caster"),
   count: Schema.Literal("one_or_more"),
@@ -2973,6 +2980,7 @@ export const AreaAttachmentBaseSchema = Schema.Struct({
   occupantDispositionFilter: optionalExact(AreaOccupantDispositionFilterSchema),
   occupantPerceptionFilter: optionalExact(AreaOccupantPerceptionFilterSchema),
   excludedAreas: optionalExact(AreaExclusionSchema),
+  unaffectedCreatures: optionalExact(AreaUnaffectedCreatureDesignationSchema),
   rangeOrigin: optionalExact(AttachmentRangeOriginSchema),
 });
 

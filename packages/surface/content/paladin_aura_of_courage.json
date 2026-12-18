@@ -4,13 +4,19 @@
   "id": "paladin_aura_of_courage",
   "kind": "class_feature",
   "mechanics": {
-    "family": "passive",
-    "grants": [
+    "additions": [
       {
-        "condition": "frightened",
-        "kind": "grant_condition_immunity"
+        "grant": {
+          "conditions": [
+            "frightened"
+          ],
+          "kind": "condition_immunity"
+        },
+        "kind": "emanation_aura_member_grant"
       }
-    ]
+    ],
+    "family": "feature_augment",
+    "featureUnitId": "paladin_aura_of_protection"
   },
   "name": "Aura of Courage",
   "provenance": {

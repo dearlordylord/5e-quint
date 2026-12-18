@@ -1,23 +1,108 @@
 -- Spirit Guardians — SRD 5.2.1 Spell, Level 3, Conjuration.
--- Family: ongoing_effect, per-turn save_gate inside a 15-ft
--- emanation. §A15-unlocked partial.
+-- Family: ongoing_effect. A self-origin 15-foot Emanation that moves with the
+-- caster. The caster designates creatures it leaves unaffected at casting;
+-- every other creature has its Speed halved in the Emanation and makes a
+-- Wisdom save whenever the Emanation enters its space, it enters the
+-- Emanation, or it ends its turn there, at most once per turn.
 --
--- PARTIAL.
---   • "good or neutral → Radiant, evil → Necrotic" — damage type
---     picks by caster alignment, which is DM-agenda allegiance-
---     adjacent metadata. Encoded as a CastTimeChoice<DamageType>
---     over [radiant, necrotic]; the alignment coupling is caller-
---     resolved.
---   • "designate creatures to be unaffected" — cast-time allegiance
---     narrowing, DM agenda.
---   • "whenever the Emanation enters a creature's space" is area
---     movement — caller-owned per ARCHITECTURE.md. The remaining
---     two triggers in RAW ("creature enters Emanation", "ends its
---     turn there") both collapse to on_attached_turn_start /
---     on_creature_enters_area; only on_attached_turn_start encoded
---     (the entry-trigger sibling needs the second op slot, but
---     pressures a "once per turn" dedup predicate that isn't yet
---     modeled).
+-- Radiant (good or neutral caster) or Necrotic (evil caster) is a choice the
+-- table makes for the caster at casting: the engine has no alignment.
+-- The spell lists no save when it is cast, unlike Moonbeam and Cloudkill,
+-- whose areas save "when the ... appears".
+
+let DamageTypeChoice =
+      { kind : Text
+      , holeId : Text
+      , label : Text
+      , value : { kind : Text, label : Text, options : List Text }
+      }
+
+let SaveDamage =
+      { kind : Text
+      , damageType : DamageTypeChoice
+      , amount :
+          { kind : Text
+          , axis : Text
+          , base : { dice : Natural, dieSize : Natural }
+          , perLevel : { dice : Natural }
+          , startingAtLevel : Natural
+          }
+      }
+
+let OperationEffect =
+      { kind : Text
+      , numerator : Optional Natural
+      , denominator : Optional Natural
+      , ability : Optional Text
+      , dc : Optional { kind : Text }
+      , onFail : Optional SaveDamage
+      , onSuccess : Optional { kind : Text }
+      }
+
+let defaultOperationEffect : OperationEffect =
+      { kind = ""
+      , numerator = None Natural
+      , denominator = None Natural
+      , ability = None Text
+      , dc = None { kind : Text }
+      , onFail = None SaveDamage
+      , onSuccess = None { kind : Text }
+      }
+
+let Operation =
+      { trigger : { kind : Text }
+      , usageLimit : Optional { kind : Text, limitGroup : Optional Text }
+      , effect : OperationEffect
+      }
+
+let defaultOperation : Operation =
+      { trigger = { kind = "" }
+      , usageLimit = None { kind : Text, limitGroup : Optional Text }
+      , effect = defaultOperationEffect
+      }
+
+let sharedSaveLimit =
+      { kind = "once_per_turn"
+      , limitGroup = Some "spirit_guardians_save_per_turn"
+      }
+
+let damageType : DamageTypeChoice =
+      { kind = "hole"
+      , holeId = "spirit_guardians_damage_type"
+      , label = "radiant (good or neutral caster) or necrotic (evil caster)"
+      , value =
+          { kind = "choice"
+          , label = "radiant (good or neutral caster) or necrotic (evil caster)"
+          , options = [ "radiant", "necrotic" ]
+          }
+      }
+
+let saveGate =
+      defaultOperationEffect
+      //  { kind = "save_gate"
+          , ability = Some "wis"
+          , dc = Some { kind = "caster_spell_save_dc" }
+          , onFail = Some
+              { kind = "damage"
+              , damageType
+              , amount =
+                  { kind = "linear_per_level"
+                  , axis = "slot"
+                  , base = { dice = 3, dieSize = 8 }
+                  , perLevel = { dice = 1 }
+                  , startingAtLevel = 3
+                  }
+              }
+          , onSuccess = Some { kind = "half_damage" }
+          }
+
+let saveOn =
+      \(trigger : Text) ->
+        defaultOperation
+        //  { trigger = { kind = trigger }
+            , usageLimit = Some sharedSaveLimit
+            , effect = saveGate
+            }
 
 let spiritGuardians =
       { kind = "spell"
@@ -43,72 +128,22 @@ let spiritGuardians =
               { kind = "area"
               , shape = { kind = "emanation", radiusFeet = 15 }
               , origin = { kind = "self" }
+              , unaffectedCreatures =
+                  { designatedBy = "caster", designatedAt = "casting" }
               }
-          -- Two heterogeneous ops (passive speed ratio + per-turn
-          -- save_gate). Dhall homogeneity — Optional-field trick.
           , operations =
-              [ { trigger = { kind = "passive" }
-                , effect =
-                    { kind = "set_speed_ratio"
-                    , numerator = Some 1
-                    , denominator = Some 2
-                    , ability = None Text
-                    , dc = None { kind : Text }
-                    , onFail =
-                        None
-                          { kind : Text
-                          , damageType :
-                              { kind : Text
-                              , holeId : Text
-                              , label : Text
-                              , value :
-                                  { kind : Text
-                                  , label : Text
-                                  , options : List Text
-                                  }
-                              }
-                          , amount :
-                              { kind : Text
-                              , axis : Text
-                              , base : { dice : Natural, dieSize : Natural }
-                              , perLevel : { dice : Natural }
-                              , startingAtLevel : Natural
-                              }
-                          }
-                    , onSuccess = None { kind : Text }
+              [ defaultOperation
+                //  { trigger = { kind = "passive" }
+                    , effect =
+                        defaultOperationEffect
+                        //  { kind = "set_speed_ratio"
+                            , numerator = Some 1
+                            , denominator = Some 2
+                            }
                     }
-                }
-              , { trigger = { kind = "on_attached_turn_start" }
-                , effect =
-                    { kind = "save_gate"
-                    , numerator = None Natural
-                    , denominator = None Natural
-                    , ability = Some "wis"
-                    , dc = Some { kind = "caster_spell_save_dc" }
-                    , onFail =
-                        Some
-                          { kind = "damage"
-                          , damageType =
-                              { kind = "hole"
-                              , holeId = "spirit_guardians_damage_type"
-                              , label = "radiant (good/neutral caster) or necrotic (evil caster)"
-                              , value =
-                                  { kind = "choice"
-                                  , label = "radiant (good/neutral caster) or necrotic (evil caster)"
-                                  , options = [ "radiant", "necrotic" ]
-                                  }
-                              }
-                          , amount =
-                              { kind = "linear_per_level"
-                              , axis = "slot"
-                              , base = { dice = 3, dieSize = 8 }
-                              , perLevel = { dice = 1 }
-                              , startingAtLevel = 3
-                              }
-                          }
-                    , onSuccess = Some { kind = "half_damage" }
-                    }
-                }
+              , saveOn "on_area_moves_into_creature_space"
+              , saveOn "on_creature_enters_area"
+              , saveOn "on_creature_ends_turn_in_area"
               ]
           }
       }

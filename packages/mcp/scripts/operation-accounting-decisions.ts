@@ -1018,6 +1018,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.reportEmanationAuraMembers": account(
+      "operation",
+      "runtimeCommand.reportEmanationAuraMembers",
+      at(
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "resolveEmanationAuraMembersReport",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.reportReadyTrigger": account(
       "operation",
       "runtimeCommand.reportReadyTrigger",
@@ -3072,6 +3081,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    spellEmanationAura: account(
+      "dispatch",
+      "spellEmanationAura",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     spellHostedWeaponAttack: account(
       "dispatch",
       "spellHostedWeaponAttack",
@@ -3785,6 +3803,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellExecution,
     ),
+    spellEmanationAura: account(
+      "operation",
+      "cast:spellEmanationAura",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
     spellHostedWeaponAttack: account(
       "operation",
       "cast:spellHostedWeaponAttack",
@@ -4481,12 +4508,48 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    emanationAura: account(
+      "operation",
+      "emanationAura",
+      at(
+        "packages/battle-runtime/src/battle-reducer/emanation-aura.ts",
+        "emanationAuraSavingThrowTerms",
+      ),
+      REASONS.unitFact,
+    ),
+    emanationAuraMemberGrant: account(
+      "internal",
+      "emanationAuraMemberGrant",
+      at(
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "emanationAurasOf",
+      ),
+      REASONS.unitFact,
+    ),
+    emanationAuraRadius: account(
+      "internal",
+      "emanationAuraRadius",
+      at(
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "emanationAurasOf",
+      ),
+      REASONS.unitFact,
+    ),
     ongoingFeatureAugment: account(
       "internal",
       "ongoingFeatureAugment",
       at(
         "packages/battle-runtime/src/battle-reducer/ongoing-feature-augment.ts",
         "conditionApplicationPreventedByOngoingFeatureImmunity",
+      ),
+      REASONS.unitFact,
+    ),
+    featureFailedSaveDamageRoll: account(
+      "internal",
+      "featureFailedSaveDamageRoll",
+      at(
+        "packages/battle-runtime/src/battle-reducer/feature-failed-save-damage-roll.ts",
+        "featureFailedSaveDamageRollForFeature",
       ),
       REASONS.unitFact,
     ),

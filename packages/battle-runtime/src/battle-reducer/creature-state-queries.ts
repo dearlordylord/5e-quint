@@ -1,4 +1,7 @@
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  type CombatantConditionsBattle,
+} from "./combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
@@ -73,12 +76,12 @@ export function activeOngoingFeatureOccurrencesForCombatant(
       return (
         profile !== null &&
         !profile.lifecycle.earlyEndConditions.some((condition) =>
-          hasCondition(combatantConditions(combatant), condition),
+          hasCondition(combatantConditions(state, combatant), condition),
         ) &&
         !profile.lifecycle.earlyEndArmorCategories.some((category) =>
           combatantWearingArmorCategory(state, combatant, category),
         ) &&
-        !ongoingFeatureSetAsideByWildShape(profile, combatant)
+        !ongoingFeatureSetAsideByWildShape(state, profile, combatant)
       );
     }),
   );
@@ -94,12 +97,13 @@ type OngoingFeatureProfile = Extract<
  * ends when its bearer takes a form (ASSUMPTIONS.md A77).
  */
 export function ongoingFeatureSetAsideByWildShape(
+  state: CombatantConditionsBattle,
   profile: Pick<OngoingFeatureProfile, "wildShapeRetention">,
   combatant: BattleCreatureState,
 ): boolean {
   return (
     profile.wildShapeRetention === "setAside" &&
-    combatantActiveDruidWildShape(combatant) !== null
+    combatantActiveDruidWildShape(state, combatant) !== null
   );
 }
 

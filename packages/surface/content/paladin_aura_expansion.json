@@ -1,0 +1,21 @@
+{
+  "acquiredAtLevel": 18,
+  "className": "paladin",
+  "id": "paladin_aura_expansion",
+  "kind": "class_feature",
+  "mechanics": {
+    "additions": [
+      {
+        "kind": "emanation_aura_radius",
+        "radiusFeet": 30
+      }
+    ],
+    "family": "feature_augment",
+    "featureUnitId": "paladin_aura_of_protection"
+  },
+  "name": "Aura Expansion",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:5720-5722"
+  }
+}

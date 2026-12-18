@@ -7,6 +7,7 @@ import bardicInspirationInput from "../../content/bard_bardic_inspiration.json";
 import fighterActionSurgeInput from "../../content/fighter_action_surge.json";
 import fighterInput from "../../content/class_fighter.json";
 import clericInput from "../../content/class_cleric.json";
+import clericSearUndeadInput from "../../content/cleric_sear_undead.json";
 import warlockInput from "../../content/class_warlock.json";
 import wizardInput from "../../content/class_wizard.json";
 import monkDeflectAttacksInput from "../../content/monk_deflect_attacks.json";
@@ -459,6 +460,34 @@ describe("Surface non-spell schema readers", () => {
     expect(() =>
       decodeExchange({ ...slotForPoints, gain: pointsForSlot.gain }),
     ).toThrow(message);
+  });
+
+  test("reads Sear Undead's failed-save damage roll on Turn Undead from level 5", () => {
+    const decodeAugment = Schema.decodeUnknownSync(
+      FeatureAugmentMechanicsSchema,
+    );
+    const mechanics = clericSearUndeadInput.mechanics;
+    expect(decodeAugment(mechanics)).toEqual(mechanics);
+    const [roll] = mechanics.additions;
+    expect(() =>
+      decodeAugment({
+        ...mechanics,
+        additions: [
+          {
+            ...roll,
+            dice: {
+              ...roll?.dice,
+              count: { kind: "ability_modifier", ability: "wis", minimum: 0 },
+            },
+          },
+        ],
+      }),
+    ).toThrow();
+    expect(
+      clericInput.featureGrants.find(
+        (grant) => grant.unitId === clericSearUndeadInput.id,
+      )?.level,
+    ).toBe(clericSearUndeadInput.acquiredAtLevel);
   });
 
   test("rejects a feature augment that repeats an addition kind", () => {

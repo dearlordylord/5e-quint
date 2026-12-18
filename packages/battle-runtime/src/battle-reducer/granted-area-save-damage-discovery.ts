@@ -44,7 +44,7 @@ export function grantedAreaSaveDamageActionActs(
   const actor = state.combatants.get(actorId);
   if (
     actor === undefined ||
-    !combatantCanTakeActions(actor) ||
+    !combatantCanTakeActions(state, actor) ||
     !canSpendAction(state.currentTurnResources, "magic")
   ) {
     return [];

@@ -1,11 +1,9 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.feature-failed-save-damage-roll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
-import {
-  battleCreatureWithActiveEffects,
-  combatantConditions,
-  givesCondition,
-} from "../active-effect/condition-ledger.ts";
+import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { conditionsEndedOnOngoingFeatureEntry } from "./ongoing-feature-augment.ts";
 import { battleAfterEndingConditionContributions } from "./spell-condition-effects-helpers.ts";
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
@@ -24,6 +22,7 @@ import { savingThrowOutcomeFillThatStands } from "./d20-test-rolls-that-stand.ts
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.ANTIMAGIC_FIELD_ACTION_INTERDICTION
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.ANTIMAGIC_FIELD_MAGICAL_EFFECT_INTERDICTION
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.TURN_UNDEAD BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL
 // RAW-COVERAGE: runtime-owner RAW-QCORE7-MOVEMENT-GRAPPLE-001 RAW-PTG-REACTIONS-002 RAW-PTG-REACTIONS-004 RAW-PTG-REACTIONS-005 RAW-PTG-REACTIONS-006 RAW-QCORE9-UNIT-FEATURE-PROFILES-001 RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-area-save-damage-replacement unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.d20-test-feature-die unit-feature.first-attack-roll-reckless-advantage unit-feature.magic-action-area-save-damage-healing unit-feature.magic-action-healing-pool unit-feature.magic-action-save-gated-condition unit-feature.paladin-sacred-weapon unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.rogue-steady-aim unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.weapon-damage-dice-roll-choice unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
 
@@ -44,7 +43,12 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import type { DamageType, DifficultyClass } from "@dnd/shared/types";
+import type {
+  Condition,
+  DamageType,
+  DifficultyClass,
+  ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import type { DiceExpr } from "@dnd/surface/surface/types";
 import * as Result from "effect/Result";
 import * as Match from "effect/Match";
@@ -53,6 +57,7 @@ import {
   resourceHasUsesRemaining,
   spendCharacterResourceUse,
   type CharacterBattleResourceState,
+  type CharacterBattleUseCountResourceState,
 } from "../character-battle-resource-execution.ts";
 import { CombatantId, type BattleProcedureExecutionRef } from "../identity.ts";
 import {
@@ -133,14 +138,29 @@ import type {
   BattleUnitFeatureSphereFactsHole,
   BattleUnitFeatureRollHole,
   BattleUnitFeatureSavingThrowOutcomeHole,
+  BattleUnitFeatureTargetSpatialFactRequest,
   CharacterBattleCreatureState,
   UnitFeatureBattleResolutionInput,
 } from "../battle-state-execution.ts";
+import type {
+  ConditionActiveEffect,
+  ConditionEffectEnd,
+} from "../active-effect/types.ts";
 import { characterAfterHeroicInspirationSpend } from "./heroic-inspiration-reroll.ts";
 import { resolveSelfHealingRoll } from "./self-healing-heroic-inspiration.ts";
 import type { UnitFeatureRolledDiceFill } from "./battle-runtime-protocol.ts";
 import { validateRolledDiceFillForDiceExpr } from "../battle-state-execution.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
+import {
+  type FeatureFailedSaveDamage,
+  type FeatureFailedSaveDamageRollFills,
+  featureFailedSaveDamagePlan,
+  featureFailedSaveDamageRollHoleId,
+  featureFailedSaveDamageRollOpenDecisionHoles,
+  splitFeatureFailedSaveDamageRollFills,
+} from "./feature-failed-save-damage-roll.ts";
+import { participantIsDead } from "./turn-order-advance.ts";
+import type { BattleOrdinaryHole } from "../battle-state-execution.ts";
 import {
   magicActionAreaSaveDamageHealingSphereFactsHole,
   magicActionAreaSaveDamageHealingSphereFactsHoleId,
@@ -167,7 +187,6 @@ import {
   magicActionHealingPoolSize,
   magicActionSaveGatedConditionSavingThrowHole,
   magicActionSaveGatedConditionSavingThrowHoleId,
-  magicActionSaveGatedConditionTargetChoices,
   ongoingFeatureIsAvailable,
   sacredWeaponHeldMeleeWeapons,
   selfBonusActionHealingRollHole,
@@ -915,10 +934,14 @@ function resolveUnitFeatureAreaDamageEntries(input: {
   return { tag: "ok", entries };
 }
 
+/**
+ * One damage occurrence per paid use: the roll's Hole and the pool's uses
+ * before payment (none for an unlimited pool) tell repeated uses apart.
+ */
 function paidAreaDamageOccurrenceId(
   rollId: BattleHoleId,
   pool: CharacterBattleResourceState["resourcePoolRef"],
-  usesBeforePayment: NonNullable<CharacterBattleResourceState["usesRemaining"]>,
+  usesBeforePayment: CharacterBattleResourceState["usesRemaining"],
 ): BattleHoleId {
   return holeId(JSON.stringify([rollId, pool, usesBeforePayment]));
 }
@@ -1067,7 +1090,7 @@ function resolveMagicActionSaveGatedConditionUnitFeature(
       "Magic Action condition requires a spell save DC.",
     );
   }
-  const fills = magicActionSaveGatedConditionFills(
+  const fills = magicActionSaveGatedConditionFillSet(
     input.fills,
     input.subject.procedureRef,
   );
@@ -1085,6 +1108,11 @@ function resolveMagicActionSaveGatedConditionUnitFeature(
         unitFeature,
         input.subject.procedureRef,
         spellSaveDc,
+      ),
+      ...featureFailedSaveDamageRollOpenDecisionHoles(
+        actor,
+        input.subject.procedureRef,
+        fills.value.failedSaveDamage,
       ),
     ]);
   }
@@ -1162,19 +1190,144 @@ function resolveMagicActionSaveGatedConditionUnitFeature(
     savingThrowTargetIds,
     relationshipFacts,
   );
-  const failedTargetIds = failedSavingThrowTargetIds(validation.outcomes);
-  const stateAfterConditions = applyMagicActionSaveGatedConditionFailures(
-    stateAfterSpend,
-    actor.combatantId,
+  return resolveMagicActionSaveGatedConditionFailures({
+    input,
+    actor,
     unitFeature,
-    input.subject.procedureRef,
-    failedTargetIds,
+    resource,
+    stateAfterSpend,
+    outcomes: validation.outcomes,
+    fills: fills.value,
+  });
+}
+
+type MagicActionSaveGatedConditionFailuresInput = {
+  readonly input: UnitFeatureBattleResolutionInput;
+  readonly actor: CharacterBattleCreatureState;
+  readonly unitFeature: MechanicalUnitFeature<"magicActionSaveGatedCondition">;
+  readonly resource: CharacterBattleUseCountResourceState;
+  readonly stateAfterSpend: BattleState;
+  readonly outcomes: readonly BattleSavingThrowOutcome[];
+  readonly fills: MagicActionSaveGatedConditionResolutionFills;
+};
+
+/**
+ * Deals any failed-save damage the actor rolls with this use first, so the
+ * damage can't end the conditions the same use gives, then gives those
+ * conditions to each creature that failed and is still alive.
+ */
+function resolveMagicActionSaveGatedConditionFailures(
+  input: MagicActionSaveGatedConditionFailuresInput,
+): BattleResolutionResult {
+  const failedTargetIds = failedSavingThrowTargetIds(input.outcomes);
+  const damaged = applyFeatureFailedSaveDamage(input, failedTargetIds);
+  if (damaged.tag === "invalid") {
+    return invalidResult(input.input.state, "invalidFill", damaged.message);
+  }
+  if (damaged.tag === "needsHoles") {
+    return needsHolesResult(
+      input.input.state,
+      input.input.subject,
+      damaged.holes,
+    );
+  }
+  const stateAfterConditions = applyMagicActionSaveGatedConditionFailures(
+    damaged.state,
+    input.actor.combatantId,
+    input.unitFeature,
+    input.input.subject.procedureRef,
+    failedTargetIds.filter(
+      (targetId) => !participantIsDead(damaged.state, targetId),
+    ),
   );
   return {
     tag: "resolved",
     state: stateAfterConditions,
     snapshot: snapshotBattle(stateAfterConditions),
   };
+}
+
+function applyFeatureFailedSaveDamage(
+  input: MagicActionSaveGatedConditionFailuresInput,
+  failedTargetIds: readonly CombatantId[],
+):
+  | { readonly tag: "applied"; readonly state: BattleState }
+  | {
+      readonly tag: "needsHoles";
+      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+    }
+  | { readonly tag: "invalid"; readonly message: string } {
+  const plan = featureFailedSaveDamagePlan(
+    input.actor,
+    input.input.subject.procedureRef,
+    input.fills.failedSaveDamage,
+    failedTargetIds.length > 0,
+  );
+  if (plan.tag === "invalid") return plan;
+  if (plan.tag === "needsHole")
+    return { tag: "needsHoles", holes: [plan.hole] };
+  const entries = featureFailedSaveDamageEntries(
+    input,
+    failedTargetIds,
+    plan.damage,
+  );
+  if (entries.tag !== "ok") return entries;
+  const applied = applyUnitFeatureAreaDamageEntries({
+    state: input.stateAfterSpend,
+    entries: entries.entries,
+    damageSourceId: input.actor.combatantId,
+    damageOccurrenceId: paidAreaDamageOccurrenceId(
+      featureFailedSaveDamageRollHoleId(input.input.subject.procedureRef),
+      input.resource.resourcePoolRef,
+      input.resource.usesRemaining,
+    ),
+    fills: input.input.fills,
+    spatialFacts: input.fills.savingThrows?.spatialFacts ?? [],
+  });
+  return applied.tag === "settled"
+    ? { tag: "applied", state: applied.state }
+    : applied;
+}
+
+function featureFailedSaveDamageEntries(
+  input: MagicActionSaveGatedConditionFailuresInput,
+  failedTargetIds: readonly CombatantId[],
+  damage: FeatureFailedSaveDamage | undefined,
+):
+  | {
+      readonly tag: "ok";
+      readonly entries: readonly UnitFeatureAreaDamageEntry[];
+    }
+  | {
+      readonly tag: "needsHoles";
+      readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+    }
+  | { readonly tag: "invalid"; readonly message: string } {
+  if (damage === undefined) {
+    return input.fills.damageRepeatSaves.length === 0
+      ? { tag: "ok", entries: [] }
+      : {
+          tag: "invalid",
+          message:
+            "Magic Action condition repeat save fills require failed-save damage.",
+        };
+  }
+  const entries = resolveUnitFeatureAreaDamageEntries({
+    state: input.input.state,
+    damageTargetIds: failedTargetIds,
+    outcomesByTargetId: new Map(
+      input.outcomes.map((outcome) => [outcome.targetId, outcome]),
+    ),
+    damageRollTotal: damage.total,
+    damageType: damage.damageType,
+    damageRollHoleId: damage.rollHoleId,
+    damageRepeatSaves: input.fills.damageRepeatSaves,
+    unmatchedFillMessage:
+      "Magic Action condition repeat save fill does not match a damaged target.",
+  });
+  return entries.tag === "needsHoles"
+    ? { tag: "needsHoles", holes: entries.missingHoles }
+    : entries;
 }
 
 export function resolveDruidWildShapeUnitFeature(
@@ -1205,7 +1358,7 @@ export function resolveDruidWildShapeUnitFeature(
       );
     }
     /* v8 ignore stop -- @preserve */
-    if (activeDruidWildShapeEffect(actor) === null) {
+    if (activeDruidWildShapeEffect(input.state, actor) === null) {
       return invalidResult(
         input.state,
         "staleSubject",
@@ -1490,7 +1643,7 @@ export function resolveBardicInspirationGrantUnitFeature(
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!bardicInspirationTargetCanPerceiveSurroundings(target)) {
+  if (!bardicInspirationTargetCanPerceiveSurroundings(input.state, target)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(
       input.state,
@@ -1535,13 +1688,13 @@ export function resolveBardicInspirationGrantUnitFeature(
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !(
-      (!hasCondition(combatantConditions(target), "blinded") &&
+      (!hasCondition(combatantConditions(input.state, target), "blinded") &&
         combatantCanSee(
           input.state,
           target.combatantId,
           input.subject.actorId,
         )) ||
-      (!hasCondition(combatantConditions(target), "deafened") &&
+      (!hasCondition(combatantConditions(input.state, target), "deafened") &&
         (targetFill.value.spatialFacts ?? []).some(
           (fact) =>
             fact.kind === "bardicInspirationTargetCanHear" &&
@@ -2424,6 +2577,46 @@ type MagicActionSaveGatedConditionFillSet = {
     | undefined;
 };
 
+type MagicActionSaveGatedConditionResolutionFills =
+  MagicActionSaveGatedConditionFillSet & {
+    readonly failedSaveDamage: FeatureFailedSaveDamageRollFills;
+    readonly damageRepeatSaves: readonly MagicActionSaveGatedConditionSavingThrowFill[];
+  };
+
+/**
+ * Reads the condition's own fills, the failed-save damage decision and roll,
+ * and the repeat saves that damage prompts; marked secondary damage fills are
+ * left for the damage to consume.
+ */
+function magicActionSaveGatedConditionFillSet(
+  fills: readonly BattleFill[],
+  procedureRef: BattleProcedureExecutionRef,
+):
+  | {
+      readonly tag: "ok";
+      readonly value: MagicActionSaveGatedConditionResolutionFills;
+    }
+  | { readonly tag: "invalid"; readonly message: string } {
+  const { own, rest } = splitFeatureFailedSaveDamageRollFills(
+    fills.filter((fill) => !belongsToMarkedSecondaryDamage(fill)),
+    procedureRef,
+  );
+  const damageRepeatSaves = unitFeatureDamageRepeatSaveFills(
+    rest,
+    magicActionSaveGatedConditionSavingThrowHoleId(procedureRef),
+  );
+  const parsed = magicActionSaveGatedConditionFills(
+    rest.filter((fill) => !damageRepeatSaves.some((repeat) => repeat === fill)),
+    procedureRef,
+  );
+  return parsed.tag === "invalid"
+    ? parsed
+    : {
+        tag: "ok",
+        value: { ...parsed.value, failedSaveDamage: own, damageRepeatSaves },
+      };
+}
+
 function magicActionSaveGatedConditionFills(
   fills: readonly BattleFill[],
   procedureRef: BattleProcedureExecutionRef,
@@ -2502,9 +2695,11 @@ function validateMagicActionSaveGatedCondition(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
+  const choices = new Set(hole.targetIds);
   const maxTargets = magicActionSaveGatedConditionMaxTargets(
     input.actor,
     input.unitFeature,
+    choices.size,
   );
   const outcomes = input.savingThrows.value.outcomes;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -2516,13 +2711,6 @@ function validateMagicActionSaveGatedCondition(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
-  const choices = new Set(
-    magicActionSaveGatedConditionTargetChoices(
-      input.state,
-      input.actor.combatantId,
-      input.unitFeature,
-    ),
-  );
   const seen = new Set<CombatantId>();
   for (const outcome of outcomes) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -2542,7 +2730,7 @@ function validateMagicActionSaveGatedCondition(input: {
       return {
         tag: "invalid",
         message:
-          "Magic Action condition target must be a visible creature within range.",
+          "Magic Action condition target must be one of the creatures it can target.",
       };
     }
     /* v8 ignore stop -- @preserve */
@@ -2550,17 +2738,15 @@ function validateMagicActionSaveGatedCondition(input: {
     if (
       !magicActionSaveGatedConditionHasTargetSpatialFact(
         input.savingThrows.spatialFacts ?? [],
-        input.actor.combatantId,
+        hole.targetSpatialFactRequest,
         outcome.targetId,
-        input.sourceProcedureRef,
-        input.unitFeature,
       )
     ) {
       /* v8 ignore next -- @preserve -- Malformed Unit-feature fill set: this validation result rejects duplicate, mismatched, out-of-range, or mechanically contradictory feature fills. */
       return {
         tag: "invalid",
         message:
-          "Magic Action condition target requires table-supplied visibility and range evidence.",
+          "Magic Action condition target requires the table-supplied target evidence its hole asks for.",
       };
     }
     /* v8 ignore stop -- @preserve */
@@ -2568,35 +2754,73 @@ function validateMagicActionSaveGatedCondition(input: {
   return { tag: "ok", outcomes };
 }
 
+/**
+ * The most creatures the activation can target: the ability modifier (at
+ * least the minimum) for a counted selection, or every chosen creature.
+ */
 function magicActionSaveGatedConditionMaxTargets(
   actor: CharacterBattleCreatureState,
   unitFeature: MagicActionSaveGatedConditionProfile,
+  choiceCount: number,
 ): number {
-  const modifier = scoreModifier(
-    actor.origin.d20Statistics.abilityScores[
-      unitFeature.condition.targetSelection.count.ability
-    ],
-  );
-  return Math.max(
-    unitFeature.condition.targetSelection.count.minimum,
-    modifier,
+  return Match.value(unitFeature.condition.targetSelection).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      visibleCreaturesWithinRange: (visible) =>
+        Math.max(
+          visible.count.minimum,
+          scoreModifier(
+            actor.origin.d20Statistics.abilityScores[visible.count.ability],
+          ),
+        ),
+      chosenCreaturesOfTypeWithinRange: () => choiceCount,
+    }),
   );
 }
 
 function magicActionSaveGatedConditionHasTargetSpatialFact(
   facts: readonly BattleTargetSpatialFact[],
-  actorId: CombatantId,
+  request: BattleUnitFeatureTargetSpatialFactRequest,
   targetId: CombatantId,
-  sourceProcedureRef: BattleProcedureExecutionRef,
-  unitFeature: MagicActionSaveGatedConditionProfile,
 ): boolean {
   return facts.some(
     (fact) =>
-      fact.kind === "unitFeatureVisibleTargetWithinRange" &&
-      fact.actorId === actorId &&
+      fact.kind === request.kind &&
+      fact.actorId === request.actorId &&
       fact.targetId === targetId &&
-      fact.sourceProcedureRef === sourceProcedureRef &&
-      fact.rangeFeet === unitFeature.condition.targetSelection.rangeFeet,
+      fact.sourceProcedureRef === request.sourceProcedureRef &&
+      fact.rangeFeet === request.rangeFeet,
+  );
+}
+
+/**
+ * The conditions a failed save gives, what ends them early, and the turn
+ * restriction they carry.
+ */
+function magicActionSaveGatedConditionEffectFields(
+  onFail: MagicActionSaveGatedConditionProfile["condition"]["onFail"],
+): {
+  readonly conditions: ReadonlyNonEmptyArray<Condition>;
+  readonly end: Extract<
+    ConditionEffectEnd,
+    {
+      readonly kind: "anyDamage" | "anyDamageOrSourceIncapacitatedOrDead";
+    }
+  >;
+  readonly turnRestriction: ConditionActiveEffect["turnRestriction"];
+} {
+  return Match.value(onFail).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      frightenedOneOfMoveActionOrBonusAction: (failure) => ({
+        conditions: failure.conditions,
+        end: { kind: "anyDamage" as const },
+        turnRestriction: { kind: "moveActionOrBonusAction" as const },
+      }),
+      frightenedIncapacitatedMovingAway: (failure) => ({
+        conditions: failure.conditions,
+        end: { kind: "anyDamageOrSourceIncapacitatedOrDead" as const },
+        turnRestriction: { kind: "moveAwayFromSource" as const },
+      }),
+    }),
   );
 }
 
@@ -2609,6 +2833,9 @@ function applyMagicActionSaveGatedConditionFailures(
 ): BattleState {
   const combatants = new Map(state.combatants);
   let currentTurnResources = state.currentTurnResources;
+  const effectFields = magicActionSaveGatedConditionEffectFields(
+    unitFeature.condition.onFail,
+  );
   for (const targetId of targetIds) {
     const target = combatants.get(targetId);
     if (target === undefined) continue;
@@ -2618,10 +2845,8 @@ function applyMagicActionSaveGatedConditionFailures(
         kind: "condition",
         sourceProcedureRef,
         sourceCombatantId: actorId,
-        conditions: [unitFeature.condition.onFail.condition],
-        end: { kind: "anyDamage" },
+        ...effectFields,
         turnStartDamage: null,
-        turnRestriction: { kind: "moveActionOrBonusAction" },
         speed: null,
         expiresAt: {
           kind: "duration",
@@ -2635,14 +2860,16 @@ function applyMagicActionSaveGatedConditionFailures(
           !(
             candidate.kind === "condition" &&
             candidate.sourceProcedureRef === sourceProcedureRef &&
-            candidate.sourceCombatantId === actorId &&
-            givesCondition(candidate, unitFeature.condition.onFail.condition)
+            candidate.sourceCombatantId === actorId
           ),
       ),
       allocation.effect,
     ]);
     combatants.set(targetId, nextTarget);
-    if (targetId === currentActorId(state)) {
+    if (
+      targetId === currentActorId(state) &&
+      effectFields.turnRestriction?.kind === "moveActionOrBonusAction"
+    ) {
       currentTurnResources = enableMovementActionBonusActionExclusion(
         currentTurnResources,
         Number(target.movementSpentFeet) > 0,
@@ -3366,7 +3593,7 @@ export function resolveOngoingFeatureUnitFeature(
   if (activeOngoingFeature === undefined && sizeSetting !== undefined) {
     const space = ongoingFeatureSizeChangeSpace(
       input,
-      combatantSizeWithSizeSetting(actor, sizeSetting),
+      combatantSizeWithSizeSetting(input.state, actor, sizeSetting),
     );
     if (Result.isFailure(space)) {
       return invalidResult(input.state, "invalidFill", space.failure);

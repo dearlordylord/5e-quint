@@ -2579,7 +2579,7 @@ function resolveFailedSaveForcedReactionMovement(input: {
   }
   /* v8 ignore stop -- @preserve */
   const target = input.state.combatants.get(targetId);
-  if (!combatantCanTakeReactions(target)) {
+  if (!combatantCanTakeReactions(input.state, target)) {
     return input.movementFill === undefined
       ? null
       : invalidResult(
@@ -4211,7 +4211,7 @@ function validateStagedSaveConditionSavingThrowOutcomes(input: {
       return (
         nonSleeperTargetIds.has(targetId) ||
         (target !== undefined &&
-          stagedSaveConditionTargetAutomaticallySucceeds(target))
+          stagedSaveConditionTargetAutomaticallySucceeds(input.state, target))
       );
     }),
   );

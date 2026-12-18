@@ -1,3 +1,4 @@
+import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { movementFeet } from "@dnd/shared/types";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -1108,12 +1109,18 @@ function druidWildShapeFormProjection(
     snapshotBattle(state.battle.state),
     druidId,
   );
-  const form = activeDruidWildShapeForm(druid);
+  const form = activeDruidWildShapeForm(BATTLE_WITHOUT_AURAS, druid);
   const mergedEquipmentCount =
-    activeDruidWildShapeEffect(druid)?.equipmentDisposition.filter(
+    activeDruidWildShapeEffect(
+      BATTLE_WITHOUT_AURAS,
+      druid,
+    )?.equipmentDisposition.filter(
       (disposition) => disposition.disposition === "merges",
     ).length ?? 0;
-  const activeFormEffectCount = combatantHasActiveDruidWildShape(druid)
+  const activeFormEffectCount = combatantHasActiveDruidWildShape(
+    BATTLE_WITHOUT_AURAS,
+    druid,
+  )
     ? druid.activeEffects.filter(
         (effect) => effect.kind === "druidWildShapeForm",
       ).length
@@ -1133,7 +1140,7 @@ function druidWildShapeFormProjection(
     speedFeet: Number(snapshot.movement.speedFeet),
     shoveDc:
       8 +
-      Number(combatantD20AbilityModifier(druid, "str")) +
+      Number(combatantD20AbilityModifier(BATTLE_WITHOUT_AURAS, druid, "str")) +
       Number(combatantD20ProficiencyBonus(druid)),
     spellAvailable,
     activeFormEffectCount,

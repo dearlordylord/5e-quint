@@ -3,7 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.ORDINARY_CREATURE_SPACE_TABLE_ROUTE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import {
@@ -1139,6 +1139,7 @@ type MovementDamageConcentrationResolution =
     };
 
 function resolveMovementDamageConcentration(
+  state: BattleState,
   target: BattleCreatureState,
   damageAmount: number,
   fills: readonly Extract<
@@ -1147,7 +1148,7 @@ function resolveMovementDamageConcentration(
   >[],
   consumedFills: Set<BattleFill>,
 ): MovementDamageConcentrationResolution {
-  const hole = concentrationSavingThrowHole(target, damageAmount);
+  const hole = concentrationSavingThrowHole(state, target, damageAmount);
   if (hole === null) return { tag: "resolved", fill: undefined };
   const fill = concentrationSavingThrowFillFor(
     fills.filter(
@@ -1293,6 +1294,7 @@ export function resolveMovementEffectsAfterMovement(input: {
       consumedFills.add(fill);
     }
     const concentrationResolution = resolveMovementDamageConcentration(
+      input.state,
       target,
       damageAmount,
       concentrationSavingThrowFills,
@@ -1407,6 +1409,26 @@ export function resolveMoveAfterMovement(input: {
   if (movementEffects.tag !== "resolved") {
     return movementEffects;
   }
+  return settledMoveResult({
+    state: input.state,
+    movement: input.movement,
+    movementEffects,
+  });
+}
+
+/**
+ * The resolved result of a move whose movement effects have settled, with no
+ * other fills left to answer.
+ */
+export function settledMoveResult(input: {
+  readonly state: BattleState;
+  readonly movement: BattleResolvedMovement;
+  readonly movementEffects: Extract<
+    MovementEffectsAfterMovementResult,
+    { readonly tag: "resolved" }
+  >;
+}): BattleResolutionResult {
+  const { movementEffects } = input;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (movementEffects.remainingFills.length > 0) {
     return invalidResult(
@@ -1647,7 +1669,7 @@ function creatureSpaceTraversalPermissionIssue(
   occupant: BattleCreatureState,
   largerCreatureSpacePermission: boolean,
 ): string | null {
-  if (isIncapacitated(combatantConditions(occupant))) return null;
+  if (isIncapacitated(combatantConditions(state, occupant))) return null;
   /* v8 ignore start -- @preserve -- Malformed creature-space traversal fill: ordinary movers may cross only Incapacitated occupants; the exceptional profile separately admits larger creatures. */
   if (!largerCreatureSpacePermission) {
     return CREATURE_SPACE_TRAVERSAL_MISSING_PERMISSION_MESSAGE;
@@ -1757,7 +1779,10 @@ function validateFixedCostMovementReplacementFact(
   }
   /* v8 ignore stop -- @preserve */
   const mover = state.combatants.get(moverId);
-  if (mover !== undefined && plainStepMovementActivity(mover) === "crawling") {
+  if (
+    mover !== undefined &&
+    plainStepMovementActivity(state, mover) === "crawling"
+  ) {
     return {
       tag: "invalid",
       message: PRONE_FIXED_COST_MOVEMENT_REPLACEMENT_MESSAGE,

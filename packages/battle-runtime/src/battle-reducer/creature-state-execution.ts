@@ -10,7 +10,9 @@ import {
   type ConditionState,
 } from "@dnd/shared-algebras/conditions-algebra";
 import { type Condition } from "@dnd/shared/types";
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
+import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
+import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { Match } from "effect";
 import { CONDITIONS as ALL_CONDITIONS } from "@dnd/shared/types";
 import { characterProcedureBindingSnapshots } from "../character-execution-queries.ts";
@@ -88,9 +90,9 @@ export function normalizeEarlyEndedOngoingFeatures(
   for (const [id, combatant] of state.combatants) {
     const activeOngoingFeatureOccurrences =
       activeOngoingFeatureOccurrencesForCombatant(state, combatant);
-    const activeEffects = activeEffectsWithoutDetachedBoundHeldWeaponEffects(
+    const activeEffects = activeEffectsWithoutSourceDisabledConditionEffects(
       state,
-      combatant,
+      activeEffectsWithoutDetachedBoundHeldWeaponEffects(state, combatant),
     );
     if (
       activeOngoingFeatureOccurrences.size !==
@@ -110,14 +112,43 @@ export function normalizeEarlyEndedOngoingFeatures(
   return changed ? { ...state, combatants } : state;
 }
 
+/**
+ * Drops condition effects that end when their source has the Incapacitated
+ * condition or dies (Turn Undead), once the source has it or is dead.
+ */
+function activeEffectsWithoutSourceDisabledConditionEffects(
+  state: BattleState,
+  activeEffects: BattleCreatureState["activeEffects"],
+): BattleCreatureState["activeEffects"] {
+  return activeEffects.filter(
+    (effect) =>
+      !isConditionActiveEffectEndingBy(
+        effect,
+        "anyDamageOrSourceIncapacitatedOrDead",
+      ) || !conditionEffectSourceDisabled(state, effect.sourceCombatantId),
+  );
+}
+
+function conditionEffectSourceDisabled(
+  state: BattleState,
+  sourceId: CombatantId,
+): boolean {
+  const source = state.combatants.get(sourceId);
+  return (
+    source !== undefined &&
+    (zeroHpLifecycleIsTerminal(source) ||
+      hasCondition(combatantConditions(state, source), "incapacitated"))
+  );
+}
+
 function activeEffectsWithoutDetachedBoundHeldWeaponEffects(
   state: BattleState,
   combatant: BattleCreatureState,
 ): BattleCreatureState["activeEffects"] {
   if (!isCharacterBattleCreatureState(combatant)) {
-    return removeEndedDruidWildShapeEffects(combatant);
+    return removeEndedDruidWildShapeEffects(state, combatant);
   }
-  return removeEndedDruidWildShapeEffects(combatant).filter((effect) => {
+  return removeEndedDruidWildShapeEffects(state, combatant).filter((effect) => {
     const boundWeaponItemId = activeEffectBoundHeldWeaponItemId(effect);
     return (
       boundWeaponItemId === null ||
@@ -134,7 +165,7 @@ function combatantCanStillHoldBoundWeaponItem(
   if (!loadoutWeaponIsHeld(state, combatant.combatantId, itemId)) {
     return false;
   }
-  const activeWildShape = activeDruidWildShapeEffect(combatant);
+  const activeWildShape = activeDruidWildShapeEffect(state, combatant);
   const main = combatant.origin.selectedLoadout.weapon;
   const offHand = combatant.origin.selectedLoadout.offHandWeapon;
   if (activeWildShape === null) {
@@ -333,6 +364,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   weaponAttackDamageEnhancement: nonSpatialActiveEffectOccurrence,
   spellMarkedDamageRider: nonSpatialActiveEffectOccurrence,
   spellShapeShiftedForm: nonSpatialActiveEffectOccurrence,
+  spellEmanationAura: nonSpatialActiveEffectOccurrence,
   spellTurnEndDamage: nonSpatialActiveEffectOccurrence,
   spellTurnStartDamageAndSave: nonSpatialActiveEffectOccurrence,
   spellWeaponAttackOverride: nonSpatialActiveEffectOccurrence,
@@ -402,7 +434,7 @@ export function combatantSnapshot(
     exhaustionLevel: combatant.exhaustionLevel,
     zeroHpLifecycle: combatantZeroHpLifecycleSnapshot(combatant),
     conditions: activeConditions(
-      combatantConditions(combatant),
+      combatantConditions(state, combatant),
       sourceGrapple !== null,
       combatant.hidden !== null && !combatantInvisibleBenefitDenied(combatant),
     ),

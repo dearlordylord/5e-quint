@@ -1,5 +1,8 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.druid-wild-shape-known-form
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  combatantConditions,
+  type CombatantConditionsBattle,
+} from "./battle-reducer/combatant-conditions.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { Language } from "@dnd/shared/game-facts";
 import type {
@@ -68,21 +71,25 @@ export type BattleCreaturePerceptionCommunicationProjection = {
 };
 
 export function combatantPerceptionCommunicationProjection(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   context: BattleRuntimeContext,
 ): BattleCreaturePerceptionCommunicationProjection {
   return {
-    specialSenses: combatantSpecialSenses(combatant, context),
-    passivePerception: combatantPassivePerception(combatant),
-    communication: combatantCommunicationProjection(combatant, context),
+    specialSenses: combatantSpecialSenses(state, combatant, context),
+    passivePerception: combatantPassivePerception(state, combatant),
+    communication: combatantCommunicationProjection(state, combatant, context),
   };
 }
 
-function combatantPassivePerception(combatant: BattleCreatureState): number {
+function combatantPassivePerception(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+): number {
   if (combatant.origin.kind === "statBlock") {
     return combatant.origin.mechanics.passivePerception;
   }
-  return 10 + combatantSkillModifier(combatant, "perception");
+  return 10 + combatantSkillModifier(state, combatant, "perception");
 }
 
 export function combatantCanSeeWithBlindsight(input: {
@@ -106,7 +113,7 @@ export function battleBlindsightForContext(
     return (
       observer !== undefined &&
       cover !== "total" &&
-      combatantSpecialSenses(observer, context).some(
+      combatantSpecialSenses(state, observer, context).some(
         (sense) =>
           sense.kind === "blindsight" && distanceFeet <= sense.rangeFeet,
       )
@@ -115,6 +122,7 @@ export function battleBlindsightForContext(
 }
 
 function combatantSpecialSenses(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   context: BattleRuntimeContext,
 ): readonly BattleCreatureSpecialSense[] {
@@ -128,7 +136,7 @@ function combatantSpecialSenses(
       ?.unitPresentationSources.flatMap(({ unit }) =>
         passiveClassFeatureSenses(unit, classLevels),
       ) ?? [];
-  const activeForm = activeDruidWildShapeForm(combatant);
+  const activeForm = activeDruidWildShapeForm(state, combatant);
   return [...(activeForm?.statBlock.senses ?? []), ...classSenses];
 }
 
@@ -157,6 +165,7 @@ function passiveClassFeatureSenses(
 }
 
 function combatantCommunicationProjection(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   context: BattleRuntimeContext,
 ): BattleCreatureCommunicationProjection {
@@ -166,7 +175,9 @@ function combatantCommunicationProjection(
       knownLanguages: combatant.origin.knownLanguages,
       speech: {
         kind: "retainedCharacterSpeech",
-        blockedByCondition: isIncapacitated(combatantConditions(combatant)),
+        blockedByCondition: isIncapacitated(
+          combatantConditions(state, combatant),
+        ),
       },
     };
   }

@@ -1,5 +1,8 @@
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { unmodifiedDeathSavingThrowRoll } from "@dnd/shared-algebras/death-saves-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
@@ -278,7 +281,7 @@ describe("damage and hit point lifecycle helpers", () => {
       unmodifiedDeathSavingThrowRoll(d20Roll(1)),
     ).get(fighterId);
     expect(failedSave?.hp).toBe(zeroFighter.hp);
-    expect(deathSavingThrowHole(zeroFighter)).toMatchObject({
+    expect(deathSavingThrowHole(state, zeroFighter)).toMatchObject({
       kind: "deathSavingThrow",
       combatantId: fighterId,
     });
@@ -292,22 +295,25 @@ describe("damage and hit point lifecycle helpers", () => {
         effectKind: "spellEffect" as const,
       },
     };
-    expect(concentrationSavingThrowHole(goblin, 0)).toBeNull();
-    expect(concentrationSavingThrowHole(concentrating, 4)).toMatchObject({
-      kind: "concentrationSavingThrow",
-      combatantId: goblinId,
-      damageAmount: 4,
-    });
+    expect(concentrationSavingThrowHole(state, goblin, 0)).toBeNull();
+    expect(concentrationSavingThrowHole(state, concentrating, 4)).toMatchObject(
+      {
+        kind: "concentrationSavingThrow",
+        combatantId: goblinId,
+        damageAmount: 4,
+      },
+    );
 
     expect(applyInitialZeroHpLifecycle(goblin)).toBe(goblin);
     expect(
       combatantConditions(
+        BATTLE_WITHOUT_AURAS,
         battleCreatureStateWithKnockOutPreservedConditions(
           goblin,
           goblin.standaloneConditions,
         ),
       ),
-    ).toEqual(combatantConditions(goblin));
+    ).toEqual(combatantConditions(BATTLE_WITHOUT_AURAS, goblin));
     expect(
       battleCreatureStateWithDamageProjection(goblin, {
         effectiveDamage: 1,
@@ -583,8 +589,16 @@ describe("damage and hit point lifecycle helpers", () => {
       }),
     ).toBe(concentratingState);
 
-    const fighterHole = concentrationSavingThrowHole(concentratingFighter, 4);
-    const goblinHole = concentrationSavingThrowHole(concentratingGoblin, 4);
+    const fighterHole = concentrationSavingThrowHole(
+      concentratingState,
+      concentratingFighter,
+      4,
+    );
+    const goblinHole = concentrationSavingThrowHole(
+      concentratingState,
+      concentratingGoblin,
+      4,
+    );
     if (fighterHole === null || goblinHole === null) {
       throw new Error("Expected Concentration Saving Throw holes.");
     }
@@ -765,9 +779,12 @@ describe("damage and hit point lifecycle helpers", () => {
     if (escapedTarget === undefined) {
       throw new Error("Expected the Charm target after damage cleanup.");
     }
-    expect(hasCondition(combatantConditions(escapedTarget), "charmed")).toBe(
-      false,
-    );
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, escapedTarget),
+        "charmed",
+      ),
+    ).toBe(false);
 
     const zeroGoblin = applyIsolatedHpDamageForTest(target, Number(target.hp), {
       deathFailuresAtZeroHp: 1,

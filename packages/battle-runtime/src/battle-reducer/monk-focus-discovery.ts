@@ -50,7 +50,7 @@ export function monkFocusActs(
 ): readonly BattleActDiscoveryCandidate[] {
   const actor = state.combatants.get(actorId);
   if (!isCharacterBattleCreatureState(actor)) return [];
-  if (!combatantCanTakeActions(actor)) return [];
+  if (!combatantCanTakeActions(state, actor)) return [];
 
   return [
     ...monkFocusOptionActs(state, actor),

@@ -2838,9 +2838,9 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
 );
 
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "543dca239eb8545bdd707d3a333459ff243db0f11a63915e32486f980bddc5ff",
-  siteCount: 1773,
-  violationCount: 1911,
+  sha256: "ee640959be96690d0102ee045c908d4ebd95f9566e7e38496613fc3b3ed629a2",
+  siteCount: 1779,
+  violationCount: 1919,
 };
 
 function escapeForRegExp(text) {

@@ -1044,7 +1044,7 @@ function battleWeaponAttackDamageEnhancementTargetItemIsHeldWeapon(
   const loadout = characterEffectiveLoadout(state, holder);
   return loadoutHasUsableHeldWeaponItem({
     loadout,
-    activeWildShape: activeDruidWildShapeEffect(holder),
+    activeWildShape: activeDruidWildShapeEffect(state, holder),
     itemId: targetItem.itemId,
   });
 }

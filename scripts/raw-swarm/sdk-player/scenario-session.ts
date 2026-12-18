@@ -2136,7 +2136,9 @@ export function planScenarioMovement(input: {
         kind: "livingCreature" as const,
         occupantId: combatant.combatantId,
         creatureSize: occupantSize,
-        incapacitated: isIncapacitated(combatantConditions(combatant)),
+        incapacitated: isIncapacitated(
+          combatantConditions(input.session.battle.state, combatant),
+        ),
         allyOfMover: input.session.battlefield.movementAllyRelationships.some(
           ({ moverId, allyId }) =>
             moverId === input.subject.actorId &&
@@ -2283,7 +2285,10 @@ export function planScenarioMovement(input: {
   const creatureSpaceDifficultTerrainPositions = new Set(
     routeFacts.difficultTerrainSteps.map(({ positionId }) => positionId),
   );
-  const stepActivity = plainStepMovementActivity(moverState);
+  const stepActivity = plainStepMovementActivity(
+    input.session.battle.state,
+    moverState,
+  );
   const [firstStep, ...laterSteps] = routeSteps.map((step) =>
     Object.freeze({
       distanceFeet: step.distanceFeet,
@@ -3651,7 +3656,10 @@ export function scenarioEnemyWithinFiveFeetCanSeeAttacker(
     .map((relationship) => relationship.enemyId);
   return enemyIds.some((enemyId) => {
     const enemy = session.battle.state.combatants.get(enemyId);
-    if (enemy === undefined || isIncapacitated(combatantConditions(enemy)))
+    if (
+      enemy === undefined ||
+      isIncapacitated(combatantConditions(session.battle.state, enemy))
+    )
       return false;
     const relation = scenarioRelation({
       session,

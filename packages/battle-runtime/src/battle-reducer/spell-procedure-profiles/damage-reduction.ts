@@ -446,6 +446,7 @@ function damageReductionAttachmentFailedFact(
       "occupantDispositionFilter",
       "occupantPerceptionFilter",
       "excludedAreas",
+      "unaffectedCreatures",
       () => "attachment" as const,
     ),
     Match.exhaustive,

@@ -1,3 +1,4 @@
+import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -1429,7 +1430,11 @@ function endSlowConcentrationAfterAction(
     return state;
   }
   const caster = requireCombatant(state.battle.state, spellCasterId);
-  const concentrationHole = concentrationSavingThrowHole(caster, 1);
+  const concentrationHole = concentrationSavingThrowHole(
+    state.battle.state,
+    caster,
+    1,
+  );
   if (concentrationHole === null) {
     throw new Error("Expected damage to request a Concentration save.");
   }
@@ -1755,7 +1760,7 @@ function saveGatedTurnConstraintBundleProjection(
     targetSpeedFeet: Number(effectiveWalkSpeed(state.battle.state, target)),
     targetArmorClass: Number(collectedArmorClass(state.battle.state, target)),
     dexteritySavingThrowDelta,
-    targetCanReact: combatantCanTakeReactions(target),
+    targetCanReact: combatantCanTakeReactions(BATTLE_WITHOUT_AURAS, target),
     casterConcentrating: affectedTargetCount > 0,
     somaticFailurePercent: somaticFailureHole?.failurePercent ?? 0,
     somaticFailureSpentCastResources: turnResources.spellSlotUsesThisTurn.some(

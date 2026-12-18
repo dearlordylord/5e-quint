@@ -344,12 +344,9 @@ export function spellDamageRollAbilityModifierResolution<
   const { spellDamageRollAbilityModifiers: _modifiers, ...rolledDamage } =
     input.damageRoll;
   const validation = input.validateRolledDamage(rolledDamage);
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (validation !== null) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered damage roll holes or current spell constraints. */
     return { tag: "invalid", message: validation };
   }
-  /* v8 ignore stop -- @preserve */
   return {
     tag: "resolved",
     invocation: (input.applyAdditions ?? spellDamageWithRollAbilityModifiers)(

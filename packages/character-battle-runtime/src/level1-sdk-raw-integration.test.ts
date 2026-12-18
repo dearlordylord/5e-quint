@@ -2,6 +2,7 @@ import type { FixtureBuild } from "./sdk-integration.test-support.ts";
 import {
   ordinaryMovementPath,
   SpellCombiningKeySchema,
+  BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "@dnd/battle-runtime";
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
@@ -4755,7 +4756,9 @@ function assertLevelOneAnimalFriendship(input: {
   const caster = requireCharacterCombatant(resolved.state, input.casterId);
   const beast = requireCombatant(resolved.state, animalFriendshipBeastId);
 
-  expect(hasCondition(combatantConditions(beast), "charmed")).toBe(true);
+  expect(
+    hasCondition(combatantConditions(BATTLE_WITHOUT_AURAS, beast), "charmed"),
+  ).toBe(true);
   expect(beast.activeEffects).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -4777,6 +4780,7 @@ function assertLevelOneAnimalFriendship(input: {
   expect(
     hasCondition(
       combatantConditions(
+        BATTLE_WITHOUT_AURAS,
         requireCombatant(resolved.state, animalFriendshipNonBeastId),
       ),
       "charmed",
@@ -6546,9 +6550,12 @@ function assertLevelOneRayOfSickness(input: {
   const poisonedTarget = requireCombatant(resolved.state, monsterId);
 
   expect(poisonedTarget.hp).toBe(Hp(8));
-  expect(hasCondition(combatantConditions(poisonedTarget), "poisoned")).toBe(
-    true,
-  );
+  expect(
+    hasCondition(
+      combatantConditions(BATTLE_WITHOUT_AURAS, poisonedTarget),
+      "poisoned",
+    ),
+  ).toBe(true);
   expect(poisonedTarget.activeEffects).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -6575,7 +6582,10 @@ function assertLevelOneRayOfSickness(input: {
   ).state;
   expect(
     hasCondition(
-      combatantConditions(requireCombatant(afterCasterTurn, monsterId)),
+      combatantConditions(
+        BATTLE_WITHOUT_AURAS,
+        requireCombatant(afterCasterTurn, monsterId),
+      ),
       "poisoned",
     ),
   ).toBe(true);
@@ -6585,7 +6595,10 @@ function assertLevelOneRayOfSickness(input: {
   ).state;
   expect(
     hasCondition(
-      combatantConditions(requireCombatant(afterGoblinTurn, monsterId)),
+      combatantConditions(
+        BATTLE_WITHOUT_AURAS,
+        requireCombatant(afterGoblinTurn, monsterId),
+      ),
       "poisoned",
     ),
   ).toBe(true);
@@ -6595,7 +6608,10 @@ function assertLevelOneRayOfSickness(input: {
   ).state;
   expect(
     hasCondition(
-      combatantConditions(requireCombatant(afterNextCasterTurn, monsterId)),
+      combatantConditions(
+        BATTLE_WITHOUT_AURAS,
+        requireCombatant(afterNextCasterTurn, monsterId),
+      ),
       "poisoned",
     ),
   ).toBe(false);

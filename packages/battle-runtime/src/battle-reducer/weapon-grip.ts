@@ -107,7 +107,7 @@ function gripChangeCharacter(
       "A creature changes its weapon grip on its own turn.",
     );
   }
-  if (!combatantCanTakeActions(actor)) {
+  if (!combatantCanTakeActions(state, actor)) {
     return refused(
       "cannotAct",
       "A creature that can't act can't change its weapon grip.",
@@ -119,7 +119,7 @@ function gripChangeCharacter(
       "Only a character's loadout main weapon has a grip.",
     );
   }
-  return combatantActiveDruidWildShape(actor) === null
+  return combatantActiveDruidWildShape(state, actor) === null
     ? Result.succeed(actor)
     : refused(
         "activeFormGripUnsupported",

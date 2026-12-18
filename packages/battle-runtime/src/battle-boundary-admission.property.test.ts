@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
+import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import fc from "fast-check";
 import { Match, Result, Schema, SchemaIssue } from "effect";
 import { describe, expect, test } from "vitest";
@@ -1574,7 +1575,12 @@ describe("battle boundary admission owners", () => {
         .length,
     ).toBeGreaterThan(0);
     expect(
-      Number.isFinite(unarmedStrikeSaveDcAbilityModifier(goblinCombatant)),
+      Number.isFinite(
+        unarmedStrikeSaveDcAbilityModifier(
+          BATTLE_WITHOUT_AURAS,
+          goblinCombatant,
+        ),
+      ),
     ).toBe(true);
   });
 

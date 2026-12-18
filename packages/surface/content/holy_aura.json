@@ -50,6 +50,7 @@
       },
       {
         "effect": {
+          "affects": "rolls_against_self",
           "kind": "modify_roll_advantage",
           "mode": "disadvantage",
           "on": [
@@ -94,6 +95,6 @@
   "name": "Holy Aura",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "Spells/Descriptions-E-L#Holy Aura"
+    "section": "spells.md#Holy Aura"
   }
 }

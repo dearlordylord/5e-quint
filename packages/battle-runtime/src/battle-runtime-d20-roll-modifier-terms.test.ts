@@ -47,6 +47,7 @@ import {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
   type BattleD20RollModifierDiceRoll,
+  type BattleD20RollModifierEffectTerm,
   type BattleD20RollModifierTerm,
   type BattleFill,
 } from "./battle-state-execution.ts";
@@ -162,7 +163,7 @@ function term(
   name: string,
   effect: RollModifierFixture,
   sourceCombatantId: CombatantId = goblinId,
-): BattleD20RollModifierTerm {
+): BattleD20RollModifierEffectTerm {
   return {
     source: "rollModifierEffect",
     sourceCombatantId,

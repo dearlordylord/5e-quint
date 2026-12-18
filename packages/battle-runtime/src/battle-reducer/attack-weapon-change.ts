@@ -429,7 +429,7 @@ export function stateWithWeaponChangeAfterAttack(
 ): BattleState | undefined {
   const facts = appliedWeaponChangeFacts(attackerId, change, fills);
   if (
-    !combatantCanTakeActions(state.combatants.get(attackerId)) ||
+    !combatantCanTakeActions(state, state.combatants.get(attackerId)) ||
     facts.tag !== "applied"
   ) {
     return undefined;
@@ -463,7 +463,7 @@ function weaponChangeAfterAttackIsAvailable(
   return (
     state.currentTurnResources.weaponChangeAfterAttack === "available" &&
     actor.combatantId === currentActorId(state) &&
-    combatantCanTakeActions(actor)
+    combatantCanTakeActions(state, actor)
   );
 }
 

@@ -104,7 +104,7 @@ test("pressure dispositions consume canonical admission without changing structu
     }
     return disposition.surfaceShape.restrictionPresence === "present";
   });
-  expect(executableReferences.length - restrictedReferences.length).toBe(101);
+  expect(executableReferences.length - restrictedReferences.length).toBe(102);
   expect(restrictedReferences).toMatchObject([
     {
       witness: {

@@ -86,6 +86,7 @@ import {
   spellAttackSequencePartTargetHoleId,
   compelledBehaviorOptionChoiceHoleId,
   spellDamageHole,
+  offersSpellDamageTypeChoice,
   spellDamageTypeChoiceHole,
   spellConditionChoices,
   spellInvocationHasConditionChoice,
@@ -1778,17 +1779,7 @@ export function spellFillSet(
 
     if (fill.kind === "damageTypeChoice") {
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (
-        invocation.procedure !== "damageReduction" &&
-        invocation.procedure !== "chosenDamageResistance" &&
-        invocation.procedure !== "grantedAreaSaveDamageAction" &&
-        !(
-          invocation.procedure === "spellAttackDamage" &&
-          invocation.damage.kind === "spellAttackDamageTypeChoice"
-        ) &&
-        invocation.procedure !== "selfTransformationMode" &&
-        invocation.procedure !== "spellHostedWeaponAttack"
-      ) {
+      if (!offersSpellDamageTypeChoice(invocation)) {
         /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
         return {
           tag: "invalid",

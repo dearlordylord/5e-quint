@@ -140,7 +140,10 @@ function d20RerollMechanics(unit: UnitRecord) {
 }
 
 function abjureFoesMechanics(unit: UnitRecord) {
-  if (unit.kind !== "class_feature" || unit.mechanics.family !== "abjure_foes")
+  if (
+    unit.kind !== "class_feature" ||
+    unit.mechanics.family !== "magic_action_save_gated_condition"
+  )
     throw new Error("Expected Abjure Foes mechanics.");
   return unit.mechanics;
 }
@@ -2993,11 +2996,11 @@ describe("M87 support-profile admission near misses", () => {
       expected: "unsupported",
     },
     {
-      name: "abjure foes with a two-minute duration",
+      name: "abjure foes that also gives the Poisoned condition",
       unit: unitMechanicsVariant(
         unitLibrary.requireUnit("paladin_abjure_foes"),
         {
-          id: "synthetic-abjure-foes-duration",
+          id: "synthetic-abjure-foes-conditions",
           mechanics: {
             ...abjureFoesMechanics(
               unitLibrary.requireUnit("paladin_abjure_foes"),
@@ -3006,12 +3009,7 @@ describe("M87 support-profile admission near misses", () => {
               ...abjureFoesMechanics(
                 unitLibrary.requireUnit("paladin_abjure_foes"),
               ).onFail,
-              duration: {
-                ...abjureFoesMechanics(
-                  unitLibrary.requireUnit("paladin_abjure_foes"),
-                ).onFail.duration,
-                amount: 2,
-              },
+              conditions: ["frightened", "poisoned"],
             },
           },
         },

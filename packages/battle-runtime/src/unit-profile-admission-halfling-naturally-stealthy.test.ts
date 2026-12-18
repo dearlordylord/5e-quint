@@ -9,7 +9,7 @@ import { Result } from "effect";
 import type { BattleHidePrerequisite } from "./battle-state-execution.ts";
 import type { BattleUnitRef } from "./battle-init.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
-import { removeBattleCombatants } from "./battle-reducer/combatant-removal.ts";
+import { removeBattleCombatants } from "./battle-reducer/api-lifecycle.ts";
 import { battleStateInitIssueMessage } from "./battle-reducer/domain-helpers.ts";
 import {
   abilityCheckFill,

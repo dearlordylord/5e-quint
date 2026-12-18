@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-damage-zero-hit-point-protection
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION
@@ -28,11 +30,13 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
+import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import {
   combatantConditions,
-  isConditionActiveEffectEndingBy,
-} from "../active-effect/condition-ledger.ts";
-import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
+  type CombatantConditionsBattle,
+} from "./combatant-conditions.ts";
+import { savingThrowD20RollModifierHoleField } from "./emanation-aura.ts";
+import { emanationAuraGrantsSavingThrowAdvantage } from "./emanation-aura-membership.ts";
 import { optionalProperty } from "../optional-property.ts";
 import {
   applyCondition,
@@ -119,7 +123,7 @@ import { findPresentFamiliarById } from "../spawned-companion-state.ts";
 import { retainedStoredFormForPresentCompanion } from "../companion-stored-form.ts";
 import { spawnedCompanionDisappearedAtZeroHitPointsState } from "../companion-state.ts";
 import type { ZeroHpLifecycle } from "../zero-hp-lifecycle.ts";
-import { removeBattleCombatants } from "./combatant-removal.ts";
+import { removeCombatantsFromBattle } from "./combatant-removal.ts";
 import {
   appliedHitPointMaximumIncreaseAmount,
   effectiveHitPointMaximum,
@@ -179,7 +183,7 @@ import {
 import {
   savingThrowBonusesFromContributions,
   savingThrowRollModeFromContributions,
-  targetCarriedSavingThrowContributions,
+  savingThrowContributions,
 } from "./saving-throw-modifier-collector.ts";
 
 type ConcentrationSavingThrowFill = Extract<
@@ -306,7 +310,7 @@ export function battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
     const combatant = nextState.combatants.get(combatantId);
     return combatant !== undefined &&
       combatant.concentration !== null &&
-      hasCondition(combatantConditions(combatant), "incapacitated")
+      hasCondition(combatantConditions(nextState, combatant), "incapacitated")
       ? breakBattleConcentration(nextState, combatantId)
       : nextState;
   }, state);
@@ -733,6 +737,7 @@ export function damageLifecycleConcentrationSavingThrowHoles(input: {
   readonly damageAmount: number;
 }): readonly BattleConcentrationSavingThrowHole[] {
   const targetHole = concentrationSavingThrowHole(
+    input.state,
     input.target,
     input.damageAmount,
   );
@@ -801,7 +806,11 @@ export function linkedDefenseResistanceDamageShareConcentrationSavingThrowHoles(
     input.state,
     input.target,
   ).flatMap((caster) => {
-    const hole = concentrationSavingThrowHole(caster, input.damageAmount);
+    const hole = concentrationSavingThrowHole(
+      input.state,
+      caster,
+      input.damageAmount,
+    );
     return hole === null ? [] : [hole];
   });
 }
@@ -924,6 +933,7 @@ function applyLinkedDefenseResistanceDamageShareDamageShare(input: {
         return state;
       }
       const concentrationSave = concentrationSavingThrowHole(
+        input.state,
         caster,
         input.damageAmount,
       );
@@ -1021,7 +1031,7 @@ function applySpawnedCompanionZeroHitPointDisappearanceAfterDamage(input: {
     creatureTypeOverride: entry.familiar.creatureTypeOverride,
     reactionAvailable: target.reactionAvailable,
   });
-  const removed = removeBattleCombatants({
+  const removed = removeCombatantsFromBattle({
     state: input.state,
     combatantIds: [input.targetId],
   });
@@ -1043,7 +1053,7 @@ function removeInvalidPresentSpawnedCompanionAfterZeroHitPointDamage(input: {
   readonly companionId: CombatantId;
   readonly ownerId: CombatantId;
 }): BattleState {
-  const removed = removeBattleCombatants({
+  const removed = removeCombatantsFromBattle({
     state: input.state,
     combatantIds: [input.companionId],
   });
@@ -1273,7 +1283,11 @@ export function removeSpellConditionEffectsFromTargetDamagedByCasterOrAlly(
               decision.effectSourceId === effect.sourceCombatantId &&
               decision.sourceIsAlly,
           ))) ||
-      isConditionActiveEffectEndingBy(effect, "anyDamage"),
+      isConditionActiveEffectEndingBy(effect, "anyDamage") ||
+      isConditionActiveEffectEndingBy(
+        effect,
+        "anyDamageOrSourceIncapacitatedOrDead",
+      ),
   );
   if (expiring.length === 0) {
     return state;
@@ -1642,7 +1656,10 @@ export function applyHpHealing(
     : combatant;
 }
 
-function hitPointRegainPrevented(combatant: BattleCreatureState): boolean {
+/** Whether an effect keeps the creature from regaining Hit Points. */
+export function hitPointRegainPrevented(
+  combatant: BattleCreatureState,
+): boolean {
   return combatant.activeEffects.some(
     (effect) => effect.kind === "hitPointRegainPrevented",
   );
@@ -1788,6 +1805,7 @@ export function applyStartTurnDeathSavingThrow(
 }
 
 export function deathSavingThrowHole(
+  state: BattleState,
   actor: BattleCreatureState,
 ): BattleDeathSavingThrowHole {
   return {
@@ -1796,16 +1814,21 @@ export function deathSavingThrowHole(
     holeId: DEATH_SAVING_THROW_HOLE_ID,
     label: "Death Saving Throw",
     combatantId: actor.combatantId,
-    // A Death Saving Throw is a saving throw: Bless's d4 reaches it.
-    ...d20RollModifierHoleField(actor, { kind: "saving_throw" }),
+    // A Death Saving Throw is a saving throw: Bless's d4, an aura's bonus
+    // and Holy Aura's Advantage reach it.
+    ...(emanationAuraGrantsSavingThrowAdvantage(state, actor.combatantId)
+      ? { rollMode: "advantage" as const }
+      : {}),
+    ...savingThrowD20RollModifierHoleField(state, actor),
   };
 }
 
 export function statBlockRechargeRollHole(
+  state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): BattleStatBlockRechargeRollHole | null {
   if (combatant === undefined) return null;
-  const wildShape = activeDruidWildShape(combatant);
+  const wildShape = activeDruidWildShape(state, combatant);
   const execution =
     wildShape?.admission.execution ??
     (combatant.origin.kind === "statBlock"
@@ -1827,13 +1850,14 @@ export function statBlockRechargeRollHole(
 }
 
 export function processStatBlockRechargeRolls(
-  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+  state: CombatantConditionsBattle,
   actorId: CombatantId,
   rolls: readonly BattleStatBlockRechargeRollResult[],
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
+  const { combatants } = state;
   const combatant = combatants.get(actorId);
   if (combatant === undefined) return combatants;
-  const wildShape = activeDruidWildShape(combatant);
+  const wildShape = activeDruidWildShape(state, combatant);
   const execution =
     wildShape?.admission.execution ??
     (combatant.origin.kind === "statBlock"
@@ -1850,7 +1874,7 @@ export function processStatBlockRechargeRolls(
   }
   return new Map(combatants).set(
     actorId,
-    applyActiveDruidWildShapeRechargeRolls(combatant, rolls),
+    applyActiveDruidWildShapeRechargeRolls(state, combatant, rolls),
   );
 }
 
@@ -1868,6 +1892,7 @@ function concentrationEndsAfterDamage(
 }
 
 export function concentrationSavingThrowHole(
+  state: BattleState,
   combatant: BattleCreatureState,
   damageAmount: number,
 ): BattleConcentrationSavingThrowHole | null {
@@ -1880,7 +1905,7 @@ export function concentrationSavingThrowHole(
     return null;
   }
   const holeKey = `${CONCENTRATION_SAVING_THROW_HOLE_INSTANCE_PREFIX}:${combatant.combatantId}`;
-  const contributions = targetCarriedSavingThrowContributions(combatant, {
+  const contributions = savingThrowContributions(state, combatant, {
     ability: "con",
     procedureSources: {
       rollModes: concentrationProcedureRollModes(

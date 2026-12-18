@@ -40,8 +40,8 @@ test("creation and stored sheet explain the selected class spell Battle gap befo
               options: choice.options.map((option) =>
                 option.optionId === "bane"
                   ? {
-                      optionId: creationChoiceOptionId("spirit_guardians"),
-                      unitRef: { unitId: unitId("spirit_guardians") },
+                      optionId: creationChoiceOptionId("speak_with_dead"),
+                      unitRef: { unitId: unitId("speak_with_dead") },
                     }
                   : option.optionId === "bless"
                     ? {
@@ -66,7 +66,7 @@ test("creation and stored sheet explain the selected class spell Battle gap befo
   assert(output.finalizationInput !== null);
   const support = output.finalizationInput.classSpellBattleSupport;
   expect(support).toContainEqual({
-    spellId: "spirit_guardians",
+    spellId: "speak_with_dead",
     tag: "notBattleOwned",
     reason: { kind: "noMatchingBattleProcedure" },
     nextStep: "planWithoutBattleCasting",

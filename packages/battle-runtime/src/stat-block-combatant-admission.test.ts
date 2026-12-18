@@ -1,4 +1,7 @@
-import { combatantConditions } from "./active-effect/condition-ledger.ts";
+import {
+  BATTLE_WITHOUT_AURAS,
+  combatantConditions,
+} from "./battle-reducer/combatant-conditions.ts";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { Hp, PositiveInteger } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -395,7 +398,12 @@ describe("Stat Block combatant admission capability", () => {
     const combatant = started.success.state.combatants.get(admittedCombatantId);
     expect(combatant).toBeDefined();
     if (combatant === undefined) return;
-    expect(hasCondition(combatantConditions(combatant), "prone")).toBe(true);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, combatant),
+        "prone",
+      ),
+    ).toBe(true);
   });
 
   test("addBattleRuntimeCombatant rejects an authored Stat Block with an immune initial condition", () => {
@@ -458,7 +466,12 @@ describe("Stat Block combatant admission capability", () => {
     );
     expect(combatant).toBeDefined();
     if (combatant === undefined) return;
-    expect(hasCondition(combatantConditions(combatant), "prone")).toBe(true);
+    expect(
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, combatant),
+        "prone",
+      ),
+    ).toBe(true);
   });
 
   test("rejects an initial condition forbidden by the Stat Block", () => {

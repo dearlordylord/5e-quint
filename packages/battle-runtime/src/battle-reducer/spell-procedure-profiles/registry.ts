@@ -15,6 +15,7 @@ import { perceptionGatedAttackRollDefenseProfile } from "./perception-gated-atta
 import { compelledNextTurnBehaviorProfile } from "./compelled-next-turn-behavior.ts";
 import { chainedSpellAttackDamageProfile } from "./chained-spell-attack-damage.ts";
 import { chosenDamageResistanceProfile } from "./chosen-damage-resistance.ts";
+import { spellEmanationAuraProfile } from "./spell-emanation-aura.ts";
 import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condition-immunity-turn-start-temporary-hit-points.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
 import { conditionRemovalProtectionProfile } from "./condition-removal-protection.ts";
@@ -480,6 +481,14 @@ type ChosenDamageResistanceRegistration = RegisteredProfileDeclaration<
 const chosenDamageResistanceRegistration: ChosenDamageResistanceRegistration =
   registeredSpellProcedureDeclaration<typeof chosenDamageResistanceProfile>(
     chosenDamageResistanceProfile,
+  );
+
+type SpellEmanationAuraRegistration = RegisteredProfileDeclaration<
+  typeof spellEmanationAuraProfile
+>;
+const spellEmanationAuraRegistration: SpellEmanationAuraRegistration =
+  registeredSpellProcedureDeclaration<typeof spellEmanationAuraProfile>(
+    spellEmanationAuraProfile,
   );
 
 type CompositeTargetBuffWithAftermathRegistration =
@@ -957,6 +966,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   spellDamageZeroHitPointProtection:
     spellDamageZeroHitPointProtectionRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,
+  spellEmanationAura: spellEmanationAuraRegistration,
   compositeTargetBuffWithAftermath:
     compositeTargetBuffWithAftermathRegistration,
   directCondition: directConditionRegistration,
