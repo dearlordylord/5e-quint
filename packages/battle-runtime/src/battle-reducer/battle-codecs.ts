@@ -3734,7 +3734,7 @@ const BattleHolePayloadMembers = [
         ]),
         damage: Schema.Struct({
           expr: DiceExprSchema,
-          damageType: Schema.Literals(["radiant", "necrotic"]),
+          damageType: DamageTypeSchema,
         }),
       }),
       critical: Schema.Literal(false),
@@ -5401,6 +5401,10 @@ type BattleFillEncoded =
             readonly unaffectedCreatureIds: readonly string[];
           }
         | {
+            readonly kind: "selfEmanationArea";
+            readonly areaId: string;
+          }
+        | {
             readonly kind: "magicSuppressionSelfEmanation";
             readonly areaId: string;
             readonly auraMembership: {
@@ -6791,6 +6795,10 @@ export const BattleFillSchema: Schema.Codec<
           kind: Schema.Literal("casterDesignatedSelfEmanationArea"),
           areaId: BattleAreaId,
           unaffectedCreatureIds: Schema.Array(CombatantId),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("selfEmanationArea"),
+          areaId: BattleAreaId,
         }),
         Schema.Struct({
           kind: Schema.Literal("magicSuppressionSelfEmanation"),

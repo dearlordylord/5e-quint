@@ -122,7 +122,7 @@ describe("SRDINV49 deterministic Expeditious Retreat admission", () => {
     });
     expect(caster.activeEffects).toContainEqual(
       expect.objectContaining({
-        kind: "spellDashBonusAction",
+        kind: "spellBonusActionStandardAction",
         effectRef: expect.any(String),
         sourceProcedureRef: act.subject.procedureRef,
         sourceCombatantId: spellCasterId,

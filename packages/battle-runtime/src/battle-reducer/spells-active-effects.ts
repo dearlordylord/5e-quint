@@ -1,4 +1,4 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // Spell active-effect application extracted from spells-holes-fills.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-self-transformation-mode spell.invocation-spell-created-held-object
@@ -111,6 +111,7 @@ import {
   type BattleSightObserver,
   type BattleSightObscurement,
   type BattleCasterDesignatedSelfEmanationAreaChoice,
+  type BattleSelfEmanationAreaChoice,
   type BattleSpellAreaChoice,
   type BattleState,
   type BattleExecutableSpellInvocation,
@@ -2619,11 +2620,13 @@ export function applyTranslatingPersistentAreaAreaHazardCastEffect(input: {
 export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
-  readonly area: BattleCasterDesignatedSelfEmanationAreaChoice;
-  readonly damageType: BattleOriginAttachedPersistentAreaSaveDamageInvocation["damage"]["damageTypeChoices"][number];
+  readonly area:
+    | BattleCasterDesignatedSelfEmanationAreaChoice
+    | BattleSelfEmanationAreaChoice;
+  readonly damageType: DamageType;
   readonly invocation: BattleOriginAttachedPersistentAreaSaveDamageInvocation;
 }): BattleState {
-  const cast = battleStateAfterReplacingCasterActiveEffect({
+  const emanation = battleStateAfterReplacingCasterActiveEffect({
     state: input.state,
     actorId: input.actorId,
     activeEffect: {
@@ -2634,7 +2637,10 @@ export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
       castOn: currentTurnAnchor(input.state),
       areaId: input.area.areaId,
       savedThisTurn: [],
-      unaffectedCreatureIds: input.area.unaffectedCreatureIds,
+      unaffectedCreatureIds:
+        input.area.kind === "casterDesignatedSelfEmanationArea"
+          ? input.area.unaffectedCreatureIds
+          : [],
       damageType: input.damageType,
       expiresAt: {
         kind: "concentration" as const,
@@ -2643,6 +2649,11 @@ export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
       },
     },
   });
+  const cast = stateWithOriginAttachedCasterBonusAction(
+    emanation,
+    input.actorId,
+    input.invocation,
+  );
   // A new casting's Emanation has no members until the table reports them,
   // whoever an earlier casting's had.
   return {
@@ -2652,6 +2663,47 @@ export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
         entry.originId !== input.actorId ||
         entry.auraRef !== input.invocation.sourceProcedureRef,
     ),
+  };
+}
+
+// The standard action a moving Emanation lets its caster take as a Bonus
+// Action while it lasts (Conjure Woodland Beings' Disengage): a permission
+// that ends with the caster's Concentration on the spell.
+function stateWithOriginAttachedCasterBonusAction(
+  state: BattleState,
+  actorId: CombatantId,
+  invocation: BattleOriginAttachedPersistentAreaSaveDamageInvocation,
+): BattleState {
+  const casterBonusAction = invocation.casterBonusAction;
+  const caster = state.combatants.get(actorId);
+  if (casterBonusAction.kind === "none" || caster === undefined) return state;
+  const allocation = allocateBattleEffectOccurrenceForCreature({
+    owner: caster,
+    effect: {
+      kind: "spellBonusActionStandardAction",
+      action: casterBonusAction.action,
+      sourceProcedureRef: invocation.sourceProcedureRef,
+      sourceCombatantId: actorId,
+      expiresAt: {
+        kind: "concentration",
+        combatantId: actorId,
+        durationTicks: invocation.durationTicks,
+      },
+    },
+  });
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(actorId, {
+      ...allocation.owner,
+      activeEffects: [
+        ...allocation.owner.activeEffects.filter(
+          (effect) =>
+            effect.kind !== "spellBonusActionStandardAction" ||
+            effect.sourceProcedureRef !== invocation.sourceProcedureRef,
+        ),
+        allocation.effect,
+      ],
+    }),
   };
 }
 

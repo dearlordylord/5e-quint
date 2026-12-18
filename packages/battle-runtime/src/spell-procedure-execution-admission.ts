@@ -299,6 +299,7 @@ export function spellProcedureExecution(
             { lifecycle: { kind: "originAttached" } },
             (originAttached) => ({
               ability: originAttached.ability,
+              casterBonusAction: originAttached.casterBonusAction,
               damage: originAttached.damage,
               dc: originAttached.dc,
               durationTicks: originAttached.durationTicks,

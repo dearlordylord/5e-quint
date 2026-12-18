@@ -1,6 +1,6 @@
 // -*- mode: Bluespec; -*-
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
-// UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-spirit-guardians-moving-emanation
+// UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
 
 // RAW trace:
 // - .references/srd-5.2.1/spells.md, "Spirit Guardians": "Protective spirits

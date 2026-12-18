@@ -418,11 +418,12 @@
     },
     "levelFourSpellBattleReadiness": {
       "denominator": 90,
-      "numerator": 90,
-      "percent": "100%",
+      "numerator": 88,
+      "percent": "97.8%",
       "rowsByStatus": {
-        "accepted-no-battle-effect": 86,
-        "accepted": 4
+        "accepted-no-battle-effect": 84,
+        "accepted": 4,
+        "partial-battle-runtime": 2
       }
     },
     "levelFiveSpellBattleReadiness": {
@@ -62503,7 +62504,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -62514,16 +62515,16 @@
         "state": "not-installed",
         "unitId": "conjure_woodland_beings"
       },
-      "unitProfileDisposition": "unsupported-profile",
+      "unitProfileDisposition": "profile-subset-supported",
       "finalDisposition": "catalog-only/dead-for-now",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future active self-Emanation area-hazard Spell Effect plus table/spatial membership and action-permission owner",
-        "reason": "A future owner must carry Concentration, moving Emanation identity, first-entry/end-turn trigger timing, once-per-turn per-creature save ledger, slot-scaled Force damage with half damage on success, and Bonus Action Disengage permission. Table/spatial ownership must supply Emanation movement/membership facts and avoid duplicating map or action-economy state inside the spell."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "shared table/spatial area geometry owner",
+        "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters."
       },
       "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "partial-battle-runtime"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_control_water",
@@ -63408,7 +63409,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -63419,16 +63420,16 @@
         "state": "not-installed",
         "unitId": "conjure_woodland_beings"
       },
-      "unitProfileDisposition": "unsupported-profile",
+      "unitProfileDisposition": "profile-subset-supported",
       "finalDisposition": "catalog-only/dead-for-now",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future active self-Emanation area-hazard Spell Effect plus table/spatial membership and action-permission owner",
-        "reason": "A future owner must carry Concentration, moving Emanation identity, first-entry/end-turn trigger timing, once-per-turn per-creature save ledger, slot-scaled Force damage with half damage on success, and Bonus Action Disengage permission. Table/spatial ownership must supply Emanation movement/membership facts and avoid duplicating map or action-economy state inside the spell."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "shared table/spatial area geometry owner",
+        "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters."
       },
       "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "partial-battle-runtime"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:ranger_spell_list_dominate_beast",

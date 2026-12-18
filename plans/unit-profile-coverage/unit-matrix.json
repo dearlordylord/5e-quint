@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 198,
-      "numerator": 193,
+      "denominator": 199,
+      "numerator": 194,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 198,
-      "numerator": 187,
-      "percent": "94.4%"
+      "denominator": 199,
+      "numerator": 188,
+      "percent": "94.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 244,
-      "numerator": 219,
+      "denominator": 245,
+      "numerator": 220,
       "percent": "89.8%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 244,
-      "numerator": 242,
+      "denominator": 245,
+      "numerator": 243,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.8%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 198,
-      "numerator": 193,
+      "denominator": 199,
+      "numerator": 194,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 198,
-      "numerator": 193,
+      "denominator": 199,
+      "numerator": 194,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
@@ -9289,6 +9289,38 @@
       ]
     },
     {
+      "id": "spell.invocation-conjure-woodland-beings-moving-emanation",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/resolution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a Concentration Spell Slot casting whose self-origin 10-foot Emanation moves with its caster and leaves no creature unaffected, and a Wisdom save for full or half Force damage the caster can force when the Emanation enters a creature's space, a creature enters it, or ends its turn there, once per turn, plus the caster's Bonus Action Disengage while the spell lasts. The table supplies the area identity, each save's trigger, and whether the caster forces the save by running it; battle doesn't measure the Emanation.",
+      "taskRefs": [
+        "GH695-SPIRIT-GUARDIANS-QNT",
+        "GH695-CONJURE-WOODLAND-BEINGS"
+      ],
+      "title": "Spell invocation creates a Conjure Woodland Beings Emanation that moves with its caster, resolves the once-per-turn Wisdom saves for Force damage the caster forces on table-triggered creatures, and grants the caster Disengage as a Bonus Action while it lasts",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts"
+        }
+      ]
+    },
+    {
       "id": "spell.invocation-aura-of-life-emanation-aura",
       "profileKind": "spell-invocation",
       "qntOwners": [
@@ -9357,13 +9389,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 244,
-        "numerator": 219,
+        "denominator": 245,
+        "numerator": 220,
         "percent": "89.8%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 244,
-        "numerator": 242,
+        "denominator": 245,
+        "numerator": 243,
         "percent": "99.2%"
       }
     },
@@ -13590,6 +13622,28 @@
           }
         ],
         "profileId": "spell.invocation-spirit-guardians-moving-emanation",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle movement, Stand/Drop Prone, Grapple/Escape/Release, and canonically projected Opportunity Attack frontier facts"
+          },
+          {
+            "obligationId": "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle moving Emanation leaves its caster and designated creatures unaffected, doubles what each foot moves costs the creatures reported in it, and resolves table-triggered once-per-turn Wisdom saves for full or half damage until Concentration ends"
+          }
+        ],
+        "profileId": "spell.invocation-conjure-woodland-beings-moving-emanation",
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
@@ -26553,9 +26607,10 @@
     },
     {
       "claimKind": "qnt-proof",
-      "note": "The focused Quint run-block examples give full damage on a failed save and half on a success, one save per creature per turn, none for the caster or a designated creature, an end-turn save only on the creature's own turn, 1d8 more per slot level, a doubled cost for each foot a reported member moves, so the movement it has left halves on entering, and one doubling from two castings of the spell.",
+      "note": "The focused Quint run-block examples give full damage on a failed save and half on a success, one save per creature per turn, none for the caster or a designated creature, an end-turn save only on the creature's own turn, 1d8 more per slot level, a doubled cost for each foot a reported member moves, so the movement it has left halves on entering, and one doubling from two castings of the spell. The same examples own the save ledger and save-for-half damage of the Conjure Woodland Beings Emanation, which designates no creatures and changes no Speed.",
       "profileIds": [
-        "spell.invocation-spirit-guardians-moving-emanation"
+        "spell.invocation-spirit-guardians-moving-emanation",
+        "spell.invocation-conjure-woodland-beings-moving-emanation"
       ],
       "taskId": "GH695-SPIRIT-GUARDIANS-QNT"
     },
@@ -26566,6 +26621,14 @@
         "spell.invocation-spirit-guardians-moving-emanation"
       ],
       "taskId": "GH695-SPIRIT-GUARDIANS"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Conjure Woodland Beings from its Surface record, cast it as a 10-foot moving Emanation with no damage type choice and no unaffected creatures, resolve the Wisdom save for full or half Force damage on each trigger once per turn when the table runs it, let a declined trigger leave a later one on the same turn, refuse it for the caster, scale the damage by slot, end it with Concentration, and let the caster take the Disengage action as a Bonus Action on each of its turns while the spell lasts.",
+      "profileIds": [
+        "spell.invocation-conjure-woodland-beings-moving-emanation"
+      ],
+      "taskId": "GH695-CONJURE-WOODLAND-BEINGS"
     },
     {
       "claimKind": "runtime-evidence",
@@ -61822,18 +61885,87 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation area-hazard Spell Effect plus table/spatial membership and action-permission owner",
-          "reason": "A future owner must carry Concentration, moving Emanation identity, first-entry/end-turn trigger timing, once-per-turn per-creature save ledger, slot-scaled Force damage with half damage on success, and Bonus Action Disengage permission. Table/spatial ownership must supply Emanation movement/membership facts and avoid duplicating map or action-economy state inside the spell."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime moving-Emanation owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the once-per-turn save ledger, save-for-half damage, the Bonus Action Disengage and Concentration cleanup. Where creatures are, which ones the Emanation enters or that enter it, and whether the caster forces each save remain table-reported facts."
         },
-        "reason": "Conjure Woodland Beings is an SRD level-4 Spell Definition whose local SRD text creates a self-origin 10-foot Emanation that triggers Wisdom save Force damage once per turn and grants Bonus Action Disengage. No promoted profile is claimed until a moving Emanation hazard and spell-granted action owner exists.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters."
+            },
+            "mechanic": "automatic Emanation geometry and trigger derivation as the caster and other creatures move"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-conjure-woodland-beings-moving-emanation"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Conjure Woodland Beings admission owner",
+          "reason": "Conjure Woodland Beings support is a spell-slot battle procedure with table-supplied area and trigger facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Conjure Woodland Beings Unit",
+          "caster-owned Concentration up to 10 minutes",
+          "a 10-foot Emanation that originates from the caster and moves with it, with the caster outside it",
+          "caller-supplied Emanation-enters-space, first-entry-on-a-turn and end-turn trigger facts are accepted as Wisdom Saving Throw command subjects with one once-per-turn save ledger; the caster forces a save by running it, and a trigger it declines leaves the creature's save for the turn unspent",
+          "failed saves take 5d8 Force damage and successful saves half",
+          "the damage increases by 1d8 for each slot level above 4",
+          "the caster can take the Disengage action as a Bonus Action on each of its turns, the casting turn included, while the spell lasts",
+          "Concentration and duration cleanup remove the Emanation and the Bonus Action Disengage"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CONJURE-WOODLAND-BEINGS"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-conjure-woodland-beings-moving-emanation",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/resolution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a Concentration Spell Slot casting whose self-origin 10-foot Emanation moves with its caster and leaves no creature unaffected, and a Wisdom save for full or half Force damage the caster can force when the Emanation enters a creature's space, a creature enters it, or ends its turn there, once per turn, plus the caster's Bonus Action Disengage while the spell lasts. The table supplies the area identity, each save's trigger, and whether the caster forces the save by running it; battle doesn't measure the Emanation.",
+          "taskRefs": [
+            "GH695-SPIRIT-GUARDIANS-QNT",
+            "GH695-CONJURE-WOODLAND-BEINGS"
+          ],
+          "title": "Spell invocation creates a Conjure Woodland Beings Emanation that moves with its caster, resolves the once-per-turn Wisdom saves for Force damage the caster forces on table-triggered creatures, and grants the caster Disengage as a Bonus Action while it lasts",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json",
       "unitId": "conjure_woodland_beings"
     },

@@ -365,6 +365,9 @@ import type {
   TemporaryAbilityCheckRollModeSelectedMode,
   SaveGatedDamageCastingTime,
   SpellEmanationAuraSpellProcedureExecution,
+  OriginAttachedPersistentAreaCasterBonusAction,
+  OriginAttachedPersistentAreaDamage,
+  OriginAttachedPersistentAreaLifecycle,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
   CantripSpellAccess,
@@ -439,6 +442,7 @@ import type {
   ControlledVerticalSuspensionActiveEffect,
   SpellObjectContactDamageActiveEffect,
   BattleTurnAnchor,
+  SpellBonusActionStandardAction,
   SpellMarkedDamageRider,
   SpellTurnEndDamage,
   SpellTurnStartDamage,
@@ -2977,6 +2981,10 @@ export type BattleCasterDesignatedSelfEmanationAreaChoice = Extract<
   BattleSpellAreaIdentityChoice,
   { readonly kind: "casterDesignatedSelfEmanationArea" }
 >;
+export type BattleSelfEmanationAreaChoice = Extract<
+  BattleSpellAreaIdentityChoice,
+  { readonly kind: "selfEmanationArea" }
+>;
 export type BattlePointOriginCubeAreaChoice = Extract<
   BattleSpellAreaIdentityChoice,
   { readonly kind: "pointOriginCubeArea" }
@@ -3023,6 +3031,12 @@ export type BattleSpellAreaIdentityChoice =
       readonly kind: "casterDesignatedSelfEmanationArea";
       readonly areaId: BattleAreaId;
       readonly unaffectedCreatureIds: readonly CombatantId[];
+    }
+  | {
+      // A self-origin Emanation whose caster designates no creature to be
+      // unaffected by it (Conjure Woodland Beings).
+      readonly kind: "selfEmanationArea";
+      readonly areaId: BattleAreaId;
     }
   | {
       readonly kind: "magicSuppressionSelfEmanation";
@@ -4396,11 +4410,8 @@ type SupportedSpellInvocationShape =
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "persistentAreaSaveDamage";
-      readonly lifecycle: {
-        readonly kind: "originAttached";
-        readonly unaffectedCreatures: "casterDesignatesAtCasting";
-        readonly speedRatio: { readonly numerator: 1; readonly denominator: 2 };
-      };
+      readonly lifecycle: OriginAttachedPersistentAreaLifecycle;
+      readonly casterBonusAction: OriginAttachedPersistentAreaCasterBonusAction;
       readonly spell: BattleSpellAdmissionSource;
       readonly ability: Extract<Ability, "wis">;
       readonly dc: DcSource;
@@ -4410,13 +4421,7 @@ type SupportedSpellInvocationShape =
       >;
       readonly durationTicks: ElapsedTimeTicks;
       readonly rangeFeet: MovementFeet;
-      readonly damage: {
-        readonly expr: DiceExpr;
-        readonly damageTypeChoices: readonly [
-          Extract<DamageType, "radiant">,
-          Extract<DamageType, "necrotic">,
-        ];
-      };
+      readonly damage: OriginAttachedPersistentAreaDamage;
     }
   | {
       readonly access: LeveledSpellAccess;
@@ -4615,8 +4620,11 @@ type SupportedSpellInvocationShape =
       readonly spell: BattleSpellAdmissionSource;
       readonly actionCost: "bonusAction";
       readonly activeEffect: BattleSpellActiveEffectTemplate<
-        Extract<BattleActiveEffect, { readonly kind: "spellDashBonusAction" }>
-      >;
+        Extract<
+          BattleActiveEffect,
+          { readonly kind: "spellBonusActionStandardAction" }
+        >
+      > & { readonly action: "dash" };
     }
   | {
       readonly access: LeveledSpellAccess;
@@ -7237,7 +7245,7 @@ export type BattleOriginAttachedPersistentAreaSaveDamageRollHole = Extract<
   readonly persistentAreaSaveDamage: BattleOriginAttachedPersistentAreaSaveDamageFacts & {
     readonly damage: {
       readonly expr: DiceExpr;
-      readonly damageType: Extract<DamageType, "radiant" | "necrotic">;
+      readonly damageType: DamageType;
     };
   };
   readonly critical: false;
@@ -9529,10 +9537,9 @@ type BonusActionStandardActionAdmissionFacts =
     }
   | {
       readonly admissionKind: "bonusActionStandardAction";
-      readonly subject: Extract<
-        BonusActionStandardActionSubject,
-        { readonly action: "dash" }
-      >;
+      readonly subject: BonusActionStandardActionSubject & {
+        readonly action: SpellBonusActionStandardAction;
+      };
       readonly bonusActionStandardActionAdmission: {
         readonly actor: CharacterBattleCreatureState;
         readonly procedure: { readonly kind: "grantedAlternateActionCost" };

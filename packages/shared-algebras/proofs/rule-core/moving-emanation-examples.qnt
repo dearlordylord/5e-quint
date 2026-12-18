@@ -1,5 +1,5 @@
 // -*- mode: Bluespec; -*-
-// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof spell.invocation-spirit-guardians-moving-emanation
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
 
 module movingEmanationExamples {
   import movingEmanation.* from "./moving-emanation"

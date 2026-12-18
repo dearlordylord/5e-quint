@@ -1,3 +1,4 @@
+import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
 import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // Spell hole construction, fill validation, and damage application extracted from spells-holes-fills.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-self-transformation-mode
@@ -442,24 +443,47 @@ export type SpellDamageTypeChoiceProcedure =
         readonly procedure: (typeof SPELL_DAMAGE_TYPE_CHOICE_PROCEDURES)[number];
       }
     >
-  | Extract<
+  | (Extract<
       RuntimeSpellProcedure,
       {
         readonly procedure: "persistentAreaSaveDamage";
         readonly lifecycle: { readonly kind: "originAttached" };
       }
-    >;
+    > & {
+      readonly damage: Extract<
+        OriginAttachedPersistentAreaDamage,
+        { readonly kind: "castingChoice" }
+      >;
+    });
 
 const spellDamageTypeChoiceProcedures: ReadonlySet<string> = new Set(
   SPELL_DAMAGE_TYPE_CHOICE_PROCEDURES,
 );
+
+function isOriginAttachedPersistentAreaInvocation(
+  invocation: Extract<
+    RuntimeSpellProcedure,
+    { readonly procedure: "persistentAreaSaveDamage" }
+  >,
+): invocation is Extract<
+  RuntimeSpellProcedure,
+  {
+    readonly procedure: "persistentAreaSaveDamage";
+    readonly lifecycle: { readonly kind: "originAttached" };
+  }
+> {
+  return invocation.lifecycle.kind === "originAttached";
+}
 
 /** Whether the spell's caster picks a damage type at casting. */
 export function offersSpellDamageTypeChoice(
   invocation: RuntimeSpellProcedure,
 ): invocation is SpellDamageTypeChoiceProcedure {
   if (invocation.procedure === "persistentAreaSaveDamage")
-    return invocation.lifecycle.kind === "originAttached";
+    return (
+      isOriginAttachedPersistentAreaInvocation(invocation) &&
+      invocation.damage.kind === "castingChoice"
+    );
   if (invocation.procedure === "spellAttackDamage")
     return invocation.damage.kind === "spellAttackDamageTypeChoice";
   return spellDamageTypeChoiceProcedures.has(invocation.procedure);

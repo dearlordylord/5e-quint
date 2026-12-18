@@ -588,7 +588,9 @@ export type GrantedAlternateActionCostSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
     readonly actionCost: "magicAction" | "bonusAction";
-    readonly activeEffect: SpellActiveEffectTemplate<"spellDashBonusAction">;
+    readonly activeEffect: SpellActiveEffectTemplate<"spellBonusActionStandardAction"> & {
+      readonly action: "dash";
+    };
     readonly procedure: "grantedAlternateActionCost";
     readonly resource: LeveledSpellInvocationResource;
   };
@@ -828,24 +830,13 @@ export type OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly ability: "wis";
     readonly access: LeveledSpellAccess;
-    readonly damage: {
-      readonly expr: DiceExpr;
-      readonly damageTypeChoices: readonly [
-        Extract<DamageType, "radiant">,
-        Extract<DamageType, "necrotic">,
-      ];
-    };
+    readonly damage: OriginAttachedPersistentAreaDamage;
     readonly dc: DcSource;
     readonly durationTicks: ElapsedTimeTicks;
     readonly procedure: "persistentAreaSaveDamage";
-    readonly lifecycle: {
-      readonly kind: "originAttached";
-      readonly unaffectedCreatures: "casterDesignatesAtCasting";
-      readonly speedRatio: {
-        readonly numerator: 1;
-        readonly denominator: 2;
-      };
-    };
+    readonly lifecycle: OriginAttachedPersistentAreaLifecycle;
+    /** A standard action the caster can take as a Bonus Action while the spell lasts. */
+    readonly casterBonusAction: OriginAttachedPersistentAreaCasterBonusAction;
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
     readonly targeting: {
@@ -855,6 +846,47 @@ export type OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution =
     /** The spell, for "Combining Spell Effects" with its halved Speed. */
     readonly spellCombiningKey: SpellCombiningKey;
   };
+
+/**
+ * A moving Emanation's save damage: the caster picks its type at casting
+ * (Spirit Guardians), or the spell fixes it (Conjure Woodland Beings).
+ */
+export type OriginAttachedPersistentAreaDamage =
+  | {
+      readonly kind: "castingChoice";
+      readonly expr: DiceExpr;
+      readonly damageTypeChoices: readonly [
+        Extract<DamageType, "radiant">,
+        Extract<DamageType, "necrotic">,
+      ];
+    }
+  | {
+      readonly kind: "fixed";
+      readonly expr: DiceExpr;
+      readonly damageType: DamageType;
+    };
+
+/**
+ * How a moving Emanation treats the creatures in it: whether the caster
+ * designates creatures it leaves unaffected at casting, and whether the
+ * others' Speed is halved in it.
+ */
+export type OriginAttachedPersistentAreaLifecycle = {
+  readonly kind: "originAttached";
+  readonly unaffectedCreatures: "casterDesignatesAtCasting" | "noneDesignated";
+  readonly memberSpeed:
+    | {
+        readonly kind: "ratio";
+        readonly numerator: 1;
+        readonly denominator: 2;
+      }
+    | { readonly kind: "unchanged" };
+};
+
+/** The standard action, if any, a moving Emanation lets its caster take as a Bonus Action. */
+export type OriginAttachedPersistentAreaCasterBonusAction =
+  | { readonly kind: "none" }
+  | { readonly kind: "standardAction"; readonly action: "disengage" };
 
 export type FixedCostMovementReplacementSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {

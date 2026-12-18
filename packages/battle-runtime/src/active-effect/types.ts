@@ -331,6 +331,13 @@ export type SpatialMeleeSpellAttackProxyActiveEffect = BattleSpellEffectBase &
     readonly startedOn: BattleTurnAnchor;
     readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
   };
+/** The standard actions a spell can let its caster take as a Bonus Action while it lasts. */
+export const SPELL_BONUS_ACTION_STANDARD_ACTIONS = [
+  "dash",
+  "disengage",
+] as const;
+export type SpellBonusActionStandardAction =
+  (typeof SPELL_BONUS_ACTION_STANDARD_ACTIONS)[number];
 /* v8 ignore start -- @preserve -- This canonical value exists only to derive SpellTurnStartDamageAndSaveSource; production code consumes the derived type and has no runtime array consumer. */
 export const SPELL_TURN_START_DAMAGE_AND_SAVE_SOURCES = [
   "afterHitTimedDamageAndSave",
@@ -717,15 +724,16 @@ export type BattleActiveEffect = (
       BattleReplayAddressableEffect & {
         readonly kind: "persistentAreaSaveDamage";
         // The area is an Emanation that moves with its caster (Spirit
-        // Guardians); the caster designated the unaffected creatures and the
-        // damage type at casting.
+        // Guardians, Conjure Woodland Beings), with the creatures the caster
+        // designated unaffected at casting (none for a spell that has no
+        // designation) and its damage type, picked at casting or the spell's.
         readonly lifecycle: "originAttached";
         /** The turn the spell was cast on: with its procedure, its casting. */
         readonly castOn: BattleTurnAnchor;
         readonly areaId: BattleAreaId;
         readonly savedThisTurn: readonly CombatantId[];
         readonly unaffectedCreatureIds: readonly CombatantId[];
-        readonly damageType: Extract<DamageType, "radiant" | "necrotic">;
+        readonly damageType: DamageType;
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       })
   | (BattleSpellEffectBase & {
@@ -1021,7 +1029,9 @@ export type BattleActiveEffect = (
       })
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
-        readonly kind: "spellDashBonusAction";
+        readonly kind: "spellBonusActionStandardAction";
+        /** The standard action the spell lets its caster take as a Bonus Action. */
+        readonly action: SpellBonusActionStandardAction;
         readonly expiresAt: Extract<
           BattleActiveEffectExpiration,
           { readonly kind: "concentration" }
@@ -1169,7 +1179,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellCreatedHeldObject",
   "spellCreatureSizeChange",
   "spellDamageReduction",
-  "spellDashBonusAction",
+  "spellBonusActionStandardAction",
   "spellEndTargetState",
   "spellGrantedActionResource",
   "controlledVerticalSuspension",

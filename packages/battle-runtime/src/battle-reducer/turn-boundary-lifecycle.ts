@@ -2104,7 +2104,10 @@ type AbilityD20TestRollModeEndTurnSaveEffect = Extract<
 type DurationActiveEffect = Extract<
   Exclude<
     BattleActiveEffect,
-    | Extract<BattleActiveEffect, { readonly kind: "spellDashBonusAction" }>
+    | Extract<
+        BattleActiveEffect,
+        { readonly kind: "spellBonusActionStandardAction" }
+      >
     | Extract<
         BattleActiveEffect,
         { readonly kind: "compelledNextTurnBehavior" }

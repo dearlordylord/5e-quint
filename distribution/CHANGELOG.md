@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: Conjure Woodland Beings. The spell is supported in battle as a
+  moving Emanation like Spirit Guardians. Its record now lists its three save
+  triggers with `saveApplication = caster_may_force_target_save`, and a
+  fourth operation that lets the caster take the Disengage action as a Bonus
+  Action while the spell lasts. The cast takes a `selfEmanationArea` area
+  fill and no damage type; the table runs `persistentAreaSaveDamageSave` for
+  each save the caster forces, once per creature per turn, for 5d8 Force
+  damage (1d8 more per slot level above 4), half on a success. The
+  `spellDashBonusAction` active effect is now `spellBonusActionStandardAction`
+  with an `action` of `dash` or `disengage`, and a `bonusActionStandardAction`
+  Disengage subject can carry the `sourceEffectRef` of that effect. The
+  moving Emanation's invocation now carries its `lifecycle`
+  (`unaffectedCreatures`, `memberSpeed`), its `damage` (a casting choice or
+  a fixed type) and its `casterBonusAction`, and its damage roll hole's
+  `damageType` is any damage type.
+
 - Holy Aura. The spell joins the SRD unit catalog and is supported in battle
   as a `spellEmanationAura` like Aura of Life. The creatures the table
   reports in it with `reportEmanationAuraMembers` are the ones the caster

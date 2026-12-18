@@ -1,4 +1,4 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 import { spellFillSetTargetSelection } from "./spells-resolve-fill-set.ts";
 import * as Result from "effect/Result";
@@ -20,6 +20,7 @@ import * as Result from "effect/Result";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE
 import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
+import type { DamageType } from "@dnd/shared/types";
 import { bindStoredSpellProcedureExecutionFacts } from "../character-execution-queries.ts";
 import type { SpellProcedureExecution } from "../character-execution.ts";
 import type {
@@ -27,6 +28,8 @@ import type {
   BonusActionSpellBattleResolutionInput,
   BattleMagicalDarknessAreaChoice,
   BattleCasterDesignatedSelfEmanationAreaChoice,
+  BattleDamageTypeChoiceHole,
+  BattleSelfEmanationAreaChoice,
   BattleExecutableSpellInvocation,
   BattleOriginAttachedPersistentAreaSaveDamageInvocation,
   BattleSpellAreaIdentityChoice,
@@ -966,6 +969,82 @@ function parsedCasterDesignatedSelfEmanation(
       };
 }
 
+// The caster's self-Emanation, when its fill names the area and, for a spell
+// whose caster designates unaffected creatures, each one once among the
+// battle's other creatures.
+function parsedOriginAttachedSelfEmanation(
+  state: BattleState,
+  actorId: CombatantId,
+  area: NonNullable<
+    Extract<SpellFillSet, { readonly tag: "ok" }>["areaChoice"]
+  >,
+  unaffectedCreatures: BattleOriginAttachedPersistentAreaSaveDamageInvocation["lifecycle"]["unaffectedCreatures"],
+):
+  | {
+      readonly tag: "ok";
+      readonly area:
+        | BattleCasterDesignatedSelfEmanationAreaChoice
+        | BattleSelfEmanationAreaChoice;
+    }
+  | { readonly tag: "invalid"; readonly message: string } {
+  return Match.value(unaffectedCreatures).pipe(
+    Match.when("casterDesignatesAtCasting", () =>
+      parsedCasterDesignatedSelfEmanation(state, actorId, area),
+    ),
+    Match.when("noneDesignated", () =>
+      area.kind === "selfEmanationArea" && area.areaId.length > 0
+        ? { tag: "ok" as const, area }
+        : {
+            tag: "invalid" as const,
+            message: "A moving Emanation uses one self-Emanation area fill.",
+          },
+    ),
+    Match.exhaustive,
+  );
+}
+
+// The damage type the casting deals: the one the caster picked, when the
+// spell offers a choice, or the spell's own. Undefined when a pick is still
+// needed.
+function originAttachedCastDamageType(
+  invocation: BattleOriginAttachedPersistentAreaSaveDamageInvocation,
+  damageTypeChoice: Extract<
+    SpellFillSet,
+    { readonly tag: "ok" }
+  >["damageTypeChoice"],
+):
+  | { readonly tag: "ok"; readonly damageType: DamageType }
+  | { readonly tag: "needsChoice"; readonly hole: BattleDamageTypeChoiceHole }
+  | { readonly tag: "invalid"; readonly message: string } {
+  return Match.value(invocation.damage).pipe(
+    Match.when({ kind: "fixed" }, ({ damageType }) =>
+      damageTypeChoice === undefined
+        ? { tag: "ok" as const, damageType }
+        : {
+            tag: "invalid" as const,
+            message: "The spell's damage type is fixed.",
+          },
+    ),
+    Match.when({ kind: "castingChoice" }, (damage) => {
+      if (damageTypeChoice === undefined)
+        return {
+          tag: "needsChoice" as const,
+          hole: spellDamageTypeChoiceHole({ ...invocation, damage }),
+        };
+      const damageType = damage.damageTypeChoices.find(
+        (choice) => choice === damageTypeChoice.value,
+      );
+      return damageType === undefined
+        ? {
+            tag: "invalid" as const,
+            message: "The damage type must be one the spell offers.",
+          }
+        : { tag: "ok" as const, damageType };
+    }),
+    Match.exhaustive,
+  );
+}
+
 export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -975,7 +1054,7 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
 }): BattleResolutionResult {
   const { state } = input.input;
-  const { areaChoice, damageTypeChoice } = input.fillSet;
+  const { areaChoice } = input.fillSet;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     areaOngoingSpellFillSetHasUnrelatedFills({
@@ -990,35 +1069,29 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
+  const damageType = originAttachedCastDamageType(
+    input.invocation,
+    input.fillSet.damageTypeChoice,
+  );
   if (areaChoice === undefined) {
     return needsHolesResult(state, input.input.subject, [
       spellAreaChoiceHole(input.invocation),
-      ...(damageTypeChoice === undefined
-        ? [spellDamageTypeChoiceHole(input.invocation)]
-        : []),
+      ...(damageType.tag === "needsChoice" ? [damageType.hole] : []),
     ]);
   }
-  if (damageTypeChoice === undefined) {
-    return needsHolesResult(state, input.input.subject, [
-      spellDamageTypeChoiceHole(input.invocation),
-    ]);
+  if (damageType.tag === "needsChoice") {
+    return needsHolesResult(state, input.input.subject, [damageType.hole]);
   }
-  const area = parsedCasterDesignatedSelfEmanation(
+  if (damageType.tag === "invalid")
+    return invalidResult(state, "invalidFill", damageType.message);
+  const area = parsedOriginAttachedSelfEmanation(
     state,
     input.actorId,
     areaChoice,
+    input.invocation.lifecycle.unaffectedCreatures,
   );
   if (area.tag === "invalid")
     return invalidResult(state, "invalidFill", area.message);
-  const damageType = input.invocation.damage.damageTypeChoices.find(
-    (choice) => choice === damageTypeChoice.value,
-  );
-  if (damageType === undefined)
-    return invalidResult(
-      state,
-      "invalidFill",
-      "The damage type must be one the spell offers.",
-    );
   return resolveAreaOngoingSpellEffect({
     state,
     actorId: input.actorId,
@@ -1029,7 +1102,7 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
         state: next,
         actorId: input.actorId,
         area: area.area,
-        damageType,
+        damageType: damageType.damageType,
         invocation: input.invocation,
       }),
   });

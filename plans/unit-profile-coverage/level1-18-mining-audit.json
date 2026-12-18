@@ -55,9 +55,10 @@
     },
     "rowsByBattleReadinessStatus": {
       "accepted": 687,
-      "accepted-no-battle-effect": 563,
+      "accepted-no-battle-effect": 561,
       "battle-runtime-required": 82,
-      "owner-evidence-required": 131
+      "owner-evidence-required": 131,
+      "partial-battle-runtime": 2
     },
     "rowsByCatalogAdmission": {
       "installed": 1162,
@@ -130,9 +131,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 221,
-      "profile-subset-supported": 156,
+      "profile-subset-supported": 158,
       "supported-profile": 404,
-      "unsupported-profile": 682
+      "unsupported-profile": 680
     }
   },
   "rows": [
@@ -58009,13 +58010,13 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation area-hazard Spell Effect plus table/spatial membership and action-permission owner",
-          "reason": "A future owner must carry Concentration, moving Emanation identity, first-entry/end-turn trigger timing, once-per-turn per-creature save ledger, slot-scaled Force damage with half damage on success, and Bonus Action Disengage permission. Table/spatial ownership must supply Emanation movement/membership facts and avoid duplicating map or action-economy state inside the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -58024,7 +58025,7 @@
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -58995,13 +58996,13 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation area-hazard Spell Effect plus table/spatial membership and action-permission owner",
-          "reason": "A future owner must carry Concentration, moving Emanation identity, first-entry/end-turn trigger timing, once-per-turn per-creature save ledger, slot-scaled Force damage with half damage on success, and Bonus Action Disengage permission. Table/spatial ownership must supply Emanation movement/membership facts and avoid duplicating map or action-economy state inside the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -59010,7 +59011,7 @@
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -80404,13 +80405,13 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation area-hazard Spell Effect plus table/spatial membership and action-permission owner",
-          "reason": "A future owner must carry Concentration, moving Emanation identity, first-entry/end-turn trigger timing, once-per-turn per-creature save ledger, slot-scaled Force damage with half damage on success, and Bonus Action Disengage permission. Table/spatial ownership must supply Emanation movement/membership facts and avoid duplicating map or action-economy state inside the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -80419,7 +80420,7 @@
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

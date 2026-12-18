@@ -1514,22 +1514,23 @@
         "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
       },
       "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime"
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must carry Concentration, moving Emanation identity, first-entry/end-turn trigger timing, once-per-turn per-creature save ledger, slot-scaled Force damage with half damage on success, and Bonus Action Disengage permission. Table/spatial ownership must supply Emanation movement/membership facts and avoid duplicating map or action-economy state inside the spell.",
+      "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Conjure Woodland Beings admission owner",
+        "reason": "Conjure Woodland Beings support is a spell-slot battle procedure with table-supplied area and trigger facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "partial-battle-runtime",
           "catalogAdmissionState": "not-installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Conjure Woodland Beings",
@@ -1542,10 +1543,10 @@
             "lineStart": 4046,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "partial-battle-runtime",
           "catalogAdmissionState": "not-installed",
           "category": "spell Unit pressure",
           "concept": "Ranger spell list Conjure Woodland Beings",
@@ -1558,10 +1559,10 @@
             "lineStart": 6750,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-outside-battle-runtime-boundary",
+      "status": "closed-runtime-detached-table-adjudication",
       "strictTargetClosed": true,
       "unitId": "conjure_woodland_beings"
     },
@@ -8214,7 +8215,7 @@
       ]
     },
     {
-      "count": 63,
+      "count": 64,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -8229,6 +8230,7 @@
         "clairvoyance",
         "comprehend_languages",
         "confusion",
+        "conjure_woodland_beings",
         "control_water",
         "darkness",
         "darkvision",
@@ -8284,7 +8286,7 @@
       ]
     },
     {
-      "count": 38,
+      "count": 37,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -8297,7 +8299,6 @@
         "charm_monster",
         "compulsion",
         "conjure_minor_elementals",
-        "conjure_woodland_beings",
         "continual_flame",
         "create_food_and_water",
         "daylight",
@@ -8378,12 +8379,13 @@
   "metrics": {
     "productReadiness": {
       "denominator": 930,
-      "numerator": 928,
-      "percent": "99.8%",
+      "numerator": 926,
+      "percent": "99.6%",
       "rowsByStatus": {
         "accepted": 545,
-        "accepted-no-battle-effect": 383,
-        "owner-evidence-required": 2
+        "accepted-no-battle-effect": 381,
+        "owner-evidence-required": 2,
+        "partial-battle-runtime": 2
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -18934,17 +18936,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 234,
-      "numerator": 234,
+      "denominator": 235,
+      "numerator": 235,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 31,
+      "not-applicable": 32,
       "witness-present": 203
     },
     "rowsByStatus": {
-      "not-applicable": 31,
-      "not-required": 89,
+      "not-applicable": 32,
+      "not-required": 88,
       "witness-present": 203
     }
   },
@@ -20661,17 +20663,17 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 353,
     "groupsByClaimTag": {
-      "profile-subset-supported": 30,
+      "profile-subset-supported": 31,
       "supported-profile": 204,
-      "unsupported-profile": 89
+      "unsupported-profile": 88
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 38,
-      "closed-runtime-detached-table-adjudication": 63,
+      "closed-outside-battle-runtime-boundary": 37,
+      "closed-runtime-detached-table-adjudication": 64,
       "supported-profile": 204
     },
     "nonSupportedFrontier": 119,

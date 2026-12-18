@@ -55,10 +55,106 @@
           },
           "onSuccess": {
             "kind": "half_damage"
+          },
+          "saveApplication": {
+            "kind": "caster_may_force_target_save"
+          }
+        },
+        "trigger": {
+          "kind": "on_area_moves_into_creature_space"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn",
+          "limitGroup": "conjure_woodland_beings_save_per_turn"
+        }
+      },
+      {
+        "effect": {
+          "ability": "wis",
+          "dc": {
+            "kind": "caster_spell_save_dc"
+          },
+          "kind": "save_gate",
+          "onFail": {
+            "amount": {
+              "axis": "slot",
+              "base": {
+                "dice": 5,
+                "dieSize": 8
+              },
+              "kind": "linear_per_level",
+              "perLevel": {
+                "dice": 1
+              },
+              "startingAtLevel": 5
+            },
+            "damageType": "force",
+            "kind": "damage"
+          },
+          "onSuccess": {
+            "kind": "half_damage"
+          },
+          "saveApplication": {
+            "kind": "caster_may_force_target_save"
           }
         },
         "trigger": {
           "kind": "on_creature_enters_area"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn",
+          "limitGroup": "conjure_woodland_beings_save_per_turn"
+        }
+      },
+      {
+        "effect": {
+          "ability": "wis",
+          "dc": {
+            "kind": "caster_spell_save_dc"
+          },
+          "kind": "save_gate",
+          "onFail": {
+            "amount": {
+              "axis": "slot",
+              "base": {
+                "dice": 5,
+                "dieSize": 8
+              },
+              "kind": "linear_per_level",
+              "perLevel": {
+                "dice": 1
+              },
+              "startingAtLevel": 5
+            },
+            "damageType": "force",
+            "kind": "damage"
+          },
+          "onSuccess": {
+            "kind": "half_damage"
+          },
+          "saveApplication": {
+            "kind": "caster_may_force_target_save"
+          }
+        },
+        "trigger": {
+          "kind": "on_creature_ends_turn_in_area"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn",
+          "limitGroup": "conjure_woodland_beings_save_per_turn"
+        }
+      },
+      {
+        "effect": {
+          "action": "disengage",
+          "cost": "included_in_effect",
+          "kind": "take_standard_action"
+        },
+        "trigger": {
+          "cost": {
+            "kind": "bonus_action"
+          },
+          "kind": "on_caster_spends_action"
         }
       }
     ],

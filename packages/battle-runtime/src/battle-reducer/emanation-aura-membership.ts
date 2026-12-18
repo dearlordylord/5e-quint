@@ -184,6 +184,8 @@ function slowingSpellEmanationAuraOf(
   if (effect.lifecycle !== "originAttached") return [];
   const bound = boundPersistentAreaSaveDamageEffect(creature, effect);
   if (bound?.kind !== "originAttached") return [];
+  const memberSpeed = bound.facts.lifecycle.memberSpeed;
+  if (memberSpeed.kind === "unchanged") return [];
   return [
     {
       originId: creature.combatantId,
@@ -197,9 +199,7 @@ function slowingSpellEmanationAuraOf(
       memberGrants: [
         {
           kind: "movementCostMultiplier" as const,
-          multiplier:
-            bound.facts.lifecycle.speedRatio.denominator /
-            bound.facts.lifecycle.speedRatio.numerator,
+          multiplier: memberSpeed.denominator / memberSpeed.numerator,
           spellCombiningKey: bound.facts.spellCombiningKey,
         },
       ],

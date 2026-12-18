@@ -4,9 +4,11 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ORDINARY_OBJECT_PROCEDURE BATTLE.DAMAGE.OBJECT_DAMAGE_TRANSITION
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.DIE_MINIMUM
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hide-action-obscurement-permission
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import type { EscapableConditionEffect } from "./spell-condition-effects-helpers.ts";
+import type { SpellBonusActionStandardAction } from "../active-effect/types.ts";
 import {
   abilityCheckRoll,
   type SkillAbilityCheckContext,
@@ -751,9 +753,6 @@ export function bonusActionStandardActionActs(
         if (!alternateActionCostActionAvailable(state, actorId, action)) {
           return [];
         }
-        if (entry.source.kind === "spellEffect" && action !== "dash") {
-          return [];
-        }
         const speedKinds =
           action === "dash"
             ? representedMovementSpeedKinds(state, actor)
@@ -766,14 +765,11 @@ export function bonusActionStandardActionActs(
           if (entry.source.kind === "spellEffect") {
             return {
               ...execution,
-              subject: {
-                tag: "bonusActionStandardAction",
+              subject: spellEffectBonusActionStandardActionSubject(
                 actorId,
-                procedureRef: entry.source.procedureRef,
-                sourceEffectRef: entry.source.effectRef,
-                action: "dash",
+                entry.source,
                 speedKind,
-              },
+              ),
             };
           }
           if (action === "dash") {
@@ -814,6 +810,34 @@ export function bonusActionStandardActionActs(
   return [...alternateCostActs, ...dashTemporaryHitPointActs];
 }
 
+/** A spell effect that lets its caster take one standard action as a Bonus Action. */
+type SpellEffectBonusActionStandardActionSource = {
+  readonly kind: "spellEffect";
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly effectRef: BattleEffectExecutionRef;
+  readonly action: SpellBonusActionStandardAction;
+};
+
+// The Bonus Action subject for the standard action a spell effect grants: Dash
+// names the Speed it adds movement for.
+function spellEffectBonusActionStandardActionSubject(
+  actorId: CombatantId,
+  source: SpellEffectBonusActionStandardActionSource,
+  speedKind: BattleMovementSpeedKind,
+): BattleActDiscoveryCandidate["subject"] {
+  const fields = {
+    tag: "bonusActionStandardAction" as const,
+    actorId,
+    procedureRef: source.procedureRef,
+    sourceEffectRef: source.effectRef,
+  };
+  return Match.value(source.action).pipe(
+    Match.when("dash", (action) => ({ ...fields, action, speedKind })),
+    Match.when("disengage", (action) => ({ ...fields, action })),
+    Match.exhaustive,
+  );
+}
+
 export function alternateActionCostProfilesForActor(
   combatant: BattleCreatureState | undefined,
 ): readonly {
@@ -822,11 +846,7 @@ export function alternateActionCostProfilesForActor(
         readonly kind: "procedure";
         readonly procedureRef: BattleProcedureExecutionRef;
       }
-    | {
-        readonly kind: "spellEffect";
-        readonly procedureRef: BattleProcedureExecutionRef;
-        readonly effectRef: BattleEffectExecutionRef;
-      };
+    | SpellEffectBonusActionStandardActionSource;
   readonly profile: Extract<
     UnitSupportProcedureExecution,
     { readonly kind: "alternateActionCost" }
@@ -853,19 +873,20 @@ export function alternateActionCostProfilesForActor(
         : [];
     });
   const spellEffectProfiles = combatant.activeEffects.flatMap((effect) =>
-    effect.kind === "spellDashBonusAction"
+    effect.kind === "spellBonusActionStandardAction"
       ? [
           {
             source: {
               kind: "spellEffect" as const,
               procedureRef: effect.sourceProcedureRef,
               effectRef: effect.effectRef,
+              action: effect.action,
             },
             profile: {
               kind: "alternateActionCost" as const,
               from: {
                 kind: "standardAction" as const,
-                actions: ["dash"] as const,
+                actions: [effect.action] as const,
               },
               to: { kind: "bonusAction" as const },
             },
