@@ -36693,6 +36693,107 @@
               "section": "spells.md#Aura of Life"
             },
             "rulesExcerpt": "## Spell Descriptions\n#### Aura of Life\n\n_Level 4 Abjuration (Cleric, Paladin)_\n\n**Casting Time:** Action\n**Range:** Self\n**Components:** V\n**Duration:** Concentration, up to 10 minutes\n\nAn aura radiates from you in a 30-foot Emanation for the duration. While in the aura, you and your allies have Resistance to Necrotic damage, and your Hit Point maximums can't be reduced. If an ally with 0 Hit Points starts its turn in the aura, that ally regains 1 Hit Point."
+          },
+          {
+            "id": "holy_aura",
+            "name": "Holy Aura",
+            "kind": "spell",
+            "mechanics": {
+              "level": 8,
+              "school": "abjuration",
+              "range": {
+                "kind": "self"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a reliquary",
+                "materialCostGp": 1000
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "hole",
+                "holeId": "holy_aura_chosen_creatures",
+                "value": {
+                  "kind": "area",
+                  "shape": {
+                    "kind": "emanation",
+                    "radiusFeet": 30
+                  },
+                  "origin": {
+                    "kind": "self"
+                  }
+                },
+                "label": "chosen creatures in aura"
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "modify_roll_advantage",
+                    "mode": "advantage",
+                    "on": [
+                      "saving_throw"
+                    ]
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "modify_roll_advantage",
+                    "mode": "disadvantage",
+                    "affects": "rolls_against_self",
+                    "on": [
+                      "attack_roll"
+                    ]
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_attached_hit_by_attack_roll",
+                    "attackKind": "melee",
+                    "attackerTypeFilter": [
+                      "fiend",
+                      "undead"
+                    ]
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "con",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "apply_condition",
+                      "condition": "blinded",
+                      "duration": "end_of_next_turn"
+                    },
+                    "onSuccess": {
+                      "kind": "none"
+                    }
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Holy Aura"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Holy Aura\n\n_Level 8 Abjuration (Cleric)_\n\n**Casting Time:** Action\n**Range:** Self\n**Components:** V, S, M (a reliquary worth 1,000+ GP)\n**Duration:** Concentration, up to 1 minute\n\nFor the duration, you emit an aura in a 30-foot Emanation. While in the aura, creatures of your choice have Advantage on all saving throws, and other creatures have Disadvantage on attack rolls against them. In addition, when a Fiend or an Undead hits an affected creature with a melee attack roll, the attacker must succeed on a Constitution saving throw or have the Blinded condition until the end of its next turn."
           }
         ],
         "statBlocks": [

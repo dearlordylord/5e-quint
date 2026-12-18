@@ -31,8 +31,8 @@
       "spell-level-9": 38
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-authored-review-required": 29,
-      "catalog-installed-owner-evidence-present": 55,
+      "catalog-authored-review-required": 28,
+      "catalog-installed-owner-evidence-present": 56,
       "catalog-only/dead-for-now": 68,
       "missing-authored-record": 38,
       "missing-authored-runtime-closed": 8
@@ -53,14 +53,14 @@
       "spell-level": 878
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 683,
+      "accepted": 684,
       "accepted-no-battle-effect": 552,
       "battle-runtime-required": 82,
-      "owner-evidence-required": 124
+      "owner-evidence-required": 123
     },
     "rowsByCatalogAdmission": {
-      "installed": 1146,
-      "not-installed": 295
+      "installed": 1147,
+      "not-installed": 294
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 292,
@@ -74,8 +74,8 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-authored-review-required": 64,
-      "catalog-installed-owner-evidence-present": 687,
+      "catalog-authored-review-required": 63,
+      "catalog-installed-owner-evidence-present": 688,
       "catalog-installed-owner-evidence-required": 3,
       "catalog-only/dead-for-now": 333,
       "class-progression-follow-up-required": 57,
@@ -127,8 +127,8 @@
       "subclass-spell-access": 5
     },
     "rowsByUnitProfileDisposition": {
-      "not-recorded": 214,
-      "profile-subset-supported": 153,
+      "not-recorded": 213,
+      "profile-subset-supported": 154,
       "supported-profile": 403,
       "unsupported-profile": 671
     }
@@ -71923,18 +71923,23 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; future battle-runtime melee-hit triggered saving throw owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; The profile parses the rider as a member grant, but no attack hit stage runs it yet.",
+          "source": "deferred-mechanics",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "holy_aura"
         },
-        "finalDisposition": "catalog-authored-review-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "profile-subset-supported",
+          "state": "recorded"
         }
       }
     },
@@ -86555,18 +86560,23 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "owner-evidence-required"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "state": "not-recorded"
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; future battle-runtime melee-hit triggered saving throw owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; The profile parses the rider as a member grant, but no attack hit stage runs it yet.",
+          "source": "deferred-mechanics",
+          "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "holy_aura"
         },
-        "finalDisposition": "catalog-authored-review-required",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "state": "not-recorded"
+          "disposition": "profile-subset-supported",
+          "state": "recorded"
         }
       }
     },

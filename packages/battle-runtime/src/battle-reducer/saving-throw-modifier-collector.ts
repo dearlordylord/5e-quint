@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.SAVING_THROW.MODIFIER_COLLECTOR BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-saving-throw-roll-mode unit-feature.emanation-aura
 //
@@ -48,6 +50,7 @@ import { uniqueSavingThrowRollModeProjections } from "./saving-throw-roll-mode-p
 import { mechanicalD20TestRollMode } from "../d20-test-circumstance.ts";
 import { d20RollModifierTerms } from "./d20-roll-modifier-terms.ts";
 import { emanationAuraSavingThrowTerms } from "./emanation-aura.ts";
+import { emanationAuraGrantsSavingThrowAdvantage } from "./emanation-aura-membership.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 
 /** Where a saving throw's Advantage or Disadvantage comes from. */
@@ -62,6 +65,7 @@ export const SAVING_THROW_ROLL_MODE_SOURCES = [
   "conditionAvoidanceEffect",
   "spellSaveRule",
   "procedureRule",
+  "emanationAura",
 ] as const;
 export type SavingThrowRollModeSource =
   (typeof SAVING_THROW_ROLL_MODE_SOURCES)[number];
@@ -444,6 +448,17 @@ function emanationAuraContributions(
   }));
 }
 
+// The Advantage an active spell aura the target benefits from gives every
+// saving throw it makes (Holy Aura).
+function emanationAuraRollModeContributions(
+  state: BattleState,
+  target: BattleCreatureState,
+): readonly RollModeContribution[] {
+  return emanationAuraGrantsSavingThrowAdvantage(state, target.combatantId)
+    ? rollModeContributions("emanationAura", "advantage")
+    : [];
+}
+
 /** Every source that reaches this target's saving throw, each named. */
 export function savingThrowContributions(
   state: BattleState,
@@ -463,6 +478,7 @@ export function savingThrowContributions(
     ...spellSaveRuleContributions(state, target, context.spellSaveRollModeRule),
     ...turnConstraintBonusContributions(state, target, context.ability),
     ...emanationAuraContributions(state, target),
+    ...emanationAuraRollModeContributions(state, target),
   ];
 }
 

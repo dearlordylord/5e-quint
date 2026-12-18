@@ -8,6 +8,7 @@ import type { CreatureType } from "@dnd/shared/game-facts";
 import type {
   AbilityModifier,
   AttackBonus,
+  Condition,
   DamageDieSize,
   DifficultyClass,
   MovementFeet,
@@ -1680,9 +1681,13 @@ export type SpawnedCompanionLifecycleExecutionFacts = {
 };
 
 /**
- * What a member of a spell's aura gains (Aura of Life): Resistance to a
- * damage type, a Hit Point maximum that can't be reduced, and, for a member
- * that starts its turn with 0 Hit Points, Hit Points it regains.
+ * What a member of a spell's aura gains: Resistance to a damage type, a Hit
+ * Point maximum that can't be reduced, and, for a member that starts its turn
+ * with 0 Hit Points, Hit Points it regains (Aura of Life); Advantage on its
+ * saving throws, Disadvantage on attack rolls against it, and a saving throw
+ * that an attacker of the listed creature types makes when it hits the member
+ * with a melee attack roll, on a failure having the condition until the end
+ * of its next turn (Holy Aura).
  */
 export type SpellEmanationAuraMemberGrant =
   | { readonly kind: "resistedDamageType"; readonly damageType: DamageType }
@@ -1690,15 +1695,40 @@ export type SpellEmanationAuraMemberGrant =
   | {
       readonly kind: "zeroHitPointTurnStartHealing";
       readonly hitPoints: PositiveInteger;
+    }
+  | { readonly kind: "savingThrowAdvantage" }
+  | { readonly kind: "attackRollDisadvantageAgainst" }
+  | {
+      readonly kind: "meleeHitAttackerSave";
+      readonly attackerCreatureTypes: readonly [
+        CreatureType,
+        ...CreatureType[],
+      ];
+      readonly ability: Ability;
+      readonly failedSaveCondition: Condition;
     };
 
+/**
+ * Whether a spell aura's caster is among its members: always, when the spell
+ * says "you and your allies" (Aura of Life), or only when the caster chose
+ * itself among the "creatures of your choice" (Holy Aura), which the table
+ * reports as it reports the others.
+ */
+export const SPELL_EMANATION_AURA_CASTER_MEMBERSHIPS = [
+  "always",
+  "whenChosen",
+] as const;
+export type SpellEmanationAuraCasterMembership =
+  (typeof SPELL_EMANATION_AURA_CASTER_MEMBERSHIPS)[number];
+
 // A Concentration aura in a self-origin Emanation that moves with its caster
-// and gives its members the grants (Aura of Life). The caster is in its own
-// aura; the table reports the other members.
+// and gives its members the grants (Aura of Life, Holy Aura). The table
+// reports the members.
 export type SpellEmanationAuraSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
     readonly actionCost: "magicAction" | "bonusAction";
+    readonly casterMembership: SpellEmanationAuraCasterMembership;
     readonly expiresAt: {
       readonly kind: "concentration";
       readonly combatantId: CombatantId;

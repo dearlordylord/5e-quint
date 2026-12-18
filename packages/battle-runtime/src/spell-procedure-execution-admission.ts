@@ -106,6 +106,7 @@ export function spellProcedureExecution(
         ...projectCastingFacts(value),
       }),
       spellEmanationAura: (value) => ({
+        casterMembership: value.casterMembership,
         expiresAt: value.expiresAt,
         memberGrants: value.memberGrants,
         procedure: value.procedure,

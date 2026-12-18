@@ -506,6 +506,7 @@
     "weapon_warhammer",
     "potion_of_healing",
     "death_ward",
-    "aura_of_life"
+    "aura_of_life",
+    "holy_aura"
   ]
 }

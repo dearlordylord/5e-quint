@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-damage-zero-hit-point-protection
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION
@@ -34,6 +36,7 @@ import {
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
 import { savingThrowD20RollModifierHoleField } from "./emanation-aura.ts";
+import { emanationAuraGrantsSavingThrowAdvantage } from "./emanation-aura-membership.ts";
 import { optionalProperty } from "../optional-property.ts";
 import {
   applyCondition,
@@ -1807,8 +1810,11 @@ export function deathSavingThrowHole(
     holeId: DEATH_SAVING_THROW_HOLE_ID,
     label: "Death Saving Throw",
     combatantId: actor.combatantId,
-    // A Death Saving Throw is a saving throw: Bless's d4 and an aura's
-    // bonus reach it.
+    // A Death Saving Throw is a saving throw: Bless's d4, an aura's bonus
+    // and Holy Aura's Advantage reach it.
+    ...(emanationAuraGrantsSavingThrowAdvantage(state, actor.combatantId)
+      ? { rollMode: "advantage" as const }
+      : {}),
     ...savingThrowD20RollModifierHoleField(state, actor),
   };
 }

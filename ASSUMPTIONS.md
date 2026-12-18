@@ -1064,3 +1064,26 @@ table reports its members (A97).
 
 [Emanation movement cost](packages/battle-runtime/src/battle-reducer/movement-path.ts) ·
 [Emanation members](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts).
+
+## A101: Holy Aura's chosen creatures are its reported members, and only other attackers have Disadvantage
+
+**Assumption:** The creatures Holy Aura's caster chooses are the members the
+table reports in its Emanation, and the table may report the caster itself.
+The choice can change with each report, so a creature that enters the aura
+can be chosen then. An attack roll against a reported member has Disadvantage
+only when the attacker isn't itself reported in that same aura. A creature
+the caster chose that attacks another chosen creature (for example while
+Charmed) rolls normally.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Holy Aura": "While
+in the aura, creatures of your choice have Advantage on all saving throws, and
+other creatures have Disadvantage on attack rolls against them." The text
+doesn't say when the caster chooses (at casting, or whenever a creature is in
+the aura), whether the caster can choose itself, or whether "other creatures"
+means every attacker or the creatures the caster didn't choose. The model
+reads the choice as part of each membership report (A97), lets the caster
+choose itself as it would any creature, and reads "other creatures" as the
+creatures not chosen (owner ruling, 2026-12-18).
+
+[Emanation members](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts) ·
+[Attack roll modes](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).

@@ -1,4 +1,4 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
@@ -71,17 +71,32 @@ export type BattleEmanationAuraMemberGrant =
     });
 
 /**
+ * How a spell's Emanation treats its own caster: always one of its members
+ * (Aura of Life's "you and your allies"), a member when the table reports the
+ * caster among the creatures it chose (Holy Aura's "creatures of your
+ * choice"), or never affected (Spirit Guardians).
+ */
+export const SPELL_EMANATION_AURA_ORIGIN_ROLES = [
+  "member",
+  "reported",
+  "unaffected",
+] as const;
+
+/** How a spell's Emanation treats its own caster. */
+export type SpellEmanationAuraOriginRole =
+  (typeof SPELL_EMANATION_AURA_ORIGIN_ROLES)[number];
+
+/**
  * Where an Emanation comes from: a feature of its origin, whose origin is in
  * its own aura, or a spell its origin cast. A spell's Emanation affects its
- * origin only when the spell says so (Aura of Life's "you and your allies";
- * Spirit Guardians leaves its caster out), and never the creatures the caster
+ * origin only as the spell says, and never the creatures the caster
  * designated at casting.
  */
 export type BattleEmanationAuraSource =
   | { readonly kind: "feature"; readonly aura: EmanationAura }
   | {
       readonly kind: "spellArea";
-      readonly origin: "member" | "unaffected";
+      readonly origin: SpellEmanationAuraOriginRole;
       readonly unaffectedCreatureIds: readonly CombatantId[];
     };
 
@@ -205,7 +220,8 @@ function slowingSpellEmanationAuraOf(
 }
 
 // The aura of a spell the creature cast that gives its members the spell's
-// grants (Aura of Life), the caster among them.
+// grants: Aura of Life's always include its caster, Holy Aura's include it
+// when the table reports the caster among the creatures it chose.
 function grantingSpellEmanationAuraOf(
   creature: BattleCreatureState,
   effect: Extract<BattleActiveEffect, { readonly kind: "spellEmanationAura" }>,
@@ -225,7 +241,12 @@ function grantingSpellEmanationAuraOf(
       auraRef: effect.sourceProcedureRef,
       source: {
         kind: "spellArea",
-        origin: "member",
+        origin: Match.value(facts.casterMembership).pipe(
+          Match.withReturnType<SpellEmanationAuraOriginRole>(),
+          Match.when("always", () => "member"),
+          Match.when("whenChosen", () => "reported"),
+          Match.exhaustive,
+        ),
         unaffectedCreatureIds: [],
       },
       radiusFeet: facts.targeting.radiusFeet,
@@ -333,8 +354,8 @@ export function sameEmanationAuraFeature(
   );
 }
 
-// Whether the aura's origin is in it: a feature aura's always is, a spell's
-// Emanation's when the spell says so.
+// Whether the aura's origin is in it without a report: a feature aura's
+// always is, a spell's Emanation's when the spell says so.
 function emanationAuraIncludesOrigin(
   aura: BattleEmanationAuraOccurrence,
 ): boolean {
@@ -342,6 +363,22 @@ function emanationAuraIncludesOrigin(
     Match.discriminatorsExhaustive("kind")({
       feature: () => true,
       spellArea: ({ origin }) => origin === "member",
+    }),
+  );
+}
+
+/**
+ * Whether the table may report the aura's origin among its members: only the
+ * caster of a spell whose Emanation affects the creatures the caster chooses
+ * (Holy Aura), who may choose itself.
+ */
+export function emanationAuraOriginReportable(
+  aura: BattleEmanationAuraOccurrence,
+): boolean {
+  return Match.value(aura.source).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      feature: () => false,
+      spellArea: ({ origin }) => origin === "reported",
     }),
   );
 }
@@ -458,6 +495,52 @@ export function emanationAuraResistsDamageType(
     "resistedDamageType",
     () => true,
   ).some((grant) => grant.damageType === damageType);
+}
+
+/**
+ * Whether an active spell aura the creature benefits from gives it Advantage
+ * on saving throws. RAW: spells.md, "Holy Aura": "While in the aura,
+ * creatures of your choice have Advantage on all saving throws".
+ */
+export function emanationAuraGrantsSavingThrowAdvantage(
+  state: EmanationAuraBattle,
+  creatureId: CombatantId,
+): boolean {
+  return (
+    spellAuraGrantsBenefiting(
+      state,
+      creatureId,
+      "savingThrowAdvantage",
+      () => true,
+    ).length > 0
+  );
+}
+
+/**
+ * Whether an attack roll by the attacker against the creature has
+ * Disadvantage from an active spell aura the creature benefits from: only an
+ * attacker that isn't a member of that same aura, which the caster didn't
+ * choose, has it (ASSUMPTIONS A101). RAW: spells.md, "Holy Aura": "creatures
+ * of your choice have Advantage on all saving throws, and other creatures
+ * have Disadvantage on attack rolls against them."
+ */
+export function emanationAuraImposesAttackRollDisadvantage(
+  state: EmanationAuraBattle,
+  targetId: CombatantId,
+  attackerId: CombatantId,
+): boolean {
+  const attackerAuras = emanationAurasBenefiting(state, attackerId);
+  return emanationAurasBenefiting(state, targetId).some(
+    (aura) =>
+      emanationAuraIsActive(state, aura) &&
+      aura.memberGrants.some(
+        (grant) => grant.kind === "attackRollDisadvantageAgainst",
+      ) &&
+      !attackerAuras.some(
+        (chosen) =>
+          chosen.originId === aura.originId && chosen.auraRef === aura.auraRef,
+      ),
+  );
 }
 
 /**

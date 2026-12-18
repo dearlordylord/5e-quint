@@ -1,11 +1,13 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 //
 // A Concentration aura in a self-origin Emanation that moves with its caster.
-// The caster is in its own aura and the table reports the other members, who
-// gain the spell's grants while the spell lasts: Resistance to a damage type,
-// a Hit Point maximum that can't be reduced, and 1 Hit Point regained by a
-// member that starts its turn with 0 Hit Points.
+// The table reports the members, who gain the spell's grants while the spell
+// lasts: Resistance to a damage type, a Hit Point maximum that can't be
+// reduced, 1 Hit Point regained by a member that starts its turn with 0 Hit
+// Points, Advantage on saving throws, Disadvantage on attack rolls against
+// the member, and a saving throw for an attacker of some creature types that
+// hits the member with a melee attack roll.
 //
 // RAW anchors:
 //   - .references/srd-5.2.1/spells.md "Aura of Life": Action; Self; V;
@@ -13,9 +15,17 @@
 //     you and your allies have Resistance to Necrotic damage and your Hit
 //     Point maximums can't be reduced; an ally with 0 Hit Points that starts
 //     its turn in the aura regains 1 Hit Point.
+//   - .references/srd-5.2.1/spells.md "Holy Aura": Action; Self; V, S, M;
+//     Concentration up to 1 minute; 30-foot Emanation; while in the aura,
+//     creatures of your choice have Advantage on all saving throws, and other
+//     creatures have Disadvantage on attack rolls against them; a Fiend or an
+//     Undead that hits an affected creature with a melee attack roll must
+//     succeed on a Constitution saving throw or have the Blinded condition
+//     until the end of its next turn.
 //   - .references/srd-5.2.1/rules-glossary.md "Emanation [Area of Effect]":
 //     it moves with its origin, which isn't in its area unless its creator
-//     decides otherwise ("you and your allies" includes the caster).
+//     decides otherwise ("you and your allies" includes the caster; "creatures
+//     of your choice" includes it when it chooses itself).
 import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
 import {
   PositiveInteger,
@@ -44,8 +54,15 @@ import type {
 import type { CombatantId } from "../../identity.ts";
 import { CombatantId as CombatantIdSchema } from "../../identity.ts";
 import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
-import type { SpellEmanationAuraMemberGrant } from "../../procedure-execution/spell-procedure-execution.ts";
 import {
+  SPELL_EMANATION_AURA_CASTER_MEMBERSHIPS,
+  type SpellEmanationAuraCasterMembership,
+  type SpellEmanationAuraMemberGrant,
+} from "../../procedure-execution/spell-procedure-execution.ts";
+import { CreatureTypeSchema } from "@dnd/surface/surface/schema";
+import {
+  AbilitySchema,
+  BattleConditionSchema,
   DamageTypeSchema,
   LeveledSpellAccessSchema,
   LeveledSpellInvocationResourceSchema,
@@ -91,23 +108,10 @@ type SpellEmanationAuraAreaAttachment = Extract<
   { readonly kind: "area" }
 >;
 
-const SPELL_EMANATION_AURA_LEVEL = 4;
-const SPELL_EMANATION_AURA_RADIUS_FEET = 30;
-const SPELL_EMANATION_AURA_DURATION_MINUTES = 10;
-const SPELL_EMANATION_AURA_RESISTED_DAMAGE_TYPE = "necrotic";
-const SPELL_EMANATION_AURA_TURN_START_HIT_POINTS = 1;
-
 export const SPELL_EMANATION_AURA_FAILED_FACTS = [
-  "level",
   "castingTime",
-  "range",
   "duration",
   "durationTicks",
-  "attachment",
-  "resistanceOperation",
-  "hitPointMaximumOperation",
-  "turnStartHealingOperation",
-  "operationCount",
 ] as const;
 type SpellEmanationAuraFailedFact =
   (typeof SPELL_EMANATION_AURA_FAILED_FACTS)[number];
@@ -122,52 +126,12 @@ type SpellEmanationAuraFailure = {
 };
 type SpellEmanationAuraMechanicsFacts = SpellProcedureMechanicsFacts & {
   readonly radiusFeet: MovementFeetType;
+  readonly casterMembership: SpellEmanationAuraCasterMembership;
+  readonly memberGrants: readonly [
+    SpellEmanationAuraMemberGrant,
+    ...SpellEmanationAuraMemberGrant[],
+  ];
 };
-
-// The operations in the order the record lists them, each with the fact that
-// fails when it doesn't hold its role.
-const SPELL_EMANATION_AURA_OPERATION_ROLES = [
-  { failedFact: "resistanceOperation", holds: isResistedDamageTypeOperation },
-  {
-    failedFact: "hitPointMaximumOperation",
-    holds: isHitPointMaximumOperation,
-  },
-  {
-    failedFact: "turnStartHealingOperation",
-    holds: isTurnStartHealingOperation,
-  },
-] as const;
-
-const SPELL_EMANATION_AURA_MEMBER_GRANTS = [
-  {
-    kind: "resistedDamageType",
-    damageType: SPELL_EMANATION_AURA_RESISTED_DAMAGE_TYPE,
-  },
-  { kind: "hitPointMaximumProtection" },
-  {
-    kind: "zeroHitPointTurnStartHealing",
-    hitPoints: PositiveInteger(SPELL_EMANATION_AURA_TURN_START_HIT_POINTS),
-  },
-] as const satisfies readonly [
-  SpellEmanationAuraMemberGrant,
-  ...SpellEmanationAuraMemberGrant[],
-];
-
-const SPELL_EMANATION_AURA_CONSUMED_PATHS = [
-  spellMechanicsHeaderPath("level"),
-  spellMechanicsHeaderPath("school"),
-  spellMechanicsHeaderPath("range"),
-  spellMechanicsHeaderPath("components"),
-  spellMechanicsHeaderPath("duration"),
-  spellMechanicsHeaderPath("castingTime"),
-  spellMechanicsHeaderPath("family"),
-  spellDurationValuePath(),
-  spellOngoingAttachmentPath(),
-  ...SPELL_EMANATION_AURA_OPERATION_ROLES.flatMap((_, index) => [
-    spellOngoingOperationPath(PositiveInteger(index + 1)),
-    spellOngoingOperationEffectPath(PositiveInteger(index + 1)),
-  ]),
-] as const;
 
 // The area facts a caster-attached aura leaves unset: the table reports its
 // members, so it filters no occupants and the caster designates no one.
@@ -184,16 +148,37 @@ function hasNoOtherAreaFacts(
   );
 }
 
-function isSpellEmanationAuraArea(
+type SpellEmanationAuraArea = {
+  readonly radiusFeet: number;
+  readonly casterMembership: SpellEmanationAuraCasterMembership;
+};
+
+// The Emanation's size, when the spell gives it one fixed size.
+function fixedEmanationRadiusFeet(
+  area: SpellEmanationAuraAreaAttachment,
+): number | undefined {
+  return area.origin.kind === "self" &&
+    area.shape.kind === "emanation" &&
+    typeof area.shape.radiusFeet === "number" &&
+    hasNoOtherAreaFacts(area)
+    ? area.shape.radiusFeet
+    : undefined;
+}
+
+// The aura's self-origin Emanation, with whether its caster is a member: an
+// Emanation over everyone in it includes its caster (Aura of Life's "you and
+// your allies"); one over "creatures of your choice", a choice the table makes
+// in the member reports, includes the caster when it chooses itself.
+function spellEmanationAuraArea(
   attachment: SpellEmanationAuraMechanics["attachment"],
-): boolean {
-  return (
-    attachment.kind === "area" &&
-    attachment.origin.kind === "self" &&
-    attachment.shape.kind === "emanation" &&
-    attachment.shape.radiusFeet === SPELL_EMANATION_AURA_RADIUS_FEET &&
-    hasNoOtherAreaFacts(attachment)
-  );
+): SpellEmanationAuraArea | undefined {
+  const chosen = attachment.kind === "hole";
+  const area = chosen ? attachment.value : attachment;
+  const radiusFeet =
+    area.kind === "area" ? fixedEmanationRadiusFeet(area) : undefined;
+  return radiusFeet === undefined
+    ? undefined
+    : { radiusFeet, casterMembership: chosen ? "whenChosen" : "always" };
 }
 
 // A passive operation that lasts as long as the member is in the aura.
@@ -206,63 +191,217 @@ function isPassiveOperation(operation: SpellEmanationAuraOperation): boolean {
   );
 }
 
-function isResistedDamageTypeOperation(
-  operation: SpellEmanationAuraOperation,
+type SpellEmanationAuraEffect = SpellEmanationAuraOperation["effect"];
+type RollModeEffect = Extract<
+  SpellEmanationAuraEffect,
+  { readonly kind: "modify_roll_advantage" }
+>;
+
+// Advantage or Disadvantage on one kind of roll, with no filter narrowing
+// which rolls of that kind it reaches.
+function isPlainRollMode(
+  effect: RollModeEffect,
+  mode: RollModeEffect["mode"],
+  on: RollModeEffect["on"][number],
 ): boolean {
   return (
-    isPassiveOperation(operation) &&
-    operation.effect.kind === "grant_resistance" &&
-    operation.effect.damageType === SPELL_EMANATION_AURA_RESISTED_DAMAGE_TYPE &&
-    operation.effect.sourceFilter === undefined
+    effect.mode === mode &&
+    effect.on.length === 1 &&
+    effect.on[0] === on &&
+    Object.keys(effect).every((key) => ROLL_MODE_PLAIN_KEYS.has(key))
   );
 }
 
-function isHitPointMaximumOperation(
-  operation: SpellEmanationAuraOperation,
-): boolean {
-  return (
-    isPassiveOperation(operation) &&
-    operation.effect.kind === "block_max_hp_reduction"
-  );
+const ROLL_MODE_PLAIN_KEYS: ReadonlySet<string> = new Set([
+  "kind",
+  "mode",
+  "on",
+  "affects",
+]);
+
+// "Advantage on all saving throws" (Holy Aura).
+function savingThrowAdvantageGrant(
+  effect: RollModeEffect,
+): SpellEmanationAuraMemberGrant | undefined {
+  return isPlainRollMode(effect, "advantage", "saving_throw") &&
+    (effect.affects ?? "self_roll") === "self_roll"
+    ? { kind: "savingThrowAdvantage" }
+    : undefined;
+}
+
+// "Disadvantage on attack rolls against them" (Holy Aura).
+function attackRollDisadvantageGrant(
+  effect: RollModeEffect,
+): SpellEmanationAuraMemberGrant | undefined {
+  return isPlainRollMode(effect, "disadvantage", "attack_roll") &&
+    effect.affects === "rolls_against_self"
+    ? { kind: "attackRollDisadvantageAgainst" }
+    : undefined;
+}
+
+function passiveMemberGrant(
+  effect: SpellEmanationAuraEffect,
+): SpellEmanationAuraMemberGrant | undefined {
+  if (effect.kind === "grant_resistance") {
+    const { damageType, sourceFilter } = effect;
+    return sourceFilter === undefined && typeof damageType === "string"
+      ? { kind: "resistedDamageType", damageType }
+      : undefined;
+  }
+  if (effect.kind === "block_max_hp_reduction") {
+    return { kind: "hitPointMaximumProtection" };
+  }
+  return effect.kind === "modify_roll_advantage"
+    ? (savingThrowAdvantageGrant(effect) ?? attackRollDisadvantageGrant(effect))
+    : undefined;
 }
 
 // "If an ally with 0 Hit Points starts its turn in the aura, that ally
-// regains 1 Hit Point."
-function isTurnStartHealingOperation(
+// regains 1 Hit Point" (Aura of Life).
+function turnStartHealingGrant(
   operation: SpellEmanationAuraOperation,
-): boolean {
+): SpellEmanationAuraMemberGrant | undefined {
   const { predicate } = operation;
-  return (
-    operation.trigger.kind === "on_attached_turn_start" &&
+  const hitPoints =
     predicate?.kind === "at_hp_threshold" &&
     predicate.threshold === 0 &&
     predicate.comparison === "eq" &&
-    operation.usageLimit === undefined &&
-    isTurnStartHealingEffect(operation.effect)
-  );
+    operation.usageLimit === undefined
+      ? fixedHealingHitPoints(operation.effect)
+      : undefined;
+  return hitPoints === undefined
+    ? undefined
+    : { kind: "zeroHitPointTurnStartHealing", hitPoints };
 }
 
-function isTurnStartHealingEffect(
+// The Hit Points a fixed healing of the member regains, if it is one.
+function fixedHealingHitPoints(
   effect: SpellEmanationAuraOperation["effect"],
-): boolean {
+): PositiveInteger | undefined {
+  if (
+    effect.kind !== "heal_hp" ||
+    effect.target !== "target_creature" ||
+    effect.amount.kind !== "fixed" ||
+    effect.amount.expr.dice !== 0
+  ) {
+    return undefined;
+  }
+  const hitPoints = effect.amount.expr.flat;
+  return hitPoints !== undefined && Number.isInteger(hitPoints) && hitPoints > 0
+    ? PositiveInteger(hitPoints)
+    : undefined;
+}
+
+type SaveGateEffect = Extract<
+  SpellEmanationAuraEffect,
+  { readonly kind: "save_gate" }
+>;
+
+// The attacker's saving throw against the caster's spell save DC, on a
+// failure having a condition until the end of its next turn.
+const isBattleCondition = Schema.is(BattleConditionSchema);
+
+function isAttackerSaveForCondition(effect: SaveGateEffect): boolean {
   return (
-    effect.kind === "heal_hp" &&
-    effect.target === "target_creature" &&
-    effect.amount.kind === "fixed" &&
-    effect.amount.expr.dice === 0 &&
-    effect.amount.expr.flat === SPELL_EMANATION_AURA_TURN_START_HIT_POINTS
+    effect.dc.kind === "caster_spell_save_dc" &&
+    effect.onFail.kind === "apply_condition" &&
+    effect.onFail.duration === "end_of_next_turn" &&
+    effect.onSuccess.kind === "none"
   );
 }
 
-function isSpellEmanationAuraRepresentation(
+// "When a Fiend or an Undead hits an affected creature with a melee attack
+// roll, the attacker must succeed on a Constitution saving throw or have the
+// Blinded condition until the end of its next turn" (Holy Aura).
+function meleeHitAttackerSaveGrant(
+  operation: SpellEmanationAuraOperation,
+): SpellEmanationAuraMemberGrant | undefined {
+  const { effect } = operation;
+  const attackerCreatureTypes = meleeHitAttackerCreatureTypes(operation);
+  const failedSaveCondition = attackerSaveCondition(effect);
+  return attackerCreatureTypes === undefined ||
+    failedSaveCondition === undefined ||
+    effect.kind !== "save_gate"
+    ? undefined
+    : {
+        kind: "meleeHitAttackerSave",
+        attackerCreatureTypes,
+        ability: effect.ability,
+        failedSaveCondition,
+      };
+}
+
+// The creature types of the attackers whose melee hit on a member triggers
+// the operation, if a melee hit by such an attacker alone triggers it.
+function meleeHitAttackerCreatureTypes(
+  operation: SpellEmanationAuraOperation,
+): MeleeHitAttackerSaveGrant["attackerCreatureTypes"] | undefined {
+  const { trigger } = operation;
+  return trigger.kind === "on_attached_hit_by_attack_roll" &&
+    trigger.attackKind === "melee" &&
+    trigger.attackerWithinFeet === undefined &&
+    operation.predicate === undefined &&
+    operation.usageLimit === undefined
+    ? trigger.attackerTypeFilter
+    : undefined;
+}
+
+type MeleeHitAttackerSaveGrant = Extract<
+  SpellEmanationAuraMemberGrant,
+  { readonly kind: "meleeHitAttackerSave" }
+>;
+
+// The condition an attacker that fails the saving throw has, if the effect is
+// such a saving throw.
+function attackerSaveCondition(
+  effect: SpellEmanationAuraOperation["effect"],
+): MeleeHitAttackerSaveGrant["failedSaveCondition"] | undefined {
+  return effect.kind === "save_gate" &&
+    isAttackerSaveForCondition(effect) &&
+    effect.onFail.kind === "apply_condition" &&
+    isBattleCondition(effect.onFail.condition)
+    ? effect.onFail.condition
+    : undefined;
+}
+
+// The grant one operation gives the aura's members, if it gives one the
+// battle supports.
+function spellEmanationAuraMemberGrant(
+  operation: SpellEmanationAuraOperation,
+): SpellEmanationAuraMemberGrant | undefined {
+  if (operation.trigger.kind === "on_attached_turn_start") {
+    return turnStartHealingGrant(operation);
+  }
+  return isPassiveOperation(operation)
+    ? passiveMemberGrant(operation.effect)
+    : meleeHitAttackerSaveGrant(operation);
+}
+
+type SpellEmanationAuraShape = SpellEmanationAuraArea & {
+  readonly mechanics: SpellEmanationAuraMechanics;
+  readonly memberGrants: readonly [
+    SpellEmanationAuraMemberGrant,
+    ...SpellEmanationAuraMemberGrant[],
+  ];
+};
+
+// A self-range ongoing spell in a self-origin Emanation, each of whose
+// operations gives its members a grant the battle supports.
+function spellEmanationAuraShape(
   mechanics: SpellMechanics,
-): mechanics is SpellEmanationAuraMechanics {
-  return (
-    mechanics.family === "ongoing_effect" &&
-    mechanics.range.kind === "self" &&
-    isSpellEmanationAuraArea(mechanics.attachment) &&
-    mechanics.operations.some(isHitPointMaximumOperation)
-  );
+): SpellEmanationAuraShape | undefined {
+  if (
+    mechanics.family !== "ongoing_effect" ||
+    mechanics.range.kind !== "self"
+  ) {
+    return undefined;
+  }
+  const area = spellEmanationAuraArea(mechanics.attachment);
+  const grants = mechanics.operations.map(spellEmanationAuraMemberGrant);
+  const [first, ...rest] = grants.flatMap((grant) => grant ?? []);
+  return area === undefined || first === undefined || grants.includes(undefined)
+    ? undefined
+    : { ...area, mechanics, memberGrants: [first, ...rest] };
 }
 
 function failureIf(
@@ -280,19 +419,12 @@ function spellEmanationAuraHeaderFailures(
   const durationTicks = ongoingAreaSpellDurationTicks(duration);
   return [
     ...failureIf(
-      mechanics.level === SPELL_EMANATION_AURA_LEVEL,
-      "level",
-      spellMechanicsHeaderPath("level"),
-    ),
-    ...failureIf(
       mechanics.castingTime.kind === "action",
       "castingTime",
       spellMechanicsHeaderPath("castingTime"),
     ),
     ...failureIf(
-      duration.kind === "concentration" &&
-        duration.upTo.unit === "minute" &&
-        duration.upTo.amount === SPELL_EMANATION_AURA_DURATION_MINUTES,
+      duration.kind === "concentration",
       "duration",
       spellDurationValuePath(),
     ),
@@ -304,34 +436,17 @@ function spellEmanationAuraHeaderFailures(
   ];
 }
 
-// Each operation must hold its role, in order, with no others.
-function spellEmanationAuraOperationFailures(
-  operations: readonly SpellEmanationAuraOperation[],
-): readonly SpellEmanationAuraFailure[] {
-  const roleFailures = SPELL_EMANATION_AURA_OPERATION_ROLES.flatMap(
-    (role, index) => {
-      const operation = operations[index];
-      return failureIf(
-        operation !== undefined && role.holds(operation),
-        role.failedFact,
-        spellOngoingOperationEffectPath(PositiveInteger(index + 1)),
-      );
-    },
-  );
-  const extra = operations
-    .slice(SPELL_EMANATION_AURA_OPERATION_ROLES.length)
-    .map(
-      (_, index): SpellEmanationAuraFailure => ({
-        failedFact: "operationCount",
-        mechanicsPath: spellOngoingOperationPath(
-          PositiveInteger(
-            SPELL_EMANATION_AURA_OPERATION_ROLES.length + index + 1,
-          ),
-        ),
-      }),
-    );
-  return [...roleFailures, ...extra];
-}
+const SPELL_EMANATION_AURA_HEADER_PATHS = [
+  spellMechanicsHeaderPath("level"),
+  spellMechanicsHeaderPath("school"),
+  spellMechanicsHeaderPath("range"),
+  spellMechanicsHeaderPath("components"),
+  spellMechanicsHeaderPath("duration"),
+  spellMechanicsHeaderPath("castingTime"),
+  spellMechanicsHeaderPath("family"),
+  spellDurationValuePath(),
+  spellOngoingAttachmentPath(),
+] as const;
 
 function spellEmanationAuraAdmissionIssue(
   failure: SpellEmanationAuraFailure,
@@ -356,18 +471,19 @@ function admitSpellEmanationAura(
   }
   return leveledSpellInvocationOptions(spell, ctx).flatMap(
     (slot): readonly SpellEmanationAuraSpellInvocation[] =>
-      Number(slot.spellLevel) < SPELL_EMANATION_AURA_LEVEL
+      Number(slot.spellLevel) < facts.level
         ? []
         : [
             {
               ...slot.facts,
               procedure: "spellEmanationAura",
               actionCost: spellAdmissionActionCost(ctx, "magicAction"),
+              casterMembership: facts.casterMembership,
               targeting: {
                 kind: "selfOriginEmanation",
                 radiusFeet: facts.radiusFeet,
               },
-              memberGrants: SPELL_EMANATION_AURA_MEMBER_GRANTS,
+              memberGrants: facts.memberGrants,
               expiresAt: {
                 kind: "concentration",
                 combatantId: ctx.actor.combatantId,
@@ -387,14 +503,12 @@ function spellEmanationAuraMechanicsAdmission(
   SpellEmanationAuraSpellInvocation,
   SpellEmanationAuraAdmissionIssue
 > {
-  const { mechanics } = source;
-  if (!isSpellEmanationAuraRepresentation(mechanics)) {
+  const shape = spellEmanationAuraShape(source.mechanics);
+  if (shape === undefined) {
     return { tag: "notRepresented" };
   }
-  const [first, ...rest] = [
-    ...spellEmanationAuraHeaderFailures(mechanics),
-    ...spellEmanationAuraOperationFailures(mechanics.operations),
-  ];
+  const { mechanics } = shape;
+  const [first, ...rest] = spellEmanationAuraHeaderFailures(mechanics);
   if (first !== undefined) {
     return {
       tag: "unsupported",
@@ -406,7 +520,9 @@ function spellEmanationAuraMechanicsAdmission(
   }
   const facts = {
     ...source.spellDefinitionRuleFacts,
-    radiusFeet: movementFeet(SPELL_EMANATION_AURA_RADIUS_FEET),
+    radiusFeet: movementFeet(shape.radiusFeet),
+    casterMembership: shape.casterMembership,
+    memberGrants: shape.memberGrants,
   } satisfies SpellEmanationAuraMechanicsFacts;
   return {
     tag: "supported",
@@ -416,7 +532,11 @@ function spellEmanationAuraMechanicsAdmission(
       facts,
       evidence: {
         consumed: [
-          ...SPELL_EMANATION_AURA_CONSUMED_PATHS,
+          ...SPELL_EMANATION_AURA_HEADER_PATHS,
+          ...mechanics.operations.flatMap((_, index) => [
+            spellOngoingOperationPath(PositiveInteger(index + 1)),
+            spellOngoingOperationEffectPath(PositiveInteger(index + 1)),
+          ]),
           ...spellConsumedMaterialEvidencePaths(mechanics.components),
         ],
         unowned: [],
@@ -512,6 +632,14 @@ const SpellEmanationAuraMemberGrantSchema = Schema.Union([
     kind: Schema.Literal("zeroHitPointTurnStartHealing"),
     hitPoints: HitPointsRegainedSchema,
   }),
+  Schema.Struct({ kind: Schema.Literal("savingThrowAdvantage") }),
+  Schema.Struct({ kind: Schema.Literal("attackRollDisadvantageAgainst") }),
+  Schema.Struct({
+    kind: Schema.Literal("meleeHitAttackerSave"),
+    attackerCreatureTypes: Schema.NonEmptyArray(CreatureTypeSchema),
+    ability: AbilitySchema,
+    failedSaveCondition: BattleConditionSchema,
+  }),
 ]);
 
 const SpellEmanationAuraInvocationSchema = spellProcedureExecutionSchema(
@@ -521,6 +649,7 @@ const SpellEmanationAuraInvocationSchema = spellProcedureExecutionSchema(
     procedure: Schema.Literal("spellEmanationAura"),
     spellRuleFacts: SpellRuleExecutionFactsSchema,
     actionCost: Schema.Literals(["magicAction", "bonusAction"]),
+    casterMembership: Schema.Literals(SPELL_EMANATION_AURA_CASTER_MEMBERSHIPS),
     targeting: Schema.Struct({
       kind: Schema.Literal("selfOriginEmanation"),
       radiusFeet: MovementFeet,
@@ -544,9 +673,15 @@ export const spellEmanationAuraProfile: SpellProcedureDeclaration<
 > = {
   procedure: "spellEmanationAura",
   executionSchema: SpellEmanationAuraInvocationSchema,
-  casterRequirements: () => ({
+  // A member grant whose saving throw the caster sets the DC of (Holy Aura's
+  // attacker save) needs the caster's spell save DC.
+  casterRequirements: (facts) => ({
     spellAttackBonus: "unused",
-    spellSaveDc: "unused",
+    spellSaveDc: facts.memberGrants.some(
+      (grant) => grant.kind === "meleeHitAttackerSave",
+    )
+      ? "required"
+      : "unused",
   }),
   admitMechanics: spellEmanationAuraMechanicsAdmission,
   discoverCastAct: discoverSpellEmanationAuraCastAct,

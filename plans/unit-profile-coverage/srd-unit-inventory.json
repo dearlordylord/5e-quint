@@ -548,14 +548,14 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 688,
+      "catalog-installed-owner-evidence-present": 689,
       "non-runtime": 240,
       "class-progression-follow-up-required": 79,
       "catalog-installed-owner-evidence-required": 4,
       "catalog-only/dead-for-now": 343,
       "missing-authored-runtime-closed": 11,
       "missing-authored-record": 82,
-      "catalog-authored-review-required": 64
+      "catalog-authored-review-required": 63
     },
     "spellPressureRowsByDisposition": {
       "catalog-installed-owner-evidence-present": 249,
@@ -76360,12 +76360,30 @@
         "sourceRecordPath": "packages/surface/content/holy_aura.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "holy_aura"
       },
-      "finalDisposition": "catalog-authored-review-required",
-      "ownerEvidence": [],
-      "battleReadinessStatus": "owner-evidence-required"
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "battleReadinessClosure": {
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "shared table/spatial area geometry owner; future battle-runtime melee-hit triggered saving throw owner",
+        "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; The profile parses the rider as a member grant, but no attack hit stage runs it yet."
+      },
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit holy_aura is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH695-HOLY-AURA at packages/battle-runtime/src/unit-profile-admission-holy-aura.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-8:spell-unit-pressure:cleric_spell_list_sunburst",

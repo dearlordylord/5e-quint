@@ -237,3 +237,4 @@
 {"profileId":"unit-feature.emanation-aura-member-grant","obligationIds":["BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY"]}
 {"profileId":"spell.invocation-spirit-guardians-moving-emanation","obligationIds":["BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE"]}
 {"profileId":"spell.invocation-aura-of-life-emanation-aura","obligationIds":["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"]}
+{"profileId":"spell.invocation-holy-aura-emanation-aura","obligationIds":["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"]}

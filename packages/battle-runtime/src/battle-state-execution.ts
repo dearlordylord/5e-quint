@@ -3357,6 +3357,7 @@ type SpellEmanationAuraSpellInvocationShape = {
   readonly procedure: "spellEmanationAura";
   readonly spell: BattleSpellAdmissionSource;
   readonly actionCost: "magicAction" | "bonusAction";
+  readonly casterMembership: SpellEmanationAuraSpellProcedureExecution["casterMembership"];
   readonly targeting: {
     readonly kind: "selfOriginEmanation";
     readonly radiusFeet: MovementFeet;

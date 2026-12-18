@@ -1,6 +1,7 @@
 // -*- mode: Bluespec; -*-
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-aura-of-life-emanation-aura
+// UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-holy-aura-emanation-aura
 
 // RAW trace:
 // - .references/srd-5.2.1/spells.md, "Aura of Life": "An aura radiates from
@@ -8,6 +9,10 @@
 //   your allies have Resistance to Necrotic damage, and your Hit Point
 //   maximums can't be reduced. If an ally with 0 Hit Points starts its turn in
 //   the aura, that ally regains 1 Hit Point."
+// - .references/srd-5.2.1/spells.md, "Holy Aura": "For the duration, you emit
+//   an aura in a 30-foot Emanation. While in the aura, creatures of your
+//   choice have Advantage on all saving throws, and other creatures have
+//   Disadvantage on attack rolls against them."
 // - .references/srd-5.2.1/rules-glossary.md, "Emanation [Area of Effect]":
 //   the Emanation moves with its origin, which isn't in its area unless its
 //   creator decides otherwise; "you and your allies" puts the caster in it.
@@ -19,8 +24,11 @@
 //   type is halved against you (round down)."
 //
 // Scope: who a spell aura's grants reach (its caster and the allies the table
-// reports in it, ASSUMPTIONS.md A97), the Resistance it gives, the Hit Points
-// an ally with 0 Hit Points regains as it starts its turn there, and castings
+// reports in it, ASSUMPTIONS.md A97; or only the creatures the table reports
+// the caster chose, the caster among them if it chose itself, A101), the
+// Resistance it gives, the Hit Points an ally with 0 Hit Points regains as it
+// starts its turn there, Advantage on saving throws, Disadvantage on attack
+// rolls against a member by an attacker that isn't one (A101), and castings
 // of one spell not combining. Where creatures are is the table's.
 
 module spellEmanationAura {
@@ -33,9 +41,14 @@ module spellEmanationAura {
   type SpellAura = {
     originId: AuraCreatureId,
     spell: AuraSpellId,
-    resistedDamageType: AuraDamageType,
+    // The caster is a member only when the table reports it (it chose
+    // itself); otherwise it is always in its own aura.
+    casterChosen: bool,
+    resistedDamageTypes: Set[AuraDamageType],
     turnStartHitPoints: int,
-    // The allies the table reports in the aura.
+    savingThrowAdvantage: bool,
+    attackDisadvantageAgainst: bool,
+    // The creatures the table reports in the aura.
     members: Set[AuraCreatureId],
   }
 
@@ -52,21 +65,48 @@ module spellEmanationAura {
   ): SpellAura = {
     originId: originId,
     spell: spell,
-    resistedDamageType: resistedDamageType,
+    casterChosen: false,
+    resistedDamageTypes: Set(resistedDamageType),
     turnStartHitPoints: turnStartHitPoints,
+    savingThrowAdvantage: false,
+    attackDisadvantageAgainst: false,
     members: Set(),
   }
 
-  // The caster is always in its own aura, so the table reports only others.
+  // A new casting's aura for the creatures the caster chooses, giving them
+  // Advantage on saving throws and other creatures Disadvantage on attack
+  // rolls against them: nobody is chosen until the table reports.
+  pure def castChosenAura(originId: AuraCreatureId, spell: AuraSpellId): SpellAura = {
+    originId: originId,
+    spell: spell,
+    casterChosen: true,
+    resistedDamageTypes: Set(),
+    turnStartHitPoints: 0,
+    savingThrowAdvantage: true,
+    attackDisadvantageAgainst: true,
+    members: Set(),
+  }
+
+  // A caster always in its own aura isn't reported; one that chooses the
+  // aura's creatures may report itself.
   pure def reportMembers(aura: SpellAura, members: Set[AuraCreatureId]): AuraMembersResult =
-    if (members.contains(aura.originId)) AuraMembersRejected
+    if (members.contains(aura.originId) and not(aura.casterChosen)) AuraMembersRejected
     else AuraMembersSettled({ ...aura, members: members })
 
   pure def inAura(aura: SpellAura, creature: AuraCreatureId): bool =
-    creature == aura.originId or aura.members.contains(creature)
+    (creature == aura.originId and not(aura.casterChosen)) or aura.members.contains(creature)
 
   pure def resists(auras: Set[SpellAura], creature: AuraCreatureId, damageType: AuraDamageType): bool =
-    auras.exists(aura => inAura(aura, creature) and aura.resistedDamageType == damageType)
+    auras.exists(aura => inAura(aura, creature) and aura.resistedDamageTypes.contains(damageType))
+
+  pure def savingThrowAdvantage(auras: Set[SpellAura], creature: AuraCreatureId): bool =
+    auras.exists(aura => inAura(aura, creature) and aura.savingThrowAdvantage)
+
+  // An attack roll against a member has Disadvantage unless the attacker is a
+  // member of that same aura.
+  pure def attackDisadvantage(auras: Set[SpellAura], attacker: AuraCreatureId, target: AuraCreatureId): bool =
+    auras.exists(aura =>
+      aura.attackDisadvantageAgainst and inAura(aura, target) and not(inAura(aura, attacker)))
 
   // Damage after the auras' Resistance: halved, rounded down.
   pure def damageTaken(auras: Set[SpellAura], creature: AuraCreatureId, damageType: AuraDamageType, amount: int): int =
