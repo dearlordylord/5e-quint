@@ -396,6 +396,78 @@ describe("weapons the character owns outside its loadout", () => {
     });
   });
 
+  it("treats the Lance as Two-Handed whatever its unless-mounted note", () => {
+    // equipment.md, Weapons table: the Lance is "Heavy, Reach, Two-Handed
+    // (unless mounted)". Battle doesn't model mounts, so it is always
+    // Two-Handed.
+    const lanceId = battleObjectId("main:weapon_lance");
+    const lance = testCharacterWeaponAttackForUnit(parseUnitId("weapon_lance"));
+    expect(
+      lance.kind === "weapon" &&
+        lance.weapon.properties.some(
+          (property) =>
+            property.kind === "two_handed" && property.unless === "mounted",
+        ),
+    ).toBe(true);
+    const state = startBattleRight({
+      battleId: battleId("battle-owned-weapons-lance"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          otherOwnedWeapons: [
+            { itemId: daggerId, attack: testDaggerAttack() },
+            { itemId: lanceId, attack: lance },
+          ],
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    expect(
+      ownedWeaponChangeIssue(state, fighterId, {
+        kind: "equip",
+        objectId: lanceId,
+        slot: "offWeapon",
+      }),
+    ).toMatchObject({ reason: "twoHandedWeaponInOffHand" });
+
+    const drawn = changed(
+      changed(
+        changed(state, {
+          kind: "equip",
+          objectId: daggerId,
+          slot: "offWeapon",
+        }),
+        { kind: "stow", objectId: longswordId },
+      ),
+      { kind: "equip", objectId: lanceId, slot: "mainWeapon" },
+    );
+    expect(combatantHandUses(drawn, fighter(drawn), [])).toEqual({
+      left: "offWeapon",
+      right: "mainWeapon",
+    });
+    const lanceAttackOffered = (current: BattleState) =>
+      attackActionOptionsForActor(current, fighterId).some(
+        (attack) =>
+          attack.kind === "weapon" && attack.weaponObjectId === lanceId,
+      );
+    expect(lanceAttackOffered(drawn)).toBe(false);
+
+    const freed = changed(drawn, { kind: "stow", objectId: daggerId });
+    const ready = requireResolved(
+      resolveBattleSubject({
+        state: freed,
+        subject: {
+          tag: "runtimeCommand",
+          actorId: fighterId,
+          command: "changeWeaponGrip",
+          grip: "two_handed",
+        },
+        fills: [],
+      }),
+    ).state;
+    expect(lanceAttackOffered(ready)).toBe(true);
+  });
+
   it("puts a weapon in the off hand only beside a main weapon in hand", () => {
     expect(
       ownedWeaponChangeIssue(stowedLongsword(), fighterId, {
