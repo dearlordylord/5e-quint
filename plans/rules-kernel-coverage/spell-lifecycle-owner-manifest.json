@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "afa49b510adf4bc3a631700d4126ee28947b5733",
+    "registryCommit": "a86b4d6e68add27632da8a45a18ca7acd7432718",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "8a3c694b96960a7c2345268ca9af9e8d6993b48aba16d366d1bc2f4ca573e4ac"
+        "sha256": "0bcf0e68e04e86c4de0f8f151d5bc313e995da1ab2c4ab3b72d70ec4297a7858"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "8129bcbfda7f28f1604428cf18e10f6c38e44a02afe89ff5a97df3fcc51eaa4a"
+        "sha256": "661f717d5b44fad61a25574ecc770ac0761977690435f8f07cc3817fda004f5a"
       }
     ]
   },
@@ -479,6 +479,7 @@
     "packages/battle-runtime/src/battle-reducer/attack-damage-events.ts",
     "packages/battle-runtime/src/battle-reducer/attack-main.ts",
     "packages/battle-runtime/src/battle-reducer/attack-resolution.ts",
+    "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts",
     "packages/battle-runtime/src/battle-reducer/attack-roll.ts",
     "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
     "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
@@ -518,6 +519,7 @@
     "packages/battle-runtime/src/battle-reducer/replay-continuation.ts",
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-facts.ts",
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-runtime.ts",
+    "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts",
     "packages/battle-runtime/src/battle-reducer/spell-cast-interrupt-frame.ts",
     "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
     "packages/battle-runtime/src/battle-reducer/spell-created-held-object.ts",
@@ -699,6 +701,7 @@
     "packages/battle-runtime/src/unit-profile-admission-glyph-of-warding.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-hideous-laughter-repeat-saves.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-holy-aura.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-hypnotic-pattern.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-insect-plague-area-hazard.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-levitate.test.ts",
@@ -991,8 +994,8 @@
   ],
   "pathCounts": {
     "obligationCount": 61,
-    "sourceOrPure": 258,
-    "parityOrFixture": 111,
+    "sourceOrPure": 260,
+    "parityOrFixture": 112,
     "qntFixtureSpec": 48,
     "deferredLaterIssue": 2
   },
