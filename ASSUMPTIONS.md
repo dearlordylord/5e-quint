@@ -1172,3 +1172,23 @@ so the model ties the save to the hit alone (owner ruling).
 
 [Melee hit save](packages/battle-runtime/src/battle-reducer/emanation-aura-melee-hit-save.ts) ·
 [Hit uses](packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts).
+
+## A103: A character makes Wild Resurgence's Spell Slot exchange only while it can act
+
+**Assumption:** In battle, Wild Resurgence's exchange (a Spell Slot for one
+use of Wild Shape) is offered on the character's own turn while it can act,
+as a change of weapon grip is (A65): not while it has the Incapacitated
+condition, which Unconscious includes. It is still offered while Command's Halt
+applies, since it is neither a move nor an action.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 5: Wild
+Resurgence": "Once on each of your turns, if you have no uses of Wild Shape
+left, you can give yourself one use by expending a spell slot (no action
+required)." `.references/srd-5.2.1/rules-glossary.md`, "Incapacitated
+[Condition]": "You can't take any action, Bonus Action, or Reaction." The
+exchange is none of those, so the condition doesn't name it, and the rules
+don't say whether a creature that can't act can still make a choice that
+needs no action. The model reads the exchange as a choice the character makes
+while active on its turn, the same reading as A65's change of grip.
+
+[Exchange](packages/battle-runtime/src/battle-reducer/spell-slot-feature-use-exchange.ts).

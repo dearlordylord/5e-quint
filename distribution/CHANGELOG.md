@@ -6,7 +6,8 @@
   resource exchange that, once on each of its own turns, spends a Spell Slot
   to give one use of a use-count resource with no uses left (Druid Wild
   Resurgence for Wild Shape) brings it into battle. On its own turn, while
-  the resource has no uses left, Battle offers the runtime command
+  it can act and the resource has no uses left (ASSUMPTIONS.md A103), Battle
+  offers the runtime command
   `exchangeSpellSlotForFeatureUse` once for each Spell Slot level with an
   unexpended slot; it costs no action or movement, is offered while Command's
   Halt applies, expends the slot, gives one use and can't be made again

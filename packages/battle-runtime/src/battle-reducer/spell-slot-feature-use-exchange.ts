@@ -8,7 +8,8 @@
 // if you have no uses of Wild Shape left, you can give yourself one use by
 // expending a spell slot (no action required)." The exchange costs no action,
 // so Battle offers it on the character's own turn whatever else the turn
-// holds, including while Command's Halt applies. The character's record of its
+// holds, including while Command's Halt applies, as long as the character can
+// act (ASSUMPTIONS.md A103). The character's record of its
 // exchanges keeps the round it last made each one in, so a second exchange in
 // the same turn is refused and the next turn allows it again.
 import { Array as Arr, Result } from "effect";
@@ -36,7 +37,10 @@ import type {
 } from "../character-battle-resource-execution.ts";
 import type { BattleResourcePoolExecutionRef } from "../identity.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
-import { currentActorId } from "./creature-state-leaves.ts";
+import {
+  combatantCanTakeActions,
+  currentActorId,
+} from "./creature-state-leaves.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { expendSpellSlot } from "./spell-effects.ts";
 
@@ -73,9 +77,9 @@ type SpellSlotFeatureUseExchangeAdmission = {
 
 /**
  * Whether the actor can spend a Spell Slot of `spellSlotLevel` now to give
- * itself one use of the resource: on its own turn, not yet this turn, while
- * the resource has no uses left and the character has an unexpended slot of
- * that level.
+ * itself one use of the resource: on its own turn while it can act, not yet
+ * this turn, while the resource has no uses left and the character has an
+ * unexpended slot of that level.
  */
 export function spellSlotFeatureUseExchangeAdmission(
   state: BattleState,
@@ -83,23 +87,35 @@ export function spellSlotFeatureUseExchangeAdmission(
   resourcePoolRef: BattleResourcePoolExecutionRef,
   spellSlotLevel: SpellSlotLevel,
 ): Result.Result<SpellSlotFeatureUseExchangeAdmission, string> {
+  return Result.flatMap(exchangingCharacter(state, actor), (character) => {
+    const exchanges = character.origin.spellSlotForFeatureUseExchanges;
+    const exchange = exchanges?.find(
+      (candidate) => candidate.resourcePoolRef === resourcePoolRef,
+    );
+    if (exchanges === undefined || exchange === undefined) {
+      return Result.fail("The character has no such Spell Slot exchange.");
+    }
+    return Result.map(
+      exchangeAvailableThisTurn(state, character, exchange, spellSlotLevel),
+      () => ({ actor: character, exchanges, exchange, spellSlotLevel }),
+    );
+  });
+}
+
+/** The actor as a character that can make an exchange now: on its own turn, able to act. */
+function exchangingCharacter(
+  state: BattleState,
+  actor: BattleCreatureState,
+): Result.Result<CharacterBattleCreatureState, string> {
   if (actor.combatantId !== currentActorId(state)) {
     return Result.fail("A creature makes this exchange on its own turn.");
   }
-  if (!isCharacterBattleCreatureState(actor)) {
-    return Result.fail("Only a character has a Spell Slot exchange.");
+  if (!combatantCanTakeActions(state, actor)) {
+    return Result.fail("A creature that can't act can't make this exchange.");
   }
-  const exchanges = actor.origin.spellSlotForFeatureUseExchanges;
-  const exchange = exchanges?.find(
-    (candidate) => candidate.resourcePoolRef === resourcePoolRef,
-  );
-  if (exchanges === undefined || exchange === undefined) {
-    return Result.fail("The character has no such Spell Slot exchange.");
-  }
-  return Result.map(
-    exchangeAvailableThisTurn(state, actor, exchange, spellSlotLevel),
-    () => ({ actor, exchanges, exchange, spellSlotLevel }),
-  );
+  return isCharacterBattleCreatureState(actor)
+    ? Result.succeed(actor)
+    : Result.fail("Only a character has a Spell Slot exchange.");
 }
 
 /**

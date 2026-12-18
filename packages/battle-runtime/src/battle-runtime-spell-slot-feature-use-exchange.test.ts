@@ -19,6 +19,7 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import type { BattleState } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import {
   battleCharacterExecutionScopeRef,
@@ -35,9 +36,13 @@ function exchangeSeed(input: {
   readonly initiative?: number;
   readonly usesRemaining: number;
   readonly slotCount: number;
+  readonly incapacitated?: true;
 }) {
   return characterSeed({
     initiative: input.initiative ?? 20,
+    ...(input.incapacitated === undefined
+      ? {}
+      : { conditions: ["incapacitated"] as const }),
     classLevels: [
       { className: "sorcerer", level: 5 },
       { className: "wizard", level: 1 },
@@ -54,6 +59,7 @@ function exchangeSession(input: {
   readonly usesRemaining: number;
   readonly slotCount: number;
   readonly characterInitiative?: number;
+  readonly incapacitated?: true;
 }) {
   return startBattleSessionRight({
     battleId: battleId("battle-spell-slot-feature-use-exchange"),
@@ -61,6 +67,9 @@ function exchangeSession(input: {
       exchangeSeed({
         usesRemaining: input.usesRemaining,
         slotCount: input.slotCount,
+        ...(input.incapacitated === undefined
+          ? {}
+          : { incapacitated: input.incapacitated }),
         ...(input.characterInitiative === undefined
           ? {}
           : { initiative: input.characterInitiative }),
@@ -179,7 +188,56 @@ describe("Spell Slot for feature use exchange", () => {
         subject,
         fills: [{ kind: "endTurnHoleFillForTest" } as never],
       }),
-    ).toMatchObject({ tag: "invalid" });
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "A Spell Slot exchange takes no fills.",
+    });
+  });
+
+  test("is offered and made under Command's Halt, since it takes no action", () => {
+    const session = exchangeSession({ usesRemaining: 0, slotCount: 1 });
+    const halted: BattleState = {
+      ...session.state,
+      currentTurnResources: {
+        ...session.state.currentTurnResources,
+        compelledHalt: { kind: "compelledHalt" },
+      },
+    };
+    const subject = exchangeSubject(session);
+    expect(
+      discoverBattleActCandidates(halted)
+        .map((act) => act.subject)
+        .filter(
+          (candidate) =>
+            candidate.tag === "runtimeCommand" &&
+            candidate.command === "exchangeSpellSlotForFeatureUse",
+        ),
+    ).toEqual([subject]);
+    const after = requireResolved(
+      resolveBattleSubject({ state: halted, subject, fills: [] }),
+    ).state;
+    expect(characterOrigin(session, after).resources[0]?.usesRemaining).toBe(1);
+  });
+
+  test("is refused while the character can't act", () => {
+    const incapacitated = exchangeSession({
+      usesRemaining: 0,
+      slotCount: 1,
+      incapacitated: true,
+    });
+    expect(exchangeActs(incapacitated)).toEqual([]);
+    expect(
+      resolveBattleSubject({
+        state: incapacitated.state,
+        subject: exchangeSubject(incapacitated),
+        fills: [],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "staleSubject",
+      message: "A creature that can't act can't make this exchange.",
+    });
   });
 
   test("is refused a second time in the same turn, off the character's turn, and for a stat block", () => {
