@@ -1,4 +1,4 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura spell.invocation-holy-aura-emanation-aura
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura spell.invocation-holy-aura-emanation-aura spell.invocation-conjure-minor-elementals-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 //
 // A Concentration aura in a self-origin Emanation that moves with its caster.
@@ -6,8 +6,9 @@
 // lasts: Resistance to a damage type, a Hit Point maximum that can't be
 // reduced, 1 Hit Point regained by a member that starts its turn with 0 Hit
 // Points, Advantage on saving throws, Disadvantage on attack rolls against
-// the member, and a saving throw for an attacker of some creature types that
-// hits the member with a melee attack roll.
+// the member, a saving throw for an attacker of some creature types that
+// hits the member with a melee attack roll, and extra damage of a type the
+// caster picks for each attack when the caster hits the member.
 //
 // RAW anchors:
 //   - .references/srd-5.2.1/spells.md "Aura of Life": Action; Self; V;
@@ -22,6 +23,11 @@
 //     Undead that hits an affected creature with a melee attack roll must
 //     succeed on a Constitution saving throw or have the Blinded condition
 //     until the end of its next turn.
+//   - .references/srd-5.2.1/spells.md "Conjure Minor Elementals": Action;
+//     Self; V, S; Concentration up to 10 minutes; 15-foot Emanation; any
+//     attack you make deals an extra 2d8 damage when you hit a creature in
+//     the Emanation, Acid, Cold, Fire, or Lightning (your choice when you
+//     make the attack); +1d8 per slot level above 4.
 //   - .references/srd-5.2.1/rules-glossary.md "Emanation [Area of Effect]":
 //     it moves with its origin, which isn't in its area unless its creator
 //     decides otherwise ("you and your allies" includes the caster; "creatures
@@ -31,6 +37,7 @@ import {
   PositiveInteger,
   movementFeet,
   type MovementFeet as MovementFeetType,
+  type SpellSlotLevel,
 } from "@dnd/shared/types";
 import {
   spellDurationValuePath,
@@ -40,7 +47,10 @@ import {
   spellOngoingOperationPath,
   type SpellMechanicsBranchPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
-import type { SpellMechanics } from "@dnd/surface/surface/types";
+import type { EffectAtom, SpellMechanics } from "@dnd/surface/surface/types";
+import { attackOutcomeTriggerFiresOnlyFor } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import { attackOutcomeTriggerForAuthoredTrigger } from "../../procedure-admission/attack-outcome-trigger.ts";
+import { supportedDamageAmountExpr } from "../spells-execution-facts.ts";
 import { Result, Schema } from "effect";
 
 import type {
@@ -58,7 +68,10 @@ import {
   SPELL_EMANATION_AURA_GRANTING_ORIGIN_ROLES,
   type SpellEmanationAuraMemberGrant,
 } from "../../procedure-execution/spell-procedure-execution.ts";
-import { CreatureTypeSchema } from "@dnd/surface/surface/schema";
+import {
+  CreatureTypeSchema,
+  DiceExprSchema,
+} from "@dnd/surface/surface/schema";
 import {
   AbilitySchema,
   BattleConditionSchema,
@@ -123,12 +136,34 @@ type SpellEmanationAuraFailure = {
   readonly failedFact: SpellEmanationAuraFailedFact;
   readonly mechanicsPath: SpellMechanicsBranchPath;
 };
+type DamageAmount = Extract<EffectAtom, { readonly kind: "damage" }>["amount"];
+
+type OriginAttackHitDamageGrant = Extract<
+  SpellEmanationAuraMemberGrant,
+  { readonly kind: "originAttackHitDamage" }
+>;
+
+// A grant as the record gives it: an attack's extra damage, whose dice the
+// spell slot scales, is fixed only at casting.
+type SpellEmanationAuraMemberGrantFact =
+  | Exclude<
+      SpellEmanationAuraMemberGrant,
+      { readonly kind: "originAttackHitDamage" }
+    >
+  | {
+      readonly kind: "originAttackHitDamage";
+      readonly damage: {
+        readonly amount: DamageAmount;
+        readonly damageTypeChoices: OriginAttackHitDamageGrant["damage"]["damageTypeChoices"];
+      };
+    };
+
 type SpellEmanationAuraMechanicsFacts = SpellProcedureMechanicsFacts & {
   readonly radiusFeet: MovementFeetType;
   readonly originRole: (typeof SPELL_EMANATION_AURA_GRANTING_ORIGIN_ROLES)[number];
   readonly memberGrants: readonly [
-    SpellEmanationAuraMemberGrant,
-    ...SpellEmanationAuraMemberGrant[],
+    SpellEmanationAuraMemberGrantFact,
+    ...SpellEmanationAuraMemberGrantFact[],
   ];
 };
 
@@ -149,7 +184,7 @@ function hasNoOtherAreaFacts(
 
 type SpellEmanationAuraArea = {
   readonly radiusFeet: number;
-  readonly originRole: (typeof SPELL_EMANATION_AURA_GRANTING_ORIGIN_ROLES)[number];
+  readonly membersChosen: boolean;
 };
 
 // The Emanation's size, when the spell gives it one fixed size.
@@ -164,12 +199,10 @@ function fixedEmanationRadiusFeet(
     : undefined;
 }
 
-// The aura's self-origin Emanation, with whether its caster is a member: an
-// Emanation over everyone in it includes its caster (Aura of Life's "you and
-// your allies"); one over "creatures of your choice", a choice the table makes
-// in the member reports, includes the caster when it chooses itself. A hole
-// over a self-origin Emanation can only be that choice: the area's origin and
-// size are fixed, so the creatures in it are all that is left to choose.
+// The aura's self-origin Emanation, with whether the caster chooses its
+// members: a hole over a self-origin Emanation can only be that choice, since
+// the area's origin and size are fixed, so the creatures in it are all that
+// is left to choose.
 function spellEmanationAuraArea(
   attachment: SpellEmanationAuraMechanics["attachment"],
 ): SpellEmanationAuraArea | undefined {
@@ -179,7 +212,24 @@ function spellEmanationAuraArea(
     area.kind === "area" ? fixedEmanationRadiusFeet(area) : undefined;
   return radiusFeet === undefined
     ? undefined
-    : { radiusFeet, originRole: chosen ? "reported" : "member" };
+    : { radiusFeet, membersChosen: chosen };
+}
+
+// Whether the caster is a member: an aura over everyone in it that gives its
+// members something includes its caster (Aura of Life's "you and your
+// allies"); one over "creatures of your choice", a choice the table makes in
+// the member reports, includes the caster when it chooses itself. An aura
+// that makes its caster's hits on its members deal extra damage includes the
+// caster only as its caster decides, as the glossary says of an Emanation's
+// origin, which the table reports too (Conjure Minor Elementals).
+function spellEmanationAuraOriginRole(
+  area: SpellEmanationAuraArea,
+  memberGrants: readonly SpellEmanationAuraMemberGrantFact[],
+): (typeof SPELL_EMANATION_AURA_GRANTING_ORIGIN_ROLES)[number] {
+  return area.membersChosen ||
+    memberGrants.some((grant) => grant.kind === "originAttackHitDamage")
+    ? "reported"
+    : "member";
 }
 
 // A passive operation that lasts as long as the member is in the aura.
@@ -223,7 +273,7 @@ const ROLL_MODE_PLAIN_KEYS: ReadonlySet<string> = new Set([
 // "Advantage on all saving throws" (Holy Aura).
 function savingThrowAdvantageGrant(
   effect: RollModeEffect,
-): SpellEmanationAuraMemberGrant | undefined {
+): SpellEmanationAuraMemberGrantFact | undefined {
   return isPlainRollMode(effect, "advantage", "saving_throw") &&
     (effect.affects ?? "self_roll") === "self_roll"
     ? { kind: "savingThrowAdvantage" }
@@ -233,7 +283,7 @@ function savingThrowAdvantageGrant(
 // "Disadvantage on attack rolls against them" (Holy Aura).
 function attackRollDisadvantageGrant(
   effect: RollModeEffect,
-): SpellEmanationAuraMemberGrant | undefined {
+): SpellEmanationAuraMemberGrantFact | undefined {
   return isPlainRollMode(effect, "disadvantage", "attack_roll") &&
     effect.affects === "rolls_against_self"
     ? { kind: "attackRollDisadvantageAgainst" }
@@ -242,7 +292,7 @@ function attackRollDisadvantageGrant(
 
 function passiveMemberGrant(
   effect: SpellEmanationAuraEffect,
-): SpellEmanationAuraMemberGrant | undefined {
+): SpellEmanationAuraMemberGrantFact | undefined {
   if (effect.kind === "grant_resistance") {
     const { damageType, sourceFilter } = effect;
     return sourceFilter === undefined && typeof damageType === "string"
@@ -261,7 +311,7 @@ function passiveMemberGrant(
 // regains 1 Hit Point" (Aura of Life).
 function turnStartHealingGrant(
   operation: SpellEmanationAuraOperation,
-): SpellEmanationAuraMemberGrant | undefined {
+): SpellEmanationAuraMemberGrantFact | undefined {
   const { predicate } = operation;
   const hitPoints =
     predicate?.kind === "at_hp_threshold" &&
@@ -305,7 +355,7 @@ const isBattleCondition = Schema.is(BattleConditionSchema);
 // Blinded condition until the end of its next turn" (Holy Aura).
 function meleeHitAttackerSaveGrant(
   operation: SpellEmanationAuraOperation,
-): SpellEmanationAuraMemberGrant | undefined {
+): SpellEmanationAuraMemberGrantFact | undefined {
   const attackerCreatureTypes = meleeHitAttackerCreatureTypes(operation);
   const save = attackerSave(operation.effect);
   return attackerCreatureTypes === undefined || save === undefined
@@ -353,24 +403,124 @@ function attackerSave(
     : undefined;
 }
 
+// "Any attack you make deals an extra 2d8 damage when you hit a creature in
+// the Emanation. This damage is Acid, Cold, Fire, or Lightning (your choice
+// when you make the attack)" (Conjure Minor Elementals): the caster's hit on
+// a creature, whatever the attack, with no other condition.
+function originAttackHitDamageGrant(
+  operation: SpellEmanationAuraOperation,
+  level: number,
+): SpellEmanationAuraMemberGrantFact | undefined {
+  const damageTypeChoices = isCasterCreatureHitOperation(operation)
+    ? attackHitDamageTypeChoices(operation.effect)
+    : undefined;
+  return damageTypeChoices === undefined ||
+    operation.effect.kind !== "damage" ||
+    !isSlotScaledDice(operation.effect.amount, level)
+    ? undefined
+    : {
+        kind: "originAttackHitDamage",
+        damage: { amount: operation.effect.amount, damageTypeChoices },
+      };
+}
+
+const CASTER_CREATURE_HIT = { target: "creature" } as const;
+
+// The caster's hit with any attack on a creature, every such hit.
+function isCasterCreatureHitOperation(
+  operation: SpellEmanationAuraOperation,
+): boolean {
+  const { trigger } = operation;
+  if (
+    trigger.kind !== "attack_outcome" ||
+    operation.predicate !== undefined ||
+    operation.usageLimit !== undefined ||
+    operation.targetLimit !== undefined
+  ) {
+    return false;
+  }
+  const outcome = attackOutcomeTriggerForAuthoredTrigger(trigger);
+  const [facets, ...others] = outcome.filter.anyOf;
+  return (
+    attackOutcomeTriggerFiresOnlyFor(
+      outcome,
+      "attackHit",
+      CASTER_CREATURE_HIT,
+    ) &&
+    others.length === 0 &&
+    Object.entries(facets).every(
+      ([facet, value]) => value === undefined || facet === "target",
+    )
+  );
+}
+
+// The damage types the caster picks from for each attack: a choice the
+// damage's type leaves open.
+function attackHitDamageTypeChoices(
+  effect: SpellEmanationAuraEffect,
+): OriginAttackHitDamageGrant["damage"]["damageTypeChoices"] | undefined {
+  if (effect.kind !== "damage" || typeof effect.damageType === "string") {
+    return undefined;
+  }
+  const { damageType } = effect;
+  const choice = damageType.kind === "hole" ? damageType.value : damageType;
+  if (typeof choice === "string" || choice.kind !== "choice") return undefined;
+  const [first, ...rest] = choice.options;
+  return first === undefined ? undefined : [first, ...rest];
+}
+
+// Dice that grow by whole dice for each slot level above the spell's.
+function isSlotScaledDice(amount: DamageAmount, level: number): boolean {
+  if (amount.kind !== "linear_per_level") return false;
+  return (
+    amount.axis === "slot" &&
+    amount.startingAtLevel === level &&
+    amount.base.dice > 0 &&
+    hasOnlyDice(amount)
+  );
+}
+
+// Dice and nothing else: no flat or modifier term, and per level whole dice
+// of the base's size.
+function hasOnlyDice(
+  amount: Extract<DamageAmount, { readonly kind: "linear_per_level" }>,
+): boolean {
+  const { base, perLevel } = amount;
+  return (
+    [
+      base.flat,
+      base.spellcastingMod,
+      base.abilityModifier,
+      perLevel?.flat,
+      perLevel?.dieSize,
+    ].every((modifier) => modifier === undefined) && (perLevel?.dice ?? 0) > 0
+  );
+}
+
 // The grant one operation gives the aura's members, if it gives one the
 // battle supports.
 function spellEmanationAuraMemberGrant(
   operation: SpellEmanationAuraOperation,
-): SpellEmanationAuraMemberGrant | undefined {
+  level: number,
+): SpellEmanationAuraMemberGrantFact | undefined {
   if (operation.trigger.kind === "on_attached_turn_start") {
     return turnStartHealingGrant(operation);
+  }
+  if (operation.trigger.kind === "attack_outcome") {
+    return originAttackHitDamageGrant(operation, level);
   }
   return isPassiveOperation(operation)
     ? passiveMemberGrant(operation.effect)
     : meleeHitAttackerSaveGrant(operation);
 }
 
-type SpellEmanationAuraShape = SpellEmanationAuraArea & {
+type SpellEmanationAuraShape = {
+  readonly radiusFeet: number;
+  readonly originRole: (typeof SPELL_EMANATION_AURA_GRANTING_ORIGIN_ROLES)[number];
   readonly mechanics: SpellEmanationAuraMechanics;
   readonly memberGrants: readonly [
-    SpellEmanationAuraMemberGrant,
-    ...SpellEmanationAuraMemberGrant[],
+    SpellEmanationAuraMemberGrantFact,
+    ...SpellEmanationAuraMemberGrantFact[],
   ];
 };
 
@@ -386,11 +536,18 @@ function spellEmanationAuraShape(
     return undefined;
   }
   const area = spellEmanationAuraArea(mechanics.attachment);
-  const grants = mechanics.operations.map(spellEmanationAuraMemberGrant);
+  const grants = mechanics.operations.map((operation) =>
+    spellEmanationAuraMemberGrant(operation, mechanics.level),
+  );
   const [first, ...rest] = grants.flatMap((grant) => grant ?? []);
   return area === undefined || first === undefined || grants.includes(undefined)
     ? undefined
-    : { ...area, mechanics, memberGrants: [first, ...rest] };
+    : {
+        radiusFeet: area.radiusFeet,
+        originRole: spellEmanationAuraOriginRole(area, [first, ...rest]),
+        mechanics,
+        memberGrants: [first, ...rest],
+      };
 }
 
 function failureIf(
@@ -459,8 +616,12 @@ function admitSpellEmanationAura(
     return [];
   }
   return leveledSpellInvocationOptions(spell, ctx).flatMap(
-    (slot): readonly SpellEmanationAuraSpellInvocation[] =>
-      Number(slot.spellLevel) < facts.level
+    (slot): readonly SpellEmanationAuraSpellInvocation[] => {
+      const memberGrants = spellEmanationAuraMemberGrantsForSlot(
+        facts,
+        slot.spellLevel,
+      );
+      return Number(slot.spellLevel) < facts.level || memberGrants === undefined
         ? []
         : [
             {
@@ -472,7 +633,7 @@ function admitSpellEmanationAura(
                 kind: "selfOriginEmanation",
                 radiusFeet: facts.radiusFeet,
               },
-              memberGrants: facts.memberGrants,
+              memberGrants,
               expiresAt: {
                 kind: "concentration",
                 combatantId: ctx.actor.combatantId,
@@ -480,8 +641,47 @@ function admitSpellEmanationAura(
               },
               rangeFeet: movementFeet(0),
             },
-          ],
+          ];
+    },
   );
+}
+
+// The grants a casting at this slot level gives: an attack's extra damage
+// with the dice the slot gives it.
+function spellEmanationAuraMemberGrantsForSlot(
+  facts: SpellEmanationAuraMechanicsFacts,
+  slotLevel: SpellSlotLevel,
+): SpellEmanationAuraSpellInvocation["memberGrants"] | undefined {
+  const grants = facts.memberGrants.map((grant) =>
+    grant.kind === "originAttackHitDamage"
+      ? originAttackHitDamageForSlot(grant, facts.level, slotLevel)
+      : grant,
+  );
+  const [first, ...rest] = grants.flatMap((grant) => grant ?? []);
+  return first === undefined || grants.includes(undefined)
+    ? undefined
+    : [first, ...rest];
+}
+
+function originAttackHitDamageForSlot(
+  grant: Extract<
+    SpellEmanationAuraMemberGrantFact,
+    { readonly kind: "originAttackHitDamage" }
+  >,
+  spellLevel: SpellEmanationAuraMechanicsFacts["level"],
+  slotLevel: SpellSlotLevel,
+): OriginAttackHitDamageGrant | undefined {
+  const expr = supportedDamageAmountExpr({
+    amount: grant.damage.amount,
+    spellLevel,
+    slotLevel,
+  });
+  return expr === null
+    ? undefined
+    : {
+        kind: "originAttackHitDamage",
+        damage: { expr, damageTypeChoices: grant.damage.damageTypeChoices },
+      };
 }
 
 function spellEmanationAuraMechanicsAdmission(
@@ -628,6 +828,13 @@ const SpellEmanationAuraMemberGrantSchema = Schema.Union([
     attackerCreatureTypes: Schema.NonEmptyArray(CreatureTypeSchema),
     ability: AbilitySchema,
     failedSaveCondition: BattleConditionSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("originAttackHitDamage"),
+    damage: Schema.Struct({
+      expr: DiceExprSchema,
+      damageTypeChoices: Schema.NonEmptyArray(DamageTypeSchema),
+    }),
   }),
 ]);
 

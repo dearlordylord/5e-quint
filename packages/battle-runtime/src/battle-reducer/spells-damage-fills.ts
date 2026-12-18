@@ -123,7 +123,7 @@ import {
   spellAttackDamagePayloadIsResolved,
   type SaveDamageResult,
   type ResolvedSpellAttackDamagePayload,
-  type SpellMarkedDamageRider,
+  type SpellTargetDamageRider,
   type SpellTargeting,
   type SpellFailedSaveConditionChoiceEffect,
   type SupportedDamageSpellInvocation,
@@ -892,16 +892,16 @@ export function spellDamageTypes(
 export function spellDamageHole(
   invocation: RuntimeExecutableDamageSpellProcedure,
   critical = false,
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): BattleSpellDamageRollHole {
   const expr = spellDamageExpression(
     invocation,
     critical,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   );
   return {
     kind: "rolledDice",
-    holeId: spellDamageHoleId(invocation, critical, spellMarkedDamageRiders),
+    holeId: spellDamageHoleId(invocation, critical, spellTargetDamageRiders),
     holeInstanceKey: holeInstanceKey(
       `battle:spell:damage-result:${invocation.procedure}:${expr}`,
     ),
@@ -909,8 +909,8 @@ export function spellDamageHole(
     sourceProcedureRef: invocation.sourceProcedureRef,
     critical,
     ...nonEmptyArrayProperty(
-      "spellMarkedDamageRiders",
-      spellMarkedDamageRiders,
+      "spellTargetDamageRiders",
+      spellTargetDamageRiders,
     ),
   };
 }
@@ -918,12 +918,12 @@ export function spellDamageHole(
 function spellDamageHoleId(
   invocation: RuntimeDamageSpellProcedure,
   critical: boolean,
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[],
 ): BattleHoleId {
   const expr = spellDamageExpression(
     invocation,
     critical,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   );
   return holeId(`battle:spell:damage-result:${invocation.procedure}:${expr}`);
 }
@@ -937,12 +937,12 @@ export function spellAttackSequencePartDamageHole(
   >,
   partIndex: number,
   critical = false,
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): BattleSpellDamageRollHole {
   const expr = spellDamageExpression(
     invocation,
     critical,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   );
   const protocolId = spellAttackSequencePartDamageProtocolId(
     invocation,
@@ -958,8 +958,8 @@ export function spellAttackSequencePartDamageHole(
     sourceProcedureRef: invocation.sourceProcedureRef,
     critical,
     ...nonEmptyArrayProperty(
-      "spellMarkedDamageRiders",
-      spellMarkedDamageRiders,
+      "spellTargetDamageRiders",
+      spellTargetDamageRiders,
     ),
   };
 }
@@ -1739,7 +1739,7 @@ export function validateSpellDamageFill(
   fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   invocation: RuntimeDamageSpellProcedure,
   critical: boolean,
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): string | null {
   const attackDamageChoiceIssue = attackDamageChoiceUnsupportedIssue(fill);
   if (attackDamageChoiceIssue !== null) {
@@ -1757,7 +1757,7 @@ export function validateSpellDamageFill(
   /* v8 ignore start -- @preserve -- Malformed spell-damage fill: the rolled-dice fill is keyed by the exact normal or critical damage hole discovered for this invocation. */
   if (
     fill.holeId !==
-    spellDamageHoleId(invocation, critical, spellMarkedDamageRiders)
+    spellDamageHoleId(invocation, critical, spellTargetDamageRiders)
   ) {
     return critical
       ? "Critical hit spell damage must use the critical spell damage hole."
@@ -1765,7 +1765,7 @@ export function validateSpellDamageFill(
   }
   /* v8 ignore stop -- @preserve */
   const usesComponentDamageGroups =
-    spellMarkedDamageRiders.length > 0 ||
+    spellTargetDamageRiders.length > 0 ||
     (invocation.procedure === "saveGatedDamage" &&
       invocation.additionalDamageComponents.length > 0);
   if (usesComponentDamageGroups) {
@@ -1778,7 +1778,7 @@ export function validateSpellDamageFill(
     const components = spellDamageComponents(
       invocation,
       critical,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
     );
     /* v8 ignore start -- @preserve -- Malformed component-damage fill: discovery publishes one rolled-dice group per computed damage component. */
     if (fill.value.length !== components.length) {
@@ -1932,7 +1932,7 @@ export function validateSpellAttackSequencePartDamageFill(
   >,
   partIndex: number,
   critical: boolean,
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): string | null {
   const attackDamageChoiceIssue = attackDamageChoiceUnsupportedIssue(fill);
   if (attackDamageChoiceIssue !== null) {
@@ -1951,11 +1951,11 @@ export function validateSpellAttackSequencePartDamageFill(
       ? "Critical hit spell attack sequence damage must use the critical damage hole."
       : "Spell attack sequence damage must use the selected damage hole.";
   }
-  if (spellMarkedDamageRiders.length > 0) {
+  if (spellTargetDamageRiders.length > 0) {
     const components = spellDamageComponents(
       invocation,
       critical,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
     );
     if (fill.value.length !== components.length) {
       return "filled spell damage groups do not match current spell damage";
@@ -2124,8 +2124,8 @@ type ResolvedSpellDamageContext = {
 
 type SpellDamageContext = ResolvedSpellDamageContext & {
   readonly saveDamageResult?: SaveDamageResult | undefined;
-  readonly spellMarkedDamageRiders?:
-    | readonly SpellMarkedDamageRider[]
+  readonly spellTargetDamageRiders?:
+    | readonly SpellTargetDamageRider[]
     | undefined;
   readonly spellDamageReductionRoll?:
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
@@ -2251,7 +2251,7 @@ export function spellDamageApplication(
   }
   const {
     saveDamageResult = "full",
-    spellMarkedDamageRiders = [],
+    spellTargetDamageRiders = [],
     spellDamageReductionRoll,
     spellDamageReductionRollHoleForReduction,
     sourceDamageRollPenaltyRoll,
@@ -2263,7 +2263,7 @@ export function spellDamageApplication(
     invocation,
     damageRoll,
     saveDamageResult,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
     critical,
   );
   const sourcePenalty =
@@ -2339,18 +2339,18 @@ export function spellDamageByTypeForTarget(
   invocation: RuntimeDamageSpellProcedure,
   damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
   saveDamageResult: SaveDamageResult = "full",
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
   critical = false,
 ): ReadonlyMap<DamageType, number> {
   if (
-    spellMarkedDamageRiders.length > 0 ||
+    spellTargetDamageRiders.length > 0 ||
     (invocation.procedure === "saveGatedDamage" &&
       invocation.additionalDamageComponents.length > 0)
   ) {
     const components = spellDamageComponents(
       invocation,
       critical,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
     );
     const damageByType = damageRoll.value.reduce<
       ReadonlyMap<DamageType, number>

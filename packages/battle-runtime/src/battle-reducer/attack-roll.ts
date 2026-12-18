@@ -93,7 +93,7 @@ import {
   type BattleState,
   type BattleTargetSpatialFact,
   type SpellAttackDamageComponent,
-  type SpellMarkedDamageRider,
+  type SpellTargetDamageRider,
   type SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
 import {
@@ -1166,7 +1166,7 @@ export type FollowUpAttackDamageRequest = {
   readonly attackRoll: BattleAttackRollResult;
   readonly attackDamageRiders: readonly AttackDamageRider[];
   readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
-  readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
   /** The ongoing features' bonus to the damage, such as Rage Damage. */
   readonly ongoingDamageModifier: number;
   readonly damageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[];
@@ -1184,7 +1184,7 @@ export function followUpAttackDamageHole(
     attackRoll,
     request.attackDamageRiders,
     request.spellWeaponDamageRiders,
-    request.spellMarkedDamageRiders,
+    request.spellTargetDamageRiders,
     request.ongoingDamageModifier,
   );
   const damageDieFloorProcedureRefs = attackDamageDieFloorChoiceProcedureRefs(
@@ -1202,7 +1202,7 @@ export function followUpAttackDamageHole(
       attackRoll,
       attackDamageRiders: request.attackDamageRiders,
       spellWeaponDamageRiders: request.spellWeaponDamageRiders,
-      spellMarkedDamageRiders: request.spellMarkedDamageRiders,
+      spellTargetDamageRiders: request.spellTargetDamageRiders,
     }),
     ...nonEmptyArrayProperty("attackDamageRiders", request.attackDamageRiders),
     ...nonEmptyArrayProperty(
@@ -1210,8 +1210,8 @@ export function followUpAttackDamageHole(
       request.spellWeaponDamageRiders,
     ),
     ...nonEmptyArrayProperty(
-      "spellMarkedDamageRiders",
-      request.spellMarkedDamageRiders,
+      "spellTargetDamageRiders",
+      request.spellTargetDamageRiders,
     ),
     ...(damageDieFloorProcedureRefs === null
       ? {}

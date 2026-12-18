@@ -1456,22 +1456,23 @@
         "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
       },
       "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime"
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must carry the Concentration aura, slot-scaled d8 damage, hit-time damage-type choice, creature-in-Emanation gate, enemy Difficult Terrain projection, and attack-hit rider timing. Table/spatial ownership must supply moving Emanation membership, enemy relation, and ground/movement facts without duplicating attack damage, terrain, or map state.",
+      "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Conjure Minor Elementals admission owner",
+        "reason": "Conjure Minor Elementals support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/conjure_minor_elementals.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "partial-battle-runtime",
           "catalogAdmissionState": "not-installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Conjure Minor Elementals",
@@ -1484,10 +1485,10 @@
             "lineStart": 4041,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "partial-battle-runtime",
           "catalogAdmissionState": "not-installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Conjure Minor Elementals",
@@ -1500,10 +1501,10 @@
             "lineStart": 10933,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-outside-battle-runtime-boundary",
+      "status": "closed-runtime-detached-table-adjudication",
       "strictTargetClosed": true,
       "unitId": "conjure_minor_elementals"
     },
@@ -8216,7 +8217,7 @@
       ]
     },
     {
-      "count": 64,
+      "count": 65,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -8231,6 +8232,7 @@
         "clairvoyance",
         "comprehend_languages",
         "confusion",
+        "conjure_minor_elementals",
         "conjure_woodland_beings",
         "control_water",
         "darkness",
@@ -8287,7 +8289,7 @@
       ]
     },
     {
-      "count": 37,
+      "count": 36,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -8299,7 +8301,6 @@
         "call_lightning",
         "charm_monster",
         "compulsion",
-        "conjure_minor_elementals",
         "continual_flame",
         "create_food_and_water",
         "daylight",
@@ -8380,13 +8381,13 @@
   "metrics": {
     "productReadiness": {
       "denominator": 954,
-      "numerator": 950,
-      "percent": "99.6%",
+      "numerator": 948,
+      "percent": "99.4%",
       "rowsByStatus": {
         "accepted": 557,
-        "accepted-no-battle-effect": 393,
+        "accepted-no-battle-effect": 391,
         "owner-evidence-required": 2,
-        "partial-battle-runtime": 2
+        "partial-battle-runtime": 4
       }
     },
     "rulesKernelCoveredProfileJoin": {
@@ -19150,17 +19151,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 236,
-      "numerator": 236,
+      "denominator": 237,
+      "numerator": 237,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 32,
+      "not-applicable": 33,
       "witness-present": 204
     },
     "rowsByStatus": {
-      "not-applicable": 32,
-      "not-required": 88,
+      "not-applicable": 33,
+      "not-required": 87,
       "witness-present": 204
     }
   },
@@ -20985,17 +20986,17 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 354,
     "groupsByClaimTag": {
-      "profile-subset-supported": 31,
+      "profile-subset-supported": 32,
       "supported-profile": 205,
-      "unsupported-profile": 88
+      "unsupported-profile": 87
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 4,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 37,
-      "closed-runtime-detached-table-adjudication": 64,
+      "closed-outside-battle-runtime-boundary": 36,
+      "closed-runtime-detached-table-adjudication": 65,
       "supported-profile": 205
     },
     "nonSupportedFrontier": 119,

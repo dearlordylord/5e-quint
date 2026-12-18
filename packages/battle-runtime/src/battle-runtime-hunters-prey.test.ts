@@ -3697,7 +3697,7 @@ describe("battle runtime: Hunter's Prey", () => {
       "rolledDice",
     );
     expect(hordeDamage).toMatchObject({
-      spellMarkedDamageRiders: [
+      spellTargetDamageRiders: [
         expect.objectContaining({ targetCombatantId: skeletonId }),
       ],
     });

@@ -1,4 +1,4 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura spell.invocation-holy-aura-emanation-aura
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura spell.invocation-holy-aura-emanation-aura spell.invocation-conjure-minor-elementals-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
@@ -446,7 +446,7 @@ function isSpellAuraGrant<Kind extends SpellEmanationAuraMemberGrant["kind"]>(
 }
 
 /** A spell aura's grant of one kind, with the aura that gives it. */
-type SpellAuraGrantOccurrence<
+export type SpellAuraGrantOccurrence<
   Kind extends SpellEmanationAuraMemberGrant["kind"],
 > = {
   readonly aura: BattleEmanationAuraOccurrence;
@@ -488,6 +488,26 @@ function spellAuraGrantsBenefiting<
     kind,
     reaches,
   ).map(({ grant }) => grant);
+}
+
+/**
+ * The extra damage the attacker's spells add to its hit on the creature: each
+ * active Emanation of a spell the attacker cast that the creature benefits
+ * from and that makes its caster's hits on its members deal more, with that
+ * aura. RAW: spells.md, "Conjure Minor Elementals": "any attack you make
+ * deals an extra 2d8 damage when you hit a creature in the Emanation".
+ */
+export function emanationAuraOriginAttackHitDamage(
+  state: EmanationAuraBattle,
+  attackerId: CombatantId,
+  creatureId: CombatantId,
+): readonly SpellAuraGrantOccurrence<"originAttackHitDamage">[] {
+  return spellAuraGrantOccurrencesBenefiting(
+    state,
+    creatureId,
+    "originAttackHitDamage",
+    (aura) => aura.originId === attackerId,
+  );
 }
 
 /**

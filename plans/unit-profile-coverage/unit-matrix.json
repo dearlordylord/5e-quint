@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 199,
-      "numerator": 194,
+      "denominator": 200,
+      "numerator": 195,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 199,
-      "numerator": 188,
+      "denominator": 200,
+      "numerator": 189,
       "percent": "94.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 245,
-      "numerator": 220,
+      "denominator": 246,
+      "numerator": 221,
       "percent": "89.8%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 245,
-      "numerator": 243,
+      "denominator": 246,
+      "numerator": 244,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.8%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 199,
-      "numerator": 194,
+      "denominator": 200,
+      "numerator": 195,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 199,
-      "numerator": 194,
+      "denominator": 200,
+      "numerator": 195,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
@@ -9384,18 +9384,52 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-holy-aura.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-conjure-minor-elementals-emanation-aura",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-emanation-target-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/hit-damage-type-decisions.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
+        "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 15-foot Emanation moves with its caster and whose attack-hit trigger on a creature adds slot-scaled d8 damage of a damage type chosen from the record's choices. The table reports the creatures in the Emanation, the caster only if it decides to be in it. Every attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) asks the damage type at a hit on a reported creature, before the damage roll.",
+      "taskRefs": [
+        "GH695-CONJURE-MINOR-ELEMENTALS-QNT",
+        "GH695-CONJURE-MINOR-ELEMENTALS"
+      ],
+      "title": "Spell invocation creates a Conjure Minor Elementals Emanation that moves with its caster and makes the caster's attack hits on the creatures the table reports in it deal extra slot-scaled d8 damage of the Acid, Cold, Fire, or Lightning type the caster picks for the attack",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 245,
-        "numerator": 220,
+        "denominator": 246,
+        "numerator": 221,
         "percent": "89.8%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 245,
-        "numerator": 243,
+        "denominator": 246,
+        "numerator": 244,
         "percent": "99.2%"
       }
     },
@@ -13676,6 +13710,22 @@
           }
         ],
         "profileId": "spell.invocation-holy-aura-emanation-aura",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell aura gives the creatures the table reports in its Emanation, and its caster when the spell includes it, the spell's grants until Concentration ends: Resistance to a damage type, Hit Points regained by an ally that starts its turn there with 0 Hit Points, Advantage on saving throws, and Disadvantage on attack rolls against a member by an attacker that isn't one, and a saving throw for an attacker of a named creature type that hits a member with a melee attack roll, castings of one spell not combining"
+          }
+        ],
+        "profileId": "spell.invocation-conjure-minor-elementals-emanation-aura",
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
@@ -26701,6 +26751,22 @@
         "unit-feature.spell-damage-roll-ability-modifier"
       ],
       "taskId": "GH965-EMPOWERED-EVOCATION-DAMAGE-ROLL-MODIFIER"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples give the caster's hit on a creature the table reports in its Emanation extra slot-scaled d8s of a damage type it picks from the spell's, refuse another type, give none on a creature not reported, to another attacker, or before anyone is reported, and keep the caster out of its own Emanation unless reported.",
+      "profileIds": [
+        "spell.invocation-conjure-minor-elementals-emanation-aura"
+      ],
+      "taskId": "GH695-CONJURE-MINOR-ELEMENTALS-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Conjure Minor Elementals from its Surface record, cast it with no fills and nobody reported in its 15-foot Emanation, ask the damage type at a Longsword or Fire Bolt hit on a reported creature before the damage roll, add 2d8 (3d8 from a level 5 slot) of the picked type to the damage, refuse a type the spell doesn't offer, add nothing to a hit on a creature not reported or after Concentration ends, and ask nothing at a miss.",
+      "profileIds": [
+        "spell.invocation-conjure-minor-elementals-emanation-aura"
+      ],
+      "taskId": "GH695-CONJURE-MINOR-ELEMENTALS"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -61857,18 +61923,95 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation attack-damage rider owner plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the Concentration aura, slot-scaled d8 damage, hit-time damage-type choice, creature-in-Emanation gate, enemy Difficult Terrain projection, and attack-hit rider timing. Table/spatial ownership must supply moving Emanation membership, enemy relation, and ground/movement facts without duplicating attack damage, terrain, or map state."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime spell-aura owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the extra damage and its damage type choice at the caster's hits, and Concentration cleanup. Where creatures are remains a table-reported fact."
         },
-        "reason": "Conjure Minor Elementals is an SRD level-4 Spell Definition whose local SRD text creates a self-origin 15-foot Emanation, adds chosen Acid/Cold/Fire/Lightning damage to the caster's attack hits against creatures in the Emanation, and makes the ground Difficult Terrain for enemies. No promoted profile is claimed until an attack-rider aura owner exists.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership."
+            },
+            "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial movement-cost owner",
+              "reason": "Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain."
+            },
+            "mechanic": "the ground in the Emanation is Difficult Terrain for the caster's enemies"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-conjure-minor-elementals-emanation-aura"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Conjure Minor Elementals admission owner",
+          "reason": "Conjure Minor Elementals support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4 Spell Slot casting from the authored SRD Conjure Minor Elementals Unit, higher slots too",
+          "caster-owned Concentration up to 10 minutes",
+          "a 15-foot Emanation that originates from the caster and moves with it",
+          "any attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) that hits a creature the table reports in the Emanation deals an extra 2d8 damage, 1d8 more for each slot level above 4",
+          "the caster picks Acid, Cold, Fire, or Lightning for that damage at the hit, before the damage roll; another type is refused",
+          "Concentration and duration cleanup remove the Emanation and its extra damage"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CONJURE-MINOR-ELEMENTALS"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-conjure-minor-elementals-emanation-aura",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-emanation-target-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/hit-damage-type-decisions.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-main.ts",
+            "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 15-foot Emanation moves with its caster and whose attack-hit trigger on a creature adds slot-scaled d8 damage of a damage type chosen from the record's choices. The table reports the creatures in the Emanation, the caster only if it decides to be in it. Every attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) asks the damage type at a hit on a reported creature, before the damage roll.",
+          "taskRefs": [
+            "GH695-CONJURE-MINOR-ELEMENTALS-QNT",
+            "GH695-CONJURE-MINOR-ELEMENTALS"
+          ],
+          "title": "Spell invocation creates a Conjure Minor Elementals Emanation that moves with its caster and makes the caster's attack hits on the creatures the table reports in it deal extra slot-scaled d8 damage of the Acid, Cold, Fire, or Lightning type the caster picks for the attack",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/conjure_minor_elementals.json",
       "unitId": "conjure_minor_elementals"
     },

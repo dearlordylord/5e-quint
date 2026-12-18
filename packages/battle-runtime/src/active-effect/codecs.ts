@@ -23,6 +23,7 @@ import type {
   BattleActiveEffect,
   MarkedDamageRiderAbilityCheckBehavior,
   MarkedDamageRiderTransferState,
+  SpellEmanationTargetDamageRider,
   SpellMarkedDamageRider,
   SpellSiphoningAttackActiveEffect,
 } from "./types.ts";
@@ -184,6 +185,25 @@ export const SpellMarkedDamageRiderSchema =
       ...SpellMarkedDamageRiderMechanicalFields,
     }),
   );
+
+export const SpellEmanationTargetDamageRiderSchema =
+  exactSchema<SpellEmanationTargetDamageRider>()(
+    Schema.Struct({
+      kind: Schema.Literal("spellEmanationTargetDamageRider"),
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      sourceCombatantId: CombatantId,
+      targetCombatantId: CombatantId,
+      damage: Schema.Struct({
+        expr: DiceExprSchema,
+        damageType: DamageTypeSchema,
+      }),
+    }),
+  );
+
+export const SpellTargetDamageRiderSchema = Schema.Union([
+  SpellMarkedDamageRiderSchema,
+  SpellEmanationTargetDamageRiderSchema,
+]);
 
 export type TemporaryAbilityCheckRollModeTemplate = {
   readonly effectRef?: never;

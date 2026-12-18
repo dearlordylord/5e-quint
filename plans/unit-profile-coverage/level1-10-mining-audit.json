@@ -37,9 +37,9 @@
     },
     "rowsByBattleReadinessStatus": {
       "accepted": 665,
-      "accepted-no-battle-effect": 411,
+      "accepted-no-battle-effect": 409,
       "owner-evidence-required": 2,
-      "partial-battle-runtime": 1
+      "partial-battle-runtime": 3
     },
     "rowsByCatalogAdmission": {
       "installed": 994,
@@ -97,9 +97,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 144,
+      "profile-subset-supported": 146,
       "supported-profile": 394,
-      "unsupported-profile": 530
+      "unsupported-profile": 528
     }
   },
   "rows": [
@@ -47585,13 +47585,13 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation attack-damage rider owner plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the Concentration aura, slot-scaled d8 damage, hit-time damage-type choice, creature-in-Emanation gate, enemy Difficult Terrain projection, and attack-hit rider timing. Table/spatial ownership must supply moving Emanation membership, enemy relation, and ground/movement facts without duplicating attack damage, terrain, or map state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; shared table/spatial movement-cost owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -47600,7 +47600,7 @@
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -49722,13 +49722,13 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation attack-damage rider owner plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the Concentration aura, slot-scaled d8 damage, hit-time damage-type choice, creature-in-Emanation gate, enemy Difficult Terrain projection, and attack-hit rider timing. Table/spatial ownership must supply moving Emanation membership, enemy relation, and ground/movement facts without duplicating attack damage, terrain, or map state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; shared table/spatial movement-cost owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -49737,7 +49737,7 @@
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -59229,13 +59229,13 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation attack-damage rider owner plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the Concentration aura, slot-scaled d8 damage, hit-time damage-type choice, creature-in-Emanation gate, enemy Difficult Terrain projection, and attack-hit rider timing. Table/spatial ownership must supply moving Emanation membership, enemy relation, and ground/movement facts without duplicating attack damage, terrain, or map state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; shared table/spatial movement-cost owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -59244,7 +59244,7 @@
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

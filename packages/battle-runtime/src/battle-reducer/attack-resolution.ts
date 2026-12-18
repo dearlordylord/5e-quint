@@ -223,7 +223,7 @@ import type {
   MultiattackBattleResolutionInput,
   SearchBattleResolutionInput,
   ShoveBattleResolutionInput,
-  SpellMarkedDamageRider,
+  SpellTargetDamageRider,
   SpellAttackDamageComponent,
   StatBlockBattleCreatureState,
   StatBlockBonusActionOptionBattleResolutionInput,
@@ -2157,7 +2157,7 @@ export function validateAttackDamageFill(
   /** The hit's damage riders, less any Cunning Strike effect's die cost. */
   attackDamageRiders: readonly AttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
   ongoingDamageModifier = 0,
   /** The weapon damage dice roll choices (Savage Attacker's) taken at the hit. */
   takenWeaponDamageDiceRollChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
@@ -2170,7 +2170,7 @@ export function validateAttackDamageFill(
       critical,
       attackRoll,
       spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
       ongoingDamageModifier,
     )
   ) {
@@ -2203,7 +2203,7 @@ export function validateAttackDamageFill(
       attackRoll,
       attackDamageRiders,
       spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
     ),
   );
   if (attackDamageDieFloorChoiceIssue !== null) {
@@ -2221,7 +2221,7 @@ export function validateAttackDamageFill(
       attackRoll,
       attackDamageRiders,
       spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
       weaponDamageDiceRollChoice ?? undefined,
     );
     return diceIssue === null
@@ -2273,7 +2273,7 @@ export function resolveFollowUpAttackDamageChoice(input: {
   readonly attackRoll: AttackRollResult;
   readonly attackDamageRiders: readonly AttackDamageRider[];
   readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
-  readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
 }): Result.Result<ResolvedAttackDamageAbilityModifierChoice, string> {
   const diceIssue = validateRolledDiceForWeaponAttack(
     input.fill.value,
@@ -2282,7 +2282,7 @@ export function resolveFollowUpAttackDamageChoice(input: {
     input.attackRoll,
     input.attackDamageRiders,
     input.spellWeaponDamageRiders,
-    input.spellMarkedDamageRiders,
+    input.spellTargetDamageRiders,
   );
   if (diceIssue !== null) {
     return Result.fail(diceIssue);
@@ -2351,7 +2351,7 @@ export function validateRolledDiceForWeaponAttack(
   attackRoll: AttackRollResult,
   attackDamageRiders: readonly AttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[],
   weaponDamageDiceRollChoice?: WeaponDamageDiceRollChoiceFill,
 ): string | null {
   const components = attackDamageComponents(
@@ -2360,7 +2360,7 @@ export function validateRolledDiceForWeaponAttack(
     attackRoll,
     attackDamageRiders,
     spellWeaponDamageRiders,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   );
   /* v8 ignore start -- @preserve -- Malformed weapon-damage fill: attack discovery publishes exactly one rolled-dice group for every computed damage component. */
   if (groups.length !== components.length) {

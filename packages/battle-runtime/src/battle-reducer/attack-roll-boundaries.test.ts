@@ -172,7 +172,7 @@ describe("attack-roll reducer boundaries", () => {
       attackRoll,
       attackDamageRiders: [],
       spellWeaponDamageRiders: [],
-      spellMarkedDamageRiders: [],
+      spellTargetDamageRiders: [],
       ongoingDamageModifier: 0,
       damageDieFloorChoiceProcedureRefs: [damageDieFloorProcedureRef],
     } as const;

@@ -1653,10 +1653,10 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
     | undefined;
   let projectedDamageRiderSourceSpellId: DamageRiderSourceSpellId = "none";
   let hexDamageHoleRider:
-    | NonNullable<BattleDamageRollHole["spellMarkedDamageRiders"]>[number]
+    | NonNullable<BattleDamageRollHole["spellTargetDamageRiders"]>[number]
     | undefined;
   let huntersMarkDamageHoleRider:
-    | NonNullable<BattleDamageRollHole["spellMarkedDamageRiders"]>[number]
+    | NonNullable<BattleDamageRollHole["spellTargetDamageRiders"]>[number]
     | undefined;
   let huntersMarkTransferKindOnDropTurn: HuntersMarkTransferKind = "none";
   let huntersMarkTransferVisibleOnDropTurn = false;
@@ -3099,8 +3099,8 @@ function spellMarkedDamageRider(
   session: BattleRuntimeSession,
   hole: BattleDamageRollHole,
   spellId: MarkedDamageRiderSourceSpellId,
-): NonNullable<BattleDamageRollHole["spellMarkedDamageRiders"]>[number] {
-  const rider = hole.spellMarkedDamageRiders?.find((candidate) =>
+): NonNullable<BattleDamageRollHole["spellTargetDamageRiders"]>[number] {
+  const rider = hole.spellTargetDamageRiders?.find((candidate) =>
     characterSpellProcedureRefMatchesSpellForTest(
       session,
       candidate.sourceCombatantId,
@@ -3737,12 +3737,12 @@ function projectLevel1BuffMarkSmiteSelectedIdentityState(
     | undefined,
   projectedDamageRiderSourceSpellId: DamageRiderSourceSpellId,
   huntersMarkDamageHoleRider:
-    | NonNullable<BattleDamageRollHole["spellMarkedDamageRiders"]>[number]
+    | NonNullable<BattleDamageRollHole["spellTargetDamageRiders"]>[number]
     | undefined,
   huntersMarkTransferKindOnDropTurn: HuntersMarkTransferKind,
   huntersMarkTransferVisibleOnDropTurn: boolean,
   hexDamageHoleRider:
-    | NonNullable<BattleDamageRollHole["spellMarkedDamageRiders"]>[number]
+    | NonNullable<BattleDamageRollHole["spellTargetDamageRiders"]>[number]
     | undefined,
   hexTransferKindOnDropTurn: HexTransferKind,
   hexTransferVisibleOnDropTurn: boolean,
@@ -3970,7 +3970,7 @@ function longstriderSourceSpellId(
 function huntersMarkDamageHoleProjection(
   session: BattleRuntimeSession,
   rider:
-    | NonNullable<BattleDamageRollHole["spellMarkedDamageRiders"]>[number]
+    | NonNullable<BattleDamageRollHole["spellTargetDamageRiders"]>[number]
     | undefined,
 ): HuntersMarkDamageHoleProjection {
   return {
@@ -4121,7 +4121,7 @@ function huntersMarkActiveMarkRetargetTiming(
 function hexDamageHoleProjection(
   session: BattleRuntimeSession,
   rider:
-    | NonNullable<BattleDamageRollHole["spellMarkedDamageRiders"]>[number]
+    | NonNullable<BattleDamageRollHole["spellTargetDamageRiders"]>[number]
     | undefined,
 ): HexDamageHoleProjection {
   return {

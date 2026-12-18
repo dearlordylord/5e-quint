@@ -1,4 +1,5 @@
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
+import { withoutSpellEmanationTargetDamageTypeFills } from "./spell-emanation-target-damage.ts";
 import type { SpellSaveTargetSelection } from "./saving-throw-cover.ts";
 import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spell-created-held-object
@@ -581,12 +582,15 @@ export function spellFillSet(
     | Extract<BattleFill, { readonly kind: "rolledDice" }>
     | undefined;
   const { ordinaryFills: castFills, cantripDamageTemporaryHitPoints } =
-    partitionCantripDamageTemporaryHitPointsFills(fills, {
-      state,
-      casterId: actorId,
-      procedure: invocation.procedure,
-      spellRuleFacts: invocation.spellRuleFacts,
-    });
+    partitionCantripDamageTemporaryHitPointsFills(
+      withoutSpellEmanationTargetDamageTypeFills(fills),
+      {
+        state,
+        casterId: actorId,
+        procedure: invocation.procedure,
+        spellRuleFacts: invocation.spellRuleFacts,
+      },
+    );
   const { ordinaryFills, temporaryHitPointChoices } =
     partitionSpellTemporaryHitPointChoices(castFills, invocation);
   for (const fill of ordinaryFills) {

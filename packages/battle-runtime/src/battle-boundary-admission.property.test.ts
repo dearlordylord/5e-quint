@@ -886,7 +886,7 @@ describe("battle boundary admission owners", () => {
       }),
       codecRolled("sourceRider", {
         sourceProcedureRef: codecProcedureRef,
-        spellMarkedDamageRiders: [],
+        spellTargetDamageRiders: [],
       }),
       codecRolled("glyphDamage", {
         glyphExplosiveRune: {

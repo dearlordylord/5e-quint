@@ -5,7 +5,7 @@ import { loadoutWeaponSlot } from "./battle-object-lifecycle.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ACTION.ATTACK_WEAPON_CHANGE BATTLE.ATTACK.THROWN_WEAPON_ATTACK
 import { Match } from "effect";
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-MULTIATTACK-001
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties stat-block.multiattack unit-feature.druid-wild-shape-known-form unit-feature.light-extra-attack-damage-ability-modifier unit-feature.martial-arts-attack-projection unit-feature.paladin-sacred-weapon spell.invocation-weapon-attack-override spell.invocation-magic-weapon-enhancement spell.invocation-self-transformation-mode
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties stat-block.multiattack unit-feature.druid-wild-shape-known-form unit-feature.light-extra-attack-damage-ability-modifier unit-feature.martial-arts-attack-projection unit-feature.paladin-sacred-weapon spell.invocation-weapon-attack-override spell.invocation-magic-weapon-enhancement spell.invocation-self-transformation-mode spell.invocation-conjure-minor-elementals-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.ATTACK_BRANCHES BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP BATTLE.STAT_BLOCK.MULTIATTACK
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SELF_TRANSFORMATION_MODE BATTLE.SPELL.WEAPON_HOSTED_ATTACK_AND_RIDERS
 
@@ -79,7 +79,7 @@ import {
   type BattleState,
   type CharacterBattleCreatureState,
   type WeaponAttackDamageEnhancementBonus,
-  type SpellMarkedDamageRider,
+  type SpellTargetDamageRider,
   type SpellAttackDamageComponent,
 } from "../battle-state-execution.ts";
 import {
@@ -141,7 +141,7 @@ export function attackDamageHole(
   attackRoll?: AttackRollResult,
   attackDamageRiders: readonly AttackDamageRider[] = [],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
   ongoingDamageModifier = 0,
   weaponDamageDiceRollChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
   eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
@@ -152,7 +152,7 @@ export function attackDamageHole(
     attackRoll,
     [],
     spellWeaponDamageRiders,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
     ongoingDamageModifier,
   );
   const name = attackActionOptionName(attack);
@@ -166,7 +166,7 @@ export function attackDamageHole(
       critical,
       attackRoll,
       spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
       ongoingDamageModifier,
     ),
     holeInstanceKey: holeInstanceKey(
@@ -181,7 +181,7 @@ export function attackDamageHole(
       ...optionalProperty("attackRoll", attackRoll),
       attackDamageRiders,
       spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
     }),
     ...nonEmptyArrayProperty("attackDamageRiders", attackDamageRiders),
     ...nonEmptyArrayProperty(
@@ -189,8 +189,8 @@ export function attackDamageHole(
       spellWeaponDamageRiders,
     ),
     ...nonEmptyArrayProperty(
-      "spellMarkedDamageRiders",
-      spellMarkedDamageRiders,
+      "spellTargetDamageRiders",
+      spellTargetDamageRiders,
     ),
     ...nonEmptyArrayProperty(
       "weaponDamageDiceRollChoiceProcedureRefs",
@@ -420,7 +420,7 @@ export function attackDamageHoleId(
   critical = false,
   attackRoll?: AttackRollResult,
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
   ongoingDamageModifier = 0,
 ): BattleHoleId {
   return holeId(
@@ -430,7 +430,7 @@ export function attackDamageHoleId(
       attackRoll,
       [],
       spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
       ongoingDamageModifier,
     )}`,
   );

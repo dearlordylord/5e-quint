@@ -66,6 +66,7 @@ import {
   type BattleSourceDamageRollPenaltyRollHole,
   type SpellDamageReductionRoll,
   type SpellMarkedDamageRider,
+  type SpellTargetDamageRider,
   type SpellAttackDamageComponent,
   type SpellWeaponDamageRider,
   type SourceDamageRollPenaltyRoll,
@@ -207,7 +208,7 @@ export function prospectiveAttackDamageTypes(
   attackRoll: AttackRollResult,
   eligibleAttackDamageRiders: readonly OfferedAttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): readonly DamageType[] {
   return [
     ...new Set([
@@ -221,7 +222,7 @@ export function prospectiveAttackDamageTypes(
         attackRoll,
         eligibleAttackDamageRiders,
         spellWeaponDamageRiders,
-        spellMarkedDamageRiders,
+        spellTargetDamageRiders,
       ),
     ]),
   ];
@@ -238,7 +239,7 @@ export function attackDamageByTypeEntries(
   attackRoll?: AttackRollResult,
   attackDamageRiders: readonly AttackDamageRider[] = [],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): readonly DamageAmountByTypeEntry[] {
   return [
     ...attackDamageByType(
@@ -252,7 +253,7 @@ export function attackDamageByTypeEntries(
       attackRoll,
       attackDamageRiders,
       spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
     ),
   ].map(([damageType, amount]) => ({ damageType, amount }));
 }
@@ -268,7 +269,7 @@ export function attackDamageByType(
   attackRoll?: AttackRollResult,
   attackDamageRiders: readonly AttackDamageRider[] = [],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): ReadonlyMap<DamageType, number> {
   const components = attackDamageComponents(
     attack,
@@ -276,7 +277,7 @@ export function attackDamageByType(
     attackRoll,
     attackDamageRiders,
     spellWeaponDamageRiders,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   );
   const fixedBaseDamageEntries = fixedAttackDamageByTypeEntries(
     state,

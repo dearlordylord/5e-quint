@@ -1724,7 +1724,9 @@ export type SpawnedCompanionLifecycleExecutionFacts = {
  * saving throws, Disadvantage on attack rolls against it, and a saving throw
  * that an attacker of the listed creature types makes when it hits the member
  * with a melee attack roll, on a failure having the condition until the end
- * of its next turn (Holy Aura).
+ * of its next turn (Holy Aura); and extra damage, of a type the caster picks
+ * for each attack, when the caster hits the member with an attack (Conjure
+ * Minor Elementals).
  */
 export type SpellEmanationAuraMemberGrant =
   | { readonly kind: "resistedDamageType"; readonly damageType: DamageType }
@@ -1743,6 +1745,13 @@ export type SpellEmanationAuraMemberGrant =
       ];
       readonly ability: Ability;
       readonly failedSaveCondition: Condition;
+    }
+  | {
+      readonly kind: "originAttackHitDamage";
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageTypeChoices: readonly [DamageType, ...DamageType[]];
+      };
     };
 
 /**

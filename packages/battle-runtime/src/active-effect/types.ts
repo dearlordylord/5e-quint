@@ -77,6 +77,7 @@ import type {
 } from "../battle-reducer/domain-constants.ts";
 import type {
   BattleEffectExecutionRef,
+  BattleProcedureExecutionRef,
   BattleAreaId,
   BattleLineDirectionId,
   BattleObjectId,
@@ -1222,6 +1223,31 @@ export type SpellMarkedDamageRider = Extract<
   BattleActiveEffect,
   { readonly kind: "spellMarkedDamageRider" }
 >;
+
+/**
+ * The extra damage a spell's Emanation adds to its caster's hit on a creature
+ * the table reports in it (Conjure Minor Elementals), with the damage type the
+ * caster chose for the attack.
+ */
+export type SpellEmanationTargetDamageRider = {
+  readonly kind: "spellEmanationTargetDamageRider";
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly sourceCombatantId: CombatantId;
+  readonly targetCombatantId: CombatantId;
+  readonly damage: {
+    readonly expr: DiceExpr;
+    readonly damageType: DamageType;
+  };
+};
+
+/**
+ * A spell's extra damage on its caster's hit on one creature: the creature
+ * the spell marks (Hunter's Mark, Hex), or a creature in the spell's
+ * Emanation (Conjure Minor Elementals).
+ */
+export type SpellTargetDamageRider =
+  | SpellMarkedDamageRider
+  | SpellEmanationTargetDamageRider;
 
 export type DirectConditionSpellActiveEffectTemplate =
   BattleSpellActiveEffectTemplate<

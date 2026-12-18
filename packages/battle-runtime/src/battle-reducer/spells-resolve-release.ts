@@ -1,4 +1,8 @@
 import { spellDamageApplication } from "./spells-damage-fills.ts";
+import {
+  SINGLE_ATTACK_KEY,
+  spellHitTargetDamageRiders,
+} from "./spell-emanation-target-damage.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import { spellCastingTimeResourceForSpellCast } from "./spells-resolve-resources.ts";
 import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
@@ -30,7 +34,7 @@ import {
   type BattleCreatureState,
   type BattleExecutableSpellInvocation,
   type BonusActionSpellBattleResolutionInput,
-  type SpellMarkedDamageRider,
+  type SpellTargetDamageRider,
 } from "../battle-state-execution.ts";
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
@@ -76,7 +80,6 @@ import {
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 import {
-  activeMarkedDamageRiders,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
@@ -1125,14 +1128,14 @@ function resolveTargetedSpellReleaseAfterTarget(
 ): BattleResolutionResult {
   const attackPreparation = resolveTargetedSpellAttackPreparation(input);
   if (attackPreparation.tag === "result") return attackPreparation.result;
-  const { spellMarkedDamageRiders, releaseResolutionStateAfterHitUses } =
+  const { spellTargetDamageRiders, releaseResolutionStateAfterHitUses } =
     attackPreparation;
   return resolveTargetedSpellDamage({
     input: input.input,
     invocation: input.invocation,
     fillSet: input.fillSet,
     target: input.target,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
     releaseResolutionStateAfterHitUses,
   });
 }
@@ -1141,7 +1144,7 @@ type TargetedSpellAttackPreparation =
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | {
       readonly tag: "ready";
-      readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+      readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
       readonly releaseResolutionStateAfterHitUses: BattleState | null;
     };
 
@@ -1330,7 +1333,7 @@ function resolveTargetedSpellAttackPreparation(
         }
       : {
           tag: "ready",
-          spellMarkedDamageRiders: [],
+          spellTargetDamageRiders: [],
           releaseResolutionStateAfterHitUses: null,
         };
   }
@@ -1357,12 +1360,16 @@ function resolveTargetedSpellAttackAfterRoll(
     missToHitReplacement,
   );
   const critical = attackRollIsCriticalHit(effectiveAttackRoll);
-  const spellMarkedDamageRiders = hit
-    ? activeMarkedDamageRiders(
-        releaseAttackRolledState.combatants.get(input.input.subject.actorId),
-        input.target.combatantId,
-      )
-    : [];
+  const targetDamage = spellHitTargetDamageRiders({
+    resolution: input.input,
+    state: releaseAttackRolledState,
+    attackerId: input.input.subject.actorId,
+    targetId: input.target.combatantId,
+    hit,
+    attackKey: SINGLE_ATTACK_KEY,
+  });
+  if (targetDamage.tag === "result") return targetDamage;
+  const spellTargetDamageRiders = targetDamage.riders;
   const hitUses = resolveAnyAttackHitUsesForSubject({
     state: releaseAttackRolledState,
     subject: input.input.subject,
@@ -1411,7 +1418,7 @@ function resolveTargetedSpellAttackAfterRoll(
     ...input,
     hit,
     critical,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
     releaseResolutionStateAfterHitUses,
   });
 }
@@ -1420,7 +1427,7 @@ function resolveTargetedSpellAttackDamageOutcome(
   input: TargetedSpellReleaseAfterTargetInput & {
     readonly hit: boolean;
     readonly critical: boolean;
-    readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+    readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
     readonly releaseResolutionStateAfterHitUses: BattleState;
   },
 ): TargetedSpellAttackPreparation {
@@ -1433,14 +1440,14 @@ function resolveTargetedSpellAttackHitDamageOutcome(
   input: TargetedSpellReleaseAfterTargetInput & {
     readonly hit: boolean;
     readonly critical: boolean;
-    readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+    readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
     readonly releaseResolutionStateAfterHitUses: BattleState;
   },
 ): TargetedSpellAttackPreparation {
   if (input.fillSet.damageRoll !== undefined) {
     return {
       tag: "ready",
-      spellMarkedDamageRiders: input.spellMarkedDamageRiders,
+      spellTargetDamageRiders: input.spellTargetDamageRiders,
       releaseResolutionStateAfterHitUses:
         input.releaseResolutionStateAfterHitUses,
     };
@@ -1458,7 +1465,7 @@ function resolveTargetedSpellAttackHitDamageOutcome(
   const hole = spellDamageHole(
     input.invocation,
     input.critical,
-    input.spellMarkedDamageRiders,
+    input.spellTargetDamageRiders,
   );
   // A readied or stored spell attack was cast; its release makes the roll.
   const modifiers = spellAttackDamageRollAbilityModifierOptions(
@@ -1477,7 +1484,7 @@ function resolveTargetedSpellAttackMissDamageOutcome(
   input: TargetedSpellReleaseAfterTargetInput & {
     readonly hit: boolean;
     readonly critical: boolean;
-    readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+    readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
     readonly releaseResolutionStateAfterHitUses: BattleState;
   },
 ): TargetedSpellAttackPreparation {
@@ -1509,7 +1516,7 @@ type TargetedSpellDamageInput = Pick<
   TargetedSpellReleaseAfterTargetInput,
   "input" | "invocation" | "fillSet" | "target"
 > & {
-  readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
   readonly releaseResolutionStateAfterHitUses: BattleState | null;
 };
 
@@ -1628,7 +1635,7 @@ function prepareTargetedSpellDamageWithRoll(
     input.damageRoll,
     input.invocation,
     critical,
-    input.spellMarkedDamageRiders,
+    input.spellTargetDamageRiders,
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (damageValidation !== null) {
@@ -1661,7 +1668,7 @@ function prepareTargetedSpellDamageWithRoll(
     invocation,
     input.damageRoll,
     "full",
-    input.spellMarkedDamageRiders,
+    input.spellTargetDamageRiders,
     critical,
   );
   const sourcePreparation = resolveTargetedSpellSourceDamagePreparation({
@@ -1790,7 +1797,7 @@ type TargetedSpellDamageResolvedLifecycleInput =
     readonly sourceDamageRollPenaltyRoll:
       | TargetedSpellSourceDamagePenaltyRoll
       | undefined;
-    readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+    readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
     readonly concentrationFill: ReturnType<
       typeof concentrationSavingThrowFillFor
     >;
@@ -1961,7 +1968,7 @@ function resolveTargetedSpellDamageLifecycle(
     invocation,
     fillSet,
     target,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
     releaseDamageBaseState,
     critical,
     sourceDamageRollPenaltyRoll,
@@ -2000,7 +2007,7 @@ function resolveTargetedSpellDamageLifecycle(
     invocation,
     critical,
     sourceDamageRollPenaltyRoll,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
     concentrationFill: concentrationPreparation.concentrationFill,
     concentrationLifecycleFills:
       concentrationPreparation.concentrationLifecycleFills,
@@ -2024,7 +2031,7 @@ function applyTargetedSpellDamageLifecycle(
       linkedDefenseResistanceDamageShareConcentrationSavingThrows:
         input.concentrationLifecycleFills,
       damageDisposition: input.damageDisposition,
-      spellMarkedDamageRiders: input.spellMarkedDamageRiders,
+      spellTargetDamageRiders: input.spellTargetDamageRiders,
       sourceDamageRollPenaltyRoll: input.sourceDamageRollPenaltyRoll,
       saveGatedConditionDamageRepeatSave: {
         kind: "repeatSave",

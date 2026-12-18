@@ -443,7 +443,7 @@ import type {
   SpellObjectContactDamageActiveEffect,
   BattleTurnAnchor,
   SpellBonusActionStandardAction,
-  SpellMarkedDamageRider,
+  SpellTargetDamageRider,
   SpellTurnEndDamage,
   SpellTurnStartDamage,
   SpellTurnStartDamageSave,
@@ -1124,7 +1124,7 @@ export type BattleAttackRollRecord = {
   readonly weaponDamageDiceRollChoices: readonly BattleProcedureExecutionRef[];
   readonly damageDieFloorChoices: readonly BattleProcedureExecutionRef[];
   readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
-  readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
   /**
    * The spells the attacker can cast as the attack hits whose damage joins
    * the attack's (Divine Smite), each a use decided when the damage's turn
@@ -5034,7 +5034,9 @@ export type AttackSpellDamageAddition = SpellAttackDamageComponent & {
 export type {
   MarkedDamageRiderAbilityCheckBehavior,
   MarkedDamageRiderFindingAdvantage,
+  SpellEmanationTargetDamageRider,
   SpellMarkedDamageRider,
+  SpellTargetDamageRider,
 } from "./active-effect/types.ts";
 export type AttackDamageRiderUsage = {
   readonly attackerId: CombatantId;
@@ -6807,7 +6809,7 @@ export type BattleDamageRollHole = Extract<
   };
   readonly attackDamageRiders?: readonly AttackDamageRider[];
   readonly spellWeaponDamageRiders?: readonly SpellAttackDamageComponent[];
-  readonly spellMarkedDamageRiders?: readonly SpellMarkedDamageRider[];
+  readonly spellTargetDamageRiders?: readonly SpellTargetDamageRider[];
   readonly weaponDamageDiceRollChoiceProcedureRefs?: readonly BattleProcedureExecutionRef[];
   readonly attackDamageDieFloorChoiceProcedureRefs?: AttackDamageDieFloorChoiceProcedureRefs;
   readonly attackDamageAbilityModifierChoice?: AttackDamageAbilityModifierChoice;
@@ -6820,7 +6822,7 @@ type BattleSpellDamageRollContext = Extract<
   readonly critical: boolean;
 };
 export type BattleSpellDamageRollHole = BattleSpellDamageRollContext & {
-  readonly spellMarkedDamageRiders?: readonly SpellMarkedDamageRider[];
+  readonly spellTargetDamageRiders?: readonly SpellTargetDamageRider[];
   readonly spellDamageRerolls?: readonly BattleSpellDamageRerollOption[];
   /** The ability modifiers the caster's features can add to this roll. */
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;

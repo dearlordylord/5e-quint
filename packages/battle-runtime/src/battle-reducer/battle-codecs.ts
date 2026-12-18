@@ -95,7 +95,7 @@ import {
 } from "@dnd/surface/surface/schema";
 import {
   BattleActiveEffectExpirationSchema,
-  SpellMarkedDamageRiderSchema,
+  SpellTargetDamageRiderSchema,
   SpellWeaponDamageRiderSchema,
 } from "../active-effect/codecs.ts";
 import { BattleRoundSchema } from "../active-effect/round-codec.ts";
@@ -259,6 +259,7 @@ import type {
   BattlePresentedCreatureSnapshot,
   BattlePresentedSnapshot,
   BattleSnapshot,
+  SpellTargetDamageRider,
   BattleTurnSnapshot,
 } from "../battle-state-execution.ts";
 import type { StatBlockExecutionSnapshot } from "../stat-block-execution-state.ts";
@@ -3471,8 +3472,8 @@ const BattleHolePayloadMembers = [
       spellWeaponDamageRiders: Schema.optionalKey(
         Schema.Array(SpellWeaponDamageRiderSchema),
       ),
-      spellMarkedDamageRiders: Schema.optionalKey(
-        Schema.Array(SpellMarkedDamageRiderSchema),
+      spellTargetDamageRiders: Schema.optionalKey(
+        Schema.Array(SpellTargetDamageRiderSchema),
       ),
       weaponDamageDiceRollChoiceProcedureRefs: Schema.optionalKey(
         Schema.Array(BattleProcedureExecutionRef),
@@ -3496,8 +3497,8 @@ const BattleHolePayloadMembers = [
       critical: Schema.Boolean,
       sourceProcedureRef: BattleProcedureExecutionRef,
       allocatedDamageDice: Schema.optionalKey(Schema.Never),
-      spellMarkedDamageRiders: Schema.optionalKey(
-        Schema.Array(SpellMarkedDamageRiderSchema),
+      spellTargetDamageRiders: Schema.optionalKey(
+        Schema.Array(SpellTargetDamageRiderSchema),
       ),
     },
     mergeBattleHoleFieldPairs(
@@ -9762,14 +9763,23 @@ function serializedBattleHoleExecutionReferences(
           rider.sourceCombatantId,
         ),
       ]);
+    // A marked creature's rider is its mark's effect; an Emanation's rider
+    // is owned by the caster's casting of the spell.
+    const spellTargetDamageRiderReferences = (
+      riders: readonly SpellTargetDamageRider[] | undefined,
+    ): readonly SerializedExecutionReferenceOwnership[] =>
+      (riders ?? []).flatMap((rider) =>
+        rider.kind === "spellMarkedDamageRider"
+          ? spellDamageRiderReferences([rider], "spellMarkedDamageRider")
+          : [owned(rider.sourceProcedureRef, rider.sourceCombatantId)],
+      );
     return Match.value(value).pipe(
       Match.when({ sourceProcedureRef: Match.any }, (hole) => [
         source(hole.sourceProcedureRef),
         ...Match.value(hole).pipe(
-          Match.when({ spellMarkedDamageRiders: Match.any }, (spellDamage) =>
-            spellDamageRiderReferences(
-              spellDamage.spellMarkedDamageRiders,
-              "spellMarkedDamageRider",
+          Match.when({ spellTargetDamageRiders: Match.any }, (spellDamage) =>
+            spellTargetDamageRiderReferences(
+              spellDamage.spellTargetDamageRiders,
             ),
           ),
           Match.orElse(() => []),
@@ -9876,10 +9886,7 @@ function serializedBattleHoleExecutionReferences(
           hole.spellWeaponDamageRiders,
           "spellWeaponDamageRider",
         ),
-        ...spellDamageRiderReferences(
-          hole.spellMarkedDamageRiders,
-          "spellMarkedDamageRider",
-        ),
+        ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
         ...(hole.weaponDamageDiceRollChoiceProcedureRefs ?? []).map((ref) =>
           bound(ref),
         ),

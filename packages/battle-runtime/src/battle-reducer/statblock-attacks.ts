@@ -69,7 +69,7 @@ import {
   type BattleTargetSpatialFact,
   type BattleTurnResources,
   type PendingAttackRollMissToHitReplacementContext,
-  type SpellMarkedDamageRider,
+  type SpellTargetDamageRider,
   type SpellAttackDamageComponent,
   type WeaponDamageDiceRollChoiceFill,
 } from "../battle-state-execution.ts";
@@ -1262,7 +1262,7 @@ export function attackDamageComponents(
   attackRoll?: AttackRollResult,
   attackDamageRiders: readonly AttackDamageRider[] = [],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): readonly AttackDamageComponent[] {
   const riderComponents = attackDamageRiders.map((rider) => ({
     expr: {
@@ -1280,7 +1280,7 @@ export function attackDamageComponents(
     ...optionalProperty("operation", rider.operation),
     ...optionalProperty("minimumDamageTotal", rider.minimumDamageTotal),
   }));
-  const markedRiderComponents = spellMarkedDamageRiders.map((rider) => ({
+  const markedRiderComponents = spellTargetDamageRiders.map((rider) => ({
     expr: {
       ...rider.damage.expr,
       dice: critical ? rider.damage.expr.dice * 2 : rider.damage.expr.dice,
@@ -1385,7 +1385,7 @@ export function attackPotentialDamageTypes(
   attackRoll: AttackRollResult,
   eligibleAttackDamageRiders: readonly OfferedAttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): readonly DamageType[] {
   return [
     ...new Set([
@@ -1397,7 +1397,7 @@ export function attackPotentialDamageTypes(
           rider.damageTypeOptions === undefined ? [rider] : [],
         ),
         spellWeaponDamageRiders,
-        spellMarkedDamageRiders,
+        spellTargetDamageRiders,
       ).map((component) => component.damageType),
       // A rider whose type its owner chooses may deal any of its types.
       ...eligibleAttackDamageRiders.flatMap(
@@ -1807,7 +1807,7 @@ export function weaponAttackDamageExpression(
   attackRoll?: AttackRollResult,
   attackDamageRiders: readonly AttackDamageRider[] = [],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
   ongoingDamageModifier = 0,
 ): string {
   const damage = attackDamage(attack);
@@ -1817,7 +1817,7 @@ export function weaponAttackDamageExpression(
     attackRoll,
     attackDamageRiders,
     spellWeaponDamageRiders,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   );
   const attackLevelDamageModifier =
     attackDamageModifier(attack) + ongoingDamageModifier;

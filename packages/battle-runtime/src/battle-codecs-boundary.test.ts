@@ -1302,7 +1302,7 @@ const rolledDiceCases: readonly CodecCase[] = [
     rolled("sourceProcedureRefWithMarkedRider", {
       critical: false,
       sourceProcedureRef: fixture.sourceProcedureRef,
-      spellMarkedDamageRiders: [markedRider],
+      spellTargetDamageRiders: [markedRider],
     }),
   ),
   successCase(

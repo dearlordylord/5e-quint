@@ -418,12 +418,12 @@
     },
     "levelFourSpellBattleReadiness": {
       "denominator": 90,
-      "numerator": 88,
-      "percent": "97.8%",
+      "numerator": 86,
+      "percent": "95.6%",
       "rowsByStatus": {
-        "accepted-no-battle-effect": 84,
+        "accepted-no-battle-effect": 82,
         "accepted": 4,
-        "partial-battle-runtime": 2
+        "partial-battle-runtime": 4
       }
     },
     "levelFiveSpellBattleReadiness": {
@@ -62459,7 +62459,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -62470,16 +62470,16 @@
         "state": "not-installed",
         "unitId": "conjure_minor_elementals"
       },
-      "unitProfileDisposition": "unsupported-profile",
+      "unitProfileDisposition": "profile-subset-supported",
       "finalDisposition": "catalog-only/dead-for-now",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future active self-Emanation attack-damage rider owner plus table/spatial aura-membership owner",
-        "reason": "A future owner must carry the Concentration aura, slot-scaled d8 damage, hit-time damage-type choice, creature-in-Emanation gate, enemy Difficult Terrain projection, and attack-hit rider timing. Table/spatial ownership must supply moving Emanation membership, enemy relation, and ground/movement facts without duplicating attack damage, terrain, or map state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "shared table/spatial area geometry owner; shared table/spatial movement-cost owner",
+        "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain."
       },
       "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "partial-battle-runtime"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_conjure_woodland_beings",
@@ -64798,7 +64798,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -64809,16 +64809,16 @@
         "state": "not-installed",
         "unitId": "conjure_minor_elementals"
       },
-      "unitProfileDisposition": "unsupported-profile",
+      "unitProfileDisposition": "profile-subset-supported",
       "finalDisposition": "catalog-only/dead-for-now",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future active self-Emanation attack-damage rider owner plus table/spatial aura-membership owner",
-        "reason": "A future owner must carry the Concentration aura, slot-scaled d8 damage, hit-time damage-type choice, creature-in-Emanation gate, enemy Difficult Terrain projection, and attack-hit rider timing. Table/spatial ownership must supply moving Emanation membership, enemy relation, and ground/movement facts without duplicating attack damage, terrain, or map state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "shared table/spatial area geometry owner; shared table/spatial movement-cost owner",
+        "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain."
       },
       "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "partial-battle-runtime"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:wizard_spell_list_control_water",

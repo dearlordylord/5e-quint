@@ -8394,6 +8394,7 @@
       ],
       "profiles": [
         "spell.invocation-aura-of-life-emanation-aura",
+        "spell.invocation-conjure-minor-elementals-emanation-aura",
         "spell.invocation-holy-aura-emanation-aura"
       ],
       "qntOwners": [
@@ -12083,6 +12084,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
       "profileId": "spell.invocation-holy-aura-emanation-aura"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
+      "profileId": "spell.invocation-conjure-minor-elementals-emanation-aura"
     }
   ],
   "qntOwnerRoles": [
@@ -26033,6 +26038,7 @@
     "spell.invocation-condition-immunity-turn-start-temporary-hit-points",
     "spell.invocation-condition-removal-protection",
     "spell.invocation-condition-save",
+    "spell.invocation-conjure-minor-elementals-emanation-aura",
     "spell.invocation-conjure-woodland-beings-moving-emanation",
     "spell.invocation-creature-size-change",
     "spell.invocation-damage-reduction",
