@@ -189,6 +189,17 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   `spellDamageRollAbilityModifiers`, one per feature for each target group. A persistent area's
   per-creature rolls and a lasting spell's later-turn rolls still offer none.
 
+- Breaking: a persistent area's save damage rolls offer the spell damage roll
+  modifiers as damage rolls of its casting (ASSUMPTIONS.md A95): Cloudkill's
+  and Insect Plague's rolls when the area appears and on later turns, and
+  Spirit Guardians' rolls. Their `rolledDice` holes (`persistentAreaSaveDamage`
+  with the `stationary`, `translating` and `originAttached` topologies) may
+  carry `spellDamageRollAbilityModifiers`, and a roll that takes one records
+  the casting's use. Spirit Guardians' `persistentAreaSaveDamage` effect
+  (`originAttached`) carries `castOn`, the turn it was cast on; saved battles
+  that hold one must be migrated by hand. Moonbeam, a moved Flaming Sphere
+  and the other later-turn owners still offer none.
+
 - Breaking: the spell damage roll modifiers go on any one damage roll of a
   casting, including a lasting spell's rolls on later turns (ASSUMPTIONS.md
   A95 rewritten). Heat Metal's damage on a later turn, Acid Arrow's

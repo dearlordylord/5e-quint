@@ -7167,6 +7167,8 @@ export type BattleStationaryPersistentAreaSaveDamageRollHole = Extract<
     };
   };
   readonly critical: false;
+  /** The modifiers the caster's features can add to this later roll. */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
 };
 export type BattleTranslatingPersistentAreaSaveDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -7186,6 +7188,8 @@ export type BattleTranslatingPersistentAreaSaveDamageRollHole = Extract<
     };
   };
   readonly critical: false;
+  /** The modifiers the caster's features can add to this later roll. */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
 };
 /**
  * The occurrences that make a creature save against a persistent area attached
@@ -7235,6 +7239,8 @@ export type BattleOriginAttachedPersistentAreaSaveDamageRollHole = Extract<
     };
   };
   readonly critical: false;
+  /** The modifiers the caster's features can add to this later roll. */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
 };
 export type BattleDirectionalPersistentAreaTrigger = "endsTurnInLine";
 export type BattleDirectionalPersistentAreaSavingThrowOutcomeHole = {

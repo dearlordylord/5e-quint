@@ -720,6 +720,8 @@ export type BattleActiveEffect = (
         // Guardians); the caster designated the unaffected creatures and the
         // damage type at casting.
         readonly lifecycle: "originAttached";
+        /** The turn the spell was cast on: with its procedure, its casting. */
+        readonly castOn: BattleTurnAnchor;
         readonly areaId: BattleAreaId;
         readonly savedThisTurn: readonly CombatantId[];
         readonly unaffectedCreatureIds: readonly CombatantId[];

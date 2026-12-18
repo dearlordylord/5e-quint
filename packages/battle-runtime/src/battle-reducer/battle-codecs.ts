@@ -3645,67 +3645,76 @@ const BattleHolePayloadMembers = [
     }),
     critical: Schema.Literal(false),
   }),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("rolledDice"),
-    persistentAreaSaveDamage: Schema.Struct({
-      topology: Schema.Literal("stationary"),
-      ...BattleProcedureSourceSchema,
-      effectRef: BattleEffectExecutionRef,
-      areaId: BattleAreaId,
-      trigger: Schema.Literals([
-        "appearsInArea",
-        "entersArea",
-        "endsTurnInArea",
-      ]),
-      damage: Schema.Struct({
-        expr: DiceExprSchema,
-        damageType: Schema.Literal("piercing"),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      persistentAreaSaveDamage: Schema.Struct({
+        topology: Schema.Literal("stationary"),
+        ...BattleProcedureSourceSchema,
+        effectRef: BattleEffectExecutionRef,
+        areaId: BattleAreaId,
+        trigger: Schema.Literals([
+          "appearsInArea",
+          "entersArea",
+          "endsTurnInArea",
+        ]),
+        damage: Schema.Struct({
+          expr: DiceExprSchema,
+          damageType: Schema.Literal("piercing"),
+        }),
       }),
-    }),
-    critical: Schema.Literal(false),
-  }),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("rolledDice"),
-    persistentAreaSaveDamage: Schema.Struct({
-      topology: Schema.Literal("translating"),
-      ...BattleProcedureSourceSchema,
-      effectRef: BattleEffectExecutionRef,
-      areaId: BattleAreaId,
-      trigger: Schema.Literals([
-        "appearsInArea",
-        "movesIntoSpace",
-        "entersArea",
-        "endsTurnInArea",
-      ]),
-      damage: Schema.Struct({
-        expr: DiceExprSchema,
-        damageType: Schema.Literal("poison"),
+      critical: Schema.Literal(false),
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      persistentAreaSaveDamage: Schema.Struct({
+        topology: Schema.Literal("translating"),
+        ...BattleProcedureSourceSchema,
+        effectRef: BattleEffectExecutionRef,
+        areaId: BattleAreaId,
+        trigger: Schema.Literals([
+          "appearsInArea",
+          "movesIntoSpace",
+          "entersArea",
+          "endsTurnInArea",
+        ]),
+        damage: Schema.Struct({
+          expr: DiceExprSchema,
+          damageType: Schema.Literal("poison"),
+        }),
       }),
-    }),
-    critical: Schema.Literal(false),
-  }),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("rolledDice"),
-    persistentAreaSaveDamage: Schema.Struct({
-      topology: Schema.Literal("originAttached"),
-      ...BattleProcedureSourceSchema,
-      effectRef: BattleEffectExecutionRef,
-      areaId: BattleAreaId,
-      trigger: Schema.Literals([
-        "movesIntoSpace",
-        "entersArea",
-        "endsTurnInArea",
-      ]),
-      damage: Schema.Struct({
-        expr: DiceExprSchema,
-        damageType: Schema.Literals(["radiant", "necrotic"]),
+      critical: Schema.Literal(false),
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      persistentAreaSaveDamage: Schema.Struct({
+        topology: Schema.Literal("originAttached"),
+        ...BattleProcedureSourceSchema,
+        effectRef: BattleEffectExecutionRef,
+        areaId: BattleAreaId,
+        trigger: Schema.Literals([
+          "movesIntoSpace",
+          "entersArea",
+          "endsTurnInArea",
+        ]),
+        damage: Schema.Struct({
+          expr: DiceExprSchema,
+          damageType: Schema.Literals(["radiant", "necrotic"]),
+        }),
       }),
-    }),
-    critical: Schema.Literal(false),
-  }),
+      critical: Schema.Literal(false),
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("rolledDice"),

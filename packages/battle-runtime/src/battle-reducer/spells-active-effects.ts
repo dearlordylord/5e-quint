@@ -2628,6 +2628,7 @@ export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
       lifecycle: input.invocation.lifecycle.kind,
       sourceProcedureRef: input.invocation.sourceProcedureRef,
       sourceCombatantId: input.actorId,
+      castOn: currentTurnAnchor(input.state),
       areaId: input.area.areaId,
       savedThisTurn: [],
       unaffectedCreatureIds: input.area.unaffectedCreatureIds,

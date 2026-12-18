@@ -1072,7 +1072,8 @@ damage roll of a spell's casting, when the spell deals the chosen damage type
 at that point. A Transmuted Spell that changes the spell's damage to the
 chosen type counts. Any damage roll of the casting qualifies, including a
 lasting spell's rolls on later turns (Heat Metal's repeated damage, Acid
-Arrow's end-of-turn damage), but only one: once a roll of the casting takes
+Arrow's end-of-turn damage, each save damage roll of Cloudkill's area), but
+only one: once a roll of the casting takes
 the modifier, its other rolls don't offer it. A readied spell counts when it
 is released. Empowered Evocation's Intelligence modifier ("one damage roll of
 that spell") goes on the same rolls, its one use counted apart from Elemental
