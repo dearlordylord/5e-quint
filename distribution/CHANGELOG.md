@@ -42,6 +42,14 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   rolls and reaction spells' damage rolls. ASSUMPTIONS.md A95 records which
   rolls count as the casting's.
 
+- Breaking: an offered `spellDamageRollAbilityModifiers` option no longer
+  carries `damageType`. Battle admits Empowered Evocation: a Wizard 10 Evoker
+  can add the Intelligence modifier to one damage roll of an Evocation spell
+  cast through the Wizard's Spellcasting feature (Cone of Cold, Fireball), on
+  the same damage-roll owners as Elemental Affinity. A spell of another school,
+  or one cast through another class's Spellcasting, offers nothing. Spell rule
+  facts carry the spell's `school`.
+
 - Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
   Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and
   `{ kind: "spell_outcome", on: "saving_throw_succeeded" }`, each with the

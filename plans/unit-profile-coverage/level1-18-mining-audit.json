@@ -130,8 +130,8 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 223,
-      "profile-subset-supported": 151,
-      "supported-profile": 401,
+      "profile-subset-supported": 152,
+      "supported-profile": 400,
       "unsupported-profile": 688
     }
   },
@@ -8564,10 +8564,10 @@
           "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "character-fact-and-runtime-detached-split",
-          "owner": "Character Sheet passive defense projection owner and downstream spell-damage consumers",
-          "reason": "Empowered Evocation's promoted support is the typed sheet/session projection for Wizard Evocation damage-roll modifier eligibility. It consumes existing Spell Access, Spell Definition school, and ability-score facts without duplicating spell rosters, school state, or battle damage state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future spell attack object-target damage owner; future spell damage roll owners; future ongoing spell damage owner; future reaction spell damage owner",
+          "reason": "The object-target spell attack owner opens a damage roll hole but doesn't offer the modifier, and it rejects a fill that names one, until it offers it through the shared resolution helper.; Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper.; Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier.; Reaction spell damage resolves through reaction owners that don't yet offer the modifier.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -8576,7 +8576,7 @@
         },
         "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "supported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

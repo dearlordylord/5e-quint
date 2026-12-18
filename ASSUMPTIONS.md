@@ -982,7 +982,8 @@ damage roll that a spell's casting makes, when the spell deals the chosen damage
 type at that point. A Transmuted Spell that changes the spell's damage to the
 chosen type counts. A readied spell counts when it is released, since its
 damage roll is part of that casting. A lasting spell's damage rolls on later
-turns, such as Moonbeam's, don't get it.
+turns, such as Moonbeam's, don't get it. Empowered Evocation's Intelligence
+modifier ("one damage roll of that spell") goes on the same rolls.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 6: Elemental
 Affinity": "when you cast a spell that deals damage of that type, you can add
