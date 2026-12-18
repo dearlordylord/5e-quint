@@ -1718,7 +1718,7 @@ function magicMissileDamageRoll() {
 
 /**
  * A Wizard 10 Evoker's readied Magic Missile, released on the target's turn
- * with two darts at the target, up to the release's damage roll hole.
+ * with all three darts at the target, up to the release's damage roll hole.
  */
 function readiedMagicMissileDamageRoll() {
   const session = spellBattle({
