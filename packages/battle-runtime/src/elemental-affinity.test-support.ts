@@ -18,9 +18,52 @@ export function elementalAffinityRecord() {
   return record;
 }
 
-/** A Sorcerer 6's Elemental Affinity with the damage type chosen. */
-export function elementalAffinityUnitRef(damageType: DamageType) {
-  const record = elementalAffinityRecord();
+/**
+ * A synthetic affinity: Elemental Affinity's record with its Acid option
+ * remapped, by its id, Resistance and spell filter, to another damage type,
+ * so a spell dealing that type qualifies.
+ */
+export function syntheticElementalAffinityRecord(damageType: DamageType) {
+  const options = elementalAffinityInput.mechanics.options.map((option) =>
+    option.id === "acid"
+      ? {
+          ...option,
+          id: damageType,
+          mechanics: {
+            ...option.mechanics,
+            parts: option.mechanics.parts.map((part) =>
+              "grants" in part
+                ? {
+                    ...part,
+                    grants: part.grants.map((grant) => ({
+                      ...grant,
+                      damageType,
+                    })),
+                  }
+                : { ...part, spellFilter: { ...part.spellFilter, damageType } },
+            ),
+          },
+        }
+      : option,
+  );
+  const record = decodeUnitRecordSync({
+    ...elementalAffinityInput,
+    mechanics: { ...elementalAffinityInput.mechanics, options },
+  });
+  if (record.kind !== "class_feature") {
+    throw new Error("Expected the synthetic Elemental Affinity class feature.");
+  }
+  return record;
+}
+
+/**
+ * A Sorcerer 6's Elemental Affinity with the damage type chosen, from the
+ * authored record or a synthetic one.
+ */
+export function elementalAffinityUnitRef(
+  damageType: DamageType,
+  record = elementalAffinityRecord(),
+) {
   const unitRef = battleUnitRefWithSupportProfiles({
     unitRef: {
       unitId: record.id,
