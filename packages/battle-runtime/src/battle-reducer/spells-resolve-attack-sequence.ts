@@ -136,6 +136,7 @@ import {
   spellDamageRollAbilityModifierOptions,
   spellDamageRollAbilityModifierOptionsNotTaken,
   spellDamageRollAbilityModifierResolution,
+  withSpellDamageRollAbilityModifierOptions,
 } from "./spell-damage-roll-ability-modifier.ts";
 import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
 import {
@@ -1356,9 +1357,7 @@ function spellAttackSequencePartDamageHoleWithModifiers(
   );
   const modifiers =
     spellAttackSequencePartDamageRollAbilityModifierOptions(input);
-  return modifiers === null
-    ? hole
-    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+  return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
 }
 
 /**

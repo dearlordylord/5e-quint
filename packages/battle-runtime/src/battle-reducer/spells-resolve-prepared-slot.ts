@@ -75,9 +75,10 @@ import {
 } from "./spells-holes-fills.ts";
 import {
   additionAmountForGroup,
-  selectedSpellDamageRollAbilityModifierAdditions,
+  spellDamageRollAbilityModifierAdditionsResolution,
   spellDamageRollAbilityModifierOptions,
   type SpellDamageRollAbilityModifierAddition,
+  withSpellDamageRollAbilityModifierOptions,
 } from "./spell-damage-roll-ability-modifier.ts";
 
 import { type SpellFillSet } from "./spells-resolve-fill-set.ts";
@@ -867,11 +868,17 @@ function repeatedDamageAllocationAbilityModifierOptions(
   invocation: RepeatedDamageAllocationInvocation,
   allocatedDamageDice: AllocatedDamageDice,
 ): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
-  return spellDamageRollAbilityModifierOptions(
+  const options = spellDamageRollAbilityModifierOptions(
     caster,
     invocation.spellRuleFacts,
     allocatedDamageDice.groups.map(() => invocation.damage.damageType),
   );
+  // Every group deals the same damage type, so the label names the target.
+  const labeled = (options ?? []).map((option) => ({
+    ...option,
+    label: `${option.label} of the darts at ${allocatedDamageDice.groups[option.groupIndex]?.targetId ?? "their target"}`,
+  }));
+  return isReadonlyArrayNonEmpty(labeled) ? labeled : null;
 }
 
 /** The allocated damage roll hole, with the modifiers it offers. */
@@ -886,9 +893,7 @@ function repeatedDamageAllocationDamageRollHole(
     invocation,
     allocatedDamageDice,
   );
-  return modifiers === null
-    ? hole
-    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+  return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
 }
 
 /**
@@ -906,24 +911,22 @@ function repeatedDamageAllocationDamageRollResolution(input: {
       readonly tag: "resolved";
       readonly additions: readonly SpellDamageRollAbilityModifierAddition[];
     } {
-  const additions = selectedSpellDamageRollAbilityModifierAdditions(
-    repeatedDamageAllocationAbilityModifierOptions(
-      input.caster,
-      input.invocation,
-      input.allocatedDamageDice,
-    ) ?? [],
-    input.damageRoll,
-  );
-  if (additions.tag === "invalid") return additions;
-  const { spellDamageRollAbilityModifiers: _modifiers, ...rolledDamage } =
-    input.damageRoll;
-  const message =
-    validateSpellDamageFill(rolledDamage, input.invocation, false) ??
-    validatePreparedSlotSpellDamageGroups(
-      rolledDamage,
-      input.allocatedDamageDice,
-    );
-  return message === null
-    ? { tag: "resolved", additions: additions.additions }
-    : { tag: "invalid", message };
+  const additions = spellDamageRollAbilityModifierAdditionsResolution({
+    offered:
+      repeatedDamageAllocationAbilityModifierOptions(
+        input.caster,
+        input.invocation,
+        input.allocatedDamageDice,
+      ) ?? [],
+    damageRoll: input.damageRoll,
+    validateRolledDamage: (rolledDamage) =>
+      validateSpellDamageFill(rolledDamage, input.invocation, false) ??
+      validatePreparedSlotSpellDamageGroups(
+        rolledDamage,
+        input.allocatedDamageDice,
+      ),
+  });
+  return additions.tag === "invalid"
+    ? additions
+    : { tag: "resolved", additions: additions.additions };
 }

@@ -131,6 +131,7 @@ import {
   spellDamageRollAbilityModifierResolution,
   spellDamageRollWithAbilityModifiers,
   type SpellDamageRollAbilityModifierAddition,
+  withSpellDamageRollAbilityModifierOptions,
 } from "./spell-damage-roll-ability-modifier.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 function resolveOrdinaryAttackBurstSaveDamageSpellAct(input: {
@@ -301,9 +302,7 @@ function attackBurstAttackDamageHole(input: {
     input.caster,
     input.invocation,
   );
-  return modifiers === null
-    ? hole
-    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+  return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
 }
 
 function attackBurstBurstDamageHole(input: {
@@ -317,9 +316,7 @@ function attackBurstBurstDamageHole(input: {
     input.invocation,
     input.attackDamageRoll,
   );
-  return modifiers === null
-    ? hole
-    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+  return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
 }
 
 /**

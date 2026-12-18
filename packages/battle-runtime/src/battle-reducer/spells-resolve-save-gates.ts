@@ -100,7 +100,6 @@ import {
   heightenedSpellTargetChoiceHoleId,
   spellConditionChoiceHole,
   spellDamageByTypeForTarget,
-  spellDamageHole,
   heightenedSpellTargetChoiceHole,
   spellAbilityChoiceHole,
   spellObjectDamageByType,
@@ -112,7 +111,6 @@ import {
   spellTargetHole,
   spellTargetIsLegal,
   spellTargetListHole,
-  validateSpellDamageFill,
   validateSpellTargetList,
 } from "./spells-holes-fills.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
@@ -1194,10 +1192,6 @@ function applyAbilityD20TestRollModeSaveGateEffects(
   }
   return { ...state, combatants };
 }
-type SaveGatedDamageInvocation = Extract<
-  BattleExecutableSpellInvocation,
-  { readonly procedure: "saveGatedDamage" }
->;
 
 export function resolveSaveGateDamageSpellRelease(input: {
   readonly input: ActionSpellBattleResolutionInput;

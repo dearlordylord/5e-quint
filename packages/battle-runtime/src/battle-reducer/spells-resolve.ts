@@ -249,7 +249,10 @@ import {
   spellAttackDamageRollAbilityModifierOptions,
   spellAttackDamageRollOptionsResolution,
 } from "./spell-attack-damage-roll-options.ts";
-import { spellDamageWithRollAbilityModifiers } from "./spell-damage-roll-ability-modifier.ts";
+import {
+  spellDamageWithRollAbilityModifiers,
+  withSpellDamageRollAbilityModifierOptions,
+} from "./spell-damage-roll-ability-modifier.ts";
 import {
   SEEKING_METAMAGIC_EFFECT_KIND,
   type SpellMetamagicApplicationFact,
@@ -1904,13 +1907,10 @@ function spellDamageHoleWithEmpoweredOption(
     actor,
     invocation,
   );
-  const hole =
-    modifiers === null
-      ? spellDamageHole(invocation, critical, spellMarkedDamageRiders)
-      : {
-          ...spellDamageHole(invocation, critical, spellMarkedDamageRiders),
-          spellDamageRollAbilityModifiers: modifiers,
-        };
+  const hole = withSpellDamageRollAbilityModifierOptions(
+    spellDamageHole(invocation, critical, spellMarkedDamageRiders),
+    modifiers,
+  );
   if (
     invocation.procedure !== "spellAttackDamage" ||
     invocation.access.tag === "spellEffect" ||
