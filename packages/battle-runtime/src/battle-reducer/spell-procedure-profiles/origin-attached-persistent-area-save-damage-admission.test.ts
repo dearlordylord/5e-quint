@@ -102,4 +102,21 @@ describe("moving-Emanation save admission", () => {
     });
     expect(admit(changed)).toEqual(failedAt("areaEntersSpaceOperation", 1));
   });
+
+  test("reports a save operation with the wrong trigger once", () => {
+    const record = structuredClone(conjureWoodlandBeingsInput) as JsonObject;
+    const mechanics = record["mechanics"] as JsonObject;
+    const operations = mechanics["operations"] as JsonObject[];
+    const enter = operations[1];
+    if (enter === undefined) throw new Error("Expected the enter save.");
+    operations[1] = {
+      ...enter,
+      trigger: { kind: "on_creature_starts_turn_in_area" },
+    };
+    const result = admit(record);
+    if (result.tag !== "unsupported") throw new Error(JSON.stringify(result));
+    expect(
+      result.issues.filter((issue) => issue.failedFact === "enterOperation"),
+    ).toHaveLength(1);
+  });
 });

@@ -613,7 +613,14 @@ function originAttachedOperationCheck(
   const saves = originAttachedSavesCheck(operations, saveOffset, level);
   const failures = [
     ...layout.flatMap((role, index) =>
-      originAttachedRoleFailures(operations[index], role, index),
+      Match.value(role).pipe(
+        Match.whenOr("speed", "casterBonusAction", (otherRole) =>
+          originAttachedRoleFailures(operations[index], otherRole, index),
+        ),
+        // originAttachedSavesCheck checks the save triggers, once each.
+        Match.whenOr("areaEntersSpace", "enter", "endTurn", () => []),
+        Match.exhaustive,
+      ),
     ),
     ...(saves.tag === "failed" ? saves.failures : []),
     ...originAttachedExtraOperationFailures(operations, layout.length),
@@ -689,25 +696,30 @@ function originAttachedSaveFailure(
   };
 }
 
-// Whether the operation at a role's place holds that role. A save trigger's
-// save is checked with the others, in originAttachedSavesCheck.
+// The roles other than the save triggers, which originAttachedSavesCheck
+// checks with their saves.
+type OriginAttachedPersistentAreaOtherRole = Exclude<
+  OriginAttachedPersistentAreaOperationRole,
+  (typeof ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_ROLES)[number]
+>;
+
+// Whether the operation at a role's place holds that role.
 function originAttachedRoleHolds(
   operation: OriginAttachedPersistentAreaOperation,
-  role: OriginAttachedPersistentAreaOperationRole,
+  role: OriginAttachedPersistentAreaOtherRole,
 ): boolean {
   return Match.value(role).pipe(
     Match.when("speed", () => isOriginAttachedSpeedOperation(operation)),
     Match.when("casterBonusAction", () =>
       isOriginAttachedCasterDisengageOperation(operation),
     ),
-    Match.whenOr("areaEntersSpace", "enter", "endTurn", () => true),
     Match.exhaustive,
   );
 }
 
 function originAttachedRoleFailures(
   operation: OriginAttachedPersistentAreaOperation | undefined,
-  role: OriginAttachedPersistentAreaOperationRole,
+  role: OriginAttachedPersistentAreaOtherRole,
   index: number,
 ): readonly OriginAttachedPersistentAreaFailure[] {
   return originAttachedFailureIf(
