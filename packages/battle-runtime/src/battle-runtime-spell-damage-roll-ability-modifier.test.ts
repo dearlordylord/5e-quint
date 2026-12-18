@@ -17,8 +17,10 @@ import elementalAffinityInput from "../../surface/content/sorcerer_elemental_aff
 import empoweredEvocationInput from "../../surface/content/wizard_empowered_evocation.json";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import {
+  armorClass,
   attackRollFill,
   battleProcedureExecutionRefForSpellHoleForTest,
+  objectTargetFill,
 } from "./battle-runtime.test-support.ts";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import { spellDamageRollAbilityModifierBindings } from "./character-execution-queries.ts";
@@ -1494,5 +1496,114 @@ describe("battle runtime: Empowered Evocation's spell damage roll modifier", () 
     });
     expect(attackOptions).toBeUndefined();
     expect(burstOptions).toBeUndefined();
+  });
+});
+
+/**
+ * Fire Bolt from a Fire-affinity Sorcerer hitting a 20 HP object that doesn't
+ * burn, up to its damage roll hole.
+ */
+function fireBoltAtObject() {
+  const { session } = affinityCaster("fire");
+  const act = spellAct({ session, spellId: FIRE_BOLT_UNIT_ID });
+  const objectTarget = requireHole(act.initialHoles, "objectTargetChoice");
+  const objectId = battleObjectId("elemental-affinity-fire-bolt-crate");
+  const sourceProcedureRef =
+    battleProcedureExecutionRefForSpellHoleForTest(objectTarget);
+  const target = objectTargetFill({
+    hole: objectTarget,
+    objectId,
+    casterId: spellCasterId,
+    rangeFeet: movementFeet(120),
+    distanceFeet: movementFeet(30),
+    spatialFacts: [
+      {
+        kind: "spellObjectTarget",
+        casterId: spellCasterId,
+        objectId,
+        sourceProcedureRef,
+        rangeFeet: movementFeet(120),
+        distanceFeet: movementFeet(30),
+        armorClass: armorClass(13),
+        damageDisposition: { kind: "hitPoints", hitPoints: Hp(20) },
+      },
+      {
+        kind: "spellObjectIgnition",
+        casterId: spellCasterId,
+        objectId,
+        sourceProcedureRef,
+        disposition: { kind: "notFlammable" },
+      },
+    ],
+  });
+  const attackRoll = attackRollFill(
+    requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [target],
+      }),
+      "attackRoll",
+    ),
+    { total: 25, naturalD20: 15 },
+  );
+  const hole = requireResultHole(
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [target, attackRoll],
+    }),
+    "rolledDice",
+  );
+  const resolve = (damageRoll: Extract<BattleFill, { kind: "rolledDice" }>) =>
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [target, attackRoll, damageRoll],
+    });
+  return { objectId, hole, resolve };
+}
+
+describe("battle runtime: spell damage roll modifiers against an object", () => {
+  test("adds the Charisma modifier to Fire Bolt's damage roll against an object", () => {
+    const { objectId, hole, resolve } = fireBoltAtObject();
+    const [option, ...others] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({ groupIndex: 0, abilityModifier: 3 });
+    // 2d10 rolled as 5 + 5, plus Charisma +3.
+    expect(
+      resolve(
+        withChosenModifier(damageRollFillWithGroups(hole, [[5, 5]]), option),
+      ),
+    ).toMatchObject({
+      tag: "resolved",
+      objectDamages: [
+        expect.objectContaining({
+          objectId,
+          components: [{ damageType: "fire", rolledDamage: 13 }],
+        }),
+      ],
+    });
+  });
+
+  test("rejects the same modifier twice on the object's damage roll", () => {
+    const { hole, resolve } = fireBoltAtObject();
+    const [option] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    const chosen = {
+      procedureRef: option.procedureRef,
+      groupIndex: option.groupIndex,
+    };
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, [[5, 5]]),
+        spellDamageRollAbilityModifiers: [chosen, chosen],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A spell damage roll ability modifier can be added to only one damage roll, once.",
+    });
   });
 });
