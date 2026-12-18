@@ -758,6 +758,10 @@ export {
   type AttackDamageAbilityModifierChoiceSelection,
   type AttackDamageAbilityModifierChoiceProcedureRefs,
 } from "./battle-reducer/attack-damage-ability-modifier-choice.ts";
+export {
+  type BattleSpellDamageRollAbilityModifierFill,
+  type BattleSpellDamageRollAbilityModifierOption,
+} from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
 
 export {
   endBattleRuntimeTurnWithTableD20TestCircumstances,

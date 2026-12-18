@@ -3,7 +3,7 @@
 // every ranged attack roll on a creature, whether a weapon, a Stat Block attack
 // or a spell makes it, and for ranged spell attacks on objects. Weapon and Stat
 // Block attacks on objects still read attackObjectTarget's range boolean.
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type {
   BattleState,
@@ -206,6 +206,6 @@ export function rangedAttackCloseCombatDisadvantage(
       (entry.enemyCanSeeAttacker ||
         entry.enemyId === enemySeeingWithBlindsight) &&
       entry.enemy !== undefined &&
-      !isIncapacitated(combatantConditions(entry.enemy)),
+      !isIncapacitated(combatantConditions(state, entry.enemy)),
   );
 }

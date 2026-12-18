@@ -46,10 +46,8 @@ import { invalidResult } from "./result-helpers.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
-import {
-  spellAttackRerollUnsupportedIssue,
-  spellDamageRerollUnsupportedIssue,
-} from "./spell-reroll-issues.ts";
+import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
+import { spellDamageRollOptionsUnsupportedIssue } from "./spell-damage-roll-ability-modifier.ts";
 import {
   transmutedSpellDamageInvocation,
   type SpellMetamagicApplicationFact,
@@ -390,6 +388,8 @@ function resolveObjectTargetSpellAttackCore(
     hit: hit,
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
+    // An object is no creature.
+    meleeHitCreatureId: null,
   });
   if (hitUses.tag === "result") return hitUses.result;
   const postAttackHitUsesState = hitUses.state;
@@ -446,16 +446,16 @@ function resolveObjectTargetSpellAttackCore(
     return invalidResult(input.input.state, "invalidFill", damageValidation);
   }
   /* v8 ignore stop -- @preserve */
-  const spellDamageRerollIssue = spellDamageRerollUnsupportedIssue(
+  const spellDamageRollOptionsIssue = spellDamageRollOptionsUnsupportedIssue(
     input.fillSet.damageRoll,
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (spellDamageRerollIssue !== null) {
+  if (spellDamageRollOptionsIssue !== null) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(
       input.input.state,
       "invalidFill",
-      spellDamageRerollIssue,
+      spellDamageRollOptionsIssue,
     );
   }
   /* v8 ignore stop -- @preserve */

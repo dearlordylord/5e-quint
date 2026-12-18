@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.HELP.ABILITY_CHECK_ASSIST
 // KERNEL-COVERAGE: parity-witness BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
+import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import { classLevel } from "@dnd/shared/types";
@@ -765,6 +766,8 @@ describe("Help: Assist an Ability Check", () => {
 
   test("a Stat Block's Skills entry gives its skill proficiencies", () => {
     const goblin = helpBattle().combatants.get(goblinId);
-    expect(goblin && combatantSkillProficiencies(goblin)).toEqual(["stealth"]);
+    expect(
+      goblin && combatantSkillProficiencies(BATTLE_WITHOUT_AURAS, goblin),
+    ).toEqual(["stealth"]);
   });
 });

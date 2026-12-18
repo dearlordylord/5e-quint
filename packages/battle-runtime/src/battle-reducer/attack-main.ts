@@ -267,6 +267,7 @@ import {
   HIT_ORDER_WITHOUT_REACTION_WINDOWS,
   NO_HIT_SPELL_CASTING,
   type AttackHitOrder,
+  weaponAttackMeleeHitCreatureId,
 } from "./attack-hit-uses.ts";
 import {
   attackHitDamageSpellCastAt,
@@ -317,10 +318,8 @@ import {
   ATTACK_ROLL_HOLE_ID,
   ATTACK_TARGET_HOLE_ID,
 } from "./battle-runtime-protocol.ts";
-import {
-  spellAttackRerollUnsupportedIssue,
-  spellDamageRerollUnsupportedIssue,
-} from "./spell-reroll-issues.ts";
+import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
+import { spellDamageRollOptionsUnsupportedIssue } from "./spell-damage-roll-ability-modifier.ts";
 import type {
   AttackBattleResolutionInput,
   BattleAttackDamageDisposition,
@@ -1707,6 +1706,7 @@ function attackRolledStateAfterRoll<
     brutalStrikePending,
   );
   const critical = attackRollHitIsCritical({
+    battle: attackRolledState,
     roll: effectiveAttackRoll,
     criticalThreshold,
     hit,
@@ -1822,6 +1822,8 @@ function duplicateHitResult<Attack extends BoundSupportedAttackActionOption>(
     hit,
     criticalHit: critical,
     fills: fillSet.triggeredUseFills,
+    // The hit struck a duplicate, not a creature.
+    meleeHitCreatureId: null,
   });
   return Match.value(hitUses).pipe(
     Match.when({ tag: "result" }, ({ result }) => result),
@@ -2958,6 +2960,7 @@ function resolveSelectedAttackBeforeDamage<
     const primaryConcentrationSavingThrows =
       primaryAttackConcentrationSavingThrows(input.fills);
     const concentrationSave = concentrationSavingThrowHole(
+      sapRedirectState,
       spellReduction.target,
       reducedFixedDamageAmount,
     );
@@ -3517,6 +3520,7 @@ function resolveSelectedAttackBeforeDamage<
           };
     }
     const concentrationSave = concentrationSavingThrowHole(
+      sapRedirectState,
       spellReduction.target,
       reducedDamageAmount,
     );
@@ -6349,6 +6353,7 @@ function followUpAttackRolled(
     },
   );
   const critical = attackRollHitIsCritical({
+    battle: state,
     roll: attackRoll.attackRoll,
     criticalThreshold: attackRoll.criticalThreshold,
     hit,
@@ -6534,6 +6539,10 @@ function resolveCleaveHitUsesAndMiss(
     criticalHit: rolled.critical,
     fills: input.fillSet.triggeredUseFills,
     damageRiders: stage.riders.eligible,
+    meleeHitCreatureId: weaponAttackMeleeHitCreatureId(
+      prepared.attack,
+      prepared.secondTargetId,
+    ),
   });
   if (hitUses.tag === "result") return hitUses;
   const miss = resolveFollowUpAttackMiss(stage);
@@ -6799,7 +6808,7 @@ function followUpAttackDamageRollIssue(input: {
   /* v8 ignore start -- @preserve -- Malformed fill: any damage-die floor selection must reference an eligible procedure attached to this follow-up attack's damage hole and select for each rolled die. */
   if (floorIssue !== null) return floorIssue;
   /* v8 ignore stop -- @preserve */
-  return spellDamageRerollUnsupportedIssue(input.damageRoll);
+  return spellDamageRollOptionsUnsupportedIssue(input.damageRoll);
 }
 
 /** A follow-up attack's damage roll as damage, after a source-side penalty. */

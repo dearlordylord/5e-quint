@@ -51,6 +51,7 @@ import {
   type BattleTrackedOngoingSpellLightEmitter,
   type CombatantId,
   type SpellSlotProcedure,
+  BATTLE_WITHOUT_AURAS,
   combatantConditions,
 } from "@dnd/battle-runtime";
 import {
@@ -1117,7 +1118,10 @@ describe("level 5 SDK tracer bullets", () => {
     expect(stunningStrikeProcedureRef).toBeDefined();
 
     expect(
-      hasCondition(combatantConditions(targetAfterStrike), "stunned"),
+      hasCondition(
+        combatantConditions(BATTLE_WITHOUT_AURAS, targetAfterStrike),
+        "stunned",
+      ),
     ).toBe(true);
     const targetTurn = requireResolved(
       endTurn({ state: resolved.state, actorId: monkId }),
@@ -1317,7 +1321,10 @@ describe("level 5 SDK tracer bullets", () => {
 
     expect(
       hasCondition(
-        combatantConditions(requireCombatant(resolved.state, monsterId)),
+        combatantConditions(
+          BATTLE_WITHOUT_AURAS,
+          requireCombatant(resolved.state, monsterId),
+        ),
         "prone",
       ),
     ).toBe(true);
@@ -1565,7 +1572,10 @@ describe("level 5 SDK tracer bullets", () => {
       const lethargic = requireCombatant(ended, hasteCase.casterId);
 
       expect(
-        hasCondition(combatantConditions(lethargic), "incapacitated"),
+        hasCondition(
+          combatantConditions(BATTLE_WITHOUT_AURAS, lethargic),
+          "incapacitated",
+        ),
       ).toBe(true);
       expect(snapshotBattle(ended).combatants).toEqual(
         expect.arrayContaining([
@@ -1913,9 +1923,12 @@ describe("level 5 SDK tracer bullets", () => {
         sleetStormTargetId,
       );
 
-      expect(hasCondition(combatantConditions(targetAfterSave), "prone")).toBe(
-        true,
-      );
+      expect(
+        hasCondition(
+          combatantConditions(BATTLE_WITHOUT_AURAS, targetAfterSave),
+          "prone",
+        ),
+      ).toBe(true);
       expect(targetAfterSave.concentration).toBeNull();
       expect(
         targetAfterSave.activeEffects.some(
@@ -2539,7 +2552,10 @@ describe("level 5 SDK tracer bullets", () => {
             effect.kind === "spellGrantedActionResource",
         ),
       ).toBe(false);
-      expect(combatantConditions(recipient).directIncapacitated).toBe(true);
+      expect(
+        combatantConditions(BATTLE_WITHOUT_AURAS, recipient)
+          .directIncapacitated,
+      ).toBe(true);
       expect(ended.snapshot.combatants).toContainEqual(
         expect.objectContaining({
           combatantId: recipientId,

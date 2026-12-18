@@ -7,7 +7,8 @@
 // - "Unconscious": "You have the Incapacitated and Prone conditions ... When
 //   this condition ends, you remain Prone."
 // - "Immunity": a creature immune to a condition isn't affected by it.
-// This module is a value leaf: it reads a creature's stored facts only.
+// This module is a value leaf: it reads a creature's stored facts, and the
+// condition immunities its caller reads from the battle's auras.
 import {
   applyCondition,
   removeCondition,
@@ -84,16 +85,36 @@ function conditionImmunities(
   );
 }
 
+// The conditions an effect on the creature, or an aura it benefits from, makes
+// it immune to.
+function effectAndAuraConditionImmunities(
+  creature: ConditionLedgerCreature,
+  auraImmunities: readonly Condition[],
+): readonly Condition[] {
+  return [
+    ...conditionImmunities(creature.activeEffects).map(
+      ({ condition }) => condition,
+    ),
+    ...auraImmunities,
+  ];
+}
+
+/**
+ * Whether this effect's Charmed also gives the creature the Incapacitated
+ * condition and a Speed of 0: it does unless the creature is immune to
+ * Charmed.
+ */
 export function conditionEffectHasCharmedConsequences(
   creature: ConditionLedgerCreature,
+  auraImmunities: readonly Condition[],
   effect: BattleActiveEffect,
 ): boolean {
   return (
     isConditionActiveEffect(effect) &&
     effect.speed?.kind === "zeroWhileCharmed" &&
     givesCondition(effect, "charmed") &&
-    !conditionImmunities(creature.activeEffects).some(
-      ({ condition }) => condition === "charmed",
+    !effectAndAuraConditionImmunities(creature, auraImmunities).includes(
+      "charmed",
     ) &&
     !(
       creature.origin?.kind === "statBlock" &&
@@ -104,34 +125,47 @@ export function conditionEffectHasCharmedConsequences(
 
 /**
  * A creature's conditions: its standalone conditions and the conditions its
- * active effects give, less those an effect makes it immune to while that
- * effect lasts.
+ * active effects give, less those an effect or an aura makes it immune to
+ * while that effect or aura lasts. RAW: rules-glossary.md, "Immunity": "If
+ * you have Immunity to a damage type or a condition, it doesn't affect you in
+ * any way." `auraImmunities` are the conditions the auras the creature
+ * benefits from make it immune to (Aura of Courage, Aura of Devotion): facts
+ * of the battle, not of the creature, so the caller reads them from it.
  */
-export function combatantConditions(
+export function combatantConditionsUnderAuras(
   creature: ConditionLedgerCreature,
+  auraImmunities: readonly Condition[],
 ): ConditionState {
-  const immunities = conditionImmunities(creature.activeEffects);
+  const immunities = effectAndAuraConditionImmunities(creature, auraImmunities);
   const immuneToProne =
-    immunities.some(({ condition }) => condition === "prone") ||
+    immunities.includes("prone") ||
     (creature.origin?.kind === "statBlock" &&
       creature.origin.mechanics.immunities.conditions.includes("prone"));
   const standalone = immunities.reduce(
-    (conditions, immunity) => removeCondition(conditions, immunity.condition),
+    (conditions, immunity) => removeCondition(conditions, immunity),
     creature.standaloneConditions,
   );
   const conditions = creature.activeEffects
     .filter(isConditionActiveEffect)
     .flatMap((effect): readonly Condition[] =>
-      conditionEffectHasCharmedConsequences(creature, effect)
+      conditionEffectHasCharmedConsequences(creature, auraImmunities, effect)
         ? [...effect.conditions, "incapacitated"]
         : effect.conditions,
     )
-    .filter(
-      (condition) =>
-        !immunities.some((immunity) => immunity.condition === condition),
-    )
+    .filter((condition) => !immunities.includes(condition))
     .reduce(applyCondition, standalone);
   return immuneToProne ? { ...conditions, prone: false } : conditions;
+}
+
+/**
+ * A creature's conditions apart from what the auras it benefits from make it
+ * immune to. Whether an aura is active reads its origin's conditions this way
+ * (ASSUMPTIONS A98).
+ */
+export function combatantConditionsApartFromAuras(
+  creature: ConditionLedgerCreature,
+): ConditionState {
+  return combatantConditionsUnderAuras(creature, []);
 }
 
 /**

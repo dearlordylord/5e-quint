@@ -85,6 +85,8 @@
     "cleric_life_domain_spells",
     "cleric_divine_intervention",
     "cleric_preserve_life",
+    "cleric_turn_undead",
+    "cleric_sear_undead",
     "druid_ability_score_improvement_l4",
     "druid_circle_of_the_land_spells",
     "druid_druidic",
@@ -143,6 +145,7 @@
     "sorcerer_ability_score_improvement_l4",
     "sorcerer_draconic_resilience",
     "sorcerer_draconic_spells",
+    "sorcerer_elemental_affinity",
     "warlock_eldritch_invocations",
     "warlock_dark_ones_blessing",
     "warlock_dark_ones_own_luck",
@@ -178,10 +181,13 @@
     "paladin_paladins_smite",
     "paladin_oath_of_devotion_spells",
     "paladin_sacred_weapon",
+    "paladin_aura_of_devotion",
     "paladin_abjure_foes",
     "paladin_extra_attack",
     "paladin_ability_score_improvement_l4",
     "paladin_aura_of_courage",
+    "paladin_aura_of_protection",
+    "paladin_aura_expansion",
     "paladin_weapon_mastery",
     "ranger_extra_attack",
     "ranger_hunters_prey",
@@ -502,6 +508,8 @@
     "weapon_battleaxe",
     "weapon_warhammer",
     "potion_of_healing",
-    "death_ward"
+    "death_ward",
+    "aura_of_life",
+    "holy_aura"
   ]
 }

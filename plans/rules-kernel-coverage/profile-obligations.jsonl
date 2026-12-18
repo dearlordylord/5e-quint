@@ -189,6 +189,7 @@
 {"profileId":"spell.invocation-glyph-stored-spell-release","obligationIds":["BATTLE.SPELL.GLYPH_STORED_SPELL_RELEASE"]}
 {"profileId":"spell.invocation-glyph-stored-concentration-full-duration","obligationIds":["BATTLE.SPELL.GLYPH_STORED_CONCENTRATION_FULL_DURATION"]}
 {"profileId":"unit-feature.attack-action-area-save-damage-replacement","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
+{"profileId":"unit-feature.spell-damage-roll-ability-modifier","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.cunning-strike","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.cunning-strike-option-grant","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.grappler","obligationIds":["BATTLE.ATTACK_OUTCOME.TRIGGERED_USE","BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
@@ -228,7 +229,14 @@
 {"profileId":"magic-item.owned-consumable-healing","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"]}
 {"profileId":"unit-feature.spell-slot-healing-caster-recovery","obligationIds":["BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY","SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY"]}
 {"profileId":"unit-feature.ongoing-feature-condition-immunity","obligationIds":["BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY"]}
+{"profileId":"unit-feature.feature-failed-save-damage-roll","obligationIds":["BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL"]}
 {"profileId":"unit-feature.weapon-mastery-vex","obligationIds":["BATTLE.FEATURE.WEAPON_MASTERY_VEX"]}
 {"profileId":"spell.invocation-damage-zero-hit-point-protection","obligationIds":["BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION"]}
 {"profileId":"unit-feature.activation-alternate-cost","obligationIds":["BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST"]}
 {"profileId":"unit-feature.ongoing-feature-metamagic-options-per-spell","obligationIds":["BATTLE.FEATURE.METAMAGIC_OPTIONS_PER_SPELL"]}
+{"profileId":"unit-feature.emanation-aura","obligationIds":["BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"]}
+{"profileId":"unit-feature.emanation-aura-radius","obligationIds":["BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS"]}
+{"profileId":"unit-feature.emanation-aura-member-grant","obligationIds":["BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY"]}
+{"profileId":"spell.invocation-spirit-guardians-moving-emanation","obligationIds":["BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE"]}
+{"profileId":"spell.invocation-aura-of-life-emanation-aura","obligationIds":["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"]}
+{"profileId":"spell.invocation-holy-aura-emanation-aura","obligationIds":["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"]}

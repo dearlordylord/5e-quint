@@ -2191,7 +2191,9 @@ describe("L12G deterministic Enlarge/Reduce creature admission", () => {
         }),
       }),
     ]);
-    expect(concentrationSavingThrowHole(caster, 4)?.rollMode).toBe("advantage");
+    expect(
+      concentrationSavingThrowHole(resolved.state, caster, 4)?.rollMode,
+    ).toBe("advantage");
 
     const nearlyExpired = withSizeChangeDurationTicks(
       resolved.state,

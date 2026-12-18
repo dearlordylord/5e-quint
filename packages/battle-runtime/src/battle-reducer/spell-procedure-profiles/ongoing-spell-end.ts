@@ -355,6 +355,7 @@ function attachmentFact(
       "occupantDispositionFilter",
       "occupantPerceptionFilter",
       "excludedAreas",
+      "unaffectedCreatures",
       () => "attachmentShape" as const,
     ),
     Match.exhaustive,

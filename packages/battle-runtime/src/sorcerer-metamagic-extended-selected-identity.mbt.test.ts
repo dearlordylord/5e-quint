@@ -254,7 +254,7 @@ function extendedCreatureSizeProjection(
       : 0;
   const concentrationSavingThrowMode =
     caster !== undefined &&
-    concentrationSavingThrowHole(caster, 4)?.rollMode === "advantage"
+    concentrationSavingThrowHole(state, caster, 4)?.rollMode === "advantage"
       ? "advantage"
       : "normal";
   return {

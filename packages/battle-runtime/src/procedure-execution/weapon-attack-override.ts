@@ -115,7 +115,10 @@ type WeaponAttackOverrideUsabilityRuntime<
   ActiveDruidWildShape,
   State,
 > = {
-  readonly activeDruidWildShapeEffect: (actor: Actor) => ActiveDruidWildShape;
+  readonly activeDruidWildShapeEffect: (
+    state: State,
+    actor: Actor,
+  ) => ActiveDruidWildShape;
   readonly loadoutWeaponIsHeld: (
     state: State,
     actorId: CombatantId,
@@ -158,7 +161,7 @@ function weaponAttackOverrideWeaponIsUsable<
     ) &&
     runtime.loadoutHeldWeaponSlotIsUsable({
       loadout: actor.origin.selectedLoadout,
-      activeWildShape: runtime.activeDruidWildShapeEffect(actor),
+      activeWildShape: runtime.activeDruidWildShapeEffect(state, actor),
       objectKind: invocation.attachedWeaponSlot,
       itemId: invocation.activeEffect.weaponItemId,
     })
@@ -232,6 +235,7 @@ export function weaponAttackOverrideExecutor<
     runtime: {
       readonly snapshot: (state: State) => Snapshot;
       readonly activeDruidWildShapeEffect: (
+        state: State,
         actor: Actor,
       ) => ActiveDruidWildShape;
       readonly loadoutWeaponIsHeld: (

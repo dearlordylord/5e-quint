@@ -1,0 +1,29 @@
+{
+  "acquiredAtLevel": 5,
+  "className": "cleric",
+  "id": "cleric_sear_undead",
+  "kind": "class_feature",
+  "mechanics": {
+    "additions": [
+      {
+        "damageType": "radiant",
+        "dice": {
+          "count": {
+            "ability": "wis",
+            "kind": "ability_modifier",
+            "minimum": 1
+          },
+          "dieSize": 8
+        },
+        "kind": "optional_damage_roll_on_failed_save"
+      }
+    ],
+    "family": "feature_augment",
+    "featureUnitId": "cleric_turn_undead"
+  },
+  "name": "Sear Undead",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md#Level 5: Sear Undead; classes.md#Level 2: Channel Divinity"
+  }
+}

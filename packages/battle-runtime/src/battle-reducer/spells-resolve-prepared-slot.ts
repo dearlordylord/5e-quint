@@ -636,6 +636,7 @@ export function resolvePreparedSlotSpellAct(input: {
       const damageAmount =
         damageAmountByAllocationIndex.get(allocationIndex) ?? 0;
       const concentrationSave = concentrationSavingThrowHole(
+        state,
         target,
         damageAmount,
       );

@@ -105,6 +105,16 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      spellEmanationAura: (value) => ({
+        originRole: value.originRole,
+        expiresAt: value.expiresAt,
+        memberGrants: value.memberGrants,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        ...projectCastingFacts(value),
+      }),
       compelledNextTurnBehavior: (value) => ({
         ability: value.ability,
         dc: value.dc,
@@ -285,6 +295,21 @@ export function spellProcedureExecution(
             targeting: stationary.targeting,
             ...projectCastingFacts(stationary),
           })),
+          Match.when(
+            { lifecycle: { kind: "originAttached" } },
+            (originAttached) => ({
+              ability: originAttached.ability,
+              damage: originAttached.damage,
+              dc: originAttached.dc,
+              durationTicks: originAttached.durationTicks,
+              lifecycle: originAttached.lifecycle,
+              procedure: originAttached.procedure,
+              rangeFeet: originAttached.rangeFeet,
+              spellCombiningKey: originAttached.spell.spellCombiningKey,
+              targeting: originAttached.targeting,
+              ...projectCastingFacts(originAttached),
+            }),
+          ),
           Match.when(
             { lifecycle: { kind: "sourceTurnTranslation" } },
             (translation) => ({

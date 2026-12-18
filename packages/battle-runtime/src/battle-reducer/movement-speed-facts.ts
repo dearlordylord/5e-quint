@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-fly-speed-grant
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import {
   effectiveSpeed as sharedEffectiveSpeed,
@@ -62,8 +63,11 @@ export function effectiveMovementSpeed(
   );
 }
 
-export function baseWalkSpeed(combatant: BattleCreatureState): number {
-  const wildShapeForm = activeDruidWildShapeForm(combatant);
+export function baseWalkSpeed(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+): number {
+  const wildShapeForm = activeDruidWildShapeForm(state, combatant);
   if (wildShapeForm !== null) {
     return druidWildShapeWalkSpeed(wildShapeForm);
   }
@@ -97,7 +101,7 @@ export function battleCreatureSpeedFacts(
 ): CreatureSpeedFacts {
   const contributions = speedContributions(state, combatant);
   return {
-    ordinarySpeedFeet: movementFeet(baseWalkSpeed(combatant)),
+    ordinarySpeedFeet: movementFeet(baseWalkSpeed(state, combatant)),
     speedChanges: speedChangesFromContributions(contributions),
     specialSpeeds: battleSpecialSpeedCandidates(state, combatant),
     terminalSpeedZero: speedIsZeroFromContributions(contributions),
@@ -123,7 +127,7 @@ export function battleSpecialSpeedCandidates(
       speedType: grant.speedKind,
     })),
   );
-  const activeForm = activeDruidWildShapeForm(combatant);
+  const activeForm = activeDruidWildShapeForm(state, combatant);
   const statBlockSpeeds =
     activeForm?.statBlock.speeds ??
     (combatant.origin.kind === "statBlock"
@@ -157,7 +161,7 @@ export function representedMovementSpeedKinds(
   activeOngoingFeatureSpeedGrants(state, combatant).forEach((grant) =>
     kinds.add(grant.speedKind),
   );
-  const activeForm = activeDruidWildShapeForm(combatant);
+  const activeForm = activeDruidWildShapeForm(state, combatant);
   const statBlockSpeeds =
     activeForm?.statBlock.speeds ??
     (combatant.origin.kind === "statBlock"

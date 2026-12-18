@@ -96,7 +96,7 @@ function damageState(dead: boolean): BattleState {
   const caster = battle.state.combatants.get(statBlockConcentrationCasterId);
   if (caster === undefined) throw new Error("Expected admitted caster.");
   const damageAmount = dead ? Number(caster.maxHp) * 3 : 1;
-  const hole = concentrationSavingThrowHole(caster, damageAmount);
+  const hole = concentrationSavingThrowHole(battle.state, caster, damageAmount);
   if (hole === null) throw new Error("Expected Concentration saving throw.");
   const fill = concentrationSavingThrowFill(hole, false);
   if (fill.kind !== "concentrationSavingThrow")

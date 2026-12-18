@@ -1,3 +1,4 @@
+import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { battleGroundObjectState } from "./battle-reducer/object-custody-queries.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -488,7 +489,10 @@ function projectRuntimeState(
     druidId,
     selectedObjectId,
   );
-  const disposition = activeDruidWildShapeEffect(druid)?.equipmentDisposition;
+  const disposition = activeDruidWildShapeEffect(
+    BATTLE_WITHOUT_AURAS,
+    druid,
+  )?.equipmentDisposition;
   const custody =
     groundObject !== undefined
       ? "ground"
@@ -515,7 +519,8 @@ function projectRuntimeState(
       groundObject?.source.kind === "druidWildShape"
         ? "druidWildShape"
         : "none",
-    formActive: activeDruidWildShapeEffect(druid) !== null,
+    formActive:
+      activeDruidWildShapeEffect(BATTLE_WITHOUT_AURAS, druid) !== null,
     shillelaghAvailable: discoverBattleActs(eligibilitySession).some(
       (act) =>
         battleActSpellPresentation(act)?.invocation.spellId === "shillelagh",
@@ -942,7 +947,7 @@ function projectOwnedCopy(state: RuntimeState): OwnedCopyLifecycleProjection {
       battle.state.objectCustody.get(druidId)?.has(objectId) ?? false,
     ).toBe(false);
   }
-  const form = activeDruidWildShapeEffect(druid);
+  const form = activeDruidWildShapeEffect(BATTLE_WITHOUT_AURAS, druid);
   const effectiveItem = characterEffectiveLoadout(battle.state, druid).heldItem;
   const handUses = combatantHandUses(
     battle.state,

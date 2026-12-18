@@ -33,10 +33,11 @@ function guidanceFor(hole: BattleHole) {
   return guidance;
 }
 
-function fighter() {
-  const creature = goblinTurnBattle().combatants.get(fighterId);
+function fighterDeathSavingThrowHole() {
+  const state = goblinTurnBattle();
+  const creature = state.combatants.get(fighterId);
   if (creature === undefined) throw new Error("Expected the fighter");
-  return creature;
+  return deathSavingThrowHole(state, creature);
 }
 
 describe("roll modifier input guidance", () => {
@@ -106,7 +107,7 @@ describe("roll modifier input guidance", () => {
 
   it("asks a Death Saving Throw for each term's dice beside the d20", () => {
     const hole: BattleHole = {
-      ...deathSavingThrowHole(fighter()),
+      ...fighterDeathSavingThrowHole(),
       d20RollModifiers: [blessTerm],
     };
     const guidance = guidanceFor(hole);
@@ -133,9 +134,27 @@ describe("roll modifier input guidance", () => {
     ).toBe(true);
   });
 
+  it("names an aura's bonus on a Death Saving Throw", () => {
+    const hole: BattleHole = {
+      ...fighterDeathSavingThrowHole(),
+      d20RollModifiers: [
+        {
+          source: "emanationAura",
+          sourceCombatantId: goblinId,
+          sourceProcedureRef:
+            battleProcedureExecutionRefForTest("aura-guidance"),
+          delta: { kind: "fixedNumber", sign: "+", amount: 3 },
+        },
+      ],
+    };
+    expect(guidanceFor(hole).instructions.join(" ")).toContain(
+      "Roll modifier terms reach this Death Saving Throw: +3 (aura).",
+    );
+  });
+
   it("says nothing of terms when none reach the roll", () => {
     expect(
-      guidanceFor(deathSavingThrowHole(fighter())).instructions.join(" "),
+      guidanceFor(fighterDeathSavingThrowHole()).instructions.join(" "),
     ).not.toContain("Roll modifier terms");
   });
 });

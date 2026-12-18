@@ -1,3 +1,4 @@
+import { BATTLE_WITHOUT_AURAS } from "../condition-ledger.test-support.ts";
 import { describe, expect, it } from "vitest";
 import {
   applyCondition,
@@ -132,8 +133,12 @@ describe("movement path pricing", () => {
       fighter(),
       applyCondition(fighter().standaloneConditions, "prone"),
     );
-    expect(plainStepMovementActivity(fighter())).toBe("ordinary");
-    expect(plainStepMovementActivity(prone)).toBe("crawling");
+    expect(plainStepMovementActivity(BATTLE_WITHOUT_AURAS, fighter())).toBe(
+      "ordinary",
+    );
+    expect(plainStepMovementActivity(BATTLE_WITHOUT_AURAS, prone)).toBe(
+      "crawling",
+    );
     expect(
       priceBattleMovementPath(state, prone, {
         speedKind: "walk",

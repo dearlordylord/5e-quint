@@ -16,7 +16,7 @@ import {
   type StatBlockAttackDamageSelection as StatBlockAttackDamageSelectionType,
 } from "../../../packages/battle-runtime/src/stat-block-attack-damage-selection.ts";
 import {
-  combatantConditions,
+  combatantConditionsApartFromAuras,
   isConditionActiveEffect,
 } from "../../../packages/battle-runtime/src/active-effect/condition-ledger.ts";
 import type { ConditionState } from "../../../packages/shared-algebras/src/conditions-algebra.ts";
@@ -841,7 +841,8 @@ function isKnownConditionEvidence(condition: unknown): boolean {
 
 /**
  * The conditions of a creature in SDK evidence. They derive from its
- * standalone conditions and its active effects, as the runtime derives them.
+ * standalone conditions and its active effects, as the runtime derives them
+ * apart from the auras the evidence leaves out.
  */
 function combatantConditionsFromEvidence(
   value: JsonObject,
@@ -855,7 +856,7 @@ function combatantConditionsFromEvidence(
     !activeEffects.every(activeEffectEvidenceNamesKnownConditions)
   )
     return null;
-  const conditions = combatantConditions({
+  const conditions = combatantConditionsApartFromAuras({
     standaloneConditions,
     activeEffects,
   });

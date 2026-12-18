@@ -140,7 +140,10 @@ function d20RerollMechanics(unit: UnitRecord) {
 }
 
 function abjureFoesMechanics(unit: UnitRecord) {
-  if (unit.kind !== "class_feature" || unit.mechanics.family !== "abjure_foes")
+  if (
+    unit.kind !== "class_feature" ||
+    unit.mechanics.family !== "magic_action_save_gated_condition"
+  )
     throw new Error("Expected Abjure Foes mechanics.");
   return unit.mechanics;
 }
@@ -818,6 +821,80 @@ describe("L3MSPEC species battle support", () => {
     for (const rejectedUnit of rejectedUnits) {
       expect(profileFor(rejectedUnit), rejectedUnit.id).toBeNull();
     }
+  });
+
+  test("Damage Resistance profile reads a class feature's unconditional passive parts", () => {
+    const classFeature = (
+      id: string,
+      mechanics: Record<string, unknown>,
+    ): UnitRecord =>
+      decodeUnitRecordSync({
+        kind: "class_feature",
+        id,
+        name: id,
+        className: "sorcerer",
+        acquiredAtLevel: 6,
+        provenance: {
+          kind: "synthetic-test",
+          section: "Class feature Damage Resistance admission",
+        },
+        mechanics,
+      });
+    const resistance = (damageType: string) => ({
+      kind: "grant_resistance",
+      damageType,
+    });
+    const profileFor = (unit: UnitRecord) =>
+      passiveDamageResistanceProfileForUnit({ unit });
+
+    expect(
+      profileFor(
+        classFeature("synthetic_passive_resistance", {
+          family: "passive",
+          grants: [resistance("cold")],
+        }),
+      ),
+    ).toEqual({ damageType: { kind: "fixed", value: "cold" } });
+    // An equipment-conditioned part doesn't count; the unconditional part does.
+    expect(
+      profileFor(
+        classFeature("synthetic_composite_resistance", {
+          family: "composite",
+          parts: [
+            {
+              family: "passive",
+              condition: { kind: "unarmored" },
+              grants: [resistance("cold")],
+            },
+            { family: "passive", grants: [resistance("fire")] },
+          ],
+        }),
+      ),
+    ).toEqual({ damageType: { kind: "fixed", value: "fire" } });
+    expect(
+      profileFor(
+        classFeature("synthetic_suppressed_resistance", {
+          family: "passive",
+          grants: [resistance("fire")],
+          suppressedBy: [
+            { kind: "condition_active", conditions: ["incapacitated"] },
+          ],
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      battlePassiveDamageResistanceSupportForUnit({
+        unit: unitLibrary.requireUnit(fighterActionSurgeUnitId),
+      }),
+    ).toBeNull();
+    // Fiendish Resilience's Resistance type is chosen each rest, which this
+    // reader doesn't admit yet, so it gives no profile rather than refusing
+    // battle for a level 10 Fiend Warlock.
+    expect(
+      battlePassiveDamageResistanceSupportForUnit({
+        unit: unitLibrary.requireUnit("warlock_fiendish_resilience"),
+      }),
+    ).toBeNull();
   });
 
   test("Damage Resistance halves matching spell damage through its reducer route", () => {
@@ -2919,11 +2996,11 @@ describe("M87 support-profile admission near misses", () => {
       expected: "unsupported",
     },
     {
-      name: "abjure foes with a two-minute duration",
+      name: "abjure foes that also gives the Poisoned condition",
       unit: unitMechanicsVariant(
         unitLibrary.requireUnit("paladin_abjure_foes"),
         {
-          id: "synthetic-abjure-foes-duration",
+          id: "synthetic-abjure-foes-conditions",
           mechanics: {
             ...abjureFoesMechanics(
               unitLibrary.requireUnit("paladin_abjure_foes"),
@@ -2932,12 +3009,7 @@ describe("M87 support-profile admission near misses", () => {
               ...abjureFoesMechanics(
                 unitLibrary.requireUnit("paladin_abjure_foes"),
               ).onFail,
-              duration: {
-                ...abjureFoesMechanics(
-                  unitLibrary.requireUnit("paladin_abjure_foes"),
-                ).onFail.duration,
-                amount: 2,
-              },
+              conditions: ["frightened", "poisoned"],
             },
           },
         },

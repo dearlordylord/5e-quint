@@ -224,6 +224,11 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when an effect tries to possess a creature with active protection against possession. Record the offered attempt so the engine can check that protection.",
   },
+  report_aura_members: {
+    family: "events",
+    description:
+      "Use when the creatures an Emanation aura reaches change: a creature's aura such as Aura of Protection, or a spell's Emanation that moves with its caster such as Spirit Guardians. Report every creature besides the aura's owner that is in the aura and that it reaches: for a creature's aura, each creature that benefits from it, a creature in several auras of one feature reported for only the one it chooses; for a spell's Emanation, each creature in it, enemies included, except those the caster chose to leave unaffected. Report none when it reaches no other creature. Report between actions, before a save the aura reaches, and where a creature's move crosses the edge of a spell's Emanation.",
+  },
   report_ready_trigger: {
     family: "events",
     description:

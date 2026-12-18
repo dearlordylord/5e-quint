@@ -75,7 +75,7 @@ function initialGrappleLink(
   );
   if (hold.tag === "rejected") return hold;
   // The same ending causes normalizeBattleGrapples applies.
-  const endingCause = grappleEndingCause(hold.grappler, hold.target);
+  const endingCause = grappleEndingCause(state, hold.grappler, hold.target);
   if (endingCause !== null) {
     return {
       tag: "rejected",

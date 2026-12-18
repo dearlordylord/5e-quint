@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { spellDamageApplication } from "./spells-damage-fills.ts";
 import { fromNullishOr } from "effect/Array";
 import { Match, Result } from "effect";
@@ -65,7 +66,10 @@ import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import {
+  resolveAnyAttackHitUsesForSubject,
+  spellAttackMeleeHitCreatureId,
+} from "./attack-hit-uses.ts";
 import {
   targetingSaveInterdictionCheck,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
@@ -131,6 +135,11 @@ import type {
   SpellAttackSequencePartFillSet,
 } from "./spells-resolve-fill-set.ts";
 import { spellFillSet } from "./spells-resolve-fill-set.ts";
+import {
+  spellDamageRollAbilityModifierOptions,
+  spellDamageRollAbilityModifierOptionsNotTaken,
+  spellDamageRollAbilityModifierResolution,
+} from "./spell-damage-roll-ability-modifier.ts";
 import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
 import {
   spellCastingTimeResourceForSpellCast,
@@ -874,9 +883,13 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const resolveHitUses = (state: typeof attackRolledState) =>
+  const resolveHitUses = (
+    state: typeof attackRolledState,
+    meleeHitCreatureId: CombatantId | null,
+  ) =>
     resolveAnyAttackHitUsesForSubject({
       state,
+      meleeHitCreatureId,
       beforeDuplicateDestroyed: attackRolledState,
       subject: input.input.subject,
       invalidFillState: attackRolledState,
@@ -941,7 +954,9 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         );
       }
       /* v8 ignore stop -- @preserve */
-      return Match.value(resolveHitUses(duplicateInterceptionCheck.state)).pipe(
+      return Match.value(
+        resolveHitUses(duplicateInterceptionCheck.state, null),
+      ).pipe(
         Match.when({ tag: "result" }, ({ result }) =>
           retainPendingAfterRoll(result),
         ),
@@ -971,7 +986,13 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     spellMarkedDamageRiders,
   });
   if (reactionWindow !== null) return reactionWindow;
-  const hitUses = resolveHitUses(attackRolledState);
+  const hitUses = resolveHitUses(
+    attackRolledState,
+    spellAttackMeleeHitCreatureId(
+      input.invocation.attackKind,
+      target.combatantId,
+    ),
+  );
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;
   const damageScale = spellAttackSequencePartDamageScale({
@@ -1001,31 +1022,32 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   if (input.partFill.damageRoll === undefined) {
     return retainPendingAfterRoll(
       needsHolesResult(postAttackHitUsesState, input.input.subject, [
-        spellAttackSequencePartDamageHole(
-          input.invocation,
-          input.partIndex,
+        spellAttackSequencePartDamageHoleWithModifiers({
+          ...input,
+          caster: postAttackHitUsesState.combatants.get(input.actorId),
           critical,
           spellMarkedDamageRiders,
-        ),
+        }),
       ]),
     );
   }
-  const damageValidation = validateSpellAttackSequencePartDamageFill(
-    input.partFill.damageRoll,
-    input.invocation,
-    input.partIndex,
+  const damageRollResolution = spellAttackSequencePartDamageRollResolution({
+    ...input,
+    caster: postAttackHitUsesState.combatants.get(input.actorId),
+    damageRoll: input.partFill.damageRoll,
     critical,
     spellMarkedDamageRiders,
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (damageValidation !== null) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.input.state, "invalidFill", damageValidation);
+  });
+  if (damageRollResolution.tag === "invalid") {
+    return invalidResult(
+      input.input.state,
+      "invalidFill",
+      damageRollResolution.message,
+    );
   }
-  /* v8 ignore stop -- @preserve */
   const spellDamageByType = spellDamageByTypeForTarget(
     target,
-    input.invocation,
+    damageRollResolution.invocation,
     input.partFill.damageRoll,
     damageScale,
     spellMarkedDamageRiders,
@@ -1106,6 +1128,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     spellReduction.damageByType,
   );
   const concentrationSaveBase = concentrationSavingThrowHole(
+    postAttackHitUsesState,
     spellReduction.target,
     spellDamageAmount,
   );
@@ -1229,7 +1252,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   const application = spellDamageApplication(
     postAttackHitUsesState,
     target.combatantId,
-    input.invocation,
+    damageRollResolution.invocation,
     input.partFill.damageRoll,
     critical,
     {
@@ -1303,6 +1326,83 @@ function resolveSpellAttackSequenceCreaturePart(input: {
           ],
     usedExtraFillHoleIds,
   };
+}
+
+type SpellAttackSequencePartDamageRollInput = {
+  readonly caster: BattleCreatureState | undefined;
+  readonly invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "spellAttackSequence" }
+  >;
+  readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly partIndex: number;
+  readonly critical: boolean;
+  readonly spellMarkedDamageRiders: ReturnType<typeof activeMarkedDamageRiders>;
+};
+
+/**
+ * The ability modifiers the caster can add to this attack's damage roll: the
+ * sequence is one spell, so a feature's modifier an earlier attack's damage
+ * roll took ("one damage roll of that spell") isn't offered again.
+ */
+function spellAttackSequencePartDamageRollAbilityModifierOptions(
+  input: SpellAttackSequencePartDamageRollInput,
+): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
+  return spellDamageRollAbilityModifierOptionsNotTaken(
+    spellDamageRollAbilityModifierOptions(input.caster, [
+      input.invocation.damage.damageType,
+    ]),
+    input.fillSet.attackSequencePartFills
+      .slice(0, input.partIndex)
+      .map((partFill) => partFill.damageRoll),
+  );
+}
+
+/** This attack's damage roll hole, with the modifiers it offers. */
+function spellAttackSequencePartDamageHoleWithModifiers(
+  input: SpellAttackSequencePartDamageRollInput,
+): ReturnType<typeof spellAttackSequencePartDamageHole> {
+  const hole = spellAttackSequencePartDamageHole(
+    input.invocation,
+    input.partIndex,
+    input.critical,
+    input.spellMarkedDamageRiders,
+  );
+  const modifiers =
+    spellAttackSequencePartDamageRollAbilityModifierOptions(input);
+  return modifiers === null
+    ? hole
+    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+}
+
+/**
+ * This attack's damage with the ability modifiers the caster added to its
+ * roll, or why the damage roll fill doesn't match its hole.
+ */
+function spellAttackSequencePartDamageRollResolution(
+  input: SpellAttackSequencePartDamageRollInput & {
+    readonly damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>;
+  },
+):
+  | { readonly tag: "invalid"; readonly message: string }
+  | {
+      readonly tag: "resolved";
+      readonly invocation: SpellAttackSequencePartDamageRollInput["invocation"];
+    } {
+  return spellDamageRollAbilityModifierResolution({
+    offered:
+      spellAttackSequencePartDamageRollAbilityModifierOptions(input) ?? [],
+    damageRoll: input.damageRoll,
+    invocation: input.invocation,
+    validateRolledDamage: (rolledDamage) =>
+      validateSpellAttackSequencePartDamageFill(
+        rolledDamage,
+        input.invocation,
+        input.partIndex,
+        input.critical,
+        input.spellMarkedDamageRiders,
+      ),
+  });
 }
 
 /**
@@ -1526,6 +1626,8 @@ function resolveSpellAttackSequenceObjectPart(input: {
     hit: hit,
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
+    // An object is no creature.
+    meleeHitCreatureId: null,
   });
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;

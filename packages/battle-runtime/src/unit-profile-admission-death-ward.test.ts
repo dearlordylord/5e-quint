@@ -385,7 +385,7 @@ test("damage that consumes the ward still breaks Concentration on a failed save"
     ...state,
     combatants: new Map(state.combatants).set(cleric, target),
   };
-  const hole = concentrationSavingThrowHole(target, 3);
+  const hole = concentrationSavingThrowHole(concentratingState, target, 3);
   if (hole === null) throw new Error("Expected a Concentration save.");
   const fill = concentrationSavingThrowFill(hole, {
     succeeded: false,

@@ -270,6 +270,8 @@ export const BLESSED_STRIKES_CHOICE_KEY =
   "blessed_strikes" satisfies UnitChoiceKey;
 export const ELEMENTAL_FURY_CHOICE_KEY =
   "elemental_fury" satisfies UnitChoiceKey;
+export const ELEMENTAL_AFFINITY_CHOICE_KEY =
+  "elemental_affinity" satisfies UnitChoiceKey;
 export const PALADIN_FIGHTING_STYLE_CHOICE_KEY =
   "paladin_fighting_style" satisfies UnitChoiceKey;
 export const RANGER_FIGHTING_STYLE_CHOICE_KEY =

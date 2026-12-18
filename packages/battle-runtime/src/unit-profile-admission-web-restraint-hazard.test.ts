@@ -4,6 +4,8 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import {
   battleEffectExecutionRefForTest,
+  battleProcedureExecutionRefForTest,
+  battleStateWithAllocatedEffectForTest,
   assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
   requireCharacterSpellProcedureRefForTest,
 } from "./battle-runtime.test-support.ts";
@@ -406,6 +408,66 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
         entrySavedThisTurn: [spellTargetId],
       }),
     ]);
+  });
+
+  test("a creature made to move away still saves to escape at the start of its turn", () => {
+    const { targetTurn } = castWeb();
+    // A move-away condition such as Turn Undead's, from another source.
+    const turned = battleRuntimeSessionForTest({
+      ...targetTurn,
+      state: battleStateWithAllocatedEffectForTest({
+        state: targetTurn.state,
+        ownerId: spellTargetId,
+        effect: {
+          kind: "condition",
+          sourceProcedureRef: battleProcedureExecutionRefForTest(
+            "web-target-move-away",
+          ),
+          sourceCombatantId: ensnaringStrikeHelperId,
+          conditions: ["frightened", "incapacitated"],
+          end: { kind: "anyDamageOrSourceIncapacitatedOrDead" },
+          turnStartDamage: null,
+          turnRestriction: { kind: "moveAwayFromSource" },
+          speed: null,
+          expiresAt: {
+            kind: "duration",
+            durationTicks: elapsedTimeTicks(10),
+          },
+        },
+      }),
+    });
+    const escape = persistentAreaSaveConditionEscapeSaveAct(
+      turned,
+      spellTargetId,
+      "startsTurnInArea",
+    );
+    const saved = resolveBattleSubject({
+      state: turned.state,
+      subject: escape.subject,
+      fills: [
+        singleTargetSavingThrowOutcomeFill(
+          requireHole(escape.initialHoles, "savingThrowOutcome"),
+          spellTargetId,
+          false,
+        ),
+      ],
+    });
+    if (saved.tag !== "resolved") {
+      throw new Error("Expected the start-of-turn Web save to resolve.");
+    }
+
+    expect(
+      withDerivedConditions(requireCombatant(saved.state, spellTargetId)),
+    ).toMatchObject({
+      conditions: expect.objectContaining({ restrained: true }),
+    });
+    expect(
+      discoverBattleActs(
+        battleRuntimeSessionForTest({ ...turned, state: saved.state }),
+      ).map(({ subject }) =>
+        subject.tag === "runtimeCommand" ? subject.command : subject.tag,
+      ),
+    ).toContain("executeCompelledFlee");
   });
 
   test("save resolution rejects a wrong hole and a repeated entry save", () => {

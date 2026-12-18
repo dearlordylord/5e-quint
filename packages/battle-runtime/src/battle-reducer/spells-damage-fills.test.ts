@@ -294,6 +294,7 @@ describe("spell damage fill projections", () => {
 
     expect(
       saveDamageReplacementForInvocation(
+        session.state,
         requireCombatant(session.state, spellCasterId),
         saveDamageInvocation,
       ),

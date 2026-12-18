@@ -28,7 +28,7 @@ export function spellCastInterruptionReactionCapableReactors(
     (combatant): readonly SpellCastInterruptionCapableReactor[] => {
       if (
         combatant.origin.kind !== "character" ||
-        !combatantCanTakeReactions(combatant) ||
+        !combatantCanTakeReactions(state, combatant) ||
         combatantHasSpellSlotUseThisTurn(
           state.currentTurnResources,
           combatant.combatantId,

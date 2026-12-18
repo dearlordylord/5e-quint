@@ -21,7 +21,7 @@ import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
 
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { stagedSaveConditionTargetAutomaticallySucceeds } from "./staged-save-condition-target-facts.ts";
 import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 import {
@@ -137,6 +137,10 @@ import {
   spellDamageRerollUnsupportedIssue,
   EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
 } from "./spell-reroll-issues.ts";
+import {
+  SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
+  spellDamageRollOptionsUnsupportedIssue,
+} from "./spell-damage-roll-ability-modifier.ts";
 import {
   characterUnitProcedureBindings,
   type UnitFeatureProcedureExecution,
@@ -423,43 +427,83 @@ function spellAttackRollHoleBase(
   };
 }
 
-export function spellDamageTypeChoiceHole(
-  invocation: BattleExecutableSpellInvocation<
-    Extract<
+// The procedures whose cast takes the damage type fill (a chained spell
+// attack takes its damage type with each leap).
+const SPELL_DAMAGE_TYPE_CHOICE_PROCEDURES = [
+  "chosenDamageResistance",
+  "damageReduction",
+  "grantedAreaSaveDamageAction",
+  "selfTransformationMode",
+  "spellAttackDamage",
+  "spellHostedWeaponAttack",
+] as const;
+
+export type SpellDamageTypeChoiceProcedure =
+  | Extract<
       RuntimeSpellProcedure,
       {
-        readonly procedure:
-          | "chainedSpellAttackDamage"
-          | "chosenDamageResistance"
-          | "damageReduction"
-          | "grantedAreaSaveDamageAction"
-          | "selfTransformationMode"
-          | "spellAttackDamage"
-          | "spellHostedWeaponAttack";
+        readonly procedure: (typeof SPELL_DAMAGE_TYPE_CHOICE_PROCEDURES)[number];
       }
     >
+  | Extract<
+      RuntimeSpellProcedure,
+      {
+        readonly procedure: "persistentAreaSaveDamage";
+        readonly lifecycle: { readonly kind: "originAttached" };
+      }
+    >;
+
+const spellDamageTypeChoiceProcedures: ReadonlySet<string> = new Set(
+  SPELL_DAMAGE_TYPE_CHOICE_PROCEDURES,
+);
+
+/** Whether the spell's caster picks a damage type at casting. */
+export function offersSpellDamageTypeChoice(
+  invocation: RuntimeSpellProcedure,
+): invocation is SpellDamageTypeChoiceProcedure {
+  if (invocation.procedure === "persistentAreaSaveDamage")
+    return invocation.lifecycle.kind === "originAttached";
+  if (invocation.procedure === "spellAttackDamage")
+    return invocation.damage.kind === "spellAttackDamageTypeChoice";
+  return spellDamageTypeChoiceProcedures.has(invocation.procedure);
+}
+
+export function spellDamageTypeChoiceHole(
+  invocation: BattleExecutableSpellInvocation<
+    | SpellDamageTypeChoiceProcedure
+    | Extract<
+        RuntimeSpellProcedure,
+        { readonly procedure: "chainedSpellAttackDamage" }
+      >
   >,
 ): BattleDamageTypeChoiceHole {
   const protocolId =
     invocation.procedure === "spellHostedWeaponAttack"
       ? `battle:spell:damage-type:${invocation.procedure}:${invocation.componentWeaponObjectId}`
       : `battle:spell:damage-type:${invocation.procedure}`;
-  const choices =
-    invocation.procedure === "selfTransformationMode"
-      ? invocation.naturalWeaponFacts.damage.damageTypeChoices
-      : invocation.procedure === "spellAttackDamage"
-        ? invocation.damage.kind === "spellAttackDamageTypeChoice"
-          ? invocation.damage.damageTypeChoices
-          : []
-        : invocation.damageTypeChoices;
   return {
     kind: "damageTypeChoice",
     holeId: holeId(protocolId),
     holeInstanceKey: holeInstanceKey(protocolId),
     label: `Spell damage type`,
     sourceProcedureRef: invocation.sourceProcedureRef,
-    choices,
+    choices: spellDamageTypeChoices(invocation),
   };
+}
+
+// The damage types the caster picks among at casting.
+function spellDamageTypeChoices(
+  invocation: Parameters<typeof spellDamageTypeChoiceHole>[0],
+): readonly DamageType[] {
+  if (invocation.procedure === "persistentAreaSaveDamage")
+    return invocation.damage.damageTypeChoices;
+  return invocation.procedure === "selfTransformationMode"
+    ? invocation.naturalWeaponFacts.damage.damageTypeChoices
+    : invocation.procedure === "spellAttackDamage"
+      ? invocation.damage.kind === "spellAttackDamageTypeChoice"
+        ? invocation.damage.damageTypeChoices
+        : []
+      : invocation.damageTypeChoices;
 }
 
 export type SaveGatedConditionChoiceInvocation = Extract<
@@ -1210,7 +1254,7 @@ function spellSaveAutomaticSuccessTargets(
   return procedure === "stagedSaveCondition"
     ? [...state.combatants]
         .filter(([, target]) =>
-          stagedSaveConditionTargetAutomaticallySucceeds(target),
+          stagedSaveConditionTargetAutomaticallySucceeds(state, target),
         )
         .map(([targetId]) => targetId)
     : metamagicTargets;
@@ -1681,10 +1725,11 @@ export function validateSpellDamageFill(
     return attackDamageChoiceIssue;
   }
   if (invocation.procedure !== "spellAttackDamage") {
-    const spellDamageRerollIssue = spellDamageRerollUnsupportedIssue(fill);
-    /* v8 ignore start -- @preserve -- Malformed spell-damage fill: non-attack damage discovery never offers attack-only reroll choices, so any reported choice issue contradicts the discovered hole. */
-    if (spellDamageRerollIssue !== null) {
-      return spellDamageRerollIssue;
+    const spellDamageRollOptionsIssue =
+      spellDamageRollOptionsUnsupportedIssue(fill);
+    /* v8 ignore start -- @preserve -- Malformed spell-damage fill: non-attack damage discovery never offers the Empowered Spell reroll, and an owner that offers ability modifiers consumes that field before this shared check, so any reported choice issue contradicts the discovered hole. */
+    if (spellDamageRollOptionsIssue !== null) {
+      return spellDamageRollOptionsIssue;
     }
     /* v8 ignore stop -- @preserve */
   }
@@ -1872,9 +1917,10 @@ export function validateSpellAttackSequencePartDamageFill(
   if (attackDamageChoiceIssue !== null) {
     return attackDamageChoiceIssue;
   }
-  const spellDamageRerollIssue = spellDamageRerollUnsupportedIssue(fill);
-  if (spellDamageRerollIssue !== null) {
-    return spellDamageRerollIssue;
+  const spellDamageRollOptionsIssue =
+    spellDamageRollOptionsUnsupportedIssue(fill);
+  if (spellDamageRollOptionsIssue !== null) {
+    return spellDamageRollOptionsIssue;
   }
   if (
     fill.holeId !==
@@ -1980,6 +2026,11 @@ export const ALLOCATED_SPELL_DAMAGE_CHOICE_REJECTION_PRIORITY = [
   {
     field: "spellDamageReroll",
     message: EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
+  },
+  {
+    field: "spellDamageRollAbilityModifiers",
+    message:
+      SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
   },
 ] as const satisfies readonly {
   readonly field: keyof Extract<BattleFill, { readonly kind: "rolledDice" }>;
@@ -2397,7 +2448,25 @@ export function spellObjectRolledDamage(
       ),
     0,
   );
-  return diceTotal + (invocation.damage.expr.flat ?? 0);
+  return diceTotal + spellObjectDamageFlat(invocation);
+}
+
+/**
+ * The flat bonuses of the spell's damage rolls that an object takes: every
+ * roll of an area save spell, such as an ability modifier added to Ice
+ * Storm's Bludgeoning roll.
+ */
+function spellObjectDamageFlat(
+  invocation: SpellObjectDamageInvocation,
+): number {
+  const additionalFlat =
+    invocation.procedure === "saveGatedDamage"
+      ? invocation.additionalDamageComponents.reduce(
+          (total, component) => total + (component.expr.flat ?? 0),
+          0,
+        )
+      : 0;
+  return (invocation.damage.expr.flat ?? 0) + additionalFlat;
 }
 
 export function repeatedDamageAllocationNegatedForTarget(
@@ -2431,7 +2500,11 @@ export function saveGateDamageResultForOutcome(
   const baseResult: SaveDamageResult = savingThrowSucceeded
     ? invocation.successDamage
     : "full";
-  const replacement = saveDamageReplacementForInvocation(target, invocation);
+  const replacement = saveDamageReplacementForInvocation(
+    state,
+    target,
+    invocation,
+  );
   if (replacement === null) {
     return baseResult;
   }
@@ -2439,6 +2512,7 @@ export function saveGateDamageResultForOutcome(
 }
 
 export function saveDamageReplacementForInvocation(
+  state: BattleState,
   target: BattleCreatureState | undefined,
   invocation: Extract<
     RuntimeSpellProcedure,
@@ -2451,7 +2525,7 @@ export function saveDamageReplacementForInvocation(
   if (
     target?.origin.kind !== "character" ||
     invocation.successDamage !== "half" ||
-    isIncapacitated(combatantConditions(target))
+    isIncapacitated(combatantConditions(state, target))
   ) {
     return null;
   }

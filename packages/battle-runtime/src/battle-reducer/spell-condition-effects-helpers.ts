@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.MARKED_CREATURE_DISCLOSURE
@@ -6,11 +8,11 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CONDITION_REMOVAL_AND_PROTECTION
 
 import {
-  combatantConditions,
   givesCondition,
   isConditionActiveEffectEndingBy,
   isConditionActiveEffect,
 } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import type {
   ConditionActiveEffect,
   ConditionActiveEffectEndingBy,
@@ -28,6 +30,7 @@ import {
 import type { CreatureType } from "@dnd/shared/game-facts";
 import type { Condition } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
+import { emanationAuraConditionImmunities } from "./emanation-aura-membership.ts";
 import { conditionApplicationPreventedByOngoingFeatureImmunity } from "./ongoing-feature-augment.ts";
 import { Match } from "effect";
 import {
@@ -232,7 +235,14 @@ export function combatantActiveConditionImmunities(
   );
 }
 
-export function conditionApplicationPreventedByConditionImmunity(
+/**
+ * Whether a feature's Immunity keeps the condition from the creature: an
+ * active Ongoing Feature augment, or an Emanation aura the creature benefits
+ * from. Immunity means the condition "doesn't affect you in any way", so it is
+ * never stored; one the creature already had is suppressed by the condition
+ * ledger instead.
+ */
+export function conditionApplicationPreventedByFeatureImmunity(
   state: BattleState,
   target: BattleCreatureState,
   condition: Condition,
@@ -243,6 +253,19 @@ export function conditionApplicationPreventedByConditionImmunity(
       target,
       condition,
     ) ||
+    emanationAuraConditionImmunities(state, target.combatantId).includes(
+      condition,
+    )
+  );
+}
+
+export function conditionApplicationPreventedByConditionImmunity(
+  state: BattleState,
+  target: BattleCreatureState,
+  condition: Condition,
+): boolean {
+  return (
+    conditionApplicationPreventedByFeatureImmunity(state, target, condition) ||
     combatantActiveConditionImmunities(target).includes(condition) ||
     (target.origin.kind === "statBlock" &&
       target.origin.mechanics.immunities.conditions.includes(condition))
@@ -539,7 +562,7 @@ export function spellRestraintEffects(
   const combatant = state.combatants.get(combatantId);
   if (
     combatant === undefined ||
-    !hasCondition(combatantConditions(combatant), "restrained")
+    !hasCondition(combatantConditions(state, combatant), "restrained")
   ) {
     return [];
   }

@@ -7,12 +7,14 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleState,
+  OriginAttachedPersistentAreaSaveDamageActiveEffect,
 } from "../battle-state-execution.ts";
 import type { BattleAreaId, BattleEffectExecutionRef } from "../identity.ts";
 import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
 import type {
   CollisionRepositionPersistentAreaSaveDamageSpellProcedureExecution,
   DirectedRepositionPersistentAreaSaveDamageSpellProcedureExecution,
+  OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution,
   SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution,
   StationaryPersistentAreaSaveDamageSpellProcedureExecution,
 } from "../procedure-execution/spell-procedure-execution.ts";
@@ -54,6 +56,10 @@ type TranslatingFacts = Extract<
   RetainedPersistentAreaFacts,
   SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution
 >;
+type OriginAttachedFacts = Extract<
+  RetainedPersistentAreaFacts,
+  OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution
+>;
 type CollisionFacts = Extract<
   RetainedPersistentAreaFacts,
   CollisionRepositionPersistentAreaSaveDamageSpellProcedureExecution
@@ -73,6 +79,11 @@ export type BoundPersistentAreaSaveDamageEffect =
       readonly kind: "sourceTurnTranslation";
       readonly effect: TranslatingEffect;
       readonly facts: TranslatingFacts;
+    }
+  | {
+      readonly kind: "originAttached";
+      readonly effect: OriginAttachedPersistentAreaSaveDamageActiveEffect;
+      readonly facts: OriginAttachedFacts;
     }
   | {
       readonly kind: "collisionReposition";
@@ -132,6 +143,14 @@ export function boundPersistentAreaSaveDamageEffect(
               facts,
             }
           : undefined,
+      originAttached: (originAttachedEffect) =>
+        isOriginAttachedFacts(facts)
+          ? {
+              kind: "originAttached" as const,
+              effect: originAttachedEffect,
+              facts,
+            }
+          : undefined,
       collisionReposition: (collisionEffect) =>
         isCollisionFacts(facts)
           ? {
@@ -162,6 +181,12 @@ function isTranslatingFacts(
   facts: RetainedPersistentAreaFacts,
 ): facts is TranslatingFacts {
   return facts.lifecycle.kind === "sourceTurnTranslation";
+}
+
+function isOriginAttachedFacts(
+  facts: RetainedPersistentAreaFacts,
+): facts is OriginAttachedFacts {
+  return facts.lifecycle.kind === "originAttached";
 }
 
 function isCollisionFacts(

@@ -4,6 +4,7 @@ import {
   describeAreaOccupantDispositionFilter,
   describeAreaOccupantPerceptionFilter,
   describeAreaExclusions,
+  describeAreaUnaffectedCreatures,
   describeAreaOrigin,
   describeAreaShape,
   describeAttachmentHole,
@@ -63,11 +64,14 @@ export function traceAttachment(
         a.occupantPerceptionFilter,
       );
       const exclusionLabel = describeAreaExclusions(a.excludedAreas);
+      const unaffectedLabel = describeAreaUnaffectedCreatures(
+        a.unaffectedCreatures,
+      );
       nodes.push({
         id,
         category: "attachment",
         atomKind: "area",
-        label: `area\n${describeAreaShape(a.shape)}\n${originLabel}${occupantLabel}${perceptionLabel}${exclusionLabel}`,
+        label: `area\n${describeAreaShape(a.shape)}\n${originLabel}${occupantLabel}${perceptionLabel}${exclusionLabel}${unaffectedLabel}`,
       });
       return id;
     }

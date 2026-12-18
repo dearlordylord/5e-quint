@@ -113,7 +113,7 @@ export function battleSubjectActionEligibilityIssue(
     return null;
   }
   const actorId = subject.actorId;
-  if (!combatantCanTakeActions(state.combatants.get(actorId))) {
+  if (!combatantCanTakeActions(state, state.combatants.get(actorId))) {
     return actorUnavailableIssue(facts);
   }
   if (

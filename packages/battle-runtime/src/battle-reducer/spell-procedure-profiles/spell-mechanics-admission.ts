@@ -493,6 +493,7 @@ const SPELL_ATTACHMENT_VALUE_FIELDS = [
   "occupantDispositionFilter",
   "occupantPerceptionFilter",
   "excludedAreas",
+  "unaffectedCreatures",
 ] as const;
 type SpellAttachmentValueField = (typeof SPELL_ATTACHMENT_VALUE_FIELDS)[number];
 export type SpellAttachmentRejectionFact =

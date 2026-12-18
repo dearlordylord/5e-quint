@@ -2,6 +2,176 @@
 
 ## 0.2.0 — unreleased
 
+- Holy Aura. The spell joins the SRD unit catalog and is supported in battle
+  as a `spellEmanationAura` like Aura of Life. The creatures the table
+  reports in it with `reportEmanationAuraMembers` are the ones the caster
+  chose; the report may include the caster. They have Advantage on saving
+  throws, Death Saving Throws included, and attack rolls against them have
+  Disadvantage unless the attacker is reported in the same aura
+  (ASSUMPTIONS.md A101). The record's `holy_aura` Surface effect for that
+  Disadvantage now says `affects = rolls_against_self`. A Fiend or Undead
+  that hits a chosen creature with a melee attack roll, a weapon, Stat Block
+  or melee spell attack, makes a Constitution saving throw against the
+  caster's spell save DC at that hit, ordered with the hit's other effects;
+  on a failure it has the Blinded condition until the end of its next turn,
+  and the table can't decline the save. The save happens even when that
+  hit's damage ends the spell, and the Blinded condition outlasts the spell
+  (ASSUMPTIONS.md A102).
+
+- Aura of Life. The spell joins the SRD unit catalog and is supported in
+  battle: casting it starts a `spellEmanationAura` active effect on the
+  caster, listed with the battle's `emanationAuras`, and the creatures the
+  table reports in it with `reportEmanationAuraMembers` have Resistance to
+  Necrotic damage, as does the caster. A reported creature that starts its
+  turn with 0 Hit Points can regain 1 Hit Point; this is a start-of-turn
+  occurrence (`spellAuraTurnStartHealing`), so the table can order it before
+  the death saving throw. Two castings of the spell don't combine. The record's
+  protection for the Hit Point maximum stays unsupported, since no battle
+  mechanic reduces a creature's Hit Point maximum yet.
+
+- Spirit Guardians. An area attachment can carry `unaffectedCreatures`
+  (designated by the caster at casting), and Spirit Guardians' record now
+  lists its save triggers: the Emanation entering a creature's space, a
+  creature entering it, and a creature ending its turn there. Battle supports
+  the spell: the cast takes a `casterDesignatedSelfEmanationArea` area fill
+  with the designated creatures, and the damage type (Radiant or Necrotic).
+  The table submits each Wisdom save with the `persistentAreaSaveDamageSave`
+  command, once per creature per turn, for full damage on a failure and half
+  on a success; the caster and designated creatures make none, and casting
+  calls for no save (ASSUMPTIONS.md A99). The Emanation is listed with the
+  battle's `emanationAuras`, and the creatures the table reports in it with
+  `reportEmanationAuraMembers` have their Speed halved while there: each foot
+  they move costs 2 feet, so the movement they have left halves on entering
+  and doubles on leaving (ASSUMPTIONS.md A100); two castings of the spell
+  double it once. The table splits a move at the Emanation's edge and reports
+  the members in between.
+
+- Breaking: conditions read the battle. A combatant's conditions now depend on
+  the auras it benefits from, so `combatantConditions(battle, creature)` takes
+  the battle state first (`CombatantConditionsBattle`, the battle's
+  `combatants` and `emanationAuraMembers`). Pass `BATTLE_WITHOUT_AURAS` for a
+  creature outside a battle, as when its character takes conditions back to
+  its sheet. The battle queries built on conditions take the battle state as
+  their first argument too, among them `combatantPerceptionCommunicationProjection`,
+  `combatantD20AbilityModifier`, `combatantCanTakeActions` and
+  `combatantHasActiveDruidWildShape`.
+
+- Breaking: Emanation aura Immunities. An Emanation aura member grant can be
+  `condition_immunity` with a list of conditions, and a feature augment can add
+  `emanation_aura_member_grant` to another feature's aura. Paladin's Aura of
+  Courage (level 10, Frightened) is now such an augment of Aura of Protection
+  instead of a passive feature, and Oath of Devotion's Aura of Devotion (level
+  7, Charmed) is installed. While the aura is active, its Paladin and the
+  creatures reported benefiting from it can't be given those conditions, and
+  those they already have don't affect them; the conditions are kept and hold
+  again once the creature leaves the aura. Whether an aura is active reads its
+  Paladin's conditions apart from aura Immunities (ASSUMPTIONS.md A98).
+
+- Breaking: Emanation auras. The new `emanation_aura` class feature family
+  (`EmanationAuraMechanicsSchema`) gives a radius, the members it reaches
+  (`self_and_allies`), the condition that makes it inactive (`incapacitated`),
+  that a creature benefits from one aura of the feature at a time, and member
+  grants (`saving_throw_bonus` of the origin's ability modifier with a
+  minimum). A feature augment can add `emanation_aura_radius`. Paladin's Aura
+  of Protection (level 6) and Aura Expansion (level 18, 30 feet) are installed
+  and supported in battle. The battle doesn't measure Emanations: the
+  `reportEmanationAuraMembers` runtime command (MCP tool
+  `report_aura_members`), offered between subjects, reports the creatures
+  that benefit from an aura, and reporting a creature in one Paladin's aura
+  removes it from another's (ASSUMPTIONS.md A97). A Paladin benefits from its
+  own aura unless reported in another. Saving throw, Concentration and death
+  save holes show each active aura's bonus as an `emanationAura` term.
+  `BattleState` gains `emanationAuraMembers` and the battle snapshot gains
+  `emanationAuras`; saved battles and Play Session continuations must add
+  `emanationAuraMembers: []` by hand.
+- Battle runs Sear Undead. A level-5 Cleric's Turn Undead asks, with its
+  saves, whether to roll Sear Undead (`unitFeatureDecision`, use or decline);
+  on use it asks for the Wisdom-modifier d8s (at least one, `rolledDice`) and
+  deals the total as Radiant damage to each creature that failed the save,
+  before giving the Frightened and Incapacitated effect, so the damage doesn't
+  end it. A creature the damage destroys isn't turned.
+
+- `feature_augment` additions gain `optional_damage_roll_on_failed_save`: a
+  roll of `dice` (a `count` from an ability modifier with a `minimum`, and a
+  `dieSize`) the user may make when using the named feature, dealt as
+  `damageType` damage to each creature that fails its save against that use
+  without ending the feature's effect on it. Clerics gain Sear Undead
+  (`cleric_sear_undead`) at level 5, adding Wisdom-modifier d8s (minimum 1) of
+  Radiant damage to Turn Undead.
+
+- Breaking: the `abjure_foes` mechanics family is now
+  `magic_action_save_gated_condition`. Its `targetSelection` is either
+  `{ kind: "visible_creatures_within_range", rangeFeet, count }` (Abjure Foes)
+  or `{ kind: "chosen_creatures_of_type_within_range", rangeFeet,
+creatureTypes }`; `onFail` names its `conditions`, a `duration` with the
+  events that end it early (`endsOn`), and a `turnBehavior`
+  (`choose_only_one` of move, action or Bonus Action, or
+  `move_away_from_source`). Clerics gain Turn Undead (`cleric_turn_undead`) at
+  level 2, spending a Channel Divinity use: each Undead of the Cleric's choice
+  within 30 feet makes a Wisdom save or has the Frightened and Incapacitated
+  conditions for 1 minute and moves away.
+
+- Battle runs Turn Undead as a Magic action that spends a Channel Divinity
+  use: its saving throw hole offers every Undead, seen or not, and asks the
+  table for `unitFeatureTargetWithinRange` evidence (within 30 feet, no sight
+  needed) instead of Abjure Foes' `unitFeatureVisibleTargetWithinRange`. A
+  failed save gives Frightened and Incapacitated for 1 minute through a
+  condition effect ending `anyDamageOrSourceIncapacitatedOrDead`: it ends when
+  the creature takes damage, or once the Cleric has the Incapacitated
+  condition or is dead. The effect carries the new `moveAwayFromSource` turn
+  restriction: on each of its turns the creature is offered only
+  `executeCompelledFlee`, whose Movement fill gives the table's route as far
+  from the Cleric as it can get (any length up to its remaining movement, or
+  no fill when it can get no farther), and its turn then ends. Damage that
+  ends the effect mid-route, such as an Opportunity Attack, lets the creature
+  finish the route and keep the rest of its turn. A turned creature that also
+  has a Command order follows the order that turn where its Frightened
+  condition allows: the table's Approach or Flee route may be shorter or none,
+  and after an Approach that doesn't end its turn it moves away with the
+  movement it has left. ASSUMPTIONS.md A96 records
+  these readings. Dead creatures are no longer offered as targets of either
+  feature.
+
+- Breaking: the `spell_damage_roll_ability_modifier` family names the spells
+  it applies to as a `spellFilter`: `{ kind: "class_spell_school",
+spellSourceClassName, school }` (Empowered Evocation) or `{ kind:
+"deals_damage_type", damageType }`, and its `ability` may be any ability.
+  Draconic Sorcery gains Elemental Affinity (`sorcerer_elemental_affinity`) at
+  Sorcerer level 6: the `elemental_affinity` choice picks Acid, Cold, Fire,
+  Lightning or Poison, and each option is a `composite` of Resistance to that
+  type and that filter with Charisma. A class feature acquisition option may
+  now be a `composite`; the build retains it as a selected class choice and
+  folds in its passive parts' grants.
+
+- Battle admits a class feature's passive damage Resistance (its own passive
+  grants, or a composite's passive parts without an equipment condition or a
+  suppressor), as it already did a species trait's. A Draconic Sorcerer's
+  Elemental Affinity Resistance applies in battle.
+
+- A spell's damage roll hole (`rolledDice` with `sourceProcedureRef`) may
+  offer `spellDamageRollAbilityModifiers`: each names a feature procedure, the
+  `groupIndex` of the spell's damage roll it adds to, its ability, damage type
+  and current modifier. A `rolledDice` fill may add a feature's modifier to one
+  of the offered rolls once with `spellDamageRollAbilityModifiers: [{
+procedureRef, groupIndex }]`; the modifier is added to that roll once, not
+  doubled by a Critical Hit. Battle offers Elemental Affinity's Charisma
+  modifier on the initial damage roll of a cast spell attack that deals the
+  chosen type (Fire Bolt for Fire, also when a readied one is released), and
+  on either damage roll of a cast area
+  save spell that deals it (Fireball's one roll, which every creature in the
+  area takes; Flame Strike's Fire or Radiant roll), and on one attack's damage
+  roll of a spell attack sequence (one Scorching Ray ray: later rays stop
+  offering it once a roll takes it), on either damage roll of an
+  attack-then-burst spell (Ice Knife's Piercing attack roll or Cold burst
+  roll, once a Cold caster's spell deals Cold), and on one attack's damage
+  roll of a chained spell attack (Chromatic Orb's first orb or a leap; a leap
+  doesn't offer what an earlier orb's roll took). Other damage-roll owners
+  reject the field. Elemental Affinity is now supported as a profile subset;
+  its deferred mechanics are spell attacks against objects, other spell damage
+  owners such as Cloudkill's cast damage, a lasting spell's later-turn damage
+  rolls and reaction spells' damage rolls. ASSUMPTIONS.md A95 records which
+  rolls count as the casting's.
+
 - Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
   Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and
   `{ kind: "spell_outcome", on: "saving_throw_succeeded" }`, each with the

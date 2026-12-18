@@ -238,6 +238,7 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "spellOperations",
     "spellCreatedHeldObjectReEvoke",
   ),
+  spellEmanationAura: refineOperations("spellOperations", "spellEmanationAura"),
   spellHostedWeaponAttack: refineOperations(
     "spellOperations",
     "spellHostedWeaponAttack",
@@ -343,6 +344,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   spellCreatedHeldObject: tool("cast_spell"),
   spellCreatedHeldObjectAttack: tool("attack"),
   spellCreatedHeldObjectReEvoke: tool("re_evoke_spell_weapon"),
+  spellEmanationAura: tool("cast_spell"),
   spellHostedWeaponAttack: tool("cast_spell"),
   stagedSaveCondition: tool("cast_spell"),
   targetingSaveInterdiction: tool("cast_spell"),

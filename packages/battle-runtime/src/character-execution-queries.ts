@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { Match } from "effect";
 import type { ClassName } from "@dnd/shared/game-facts";
 import { NonNegativeInteger } from "@dnd/shared/types";
@@ -242,6 +243,37 @@ export function classCantripModifierBindings(
             {
               procedureRef,
               modifier: procedure.execution.classCantripDamageModifier,
+            },
+          ]
+        : [],
+  );
+}
+
+export type SpellDamageRollAbilityModifier = Extract<
+  UnitSupportProcedureExecution,
+  { readonly kind: "spellDamageRollAbilityModifier" }
+>["spellDamageRollAbilityModifier"];
+
+/**
+ * The caster's optional ability modifiers for one damage roll of a spell that
+ * deals a damage type, each with the feature procedure it belongs to (SRD
+ * 5.2.1 classes.md: Elemental Affinity).
+ */
+export function spellDamageRollAbilityModifierBindings(
+  execution: CharacterExecutionState,
+): readonly {
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly modifier: SpellDamageRollAbilityModifier;
+}[] {
+  return characterUnitProcedureBindings(execution).flatMap(
+    ({ procedureRef, procedure }) =>
+      procedure.kind === "unitSupportProfile" &&
+      typeof procedure.execution === "object" &&
+      procedure.execution.kind === "spellDamageRollAbilityModifier"
+        ? [
+            {
+              procedureRef,
+              modifier: procedure.execution.spellDamageRollAbilityModifier,
             },
           ]
         : [],

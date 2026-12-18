@@ -88,7 +88,7 @@ function objectInteractionAvailable(
   actor: BattleCreatureState,
 ): boolean {
   return (
-    combatantCanTakeActions(actor) &&
+    combatantCanTakeActions(state, actor) &&
     canChargeObjectInteraction(
       state.currentTurnResources,
       FREE_INTERACTION_RULING,

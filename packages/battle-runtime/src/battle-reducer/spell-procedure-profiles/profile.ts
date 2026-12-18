@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.class-cantrip-damage-modifier
+import type { CombatantConditionsBattle } from "../combatant-conditions.ts";
 import {
   admittedCantripCastingFacts,
   admittedLeveledCastingFacts,
@@ -121,6 +122,9 @@ export type SpellAdmissionBattleTurn = {
 export type SpellAdmissionBattleProjection = {
   readonly turn: SpellAdmissionBattleTurn;
   readonly suppressedOngoingSpellEffectKeys: ReadonlySet<string>;
+  // The battle facts a combatant's conditions read: the auras that make it
+  // immune to some.
+  readonly conditionFacts: CombatantConditionsBattle;
 };
 
 type SpellAdmissionBattleContext = {
@@ -466,6 +470,7 @@ export function spellAdmissionBattleProjection(
         },
         suppressedOngoingSpellEffectKeys:
           magicSuppressionOngoingSpellEffectKeys(state),
+        conditionFacts: state,
       };
 }
 

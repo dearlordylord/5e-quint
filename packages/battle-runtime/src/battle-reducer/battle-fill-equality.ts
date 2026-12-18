@@ -101,6 +101,10 @@ export function battleContinuationFillEquals(
         spellDamageRerollDecisionsEqual(
           left.spellDamageReroll,
           b.spellDamageReroll,
+        ) &&
+        spellDamageRollAbilityModifiersEqual(
+          left.spellDamageRollAbilityModifiers,
+          b.spellDamageRollAbilityModifiers,
         ),
       heroicInspirationDamageDieDecision: (left) =>
         b.kind === "heroicInspirationDamageDieDecision" &&
@@ -761,6 +765,22 @@ function spellDamageRerollDecisionsEqual(
     (left, right) =>
       left.original === right.original &&
       left.replacement === right.replacement,
+  );
+}
+
+function spellDamageRollAbilityModifiersEqual(
+  a: BattleRolledDiceFill["spellDamageRollAbilityModifiers"],
+  b: BattleRolledDiceFill["spellDamageRollAbilityModifiers"],
+): boolean {
+  if (a === undefined || b === undefined) {
+    return a === b;
+  }
+  return sameMultisetBy(
+    a,
+    b,
+    (left, right) =>
+      left.procedureRef === right.procedureRef &&
+      left.groupIndex === right.groupIndex,
   );
 }
 

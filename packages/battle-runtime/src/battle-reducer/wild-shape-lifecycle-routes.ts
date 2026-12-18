@@ -1,4 +1,4 @@
-import { combatantConditions } from "../active-effect/condition-ledger.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type {
   AdmittedBattleResolutionInput,
@@ -85,7 +85,8 @@ export function wildShapeLifecycleTurnBoundaryRouteForResolution(
     return undefined;
   }
   const nextActor = result.state.combatants.get(currentActorId(result.state));
-  if (activeDruidWildShapeEffect(nextActor) === null) return undefined;
+  if (activeDruidWildShapeEffect(result.state, nextActor) === null)
+    return undefined;
   return [
     discoverBattleActsRoute("activeFormLifecycle", [], "battleTurnBoundary"),
     ...wildShapeLifecycleResolveWithoutFillRoute(
@@ -101,9 +102,12 @@ export function wildShapeLifecycleTerminalRouteForResolution(
 ): BattleReducerRouteEvents | undefined {
   if (result.tag !== "resolved") return undefined;
   for (const [combatantId, before] of input.state.combatants) {
-    if (activeDruidWildShapeEffect(before) === null) continue;
+    if (activeDruidWildShapeEffect(input.state, before) === null) continue;
     const after = result.state.combatants.get(combatantId);
-    if (after === undefined || activeDruidWildShapeEffect(after) !== null) {
+    if (
+      after === undefined ||
+      activeDruidWildShapeEffect(result.state, after) !== null
+    ) {
       continue;
     }
     if (zeroHpLifecycleIsTerminal(after)) {
@@ -121,7 +125,7 @@ export function wildShapeLifecycleTerminalRouteForResolution(
         ),
       ];
     }
-    if (isIncapacitated(combatantConditions(after))) {
+    if (isIncapacitated(combatantConditions(result.state, after))) {
       return [
         discoverBattleActsRoute(
           "activeFormLifecycle",

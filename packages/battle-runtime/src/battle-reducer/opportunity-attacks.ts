@@ -862,6 +862,7 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     subject: input.subject,
   });
   const critical = attackRollHitIsCritical({
+    battle: attackRolledState,
     roll: effectiveAttackRoll,
     criticalThreshold,
     hit,
@@ -1734,6 +1735,7 @@ function resolveReactionAttackDamageTransaction(input: {
   }
 
   const concentrationSave = concentrationSavingThrowHole(
+    spellReducedState,
     spellReduction.target,
     reducedDamageAmount,
   );

@@ -1263,6 +1263,7 @@ function attackDamageContinuationTargetConcentrationFill(
     return undefined;
   }
   const hole = concentrationSavingThrowHole(
+    state,
     target,
     Number(
       attackDamageEventAmountForTarget(state, target, continuation.damageInput),

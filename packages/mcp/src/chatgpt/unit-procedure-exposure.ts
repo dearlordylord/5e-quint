@@ -26,6 +26,10 @@ const UNIT_PROCEDURE_EXPOSURE = {
   bonusActionHealingMovementRider: boundContinuation(),
   ongoingFeatureActivationMovementRider: boundContinuation(),
   ongoingFeatureAugment: internal(),
+  emanationAura: tool("report_aura_members"),
+  emanationAuraRadius: internal(),
+  emanationAuraMemberGrant: internal(),
+  featureFailedSaveDamageRoll: internal(),
   passiveInitiativeRollMode: internal(),
   brutalStrike: boundContinuation(),
   combatTurnStartHeroicInspiration: internal(),
@@ -65,6 +69,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   passiveAbilityCheckRollMode: internal(),
   passiveArmorClassBonus: internal(),
   passiveDamageResistance: internal(),
+  spellDamageRollAbilityModifier: internal(),
   passiveRangedAttackRollBonus: internal(),
   passiveSavingThrowRollMode: internal(),
   passiveSpeedBonus: internal(),
@@ -190,6 +195,11 @@ export const UNIT_SUPPORT_EXPOSURE = {
   ongoingFeatureActivationMovementRider:
     UNIT_PROCEDURE_EXPOSURE["ongoingFeatureActivationMovementRider"],
   ongoingFeatureAugment: UNIT_PROCEDURE_EXPOSURE["ongoingFeatureAugment"],
+  emanationAura: UNIT_PROCEDURE_EXPOSURE["emanationAura"],
+  emanationAuraRadius: UNIT_PROCEDURE_EXPOSURE["emanationAuraRadius"],
+  emanationAuraMemberGrant: UNIT_PROCEDURE_EXPOSURE["emanationAuraMemberGrant"],
+  featureFailedSaveDamageRoll:
+    UNIT_PROCEDURE_EXPOSURE["featureFailedSaveDamageRoll"],
   passiveInitiativeRollMode:
     UNIT_PROCEDURE_EXPOSURE["passiveInitiativeRollMode"],
   ...SHARED_UNIT_PROCEDURE_EXPOSURE,
@@ -213,6 +223,8 @@ export const UNIT_SUPPORT_EXPOSURE = {
   markedDamageSecondaryTarget:
     UNIT_PROCEDURE_EXPOSURE["markedDamageSecondaryTarget"],
   passiveDamageResistance: UNIT_PROCEDURE_EXPOSURE["passiveDamageResistance"],
+  spellDamageRollAbilityModifier:
+    UNIT_PROCEDURE_EXPOSURE["spellDamageRollAbilityModifier"],
   spellConcentrationDamageProtection:
     UNIT_PROCEDURE_EXPOSURE["spellConcentrationDamageProtection"],
   tacticalMasterReplacement:

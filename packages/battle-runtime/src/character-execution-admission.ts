@@ -1,7 +1,10 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.feature-failed-save-damage-roll
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-concentration-damage-protection
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity unit-feature.ongoing-feature-metamagic-options-per-spell
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura unit-feature.emanation-aura-radius
 import { MARTIAL_ARTS_ATTACK_PROJECTION_SUPPORT_PROFILE } from "./unit-feature-execution-constants.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode unit-feature.ongoing-feature-activation-movement-rider
 import { spellProcedureExecution } from "./spell-procedure-execution-admission.ts";
@@ -574,6 +577,89 @@ function ongoingFeatureAugmentAdmissionIssue(
       };
 }
 
+// Aura Expansion resizes an aura the character has, and Aura of Courage and
+// Aura of Devotion add to what its members gain: the feature must be acquired
+// and the aura it names must be one of the character's Emanation auras.
+function emanationAuraAugmentAdmissionIssue(
+  unit: BattleUnitSupportSource,
+  profile: BattleUnitSupportProfile,
+  classLevels: CharacterBattleClassLevels,
+  unitRefs: readonly {
+    readonly unit: BattleUnitSupportSource;
+    readonly supportProfiles: readonly BattleUnitSupportProfile[];
+  }[],
+): BattleUnitSupportProfileIssue | undefined {
+  if (
+    typeof profile !== "object" ||
+    (profile.kind !== "emanationAuraRadius" &&
+      profile.kind !== "emanationAuraMemberGrant")
+  ) {
+    return undefined;
+  }
+  const admitted =
+    isAcquiredClassFeature(unit, classLevels) &&
+    unitRefs.some(
+      (unitRef) =>
+        unitRef.unit.id === profile.auraUnitId &&
+        unitRef.supportProfiles.some(
+          (candidate) =>
+            typeof candidate === "object" && candidate.kind === "emanationAura",
+        ),
+    );
+  return admitted
+    ? undefined
+    : {
+        tag: "battleUnitSupportProfileIssue",
+        message:
+          "An Emanation aura augment requires an acquired feature and the Emanation aura it names.",
+      };
+}
+
+// Support profiles that reference another support profile's procedure, so
+// they are bound after every other support profile has its procedure.
+const SECOND_PHASE_SUPPORT_PROFILE_KINDS = [
+  "cunningStrikeOptionGrant",
+  "emanationAuraRadius",
+  "emanationAuraMemberGrant",
+] as const;
+
+function isSecondPhaseSupportProfile(
+  profile: BattleUnitSupportProfile,
+): boolean {
+  return (
+    typeof profile === "object" &&
+    SECOND_PHASE_SUPPORT_PROFILE_KINDS.some((kind) => kind === profile.kind)
+  );
+}
+
+function featureFailedSaveDamageRollAdmissionIssue(
+  unit: BattleUnitSupportSource,
+  profile: BattleUnitSupportProfile,
+  classLevels: CharacterBattleClassLevels,
+  unitFeatureProcedures: readonly BoundUnitFeatureProcedureFacts[],
+): BattleUnitSupportProfileIssue | undefined {
+  if (
+    typeof profile !== "object" ||
+    profile.kind !== "featureFailedSaveDamageRoll"
+  ) {
+    return undefined;
+  }
+  const admitted =
+    isAcquiredClassFeature(unit, classLevels) &&
+    unitFeatureProcedures.some(
+      ({ sourceUnitId, facts }) =>
+        sourceUnitId === profile.featureUnitId &&
+        facts.kind === "magicActionSaveGatedCondition",
+    );
+  return admitted
+    ? undefined
+    : {
+        tag: "battleUnitSupportProfileIssue",
+        message:
+          "A failed-save damage roll requires an acquired feature and its referenced Magic action save-gated condition.",
+      };
+}
+
 export function characterExecutionFromUnits(input: {
   readonly battleId: BattleId;
   readonly combatantId: CombatantId;
@@ -738,6 +824,18 @@ export function characterExecutionFromUnits(input: {
             profile,
             input.classLevels,
             resourceProfileProcedures,
+          ) ??
+          emanationAuraAugmentAdmissionIssue(
+            unitRef.unit,
+            profile,
+            input.classLevels,
+            input.unitRefs,
+          ) ??
+          featureFailedSaveDamageRollAdmissionIssue(
+            unitRef.unit,
+            profile,
+            input.classLevels,
+            unitFeatureProcedures,
           );
         if (issue !== undefined) {
           supportProfileIssues.push(issue);
@@ -755,9 +853,7 @@ export function characterExecutionFromUnits(input: {
         ),
     );
   const primarySupportProcedures = unitSupportProcedures.filter(
-    ({ profile }) =>
-      typeof profile !== "object" ||
-      profile.kind !== "cunningStrikeOptionGrant",
+    ({ profile }) => !isSecondPhaseSupportProfile(profile),
   );
   const projectedPrimarySupportProcedures: Array<{
     readonly unitId: AuthoredUnitSource["id"];
@@ -816,17 +912,12 @@ export function characterExecutionFromUnits(input: {
     readonly binding: CharacterProcedureWithoutRef;
   }> = [];
   for (const { profile, unitId } of unitSupportProcedures) {
-    if (
-      typeof profile !== "object" ||
-      profile.kind !== "cunningStrikeOptionGrant"
-    ) {
-      continue;
-    }
+    if (!isSecondPhaseSupportProfile(profile)) continue;
     const execution = unitSupportProcedureExecution(profile, grantContext);
     if (execution === undefined) {
       supportProfileIssues.push({
         tag: "battleUnitSupportProfileIssue",
-        message: `Unit support profile ${profile.kind} references an unavailable mechanical procedure.`,
+        message: `Unit support profile ${typeof profile === "string" ? profile : profile.kind} references an unavailable mechanical procedure.`,
       });
       continue;
     }
@@ -1975,6 +2066,10 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         resistance: value.resistance,
       }),
+      spellDamageRollAbilityModifier: (value) => ({
+        kind: value.kind,
+        spellDamageRollAbilityModifier: value.spellDamageRollAbilityModifier,
+      }),
       passiveSpeedBonus: (value) => ({
         kind: value.kind,
         deltaFeet: value.deltaFeet,
@@ -2155,6 +2250,14 @@ export function unitSupportProcedureExecution(
               additions: value.additions,
             };
       },
+      featureFailedSaveDamageRoll: (value) => {
+        const featureRef = context.unitFeatureProcedureRefsByUnitId.get(
+          value.featureUnitId,
+        );
+        return featureRef === undefined
+          ? undefined
+          : { kind: value.kind, featureRef, roll: value.roll };
+      },
       ongoingFeatureActivationMovementRider: (value) => {
         const resourcePoolRef = context.resourcePoolRefsByUnitId.get(
           value.activatesWith.resourceUnitId,
@@ -2295,6 +2398,23 @@ export function unitSupportProcedureExecution(
                 options: value.cunningStrike.options,
               },
             };
+      },
+      emanationAura: (value) => ({ kind: value.kind, aura: value.aura }),
+      emanationAuraRadius: (value) => {
+        const auraRef = context.supportProcedureRefsByUnitId.get(
+          value.auraUnitId,
+        );
+        return auraRef === undefined
+          ? undefined
+          : { kind: value.kind, auraRef, radiusFeet: value.radiusFeet };
+      },
+      emanationAuraMemberGrant: (value) => {
+        const auraRef = context.supportProcedureRefsByUnitId.get(
+          value.auraUnitId,
+        );
+        return auraRef === undefined
+          ? undefined
+          : { kind: value.kind, auraRef, grant: value.grant };
       },
       cunningStrikeOptionGrant: (value) => {
         const sourceProcedureRef = context.supportProcedureRefsByUnitId.get(

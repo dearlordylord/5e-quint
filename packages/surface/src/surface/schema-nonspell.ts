@@ -23,6 +23,8 @@ import {
   SubclassRecordKindSchema,
   ClassNameSchema,
   ConditionSchema,
+  ReadonlyNonEmptyArrayConditionSchema,
+  ReadonlyNonEmptyArrayCreatureTypeSchema,
   DamageTypeSchema,
   DiceAmountSchema,
   FeatCategorySchema,
@@ -223,6 +225,16 @@ const AbilityModifierCapSchema = Schema.Struct({
   kind: Schema.Literal("ability_modifier"),
   ability: AbilitySchema,
   minimum: exactOptional(Schema.Finite),
+});
+
+/**
+ * A count set by an ability modifier, never below the minimum: how many
+ * creatures Abjure Foes's user may pick, or how many dice Sear Undead rolls.
+ */
+const AbilityModifierCountSchema = Schema.Struct({
+  kind: Schema.Literal("ability_modifier"),
+  ability: AbilitySchema,
+  minimum: PositiveIntegerSchema,
 });
 
 const FixedCountCapSchema = Schema.Struct({
@@ -706,8 +718,9 @@ const FeatureChoiceSelectionRepeatabilitySchema = Schema.Union([
 
 /**
  * What a chosen class feature option does: passive grants the character build
- * folds in, or an on-hit trigger or cantrip damage modifier the battle runs
- * (SRD 5.2.1 classes.md: Blessed Strikes, Elemental Fury).
+ * folds in, an on-hit trigger or cantrip damage modifier the battle runs, or
+ * several such parts together (SRD 5.2.1 classes.md: Blessed Strikes,
+ * Elemental Fury, Elemental Affinity).
  */
 const ClassFeatureAcquisitionOptionMechanicsSchema = Schema.Union([
   Schema.suspend(() => PassiveMechanicsSchema).pipe(
@@ -720,6 +733,9 @@ const ClassFeatureAcquisitionOptionMechanicsSchema = Schema.Union([
     Schema.annotate({
       identifier: "ClassCantripDamageAbilityModifierMechanics",
     }),
+  ),
+  Schema.suspend(() => CompositeClassFeatureMechanicsSchema).pipe(
+    Schema.annotate({ identifier: "CompositeClassFeatureMechanics" }),
   ),
 ]);
 
@@ -1208,6 +1224,40 @@ type ClassCantripDamageAbilityModifierMechanicsCodec = Schema.Struct<
 export const ClassCantripDamageAbilityModifierMechanicsSchema: ClassCantripDamageAbilityModifierMechanicsCodec =
   Schema.Struct(classCantripDamageAbilityModifierMechanicsFields);
 
+/**
+ * The spells whose damage rolls a spell damage roll ability modifier applies
+ * to: a class's spells of one school (SRD 5.2.1 classes.md: Empowered
+ * Evocation), or any spell that deals one damage type (Elemental Affinity).
+ */
+export const SpellDamageRollAbilityModifierSpellFilterSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("class_spell_school"),
+    spellSourceClassName: ClassNameSchema,
+    school: SpellSchoolSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("deals_damage_type"),
+    damageType: DamageTypeSchema,
+  }),
+]);
+
+/**
+ * When the caster casts a spell the filter admits, they can add an ability
+ * modifier to one damage roll of that spell (SRD 5.2.1 classes.md: Empowered
+ * Evocation, Elemental Affinity).
+ */
+const spellDamageRollAbilityModifierMechanicsFields = codecFields({
+  family: Schema.Literal("spell_damage_roll_ability_modifier"),
+  spellFilter: SpellDamageRollAbilityModifierSpellFilterSchema,
+  ability: AbilitySchema,
+  damageRollCount: Schema.Literal(1),
+});
+type SpellDamageRollAbilityModifierMechanicsCodec = Schema.Struct<
+  typeof spellDamageRollAbilityModifierMechanicsFields
+>;
+export const SpellDamageRollAbilityModifierMechanicsSchema: SpellDamageRollAbilityModifierMechanicsCodec =
+  Schema.Struct(spellDamageRollAbilityModifierMechanicsFields);
+
 const classFeatureComponentMechanicsMembers = codecMembers(
   RestTriggeredExhaustionReductionMechanicsSchema,
   Schema.suspend(() => PassiveMechanicsSchema).pipe(
@@ -1224,6 +1274,7 @@ const classFeatureComponentMechanicsMembers = codecMembers(
   Schema.suspend(() => ReactionRollOrDamageReductionMechanicsSchema).pipe(
     Schema.annotate({ identifier: "ReactionRollOrDamageReductionMechanics" }),
   ),
+  SpellDamageRollAbilityModifierMechanicsSchema,
 );
 type ClassFeatureComponentMechanicsCodec = Schema.Union<
   typeof classFeatureComponentMechanicsMembers
@@ -2044,49 +2095,86 @@ type TacticalMasterMechanicsCodec = Schema.Struct<
 export const TacticalMasterMechanicsSchema: TacticalMasterMechanicsCodec =
   Schema.Struct(tacticalMasterMechanicsFields);
 
-const abjureFoesMechanicsFields = codecFields({
-  family: Schema.Literal("abjure_foes"),
+/**
+ * The creatures a save-gated condition activation targets: a number of
+ * visible creatures set by an ability modifier (Abjure Foes), or any
+ * creatures of the named types the user chooses (Turn Undead's Undead).
+ */
+const MagicActionSaveGatedConditionTargetSelectionSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("visible_creatures_within_range"),
+    rangeFeet: PositiveIntegerSchema,
+    count: AbilityModifierCountSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("chosen_creatures_of_type_within_range"),
+    rangeFeet: PositiveIntegerSchema,
+    creatureTypes: ReadonlyNonEmptyArrayCreatureTypeSchema,
+  }),
+]);
+
+/** What ends a save-gated condition activation's conditions early. */
+export const MAGIC_ACTION_SAVE_GATED_CONDITION_EARLY_ENDS = [
+  "target_takes_any_damage",
+  "source_has_incapacitated_condition",
+  "source_dies",
+] as const;
+
+/**
+ * What a creature under a save-gated condition activation does on its turns:
+ * only one of move, action or Bonus Action (Abjure Foes), or move as far from
+ * the source as it can (Turn Undead).
+ */
+const MagicActionSaveGatedConditionTurnBehaviorSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("choose_only_one"),
+    options: Schema.Tuple([
+      Schema.Literal("move"),
+      Schema.Literal("action"),
+      Schema.Literal("bonus_action"),
+    ]),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("move_away_from_source"),
+  }),
+]);
+
+const magicActionSaveGatedConditionMechanicsFields = codecFields({
+  family: Schema.Literal("magic_action_save_gated_condition"),
   activationCost: Schema.Struct({
     kind: Schema.Literal("standard_action"),
     action: Schema.Literal("magic"),
   }),
   spends: ReferencedResourceSpendSchema,
-  targetSelection: Schema.Struct({
-    kind: Schema.Literal("visible_creatures_within_range"),
-    rangeFeet: Schema.Literal(60),
-    count: Schema.Struct({
-      kind: Schema.Literal("ability_modifier"),
-      ability: Schema.Literal("cha"),
-      minimum: Schema.Literal(1),
-    }),
-  }),
+  targetSelection: MagicActionSaveGatedConditionTargetSelectionSchema,
   save: Schema.Struct({
-    ability: Schema.Literal("wis"),
+    ability: AbilitySchema,
     dc: Schema.Struct({
       kind: Schema.Literal("class_spellcasting_spell_save_dc"),
     }),
   }),
   onFail: Schema.Struct({
-    kind: Schema.Literal("apply_condition"),
-    condition: Schema.Literal("frightened"),
+    kind: Schema.Literal("apply_conditions"),
+    conditions: ReadonlyNonEmptyArrayConditionSchema,
     duration: Schema.Struct({
-      amount: Schema.Literal(1),
+      amount: PositiveIntegerSchema,
       unit: Schema.Literal("minute"),
-      endsOn: Schema.Tuple([Schema.Literal("target_takes_any_damage")]),
+      endsOn: Schema.NonEmptyArray(
+        Schema.Literals(MAGIC_ACTION_SAVE_GATED_CONDITION_EARLY_ENDS),
+      ),
     }),
-    turnRestriction: Schema.Struct({
-      kind: Schema.Literal("choose_only_one"),
-      options: Schema.Tuple([
-        Schema.Literal("move"),
-        Schema.Literal("action"),
-        Schema.Literal("bonus_action"),
-      ]),
-    }),
+    turnBehavior: MagicActionSaveGatedConditionTurnBehaviorSchema,
   }),
 });
-type AbjureFoesMechanicsCodec = Schema.Struct<typeof abjureFoesMechanicsFields>;
-export const AbjureFoesMechanicsSchema: AbjureFoesMechanicsCodec =
-  Schema.Struct(abjureFoesMechanicsFields);
+type MagicActionSaveGatedConditionMechanicsCodec = Schema.Struct<
+  typeof magicActionSaveGatedConditionMechanicsFields
+>;
+/**
+ * A class feature that spends a Magic action and a resource use to make
+ * chosen creatures save or take conditions for a duration.
+ */
+export const MagicActionSaveGatedConditionMechanicsSchema: MagicActionSaveGatedConditionMechanicsCodec =
+  Schema.Struct(magicActionSaveGatedConditionMechanicsFields);
 
 /* v8 ignore start -- @preserve -- declarative mechanics-schema construction initializes before full-suite V8 attribution; the canonical Monk feature is decoded by the catalog tests */
 const acrobaticMovementMechanicsFields = codecFields({
@@ -2571,6 +2659,57 @@ export type ResourceExchangesMechanics =
 export const ResourceExchangesMechanicsSchema: ResourceExchangesMechanicsCodec =
   Schema.Struct(resourceExchangesMechanicsFields);
 
+/**
+ * What each member of an Emanation aura gains while it is in the aura: a
+ * saving throw bonus equal to an ability modifier of the aura's origin, with
+ * a minimum (Aura of Protection), or Immunity to conditions, which also keeps
+ * a condition the member already has from having any effect while it is in
+ * the aura (Aura of Courage, Aura of Devotion).
+ */
+export const EmanationAuraMemberGrantSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("saving_throw_bonus"),
+    amount: Schema.Struct({
+      kind: Schema.Literal("origin_ability_modifier"),
+      ability: AbilitySchema,
+      minimum: PositiveIntegerSchema,
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("condition_immunity"),
+    conditions: Schema.NonEmptyArray(Schema.Literals(CONDITIONS)),
+  }),
+]);
+export type EmanationAuraMemberGrant = Schema.Schema.Type<
+  typeof EmanationAuraMemberGrantSchema
+>;
+
+/**
+ * An Emanation that originates from the feature's owner and grants its
+ * members something while they are in it. The table reports who is in it;
+ * the aura names who can be a member, when it is inactive, and what a
+ * creature in more than one aura of this feature benefits from.
+ */
+const emanationAuraMechanicsFields = codecFields({
+  family: Schema.Literal("emanation_aura"),
+  radiusFeet: PositiveIntegerSchema,
+  // The owner and its allies in the aura (Aura of Protection).
+  members: Schema.Literal("self_and_allies"),
+  // The aura grants nothing while its owner has this condition.
+  inactiveWhileOriginHas: Schema.Literal("incapacitated"),
+  // A creature in more than one aura of this feature benefits from one of
+  // them, which it chooses.
+  overlap: Schema.Literal("one_aura_of_this_feature"),
+  memberGrants: Schema.NonEmptyArray(EmanationAuraMemberGrantSchema),
+});
+type EmanationAuraMechanicsCodec = Schema.Struct<
+  typeof emanationAuraMechanicsFields
+>;
+export type EmanationAuraMechanics =
+  Schema.Schema.Type<EmanationAuraMechanicsCodec>;
+export const EmanationAuraMechanicsSchema: EmanationAuraMechanicsCodec =
+  Schema.Struct(emanationAuraMechanicsFields);
+
 // The conditions an augment names: the standard conditions, without
 // Exhaustion, which has levels instead.
 const FeatureAugmentConditionsSchema = Schema.NonEmptyArray(
@@ -2579,7 +2718,7 @@ const FeatureAugmentConditionsSchema = Schema.NonEmptyArray(
 
 /**
  * What an augment adds to the feature it names. Each kind says where it
- * applies: when that feature is activated, or while it is active.
+ * applies: when that feature is activated or used, or while it is active.
  */
 export const FeatureAugmentAdditionSchema = Schema.Union([
   // Another way to pay for activating the feature once it has no uses left:
@@ -2609,6 +2748,28 @@ export const FeatureAugmentAdditionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("metamagic_options_per_spell_while_active"),
     count: PositiveIntegerSchema,
+  }),
+  // A new size for the feature's Emanation aura (Aura Expansion).
+  Schema.Struct({
+    kind: Schema.Literal("emanation_aura_radius"),
+    radiusFeet: PositiveIntegerSchema,
+  }),
+  // Something more that each member of the feature's Emanation aura gains
+  // (Aura of Courage, Aura of Devotion).
+  Schema.Struct({
+    kind: Schema.Literal("emanation_aura_member_grant"),
+    grant: EmanationAuraMemberGrantSchema,
+  }),
+  // A roll the user may make when using the feature: each creature that fails
+  // its saving throw against that use takes the roll's total as damage, and
+  // this damage doesn't end the feature's effect on it (Sear Undead).
+  Schema.Struct({
+    kind: Schema.Literal("optional_damage_roll_on_failed_save"),
+    dice: Schema.Struct({
+      count: AbilityModifierCountSchema,
+      dieSize: DamageDieSizeSchema,
+    }),
+    damageType: DamageTypeSchema,
   }),
 ]);
 export type FeatureAugmentAddition = Schema.Schema.Type<
@@ -2715,19 +2876,6 @@ type PreparedSpellListExpansionMechanicsCodec = Schema.Struct<
 export const PreparedSpellListExpansionMechanicsSchema: PreparedSpellListExpansionMechanicsCodec =
   Schema.Struct(preparedSpellListExpansionMechanicsFields);
 
-const spellDamageRollAbilityModifierMechanicsFields = codecFields({
-  family: Schema.Literal("spell_damage_roll_ability_modifier"),
-  spellSourceClassName: Schema.Literal("wizard"),
-  school: Schema.Literal("evocation"),
-  ability: Schema.Literal("int"),
-  damageRollCount: Schema.Literal(1),
-});
-type SpellDamageRollAbilityModifierMechanicsCodec = Schema.Struct<
-  typeof spellDamageRollAbilityModifierMechanicsFields
->;
-export const SpellDamageRollAbilityModifierMechanicsSchema: SpellDamageRollAbilityModifierMechanicsCodec =
-  Schema.Struct(spellDamageRollAbilityModifierMechanicsFields);
-
 const combatTurnStartHeroicInspirationMechanicsFields = codecFields({
   family: Schema.Literal("combat_turn_start_heroic_inspiration"),
   trigger: Schema.Struct({
@@ -2783,7 +2931,7 @@ const classFeatureMechanicsMembers = codecMembers(
   BrutalStrikeMechanicsSchema,
   IndomitableMechanicsSchema,
   TacticalMasterMechanicsSchema,
-  AbjureFoesMechanicsSchema,
+  MagicActionSaveGatedConditionMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
   SelfRestorationMechanicsSchema,
   SupremeSneakMechanicsSchema,
@@ -2801,9 +2949,9 @@ const classFeatureMechanicsMembers = codecMembers(
   PreparedSpellListExpansionMechanicsSchema,
   ResourceExchangesMechanicsSchema,
   FeatureAugmentMechanicsSchema,
+  EmanationAuraMechanicsSchema,
   ChosenPreparedSpellAccessMechanicsSchema,
   PreparedSpellRestReplacementMechanicsSchema,
-  SpellDamageRollAbilityModifierMechanicsSchema,
   CombatTurnStartHeroicInspirationMechanicsSchema,
 );
 type ClassFeatureMechanicsCodec = Schema.Union<
@@ -2852,6 +3000,8 @@ const clericClassFeatureMechanicsMembers = codecMembers(
   SpellSlotHealingModifierMechanicsSchema,
   SpellSlotHealingCasterRecoveryMechanicsSchema,
   MagicActionHealingPoolMechanicsSchema,
+  MagicActionSaveGatedConditionMechanicsSchema,
+  FeatureAugmentMechanicsSchema,
 );
 type ClericClassFeatureMechanicsCodec = Schema.Union<
   typeof clericClassFeatureMechanicsMembers
@@ -2883,7 +3033,6 @@ const wizardClassFeatureMechanicsMembers = codecMembers(
   ResourceRecoveryMechanicsSchema,
   WizardSpellbookLearningMechanicsSchema,
   PotentCantripMechanicsSchema,
-  SpellDamageRollAbilityModifierMechanicsSchema,
 );
 type WizardClassFeatureMechanicsCodec = Schema.Union<
   typeof wizardClassFeatureMechanicsMembers
@@ -2942,8 +3091,10 @@ export const MonkClassFeatureMechanicsSchema: MonkClassFeatureMechanicsCodec =
 
 const paladinClassFeatureMechanicsMembers = codecMembers(
   ClassGeneralFeatureMechanicsSchema,
-  AbjureFoesMechanicsSchema,
+  MagicActionSaveGatedConditionMechanicsSchema,
   SacredWeaponMechanicsSchema,
+  EmanationAuraMechanicsSchema,
+  FeatureAugmentMechanicsSchema,
 );
 type PaladinClassFeatureMechanicsCodec = Schema.Union<
   typeof paladinClassFeatureMechanicsMembers

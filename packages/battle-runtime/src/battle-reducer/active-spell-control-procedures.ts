@@ -65,6 +65,7 @@ function controlledVerticalSuspensionContext(
   const actor = input.state.combatants.get(input.subject.actorId);
   if (
     !controlledVerticalSuspensionActionIsAvailable(
+      input.state,
       actor,
       input.state.currentTurnResources,
     )
@@ -119,10 +120,13 @@ function controlledVerticalSuspensionContext(
 }
 
 function controlledVerticalSuspensionActionIsAvailable(
-  actor: Parameters<typeof combatantCanTakeActions>[0],
+  state: Parameters<typeof combatantCanTakeActions>[0],
+  actor: Parameters<typeof combatantCanTakeActions>[1],
   resources: Parameters<typeof canSpendAction>[0],
 ): boolean {
-  return combatantCanTakeActions(actor) && canSpendAction(resources, "magic");
+  return (
+    combatantCanTakeActions(state, actor) && canSpendAction(resources, "magic")
+  );
 }
 
 type ControlledVerticalSuspensionAltitudeChangeFill = Extract<
@@ -286,7 +290,7 @@ export function resolveReplaceSelfTransformationModeCommand(
   /* v8 ignore stop -- @preserve */
   const actor = input.state.combatants.get(input.subject.actorId);
   if (
-    !combatantCanTakeActions(actor) ||
+    !combatantCanTakeActions(input.state, actor) ||
     !canSpendAction(input.state.currentTurnResources, "magic")
   ) {
     return invalidResult(

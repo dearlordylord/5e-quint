@@ -311,6 +311,7 @@ type RollModifierFailedFact =
   | "occupantDispositionFilter"
   | "occupantPerceptionFilter"
   | "excludedAreas"
+  | "unaffectedCreatures"
   | "predicate"
   | "targetLimit"
   | "usageLimit"
@@ -570,6 +571,7 @@ type RollModifierAttachmentIssueFact = Extract<
   | "occupantDispositionFilter"
   | "occupantPerceptionFilter"
   | "excludedAreas"
+  | "unaffectedCreatures"
 >;
 
 function rollModifierAttachmentFailedFact(
@@ -592,6 +594,7 @@ function rollModifierAttachmentFailedFact(
       "occupantDispositionFilter",
       "occupantPerceptionFilter",
       "excludedAreas",
+      "unaffectedCreatures",
       (fact) => fact,
     ),
     Match.whenOr(

@@ -155,6 +155,13 @@ describe("Surface trace helper branches", () => {
         "2 Metamagic options per spell while active",
       ],
     ],
+    [
+      "cleric_sear_undead",
+      [
+        "cleric_turn_undead",
+        "optional roll: wis modifier d8 (min 1) radiant damage to each creature that fails the save",
+      ],
+    ],
   ] as const)("traces %s's resource facts", (unitId, facts) => {
     const unit = srdUnitCollection.units.find(
       (candidate) => candidate.id === unitId,
@@ -165,6 +172,33 @@ describe("Surface trace helper branches", () => {
     traceClassFeatureMechanics(unit.mechanics, nodes, [], idGen());
     const labels = nodes.map((node) => node.label).join("\n");
     for (const fact of facts) expect(labels).toContain(fact);
+  });
+
+  test("traces each part of a composite acquisition option under its option id", () => {
+    const unit = srdUnitCollection.units.find(
+      (candidate) => candidate.id === "sorcerer_elemental_affinity",
+    );
+    if (unit?.kind !== "class_feature")
+      throw new Error("Missing Elemental Affinity fixture");
+    const nodes: TraceNode[] = [];
+    const edges: TraceEdge[] = [];
+    const [choiceId] = traceClassFeatureMechanics(
+      unit.mechanics,
+      nodes,
+      edges,
+      idGen(),
+    );
+    const fireTargets = edges
+      .filter((edge) => edge.from === choiceId && edge.relation === "fire")
+      .map((edge) => nodes.find((node) => node.id === edge.to));
+    expect(fireTargets.map((node) => node?.atomKind)).toEqual([
+      "grant",
+      "spell_damage_roll_ability_modifier",
+    ]);
+    expect(fireTargets[1]?.label).toBe(
+      "spell_damage_roll_ability_modifier\ndeals fire\ncha to 1 damage roll",
+    );
+    expect(edges.filter((edge) => edge.from === choiceId)).toHaveLength(10);
   });
 
   test("omits an unconfigured Pact Slot recovery upgrade from the trace", () => {

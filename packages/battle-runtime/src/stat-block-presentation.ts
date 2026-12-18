@@ -108,7 +108,7 @@ export function statBlockProjectionIssuesForActor(
       actor.origin.execution,
     );
   }
-  const activeForm = activeDruidWildShape(actor);
+  const activeForm = activeDruidWildShape(state, actor);
   if (activeForm === null) return null;
   const presentation = context.characters
     .get(actorId)
@@ -613,7 +613,7 @@ export function statBlockProcedurePresentationsForActor(
           presentation,
         });
   }
-  const activeForm = activeDruidWildShape(actor);
+  const activeForm = activeDruidWildShape(state, actor);
   if (activeForm === null) return null;
   const presentation = context.characters
     .get(actorId)

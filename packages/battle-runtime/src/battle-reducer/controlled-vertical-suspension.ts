@@ -291,6 +291,7 @@ function controlledVerticalSuspensionMovementEffectMismatchMessage(
  */
 function validateMatchedControlledVerticalSuspensionMovementFact(
   input: {
+    readonly state: BattleState;
     readonly combatant: BattleCreatureState;
     readonly path: BattleMovementPath;
     readonly pathCost: BattleMovementPathCost;
@@ -305,7 +306,7 @@ function validateMatchedControlledVerticalSuspensionMovementFact(
     return "ControlledVerticalSuspension movement requires a fixed object or surface within reach.";
   }
   /* v8 ignore stop -- @preserve */
-  if (plainStepMovementActivity(input.combatant) === "crawling") {
+  if (plainStepMovementActivity(input.state, input.combatant) === "crawling") {
     return "A Prone ControlledVerticalSuspension target can't move along a path: it can only right itself (ASSUMPTIONS.md A61).";
   }
   if (!battleMovementPathIsClimbing(input.path)) {
