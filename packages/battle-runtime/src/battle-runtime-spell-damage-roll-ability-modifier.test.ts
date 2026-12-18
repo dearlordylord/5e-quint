@@ -11,6 +11,7 @@ import {
   type DamageType,
 } from "@dnd/shared/types";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
+import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import elementalAffinityInput from "../../surface/content/sorcerer_elemental_affinity.json";
@@ -752,14 +753,12 @@ const SPELL_ATTACK_ROLLS = {
 function scorchingRay(
   takeOn: number | null,
   rays: readonly ScorchingRayShot[] = THREE_HITS_AT_TARGET,
+  caster: SpellCaster = affinityCasterOptions("fire"),
 ) {
   const session = spellBattle({
     preparedSpells: [spellRecord(scorchingRayUnitId)],
     spellSlots: [{ spellLevel: 2, count: 1 }],
-    casterClassLevels: CLASS_LEVELS,
-    casterSpellcastingSourceClassName: "sorcerer",
-    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    casterUnitRefs: [affinityUnitRef("fire")],
+    ...caster,
     targetHp: AREA_TARGET_HP,
     targetMaxHp: AREA_TARGET_HP,
     extraTargetIds: [SECOND_TARGET_ID],
@@ -1215,14 +1214,12 @@ function chromaticOrb(input: {
   readonly takeOnFirst: boolean;
   readonly damageType?: DamageType;
   readonly attack?: SpellAttackOutcome;
+  readonly caster?: SpellCaster;
 }) {
   const session = spellBattle({
     preparedSpells: [spellRecord(chromaticOrbUnitId)],
     spellSlots: [{ spellLevel: 1, count: 1 }],
-    casterClassLevels: CLASS_LEVELS,
-    casterSpellcastingSourceClassName: "sorcerer",
-    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    casterUnitRefs: [affinityUnitRef("fire")],
+    ...(input.caster ?? affinityCasterOptions("fire")),
     targetHp: TARGET_HP,
     targetMaxHp: TARGET_HP,
     extraTargetIds: [SECOND_TARGET_ID],
@@ -1495,4 +1492,124 @@ describe("battle runtime: Empowered Evocation's spell damage roll modifier", () 
     expect(attackOptions).toBeUndefined();
     expect(burstOptions).toBeUndefined();
   });
+
+  test("adds the Intelligence modifier to a Wizard's Fire Bolt", () => {
+    const { hole, resolve } = evokerFireBoltDamageRoll("wizardCantrip");
+    const [option, ...others] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({ ability: "int", abilityModifier: 4 });
+    // 2d10 rolled as 5 + 5, plus Intelligence +4.
+    expect(
+      targetHp(
+        resolve(
+          withChosenModifier(damageRollFillWithGroups(hole, [[5, 5]]), option),
+        ),
+      ),
+    ).toBe(TARGET_HP - 14);
+  });
+
+  test("offers nothing on a Fire Bolt cast through a feat's spell access", () => {
+    const { hole } = evokerFireBoltDamageRoll("featCantrip");
+    expect(offeredModifiers(hole)).toBeUndefined();
+  });
+
+  test("offers the Intelligence modifier on one Scorching Ray ray", () => {
+    const { offeredPerRay } = scorchingRay(
+      0,
+      THREE_HITS_AT_TARGET,
+      evokerCaster(),
+    );
+    expect(offeredPerRay[0]).toEqual([
+      expect.objectContaining({ ability: "int", abilityModifier: 4 }),
+    ]);
+    expect(offeredPerRay.slice(1)).toEqual([undefined, undefined]);
+  });
+
+  test("offers the Intelligence modifier on Chromatic Orb's first orb", () => {
+    const { firstOptions } = chromaticOrb({
+      firstRoll: [1, 2, 3],
+      takeOnFirst: false,
+      caster: evokerCaster(),
+    });
+    expect(firstOptions).toEqual([
+      expect.objectContaining({ ability: "int", abilityModifier: 4 }),
+    ]);
+  });
 });
+
+const EVOKER_DABBLER_FEAT = {
+  id: parseSharedUnitId("feat_synthetic_evoker_dabbler"),
+  kind: "feat",
+  category: "origin",
+  name: "Synthetic Evoker Dabbler",
+  provenance: { kind: "synthetic-test", section: "spell access source" },
+  mechanics: { family: "magic_initiate", spellList: "wizard" },
+} as const;
+
+/**
+ * A synthetic Wizard-list feat's spells (Fire Bolt, Ray of Frost and Burning
+ * Hands with its one free cast) on the Wizard 10 Evoker.
+ */
+function evokerWithWizardFeatSpells(): Partial<
+  Parameters<typeof spellBattle>[0]
+> {
+  const wizard = unitLibrary.requireUnit("class_wizard");
+  if (
+    wizard.kind !== "class" ||
+    wizard.className !== "wizard" ||
+    wizard.spellcasting?.kind !== "wizard_spellcasting_creation"
+  ) {
+    throw new Error("Expected the Wizard class's spell list.");
+  }
+  const burningHands = spellRecord("burning_hands");
+  const caster = evokerCaster();
+  return {
+    ...caster,
+    casterUnitRefs: [
+      ...(caster.casterUnitRefs ?? []),
+      { unit: EVOKER_DABBLER_FEAT, supportProfiles: [] },
+    ],
+    casterResources: [
+      {
+        unit: EVOKER_DABBLER_FEAT,
+        spellAccessFreeCast: { spellId: burningHands.id, count: 1 },
+        usesRemaining: 1,
+      },
+    ],
+    casterSpellAccesses: [
+      {
+        source: {
+          tag: "feat",
+          sourceUnit: EVOKER_DABBLER_FEAT,
+          spellList: {
+            className: wizard.className,
+            ...classSpellListForSpellcastingClassRecord(wizard),
+          },
+        },
+        spellcastingAbilityModifier: 4,
+        cantrips: [spellRecord(FIRE_BOLT_UNIT_ID), spellRecord("ray_of_frost")],
+        levelOneSpell: burningHands,
+      },
+    ],
+  };
+}
+
+/**
+ * A Wizard 10 Evoker's Fire Bolt, a Wizard cantrip or a feat's, hitting the
+ * target, up to its damage roll hole.
+ */
+function evokerFireBoltDamageRoll(source: "wizardCantrip" | "featCantrip") {
+  const session = spellBattle({
+    ...(source === "wizardCantrip"
+      ? { cantrips: [spellRecord(FIRE_BOLT_UNIT_ID)], ...evokerCaster() }
+      : evokerWithWizardFeatSpells()),
+    targetHp: TARGET_HP,
+    targetMaxHp: TARGET_HP,
+  });
+  return spellAttackDamageRoll(session, {
+    spellId: FIRE_BOLT_UNIT_ID,
+    total: 25,
+    natural: 15,
+  });
+}

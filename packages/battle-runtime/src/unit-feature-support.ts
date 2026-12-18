@@ -71,7 +71,7 @@ import type {
   FeatureAugmentAddition,
   PassiveMechanics,
   SpeciesLineageChoiceMechanics,
-  SpellSchool,
+  SpellDamageRollAbilityModifierMechanics,
   StandardActionKind,
   AuthoredUnitSource,
   DcSource,
@@ -249,7 +249,10 @@ export {
   DRUID_WILD_SHAPE_KNOWN_FORM_SUPPORT_PROFILE,
   type BattleDruidWildShapeKnownFormSupportProfile,
 } from "./druid-wild-shape-support-execution.ts";
-import type { OngoingFeatureAugmentAddition } from "./battle-reducer/procedure-execution-codecs.ts";
+import type {
+  OngoingFeatureAugmentAddition,
+  SpellDamageRollAbilityModifierSpellFilter,
+} from "./battle-reducer/procedure-execution-codecs.ts";
 import {
   DRUID_WILD_SHAPE_KNOWN_FORM_SUPPORT_PROFILE,
   type BattleDruidWildShapeKnownFormSupportProfile,
@@ -1176,19 +1179,6 @@ export type BattleClassCantripDamageModifierSupportProfile = {
   readonly kind: typeof CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE;
   readonly classCantripDamageModifier: ClassCantripDamageModifierProfile;
 };
-/**
- * The spells whose damage rolls a modifier joins: a spell the caster casts
- * that deals the damage type (SRD 5.2.1 classes.md: Elemental Affinity), or a
- * spell of the school the caster casts through the class's Spellcasting
- * feature (Empowered Evocation: "a Wizard spell from the Evocation school").
- */
-export type SpellDamageRollAbilityModifierSpellFilter =
-  | { readonly kind: "dealsDamageType"; readonly damageType: DamageType }
-  | {
-      readonly kind: "classSpellSchool";
-      readonly className: ClassName;
-      readonly school: SpellSchool;
-    };
 /**
  * The ability whose modifier the caster can add to one damage roll of a spell
  * the filter admits (SRD 5.2.1 classes.md: Elemental Affinity, Empowered
@@ -5746,13 +5736,8 @@ export function battleSpellDamageRollAbilityModifierSupportsForUnit(
   );
 }
 
-type AuthoredSpellDamageRollAbilityModifierSpellFilter = Extract<
-  Extract<AuthoredUnitSource, { readonly kind: "class_feature" }>["mechanics"],
-  { readonly family: "spell_damage_roll_ability_modifier" }
->["spellFilter"];
-
 function spellDamageRollAbilityModifierSpellFilter(
-  filter: AuthoredSpellDamageRollAbilityModifierSpellFilter,
+  filter: SpellDamageRollAbilityModifierMechanics["spellFilter"],
 ): SpellDamageRollAbilityModifierSpellFilter {
   return Match.value(filter).pipe(
     Match.discriminatorsExhaustive("kind")({

@@ -117,6 +117,7 @@ const EXPECTED_OBSERVED_ROOT_IDS = [
   "species_halfling_nimbleness",
   "warlock_dark_ones_blessing",
   "warlock_dark_ones_own_luck",
+  "wizard_empowered_evocation",
   "wizard_potent_cantrip",
 ] as const;
 
@@ -149,6 +150,7 @@ const EXPECTED_CONTEXTUAL_OR_SUPPORT_ONLY_ROOT_IDS = [
   "sorcerer_sorcery_incarnate",
   "species_dragonborn_damage_resistance",
   "species_elf_trance",
+  "wizard_empowered_evocation",
 ] as const;
 
 const CANONICAL_BATTLE_VISIBLE_SUBSET_ROOT_IDS = [
