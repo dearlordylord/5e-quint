@@ -1064,6 +1064,7 @@ table reports its members (A97).
 
 [Emanation movement cost](packages/battle-runtime/src/battle-reducer/movement-path.ts) ·
 [Emanation members](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts).
+
 ## A95: Elemental Affinity's modifier goes on a cast's own damage rolls, after Transmuted Spell
 
 **Assumption:** Elemental Affinity's Charisma modifier can be added to one
