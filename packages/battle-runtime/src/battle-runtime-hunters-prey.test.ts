@@ -494,6 +494,48 @@ describe("battle runtime: Hunter's Prey", () => {
     ]);
   });
 
+  test("Colossus Slayer isn't offered against a target a drain left at its full maximum", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-hunters-prey-colossus-slayer-drained"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          characterUnitRefs: [huntersPreyUnitRef("colossusSlayer")],
+          attack: testLongswordAttack(),
+        }),
+        statBlockCreatureInit({ initiative: 10, currentHp: 3 }),
+      ],
+    });
+    const goblin = session.state.combatants.get(goblinId);
+    if (goblin === undefined || Number(goblin.maxHp) <= 3) {
+      throw new Error("Expected a wounded goblin.");
+    }
+    // Its normal maximum is higher, but a drain took the rest: it's missing
+    // none of its Hit Points.
+    const state: BattleState = {
+      ...session.state,
+      combatants: new Map(session.state.combatants).set(goblinId, {
+        ...goblin,
+        hitPointMaximumReduction: Hp(Number(goblin.maxHp) - 3),
+      }),
+    };
+    const subject = fighterAttackSubject(state, "Longsword");
+    const target = attackInitialTargetHole(state, subject);
+    const roll = attackRollHoleAfterTarget(state, target, subject, goblinId);
+    const damage = requireHole(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          targetFill(target, goblinId),
+          attackRollFill(roll, { total: 15, naturalD20: 10 }),
+        ],
+      }),
+      "rolledDice",
+    );
+    expect(damage).not.toHaveProperty("attackDamageRiders");
+  });
+
   test("Hunter's Prey battle admission rejects a missing retained selection", () => {
     const unit = unitLibrary.requireUnit("ranger_hunters_prey");
     const admitted = battleUnitRefWithSupportProfiles({

@@ -12,7 +12,6 @@
 // Point maximum reaches 0."
 import { describe, expect, test } from "vitest";
 import { Hp } from "@dnd/shared/types";
-import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import auraOfLifeInput from "../../surface/content/aura_of_life.json";
 import harmInput from "../../surface/content/harm.json";
@@ -39,6 +38,7 @@ import {
   requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import { decodeSpellRecordForTest } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   savingThrowOutcomeFill,
   spellAct,
@@ -57,17 +57,11 @@ import {
 const harmUnitId = "harm";
 const allyId = combatantId("unit-profile-harm-ally");
 
-function spellRecordOf(input: unknown): SpellRecord {
-  const unit = decodeUnitRecordSync(input);
-  if (unit.kind !== "spell") throw new Error("Expected a spell record.");
-  return unit;
-}
-
-const harm = spellRecordOf(harmInput);
+const harm = decodeSpellRecordForTest(harmInput);
 
 // A synthetic drain like Harm's, but with no floor: its maximum may reach 0.
 const floorlessDrainUnitId = "synthetic_floorless_drain";
-const floorlessDrain = spellRecordOf({
+const floorlessDrain = decodeSpellRecordForTest({
   ...harmInput,
   id: floorlessDrainUnitId,
   name: "Synthetic Floorless Drain",
@@ -326,7 +320,7 @@ describe("Harm", () => {
 });
 
 describe("Aura of Life against a drain", () => {
-  const auraOfLife = spellRecordOf(auraOfLifeInput);
+  const auraOfLife = decodeSpellRecordForTest(auraOfLifeInput);
 
   function endedTurn(state: BattleState): BattleState {
     const result = endTurn({

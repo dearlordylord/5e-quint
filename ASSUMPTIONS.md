@@ -1194,6 +1194,10 @@ creature takes after Resistance and Vulnerability, including what Temporary
 Hit Points absorb (as in A72), and not capped at the Hit Points it had left.
 The damage applies first, so the Massive Damage and 0 Hit Points tests use the
 maximum before the drain. Hit Points above the new maximum drop to it. A
+drain's floor ("can't reduce ... below 1") is measured against the maximum
+when the drain applies, a Hit Point maximum increase such as Aid's included;
+if that increase later ends and the maximum reaches 0, the creature dies, and
+its sheet keeps no more reduction than its own maximum. A
 character whose maximum a drain takes to 0 dies, and its sheet keeps the
 whole reduction: its maximum stays 0, so a revival that returns it "with 1
 Hit Point" (Raise Dead) can't, until something removes the reduction.
@@ -1205,8 +1209,10 @@ Point Maximum of 0": "A creature dies if its Hit Point maximum reaches 0.
 Certain effects drain life energy, reducing a creature's Hit Point maximum."
 `spells.md`, "Harm": "its Hit Point maximum is reduced by an amount equal to
 the Necrotic damage it took". The rules don't say whether damage Temporary
-Hit Points absorb is "damage taken" for a drain, nor what a revival does for
-a creature whose maximum is 0. The sheet's reduction is the owner's ruling
+Hit Points absorb is "damage taken" for a drain, whether a drain's floor
+counts a temporary increase (Aid: "Each target's Hit Point maximum and
+current Hit Points increase by 5 for the duration"), nor what a revival does
+for a creature whose maximum is 0. The sheet's reduction is the owner's ruling
 (2026-12-18); a dead creature is an object, so Greater Restoration can't
 reach it either. Reincarnate "forms a new body" for the soul; the owner ruled
 (2026-12-18) that what affected the old body doesn't carry over, so the drain

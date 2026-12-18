@@ -754,10 +754,15 @@ function settleBattleCombatantIntoCharacterSheet<
     ...input.sheet,
     // A drain in battle lowers the maximum until the sheet restores it (a
     // Long Rest's "If your Hit Point maximum was reduced, it returns to
-    // normal").
+    // normal"). A drain can eat into a battle increase (Aid) beyond the
+    // sheet's maximum; once that increase ends the creature is dead, and the
+    // sheet keeps only what its own maximum held.
     hitPointMaximumReduction: Hp(
       Number(input.sheet.hitPointMaximumReduction) +
-        Number(input.combatant.hitPointMaximumReduction),
+        Math.min(
+          Number(input.combatant.hitPointMaximumReduction),
+          Number(input.combatant.maxHp),
+        ),
     ),
     hitPoints: hitPoints.success,
     conditions: characterSheetConditionsFromBattle(input.combatant),

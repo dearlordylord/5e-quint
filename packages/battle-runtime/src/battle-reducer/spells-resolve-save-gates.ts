@@ -4282,5 +4282,5 @@ function failedSaveHitPointMaximumDecrease(
   );
   return rider === undefined || !failedTargetIds.includes(targetId)
     ? undefined
-    : { amount: rider.amount, floor: rider.floor };
+    : rider;
 }

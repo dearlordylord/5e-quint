@@ -4594,6 +4594,52 @@ describe("Character Sheet battle handoff", () => {
     ).toBe(0);
   });
 
+  test("keeps no more drain than the sheet's maximum when a drain ate into an ended increase", () => {
+    const sheet = rebuildCharacterSheetFixture({
+      characterId: characterSheetId("character:sheet-drained-past-increase"),
+      build,
+      hitPointMaximumReduction: Hp(1),
+      currentHp: Hp(5),
+      tempHp: Hp(0),
+      unitLibrary,
+    });
+    expect(Result.isSuccess(sheet)).toBe(true);
+    if (Result.isFailure(sheet)) return;
+    const maximum = sheetMaximumHp(sheet.success);
+
+    // Aid raised the battle maximum by 5, a drain floored at 1 took all but
+    // 1 of it, and then Aid ended: the drain is 4 more than the sheet's
+    // maximum.
+    const handoff = settleHandoffBranchToCharacterSheet({
+      sheet: sheet.success,
+      unitLibrary,
+      combatant: handoffBranchCombatant({
+        origin: {
+          kind: "character",
+          characterId: characterId("character:sheet-drained-past-increase"),
+        },
+        hp: Hp(0),
+        maxHp: maximum,
+        hitPointMaximumReduction: Hp(Number(maximum) + 4),
+        tempHp: Hp(0),
+        positiveHpUnconscious: null,
+        zeroHpLifecycle: {
+          policy: "usesDeathSavingThrows",
+          deathSaves: { tag: "dead" },
+        },
+      }),
+    });
+
+    expect(Result.isSuccess(handoff)).toBe(true);
+    if (Result.isFailure(handoff)) return;
+    expect(handoff.success.hitPointMaximumReduction).toBe(Number(maximum) + 1);
+    expect(
+      expectSuccess(
+        characterSheetHitPointMaximum({ sheet: handoff.success, unitLibrary }),
+      ),
+    ).toBe(0);
+  });
+
   test("preserves remaining Temporary Hit Points from battle handoff", () => {
     const sheet = rebuildCharacterSheetFixture({
       characterId: characterSheetId("character:sheet"),
