@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "a86b4d6e68add27632da8a45a18ca7acd7432718",
+    "registryCommit": "a498fc685d77b5b98ac4f5effd147cd777b01030",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "0bcf0e68e04e86c4de0f8f151d5bc313e995da1ab2c4ab3b72d70ec4297a7858"
+        "sha256": "6181b5102ffabc471b1f923936105d9b61463dcf392cc1609c01eabe2adb7471"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "661f717d5b44fad61a25574ecc770ac0761977690435f8f07cc3817fda004f5a"
+        "sha256": "4bfbcfdb1f9188079ae83b49cf71d21441bf355f7c2357a769b70d87fd2e86ac"
       }
     ]
   },
@@ -496,6 +496,7 @@
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
     "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
     "packages/battle-runtime/src/battle-reducer/duplicate-hit-interception.ts",
+    "packages/battle-runtime/src/battle-reducer/emanation-aura-melee-hit-save.ts",
     "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
     "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
     "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts",
@@ -994,7 +995,7 @@
   ],
   "pathCounts": {
     "obligationCount": 61,
-    "sourceOrPure": 260,
+    "sourceOrPure": 261,
     "parityOrFixture": 112,
     "qntFixtureSpec": 48,
     "deferredLaterIssue": 2
