@@ -109,11 +109,17 @@ function spellEmanationTargetDamagePick(
     input.targetId,
     input.attackKey,
   );
-  const fill = input.fills.find(
+  const [fill, ...duplicates] = input.fills.filter(
     (candidate) =>
       candidate.kind === "damageTypeChoice" && candidate.holeId === hole.holeId,
   );
   if (fill?.kind !== "damageTypeChoice") return { tag: "open", hole };
+  if (duplicates.length > 0) {
+    return {
+      tag: "invalid",
+      message: "The Emanation's damage type was filled twice.",
+    };
+  }
   if (!hole.choices.includes(fill.value)) {
     return {
       tag: "invalid",
@@ -177,7 +183,38 @@ export function isSpellEmanationTargetDamageTypeHoleId(
   return id.startsWith(SPELL_EMANATION_TARGET_DAMAGE_TYPE_HOLE_PREFIX);
 }
 
-/** The spells' extra damage on a hit on one creature, or what the hit asks first. */
+/**
+ * The attacker's spells' extra damage on its hit on the target: the marks it
+ * put on the target (Hunter's Mark) and its Emanations the target is in, once
+ * the attacker picks each Emanation's damage type; or the picks it must make
+ * first. A miss gets none.
+ */
+export type SpellTargetDamageDecision =
+  | {
+      readonly tag: "riders";
+      readonly riders: readonly SpellTargetDamageRider[];
+    }
+  | Exclude<SpellEmanationTargetDamageDecision, { readonly tag: "riders" }>;
+
+export function spellTargetDamageDecision(
+  input: SpellEmanationTargetDamageInput & { readonly hit: boolean },
+): SpellTargetDamageDecision {
+  if (!input.hit) return { tag: "riders", riders: [] };
+  const emanation = spellEmanationTargetDamageRiders(input);
+  if (emanation.tag !== "riders") return emanation;
+  return {
+    tag: "riders",
+    riders: [
+      ...activeMarkedDamageRiders(
+        input.state.combatants.get(input.attackerId),
+        input.targetId,
+      ),
+      ...emanation.riders,
+    ],
+  };
+}
+
+/** The spells' extra damage on a spell attack's hit, or the result asking for picks first. */
 export type SpellHitTargetDamage =
   | {
       readonly tag: "riders";
@@ -192,9 +229,8 @@ export type SpellHitTargetDamage =
     };
 
 /**
- * The attacker's spells' extra damage on its hit on the target: the marks
- * it put on the target (Hunter's Mark) and its Emanations the target is in,
- * once the attacker picks each Emanation's damage type. A miss gets none.
+ * spellTargetDamageDecision for a spell attack: the picks it asks become a
+ * result for the spell's subject.
  */
 export function spellHitTargetDamageRiders(input: {
   readonly resolution: {
@@ -208,23 +244,13 @@ export function spellHitTargetDamageRiders(input: {
   readonly hit: boolean;
   readonly attackKey: string;
 }): SpellHitTargetDamage {
-  if (!input.hit) return { tag: "riders", riders: [] };
-  const emanation = spellEmanationTargetDamageRiders({
+  const decision = spellTargetDamageDecision({
     ...input,
     fills: input.resolution.fills,
   });
-  return Match.value(emanation).pipe(
+  return Match.value(decision).pipe(
     Match.discriminatorsExhaustive("tag")({
-      riders: ({ riders }): SpellHitTargetDamage => ({
-        tag: "riders",
-        riders: [
-          ...activeMarkedDamageRiders(
-            input.state.combatants.get(input.attackerId),
-            input.targetId,
-          ),
-          ...riders,
-        ],
-      }),
+      riders: (riders): SpellHitTargetDamage => riders,
       decisionRequired: ({ holes }): SpellHitTargetDamage => ({
         tag: "result",
         result: needsHolesResult(input.state, input.resolution.subject, holes),

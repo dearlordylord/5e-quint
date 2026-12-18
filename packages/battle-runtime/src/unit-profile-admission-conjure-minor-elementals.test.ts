@@ -30,12 +30,22 @@ import {
   zeroAbilityWeaponAttack,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
+  attackExecutionSelectionForSubjectForTest,
+  battleFrontierInterruptDecisionForState,
   battleResolutionHolesForTest,
+  characterAttackSubjectForTest,
   damageRollFillWithGroups,
+  interruptDecisionFill,
+  movementFill,
+  opportunityAttackProcedureSelectionForTest,
+  reactionChoiceWithSubject,
   targetFill,
 } from "./battle-runtime.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
-import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  spellAct,
+  spellTargetFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   decodeSpellRecordForTest,
   spellRecord,
@@ -43,13 +53,18 @@ import {
 import conjureMinorElementalsInput from "../../surface/content/conjure_minor_elementals.json";
 import {
   fireBoltUnitId,
+  scorchingRayUnitId,
   spellCasterId,
   spellTargetId,
+  trueStrikeUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   breakBattleConcentration,
   endTurn,
+  movementFeet,
+  resolveBattleInterrupt,
   resolveBattleSubject,
+  trueStrikeInput,
 } from "./unit-profile-admission.test-support.ts";
 
 const conjureMinorElementalsUnitId = "conjure_minor_elementals";
@@ -60,11 +75,21 @@ const TARGET_HP = 60;
 // The caster with a Longsword and Fire Bolt, the target and another creature.
 function elementalsBattle(): BattleRuntimeSession {
   return spellBattle({
-    preparedSpells: [decodeSpellRecordForTest(conjureMinorElementalsInput)],
-    cantrips: [spellRecord(fireBoltUnitId)],
+    preparedSpells: [
+      decodeSpellRecordForTest(conjureMinorElementalsInput),
+      spellRecord(scorchingRayUnitId),
+    ],
+    cantrips: [
+      spellRecord(fireBoltUnitId),
+      decodeSpellRecordForTest(trueStrikeInput),
+    ],
     spellSlots: [
+      { spellLevel: 2, count: 1 },
       { spellLevel: 4, count: 1 },
       { spellLevel: 5, count: 1 },
+    ],
+    casterWeaponProficiencies: [
+      { kind: "weapon_category", category: "martial" },
     ],
     attack: zeroAbilityWeaponAttack("weapon_longsword"),
     extraTargetIds: [bystanderId],
@@ -246,7 +271,7 @@ describe("Conjure Minor Elementals in battle", () => {
     expect(hpOf(hit.state, spellTargetId)).toBe(TARGET_HP - 12);
   });
 
-  test("the damage type picked is kept when the hit is replayed after a Reaction", () => {
+  test("the damage type picked is one of the fills a replayed hit keeps", () => {
     const session = elementalsBattle();
     const state = casterNextTurn(
       reported(castElementals(session), [spellTargetId]),
@@ -274,6 +299,28 @@ describe("Conjure Minor Elementals in battle", () => {
     expect(attack.resolve([damageTypeFill(typeHole, "radiant")])).toMatchObject(
       { tag: "invalid" },
     );
+  });
+
+  test("a damage type filled twice is refused", () => {
+    const session = elementalsBattle();
+    const state = casterNextTurn(
+      reported(castElementals(session), [spellTargetId]),
+    );
+    const attack = attackOn(session, {
+      state,
+      targetId: spellTargetId,
+      with: "Longsword",
+    });
+    const typeHole = damageTypeHole(attack.resolve([]));
+    expect(
+      attack.resolve([
+        damageTypeFill(typeHole, "fire"),
+        damageTypeFill(typeHole, "cold"),
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "The Emanation's damage type was filled twice.",
+    });
   });
 
   test("a hit on a creature not reported in the Emanation gets no extra damage", () => {
@@ -366,5 +413,185 @@ describe("Conjure Minor Elementals in battle", () => {
     expect(
       requireResultHole(attack.resolve([]), "rolledDice"),
     ).not.toHaveProperty("spellTargetDamageRiders");
+  });
+
+  test("a True Strike hit on a creature in the Emanation asks the type and resolves", () => {
+    const session = elementalsBattle();
+    const state = casterNextTurn(
+      reported(castElementals(session), [spellTargetId]),
+    );
+    const act = spellAct({
+      session: battleRuntimeSessionForTest({ ...session, state }),
+      spellId: trueStrikeUnitId,
+    });
+    const spellType = act.initialHoles.find(
+      (hole) => hole.kind === "damageTypeChoice",
+    );
+    if (spellType?.kind !== "damageTypeChoice") {
+      throw new Error("Expected True Strike's damage type.");
+    }
+    const run = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state, subject: act.subject, fills });
+    const spellTypeFill = damageTypeFill(spellType, "radiant");
+    const chosen = attackTargetFill(
+      requireResultHole(run([spellTypeFill]), "targetChoice"),
+      spellCasterId,
+      spellTargetId,
+    );
+    const rolled = attackRollFill(
+      requireResultHole(run([spellTypeFill, chosen]), "attackRoll"),
+      { total: 25, naturalD20: 10 },
+    );
+    const typeFill = damageTypeFill(
+      damageTypeHole(run([spellTypeFill, chosen, rolled])),
+      "lightning",
+    );
+    const damageHole = requireResultHole(
+      run([spellTypeFill, chosen, rolled, typeFill]),
+      "rolledDice",
+    );
+    expect(damageHole).toMatchObject({
+      spellTargetDamageRiders: [
+        expect.objectContaining({
+          damage: { expr: { dice: 2, dieSize: 8 }, damageType: "lightning" },
+        }),
+      ],
+    });
+  });
+
+  test("an Opportunity Attack hit on a creature in the Emanation gets the extra damage", () => {
+    const session = elementalsBattle();
+    const cast = reported(castElementals(session), [spellTargetId]);
+    const ended = endTurn({ state: cast, actorId: spellCasterId });
+    if (ended.tag !== "resolved") throw new Error(JSON.stringify(ended));
+    const targetTurn = ended.state;
+    expect(currentActorId(targetTurn)).toBe(spellTargetId);
+    const move = {
+      tag: "runtimeCommand",
+      actorId: spellTargetId,
+      command: "move",
+    } as const;
+    const movement = requireResultHole(
+      resolveBattleSubject({ state: targetTurn, subject: move, fills: [] }),
+      "movement",
+    );
+    const provoked = resolveBattleSubject({
+      state: targetTurn,
+      subject: move,
+      fills: [
+        movementFill(movement, {
+          distanceFeet: 5,
+          provokedOpportunityAttacks: [
+            {
+              reactorId: spellCasterId,
+              distanceFeet: movementFeet(5),
+              ...attackExecutionSelectionForSubjectForTest(
+                characterAttackSubjectForTest(
+                  targetTurn,
+                  spellCasterId,
+                  "Longsword",
+                ),
+              ),
+            },
+          ],
+        }),
+      ],
+    });
+    if (provoked.tag !== "needsHoles")
+      throw new Error(JSON.stringify(provoked));
+    const decision = battleFrontierInterruptDecisionForState(provoked.state);
+    if (decision === null || decision === undefined) {
+      throw new Error("Expected the Opportunity Attack decision.");
+    }
+    const choice = reactionChoiceWithSubject(decision.choices);
+    const started = resolveBattleInterrupt({
+      state: provoked.state,
+      fill: interruptDecisionFill(decision.decisionHole, {
+        kind: "resolve",
+        responderId: spellCasterId,
+        choice: opportunityAttackProcedureSelectionForTest(choice),
+      }),
+    });
+    if (started.tag !== "needsHoles") throw new Error(JSON.stringify(started));
+    const rolled = attackRollFill(requireResultHole(started, "attackRoll"), {
+      total: 25,
+      naturalD20: 10,
+    });
+    const run = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: started.state,
+        subject: choice.subject,
+        fills: [rolled, ...fills],
+      });
+    const typeFill = damageTypeFill(damageTypeHole(run([])), "acid");
+    expect(requireResultHole(run([typeFill]), "rolledDice")).toMatchObject({
+      spellTargetDamageRiders: [
+        expect.objectContaining({
+          damage: { expr: { dice: 2, dieSize: 8 }, damageType: "acid" },
+        }),
+      ],
+    });
+  });
+
+  test("each Scorching Ray that hits a creature in the Emanation asks its own type", () => {
+    const session = elementalsBattle();
+    const state = casterNextTurn(
+      reported(castElementals(session), [spellTargetId]),
+    );
+    const act = spellAct({
+      session: battleRuntimeSessionForTest({ ...session, state }),
+      spellId: scorchingRayUnitId,
+      slotLevel: 2,
+    });
+    const targets = act.initialHoles.flatMap((hole) =>
+      hole.kind === "targetChoice"
+        ? [
+            spellTargetFill(
+              hole,
+              scorchingRayUnitId,
+              spellCasterId,
+              spellTargetId,
+            ),
+          ]
+        : [],
+    );
+    expect(targets).toHaveLength(3);
+    const run = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [...targets, ...fills],
+      });
+    const firstRay = attackRollFill(requireResultHole(run([]), "attackRoll"), {
+      total: 25,
+      naturalD20: 10,
+    });
+    const firstType = damageTypeHole(run([firstRay]));
+    const firstTypeFill = damageTypeFill(firstType, "fire");
+    const firstDamage = requireResultHole(
+      run([firstRay, firstTypeFill]),
+      "rolledDice",
+    );
+    expect(firstDamage).toMatchObject({
+      spellTargetDamageRiders: [
+        expect.objectContaining({
+          damage: { expr: { dice: 2, dieSize: 8 }, damageType: "fire" },
+        }),
+      ],
+    });
+    const afterFirst = [
+      firstRay,
+      firstTypeFill,
+      damageRollFillWithGroups(firstDamage, [
+        [1, 1],
+        [1, 1],
+      ]),
+    ];
+    const secondRay = attackRollFill(
+      requireResultHole(run(afterFirst), "attackRoll"),
+      { total: 25, naturalD20: 10 },
+    );
+    const secondType = damageTypeHole(run([...afterFirst, secondRay]));
+    expect(secondType.holeId).not.toBe(firstType.holeId);
   });
 });

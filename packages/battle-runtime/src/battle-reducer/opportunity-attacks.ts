@@ -63,7 +63,6 @@ import {
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 import {
-  activeMarkedDamageRiders,
   activeSpellWeaponDamageRiders,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
@@ -141,7 +140,6 @@ import type {
   BattleShovePushOutcome,
   BattleState,
   BattleTargetSpatialFact,
-  SpellEmanationTargetDamageRider,
   SpellTargetDamageRider,
   WeaponDamageDiceRollChoiceFill,
 } from "../battle-state-execution.ts";
@@ -896,7 +894,7 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     hit,
     hiddenBeforeAttack,
     frenzyDamageType: decisions.frenzyDamageType,
-    emanationTargetDamageRiders: decisions.emanationTargetDamageRiders,
+    spellTargetDamageRiders: decisions.spellTargetDamageRiders,
   });
   const {
     eligibleDamageRiders,
@@ -993,7 +991,7 @@ function reactionAttackHitRiderFacts(input: {
     ReturnType<typeof frenzyDamageTypeDecision>,
     { readonly tag: "decisionRequired" | "invalid" }
   >;
-  readonly emanationTargetDamageRiders: readonly SpellEmanationTargetDamageRider[];
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
 }): ReactionAttackHitRiderFacts {
   return {
     eligibleDamageRiders: input.hit
@@ -1017,15 +1015,7 @@ function reactionAttackHitRiderFacts(input: {
           attackGrantForHostSubject(input.subject),
         )
       : [],
-    spellTargetDamageRiders: input.hit
-      ? [
-          ...activeMarkedDamageRiders(
-            input.state.combatants.get(input.subject.reactorId),
-            input.subject.targetId,
-          ),
-          ...input.emanationTargetDamageRiders,
-        ]
-      : [],
+    spellTargetDamageRiders: input.spellTargetDamageRiders,
   };
 }
 
@@ -1041,7 +1031,7 @@ function reactionAttackHitFacts(input: {
     ReturnType<typeof frenzyDamageTypeDecision>,
     { readonly tag: "decisionRequired" | "invalid" }
   >;
-  readonly emanationTargetDamageRiders: readonly SpellEmanationTargetDamageRider[];
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
 }): ReactionAttackHitFacts {
   const riderFacts = reactionAttackHitRiderFacts(input);
   const {

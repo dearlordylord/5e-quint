@@ -11,17 +11,14 @@ import type {
   BattleFill,
   BattleResolutionResult,
   BattleState,
-  SpellEmanationTargetDamageRider,
+  SpellTargetDamageRider,
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type { CombatantId } from "../identity.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-import {
-  NO_SPELL_EMANATION_TARGET_DAMAGE,
-  spellEmanationTargetDamageRiders,
-} from "./spell-emanation-target-damage.ts";
+import { spellTargetDamageDecision } from "./spell-emanation-target-damage.ts";
 import {
   CREATURE_ATTACK_TARGET,
   frenzyDamageTypeDecision,
@@ -36,14 +33,15 @@ export type HitDamageDecisions =
         FrenzyDamageTypeDecision,
         { readonly tag: "decisionRequired" | "invalid" }
       >;
-      readonly emanationTargetDamageRiders: readonly SpellEmanationTargetDamageRider[];
+      readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
     };
 
 /**
  * The damage types the attacker picks for the hit, asked before its damage:
  * Frenzy's, then each of its spell Emanations' extra damage on a creature in
  * one (Conjure Minor Elementals). A miss asks only Frenzy's, which then
- * refuses a pick.
+ * refuses a pick. Once decided, it carries the attacker's spells' extra
+ * damage on the target (spellTargetDamageDecision).
  */
 export function hitDamageDecisions(input: {
   readonly resolution: {
@@ -69,15 +67,14 @@ export function hitDamageDecisions(input: {
     hitWithAttackRoll: input.hit,
     selectedDamageType: input.selectedFrenzyDamageType,
   });
-  const emanationDamage = input.hit
-    ? spellEmanationTargetDamageRiders({
-        state: input.attackRolledState,
-        attackerId: input.attackerId,
-        targetId: input.targetId,
-        fills: input.resolution.fills,
-        attackKey: input.attackKey,
-      })
-    : NO_SPELL_EMANATION_TARGET_DAMAGE;
+  const emanationDamage = spellTargetDamageDecision({
+    state: input.attackRolledState,
+    attackerId: input.attackerId,
+    targetId: input.targetId,
+    fills: input.resolution.fills,
+    attackKey: input.attackKey,
+    hit: input.hit,
+  });
   if (frenzyDamageType.tag === "invalid") {
     return hitDamageDecisionInvalid(input, frenzyDamageType.message);
   }
@@ -98,7 +95,7 @@ export function hitDamageDecisions(input: {
   return {
     tag: "decided",
     frenzyDamageType,
-    emanationTargetDamageRiders: emanationDamage.riders,
+    spellTargetDamageRiders: emanationDamage.riders,
   };
 }
 

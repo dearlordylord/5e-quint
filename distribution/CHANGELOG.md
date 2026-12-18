@@ -8,10 +8,14 @@
   creature asks a `damageTypeChoice` hole labelled "Emanation attack damage
   type" (Acid, Cold, Fire or Lightning) before the damage roll, and adds 2d8
   of the picked type (1d8 more per slot level above 4). Damage roll holes'
-  `spellMarkedDamageRiders` is now `spellTargetDamageRiders`, a union of the
-  existing marked rider and the new `spellEmanationTargetDamageRider`; the
-  spell aura's member grants gain `originAttackHitDamage`. The Difficult
-  Terrain for the caster's enemies stays with the table.
+  and attack roll records' `spellMarkedDamageRiders` is now
+  `spellTargetDamageRiders`, a union of the existing marked rider and the new
+  `spellEmanationTargetDamageRider`; saved battles and Play Session
+  continuations that hold one must be migrated by hand. The spell aura's
+  member grants gain `originAttackHitDamage`. As with a Hunter's Mark or Hex
+  rider, a spell attack's damage roll that carries the Emanation's extra
+  damage offers no Empowered Spell reroll. The Difficult Terrain for the
+  caster's enemies stays with the table.
 - Breaking: Conjure Woodland Beings. The spell is supported in battle as a
   moving Emanation like Spirit Guardians. Its record now lists its three save
   triggers with `saveApplication = caster_may_force_target_save`, and a

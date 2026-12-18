@@ -160,7 +160,6 @@ import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition
 import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 
 import {
-  activeMarkedDamageRiders,
   activeSpellWeaponDamageRiders,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
@@ -1897,7 +1896,7 @@ function hitDamageOffers<Attack extends BoundSupportedAttackActionOption>(
     attackKey: SINGLE_ATTACK_KEY,
   });
   if (decisions.tag === "result") return decisions;
-  const { frenzyDamageType, emanationTargetDamageRiders } = decisions;
+  const { frenzyDamageType, spellTargetDamageRiders } = decisions;
   if (!hit) return { tag: "offers", offers: NO_HIT_DAMAGE_OFFERS };
   return {
     tag: "offers",
@@ -1941,13 +1940,7 @@ function hitDamageOffers<Attack extends BoundSupportedAttackActionOption>(
         ),
         ...hostedSpellDamageAdditions,
       ],
-      spellTargetDamageRiders: [
-        ...activeMarkedDamageRiders(
-          attackRolledState.combatants.get(attackerId),
-          target.combatantId,
-        ),
-        ...emanationTargetDamageRiders,
-      ],
+      spellTargetDamageRiders,
       ...hitSpellUses({
         state: attackRolledState,
         subject: input.subject,
@@ -6375,7 +6368,7 @@ function followUpAttackDamageRiders(
     attackKey: FOLLOW_UP_ATTACK_KEY,
   });
   if (decisions.tag === "result") return decisions;
-  const { frenzyDamageType, emanationTargetDamageRiders } = decisions;
+  const { frenzyDamageType, spellTargetDamageRiders } = decisions;
   return {
     tag: "riders",
     eligible: rolled.hit
@@ -6399,12 +6392,7 @@ function followUpAttackDamageRiders(
           ADDITIONAL_WEAPON_ATTACK_GRANT,
         )
       : [],
-    spellTarget: rolled.hit
-      ? [
-          ...activeMarkedDamageRiders(attacker, prepared.secondTargetId),
-          ...emanationTargetDamageRiders,
-        ]
-      : [],
+    spellTarget: spellTargetDamageRiders,
     ongoingDamageModifier: ongoingFeatureDamageModifier(
       rolled.state,
       attacker,

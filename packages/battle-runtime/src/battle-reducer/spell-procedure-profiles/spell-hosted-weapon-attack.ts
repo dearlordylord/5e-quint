@@ -1,4 +1,5 @@
 import type { AdmittedSpellFacts } from "./profile.ts";
+import { isSpellEmanationTargetDamageTypeHoleId } from "../spell-emanation-target-damage.ts";
 import {
   BATTLE_WITHOUT_AURAS,
   type CombatantConditionsBattle,
@@ -1002,10 +1003,12 @@ function resolveSpellHostedWeaponAttack(
     selectedDamageType,
   );
   // The spell's damage type and the table's facts for the window on its own
-  // casting belong to the spell, not to the attack it makes.
+  // casting belong to the spell, not to the attack it makes; the damage type
+  // of an Emanation's extra damage on the hit belongs to the attack.
   const attackFills = input.input.fills.filter(
     (fill) =>
-      fill.kind !== "damageTypeChoice" &&
+      (fill.kind !== "damageTypeChoice" ||
+        isSpellEmanationTargetDamageTypeHoleId(fill.holeId)) &&
       fill.holeId !== SPELL_CAST_REACTION_FACTS_HOLE_ID,
   );
   const hostedWeaponDamageAdditions =
