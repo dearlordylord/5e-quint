@@ -126,8 +126,11 @@ function supportedStatBlockAttackDamageEffects(
   return effects;
 }
 
-/** A hit effect that follows the damage: a condition or a drain. */
-function statBlockAttackHitEffectIsRider(
+/**
+ * A supported hit effect that follows the damage: a size-gated condition or a
+ * drain. The attack's damage walk skips it, and attack admission accepts it.
+ */
+export function statBlockAttackHitEffectIsRider(
   effect: CreatureAttackRollMechanics["onHit"][number],
 ): boolean {
   return (

@@ -5,16 +5,14 @@ import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
 import type { SupportedCreatureAttackRollMechanics } from "./battle-action-options.ts";
 import {
   statBlockAttackDamageEffectIsSupported,
+  statBlockAttackHitEffectIsRider,
   supportedStatBlockAttackDamage,
 } from "./statblock-attack-damage-support.ts";
 import {
   supportedStatBlockAttackHitConditionRiderEffect,
   supportedStatBlockAttackHitConditionRiders,
 } from "./statblock-attack-hit-condition-support.ts";
-import {
-  statBlockAttackHitEffectIsHitPointMaximumDecrease,
-  supportedStatBlockAttackHitPointMaximumDecreases,
-} from "./statblock-attack-hit-point-maximum-support.ts";
+import { supportedStatBlockAttackHitPointMaximumDecreases } from "./statblock-attack-hit-point-maximum-support.ts";
 
 export type StatBlockAttackMechanicsSupportIssue =
   | {
@@ -37,8 +35,20 @@ export function statBlockProcedureEffectIsSupported(
 ): boolean {
   return (
     statBlockAttackDamageEffectIsSupported(effect) ||
-    supportedStatBlockAttackHitConditionRiderEffect(effect) !== null ||
-    statBlockAttackHitEffectIsHitPointMaximumDecrease(effect)
+    supportedStatBlockAttackHitConditionRiderEffect(effect) !== null
+  );
+}
+
+/**
+ * An attack roll's hit effect the battle applies: its damage or a rider after
+ * it. A drain is a hit rider only: no save or support runtime applies one.
+ */
+function statBlockAttackHitEffectIsSupported(
+  effect: CreatureAttackRollMechanics["onHit"][number],
+): boolean {
+  return (
+    statBlockAttackDamageEffectIsSupported(effect) ||
+    statBlockAttackHitEffectIsRider(effect)
   );
 }
 
@@ -62,7 +72,7 @@ export function statBlockAttackMechanicsSupport(
 ): StatBlockAttackMechanicsSupport {
   const issues: StatBlockAttackMechanicsSupportIssue[] = [];
   for (const [index, effect] of attack.onHit.entries()) {
-    if (statBlockProcedureEffectIsSupported(effect)) continue;
+    if (statBlockAttackHitEffectIsSupported(effect)) continue;
     issues.push({
       kind: "unsupportedEffect",
       effectOrdinal: PositiveInteger(index + 1),
