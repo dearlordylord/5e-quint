@@ -111,6 +111,8 @@ const COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND = {
   activateHeldItemCharge: true,
   // Changing grip is neither a move nor an action (ASSUMPTIONS.md A65).
   changeWeaponGrip: false,
+  // A Spell Slot exchange takes no action and no move (Wild Resurgence).
+  exchangeSpellSlotForFeatureUse: false,
   releaseReadiedSpell: false,
   releaseReadiedMovement: false,
   reportReadyTrigger: false,

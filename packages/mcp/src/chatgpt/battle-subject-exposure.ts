@@ -111,6 +111,9 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "runtimeCommand.pickUpHeldWeapon": tool("interact_with_object"),
   "runtimeCommand.pickUpWeaponToCarry": tool("interact_with_object"),
   "runtimeCommand.changeWeaponGrip": tool("change_weapon_grip"),
+  "runtimeCommand.exchangeSpellSlotForFeatureUse": tool(
+    "spend_spell_slot_for_feature_use",
+  ),
   "runtimeCommand.persistentAreaSaveCompositeSave": tool("resolve_spell_save"),
   "runtimeCommand.persistentAreaSaveConditionEscapeSave":
     tool("resolve_spell_save"),

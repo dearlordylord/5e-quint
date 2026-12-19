@@ -10445,6 +10445,7 @@ function serializedRuntimeCommandReferencePolicy(
       consumeHeldHealingPotion: actorOwned,
       activateHeldItemCharge: actorOwned,
       changeWeaponGrip: actorOwned,
+      exchangeSpellSlotForFeatureUse: actorOwned,
       linkedDefenseResistanceDamageShareSeparation: actorOwned,
       endPersistentAreaSaveConditionEscapeForAreaRemoval: actorOwned,
       endPersistentAreaSaveConditionEscapeForDeparture: actorOwned,

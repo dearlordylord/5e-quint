@@ -66,6 +66,19 @@
   `forcedOnEveryTrigger` or `casterMayForce`), its `damage` (a casting choice or
   a fixed type) and its `casterBonusAction`, and its damage roll hole's
   `damageType` is any damage type.
+- Wild Resurgence in battle. A character whose record has a no-action
+  resource exchange that, once on each of its own turns, spends a Spell Slot
+  to give one use of a use-count resource with no uses left (Druid Wild
+  Resurgence for Wild Shape) brings it into battle. On its own turn, while
+  it can act and the resource has no uses left (ASSUMPTIONS.md A103), Battle
+  offers the runtime command
+  `exchangeSpellSlotForFeatureUse` once for each Spell Slot level with an
+  unexpended slot; it costs no action or movement, is offered while Command's
+  Halt applies, expends the slot, gives one use and can't be made again
+  until the character's next turn. Settlement writes the slot and the use
+  back to the Character Sheet. The record's Long Rest exchange stays on the
+  Character Sheet. The ChatGPT surface offers it as
+  `spend_spell_slot_for_feature_use`.
 
 - Holy Aura. The spell joins the SRD unit catalog and is supported in battle
   as a `spellEmanationAura` like Aura of Life. The creatures the table

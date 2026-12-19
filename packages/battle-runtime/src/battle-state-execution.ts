@@ -334,6 +334,7 @@ import {
 import {
   type CharacterBattleMetamagicOptionFact,
   type CharacterBattleActivationAlternateCost,
+  type CharacterBattleSpellSlotForFeatureUseExchange,
   type CharacterBattleMetamagicState,
   type CharacterBattleResourceState,
   type CharacterBattleSpellcastingExecutionState,
@@ -5235,6 +5236,7 @@ type BattleCreatureStateCommon = {
         readonly heroicInspiration: HeroicInspiration;
         readonly metamagic?: CharacterBattleMetamagicState;
         readonly activationAlternateCosts?: readonly CharacterBattleActivationAlternateCost[];
+        readonly spellSlotForFeatureUseExchanges?: ReadonlyNonEmptyArray<CharacterBattleSpellSlotForFeatureUseExchange>;
         readonly spellcasting?: CharacterBattleSpellcastingExecutionState;
         /**
          * The castings whose damage roll took a feature's spell damage roll

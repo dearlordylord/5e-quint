@@ -4507,6 +4507,10 @@ export function characterSeed(input: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["activationAlternateCosts"];
+  readonly spellSlotForFeatureUseExchanges?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["spellSlotForFeatureUseExchanges"];
   readonly unitFeatures?: Extract<
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
@@ -4750,6 +4754,12 @@ export function characterSeed(input: {
       ...(input.activationAlternateCosts === undefined
         ? {}
         : { activationAlternateCosts: input.activationAlternateCosts }),
+      ...(input.spellSlotForFeatureUseExchanges === undefined
+        ? {}
+        : {
+            spellSlotForFeatureUseExchanges:
+              input.spellSlotForFeatureUseExchanges,
+          }),
       ...(parsedDruidWildShapeAvailableForms === undefined
         ? {}
         : { druidWildShapeAvailableForms: parsedDruidWildShapeAvailableForms }),
