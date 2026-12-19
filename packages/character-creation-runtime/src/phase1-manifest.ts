@@ -210,6 +210,7 @@ export const PHASE1_WEAPON_MASTERY_UNIT_IDS = [
   authoredUnitId("weapon_longbow"),
   authoredUnitId("weapon_musket"),
   authoredUnitId("weapon_pistol"),
+  authoredUnitId("weapon_blowgun"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
 export const SUPPORTED_WEAPON_MASTERY_OPTION_IDS = [
   ...PHASE1_WEAPON_MASTERY_UNIT_IDS.map(creationChoiceOptionId),

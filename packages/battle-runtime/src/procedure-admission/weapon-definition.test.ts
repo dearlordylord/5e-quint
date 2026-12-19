@@ -200,6 +200,11 @@ const canonicalWeaponMasteries = [
     masteryUnitId: "mastery_vex",
     masteryProperty: "vex",
   },
+  {
+    weaponUnitId: "weapon_blowgun",
+    masteryUnitId: "mastery_vex",
+    masteryProperty: "vex",
+  },
 ] as const;
 
 const weaponMasteryReferencePath = {
@@ -403,6 +408,20 @@ describe("weapon definition admission", () => {
           kind: "ammunition",
           ammunition: "bullet",
           range: { normal: 30, long: 90 },
+        },
+        { kind: "loading" },
+      ],
+      masteryProperty: "vex",
+    },
+    {
+      weaponUnitId: "weapon_blowgun",
+      usage: "ranged",
+      damage: { kind: "flat", amount: 1, damageType: "piercing" },
+      properties: [
+        {
+          kind: "ammunition",
+          ammunition: "needle",
+          range: { normal: 25, long: 100 },
         },
         { kind: "loading" },
       ],

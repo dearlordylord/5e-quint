@@ -125,8 +125,8 @@
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 523,
-      "percent": "78.6%"
+      "numerator": 524,
+      "percent": "78.8%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 524
+      "value": 525
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 273,
@@ -143,8 +143,8 @@
       "percent": "95.6%"
     },
     "profileClassificationCoverage": {
-      "denominator": 524,
-      "numerator": 524,
+      "denominator": 525,
+      "numerator": 525,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -61010,6 +61010,24 @@
         "status": "installed"
       },
       "claim": {
+        "reason": "Weapon data is runtime input to attacks, not a standalone Unit execution profile in this matrix.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": false,
+      "kind": "weapon",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/weapon_blowgun.json",
+      "unitId": "weapon_blowgun"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "profileIds": [
           "magic-item.owned-consumable-healing"
         ],
@@ -64277,24 +64295,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/wall_of_thorns.json",
       "unitId": "wall_of_thorns"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "non-runtime-authored-data",
-          "planningLane": "no promoted runtime lane",
-          "reason": "Authored SRD data has no mechanics payload, so catalog absence is not promoted runtime execution pressure."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": false,
-      "kind": "weapon",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/weapon_blowgun.json",
-      "unitId": "weapon_blowgun"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
