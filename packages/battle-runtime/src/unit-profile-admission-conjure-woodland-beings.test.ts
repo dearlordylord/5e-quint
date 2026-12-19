@@ -66,9 +66,14 @@ function woodlandBeingsSpellRecord(): SpellRecord {
   return unit as SpellRecord;
 }
 
+let casterBlinded = false;
+let targetInvisible = false;
+
 function woodlandBeingsBattle() {
   return spellBattle({
     preparedSpells: [woodlandBeingsSpellRecord()],
+    casterConditions: casterBlinded ? ["blinded"] : [],
+    targetConditions: targetInvisible ? ["invisible"] : [],
     spellSlots: [
       { spellLevel: 4, count: 1 },
       { spellLevel: 5, count: 1 },
@@ -462,4 +467,25 @@ describe("Conjure Woodland Beings lets its caster Disengage as a Bonus Action", 
       }),
     ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
   });
+});
+
+describe("Conjure Woodland Beings requires sight at the trigger", () => {
+  test.each(["blinded", "invisible"])(
+    "refuses %s without consuming the save",
+    (mode) => {
+      casterBlinded = mode === "blinded";
+      targetInvisible = mode === "invisible";
+      const state = castWoodlandBeings();
+      casterBlinded = false;
+      targetInvisible = false;
+      const result = resolveBattleSubject({
+        state,
+        subject: saveSubject(state, spellTargetId, "entersArea"),
+        fills: [],
+      });
+      expect(result.tag).toBe("invalid");
+      expect(targetHp(result.state)).toBe(TARGET_HP);
+      expect(emanationEffect(result.state).savedThisTurn).toEqual([]);
+    },
+  );
 });
