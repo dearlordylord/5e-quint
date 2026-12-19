@@ -438,19 +438,29 @@ function sameOriginAttachedSave(
   save: OriginAttachedPersistentAreaSave,
   other: OriginAttachedPersistentAreaSave,
 ): boolean {
-  const amount = save.saveDamage.amount;
-  const otherAmount = other.saveDamage.amount;
   return (
     save.saveApplication === other.saveApplication &&
     save.targetVisibility === other.targetVisibility &&
-    amount.startingAtLevel === otherAmount.startingAtLevel &&
-    amount.base.dice === otherAmount.base.dice &&
-    amount.base.dieSize === otherAmount.base.dieSize &&
-    amount.perLevel?.dice === otherAmount.perLevel?.dice &&
+    sameOriginAttachedDamageAmount(
+      save.saveDamage.amount,
+      other.saveDamage.amount,
+    ) &&
     sameOriginAttachedDamageType(
       save.saveDamage.damageType,
       other.saveDamage.damageType,
     )
+  );
+}
+
+function sameOriginAttachedDamageAmount(
+  amount: OriginAttachedSlotScaledDamageAmount,
+  other: OriginAttachedSlotScaledDamageAmount,
+): boolean {
+  return (
+    amount.startingAtLevel === other.startingAtLevel &&
+    amount.base.dice === other.base.dice &&
+    amount.base.dieSize === other.base.dieSize &&
+    amount.perLevel?.dice === other.perLevel?.dice
   );
 }
 

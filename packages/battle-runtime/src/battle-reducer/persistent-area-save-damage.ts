@@ -806,6 +806,21 @@ function persistentAreaAllowedFillIssue(
     : null;
 }
 
+function persistentAreaSaveTargetIsVisible(
+  candidate: PersistentAreaSaveDamageProcedureCandidate,
+): boolean {
+  return (
+    candidate.kind !== "originAttachedPersistentArea" ||
+    candidate.locatedEffect === undefined ||
+    candidate.locatedEffect.effect.targetVisibility !== "caster_can_see" ||
+    combatantCanSee(
+      candidate.resolution.state,
+      candidate.locatedEffect.effect.sourceCombatantId,
+      candidate.resolution.subject.actorId,
+    )
+  );
+}
+
 function parsePersistentAreaSaveDamageProcedure(
   candidate: PersistentAreaSaveDamageProcedureCandidate,
 ): PersistentAreaProcedureParseResult {
@@ -823,15 +838,7 @@ function parsePersistentAreaSaveDamageProcedure(
       ),
     };
   }
-  if (
-    candidate.kind === "originAttachedPersistentArea" &&
-    candidate.locatedEffect.effect.targetVisibility === "caster_can_see" &&
-    !combatantCanSee(
-      candidate.resolution.state,
-      candidate.locatedEffect.effect.sourceCombatantId,
-      candidate.resolution.subject.actorId,
-    )
-  ) {
+  if (!persistentAreaSaveTargetIsVisible(candidate)) {
     return {
       tag: "invalid",
       result: invalidResult(
