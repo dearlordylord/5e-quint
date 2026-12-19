@@ -376,14 +376,22 @@ function thrownWeaponTargetConstraint(
   };
 }
 
+/**
+ * A weapon's damage dice, or `null` for a weapon whose damage is a flat
+ * amount (the Blowgun's 1 Piercing). A flat weapon rolls no damage dice of its
+ * own: its damage is fixed attack damage, like an Unarmed Strike's.
+ */
 export function selectedWeaponDamage(
   weapon: CharacterWeaponAttackActionOption["weapon"],
-): BattleWeaponDamage {
-  if (weapon.damage.kind !== "dice") {
-    throw new Error("Battle Attack requires dice weapon damage.");
-  }
+): BattleWeaponDamage | null {
+  return weapon.damage.kind === "dice" ? weapon.damage : null;
+}
 
-  return weapon.damage;
+/** The weapon's own damage type, whether its damage is dice or flat. */
+export function selectedWeaponDamageType(
+  weapon: CharacterWeaponAttackActionOption["weapon"],
+): DamageType {
+  return weapon.damage.damageType;
 }
 
 export function attackActionOptionName(
@@ -517,9 +525,17 @@ export function attackDamage(attack: SupportedAttackActionOption):
       readonly damageType: DamageType;
     } {
   return Match.value(attack).pipe(
-    Match.when({ kind: "weapon" }, (weaponAttack) =>
-      selectedWeaponDamage(weaponAttack.weapon),
-    ),
+    Match.when({ kind: "weapon" }, (weaponAttack) => {
+      const damage = weaponAttack.weapon.damage;
+      return damage.kind === "dice"
+        ? damage
+        : {
+            dice: 0,
+            dieSize: 1,
+            flat: damage.amount,
+            damageType: damage.damageType,
+          };
+    }),
     Match.when({ kind: "unarmedStrike" }, (unarmedStrike) =>
       unarmedStrikeAttackDamage(unarmedStrike),
     ),
@@ -853,7 +869,7 @@ function attackBaseDamageTypes(
   attack: SupportedAttackActionOption,
 ): readonly [DamageType, ...DamageType[]] {
   if (attack.kind === "weapon") {
-    return [selectedWeaponDamage(attack.weapon).damageType];
+    return [selectedWeaponDamageType(attack.weapon)];
   }
   if (attack.kind === "unarmedStrike") {
     return [attack.effect.damage.damageType];
@@ -1024,7 +1040,7 @@ function huntersPreyColossusSlayerRiders(input: {
           damage: {
             dice: huntersPrey.damage.dice.dice,
             dieSize: huntersPrey.damage.dice.dieSize,
-            damageType: selectedWeaponDamage(attack.weapon).damageType,
+            damageType: selectedWeaponDamageType(attack.weapon),
           },
         },
       ];
@@ -1176,7 +1192,7 @@ function optionalAttackDamageRiderOffer(
               profile,
               procedureRef,
               attackerId,
-              selectedWeaponDamage(attack.weapon).damageType,
+              selectedWeaponDamageType(attack.weapon),
               0,
             )
           : null,
@@ -1290,6 +1306,7 @@ export function attackDamageComponents(
   const baseComponents = Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, (weaponAttack) => {
       const damage = selectedWeaponDamage(weaponAttack.weapon);
+      if (damage === null) return [];
       return [
         {
           expr: critical
@@ -1370,6 +1387,9 @@ export function weaponDamageComponent(
     return null;
   }
   const damage = selectedWeaponDamage(attack.weapon);
+  if (damage === null) {
+    return null;
+  }
   return {
     expr: {
       dice: critical ? damage.dice * 2 : damage.dice,
@@ -1413,10 +1433,16 @@ export function attackDamageModifier(
   return Match.value(attack).pipe(
     Match.when(
       { kind: "weapon" },
+      // A flat weapon's own damage (the Blowgun's 1) is part of the attack's
+      // fixed damage, as an Unarmed Strike's base damage is below.
       (weaponAttack) =>
+        (weaponAttack.weapon.damage.kind === "flat"
+          ? weaponAttack.weapon.damage.amount
+          : 0) +
         Number(
           weaponAttack.damageAbilityModifier ?? weaponAttack.abilityModifier,
-        ) + (weaponAttack.damageBonus ?? 0),
+        ) +
+        (weaponAttack.damageBonus ?? 0),
     ),
     Match.when(
       { kind: "unarmedStrike" },

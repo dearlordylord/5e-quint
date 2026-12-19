@@ -144,7 +144,25 @@ export function fixedAttackDamageByTypeEntries(
         },
       ];
     }),
-    Match.when({ kind: "weapon" }, () => null),
+    // SRD 5.2.1 equipment.md, Weapons table: the Blowgun deals "1 Piercing".
+    // A flat weapon rolls no damage dice of its own; its damage is that
+    // amount plus the attack's damage modifiers, like an Unarmed Strike's.
+    Match.when({ kind: "weapon" }, (weaponAttack) => {
+      const damage = weaponAttack.weapon.damage;
+      if (damage.kind !== "flat") {
+        return null;
+      }
+      return [
+        {
+          damageType: damage.damageType,
+          amount: Math.max(
+            0,
+            attackDamageModifier(attack) +
+              ongoingFeatureDamageModifier(state, attacker, attack),
+          ),
+        },
+      ];
+    }),
     Match.when({ kind: "statBlockAttack" }, (statBlockAttack) => {
       const damage = statBlockAttackDamage(statBlockAttack);
       if (

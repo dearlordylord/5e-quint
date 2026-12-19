@@ -24,7 +24,7 @@ import { WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE } from "../unit-feature-execution-
 import type { DamageAmountByTypeEntry } from "./damage-helpers.ts";
 import {
   CREATURE_ATTACK_TARGET,
-  selectedWeaponDamage,
+  selectedWeaponDamageType,
 } from "./statblock-attacks.ts";
 
 /**
@@ -150,7 +150,7 @@ function weaponMasteryGrazeUse(
     }),
     damageByType: [
       {
-        damageType: selectedWeaponDamage(selection.attack.weapon).damageType,
+        damageType: selectedWeaponDamageType(selection.attack.weapon),
         amount: Math.max(0, Number(selection.attack.abilityModifier)),
       },
     ],

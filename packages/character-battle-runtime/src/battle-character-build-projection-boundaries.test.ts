@@ -534,7 +534,7 @@ describe("Character Build battle spell projection boundaries", () => {
     ]);
   });
 
-  test("leaves out an owned main-hand item that deals no weapon damage dice", () => {
+  test("leaves out an owned main-hand item that is not a weapon", () => {
     const build = buildOwningSpareWeapons(["weapon_dagger", "weapon_shortbow"]);
     const notAWeapon: UnitRecord = {
       ...unitLibrary.requireUnit("equipment_shield"),
@@ -555,6 +555,73 @@ describe("Character Build battle spell projection boundaries", () => {
     expect(projection.otherOwnedWeapons.map(({ itemId }) => itemId)).toEqual([
       "main:weapon_shortbow",
     ]);
+  });
+
+  // SRD 5.2.1 equipment.md, Weapons table: the Blowgun deals "1 Piercing",
+  // a flat amount with no damage dice. Battle attacks with it in the main hand.
+  test("binds the main-hand Blowgun's flat damage as the character's Battle attack", () => {
+    const projection = requireSuccess(
+      characterBattleWeaponAttackInitProjection({
+        build: levelFiveMartialBuild({
+          classUnitId: authoredUnitId("class_fighter"),
+          weaponUnitId: authoredUnitId("weapon_blowgun"),
+        }),
+        unitLibrary,
+        weaponMasteries: [],
+        classLevels: [{ className: "fighter", level: 5 }],
+      }),
+    );
+
+    expect(projection.attack?.weapon).toMatchObject({
+      weaponUnitId: "weapon_blowgun",
+      damage: { kind: "flat", amount: 1, damageType: "piercing" },
+    });
+  });
+
+  // The Light off-hand attack's Two-Weapon Fighting modifier choice rides on a
+  // damage roll, which a flat-damage weapon never makes; no SRD flat-damage
+  // weapon is Light.
+  test("still refuses a flat-damage Blowgun in the off-hand slot", () => {
+    const build = levelFiveMartialBuild({
+      classUnitId: authoredUnitId("class_fighter"),
+      weaponUnitId: authoredUnitId("weapon_dagger"),
+    });
+    const offHandItemId = characterEquipmentItemId({
+      slot: "off",
+      unitId: requireSuccess(
+        characterEquipmentItemUnitId(authoredUnitId("weapon_blowgun")),
+      ),
+    });
+    const result = characterBattleWeaponAttackInitProjection({
+      build: {
+        ...build,
+        equipment: {
+          ...build.equipment,
+          owned: [
+            ...build.equipment.owned,
+            {
+              kind: "catalogItem",
+              itemId: offHandItemId,
+              quantity: PositiveInteger(1),
+            },
+          ],
+          loadout: {
+            ...build.equipment.loadout,
+            offHandWeapon: { itemId: offHandItemId },
+          },
+        },
+      },
+      unitLibrary,
+      weaponMasteries: [],
+      classLevels: [{ className: "fighter", level: 5 }],
+    });
+
+    expect(result).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message: "Off-hand weapon loadout must reference a Weapon Unit.",
+      },
+    });
   });
 
   test("discloses no equipped weapon blockers when the weapon definition is admitted", () => {

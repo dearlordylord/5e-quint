@@ -1212,18 +1212,8 @@ function characterWeaponAttackAbilityChoice(
   };
 }
 
-type BattleAttackWeaponRecord = WeaponRecord & {
-  readonly damage: { readonly kind: "dice" };
-};
-
-function isDiceDamageWeapon(
-  unit: UnitRecord,
-): unit is BattleAttackWeaponRecord {
-  return unit.kind === "weapon" && unit.damage.kind === "dice";
-}
-
 type CharacterBattleWeaponDefinition = {
-  readonly weapon: BattleAttackWeaponRecord;
+  readonly weapon: WeaponRecord;
   readonly definition: AdmittedWeaponDefinition;
 };
 
@@ -1251,7 +1241,14 @@ function characterWeaponDefinitionForBattle(input: {
       battleCreatureInitIssueMessage(unit.failure),
     );
   }
-  if (!isDiceDamageWeapon(unit.success)) {
+  // Battle's Light off-hand attack offers the Two-Weapon Fighting modifier
+  // choice on its damage roll, which a flat-damage weapon (the Blowgun's "1
+  // Piercing") never makes. No SRD flat-damage weapon is Light, so the
+  // off-hand slot still refuses one; the main hand attacks with it.
+  if (
+    unit.success.kind !== "weapon" ||
+    (input.request.slot === "offHand" && unit.success.damage.kind === "flat")
+  ) {
     return Match.value(input.request.slot).pipe(
       Match.when("offHand", () =>
         battleCreatureInitIssue(
