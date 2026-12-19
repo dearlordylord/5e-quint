@@ -3976,12 +3976,12 @@
     "procedureReference": 45
   },
   "dispositionCounts": {
-    "executable": 1359,
+    "executable": 1360,
     "textOnly": 903,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
-    "missingOwner": 282,
+    "missingOwner": 281,
     "malformed": 0
   },
   "occurrences": [
@@ -47094,12 +47094,9 @@
       "kind": "spellReference",
       "structuralShape": "{}",
       "disposition": {
-        "kind": "missingOwner",
-        "surfaceShape": {
-          "kind": "spellReference",
-          "restrictionPresence": "absent"
-        },
-        "failedFacts": ["unsupportedProfile"]
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block spell invocation",
+        "runtimeShape": "spellInvocation"
       },
       "witness": {
         "recordOrdinal": 241,
@@ -68679,7 +68676,7 @@
         },
         "failedFacts": ["unsupportedProfile"]
       },
-      "occurrenceCount": 175,
+      "occurrenceCount": 174,
       "statBlockCount": 44,
       "memberRowIds": [
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
@@ -68806,7 +68803,6 @@
         "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":3,\"spellOrdinal\":3}",
         "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":3,\"spellOrdinal\":4}",
         "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
-        "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":2}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
@@ -78326,7 +78322,7 @@
         "owner": "battle-runtime Stat Block spell invocation",
         "runtimeShape": "spellInvocation"
       },
-      "occurrenceCount": 72,
+      "occurrenceCount": 73,
       "statBlockCount": 36,
       "memberRowIds": [
         "stat-block-123:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
@@ -78381,6 +78377,7 @@
         "stat-block-233:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":2,\"groupOrdinal\":1,\"spellOrdinal\":1}",
         "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":1}",
         "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":2}",
+        "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":2}",
         "stat-block-248:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-248:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":1,\"spellOrdinal\":4}",
         "stat-block-256:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":3}",
@@ -79843,9 +79840,9 @@
         "restrictionPresence": "absent"
       },
       "failedFacts": ["unsupportedProfile"],
-      "occurrenceCount": 179,
+      "occurrenceCount": 178,
       "statBlockCount": 44,
-      "pressureScore": 223,
+      "pressureScore": 222,
       "memberRowIds": [
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":3}",
@@ -79973,7 +79970,6 @@
         "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":3,\"spellOrdinal\":3}",
         "stat-block-227:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":3,\"groupOrdinal\":3,\"spellOrdinal\":4}",
         "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":1}",
-        "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":2}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-243:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
@@ -82732,7 +82728,7 @@
     {
       "rowId": "stat-block-241:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":5,\"groupOrdinal\":2,\"spellOrdinal\":2}",
       "definitionStatus": "shipped",
-      "profileStatus": "unprofiled",
+      "profileStatus": "profiled",
       "groupKind": "limited",
       "section": "actions",
       "hasCastAtLevel": false,
@@ -86438,10 +86434,10 @@
       "distinctDefinitionCount": 101,
       "unresolvedDefinitionCount": 0,
       "definitionStatus": { "shipped": 286, "unresolved": 0 },
-      "profileStatus": { "profiled": 105, "unprofiled": 181 },
+      "profileStatus": { "profiled": 106, "unprofiled": 180 },
       "primaryPartition": {
-        "shippedProfiled": 105,
-        "shippedUnprofiled": 181,
+        "shippedProfiled": 106,
+        "shippedUnprofiled": 180,
         "unresolved": 0
       },
       "facets": { "longCasting": 36, "shippedConcentration": 126 }
