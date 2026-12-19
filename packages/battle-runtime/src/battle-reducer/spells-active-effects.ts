@@ -1,3 +1,4 @@
+import { optionalProperty } from "../optional-property.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // Spell active-effect application extracted from spells-holes-fills.ts.
@@ -2652,6 +2653,10 @@ export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
       castOn: currentTurnAnchor(input.state),
       areaId: input.area.areaId,
       savedThisTurn: [],
+      ...optionalProperty(
+        "targetVisibility",
+        input.invocation.lifecycle.targetVisibility,
+      ),
       unaffectedCreatureIds:
         input.area.kind === "casterDesignatedSelfEmanationArea"
           ? input.area.unaffectedCreatureIds

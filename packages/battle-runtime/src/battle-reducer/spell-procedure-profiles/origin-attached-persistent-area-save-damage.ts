@@ -1,3 +1,4 @@
+import { optionalProperty } from "../../optional-property.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 //
@@ -180,6 +181,7 @@ type OriginAttachedPersistentAreaSaveDamage = {
 
 // One save trigger's save: its damage, and whether the trigger forces it.
 type OriginAttachedPersistentAreaSave = {
+  readonly targetVisibility?: "caster_can_see";
   readonly saveDamage: OriginAttachedPersistentAreaSaveDamage;
   readonly saveApplication: OriginAttachedPersistentAreaLifecycle["saveApplication"];
 };
@@ -421,6 +423,7 @@ function originAttachedSave(
   return damageType !== null && isOriginAttachedDamageAmount(amount, level)
     ? {
         saveDamage: { amount, damageType },
+        ...optionalProperty("targetVisibility", gate.targetVisibility),
         saveApplication:
           gate.saveApplication === undefined
             ? "forcedOnEveryTrigger"
@@ -439,6 +442,7 @@ function sameOriginAttachedSave(
   const otherAmount = other.saveDamage.amount;
   return (
     save.saveApplication === other.saveApplication &&
+    save.targetVisibility === other.targetVisibility &&
     amount.startingAtLevel === otherAmount.startingAtLevel &&
     amount.base.dice === otherAmount.base.dice &&
     amount.base.dieSize === otherAmount.base.dieSize &&
@@ -871,6 +875,7 @@ function originAttachedLifecycleFacts(
   mechanics: OriginAttachedPersistentAreaMechanics,
   layout: readonly OriginAttachedPersistentAreaOperationRole[],
   saveApplication: OriginAttachedPersistentAreaLifecycle["saveApplication"],
+  targetVisibility: "caster_can_see" | undefined,
 ): Pick<
   OriginAttachedPersistentAreaMechanicsFacts,
   "lifecycle" | "casterBonusAction"
@@ -885,6 +890,7 @@ function originAttachedLifecycleFacts(
         ? ORIGIN_ATTACHED_PERSISTENT_AREA_SPEED_RATIO
         : { kind: "unchanged" },
       saveApplication,
+      ...optionalProperty("targetVisibility", targetVisibility),
     },
     casterBonusAction: layout.includes("casterBonusAction")
       ? ORIGIN_ATTACHED_PERSISTENT_AREA_CASTER_BONUS_ACTION
@@ -928,6 +934,7 @@ function originAttachedPersistentAreaMechanicsAdmission(
       mechanics,
       operations.layout,
       operations.save.saveApplication,
+      operations.save.targetVisibility,
     ),
   } satisfies OriginAttachedPersistentAreaMechanicsFacts;
   return {
@@ -994,6 +1001,7 @@ const OriginAttachedPersistentAreaInvocationSchema =
           }),
           Schema.Struct({ kind: Schema.Literal("unchanged") }),
         ]),
+        targetVisibility: Schema.optionalKey(Schema.Literal("caster_can_see")),
         saveApplication: Schema.Literals(
           ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_APPLICATIONS,
         ),

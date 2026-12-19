@@ -58,7 +58,8 @@
           },
           "saveApplication": {
             "kind": "caster_may_force_target_save"
-          }
+          },
+          "targetVisibility": "caster_can_see"
         },
         "trigger": {
           "kind": "on_area_moves_into_creature_space"
@@ -96,7 +97,8 @@
           },
           "saveApplication": {
             "kind": "caster_may_force_target_save"
-          }
+          },
+          "targetVisibility": "caster_can_see"
         },
         "trigger": {
           "kind": "on_creature_enters_area"
@@ -134,7 +136,8 @@
           },
           "saveApplication": {
             "kind": "caster_may_force_target_save"
-          }
+          },
+          "targetVisibility": "caster_can_see"
         },
         "trigger": {
           "kind": "on_creature_ends_turn_in_area"

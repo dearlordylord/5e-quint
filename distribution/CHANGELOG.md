@@ -2,6 +2,13 @@
 
 ## 0.2.0 — unreleased
 
+- Conjure Woodland Beings checks that its caster can see the target before
+  offering a triggered save. Its authored save gates, admitted lifecycle and
+  active effect carry `targetVisibility: "caster_can_see"`; Spirit Guardians
+  has no such restriction. Existing saved Conjure Woodland Beings executions
+  and active effects need that field added by hand before reuse. No saved
+  sessions are migrated automatically.
+
 - Breaking: Hit Point maximum drains. Harm is supported in battle: a failed
   Constitution save takes its Necrotic damage and reduces the target's Hit
   Point maximum by the damage taken (Temporary Hit Points' share included),

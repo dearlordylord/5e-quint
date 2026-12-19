@@ -734,6 +734,7 @@ export type BattleActiveEffect = (
         readonly areaId: BattleAreaId;
         readonly savedThisTurn: readonly CombatantId[];
         readonly unaffectedCreatureIds: readonly CombatantId[];
+        readonly targetVisibility?: "caster_can_see";
         readonly damageType: DamageType;
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       })

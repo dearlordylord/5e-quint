@@ -882,6 +882,7 @@ export const ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_APPLICATIONS = [
  * caster force it.
  */
 export type OriginAttachedPersistentAreaLifecycle = {
+  readonly targetVisibility?: "caster_can_see";
   readonly kind: "originAttached";
   readonly unaffectedCreatures: "casterDesignatesAtCasting" | "noneDesignated";
   readonly memberSpeed:

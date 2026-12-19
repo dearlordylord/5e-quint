@@ -72,7 +72,7 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import { damageAmountAfterTargetAdjustments } from "./damage-helpers.ts";
-import { currentActorId } from "./creature-state-leaves.ts";
+import { combatantCanSee, currentActorId } from "./creature-state-leaves.ts";
 import {
   rolledDiceFillForHole,
   savingThrowOutcomeFillForHole,
@@ -820,6 +820,24 @@ function parsePersistentAreaSaveDamageProcedure(
         candidate.resolution.state,
         "staleSubject",
         `${persistentAreaProcedureName(candidate.kind)} save is no longer available.`,
+      ),
+    };
+  }
+  if (
+    candidate.kind === "originAttachedPersistentArea" &&
+    candidate.locatedEffect.effect.targetVisibility === "caster_can_see" &&
+    !combatantCanSee(
+      candidate.resolution.state,
+      candidate.locatedEffect.effect.sourceCombatantId,
+      candidate.resolution.subject.actorId,
+    )
+  ) {
+    return {
+      tag: "invalid",
+      result: invalidResult(
+        candidate.resolution.state,
+        "staleSubject",
+        "The caster cannot see this Emanation's save target.",
       ),
     };
   }

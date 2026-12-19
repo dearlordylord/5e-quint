@@ -30,6 +30,7 @@ let OperationEffect =
       , dc : Optional { kind : Text }
       , onFail : Optional DamageEffect
       , onSuccess : Optional { kind : Text }
+      , targetVisibility : Optional Text
       , saveApplication : Optional { kind : Text }
       , action : Optional Text
       , cost : Optional Text
@@ -41,6 +42,7 @@ let defaultOperationEffect : OperationEffect =
       , dc = None { kind : Text }
       , onFail = None DamageEffect
       , onSuccess = None { kind : Text }
+      , targetVisibility = None Text
       , saveApplication = None { kind : Text }
       , action = None Text
       , cost = None Text
@@ -82,6 +84,7 @@ let saveGate =
                   }
               }
           , onSuccess = Some { kind = "half_damage" }
+          , targetVisibility = Some "caster_can_see"
           , saveApplication = Some { kind = "caster_may_force_target_save" }
           }
 

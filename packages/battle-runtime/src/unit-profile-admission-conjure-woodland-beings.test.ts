@@ -484,8 +484,8 @@ describe("Conjure Woodland Beings requires sight at the trigger", () => {
         fills: [],
       });
       expect(result.tag).toBe("invalid");
-      expect(targetHp(result.state)).toBe(TARGET_HP);
-      expect(emanationEffect(result.state).savedThisTurn).toEqual([]);
+      expect(targetHp(state)).toBe(TARGET_HP);
+      expect(emanationEffect(state).savedThisTurn).toEqual([]);
     },
   );
 });

@@ -2239,6 +2239,7 @@ type OngoingEffect =
       readonly dc: DcSource;
       readonly onFail: EffectAtom;
       readonly onSuccess: SaveSuccessOutcome;
+      readonly targetVisibility?: "caster_can_see";
       readonly saveApplication?: {
         readonly kind: "caster_may_force_target_save";
       };
@@ -5087,6 +5088,7 @@ function ongoingEffectSchema(): Schema.Codec<
       dc: DcSourceSchema,
       onFail: EffectAtomSchema,
       onSuccess: SaveSuccessOutcomeSchema,
+      targetVisibility: optionalExact(TargetVisibilityRequirementSchema),
       saveApplication: optionalExact(
         Schema.Struct({
           kind: Schema.Literal("caster_may_force_target_save"),

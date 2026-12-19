@@ -67,6 +67,26 @@ describe("moving-Emanation save admission", () => {
     });
   });
 
+  test("carries authored sight and refuses inconsistent trigger sight", () => {
+    expect(admit(conjureWoodlandBeingsInput)).toMatchObject({
+      admitted: {
+        facts: { lifecycle: { targetVisibility: "caster_can_see" } },
+      },
+    });
+    const changed = withSaveEffect(1, (effect) => {
+      const { targetVisibility, ...rest } = effect;
+      void targetVisibility;
+      return rest;
+    });
+    expect(admit(changed)).toEqual(failedAt("enterOperation", 2));
+    const guardians = admit(spiritGuardiansInput);
+    expect(guardians).toMatchObject({ tag: "supported" });
+    if (guardians.tag === "supported")
+      expect(guardians.admitted.facts.lifecycle).not.toHaveProperty(
+        "targetVisibility",
+      );
+  });
+
   test("refuses a later save whose damage differs from the first save's", () => {
     const changed = withSaveEffect(2, (effect) => ({
       ...effect,
