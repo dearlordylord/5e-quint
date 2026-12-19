@@ -49,6 +49,12 @@ import {
 const authoredConditionalMechanicByKind = Match.discriminator("kind");
 const ongoingOperationEffectByKind = Match.discriminator("kind");
 
+function saveGateVisibilityLabel(
+  visibility: "caster_can_see" | undefined,
+): string {
+  return visibility === "caster_can_see" ? "\ntarget: caster can see" : "";
+}
+
 function authoredConditionalMechanicTraceNode(
   mechanic: AuthoredConditionalMechanic,
 ): Pick<TraceNode, "category" | "label"> {
@@ -879,10 +885,7 @@ export function traceOngoingOpEffect(
           ? attId
           : traceAttachment(eff.attachment, range, nodes, ids);
       const sgId = ids("sg");
-      const visibility =
-        eff.targetVisibility === "caster_can_see"
-          ? "\ntarget: caster can see"
-          : "";
+      const visibility = saveGateVisibilityLabel(eff.targetVisibility);
       const application =
         eff.saveApplication?.kind === "caster_may_force_target_save"
           ? "\napplication: caster may force target save"
