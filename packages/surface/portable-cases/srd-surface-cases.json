@@ -36768,6 +36768,440 @@
             "rulesExcerpt": "<td>Warhammer</td>\n      <td>1d8 Bludgeoning</td>\n      <td>Versatile (1d10)</td>\n      <td>Push</td>\n      <td>5 lb.</td>\n      <td>15 GP</td>"
           },
           {
+            "id": "weapon_light_hammer",
+            "name": "Light Hammer",
+            "kind": "weapon",
+            "category": "simple",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 4,
+              "damageType": "bludgeoning"
+            },
+            "properties": [
+              {
+                "kind": "light"
+              },
+              {
+                "kind": "thrown",
+                "range": {
+                  "normal": 20,
+                  "long": 60
+                }
+              }
+            ],
+            "masteryUnitId": "mastery_nick",
+            "weightPounds": 2,
+            "costGp": 2,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:171-178"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Light Hammer</td>\n      <td>1d4 Bludgeoning</td>\n      <td>Light, Thrown (Range 20/60)</td>\n      <td>Nick</td>\n      <td>2 lb.</td>\n      <td>2 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_glaive",
+            "name": "Glaive",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 10,
+              "damageType": "slashing"
+            },
+            "properties": [
+              {
+                "kind": "heavy"
+              },
+              {
+                "kind": "reach"
+              },
+              {
+                "kind": "two_handed"
+              }
+            ],
+            "masteryUnitId": "mastery_graze",
+            "weightPounds": 6,
+            "costGp": 20,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:265-272"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Glaive</td>\n      <td>1d10 Slashing</td>\n      <td>Heavy, Reach, Two-Handed</td>\n      <td>Graze</td>\n      <td>6 lb.</td>\n      <td>20 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_greatsword",
+            "name": "Greatsword",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 2,
+              "dieSize": 6,
+              "damageType": "slashing"
+            },
+            "properties": [
+              {
+                "kind": "heavy"
+              },
+              {
+                "kind": "two_handed"
+              }
+            ],
+            "masteryUnitId": "mastery_graze",
+            "weightPounds": 6,
+            "costGp": 50,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:281-288"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Greatsword</td>\n      <td>2d6 Slashing</td>\n      <td>Heavy, Two-Handed</td>\n      <td>Graze</td>\n      <td>6 lb.</td>\n      <td>50 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_halberd",
+            "name": "Halberd",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 10,
+              "damageType": "slashing"
+            },
+            "properties": [
+              {
+                "kind": "heavy"
+              },
+              {
+                "kind": "reach"
+              },
+              {
+                "kind": "two_handed"
+              }
+            ],
+            "masteryUnitId": "mastery_cleave",
+            "weightPounds": 6,
+            "costGp": 20,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:289-296"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Halberd</td>\n      <td>1d10 Slashing</td>\n      <td>Heavy, Reach, Two-Handed</td>\n      <td>Cleave</td>\n      <td>6 lb.</td>\n      <td>20 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_lance",
+            "name": "Lance",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 10,
+              "damageType": "piercing"
+            },
+            "properties": [
+              {
+                "kind": "heavy"
+              },
+              {
+                "kind": "reach"
+              },
+              {
+                "kind": "two_handed",
+                "unless": "mounted"
+              }
+            ],
+            "masteryUnitId": "mastery_topple",
+            "weightPounds": 6,
+            "costGp": 10,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:297-304"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Lance</td>\n      <td>1d10 Piercing</td>\n      <td>Heavy, Reach, Two-Handed (unless mounted)</td>\n      <td>Topple</td>\n      <td>6 lb.</td>\n      <td>10 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_maul",
+            "name": "Maul",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 2,
+              "dieSize": 6,
+              "damageType": "bludgeoning"
+            },
+            "properties": [
+              {
+                "kind": "heavy"
+              },
+              {
+                "kind": "two_handed"
+              }
+            ],
+            "masteryUnitId": "mastery_topple",
+            "weightPounds": 10,
+            "costGp": 10,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:313-320"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Maul</td>\n      <td>2d6 Bludgeoning</td>\n      <td>Heavy, Two-Handed</td>\n      <td>Topple</td>\n      <td>10 lb.</td>\n      <td>10 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_pike",
+            "name": "Pike",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 10,
+              "damageType": "piercing"
+            },
+            "properties": [
+              {
+                "kind": "heavy"
+              },
+              {
+                "kind": "reach"
+              },
+              {
+                "kind": "two_handed"
+              }
+            ],
+            "masteryUnitId": "mastery_push",
+            "weightPounds": 18,
+            "costGp": 5,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:329-336"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Pike</td>\n      <td>1d10 Piercing</td>\n      <td>Heavy, Reach, Two-Handed</td>\n      <td>Push</td>\n      <td>18 lb.</td>\n      <td>5 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_scimitar",
+            "name": "Scimitar",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "melee",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 6,
+              "damageType": "slashing"
+            },
+            "properties": [
+              {
+                "kind": "finesse"
+              },
+              {
+                "kind": "light"
+              }
+            ],
+            "masteryUnitId": "mastery_nick",
+            "weightPounds": 3,
+            "costGp": 25,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:345-352"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Scimitar</td>\n      <td>1d6 Slashing</td>\n      <td>Finesse, Light</td>\n      <td>Nick</td>\n      <td>3 lb.</td>\n      <td>25 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_hand_crossbow",
+            "name": "Hand Crossbow",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "ranged",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 6,
+              "damageType": "piercing"
+            },
+            "properties": [
+              {
+                "kind": "ammunition",
+                "range": {
+                  "normal": 30,
+                  "long": 120
+                },
+                "ammunition": "bolt"
+              },
+              {
+                "kind": "light"
+              },
+              {
+                "kind": "loading"
+              }
+            ],
+            "masteryUnitId": "mastery_vex",
+            "weightPounds": 3,
+            "costGp": 75,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:404-411"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Hand Crossbow</td>\n      <td>1d6 Piercing</td>\n      <td>Ammunition (Range 30/120; Bolt), Light, Loading</td>\n      <td>Vex</td>\n      <td>3 lb.</td>\n      <td>75 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_heavy_crossbow",
+            "name": "Heavy Crossbow",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "ranged",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 10,
+              "damageType": "piercing"
+            },
+            "properties": [
+              {
+                "kind": "ammunition",
+                "range": {
+                  "normal": 100,
+                  "long": 400
+                },
+                "ammunition": "bolt"
+              },
+              {
+                "kind": "heavy"
+              },
+              {
+                "kind": "loading"
+              },
+              {
+                "kind": "two_handed"
+              }
+            ],
+            "masteryUnitId": "mastery_push",
+            "weightPounds": 18,
+            "costGp": 50,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:412-419"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Heavy Crossbow</td>\n      <td>1d10 Piercing</td>\n      <td>Ammunition (Range 100/400; Bolt), Heavy, Loading, Two-Handed</td>\n      <td>Push</td>\n      <td>18 lb.</td>\n      <td>50 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_longbow",
+            "name": "Longbow",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "ranged",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 8,
+              "damageType": "piercing"
+            },
+            "properties": [
+              {
+                "kind": "ammunition",
+                "range": {
+                  "normal": 150,
+                  "long": 600
+                },
+                "ammunition": "arrow"
+              },
+              {
+                "kind": "heavy"
+              },
+              {
+                "kind": "two_handed"
+              }
+            ],
+            "masteryUnitId": "mastery_slow",
+            "weightPounds": 2,
+            "costGp": 50,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:420-427"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Longbow</td>\n      <td>1d8 Piercing</td>\n      <td>Ammunition (Range 150/600; Arrow), Heavy, Two-Handed</td>\n      <td>Slow</td>\n      <td>2 lb.</td>\n      <td>50 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_musket",
+            "name": "Musket",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "ranged",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 12,
+              "damageType": "piercing"
+            },
+            "properties": [
+              {
+                "kind": "ammunition",
+                "range": {
+                  "normal": 40,
+                  "long": 120
+                },
+                "ammunition": "bullet"
+              },
+              {
+                "kind": "loading"
+              },
+              {
+                "kind": "two_handed"
+              }
+            ],
+            "masteryUnitId": "mastery_slow",
+            "weightPounds": 10,
+            "costGp": 500,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:428-435"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Musket</td>\n      <td>1d12 Piercing</td>\n      <td>Ammunition (Range 40/120; Bullet), Loading, Two-Handed</td>\n      <td>Slow</td>\n      <td>10 lb.</td>\n      <td>500 GP</td>\n    </tr>"
+          },
+          {
+            "id": "weapon_pistol",
+            "name": "Pistol",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "ranged",
+            "damage": {
+              "kind": "dice",
+              "dice": 1,
+              "dieSize": 10,
+              "damageType": "piercing"
+            },
+            "properties": [
+              {
+                "kind": "ammunition",
+                "range": {
+                  "normal": 30,
+                  "long": 90
+                },
+                "ammunition": "bullet"
+              },
+              {
+                "kind": "loading"
+              }
+            ],
+            "masteryUnitId": "mastery_vex",
+            "weightPounds": 3,
+            "costGp": 250,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:436-443"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Pistol</td>\n      <td>1d10 Piercing</td>\n      <td>Ammunition (Range 30/90; Bullet), Loading</td>\n      <td>Vex</td>\n      <td>3 lb.</td>\n      <td>250 GP</td>\n    </tr>"
+          },
+          {
             "id": "potion_of_healing",
             "name": "Potion of Healing",
             "kind": "magic_item",

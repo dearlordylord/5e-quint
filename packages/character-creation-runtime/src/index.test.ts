@@ -1228,26 +1228,31 @@ describe("character creation hole discovery", () => {
       throw new Error("Expected the Fighter Weapon Mastery choice hole.");
     }
     expect(supportedHoleOptionIds(weaponMasteryHole)).toEqual(
-      expect.arrayContaining(["weapon_greataxe", "weapon_quarterstaff"]),
+      expect.arrayContaining([
+        "weapon_greataxe",
+        "weapon_quarterstaff",
+        "weapon_greatclub",
+        "weapon_trident",
+        "weapon_war_pick",
+        "weapon_battleaxe",
+        "weapon_warhammer",
+        "weapon_javelin",
+        "weapon_greatsword",
+        "weapon_shortsword",
+        "weapon_longbow",
+      ]),
     );
-    expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
-      "weapon_greatclub",
-    );
-    expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
-      "weapon_trident",
-    );
-    expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
-      "weapon_war_pick",
-    );
-    expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
-      "weapon_battleaxe",
-    );
-    expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
-      "weapon_warhammer",
-    );
-    expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
-      "weapon_javelin",
-    );
+    for (const nickWeaponUnitId of [
+      "weapon_dagger",
+      "weapon_light_hammer",
+      "weapon_scimitar",
+      "weapon_sickle",
+    ]) {
+      expect(optionIds(weaponMasteryHole)).toContain(nickWeaponUnitId);
+      expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
+        nickWeaponUnitId,
+      );
+    }
     expect(
       holeById(
         holes,

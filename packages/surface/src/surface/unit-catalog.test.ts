@@ -2920,7 +2920,7 @@ describe("SRD Unit catalog boundary", () => {
       unitCatalog: result.catalog,
     });
 
-    expect(weaponRoots).toHaveLength(24);
+    expect(weaponRoots).toHaveLength(37);
     expect(
       graph.resolved.map(({ weapon, mastery }) => ({
         weaponUnitId: weapon.id,
@@ -2954,6 +2954,19 @@ describe("SRD Unit catalog boundary", () => {
       { weaponUnitId: "weapon_war_pick", masteryUnitId: "mastery_sap" },
       { weaponUnitId: "weapon_battleaxe", masteryUnitId: "mastery_topple" },
       { weaponUnitId: "weapon_warhammer", masteryUnitId: "mastery_push" },
+      { weaponUnitId: "weapon_light_hammer", masteryUnitId: "mastery_nick" },
+      { weaponUnitId: "weapon_glaive", masteryUnitId: "mastery_graze" },
+      { weaponUnitId: "weapon_greatsword", masteryUnitId: "mastery_graze" },
+      { weaponUnitId: "weapon_halberd", masteryUnitId: "mastery_cleave" },
+      { weaponUnitId: "weapon_lance", masteryUnitId: "mastery_topple" },
+      { weaponUnitId: "weapon_maul", masteryUnitId: "mastery_topple" },
+      { weaponUnitId: "weapon_pike", masteryUnitId: "mastery_push" },
+      { weaponUnitId: "weapon_scimitar", masteryUnitId: "mastery_nick" },
+      { weaponUnitId: "weapon_hand_crossbow", masteryUnitId: "mastery_vex" },
+      { weaponUnitId: "weapon_heavy_crossbow", masteryUnitId: "mastery_push" },
+      { weaponUnitId: "weapon_longbow", masteryUnitId: "mastery_slow" },
+      { weaponUnitId: "weapon_musket", masteryUnitId: "mastery_slow" },
+      { weaponUnitId: "weapon_pistol", masteryUnitId: "mastery_vex" },
     ]);
     expect(graph.issues).toEqual([]);
   });
