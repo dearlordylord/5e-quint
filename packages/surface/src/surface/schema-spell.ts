@@ -5817,6 +5817,11 @@ const StatBlockPrintedOrRolledDamageAmountSchema = Schema.Union([
   }),
 ]);
 
+/** A Life Drain: the hit's damage taken comes off the creature's maximum. */
+const StatBlockHitPointMaximumDecreaseEffectSchema = Schema.Struct({
+  kind: Schema.Literal("decrease_hit_point_maximum_by_damage_taken"),
+});
+
 const CreatureAttackEffectAtomSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("damage"),
@@ -5843,6 +5848,7 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
     condition: ConditionSchema,
     maxCreatureSize: SizeSchema,
   }),
+  StatBlockHitPointMaximumDecreaseEffectSchema,
   EffectAtomSchema,
 ]);
 
@@ -6169,6 +6175,7 @@ const AuthoredProcedureEffectAtomSchema = Schema.Union([
     condition: ConditionSchema,
     maxCreatureSize: SizeSchema,
   }),
+  StatBlockHitPointMaximumDecreaseEffectSchema,
 ]);
 
 const AuthoredSaveSuccessOutcomeSchema = Schema.Union([

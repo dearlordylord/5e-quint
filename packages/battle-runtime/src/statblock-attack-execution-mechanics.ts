@@ -11,6 +11,10 @@ import {
   supportedStatBlockAttackHitConditionRiderEffect,
   supportedStatBlockAttackHitConditionRiders,
 } from "./statblock-attack-hit-condition-support.ts";
+import {
+  statBlockAttackHitEffectIsHitPointMaximumDecrease,
+  supportedStatBlockAttackHitPointMaximumDecreases,
+} from "./statblock-attack-hit-point-maximum-support.ts";
 
 export type StatBlockAttackMechanicsSupportIssue =
   | {
@@ -33,7 +37,18 @@ export function statBlockProcedureEffectIsSupported(
 ): boolean {
   return (
     statBlockAttackDamageEffectIsSupported(effect) ||
-    supportedStatBlockAttackHitConditionRiderEffect(effect) !== null
+    supportedStatBlockAttackHitConditionRiderEffect(effect) !== null ||
+    statBlockAttackHitEffectIsHitPointMaximumDecrease(effect)
+  );
+}
+
+/** The hit's riders after its damage: a size-gated condition or a drain. */
+function statBlockAttackHitRidersAreSupported(
+  attack: CreatureAttackRollMechanics,
+): boolean {
+  return (
+    supportedStatBlockAttackHitConditionRiders(attack) !== null &&
+    supportedStatBlockAttackHitPointMaximumDecreases(attack) !== null
   );
 }
 
@@ -58,7 +73,7 @@ export function statBlockAttackMechanicsSupport(
     attack.multiattackCount === undefined &&
     attack.attackBonus.kind === "literal" &&
     supportedStatBlockAttackDamage(attack) !== null &&
-    supportedStatBlockAttackHitConditionRiders(attack) !== null &&
+    statBlockAttackHitRidersAreSupported(attack) &&
     ((attack.attackType === "melee" && attack.reachFeet !== undefined) ||
       (attack.attackType === "ranged" && attack.rangeFeet !== undefined));
   if (!mechanicsSupported) issues.push({ kind: "unsupportedMechanics" });

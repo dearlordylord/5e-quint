@@ -196,11 +196,15 @@ export const SpellSavingThrowRollModeRuleSchema = Schema.Union([
   }),
 ]);
 
+const HitPointMaximumDecreaseSchema = Schema.Struct({
+  amount: Schema.Literal("damageTaken"),
+  floor: Schema.Literals(HIT_POINT_MAXIMUM_DECREASE_FLOORS),
+});
+
 export const SpellFailedSavePostDamageRiderSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("hitPointMaximumDecrease"),
-    amount: Schema.Literal("damageTaken"),
-    floor: Schema.Literals(HIT_POINT_MAXIMUM_DECREASE_FLOORS),
+    ...HitPointMaximumDecreaseSchema.fields,
   }),
   Schema.Struct({
     kind: Schema.Literal("nextAttackRollByTarget"),
@@ -374,6 +378,7 @@ const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   conditionRider: Schema.optionalKey(
     StatBlockAttackHitTargetSizeConditionRiderSchema,
   ),
+  hitPointMaximumDecrease: Schema.optionalKey(HitPointMaximumDecreaseSchema),
 });
 
 const SelectedStatBlockAttackRollCommonFields = {

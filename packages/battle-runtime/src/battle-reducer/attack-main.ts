@@ -291,6 +291,7 @@ import {
   resolveCunningStrikeAfterAttackDamage,
 } from "./cunning-strike.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
+import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
 import type {
   BrutalStrikeEligibleAttack,
   BrutalStrikeSelection,
@@ -3052,6 +3053,7 @@ function resolveSelectedAttackBeforeDamage<
         targetId: target.combatantId,
         damageAmount: toDamageAmount(reducedFixedDamageAmount),
         deathFailuresAtZeroHp: critical ? 2 : 1,
+        hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
         damageDisposition: fillSet.damageDisposition,
         attackDamageRiders: [],
         concentrationSavingThrow: primaryConcentrationSavingThrow,
@@ -3627,6 +3629,7 @@ function resolveSelectedAttackBeforeDamage<
         targetId: target.combatantId,
         damageAmount: toDamageAmount(reducedDamageAmount),
         deathFailuresAtZeroHp: critical ? 2 : 1,
+        hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
         damageDisposition: fillSet.damageDisposition,
         attackDamageRiders: hitDamageRiders,
         weaponDamageDiceRollChoice: selectedDamageDiceChoice ?? undefined,

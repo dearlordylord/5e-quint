@@ -1216,6 +1216,8 @@ export type AttackDamageApplication = {
   readonly deathFailuresAtZeroHp: 1 | 2;
   readonly damageDisposition: BattleAttackDamageDisposition;
   readonly attackDamageRiders: readonly AttackDamageRider[];
+  /** The hit's damage also drains the target's maximum (Life Drain). */
+  readonly hitPointMaximumDecrease?: HitPointMaximumDecrease | undefined;
   readonly weaponDamageDiceRollChoice?:
     | WeaponDamageDiceRollChoiceFill
     | undefined;
@@ -1239,6 +1241,10 @@ export function attackHitPointDamageApplication(
     state: input.state,
     target,
     damageAmount: Number(input.damageAmount),
+    ...optionalProperty(
+      "hitPointMaximumDecrease",
+      input.hitPointMaximumDecrease,
+    ),
     deathFailuresAtZeroHp: input.deathFailuresAtZeroHp,
     damageDisposition: input.damageDisposition,
     damageSourceId: input.attackerId,
