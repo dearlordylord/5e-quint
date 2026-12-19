@@ -21,6 +21,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { FRENZY_DAMAGE_TYPE_HOLE_ID } from "./battle-runtime-protocol.ts";
+import { isSpellEmanationTargetDamageTypeHoleId } from "./spell-emanation-target-damage.ts";
 import {
   damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeEntriesToMap,
@@ -162,6 +163,7 @@ export function attackFillsForAttackHitReplay(
       fill.kind === "weaponDropPosition" ||
       fill === acceptedMasteryReplacement ||
       (fill.kind === "damageTypeChoice" &&
-        fill.holeId === FRENZY_DAMAGE_TYPE_HOLE_ID),
+        (fill.holeId === FRENZY_DAMAGE_TYPE_HOLE_ID ||
+          isSpellEmanationTargetDamageTypeHoleId(fill.holeId))),
   );
 }

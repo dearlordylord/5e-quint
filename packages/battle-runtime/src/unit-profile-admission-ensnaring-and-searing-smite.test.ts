@@ -591,6 +591,18 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       afterWeaponDamage.state,
       spellTargetId,
     );
+    // The burning names the turn Searing Smite was cast on: with its
+    // procedure, the casting its later rolls' modifier record reads.
+    expect(burnedTarget.activeEffects).toContainEqual(
+      expect.objectContaining({
+        kind: "spellTurnStartDamageAndSave",
+        sourceCombatantId: spellCasterId,
+        castOn: {
+          actorId: spellCasterId,
+          round: afterWeaponDamage.state.initiative.round,
+        },
+      }),
+    );
     const oneRoundBurning = {
       ...afterWeaponDamage.state,
       combatants: new Map(afterWeaponDamage.state.combatants).set(

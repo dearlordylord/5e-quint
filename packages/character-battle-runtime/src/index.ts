@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 import {
   ownedItemChargePoolDefinition,
   ownedConsumableHealingDefinition,
@@ -65,10 +66,10 @@ import {
 import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
 import {
   CONDITIONS,
+  Hp,
   abilityModifier,
   resourceCount,
   type Condition,
-  type Hp,
   type ResourceCount,
   type SpellSlotLevel,
 } from "@dnd/shared/types";
@@ -751,6 +752,18 @@ function settleBattleCombatantIntoCharacterSheet<
   }
   const sheet: CharacterSheet<History> = {
     ...input.sheet,
+    // A drain in battle lowers the maximum until the sheet restores it (a
+    // Long Rest's "If your Hit Point maximum was reduced, it returns to
+    // normal"). A drain can eat into a battle increase (Aid) beyond the
+    // sheet's maximum; once that increase ends the creature is dead, and the
+    // sheet keeps only what its own maximum held.
+    hitPointMaximumReduction: Hp(
+      Number(input.sheet.hitPointMaximumReduction) +
+        Math.min(
+          Number(input.combatant.hitPointMaximumReduction),
+          Number(input.combatant.maxHp),
+        ),
+    ),
     hitPoints: hitPoints.success,
     conditions: characterSheetConditionsFromBattle(input.combatant),
     resourceExpenditures: resourceExpenditures.success,

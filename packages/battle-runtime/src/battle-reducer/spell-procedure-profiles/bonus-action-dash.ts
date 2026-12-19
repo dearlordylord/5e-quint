@@ -95,7 +95,8 @@ type GrantedAlternateActionCostInvocation = Extract<
 
 const SpellDashBonusActionEffectSchema = Schema.Struct({
   ...BattleEffectOccurrenceTemplateSchemaFields,
-  kind: Schema.Literal("spellDashBonusAction"),
+  kind: Schema.Literal("spellBonusActionStandardAction"),
+  action: Schema.Literal("dash"),
   sourceCombatantId: CombatantId,
   expiresAt: ConcentrationBattleActiveEffectExpirationSchema,
 });
@@ -507,7 +508,8 @@ function admitGrantedAlternateActionCost(
   facts: GrantedAlternateActionCostMechanicsFacts,
 ): readonly GrantedAlternateActionCostInvocation[] {
   const activeEffect: GrantedAlternateActionCostInvocation["activeEffect"] = {
-    kind: "spellDashBonusAction",
+    kind: "spellBonusActionStandardAction",
+    action: "dash",
     sourceCombatantId: ctx.actor.combatantId,
     expiresAt: {
       kind: "concentration",

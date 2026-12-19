@@ -148,7 +148,10 @@ export function characterSheetNormalHitPointMaximum(input: {
 }
 
 export function characterSheetHitPointMaximum(input: {
-  readonly sheet: Pick<CharacterSheet, "hitPointMaximumReduction"> & {
+  readonly sheet: Pick<
+    CharacterSheet,
+    "hitPointMaximumReduction" | "hitPoints"
+  > & {
     readonly build: CharacterBuildProjection;
   };
   readonly unitLibrary: UnitCatalog;
@@ -160,7 +163,10 @@ export function characterSheetHitPointMaximum(input: {
 }
 
 export function characterSheetHitPointMaximumProjection(input: {
-  readonly sheet: Pick<CharacterSheet, "hitPointMaximumReduction"> & {
+  readonly sheet: Pick<
+    CharacterSheet,
+    "hitPointMaximumReduction" | "hitPoints"
+  > & {
     readonly build: CharacterBuildProjection;
   };
   readonly unitLibrary: UnitCatalog;
@@ -183,7 +189,10 @@ export function characterSheetHitPointMaximumProjection(input: {
  * characterSheetHitPointMaximumProjection's presentation-only failure.
  */
 export function characterSheetHitPointMaximumProjectionWithIssues(input: {
-  readonly sheet: Pick<CharacterSheet, "hitPointMaximumReduction"> & {
+  readonly sheet: Pick<
+    CharacterSheet,
+    "hitPointMaximumReduction" | "hitPoints"
+  > & {
     readonly build: CharacterBuildProjection;
   };
   readonly unitLibrary: UnitCatalog;
@@ -203,6 +212,9 @@ export function characterSheetHitPointMaximumProjectionWithIssues(input: {
   const effectiveHitPointMaximum = characterSheetEffectiveHitPointMaximum({
     normalMaximum: normalHitPointMaximum.success,
     hitPointMaximumReduction: input.sheet.hitPointMaximumReduction,
+    dead:
+      input.sheet.hitPoints.tag === "zero" &&
+      input.sheet.hitPoints.lifecycle.tag === "dead",
   });
   if (Result.isFailure(effectiveHitPointMaximum)) {
     return Result.fail(effectiveHitPointMaximum.failure);
@@ -240,7 +252,11 @@ export function characterSheetHitPointsCurrentHp(
 export function characterSheetHitPointCapacity(
   input: Pick<
     CharacterSheetInput<SheetBuildHistory>,
-    "build" | "unitLibrary" | "currentHp" | "hitPointMaximumReduction"
+    | "build"
+    | "unitLibrary"
+    | "currentHp"
+    | "hitPointMaximumReduction"
+    | "zeroHpLifecycle"
   >,
 ): Result.Result<
   { readonly currentHp: HpType; readonly hitPointMaximum: HpType },
@@ -253,6 +269,7 @@ export function characterSheetHitPointCapacity(
   const hitPointMaximum = characterSheetEffectiveHitPointMaximum({
     normalMaximum: normalMaximum.success,
     hitPointMaximumReduction: input.hitPointMaximumReduction,
+    dead: input.zeroHpLifecycle?.tag === "dead",
   });
   /* v8 ignore next -- @preserve -- Malformed retained HP state: maximum reduction must remain below the build-derived normal maximum. */
   if (Result.isFailure(hitPointMaximum))
@@ -442,20 +459,29 @@ function characterSheetBuildNormalHitPointMaximumWithIssues(input: {
   return Result.succeed(Hp(Number(hitPoints.success.maximum)));
 }
 
+// A drain can take a creature's maximum to 0, which kills it ("A creature
+// dies if its Hit Point maximum reaches 0"): only a dead character's sheet
+// keeps a maximum of 0, and its Hit Points can't rise above it.
 function characterSheetEffectiveHitPointMaximum(input: {
   readonly normalMaximum: HpType;
   readonly hitPointMaximumReduction: HpType;
+  readonly dead: boolean;
 }): Result.Result<HpType, CharacterSheetIssue> {
   /* v8 ignore start -- @preserve -- Malformed HP input: the normal maximum is nonpositive or its reduction leaves no positive effective maximum. */
   if (input.normalMaximum < Hp(1)) {
     return characterSheetIssue("Character Sheet maximum HP must be positive.");
   }
-  if (input.hitPointMaximumReduction >= input.normalMaximum) {
+  if (input.hitPointMaximumReduction > input.normalMaximum) {
+    return characterSheetIssue(
+      "Character Sheet Hit Point maximum reduction can't exceed the normal Hit Point maximum.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  if (input.hitPointMaximumReduction === input.normalMaximum && !input.dead) {
     return characterSheetIssue(
       "Character Sheet Hit Point maximum reduction must leave a positive Hit Point maximum.",
     );
   }
-  /* v8 ignore stop -- @preserve */
   return Result.succeed(
     Hp(Number(input.normalMaximum) - Number(input.hitPointMaximumReduction)),
   );

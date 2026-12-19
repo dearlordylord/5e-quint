@@ -753,7 +753,8 @@ describe("L19E deterministic Insect Plague area-hazard admission", () => {
       combatantId: effect.sourceCombatantId,
     };
     const collidingUnrelatedEffect = {
-      kind: "spellDashBonusAction" as const,
+      kind: "spellBonusActionStandardAction" as const,
+      action: "dash" as const,
       effectRef: effect.effectRef,
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,

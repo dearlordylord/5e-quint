@@ -135,6 +135,71 @@ const canonicalWeaponMasteries = [
     masteryUnitId: "mastery_vex",
     masteryProperty: "vex",
   },
+  {
+    weaponUnitId: "weapon_light_hammer",
+    masteryUnitId: "mastery_nick",
+    masteryProperty: "nick",
+  },
+  {
+    weaponUnitId: "weapon_glaive",
+    masteryUnitId: "mastery_graze",
+    masteryProperty: "graze",
+  },
+  {
+    weaponUnitId: "weapon_greatsword",
+    masteryUnitId: "mastery_graze",
+    masteryProperty: "graze",
+  },
+  {
+    weaponUnitId: "weapon_halberd",
+    masteryUnitId: "mastery_cleave",
+    masteryProperty: "cleave",
+  },
+  {
+    weaponUnitId: "weapon_lance",
+    masteryUnitId: "mastery_topple",
+    masteryProperty: "topple",
+  },
+  {
+    weaponUnitId: "weapon_maul",
+    masteryUnitId: "mastery_topple",
+    masteryProperty: "topple",
+  },
+  {
+    weaponUnitId: "weapon_pike",
+    masteryUnitId: "mastery_push",
+    masteryProperty: "push",
+  },
+  {
+    weaponUnitId: "weapon_scimitar",
+    masteryUnitId: "mastery_nick",
+    masteryProperty: "nick",
+  },
+  {
+    weaponUnitId: "weapon_hand_crossbow",
+    masteryUnitId: "mastery_vex",
+    masteryProperty: "vex",
+  },
+  {
+    weaponUnitId: "weapon_heavy_crossbow",
+    masteryUnitId: "mastery_push",
+    masteryProperty: "push",
+  },
+  {
+    weaponUnitId: "weapon_longbow",
+    masteryUnitId: "mastery_slow",
+    masteryProperty: "slow",
+  },
+  {
+    weaponUnitId: "weapon_musket",
+    masteryUnitId: "mastery_slow",
+    masteryProperty: "slow",
+  },
+  {
+    weaponUnitId: "weapon_pistol",
+    masteryUnitId: "mastery_vex",
+    masteryProperty: "vex",
+  },
 ] as const;
 
 const weaponMasteryReferencePath = {
@@ -232,7 +297,7 @@ describe("weapon definition admission", () => {
     expect(supported.sort(byWeapon)).toEqual(
       [...canonicalWeaponMasteries]
         .filter(({ masteryProperty }) =>
-          ["cleave", "push", "sap", "slow", "topple", "vex"].includes(
+          ["cleave", "graze", "push", "sap", "slow", "topple", "vex"].includes(
             masteryProperty,
           ),
         )
@@ -245,6 +310,8 @@ describe("weapon definition admission", () => {
     expect(unsupported.sort(byWeapon)).toEqual(
       [
         { weaponUnitId: "weapon_dagger", masteryUnitId: "mastery_nick" },
+        { weaponUnitId: "weapon_light_hammer", masteryUnitId: "mastery_nick" },
+        { weaponUnitId: "weapon_scimitar", masteryUnitId: "mastery_nick" },
         { weaponUnitId: "weapon_sickle", masteryUnitId: "mastery_nick" },
       ]
         .map((expected) => ({
@@ -277,6 +344,83 @@ describe("weapon definition admission", () => {
       },
     });
   });
+
+  test.each([
+    {
+      weaponUnitId: "weapon_greatsword",
+      usage: "melee",
+      damage: { kind: "dice", dice: 2, dieSize: 6, damageType: "slashing" },
+      properties: [{ kind: "heavy" }, { kind: "two_handed" }],
+      masteryProperty: "graze",
+    },
+    {
+      weaponUnitId: "weapon_lance",
+      usage: "melee",
+      damage: { kind: "dice", dice: 1, dieSize: 10, damageType: "piercing" },
+      properties: [
+        { kind: "heavy" },
+        { kind: "reach" },
+        { kind: "two_handed", unless: "mounted" },
+      ],
+      masteryProperty: "topple",
+    },
+    {
+      weaponUnitId: "weapon_longbow",
+      usage: "ranged",
+      damage: { kind: "dice", dice: 1, dieSize: 8, damageType: "piercing" },
+      properties: [
+        {
+          kind: "ammunition",
+          ammunition: "arrow",
+          range: { normal: 150, long: 600 },
+        },
+        { kind: "heavy" },
+        { kind: "two_handed" },
+      ],
+      masteryProperty: "slow",
+    },
+    {
+      weaponUnitId: "weapon_hand_crossbow",
+      usage: "ranged",
+      damage: { kind: "dice", dice: 1, dieSize: 6, damageType: "piercing" },
+      properties: [
+        {
+          kind: "ammunition",
+          ammunition: "bolt",
+          range: { normal: 30, long: 120 },
+        },
+        { kind: "light" },
+        { kind: "loading" },
+      ],
+      masteryProperty: "vex",
+    },
+    {
+      weaponUnitId: "weapon_pistol",
+      usage: "ranged",
+      damage: { kind: "dice", dice: 1, dieSize: 10, damageType: "piercing" },
+      properties: [
+        {
+          kind: "ammunition",
+          ammunition: "bullet",
+          range: { normal: 30, long: 90 },
+        },
+        { kind: "loading" },
+      ],
+      masteryProperty: "vex",
+    },
+  ] as const)(
+    "the published $weaponUnitId admits its SRD properties and mastery",
+    ({ weaponUnitId, usage, damage, properties, masteryProperty }) => {
+      const weapon = requireWeapon(weaponUnitId);
+      expect(
+        admitWeaponDefinition({ weapon, unitCatalog: unitLibrary }),
+      ).toMatchObject({
+        tag: "admitted",
+        masterySupport: "supported",
+        facts: { usage, damage, properties, masteryProperty },
+      });
+    },
+  );
 
   test("accumulates independent missing, wrong-kind and ambiguous rooted issues", () => {
     const canonicalWeapon = requireWeapon("weapon_longsword");

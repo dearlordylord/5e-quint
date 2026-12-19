@@ -735,6 +735,7 @@ describe("Surface trace interpreter", () => {
                       condition: "prone",
                       maxCreatureSize: "large",
                     },
+                    { kind: "decrease_hit_point_maximum_by_damage_taken" },
                     {
                       kind: "conditional_bonus_damage",
                       when: {
@@ -902,6 +903,9 @@ describe("Surface trace interpreter", () => {
     const fixedProne = requireNode(
       "apply_condition_if_target_size_at_most\nprone\ntarget size <= large",
     );
+    const fixedHitPointMaximumDecrease = requireNode(
+      "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= damage taken",
+    );
     const fixedRadiantBonus = requireNode(
       "conditional_bonus_damage\ntarget type: undead/construct\n2 radiant",
     );
@@ -922,6 +926,7 @@ describe("Surface trace interpreter", () => {
       fixedColdDamage,
       fixedDeferredThunder,
       fixedProne,
+      fixedHitPointMaximumDecrease,
       fixedRadiantBonus,
       fixedColdAdvantageBonus,
       fixedForceAdvantageBonus,
@@ -1018,6 +1023,12 @@ describe("Surface trace interpreter", () => {
         atomKind: "apply_condition_if_target_size_at_most",
         label:
           "apply_condition_if_target_size_at_most\nprone\ntarget size <= large",
+      },
+      {
+        category: "effect",
+        atomKind: "decrease_hit_point_maximum_by_damage_taken",
+        label:
+          "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= damage taken",
       },
       {
         category: "effect",

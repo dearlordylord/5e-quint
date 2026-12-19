@@ -357,7 +357,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   spellCreatedHeldObject: nonSpatialActiveEffectOccurrence,
   spellCreatureSizeChange: nonSpatialActiveEffectOccurrence,
   spellDamageReduction: nonSpatialActiveEffectOccurrence,
-  spellDashBonusAction: nonSpatialActiveEffectOccurrence,
+  spellBonusActionStandardAction: nonSpatialActiveEffectOccurrence,
   spellEndTargetState: nonSpatialActiveEffectOccurrence,
   spellGrantedActionResource: nonSpatialActiveEffectOccurrence,
   controlledVerticalSuspension: nonSpatialActiveEffectOccurrence,

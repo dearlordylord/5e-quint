@@ -1065,14 +1065,25 @@ table reports its members (A97).
 [Emanation movement cost](packages/battle-runtime/src/battle-reducer/movement-path.ts) ·
 [Emanation members](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts).
 
-## A95: Elemental Affinity's modifier goes on a cast's own damage rolls, after Transmuted Spell
+## A95: Elemental Affinity's modifier goes on any one damage roll of a casting, after Transmuted Spell
 
 **Assumption:** Elemental Affinity's Charisma modifier can be added to one
-damage roll that a spell's casting makes, when the spell deals the chosen damage
-type at that point. A Transmuted Spell that changes the spell's damage to the
-chosen type counts. A readied spell counts when it is released, since its
-damage roll is part of that casting. A lasting spell's damage rolls on later
-turns, such as Moonbeam's, don't get it.
+damage roll of a spell's casting, when the spell deals the chosen damage type
+at that point. A Transmuted Spell that changes the spell's damage to the
+chosen type counts. Any damage roll of the casting qualifies, including a
+lasting spell's rolls on later turns (Heat Metal's repeated damage, Acid
+Arrow's end-of-turn damage, each save damage roll of Cloudkill's area, and
+each exhalation Dragon's Breath grants, though the creature it touched
+exhales), but only one: once a roll of the casting takes
+the modifier, its other rolls don't offer it. A spell's damage added to a
+weapon attack's damage roll is a damage roll of that spell too (a smite's,
+Divine Favor's, Hex's, Conjure Minor Elementals' extra damage): one attack's
+damage roll may carry two castings' rolls, such as a smite's and Conjure Minor
+Elementals', each offering its own casting's modifier. A spell that makes the
+weapon attack (True Strike) doesn't take the modifier for the rolls of the
+other spells on it. A readied spell counts when it is released. Empowered Evocation's Intelligence modifier ("one damage roll of
+that spell") goes on the same rolls, its one use counted apart from Elemental
+Affinity's.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 6: Elemental
 Affinity": "when you cast a spell that deals damage of that type, you can add
@@ -1080,11 +1091,13 @@ your Charisma modifier to one damage roll of that spell." "Transmuted Spell":
 "When you cast a spell that deals a type of damage from the following list, you
 can spend 1 Sorcery Point to change that damage type to one of the other listed
 types". The rules don't say whether a type changed during the casting counts,
-or whether "when you cast" covers damage rolled on later turns. The model
-reads the casting's own rolls, with the damage type the spell then deals, and
-leaves later turns' rolls out.
+or whether "one damage roll of that spell" includes damage the spell rolls on
+later turns. The model reads "that spell" as the casting: any one of its damage
+rolls, on its casting turn or later, with the damage type the spell then deals.
 
-[Offered modifiers and their resolution](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts).
+[Offered modifiers and their resolution](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts);
+[each casting's use](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts);
+[a weapon attack's spell rolls](packages/battle-runtime/src/battle-reducer/attack-spell-damage-roll-ability-modifier.ts).
 
 ## A96: A turned creature moves as far as the table rules it can, then its turn ends
 
@@ -1172,3 +1185,61 @@ so the model ties the save to the hit alone (owner ruling).
 
 [Melee hit save](packages/battle-runtime/src/battle-reducer/emanation-aura-melee-hit-save.ts) ·
 [Hit uses](packages/battle-runtime/src/battle-reducer/attack-hit-uses.ts).
+
+## A104: A drain counts all the damage taken, and a character it kills keeps it
+
+**Assumption:** An effect that reduces a creature's Hit Point maximum "by an
+amount equal to the damage taken" (Harm's failed save) counts the damage the
+creature takes after Resistance and Vulnerability, including what Temporary
+Hit Points absorb (as in A72), and not capped at the Hit Points it had left.
+The damage applies first, so the Massive Damage and 0 Hit Points tests use the
+maximum before the drain. Hit Points above the new maximum drop to it. A
+drain's floor ("can't reduce ... below 1") is measured against the maximum
+when the drain applies, a Hit Point maximum increase such as Aid's included;
+if that increase later ends and the maximum reaches 0, the creature dies, and
+its sheet keeps no more reduction than its own maximum. A
+character whose maximum a drain takes to 0 dies, and its sheet keeps the
+whole reduction: its maximum stays 0, so a revival that returns it "with 1
+Hit Point" (Raise Dead) can't, until something removes the reduction.
+Reincarnate forms a new body, which starts without the old body's drain, so
+it clears the reduction.
+
+**Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Hit
+Point Maximum of 0": "A creature dies if its Hit Point maximum reaches 0.
+Certain effects drain life energy, reducing a creature's Hit Point maximum."
+`spells.md`, "Harm": "its Hit Point maximum is reduced by an amount equal to
+the Necrotic damage it took". The rules don't say whether damage Temporary
+Hit Points absorb is "damage taken" for a drain, whether a drain's floor
+counts a temporary increase (Aid: "Each target's Hit Point maximum and
+current Hit Points increase by 5 for the duration"), nor what a revival does
+for a creature whose maximum is 0. The sheet's reduction is the owner's ruling
+(2026-12-18); a dead creature is an object, so Greater Restoration can't
+reach it either. Reincarnate "forms a new body" for the soul; the owner ruled
+(2026-12-18) that what affected the old body doesn't carry over, so the drain
+goes and the new body's Hit Points stay with the table as before. Battle and
+the sheet don't model Resurrection or True Resurrection, so this note settles
+nothing for them; the owner's reading of True Resurrection is that it lifts
+what affected the creature's old body, the drain included.
+
+[Drain](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
+[Sheet maximum](packages/character-sheet-runtime/src/hit-points.ts) ·
+[Reincarnate](packages/character-sheet-runtime/src/restoration-death-spells.ts).
+## A103: A character makes Wild Resurgence's Spell Slot exchange only while it can act
+
+**Assumption:** In battle, Wild Resurgence's exchange (a Spell Slot for one
+use of Wild Shape) is offered on the character's own turn while it can act,
+as a change of weapon grip is (A65): not while it has the Incapacitated
+condition, which Unconscious includes. It is still offered while Command's Halt
+applies, since it is neither a move nor an action.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 5: Wild
+Resurgence": "Once on each of your turns, if you have no uses of Wild Shape
+left, you can give yourself one use by expending a spell slot (no action
+required)." `.references/srd-5.2.1/rules-glossary.md`, "Incapacitated
+[Condition]": "You can't take any action, Bonus Action, or Reaction." The
+exchange is none of those, so the condition doesn't name it, and the rules
+don't say whether a creature that can't act can still make a choice that
+needs no action. The model reads the exchange as a choice the character makes
+while active on its turn, the same reading as A65's change of grip.
+
+[Exchange](packages/battle-runtime/src/battle-reducer/spell-slot-feature-use-exchange.ts).

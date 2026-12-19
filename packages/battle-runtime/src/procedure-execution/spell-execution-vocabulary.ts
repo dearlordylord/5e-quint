@@ -133,7 +133,26 @@ export type SpellPostDamageRider =
       readonly expiresAt: "endOfCasterNextTurn";
     };
 
+/**
+ * The least Hit Point maximum a drain leaves: 1 where the effect says it
+ * can't reduce it below 1 (Harm), else 0, where the creature dies.
+ */
+export const HIT_POINT_MAXIMUM_DECREASE_FLOORS = [0, 1] as const;
+export type HitPointMaximumDecreaseFloor =
+  (typeof HIT_POINT_MAXIMUM_DECREASE_FLOORS)[number];
+
+/**
+ * A reduction of the Hit Point maximum by the damage the creature takes
+ * (SRD 5.2.1 spells.md, "Harm": "its Hit Point maximum is reduced by an
+ * amount equal to the Necrotic damage it took").
+ */
+export type HitPointMaximumDecrease = {
+  readonly amount: "damageTaken";
+  readonly floor: HitPointMaximumDecreaseFloor;
+};
+
 export type SpellFailedSavePostDamageRider =
+  | ({ readonly kind: "hitPointMaximumDecrease" } & HitPointMaximumDecrease)
   | {
       readonly kind: "nextAttackRollByTarget";
       readonly mode: "disadvantage";

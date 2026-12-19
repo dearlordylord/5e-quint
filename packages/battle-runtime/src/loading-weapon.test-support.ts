@@ -1,4 +1,5 @@
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import type { WeaponRecord } from "@dnd/surface/surface/types";
 import { movementFeet } from "@dnd/shared/types";
 import crossbowInput from "../../surface/content/weapon_light_crossbow.json";
 import { battleAmmunitionStock } from "./battle-ammunition.ts";
@@ -27,9 +28,25 @@ import { extraAttackBattleUnitRef } from "./unit-profile-admission-feature-fixtu
 export const firstCrossbow = battleObjectId("crossbow:first");
 export const secondCrossbow = battleObjectId("crossbow:second");
 
-export function crossbowBattle(bolts: number, hasSpare = false) {
+/** A published Loading weapon, its ammunition and the grip it is held with. */
+export type LoadingWeaponFixture = {
+  readonly weapon: WeaponRecord;
+  readonly ammunition: Parameters<typeof battleAmmunitionStock>[0];
+  readonly grip: "one_handed" | "two_handed";
+};
+
+function lightCrossbowFixture(): LoadingWeaponFixture {
   const crossbow = decodeUnitRecordSync(crossbowInput);
   if (crossbow.kind !== "weapon") throw new Error("Expected a weapon Unit.");
+  return { weapon: crossbow, ammunition: "bolt", grip: "two_handed" };
+}
+
+export function crossbowBattle(
+  bolts: number,
+  hasSpare = false,
+  fixture: LoadingWeaponFixture = lightCrossbowFixture(),
+) {
+  const crossbow = fixture.weapon;
   const attackWith = (itemId: typeof firstCrossbow) => ({
     kind: "weapon" as const,
     ...admitCharacterWeaponAttackExecutionWeapon(crossbow, itemId),
@@ -59,10 +76,10 @@ export function crossbowBattle(bolts: number, hasSpare = false) {
           weapon: {
             itemId: firstCrossbow,
             unitId: crossbow.id,
-            grip: "two_handed",
+            grip: fixture.grip,
           },
         },
-        ammunitionStocks: [battleAmmunitionStock("bolt", bolts)],
+        ammunitionStocks: [battleAmmunitionStock(fixture.ammunition, bolts)],
       }),
       statBlockCreatureInit({ initiative: 10 }),
     ],

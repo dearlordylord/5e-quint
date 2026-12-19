@@ -1,3 +1,4 @@
+import { Round } from "@dnd/shared/types";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleEffectExecutionRefForTest } from "./battle-runtime.test-support.ts";
@@ -803,6 +804,7 @@ describe("weapon-hosted reducer route call segments", () => {
       effectRef: battleEffectExecutionRefForTest("weapon-route-mark"),
       sourceProcedureRef: shillelaghAct.subject.procedureRef,
       sourceCombatantId: spellCasterId,
+      castOn: { actorId: spellCasterId, round: Round(1) },
       targetCombatantId: spellTargetId,
       transfer: { kind: "awaitingTargetDrop", retargetTiming: "sameTurn" },
       abilityCheckBehavior: { kind: "none" },

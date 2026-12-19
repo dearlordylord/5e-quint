@@ -1,4 +1,6 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
+import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { spellFillSetTargetSelection } from "./spells-resolve-fill-set.ts";
 import {
   admitSpellAreaOrigin,
@@ -100,7 +102,6 @@ import {
   heightenedSpellTargetChoiceHoleId,
   spellConditionChoiceHole,
   spellDamageByTypeForTarget,
-  spellDamageHole,
   heightenedSpellTargetChoiceHole,
   spellAbilityChoiceHole,
   spellObjectDamageByType,
@@ -112,7 +113,6 @@ import {
   spellTargetHole,
   spellTargetIsLegal,
   spellTargetListHole,
-  validateSpellDamageFill,
   validateSpellTargetList,
 } from "./spells-holes-fills.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
@@ -176,9 +176,9 @@ import {
 } from "./cantrip-damage-temporary-hit-points.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import {
-  spellDamageRollAbilityModifierOptions,
-  spellDamageRollAbilityModifierResolution,
-} from "./spell-damage-roll-ability-modifier.ts";
+  saveGatedDamageRollHole,
+  saveGatedDamageRollResolution,
+} from "./save-gated-damage-roll-options.ts";
 
 type SaveMetamagicSelectionHole =
   | ReturnType<typeof carefulSpellProtectedTargetsHole>
@@ -1194,66 +1194,6 @@ function applyAbilityD20TestRollModeSaveGateEffects(
   }
   return { ...state, combatants };
 }
-type SaveGatedDamageInvocation = Extract<
-  BattleExecutableSpellInvocation,
-  { readonly procedure: "saveGatedDamage" }
->;
-
-/**
- * The ability modifiers the caster's features can add to one of an area
- * save spell's damage rolls: Fireball's one roll, or either of Ice Storm's.
- */
-function saveGatedDamageRollAbilityModifierOptions(
-  caster: BattleCreatureState | undefined,
-  invocation: SaveGatedDamageInvocation,
-): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
-  return spellDamageRollAbilityModifierOptions(caster, [
-    invocation.damage.damageType,
-    ...invocation.additionalDamageComponents.map(
-      (component) => component.damageType,
-    ),
-  ]);
-}
-
-/** The area save spell's damage roll hole, with the modifiers it offers. */
-function saveGatedDamageRollHole(
-  caster: BattleCreatureState | undefined,
-  invocation: SaveGatedDamageInvocation,
-): ReturnType<typeof spellDamageHole> {
-  const hole = spellDamageHole(invocation);
-  const modifiers = saveGatedDamageRollAbilityModifierOptions(
-    caster,
-    invocation,
-  );
-  return modifiers === null
-    ? hole
-    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
-}
-
-/**
- * The area save spell's damage with the ability modifiers the caster added to
- * its damage rolls, or why the damage roll fill doesn't match its hole. The
- * one roll applies to every creature and object the spell damages.
- */
-function saveGatedDamageRollResolution(
-  caster: BattleCreatureState | undefined,
-  invocation: SaveGatedDamageInvocation,
-  damageRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
-):
-  | { readonly tag: "invalid"; readonly message: string }
-  | {
-      readonly tag: "resolved";
-      readonly invocation: SaveGatedDamageInvocation;
-    } {
-  return spellDamageRollAbilityModifierResolution({
-    offered:
-      saveGatedDamageRollAbilityModifierOptions(caster, invocation) ?? [],
-    damageRoll,
-    invocation,
-    validateRolledDamage: (rolledDamage) =>
-      validateSpellDamageFill(rolledDamage, invocation, false),
-  });
-}
 
 export function resolveSaveGateDamageSpellRelease(input: {
   readonly input: ActionSpellBattleResolutionInput;
@@ -2171,6 +2111,11 @@ export function resolveSaveGateDamageSpellAct(input: {
           damageDisposition: damageDispositionByTargetId.get(targetId),
           damageSourceId: input.actorId,
           spatialFacts: input.fillSet.targetSpatialFacts,
+          hitPointMaximumDecrease: failedSaveHitPointMaximumDecrease(
+            input.invocation,
+            failedTargets,
+            targetId,
+          ),
         },
       );
     },
@@ -4316,4 +4261,26 @@ function validatePersistentAreaSaveConditionTargets(input: {
     return null;
   }
   return "ground-area prone hazard Saving Throw outcomes must cover every table-supplied ground-area affected target.";
+}
+
+/**
+ * The drain a failed save adds to the target's damage: Harm's "On a failed
+ * save, it takes 14d6 Necrotic damage, and its Hit Point maximum is reduced
+ * by an amount equal to the Necrotic damage it took." A successful save
+ * deals "half as much damage only".
+ */
+function failedSaveHitPointMaximumDecrease(
+  invocation: Extract<
+    BattleExecutableSpellInvocation,
+    { readonly procedure: "saveGatedDamage" }
+  >,
+  failedTargetIds: readonly CombatantId[],
+  targetId: CombatantId,
+): HitPointMaximumDecrease | undefined {
+  const rider = invocation.failedSavePostDamageRiders.find(
+    (candidate) => candidate.kind === "hitPointMaximumDecrease",
+  );
+  return rider === undefined || !failedTargetIds.includes(targetId)
+    ? undefined
+    : rider;
 }

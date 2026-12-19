@@ -540,13 +540,12 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime",
         "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+      "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.",
       "selectedIdentity": {
         "owner": "battle-runtime deterministic Aura of Life admission owner",
         "reason": "Aura of Life support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
@@ -587,7 +586,7 @@
           "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-outside-battle-runtime-boundary",
+      "status": "closed-runtime-detached-table-adjudication",
       "strictTargetClosed": true,
       "unitId": "aura_of_life"
     },
@@ -1866,22 +1865,23 @@
         "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
       },
       "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime"
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must carry the Concentration aura, slot-scaled d8 damage, hit-time damage-type choice, creature-in-Emanation gate, enemy Difficult Terrain projection, and attack-hit rider timing. Table/spatial ownership must supply moving Emanation membership, enemy relation, and ground/movement facts without duplicating attack damage, terrain, or map state.",
+      "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Conjure Minor Elementals admission owner",
+        "reason": "Conjure Minor Elementals support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/conjure_minor_elementals.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "partial-battle-runtime",
           "catalogAdmissionState": "not-installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Conjure Minor Elementals",
@@ -1894,10 +1894,10 @@
             "lineStart": 4041,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "partial-battle-runtime",
           "catalogAdmissionState": "not-installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Conjure Minor Elementals",
@@ -1910,10 +1910,10 @@
             "lineStart": 10933,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-outside-battle-runtime-boundary",
+      "status": "closed-runtime-detached-table-adjudication",
       "strictTargetClosed": true,
       "unitId": "conjure_minor_elementals"
     },
@@ -1924,22 +1924,23 @@
         "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
       },
       "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime"
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must carry Concentration, moving Emanation identity, first-entry/end-turn trigger timing, once-per-turn per-creature save ledger, slot-scaled Force damage with half damage on success, and Bonus Action Disengage permission. Table/spatial ownership must supply Emanation movement/membership facts and avoid duplicating map or action-economy state inside the spell.",
+      "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Conjure Woodland Beings admission owner",
+        "reason": "Conjure Woodland Beings support is a spell-slot battle procedure with table-supplied area and trigger facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "partial-battle-runtime",
           "catalogAdmissionState": "not-installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Conjure Woodland Beings",
@@ -1952,10 +1953,10 @@
             "lineStart": 4046,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "partial-battle-runtime",
           "catalogAdmissionState": "not-installed",
           "category": "spell Unit pressure",
           "concept": "Ranger spell list Conjure Woodland Beings",
@@ -1968,10 +1969,10 @@
             "lineStart": 6750,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "closed-outside-battle-runtime-boundary",
+      "status": "closed-runtime-detached-table-adjudication",
       "strictTargetClosed": true,
       "unitId": "conjure_woodland_beings"
     },
@@ -8340,7 +8341,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "The object-target spell attack owner opens a damage roll hole but doesn't offer the modifier, and it rejects a fill that names one, until it offers it through the shared resolution helper.; Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper.; Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier.; Reaction spell damage resolves through reaction owners that don't yet offer the modifier.",
+      "reason": "A Glyph of Warding is inscribed outside the battle and its completed-inscription witness names neither the spell procedure nor the class Spellcasting it was cast through, so the battle can't read the spell facts a feature's filter needs; the other owners roll damage for a casting on its casting turn or later and each needs to read and record the casting's one use. Until they do, their rolls offer no modifier and reject a fill that names one.",
       "selectedIdentity": {
         "owner": "unit-feature.spell-damage-roll-ability-modifier",
         "reason": "Elemental Affinity is a class feature acquisition choice whose option is retained on the build. Deterministic battle tests decode the authored SRD Unit record and admit its chosen option's Resistance and damage roll modifier through the generic passive Resistance and spell damage roll modifier owners; the feature has no activation or invocation of its own to replay.",
@@ -10025,6 +10026,44 @@
       "catalogStatus": "installed",
       "claimTag": "profile-subset-supported",
       "closureKinds": [
+        "outside-battle-runtime"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "A Glyph of Warding is inscribed outside the battle and its completed-inscription witness names neither the spell procedure nor the class Spellcasting it was cast through, so the battle can't read the spell facts a feature's filter needs; the other owners roll damage for a casting on its casting turn or later and each needs to read and record the casting's one use. Until they do, their rolls offer no modifier and reject a fill that names one.",
+      "selectedIdentity": {
+        "owner": "unit-feature.spell-damage-roll-ability-modifier",
+        "reason": "Empowered Evocation is a level-10 Evoker class feature retained on the build. Deterministic Character Sheet and battle tests decode the authored SRD Unit record and admit its Wizard Evocation damage roll modifier through the generic spell damage roll modifier owner, and an SDK test reaches it through Wizard 8 to 10 advancement; the feature has no activation or invocation of its own to replay.",
+        "status": "not-applicable"
+      },
+      "sourceRecordPath": "packages/surface/content/wizard_empowered_evocation.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "subclass feature",
+          "concept": "Wizard Empowered Evocation",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:level-10:subclass-feature-grant:wizard_empowered_evocation",
+          "levelBand": "level-10",
+          "rowKind": "subclass-feature-grant",
+          "source": {
+            "lineEnd": 11539,
+            "lineStart": 11536,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-outside-battle-runtime-boundary",
+      "strictTargetClosed": true,
+      "unitId": "wizard_empowered_evocation"
+    },
+    {
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
         "follow-up-split"
       ],
       "collectionId": "srd-5.2.1",
@@ -10131,7 +10170,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 228,
+      "count": 227,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10358,7 +10397,6 @@
         "web",
         "wizard_ability_score_improvement_l4",
         "wizard_arcane_recovery",
-        "wizard_empowered_evocation",
         "wizard_memorize_spell",
         "wizard_potent_cantrip",
         "wizard_ritual_adept",
@@ -10366,7 +10404,7 @@
       ]
     },
     {
-      "count": 89,
+      "count": 92,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -10378,6 +10416,7 @@
         "arcane_lock",
         "arcanists_magic_aura",
         "augury",
+        "aura_of_life",
         "awaken",
         "calm_emotions",
         "charm_person",
@@ -10388,6 +10427,8 @@
         "comprehend_languages",
         "confusion",
         "conjure_elemental",
+        "conjure_minor_elementals",
+        "conjure_woodland_beings",
         "control_water",
         "creation",
         "darkness",
@@ -10462,11 +10503,10 @@
       ]
     },
     {
-      "count": 44,
+      "count": 42,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
-        "aura_of_life",
         "banishment",
         "beacon_of_hope",
         "bestow_curse",
@@ -10474,8 +10514,6 @@
         "call_lightning",
         "charm_monster",
         "compulsion",
-        "conjure_minor_elementals",
-        "conjure_woodland_beings",
         "contact_other_plane",
         "contagion",
         "continual_flame",
@@ -10509,7 +10547,8 @@
         "stinking_cloud",
         "stoneskin",
         "wall_of_fire",
-        "wind_wall"
+        "wind_wall",
+        "wizard_empowered_evocation"
       ]
     },
     {
@@ -10565,22 +10604,23 @@
   "metrics": {
     "productReadiness": {
       "denominator": 1095,
-      "numerator": 1093,
-      "percent": "99.8%",
+      "numerator": 1089,
+      "percent": "99.5%",
       "rowsByStatus": {
         "accepted": 674,
-        "accepted-no-battle-effect": 419,
-        "owner-evidence-required": 2
+        "accepted-no-battle-effect": 415,
+        "owner-evidence-required": 2,
+        "partial-battle-runtime": 4
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 148,
-      "numerator": 136,
+      "denominator": 149,
+      "numerator": 137,
       "percent": "91.9%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 148,
-      "numerator": 148,
+      "denominator": 149,
+      "numerator": 149,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -10595,8 +10635,8 @@
     },
     "strictRuntimeProfileSupport": {
       "denominator": 382,
-      "numerator": 228,
-      "percent": "59.7%"
+      "numerator": 227,
+      "percent": "59.4%"
     },
     "strictTargetClosure": {
       "denominator": 382,
@@ -17576,6 +17616,22 @@
               "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
               "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
             ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "A feature lets a character, once on each of its own turns and with no action, expend a Spell Slot to give itself one use of a feature that has no uses left"
+              }
+            ],
+            "profileId": "unit-feature.spell-slot-feature-use-exchange",
+            "profileKind": "resource",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+            ]
           }
         ],
         "unitId": "druid_wild_resurgence"
@@ -22070,17 +22126,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 293,
-      "numerator": 293,
+      "denominator": 295,
+      "numerator": 295,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 47,
+      "not-applicable": 49,
       "witness-present": 246
     },
     "rowsByStatus": {
-      "not-applicable": 47,
-      "not-required": 89,
+      "not-applicable": 49,
+      "not-required": 87,
       "witness-present": 246
     }
   },
@@ -24040,20 +24096,20 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
-      "profile-subset-supported": 65,
-      "supported-profile": 228,
-      "unsupported-profile": 89
+      "profile-subset-supported": 68,
+      "supported-profile": 227,
+      "unsupported-profile": 87
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 44,
-      "closed-runtime-detached-table-adjudication": 89,
-      "supported-profile": 228
+      "closed-outside-battle-runtime-boundary": 42,
+      "closed-runtime-detached-table-adjudication": 92,
+      "supported-profile": 227
     },
-    "nonSupportedFrontier": 154,
+    "nonSupportedFrontier": 155,
     "strictDenominator": 382
   }
 }

@@ -1,3 +1,4 @@
+import { Round } from "@dnd/shared/types";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L1D2-THAUMATURGY-BOOMING-VOICE thaumaturgy
@@ -402,6 +403,7 @@ function withHexCharismaDisadvantage(state: BattleState): BattleState {
     effectRef: battleEffectExecutionRefForTest("booming-voice-hex"),
     sourceProcedureRef: battleProcedureExecutionRefForTest(String("hex")),
     sourceCombatantId: goblinId,
+    castOn: { actorId: goblinId, round: Round(1) },
     targetCombatantId: fighterId,
     transfer: {
       kind: "awaitingTargetDrop",

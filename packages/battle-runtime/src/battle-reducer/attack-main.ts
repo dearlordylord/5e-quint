@@ -1,5 +1,8 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
-import type { AttackDamageGroupOperation } from "./attack-damage-die-floor-choice.ts";
+import {
+  attackSpellDamageRollAbilityModifiersIssue,
+  stateWithAttackSpellDamageRollAbilityModifierUses,
+} from "./attack-spell-damage-roll-ability-modifier.ts";
 import {
   isHeroicInspirationDamageFill,
   retainAcceptedHeroicInspirationDamageReroll,
@@ -8,6 +11,11 @@ import {
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
+import { SINGLE_ATTACK_KEY } from "./spell-emanation-target-damage.ts";
+import { hitDamageDecisions } from "./hit-damage-type-decisions.ts";
+
+// The attack a weapon's follow-up (Cleave's second target) makes in the act.
+const FOLLOW_UP_ATTACK_KEY = "follow-up";
 import {
   withMarkedAttackDamage,
   type SettleAttackDamage,
@@ -33,7 +41,7 @@ import {
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.THROWN_WEAPON_ATTACK
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze spell.invocation-conjure-minor-elementals-emanation-aura
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.action-surge-resource unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-ongoing-rage unit-feature.brutal-strike unit-feature.d20-test-feature-die unit-feature.first-attack-roll-reckless-advantage unit-feature.grappler unit-feature.hunters-prey unit-feature.open-hand-technique unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.reaction-roll-or-damage-reduction unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.stunning-strike unit-feature.weapon-damage-dice-roll-choice unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master unit-feature.zero-hit-point-replacement spell.creature-type-protection-and-charm spell.invocation-attack-roll-advantage-save spell.invocation-chained-attack-damage spell.invocation-damage-reduction spell.invocation-damage-save-or-attack spell.invocation-condition-save spell.hit-point-restoration spell.invocation-marked-damage-rider spell.invocation-roll-modifier spell.invocation-weapon-damage-rider spell.reaction-shield spell.readied-action-time-spell spell.scalar-buff
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
@@ -155,7 +163,6 @@ import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition
 import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 
 import {
-  activeMarkedDamageRiders,
   activeSpellWeaponDamageRiders,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
@@ -284,6 +291,7 @@ import {
   resolveCunningStrikeAfterAttackDamage,
 } from "./cunning-strike.ts";
 import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-condition-riders.ts";
+import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
 import type {
   BrutalStrikeEligibleAttack,
   BrutalStrikeSelection,
@@ -318,8 +326,10 @@ import {
   ATTACK_ROLL_HOLE_ID,
   ATTACK_TARGET_HOLE_ID,
 } from "./battle-runtime-protocol.ts";
-import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
-import { spellDamageRollOptionsUnsupportedIssue } from "./spell-damage-roll-ability-modifier.ts";
+import {
+  spellAttackRerollUnsupportedIssue,
+  spellDamageRerollUnsupportedIssue,
+} from "./spell-reroll-issues.ts";
 import type {
   AttackBattleResolutionInput,
   BattleAttackDamageDisposition,
@@ -353,7 +363,7 @@ import type {
   BattleShovePushOutcome,
   BattleSpellCastReactionFact,
   SpellAttackDamageComponent,
-  SpellMarkedDamageRider,
+  SpellTargetDamageRider,
   BattleState,
   BattleTargetSpatialFact,
   BattleUnitFeatureDecisionHole,
@@ -1853,7 +1863,7 @@ const NO_HIT_DAMAGE_OFFERS: HitDamageOffers = {
   weaponDamageDiceRollChoices: [],
   damageDieFloorChoices: [],
   spellWeaponDamageRiders: [],
-  spellMarkedDamageRiders: [],
+  spellTargetDamageRiders: [],
   damageSpellUses: [],
   hitEffectSpellUses: [],
 };
@@ -1880,36 +1890,19 @@ function hitDamageOffers<Attack extends BoundSupportedAttackActionOption>(
 ):
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | { readonly tag: "offers"; readonly offers: HitDamageOffers } {
-  const frenzyDamageType = frenzyDamageTypeDecision({
-    state: attackRolledState,
-    attackerId,
+  const decisions = hitDamageDecisions({
+    resolution: input,
     attack,
-    target: CREATURE_ATTACK_TARGET,
+    attackerId,
+    targetId: target.combatantId,
+    selectedFrenzyDamageType: fillSet.frenzyDamageTypeChoice?.value,
     grantedBy,
-    hitWithAttackRoll: hit,
-    selectedDamageType: fillSet.frenzyDamageTypeChoice?.value,
+    hit,
+    attackRolledState,
+    attackKey: SINGLE_ATTACK_KEY,
   });
-  if (frenzyDamageType.tag === "decisionRequired") {
-    return {
-      tag: "result",
-      result: needsHolesResult(attackRolledState, input.subject, [
-        frenzyDamageType.hole,
-      ]),
-    };
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (frenzyDamageType.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return {
-      tag: "result",
-      result: invalidResult(
-        input.state,
-        "invalidFill",
-        frenzyDamageType.message,
-      ),
-    };
-  }
-  /* v8 ignore stop -- @preserve */
+  if (decisions.tag === "result") return decisions;
+  const { frenzyDamageType, spellTargetDamageRiders } = decisions;
   if (!hit) return { tag: "offers", offers: NO_HIT_DAMAGE_OFFERS };
   return {
     tag: "offers",
@@ -1953,10 +1946,7 @@ function hitDamageOffers<Attack extends BoundSupportedAttackActionOption>(
         ),
         ...hostedSpellDamageAdditions,
       ],
-      spellMarkedDamageRiders: activeMarkedDamageRiders(
-        attackRolledState.combatants.get(attackerId),
-        target.combatantId,
-      ),
+      spellTargetDamageRiders,
       ...hitSpellUses({
         state: attackRolledState,
         subject: input.subject,
@@ -2003,7 +1993,7 @@ function fixedHitDamageByType(
       hit.attackRoll,
     ),
     attackDamageRiders: hit.damageRiders,
-    spellMarkedDamageRiders: hit.spellMarkedDamageRiders,
+    spellTargetDamageRiders: hit.spellTargetDamageRiders,
     spellWeaponDamageRiders: hit.spellWeaponDamageRiders,
   });
 }
@@ -2679,7 +2669,7 @@ function resolveSelectedAttackBeforeDamage<
     weaponDamageDiceRollChoices: eligibleDamageDiceChoiceUnitIds,
     damageDieFloorChoices: eligibleDamageDieFloorChoiceUnitIds,
     spellWeaponDamageRiders: settledSpellWeaponDamageRiders,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   } = settled;
   if (
     hit &&
@@ -2717,7 +2707,7 @@ function resolveSelectedAttackBeforeDamage<
           effectiveAttackRoll,
           eligibleDamageRiders,
           settledSpellWeaponDamageRiders,
-          spellMarkedDamageRiders,
+          spellTargetDamageRiders,
         ),
         continuation: {
           kind: "replay",
@@ -3063,6 +3053,7 @@ function resolveSelectedAttackBeforeDamage<
         targetId: target.combatantId,
         damageAmount: toDamageAmount(reducedFixedDamageAmount),
         deathFailuresAtZeroHp: critical ? 2 : 1,
+        hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
         damageDisposition: fillSet.damageDisposition,
         attackDamageRiders: [],
         concentrationSavingThrow: primaryConcentrationSavingThrow,
@@ -3175,7 +3166,7 @@ function resolveSelectedAttackBeforeDamage<
           effectiveAttackRoll,
           hitDamageRiders,
           spellWeaponDamageRiders,
-          spellMarkedDamageRiders,
+          spellTargetDamageRiders,
           ongoingFeatureDamageModifier(
             attackRolledState,
             attackRolledState.combatants.get(attackerId),
@@ -3183,6 +3174,7 @@ function resolveSelectedAttackBeforeDamage<
           ),
           hitWeaponDamageDiceRollChoices,
           eligibleDamageDieFloorChoiceUnitIds,
+          { tag: "offered", state: attackRolledState },
         ),
       ],
     );
@@ -3229,7 +3221,7 @@ function resolveSelectedAttackBeforeDamage<
       effectiveAttackRoll,
       hitDamageRiders,
       spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
       ongoingFeatureDamageModifier(
         attackRolledState,
         attackRolledState.combatants.get(attackerId),
@@ -3237,6 +3229,7 @@ function resolveSelectedAttackBeforeDamage<
       ),
       hitWeaponDamageDiceRollChoices,
       eligibleDamageDieFloorChoiceUnitIds,
+      { tag: "offered", state: attackRolledState },
     );
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (Result.isFailure(damageValidation)) {
@@ -3269,12 +3262,17 @@ function resolveSelectedAttackBeforeDamage<
         effectiveAttackRoll,
         hitDamageRiders,
         spellWeaponDamageRiders,
-        spellMarkedDamageRiders,
+        spellTargetDamageRiders,
       ],
       roll: fillSet.damageRoll,
     });
     if (heroicDamage.tag === "result") return heroicDamage.result;
-    const damageState = heroicDamage.state;
+    // The casting of each spell roll the damage took a modifier on uses it.
+    const damageState = stateWithAttackSpellDamageRollAbilityModifierUses(
+      heroicDamage.state,
+      damageValidation.success.components,
+      fillSet.damageRoll,
+    );
     const damageSource = attackRolledState.combatants.get(attackerId);
     const damageRollByType = attackDamageByTypeEntries(
       attackRolledState,
@@ -3287,7 +3285,7 @@ function resolveSelectedAttackBeforeDamage<
       effectiveAttackRoll,
       hitDamageRiders,
       spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
     );
     const expectedSourcePenaltyHole =
       sourceDamageRollPenaltyRollHoleForDamageRoll(
@@ -3631,6 +3629,7 @@ function resolveSelectedAttackBeforeDamage<
         targetId: target.combatantId,
         damageAmount: toDamageAmount(reducedDamageAmount),
         deathFailuresAtZeroHp: critical ? 2 : 1,
+        hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
         damageDisposition: fillSet.damageDisposition,
         attackDamageRiders: hitDamageRiders,
         weaponDamageDiceRollChoice: selectedDamageDiceChoice ?? undefined,
@@ -3769,13 +3768,13 @@ function resolveSelectedAttackBeforeDamage<
 function eligibleFixedHitDamage(input: {
   readonly baseDamage: readonly DamageAmountByTypeEntry[] | null;
   readonly attackDamageRiders: ReturnType<typeof eligibleAttackDamageRiders>;
-  readonly spellMarkedDamageRiders: ReturnType<typeof activeMarkedDamageRiders>;
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
   readonly spellWeaponDamageRiders: ReturnType<
     typeof activeSpellWeaponDamageRiders
   >;
 }): readonly DamageAmountByTypeEntry[] | null {
   return input.attackDamageRiders.length > 0 ||
-    input.spellMarkedDamageRiders.length > 0 ||
+    input.spellTargetDamageRiders.length > 0 ||
     input.spellWeaponDamageRiders.length > 0
     ? null
     : input.baseDamage;
@@ -6233,7 +6232,7 @@ type FollowUpAttackRiders = {
   readonly tag: "riders";
   readonly eligible: readonly OfferedAttackDamageRider[];
   readonly spellWeapon: readonly SpellAttackDamageComponent[];
-  readonly spellMarked: readonly SpellMarkedDamageRider[];
+  readonly spellTarget: readonly SpellTargetDamageRider[];
   /** The ongoing features' bonus to the damage, such as Rage Damage. */
   readonly ongoingDamageModifier: number;
 };
@@ -6283,7 +6282,7 @@ function resolveFollowUpAttackAfterRoll(
     input,
     procedure,
     prepared,
-    rolled: { ...rolled, state: afterHit.state },
+    rolled: { ...rolled, state: damageRoll.state },
     damage: damageRoll,
     shovePushesBeforeDamage: afterHit.shovePushes,
     ...optionalProperty(
@@ -6372,35 +6371,19 @@ function followUpAttackDamageRiders(
 ): FollowUpAttackRiders | Extract<FollowUpAttackOutcome, { tag: "result" }> {
   const attackerId = input.subject.actorId;
   const attacker = rolled.state.combatants.get(attackerId);
-  const frenzyDamageType = frenzyDamageTypeDecision({
-    state: rolled.state,
-    attackerId,
+  const decisions = hitDamageDecisions({
+    resolution: input,
     attack: prepared.attack,
-    target: CREATURE_ATTACK_TARGET,
+    attackerId,
+    targetId: prepared.secondTargetId,
+    selectedFrenzyDamageType: input.fillSet.frenzyDamageTypeChoice?.value,
     grantedBy: ADDITIONAL_WEAPON_ATTACK_GRANT,
-    hitWithAttackRoll: rolled.hit,
-    selectedDamageType: input.fillSet.frenzyDamageTypeChoice?.value,
+    hit: rolled.hit,
+    attackRolledState: rolled.state,
+    attackKey: FOLLOW_UP_ATTACK_KEY,
   });
-  if (frenzyDamageType.tag === "decisionRequired") {
-    return {
-      tag: "result",
-      result: needsHolesResult(rolled.state, input.subject, [
-        frenzyDamageType.hole,
-      ]),
-    };
-  }
-  /* v8 ignore start -- @preserve -- Malformed fill: a Frenzy damage-type choice is accepted only when this follow-up attack exposes that exact choice. */
-  if (frenzyDamageType.tag === "invalid") {
-    return {
-      tag: "result",
-      result: invalidResult(
-        input.state,
-        "invalidFill",
-        frenzyDamageType.message,
-      ),
-    };
-  }
-  /* v8 ignore stop -- @preserve */
+  if (decisions.tag === "result") return decisions;
+  const { frenzyDamageType, spellTargetDamageRiders } = decisions;
   return {
     tag: "riders",
     eligible: rolled.hit
@@ -6424,9 +6407,7 @@ function followUpAttackDamageRiders(
           ADDITIONAL_WEAPON_ATTACK_GRANT,
         )
       : [],
-    spellMarked: rolled.hit
-      ? activeMarkedDamageRiders(attacker, prepared.secondTargetId)
-      : [],
+    spellTarget: spellTargetDamageRiders,
     ongoingDamageModifier: ongoingFeatureDamageModifier(
       rolled.state,
       attacker,
@@ -6475,7 +6456,7 @@ function followUpAttackHitReactionWindow(
         prepared.attackRoll.attackRoll,
         riders.eligible,
         riders.spellWeapon,
-        riders.spellMarked,
+        riders.spellTarget,
       ),
       continuation: {
         kind: stage.procedure,
@@ -6719,6 +6700,8 @@ function resolveFollowUpAttackMiss(
 
 type FollowUpAttackDamageRolled = {
   readonly tag: "damage";
+  /** The state with the spell rolls' modifier uses recorded. */
+  readonly state: BattleState;
   readonly damageRoll: NonNullable<
     AdditionalWeaponAttackFamily["fills"]["damageRoll"]
   >;
@@ -6756,24 +6739,30 @@ function followUpAttackDamageRoll(
           attackRoll: prepared.attackRoll.attackRoll,
           attackDamageRiders: hitDamageRiders,
           spellWeaponDamageRiders: riders.spellWeapon,
-          spellMarkedDamageRiders: riders.spellMarked,
+          spellTargetDamageRiders: riders.spellTarget,
           ongoingDamageModifier: riders.ongoingDamageModifier,
           damageDieFloorChoiceProcedureRefs,
+          spellDamageRollAbilityModifierOffer: {
+            tag: "offered",
+            state: rolled.state,
+          },
         }),
       ]),
     };
   }
+  const components = attackDamageComponents(
+    prepared.attack,
+    rolled.critical,
+    prepared.attackRoll.attackRoll,
+    hitDamageRiders,
+    riders.spellWeapon,
+    riders.spellTarget,
+  );
   const issue = followUpAttackDamageRollIssue({
+    state: rolled.state,
     damageRoll,
     damageDieFloorChoiceProcedureRefs,
-    components: attackDamageComponents(
-      prepared.attack,
-      rolled.critical,
-      prepared.attackRoll.attackRoll,
-      hitDamageRiders,
-      riders.spellWeapon,
-      riders.spellMarked,
-    ),
+    components,
   });
   /* v8 ignore start -- @preserve -- Malformed fill: the damage roll must answer the damage hole this follow-up attack exposes. */
   if (issue !== null) {
@@ -6787,18 +6776,20 @@ function followUpAttackDamageRoll(
     ...stage,
     damageRoll,
     selectedRiders: hitDamageRiders,
+    components,
   });
 }
 
 /**
  * Whether a follow-up attack's damage roll answers its hole: its damage-die
- * floor choice is one the hole offered, and it carries no spell-damage
- * reroll.
+ * floor choice is one the hole offered, it carries no spell-damage reroll,
+ * and its modifiers on spell rolls are ones the rolls' castings can take.
  */
 function followUpAttackDamageRollIssue(input: {
+  readonly state: BattleState;
   readonly damageRoll: FollowUpAttackDamageRolled["damageRoll"];
   readonly damageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[];
-  readonly components: readonly AttackDamageGroupOperation[];
+  readonly components: ReturnType<typeof attackDamageComponents>;
 }): string | null {
   const floorIssue = validateAttackDamageDieFloorChoice(
     input.damageRoll,
@@ -6808,7 +6799,14 @@ function followUpAttackDamageRollIssue(input: {
   /* v8 ignore start -- @preserve -- Malformed fill: any damage-die floor selection must reference an eligible procedure attached to this follow-up attack's damage hole and select for each rolled die. */
   if (floorIssue !== null) return floorIssue;
   /* v8 ignore stop -- @preserve */
-  return spellDamageRollOptionsUnsupportedIssue(input.damageRoll);
+  return (
+    spellDamageRerollUnsupportedIssue(input.damageRoll) ??
+    attackSpellDamageRollAbilityModifiersIssue(
+      { tag: "offered", state: input.state },
+      input.components,
+      input.damageRoll,
+    )
+  );
 }
 
 /** A follow-up attack's damage roll as damage, after a source-side penalty. */
@@ -6817,6 +6815,8 @@ function followUpAttackDamageEvent(
     readonly riders: FollowUpAttackRiders;
     readonly damageRoll: FollowUpAttackDamageRolled["damageRoll"];
     readonly selectedRiders: readonly AttackDamageRider[];
+    /** The roll groups the damage roll was checked against. */
+    readonly components: ReturnType<typeof attackDamageComponents>;
   },
 ):
   | FollowUpAttackDamageRolled
@@ -6829,7 +6829,7 @@ function followUpAttackDamageEvent(
     attackRoll: prepared.attackRoll.attackRoll,
     attackDamageRiders: selectedRiders,
     spellWeaponDamageRiders: riders.spellWeapon,
-    spellMarkedDamageRiders: riders.spellMarked,
+    spellTargetDamageRiders: riders.spellTarget,
   });
   if (Result.isFailure(abilityModifierChoice)) {
     return {
@@ -6854,7 +6854,7 @@ function followUpAttackDamageEvent(
       prepared.attackRoll.attackRoll,
       selectedRiders,
       riders.spellWeapon,
-      riders.spellMarked,
+      riders.spellTarget,
     ),
   );
   const sourcePenalty = followUpAttackSourceDamageRollPenalty({
@@ -6886,6 +6886,12 @@ function followUpAttackDamageEvent(
   }
   return {
     tag: "damage",
+    // The casting of each spell roll the damage took a modifier on uses it.
+    state: stateWithAttackSpellDamageRollAbilityModifierUses(
+      rolled.state,
+      stage.components,
+      damageRoll,
+    ),
     damageRoll,
     selectedRiders,
     event: {

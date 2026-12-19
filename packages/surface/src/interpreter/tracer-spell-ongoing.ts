@@ -49,6 +49,12 @@ import {
 const authoredConditionalMechanicByKind = Match.discriminator("kind");
 const ongoingOperationEffectByKind = Match.discriminator("kind");
 
+function saveGateVisibilityLabel(
+  visibility: "caster_can_see" | undefined,
+): string {
+  return visibility === "caster_can_see" ? "\ntarget: caster can see" : "";
+}
+
 function authoredConditionalMechanicTraceNode(
   mechanic: AuthoredConditionalMechanic,
 ): Pick<TraceNode, "category" | "label"> {
@@ -879,6 +885,7 @@ export function traceOngoingOpEffect(
           ? attId
           : traceAttachment(eff.attachment, range, nodes, ids);
       const sgId = ids("sg");
+      const visibility = saveGateVisibilityLabel(eff.targetVisibility);
       const application =
         eff.saveApplication?.kind === "caster_may_force_target_save"
           ? "\napplication: caster may force target save"
@@ -887,7 +894,7 @@ export function traceOngoingOpEffect(
         id: sgId,
         category: "resolution",
         atomKind: "save_gate",
-        label: `save_gate\n${eff.ability.toUpperCase()} vs ${describeDc(eff.dc)}${application}`,
+        label: `save_gate\n${eff.ability.toUpperCase()} vs ${describeDc(eff.dc)}${application}${visibility}`,
       });
       edges.push({ from: hostId, to: sgId, relation: hostRelation });
       edges.push({ from: sgId, to: saveAttachmentId, relation: "attaches_to" });

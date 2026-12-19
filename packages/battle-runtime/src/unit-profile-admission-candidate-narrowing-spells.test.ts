@@ -1,3 +1,4 @@
+import { Round } from "@dnd/shared/types";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV84A fire_bolt
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV84B sorcerous_burst
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV59B starry_wisp
@@ -312,6 +313,7 @@ describe("QMBT15 Spell Unit admission candidate narrowing", () => {
         String(spellId("hunters_mark")),
       ),
       sourceCombatantId: spellCasterId,
+      castOn: { actorId: spellCasterId, round: Round(1) },
       targetCombatantId: spellTargetId,
       transfer: {
         kind: "awaitingTargetDrop",

@@ -4,6 +4,7 @@ import {
   unitId as authoredUnitId,
 } from "@dnd/shared/game-facts";
 import { deathSaveCount } from "@dnd/shared/types";
+import type { CharacterSheetDeadDeathSaves } from "./sheet-types.ts";
 import {
   finalizeCharacterDraft,
   unitChoiceSourceUnitId,
@@ -71,6 +72,12 @@ function saveCharacter(id: string, retainedBuild = buildFor("fighter", 1)) {
   );
   return requireSuccess(retainCharacterSheet({ sheet, unitLibrary }));
 }
+
+const LIVING_HIT_POINTS = {
+  tag: "positive",
+  currentHp: Hp(11),
+  tempHp: Hp(0),
+} as const;
 
 describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
   test("uses the canonical Stat Block catalog when rebuilding Wild Shape state", () => {
@@ -460,6 +467,7 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
       sheet: {
         build: invalidBuild,
         hitPointMaximumReduction: Hp(0),
+        hitPoints: LIVING_HIT_POINTS,
       },
       unitLibrary,
     });
@@ -481,6 +489,7 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
         sheet: {
           build: invalidBuild,
           hitPointMaximumReduction: Hp(0),
+          hitPoints: LIVING_HIT_POINTS,
         },
         unitLibrary,
       }),
@@ -494,7 +503,11 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
 
   test("reports structured HP projection success and effective-maximum failure", () => {
     const successful = characterSheetHitPointMaximumProjectionWithIssues({
-      sheet: { build, hitPointMaximumReduction: Hp(0) },
+      sheet: {
+        build,
+        hitPointMaximumReduction: Hp(0),
+        hitPoints: LIVING_HIT_POINTS,
+      },
       unitLibrary,
     });
     expect(Result.isSuccess(successful)).toBe(true);
@@ -507,7 +520,11 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
     }
 
     const invalidReduction = characterSheetHitPointMaximumProjectionWithIssues({
-      sheet: { build, hitPointMaximumReduction: Hp(11) },
+      sheet: {
+        build,
+        hitPointMaximumReduction: Hp(11),
+        hitPoints: LIVING_HIT_POINTS,
+      },
       unitLibrary,
     });
     expect(invalidReduction).toEqual(
@@ -519,10 +536,42 @@ describe("Character Sheet runtime / sheet lifecycle and stored parsing", () => {
     );
     expect(
       characterSheetHitPointMaximumProjection({
-        sheet: { build, hitPointMaximumReduction: Hp(11) },
+        sheet: {
+          build,
+          hitPointMaximumReduction: Hp(11),
+          hitPoints: LIVING_HIT_POINTS,
+        },
         unitLibrary,
       }),
     ).toEqual(invalidReduction);
+
+    // A drain that took the maximum to 0 killed the character: its sheet
+    // keeps the maximum of 0.
+    const drainedToDeath = characterSheetHitPointMaximumProjectionWithIssues({
+      sheet: {
+        build,
+        hitPointMaximumReduction: Hp(11),
+        hitPoints: {
+          tag: "zero",
+          tempHp: Hp(0),
+          lifecycle: {
+            tag: "dead",
+            deathSaves: {
+              successes: deathSaveCount(
+                0,
+              ) as CharacterSheetDeadDeathSaves["successes"],
+              failures: deathSaveCount(
+                3,
+              ) as CharacterSheetDeadDeathSaves["failures"],
+            },
+          },
+        },
+      },
+      unitLibrary,
+    });
+    expect(drainedToDeath).toMatchObject(
+      Result.succeed({ effectiveHitPointMaximum: 0 }),
+    );
   });
 
   test("restores recorded Gnomish Lineage facts through the public sheet parser", () => {

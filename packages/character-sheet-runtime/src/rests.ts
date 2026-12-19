@@ -75,7 +75,7 @@ import {
 } from "./healing-rest-benefit.ts";
 import {
   characterSheetCurrentHp,
-  characterSheetHitPointMaximum,
+  characterSheetNormalHitPointMaximum,
   characterSheetHitPoints,
 } from "./hit-points.ts";
 import {
@@ -587,11 +587,9 @@ function characterSheetLongRestHitPoints(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterSheet["hitPoints"], CharacterSheetIssue> {
-  const hitPointMaximum = characterSheetHitPointMaximum({
-    sheet: {
-      build: input.build,
-      hitPointMaximumReduction: Hp(0),
-    },
+  // "If your Hit Point maximum was reduced, it returns to normal."
+  const hitPointMaximum = characterSheetNormalHitPointMaximum({
+    sheet: { build: input.build },
     unitLibrary: input.unitLibrary,
   });
   /* v8 ignore next -- @preserve -- Malformed sheet/catalog correlation: an admitted build and its unit catalog must still yield a hit-point maximum. */

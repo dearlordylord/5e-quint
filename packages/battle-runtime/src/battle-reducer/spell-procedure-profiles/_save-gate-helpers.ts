@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 import { battleSpellExecutionSourceFromAdmission } from "../../battle-state-execution.ts";
 import { damageTakenReactionTrigger } from "../../damage-taken-reaction-trigger-admission.ts";
 import type { SpellDamageCastingFacts } from "../../procedure-execution/spell-invocation-casting-facts.ts";
@@ -48,7 +49,8 @@ import {
   spellMechanicsHeaderPath,
   type SpellMechanicsBranchPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
-import { Result, Match } from "effect";
+import { Result, Match, Schema } from "effect";
+import { HIT_POINT_MAXIMUM_DECREASE_FLOORS } from "../../procedure-execution/spell-execution-vocabulary.ts";
 import {
   FAILED_SAVE_BLINDED_CONDITION as HIT_POINT_BUDGET_FAILED_SAVE_CONDITION,
   FAILED_SAVE_RESTRAINED_CONDITION as AREA_RESTRAINT_FAILED_SAVE_CONDITION,
@@ -5973,6 +5975,8 @@ function supportedFailedSavePostDamageRider(
   ) {
     return "consumedByPostSaveAreaEffect";
   }
+  const hitPointMaximumDecrease = failedSaveHitPointMaximumDecrease(effect);
+  if (hitPointMaximumDecrease !== undefined) return hitPointMaximumDecrease;
   if (isFailedSaveForcedReactionMovementShape(spell, phase, effect)) {
     return {
       kind: "forcedReactionMovement",
@@ -5988,6 +5992,28 @@ function supportedFailedSavePostDamageRider(
     mode: "disadvantage",
     expiresAt: "endOfTargetNextTurn",
   };
+}
+
+const isHitPointMaximumDecreaseFloor = Schema.is(
+  Schema.Literals(HIT_POINT_MAXIMUM_DECREASE_FLOORS),
+);
+
+// "its Hit Point maximum is reduced by an amount equal to the Necrotic damage
+// it took ... This spell can't reduce a target's Hit Point maximum below 1"
+// (Harm): a decrease by all the damage the failed save dealt, to a floor.
+function failedSaveHitPointMaximumDecrease(
+  effect: SaveGateFailureEffect,
+): SpellFailedSavePostDamageRider | undefined {
+  if (effect.kind !== "modify_max_hp" || effect.direction !== "decrease")
+    return undefined;
+  const { delta } = effect;
+  const floor = effect.floor ?? 0;
+  return delta.kind === "linked" &&
+    delta.link.kind === "damage_taken" &&
+    delta.link.scale === "full" &&
+    isHitPointMaximumDecreaseFloor(floor)
+    ? { kind: "hitPointMaximumDecrease", amount: "damageTaken", floor }
+    : undefined;
 }
 
 function isNextAttackDisadvantageRiderShape(

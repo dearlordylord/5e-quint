@@ -20,6 +20,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { BattleSpellProcedureExecution } from "../character-execution-queries.ts";
+import { currentTurnAnchor } from "./spell-casting-turn.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
   attackHitBonusActionSpellCastingRefusal,
@@ -75,21 +76,26 @@ export function attackHitDamageSpellInvocation(
   );
 }
 
-/** The damage a spell cast at the hit adds to the attack's. */
+/**
+ * The damage a spell cast at the hit adds to the attack's, a damage roll of
+ * the casting on the current turn.
+ */
 export function attackHitDamageSpellDamage(
+  state: BattleState,
   invocation: AttackHitDamageSpellInvocation,
   casterId: CombatantId,
   target: BattleCreatureState,
 ): AttackSpellDamageAddition {
+  const casting = { casterId, castOn: currentTurnAnchor(state) };
   return Match.value(invocation).pipe(
     Match.when({ procedure: "afterHitDamage" }, (divine) =>
-      afterHitDamageSpellDamage(divine, casterId, target),
+      afterHitDamageSpellDamage(divine, casting, target),
     ),
     Match.when({ procedure: "afterHitTimedDamageAndSave" }, (searing) =>
-      afterHitTimedDamageAndSaveSpellDamage(searing, casterId),
+      afterHitTimedDamageAndSaveSpellDamage(searing, casting),
     ),
     Match.when({ procedure: "afterHitDamageAndIllumination" }, (shining) =>
-      afterHitDamageAndIlluminationSpellDamage(shining, casterId),
+      afterHitDamageAndIlluminationSpellDamage(shining, casting),
     ),
     Match.exhaustive,
   );
@@ -179,6 +185,7 @@ export function attackHitDamageSpellCastAt(input: {
       tag: "cast",
       state: input.state,
       damage: attackHitDamageSpellDamage(
+        input.state,
         input.invocation,
         input.casterId,
         input.target,
@@ -223,6 +230,7 @@ function castAttackHitDamageSpellAtHit(
         tag: "cast",
         state: cast.state,
         damage: attackHitDamageSpellDamage(
+          cast.state,
           input.invocation,
           input.casterId,
           input.target,

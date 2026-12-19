@@ -55,6 +55,7 @@ import {
   battleCreatureStateWithKnockOutPreservedConditions,
 } from "./battle-reducer/creature-hit-point-state.ts";
 import { effectiveHitPointMaximum } from "./battle-reducer/hit-point-maximum.ts";
+import { zeroHpLifecycleIsTerminal } from "./zero-hp-lifecycle.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "./effect-execution-ref.ts";
 
 const aidCasterId = combatantId("damage-hp-aid-caster");
@@ -196,6 +197,22 @@ describe("damage and hit point lifecycle helpers", () => {
     expect(zeroHpExpiration.positiveHpUnconscious).toBeNull();
 
     expect(applyHitPointMaximumIncreaseExpiration(target, [])).toBe(target);
+
+    // A drain (like Harm's, floored at 1) took all but 1 of the increased
+    // maximum; when the increase ends, the maximum reaches 0 and the creature
+    // dies ("A creature dies if its Hit Point maximum reaches 0").
+    const drainedIntoIncrease = applyHitPointMaximumIncreaseExpiration(
+      {
+        ...hpMaximumAllocation.owner,
+        hp: Hp(1),
+        hitPointMaximumReduction: Hp(Number(target.maxHp) + 5 - 1),
+        activeEffects: [],
+      },
+      [hpMaximumEffect],
+    );
+    expect(Number(drainedIntoIncrease.hp)).toBe(0);
+    expect(Number(effectiveHitPointMaximum(drainedIntoIncrease))).toBe(0);
+    expect(zeroHpLifecycleIsTerminal(drainedIntoIncrease)).toBe(true);
   });
 
   test("covers damage projection, healing gates, and death-save transitions", () => {

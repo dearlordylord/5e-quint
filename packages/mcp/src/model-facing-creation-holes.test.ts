@@ -15,7 +15,7 @@ import { createMcpApplicationServices } from "./composition-root.ts";
 import { discoverModelFacingCreationState } from "./model-facing-creation-holes.ts";
 
 describe("model-facing creation holes", () => {
-  test.each(["weapon_dagger", "weapon_shortsword"])(
+  test.each(["weapon_dagger", "weapon_scimitar"])(
     "does not advertise or accept unsupported mastery %s",
     (weaponUnitId) => {
       const services = createMcpApplicationServices();

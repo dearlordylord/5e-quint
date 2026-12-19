@@ -29,7 +29,7 @@ export type ReplayAddressableActiveEffect = Extract<
       | "fixedCostMovementReplacement"
       | "spellObjectContactDamage"
       | "spellMarkedDamageRider"
-      | "spellDashBonusAction"
+      | "spellBonusActionStandardAction"
       | "spellSiphoningAttack"
       | "spatialMeleeSpellAttackProxy"
       | "possession"

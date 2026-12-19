@@ -1,4 +1,5 @@
 import type { AdmittedSpellFacts } from "./profile.ts";
+import { isSpellEmanationTargetDamageTypeHoleId } from "../spell-emanation-target-damage.ts";
 import {
   BATTLE_WITHOUT_AURAS,
   type CombatantConditionsBattle,
@@ -105,6 +106,7 @@ import {
   type SpellMechanicsBranchPath,
 } from "@dnd/surface/surface/spell-mechanics-path";
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
+import { currentTurnAnchor } from "../spell-casting-turn.ts";
 
 type SpellHostedWeaponAttackResolveInput =
   SpellProcedureProfileResolveInput<SpellHostedWeaponAttackInvocation>;
@@ -1002,14 +1004,17 @@ function resolveSpellHostedWeaponAttack(
     selectedDamageType,
   );
   // The spell's damage type and the table's facts for the window on its own
-  // casting belong to the spell, not to the attack it makes.
+  // casting belong to the spell, not to the attack it makes; the damage type
+  // of an Emanation's extra damage on the hit belongs to the attack.
   const attackFills = input.input.fills.filter(
     (fill) =>
-      fill.kind !== "damageTypeChoice" &&
+      (fill.kind !== "damageTypeChoice" ||
+        isSpellEmanationTargetDamageTypeHoleId(fill.holeId)) &&
       fill.holeId !== SPELL_CAST_REACTION_FACTS_HOLE_ID,
   );
   const hostedWeaponDamageAdditions =
     spellHostedWeaponAttackBonusDamageAdditions(
+      input.input.state,
       input.invocation,
       input.actorId,
     );
@@ -1109,6 +1114,7 @@ function spellHostedWeaponAttackForExecution(
 }
 
 function spellHostedWeaponAttackBonusDamageAdditions(
+  state: BattleState,
   invocation: BattleExecutableSpellInvocation<SpellHostedWeaponAttackInvocation>,
   actorId: CombatantId,
 ): ReadonlyNonEmptyArray<AttackSpellDamageAddition> | undefined {
@@ -1122,6 +1128,7 @@ function spellHostedWeaponAttackBonusDamageAdditions(
           sourceProcedure: "spellHostedWeaponAttack",
           sourceProcedureRef: invocation.sourceProcedureRef,
           sourceCombatantId: actorId,
+          castOn: currentTurnAnchor(state),
           damage,
         },
       ],

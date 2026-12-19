@@ -144,6 +144,7 @@ export {
   type CharacterBattleDruidCircleLandSpellInit,
   type CharacterBattleInvocationSpellAccessInit,
   type CharacterBattleActivationAlternateCostInit,
+  type CharacterBattleSpellSlotForFeatureUseExchangeInit,
   type CharacterBattleMetamagicInit,
   type CharacterBattleResourceInit,
   type CharacterBattleFeatSpellAccessInit,

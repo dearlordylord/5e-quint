@@ -23,6 +23,7 @@ import type {
   BattleActiveEffect,
   MarkedDamageRiderAbilityCheckBehavior,
   MarkedDamageRiderTransferState,
+  SpellEmanationTargetDamageRider,
   SpellMarkedDamageRider,
   SpellSiphoningAttackActiveEffect,
 } from "./types.ts";
@@ -55,6 +56,12 @@ function exactSchema<Expected>() {
       ([Expected] extends [Actual] ? unknown : never),
   ): Schema.Codec<Actual, Encoded, never, never> => schema;
 }
+
+/** The turn a spell was cast on: its caster's turn and the round. */
+export const BattleTurnAnchorSchema = Schema.Struct({
+  actorId: CombatantId,
+  round: BattleRoundSchema,
+});
 
 export const MarkedDamageRiderTransferStateSchema =
   exactSchema<MarkedDamageRiderTransferState>()(
@@ -137,6 +144,7 @@ export const SpellWeaponDamageRiderSchema =
     Schema.Struct({
       sourceProcedureRef: BattleProcedureExecutionRef,
       effectRef: BattleEffectExecutionRef,
+      castOn: BattleTurnAnchorSchema,
       ...SpellWeaponDamageRiderMechanicalFields,
     }),
   );
@@ -181,9 +189,30 @@ export const SpellMarkedDamageRiderSchema =
     Schema.Struct({
       sourceProcedureRef: BattleProcedureExecutionRef,
       effectRef: BattleEffectExecutionRef,
+      castOn: BattleTurnAnchorSchema,
       ...SpellMarkedDamageRiderMechanicalFields,
     }),
   );
+
+export const SpellEmanationTargetDamageRiderSchema =
+  exactSchema<SpellEmanationTargetDamageRider>()(
+    Schema.Struct({
+      kind: Schema.Literal("spellEmanationTargetDamageRider"),
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      sourceCombatantId: CombatantId,
+      castOn: BattleTurnAnchorSchema,
+      targetCombatantId: CombatantId,
+      damage: Schema.Struct({
+        expr: DiceExprSchema,
+        damageType: DamageTypeSchema,
+      }),
+    }),
+  );
+
+export const SpellTargetDamageRiderSchema = Schema.Union([
+  SpellMarkedDamageRiderSchema,
+  SpellEmanationTargetDamageRiderSchema,
+]);
 
 export type TemporaryAbilityCheckRollModeTemplate = {
   readonly effectRef?: never;

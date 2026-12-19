@@ -16,6 +16,7 @@ import {
   requireHole,
   requireResolved,
   resolveBattleSubject,
+  unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import {
   attackRollFills,
@@ -27,6 +28,7 @@ import {
   miss,
   secondCrossbow,
   type AttackSubject,
+  type LoadingWeaponFixture,
 } from "./loading-weapon.test-support.ts";
 
 test("one accepted crossbow fire leaves an Extra Attack for another weapon", () => {
@@ -193,3 +195,34 @@ test("an attack prevented before its roll leaves that crossbow available for Ext
     battleAmmunitionStock("bolt", 0),
   ]);
 });
+
+function publishedLoadingWeapon(
+  weaponUnitId: string,
+  ammunition: LoadingWeaponFixture["ammunition"],
+  grip: LoadingWeaponFixture["grip"],
+): LoadingWeaponFixture {
+  const weapon = unitLibrary.requireUnit(weaponUnitId);
+  if (weapon.kind !== "weapon") throw new Error("Expected a weapon Unit.");
+  return { weapon, ammunition, grip };
+}
+
+// The Heavy Crossbow is left out: it is Heavy, and this fixture's Dexterity
+// score is below 13, so its shot needs a Disadvantage roll.
+test.each([
+  publishedLoadingWeapon("weapon_hand_crossbow", "bolt", "one_handed"),
+  publishedLoadingWeapon("weapon_musket", "bullet", "two_handed"),
+  publishedLoadingWeapon("weapon_pistol", "bullet", "one_handed"),
+])(
+  "the published $weapon.name fires one $ammunition per Attack action",
+  (fixture) => {
+    const state = crossbowBattle(2, false, fixture);
+    const subject = crossbowSubject(state);
+    const fired = miss(state, subject);
+    expect(boltStock(fired)).toEqual([
+      battleAmmunitionStock(fixture.ammunition, 1),
+    ]);
+    expect(resolveBattleSubject({ state: fired, subject, fills: [] }).tag).toBe(
+      "invalid",
+    );
+  },
+);

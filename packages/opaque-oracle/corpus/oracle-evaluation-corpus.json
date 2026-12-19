@@ -89,8 +89,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -314,8 +314,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -513,8 +513,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -718,8 +718,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -920,8 +920,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -1139,8 +1139,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -1367,8 +1367,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -1604,8 +1604,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -1867,8 +1867,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -2111,8 +2111,8 @@
                 "kind": "choice",
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
-                  "weapon_greataxe",
-                  "weapon_longsword"
+                  "weapon_club",
+                  "weapon_greataxe"
                 ]
               }
             ],
@@ -2950,6 +2950,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -3306,6 +3354,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -3890,6 +3986,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -4461,6 +4605,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -4988,6 +5180,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -5474,6 +5714,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -5919,6 +6207,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -6330,6 +6666,54 @@
                     "optionId": "weapon_warhammer",
                     "unitRef": {
                       "unitId": "weapon_warhammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
                     }
                   }
                 ]
@@ -8153,12 +8537,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -9484,6 +9868,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -9840,6 +10272,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -10424,6 +10904,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -10995,6 +11523,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -11522,6 +12098,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -12008,6 +12632,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -12453,6 +13125,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -12864,6 +13584,54 @@
                     "optionId": "weapon_warhammer",
                     "unitRef": {
                       "unitId": "weapon_warhammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
                     }
                   }
                 ]
@@ -14687,12 +15455,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -15645,6 +16413,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -16001,6 +16817,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -16585,6 +17449,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -17156,6 +18068,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -17683,6 +18643,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -18169,6 +19177,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -18614,6 +19670,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -19025,6 +20129,54 @@
                     "optionId": "weapon_warhammer",
                     "unitRef": {
                       "unitId": "weapon_warhammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
                     }
                   }
                 ]
@@ -20848,12 +22000,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -21978,6 +23130,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -22334,6 +23534,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -22918,6 +24166,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -23489,6 +24785,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -24016,6 +25360,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -24502,6 +25894,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -24947,6 +26387,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -25358,6 +26846,54 @@
                     "optionId": "weapon_warhammer",
                     "unitRef": {
                       "unitId": "weapon_warhammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
                     }
                   }
                 ]
@@ -27181,12 +28717,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -28004,6 +29540,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -28360,6 +29944,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -28944,6 +30576,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -29515,6 +31195,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -30042,6 +31770,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -30528,6 +32304,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -30973,6 +32797,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -31384,6 +33256,54 @@
                     "optionId": "weapon_warhammer",
                     "unitRef": {
                       "unitId": "weapon_warhammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
                     }
                   }
                 ]
@@ -33207,12 +35127,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -34261,6 +36181,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -34617,6 +36585,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -35201,6 +37217,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -35772,6 +37836,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -36299,6 +38411,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -36785,6 +38945,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -37230,6 +39438,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -37641,6 +39897,54 @@
                     "optionId": "weapon_warhammer",
                     "unitRef": {
                       "unitId": "weapon_warhammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
                     }
                   }
                 ]
@@ -39464,12 +41768,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -40520,6 +42824,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -40876,6 +43228,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -41460,6 +43860,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -42031,6 +44479,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -42558,6 +45054,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -43044,6 +45588,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -43489,6 +46081,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -43900,6 +46540,54 @@
                     "optionId": "weapon_warhammer",
                     "unitRef": {
                       "unitId": "weapon_warhammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
                     }
                   }
                 ]
@@ -45723,12 +48411,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -46851,6 +49539,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -47207,6 +49943,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -47791,6 +50575,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -48362,6 +51194,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -48889,6 +51769,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -49375,6 +52303,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -49820,6 +52796,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -50231,6 +53255,54 @@
                     "optionId": "weapon_warhammer",
                     "unitRef": {
                       "unitId": "weapon_warhammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
                     }
                   }
                 ]
@@ -52054,12 +55126,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -53262,6 +56334,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -53618,6 +56738,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -54202,6 +57370,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -54773,6 +57989,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -55300,6 +58564,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -55786,6 +59098,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -56231,6 +59591,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -56642,6 +60050,54 @@
                     "optionId": "weapon_warhammer",
                     "unitRef": {
                       "unitId": "weapon_warhammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
                     }
                   }
                 ]
@@ -58465,12 +61921,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -59662,6 +63118,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -60018,6 +63522,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -60602,6 +64154,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -61173,6 +64773,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -61700,6 +65348,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -62186,6 +65882,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -62631,6 +66375,54 @@
                     "unitRef": {
                       "unitId": "weapon_warhammer"
                     }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
+                    }
                   }
                 ]
               },
@@ -63042,6 +66834,54 @@
                     "optionId": "weapon_warhammer",
                     "unitRef": {
                       "unitId": "weapon_warhammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_light_hammer",
+                    "unitRef": {
+                      "unitId": "weapon_light_hammer"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_glaive",
+                    "unitRef": {
+                      "unitId": "weapon_glaive"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_greatsword",
+                    "unitRef": {
+                      "unitId": "weapon_greatsword"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_halberd",
+                    "unitRef": {
+                      "unitId": "weapon_halberd"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_lance",
+                    "unitRef": {
+                      "unitId": "weapon_lance"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_maul",
+                    "unitRef": {
+                      "unitId": "weapon_maul"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_pike",
+                    "unitRef": {
+                      "unitId": "weapon_pike"
+                    }
+                  },
+                  {
+                    "optionId": "weapon_scimitar",
+                    "unitRef": {
+                      "unitId": "weapon_scimitar"
                     }
                   }
                 ]
@@ -64865,12 +68705,12 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_club"
               },
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_longsword"
+                "unitId": "weapon_greataxe"
               }
             ],
             "magicInitiateSpellAccesses": [

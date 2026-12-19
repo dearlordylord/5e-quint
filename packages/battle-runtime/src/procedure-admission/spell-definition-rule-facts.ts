@@ -16,6 +16,7 @@ export function projectSpellDefinitionRuleFacts(
 ): SpellDefinitionRuleFacts {
   return {
     level: mechanics.level,
+    school: mechanics.school,
     range: mechanics.range,
     duration: mechanics.duration,
     components: {

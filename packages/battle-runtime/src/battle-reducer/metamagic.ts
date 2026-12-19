@@ -62,7 +62,6 @@ import {
   metamagicSorceryPointSpendIssue,
   QUICKENED_METAMAGIC_EFFECT_KIND,
   saveMetamagicSupportIssue,
-  SEEKING_METAMAGIC_EFFECT_KIND,
   subtleSpellComponentProjectionFact,
   subtleSpellComponentProjectionIssue,
   SUBTLE_METAMAGIC_EFFECT_KIND,
@@ -73,6 +72,8 @@ import {
   twinnedSpellTargetCountProjectionIssue,
   type SpellMetamagicApplicationFact,
 } from "./metamagic-support.ts";
+import { SEEKING_METAMAGIC_EFFECT_KIND } from "./metamagic-seeking-facts.ts";
+export { SEEKING_METAMAGIC_EFFECT_KIND } from "./metamagic-seeking-facts.ts";
 export {
   CAREFUL_METAMAGIC_EFFECT_KIND,
   discoverDistantSpellMetamagicSelections,
@@ -93,7 +94,6 @@ export {
   metamagicApplicationsIncludeQuickened,
   QUICKENED_METAMAGIC_EFFECT_KIND,
   QUICKENED_SPELL_METAMAGIC_SELECTION,
-  SEEKING_METAMAGIC_EFFECT_KIND,
   spellMetamagicApplications,
   SUBTLE_METAMAGIC_EFFECT_KIND,
   subtleSpellComponentProjectionForApplications,

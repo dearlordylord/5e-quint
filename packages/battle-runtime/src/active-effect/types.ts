@@ -77,6 +77,7 @@ import type {
 } from "../battle-reducer/domain-constants.ts";
 import type {
   BattleEffectExecutionRef,
+  BattleProcedureExecutionRef,
   BattleAreaId,
   BattleLineDirectionId,
   BattleObjectId,
@@ -331,6 +332,13 @@ export type SpatialMeleeSpellAttackProxyActiveEffect = BattleSpellEffectBase &
     readonly startedOn: BattleTurnAnchor;
     readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
   };
+/** The standard actions a spell can let its caster take as a Bonus Action while it lasts. */
+export const SPELL_BONUS_ACTION_STANDARD_ACTIONS = [
+  "dash",
+  "disengage",
+] as const;
+export type SpellBonusActionStandardAction =
+  (typeof SPELL_BONUS_ACTION_STANDARD_ACTIONS)[number];
 /* v8 ignore start -- @preserve -- This canonical value exists only to derive SpellTurnStartDamageAndSaveSource; production code consumes the derived type and has no runtime array consumer. */
 export const SPELL_TURN_START_DAMAGE_AND_SAVE_SOURCES = [
   "afterHitTimedDamageAndSave",
@@ -717,29 +725,39 @@ export type BattleActiveEffect = (
       BattleReplayAddressableEffect & {
         readonly kind: "persistentAreaSaveDamage";
         // The area is an Emanation that moves with its caster (Spirit
-        // Guardians); the caster designated the unaffected creatures and the
-        // damage type at casting.
+        // Guardians, Conjure Woodland Beings), with the creatures the caster
+        // designated unaffected at casting (none for a spell that has no
+        // designation) and its damage type, picked at casting or the spell's.
         readonly lifecycle: "originAttached";
+        /** The turn the spell was cast on: with its procedure, its casting. */
+        readonly castOn: BattleTurnAnchor;
         readonly areaId: BattleAreaId;
         readonly savedThisTurn: readonly CombatantId[];
         readonly unaffectedCreatureIds: readonly CombatantId[];
-        readonly damageType: Extract<DamageType, "radiant" | "necrotic">;
+        readonly targetVisibility?: "caster_can_see";
+        readonly damageType: DamageType;
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveDamage";
       readonly lifecycle: "collisionReposition";
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
       readonly areaId: BattleAreaId;
       readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
     })
   | (BattleSpellEffectBase & {
       readonly kind: "areaMovementDistanceDamage";
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
       readonly areaId: BattleAreaId;
       readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
     })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveDamage";
       readonly lifecycle: "directedReposition";
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
       readonly areaId: BattleAreaId;
       readonly savedThisTurn: readonly CombatantId[];
       readonly shapeShiftSuppressed: readonly CombatantId[];
@@ -767,6 +785,8 @@ export type BattleActiveEffect = (
       // An aura its caster's spell gives the members of its Emanation (Aura
       // of Life); the grants are the spell's execution facts.
       readonly kind: "spellEmanationAura";
+      /** The turn the spell was cast on: its grants' damage is that casting's. */
+      readonly castOn: BattleTurnAnchor;
       readonly expiresAt: Extract<
         BattleActiveEffectExpiration,
         { readonly kind: "concentration" }
@@ -796,11 +816,15 @@ export type BattleActiveEffect = (
       readonly source: SpellTurnStartDamageAndSaveSource;
       readonly damage: SpellTurnStartDamage;
       readonly save: SpellTurnStartDamageSave;
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
       readonly expiresAt: BattleActiveEffectExpiration;
     })
   | (BattleSpellEffectBase & {
       readonly kind: "spellTurnEndDamage";
       readonly damage: SpellTurnEndDamage;
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
       readonly expiresAt: Extract<
         BattleActiveEffectExpiration,
         { readonly kind: "endOfTurn" }
@@ -979,6 +1003,8 @@ export type BattleActiveEffect = (
       readonly kind: "spellWeaponDamageRider";
       /** The hits whose damage it adds to. */
       readonly trigger: AttackOutcomeTrigger;
+      /** The turn the spell was cast on: its rider damage is that casting's. */
+      readonly castOn: BattleTurnAnchor;
       readonly damage: {
         readonly expr: DiceExpr;
         readonly damageType: DamageType;
@@ -999,6 +1025,8 @@ export type BattleActiveEffect = (
       BattleReplayAddressableEffect & {
         readonly kind: "spellMarkedDamageRider";
         readonly targetCombatantId: CombatantId;
+        /** The turn the spell was cast on; a transferred mark keeps it. */
+        readonly castOn: BattleTurnAnchor;
         readonly transfer: MarkedDamageRiderTransferState;
         readonly abilityCheckBehavior: MarkedDamageRiderAbilityCheckBehavior;
         readonly damage: {
@@ -1009,7 +1037,9 @@ export type BattleActiveEffect = (
       })
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
-        readonly kind: "spellDashBonusAction";
+        readonly kind: "spellBonusActionStandardAction";
+        /** The standard action the spell lets its caster take as a Bonus Action. */
+        readonly action: SpellBonusActionStandardAction;
         readonly expiresAt: Extract<
           BattleActiveEffectExpiration,
           { readonly kind: "concentration" }
@@ -1028,6 +1058,8 @@ export type BattleActiveEffect = (
       BattleReplayAddressableEffect & {
         readonly kind: "grantedAreaSaveDamageAction";
         readonly damageType: DamageType;
+        /** The turn the spell was cast on: with its procedure, its casting. */
+        readonly castOn: BattleTurnAnchor;
         readonly expiresAt: Extract<
           BattleActiveEffectExpiration,
           { readonly kind: "concentration" }
@@ -1155,7 +1187,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellCreatedHeldObject",
   "spellCreatureSizeChange",
   "spellDamageReduction",
-  "spellDashBonusAction",
+  "spellBonusActionStandardAction",
   "spellEndTargetState",
   "spellGrantedActionResource",
   "controlledVerticalSuspension",
@@ -1198,6 +1230,33 @@ export type SpellMarkedDamageRider = Extract<
   BattleActiveEffect,
   { readonly kind: "spellMarkedDamageRider" }
 >;
+
+/**
+ * The extra damage a spell's Emanation adds to its caster's hit on a creature
+ * the table reports in it (Conjure Minor Elementals), with the damage type the
+ * caster chose for the attack.
+ */
+export type SpellEmanationTargetDamageRider = {
+  readonly kind: "spellEmanationTargetDamageRider";
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly sourceCombatantId: CombatantId;
+  /** The turn the Emanation's spell was cast on. */
+  readonly castOn: BattleTurnAnchor;
+  readonly targetCombatantId: CombatantId;
+  readonly damage: {
+    readonly expr: DiceExpr;
+    readonly damageType: DamageType;
+  };
+};
+
+/**
+ * A spell's extra damage on its caster's hit on one creature: the creature
+ * the spell marks (Hunter's Mark, Hex), or a creature in the spell's
+ * Emanation (Conjure Minor Elementals).
+ */
+export type SpellTargetDamageRider =
+  | SpellMarkedDamageRider
+  | SpellEmanationTargetDamageRider;
 
 export type DirectConditionSpellActiveEffectTemplate =
   BattleSpellActiveEffectTemplate<
