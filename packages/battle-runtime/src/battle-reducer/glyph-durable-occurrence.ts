@@ -979,7 +979,6 @@ export function releaseGlyphExplosiveRune(input: {
     witness: input.witness,
     savingThrowOutcomes: savingThrow.outcomes,
   });
-  /* v8 ignore start -- @preserve -- Malformed damage-lifecycle witness: discovered reduction, concentration, and repeat-save holes are the only fills forwarded to this private check; a damage roll naming a modifier or reroll the rune doesn't offer is the exception, which the modifier tests reach. */
   if (lifecycle.tag === "invalid") {
     return {
       tag: "invalidWitness",
@@ -988,7 +987,6 @@ export function releaseGlyphExplosiveRune(input: {
       reason: lifecycle.reason,
     };
   }
-  /* v8 ignore stop -- @preserve */
   if (lifecycle.tag === "needsHoles") {
     return {
       tag: "needsHoles",
