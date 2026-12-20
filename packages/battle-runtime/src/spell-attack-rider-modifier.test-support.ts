@@ -10,6 +10,7 @@ import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import {
   attackRollFill,
   battleResolutionHolesForTest,
+  targetFill,
 } from "./battle-runtime.test-support.ts";
 import type {
   BattleFill,
@@ -23,6 +24,7 @@ import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import {
   ELEMENTAL_AFFINITY_CLASS_LEVELS,
   elementalAffinityUnitRef,
+  syntheticElementalAffinityRecord,
 } from "./elemental-affinity.test-support.ts";
 import type { CombatantId } from "./identity.ts";
 import {
@@ -39,6 +41,7 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
+  bonusSpellAct,
   spellAct,
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -56,6 +59,16 @@ export const RIDER_TARGET_HP = 80;
 export const CHARISMA_MODIFIER = 3;
 export const FIRE_BOLT_ID = "fire_bolt";
 const CONJURE_MINOR_ELEMENTALS_ID = "conjure_minor_elementals";
+export const HUNTERS_MARK_ID = "hunters_mark";
+
+type SpellAttackRoll = Parameters<typeof attackRollFill>[1];
+/** A hit that isn't a Critical Hit. */
+export const SPELL_ATTACK_HIT: SpellAttackRoll = { total: 25, naturalD20: 15 };
+/** A Critical Hit. */
+export const SPELL_ATTACK_CRITICAL: SpellAttackRoll = {
+  total: 30,
+  naturalD20: 20,
+};
 
 export type RolledDiceHole = Extract<
   BattleHole,
@@ -95,6 +108,29 @@ export function riderBattle(
   });
 }
 
+/**
+ * The caster with a synthetic Force Elemental Affinity, Fire Bolt and
+ * Hunter's Mark (Force), so only the mark's roll qualifies.
+ */
+export function markRiderBattle(): BattleRuntimeSession {
+  return spellBattle({
+    cantrips: [spellRecord(FIRE_BOLT_ID)],
+    preparedSpells: [spellRecord(HUNTERS_MARK_ID)],
+    spellSlots: [{ spellLevel: 1, count: 1 }],
+    casterClassLevels: ELEMENTAL_AFFINITY_CLASS_LEVELS,
+    casterSpellcastingSourceClassName: "sorcerer",
+    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    casterUnitRefs: [
+      elementalAffinityUnitRef(
+        "force",
+        syntheticElementalAffinityRecord("force"),
+      ),
+    ],
+    targetHp: RIDER_TARGET_HP,
+    targetMaxHp: RIDER_TARGET_HP,
+  });
+}
+
 /** Ends turns until the given creature is next to act. */
 export function turnOf(state: BattleState, actorId: CombatantId): BattleState {
   let turn = state;
@@ -107,10 +143,13 @@ export function turnOf(state: BattleState, actorId: CombatantId): BattleState {
 }
 
 /**
- * Casts Conjure Minor Elementals; the table reports the target in it. The
- * caster's next turn follows, so its Bonus Action and spell rules are fresh.
+ * Casts Conjure Minor Elementals; the table reports the members in it (the
+ * target by default).
  */
-export function withElementals(session: BattleRuntimeSession): BattleState {
+export function castElementals(
+  session: BattleRuntimeSession,
+  memberIds: readonly CombatantId[] = [spellTargetId],
+): BattleState {
   const act = spellAct({
     session,
     spellId: CONJURE_MINOR_ELEMENTALS_ID,
@@ -134,12 +173,44 @@ export function withElementals(session: BattleRuntimeSession): BattleState {
       command: "reportEmanationAuraMembers",
       originId: spellCasterId,
       auraRef: aura.auraRef,
-      memberIds: [spellTargetId],
+      memberIds,
     },
     fills: [],
   });
   if (reported.tag !== "resolved") throw new Error(JSON.stringify(reported));
-  return turnOf(reported.state, spellCasterId);
+  return reported.state;
+}
+
+/**
+ * Conjure Minor Elementals cast with the target in it, then the caster's next
+ * turn, so its action and spell rules are fresh.
+ */
+export function withElementals(session: BattleRuntimeSession): BattleState {
+  return turnOf(castElementals(session), spellCasterId);
+}
+
+/**
+ * Casts Hunter's Mark (or moves it) onto the target with the caster's Bonus
+ * Action: the state and the casting.
+ */
+export function castMark(
+  session: BattleRuntimeSession,
+  state: BattleState,
+  targetId: CombatantId,
+) {
+  const act = bonusSpellAct({
+    session: battleRuntimeSessionForTest({ ...session, state }),
+    spellId: HUNTERS_MARK_ID,
+  });
+  const marked = resolveBattleSubject({
+    state,
+    subject: act.subject,
+    fills: [
+      targetFill(requireHole(act.initialHoles, "targetChoice"), targetId),
+    ],
+  });
+  if (marked.tag !== "resolved") throw new Error(JSON.stringify(marked));
+  return { state: marked.state, procedureRef: act.subject.procedureRef };
 }
 
 /** The procedure the caster's Conjure Minor Elementals casting runs. */
@@ -207,7 +278,7 @@ export function fireBoltHit(
     resolveBattleSubject({ state, subject: act.subject, fills });
   const attackRoll = attackRollFill(
     requireResultHole(run([target]), "attackRoll"),
-    { total: 25, naturalD20: 15 },
+    SPELL_ATTACK_HIT,
   );
   const typeChoice = requireResultHole(
     run([target, attackRoll]),
@@ -248,6 +319,7 @@ export function castAnswering(input: {
   readonly slotLevel?: number;
   readonly damage: DamageRollAnswer;
   readonly elementalsType?: DamageType;
+  readonly attackRoll?: SpellAttackRoll;
 }) {
   const turn = battleRuntimeSessionForTest({
     ...input.session,
@@ -264,6 +336,7 @@ export function castAnswering(input: {
       subject: act.subject,
       damage: input.damage,
       elementalsType: input.elementalsType ?? "fire",
+      attackRoll: input.attackRoll ?? SPELL_ATTACK_HIT,
     }),
     procedureRef: act.subject.procedureRef,
   };
@@ -275,6 +348,7 @@ export function resolveAnswering(input: {
   readonly subject: BattleSubject;
   readonly damage: DamageRollAnswer;
   readonly elementalsType: DamageType;
+  readonly attackRoll: SpellAttackRoll;
 }) {
   const fills: BattleFill[] = [];
   const damageHoles: RolledDiceHole[] = [];
@@ -293,7 +367,7 @@ export function resolveAnswering(input: {
       fills.push(input.damage(hole, damageHoles));
       damageHoles.push(hole);
     } else {
-      fills.push(answerHole(hole, input.elementalsType));
+      fills.push(answerHole(hole, input.elementalsType, input.attackRoll));
     }
   }
   throw new Error("Expected the spell to resolve.");
@@ -306,33 +380,33 @@ export function resolveAnswering(input: {
 export function answerHole(
   hole: BattleHole,
   elementalsType: DamageType,
+  attackRoll: SpellAttackRoll = SPELL_ATTACK_HIT,
 ): BattleFill {
-  switch (hole.kind) {
-    case "targetChoice":
-      return spellTargetFill(hole, "", spellCasterId, spellTargetId);
-    case "attackRoll":
-      return attackRollFill(hole, { total: 25, naturalD20: 15 });
-    case "damageTypeChoice":
-      return {
-        kind: "damageTypeChoice",
-        holeId: hole.holeId,
-        value: elementalsType,
-      };
-    case "savingThrowOutcome":
-      return {
-        kind: "savingThrowOutcome",
-        holeId: hole.holeId,
-        value: {
-          area: {
-            originAnchorId: spellTargetId,
-            affectedTargetIds: [spellTargetId],
-          },
-          outcomes: [
-            { targetId: spellTargetId, succeeded: false, withoutRoll: true },
-          ],
-        },
-      };
-    default:
-      throw new Error(`Unexpected ${hole.kind} hole.`);
+  if (hole.kind === "targetChoice") {
+    return spellTargetFill(hole, "", spellCasterId, spellTargetId);
   }
+  if (hole.kind === "attackRoll") return attackRollFill(hole, attackRoll);
+  if (hole.kind === "damageTypeChoice") {
+    return {
+      kind: "damageTypeChoice",
+      holeId: hole.holeId,
+      value: elementalsType,
+    };
+  }
+  if (hole.kind === "savingThrowOutcome") {
+    return {
+      kind: "savingThrowOutcome",
+      holeId: hole.holeId,
+      value: {
+        area: {
+          originAnchorId: spellTargetId,
+          affectedTargetIds: [spellTargetId],
+        },
+        outcomes: [
+          { targetId: spellTargetId, succeeded: false, withoutRoll: true },
+        ],
+      },
+    };
+  }
+  throw new Error(`Unexpected ${hole.kind} hole.`);
 }

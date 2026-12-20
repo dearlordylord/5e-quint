@@ -13,6 +13,7 @@ import {
   type SpellDamageRollAbilityModifierAddition,
 } from "./spell-damage-roll-ability-modifier.ts";
 import { spellDamageRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
+import { withSpellAttackRiderDamageRollAbilityModifierOptions } from "./spell-attack-rider-damage-roll-ability-modifier.ts";
 
 /**
  * The ability modifiers the caster's features can add to the one damage roll
@@ -49,15 +50,14 @@ export function spellAttackDamageRollOptionsResolution(input: {
   if (input.empoweredRerollIssue !== null) {
     return { tag: "invalid", message: input.empoweredRerollIssue };
   }
-  const offered: readonly BattleSpellDamageRollAbilityModifierOption[] = [
-    ...(spellAttackDamageRollAbilityModifierOptions(
-      input.caster,
-      input.invocation,
-    ) ?? []),
-    ...(input.riderOptions ?? []),
-  ];
   return selectedSpellDamageRollAbilityModifierAdditions(
-    offered,
+    withSpellAttackRiderDamageRollAbilityModifierOptions(
+      spellAttackDamageRollAbilityModifierOptions(
+        input.caster,
+        input.invocation,
+      ),
+      input.riderOptions ?? [],
+    ) ?? [],
     input.damageRoll,
   );
 }

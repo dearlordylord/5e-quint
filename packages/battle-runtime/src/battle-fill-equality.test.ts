@@ -2,6 +2,7 @@ import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   d20Roll,
   DieRollResult,
+  Index,
   movementFeet,
   NonNegativeInteger,
   type D20Roll,
@@ -1056,6 +1057,50 @@ describe("resubmitted fill continuity", () => {
         damageRoll("apply"),
         damageRoll("decline"),
       ),
+    ).toBe(false);
+  });
+
+  test("a spell damage roll's modifier choice keeps the rider casting it names", () => {
+    const scopeRef = battleCharacterExecutionScopeRef(
+      battleId("continuity-battle"),
+      combatantId("combatant:continuity:0"),
+      battleExecutionScopeOrdinal(0),
+    );
+    const featureRef = battleProcedureExecutionRef(
+      scopeRef,
+      NonNegativeInteger(0),
+    );
+    const riderRef = battleProcedureExecutionRef(
+      scopeRef,
+      NonNegativeInteger(1),
+    );
+    const damageRoll = (rider: boolean): RolledDiceFill => ({
+      kind: "rolledDice",
+      holeId: holeId("continuity-hole:damage"),
+      value: [{ results: [DieRollResult(4)] }, { results: [DieRollResult(3)] }],
+      spellDamageRollAbilityModifiers: [
+        {
+          procedureRef: featureRef,
+          groupIndex: Index(1),
+          ...(rider ? { riderSourceProcedureRef: riderRef } : {}),
+        },
+      ],
+    });
+    expect(
+      battleResubmittedFillKeepsAcceptedFill(
+        damageRoll(true),
+        damageRoll(true),
+      ),
+    ).toBe(true);
+    // Without its rider casting, the same group names the spell's own roll.
+    expect(
+      battleResubmittedFillKeepsAcceptedFill(
+        damageRoll(true),
+        damageRoll(false),
+      ),
+    ).toBe(false);
+    expect(
+      battleContinuationFillEquals(damageRoll(true), damageRoll(false)),
     ).toBe(false);
   });
 

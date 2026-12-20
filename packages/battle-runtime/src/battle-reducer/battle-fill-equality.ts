@@ -780,7 +780,9 @@ function spellDamageRollAbilityModifiersEqual(
     b,
     (left, right) =>
       left.procedureRef === right.procedureRef &&
-      left.groupIndex === right.groupIndex,
+      left.groupIndex === right.groupIndex &&
+      // A rider casting's choice isn't the attacking spell's own.
+      left.riderSourceProcedureRef === right.riderSourceProcedureRef,
   );
 }
 

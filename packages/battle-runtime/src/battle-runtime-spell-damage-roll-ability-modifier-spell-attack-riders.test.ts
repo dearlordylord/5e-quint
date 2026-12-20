@@ -10,6 +10,10 @@ import { BattleFillSchema, BattleHoleSchema } from "./index.ts";
 import {
   castAnswering,
   castingsUsed,
+  castMark,
+  FIRE_BOLT_ID,
+  markRiderBattle,
+  SPELL_ATTACK_CRITICAL,
   CHARISMA_MODIFIER,
   elementalsRefOf,
   fireBoltHit,
@@ -25,6 +29,7 @@ import {
   iceKnifeUnitId,
   scorchingRayUnitId,
   spellCasterId,
+  spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import { damageRollFillWithGroups } from "./unit-profile-admission-creature-fixture.test-support.ts";
 
@@ -95,8 +100,9 @@ describe("a spell attack's rider rolls take a spell damage roll modifier as thei
     const state = withElementals(session);
     const hit = fireBoltHit(session, state);
     const [own, rider] = offeredModifiers(hit.damage);
-    if (own === undefined || rider === undefined)
-      throw new Error("Expected both options.");
+    const riderRef = rider?.riderSourceProcedureRef;
+    if (own === undefined || rider === undefined || riderRef === undefined)
+      throw new Error("Expected Fire Bolt's option and the Emanation's.");
     const roll = damageRollFillWithGroups(hit.damage, [
       [5, 5],
       [3, 3],
@@ -121,13 +127,14 @@ describe("a spell attack's rider rolls take a spell damage roll modifier as thei
           {
             procedureRef: own.procedureRef,
             groupIndex: own.groupIndex,
-            ...(rider.riderSourceProcedureRef === undefined
-              ? {}
-              : { riderSourceProcedureRef: rider.riderSourceProcedureRef }),
+            riderSourceProcedureRef: riderRef,
           },
         ],
       }),
-    ).toMatchObject({ tag: "invalid" });
+    ).toMatchObject({
+      tag: "invalid",
+      message: expect.stringContaining("doesn't offer that ability modifier"),
+    });
     expect(hit.resolve(withModifiers(roll, [rider, rider]))).toMatchObject({
       tag: "invalid",
       message: expect.stringContaining("only one damage roll, once"),
@@ -253,5 +260,37 @@ describe("the rider rolls of a spell's several attack damage rolls", () => {
       RIDER_TARGET_HP - (5 + 8) - 6 - 2 * CHARISMA_MODIFIER,
     );
     expect(castingsUsed(result.state)).toEqual([elementalsRef, procedureRef]);
+  });
+});
+
+describe("a marked rider on a spell attack's hit", () => {
+  test("Hunter's Mark's roll on a Critical Hit Fire Bolt takes the modifier once, its dice doubled but not the modifier", () => {
+    const session = markRiderBattle();
+    const marked = castMark(session, session.state, spellTargetId);
+    const { result, damageHoles } = castAnswering({
+      session,
+      state: marked.state,
+      spellId: FIRE_BOLT_ID,
+      attackRoll: SPELL_ATTACK_CRITICAL,
+      damage: (hole) =>
+        withModifiers(
+          // Fire Bolt's 2d10 and the mark's 1d6, doubled.
+          damageRollFillWithGroups(hole, [
+            [5, 5, 5, 5],
+            [3, 3],
+          ]),
+          offeredModifiers(hole),
+        ),
+    });
+    // Fire Bolt's Fire roll is group 0 and offers nothing; the mark's Force
+    // roll is group 1.
+    expect(offeredRolls(damageHoles)).toEqual([
+      [{ groupIndex: 1, riderSourceProcedureRef: marked.procedureRef }],
+    ]);
+    if (result.tag !== "resolved") throw new Error(JSON.stringify(result));
+    expect(hpOf(result.state)).toBe(
+      RIDER_TARGET_HP - 20 - 6 - CHARISMA_MODIFIER,
+    );
+    expect(castingsUsed(result.state)).toEqual([marked.procedureRef]);
   });
 });

@@ -114,8 +114,9 @@ export function spellTargetDamageRidersWithAbilityModifiers(
   riders: readonly SpellTargetDamageRider[],
   additions: readonly SpellDamageRollAbilityModifierAddition[],
 ): readonly SpellTargetDamageRider[] {
-  return riders.map((rider, index) => {
-    const bonus = additionAmountForGroup(additions, ownGroupCount + index);
+  return spellAttackRiderDamageRolls(ownGroupCount, riders).map((roll) => {
+    const { rider } = roll;
+    const bonus = additionAmountForGroup(additions, roll.groupIndex);
     return bonus === 0
       ? rider
       : {
