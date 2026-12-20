@@ -2701,7 +2701,7 @@ describe("battle runtime: Weapon Mastery", () => {
     const subject = fighterAttackSubject(state, "Greataxe");
     const cleaveDamage = cleaveDamageHoleAfterPrimaryHit(state, subject);
     expect(cleaveDamage.hole).toMatchObject({
-      spellMarkedDamageRiders: [
+      spellTargetDamageRiders: [
         expect.objectContaining({ targetCombatantId: skeletonId }),
       ],
     });

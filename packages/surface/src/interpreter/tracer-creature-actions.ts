@@ -328,6 +328,9 @@ function traceCreatureAttackEffect(
   if (effect.kind === "apply_condition_if_target_size_at_most") {
     return traceTargetSizeCondition(effect, nodes, ids);
   }
+  if (effect.kind === "decrease_hit_point_maximum_by_damage_taken") {
+    return traceHitPointMaximumDecrease(effect, nodes, ids);
+  }
   if (effect.kind === "damage") {
     return traceCreatureAttackDamage(effect, nodes, edges, ids);
   }
@@ -351,6 +354,24 @@ function traceTargetSizeCondition(
     category: "effect",
     atomKind: effect.kind,
     label: `${effect.kind}\n${effect.condition}\ntarget size <= ${effect.maxCreatureSize}`,
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function traceHitPointMaximumDecrease(
+  effect: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "decrease_hit_point_maximum_by_damage_taken" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: `${effect.kind}\nHit Point maximum -= damage taken`,
   });
   return { effectId, scalingEffect: null };
 }

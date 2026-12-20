@@ -38,4 +38,4 @@ import type {
   BattleRolledDiceFill,
   BattleSpellAttackRerollDecision,
 } from "../battle-state-execution.ts";
-import { SEEKING_METAMAGIC_EFFECT_KIND } from "./metamagic-support.ts";
+import { SEEKING_METAMAGIC_EFFECT_KIND } from "./metamagic-seeking-facts.ts";

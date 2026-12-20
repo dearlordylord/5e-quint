@@ -4,13 +4,19 @@ import {
   DurationSchema,
   RangeSchema,
   SpellLevelSchema,
+  SpellSchoolSchema,
 } from "@dnd/surface/surface/schema";
 import {
   AbilityModifier,
   AttackBonus,
   DifficultyClass,
 } from "@dnd/shared/types";
-import type { Duration, Range, SpellLevel } from "@dnd/surface/surface/types";
+import type {
+  Duration,
+  Range,
+  SpellLevel,
+  SpellSchool,
+} from "@dnd/surface/surface/types";
 import type { ClassName } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
 import {
@@ -41,6 +47,7 @@ export type SpellCastingSource =
 /** Spell Definition facts carried across the admission/execution boundary. */
 export type SpellDefinitionRuleFacts = {
   readonly level: SpellLevel;
+  readonly school: SpellSchool;
   readonly range: Range;
   readonly duration: Duration;
   readonly components: {
@@ -116,6 +123,7 @@ export const SpellCastingSourceSchema = Schema.Union([
 
 export const SpellDefinitionRuleFactsSchema = Schema.Struct({
   level: SpellLevelSchema,
+  school: SpellSchoolSchema,
   range: RangeSchema,
   duration: DurationSchema,
   components: Schema.Struct({

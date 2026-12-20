@@ -51,7 +51,7 @@ import {
   abilityCheckValueThatStands,
   d20TestOutcomeThatStands,
 } from "./battle-reducer/d20-test-rolls-that-stand.ts";
-import { SEEKING_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-support.ts";
+import { SEEKING_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-seeking-facts.ts";
 import { HEIGHTENED_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic.ts";
 import {
   battleD20TestNaturalOneRerollSupportForUnit,

@@ -105,7 +105,7 @@ import {
   isTableFallResolutionFrame,
   snapshotBattle,
 } from "./battle-reducer/battle-snapshot.ts";
-import { SEEKING_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-support.ts";
+import { SEEKING_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-seeking-facts.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
 import {

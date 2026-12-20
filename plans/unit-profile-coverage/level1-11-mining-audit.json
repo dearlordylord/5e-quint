@@ -23,8 +23,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 9,
-      "catalog-installed-owner-evidence-present": 54,
-      "catalog-only/dead-for-now": 59,
+      "catalog-installed-owner-evidence-present": 55,
+      "catalog-only/dead-for-now": 58,
       "missing-authored-record": 15,
       "missing-authored-runtime-closed": 8
     },
@@ -41,10 +41,11 @@
       "spell-level": 730
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 666,
-      "accepted-no-battle-effect": 440,
+      "accepted": 667,
+      "accepted-no-battle-effect": 436,
       "battle-runtime-required": 27,
-      "owner-evidence-required": 28
+      "owner-evidence-required": 28,
+      "partial-battle-runtime": 3
     },
     "rowsByCatalogAdmission": {
       "installed": 1024,
@@ -63,9 +64,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 20,
-      "catalog-installed-owner-evidence-present": 670,
+      "catalog-installed-owner-evidence-present": 671,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 293,
+      "catalog-only/dead-for-now": 292,
       "class-progression-follow-up-required": 5,
       "missing-authored-record": 27,
       "missing-authored-runtime-closed": 11,
@@ -107,9 +108,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 63,
-      "profile-subset-supported": 142,
+      "profile-subset-supported": 146,
       "supported-profile": 397,
-      "unsupported-profile": 559
+      "unsupported-profile": 555
     }
   },
   "rows": [
@@ -8541,10 +8542,10 @@
           "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "character-fact-and-runtime-detached-split",
-          "owner": "Character Sheet passive defense projection owner and downstream spell-damage consumers",
-          "reason": "Empowered Evocation's promoted support is the typed sheet/session projection for Wizard Evocation damage-roll modifier eligibility. It consumes existing Spell Access, Spell Definition school, and ability-score facts without duplicating spell rosters, school state, or battle damage state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future glyph release, spell effect attack, spell condition and weapon attack spell damage owners",
+          "reason": "A Glyph of Warding is inscribed outside the battle and its completed-inscription witness names neither the spell procedure nor the class Spellcasting it was cast through, so the battle can't read the spell facts a feature's filter needs; the other owners roll damage for a casting on its casting turn or later and each needs to read and record the casting's one use. Until they do, their rolls offer no modifier and reject a fill that names one.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -8553,7 +8554,7 @@
         },
         "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "supported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -14802,7 +14803,7 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "character-sheet.resource-exchange",
-          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state on the Character Sheet; it adds no battle action, second pool, or authored-identity dispatch.",
+          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state. Its own-turn exchange is carried onto the character's battle init as a pool reference and made by a no-action battle command; the Long Rest exchange stays on the Character Sheet. It adds no second pool or authored-identity dispatch.",
           "source": "unit-claim",
           "state": "recorded"
         },
@@ -16829,8 +16830,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future spell attack object-target damage owner; future spell damage roll owners; future ongoing spell damage owner; future reaction spell damage owner",
-          "reason": "The object-target spell attack owner opens a damage roll hole but doesn't offer the modifier, and it rejects a fill that names one, until it offers it through the shared resolution helper.; Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper.; Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier.; Reaction spell damage resolves through reaction owners that don't yet offer the modifier.",
+          "owner": "future glyph release, spell effect attack, spell condition and weapon attack spell damage owners",
+          "reason": "A Glyph of Warding is inscribed outside the battle and its completed-inscription witness names neither the spell procedure nor the class Spellcasting it was cast through, so the battle can't read the spell facts a feature's filter needs; the other owners roll damage for a casting on its casting turn or later and each needs to read and record the casting's one use. Until they do, their rolls offer no modifier and reject a fill that names one.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48151,8 +48152,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "shared table/spatial area geometry owner; future Hit Point maximum reduction owner",
-          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -48805,13 +48806,13 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation attack-damage rider owner plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the Concentration aura, slot-scaled d8 damage, hit-time damage-type choice, creature-in-Emanation gate, enemy Difficult Terrain projection, and attack-hit rider timing. Table/spatial ownership must supply moving Emanation membership, enemy relation, and ground/movement facts without duplicating attack damage, terrain, or map state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; shared table/spatial movement-cost owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -48820,7 +48821,7 @@
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -48860,13 +48861,13 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation area-hazard Spell Effect plus table/spatial membership and action-permission owner",
-          "reason": "A future owner must carry Concentration, moving Emanation identity, first-entry/end-turn trigger timing, once-per-turn per-creature save ledger, slot-scaled Force damage with half damage on success, and Bonus Action Disengage permission. Table/spatial ownership must supply Emanation movement/membership facts and avoid duplicating map or action-economy state inside the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -48875,7 +48876,7 @@
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -50942,13 +50943,13 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation attack-damage rider owner plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the Concentration aura, slot-scaled d8 damage, hit-time damage-type choice, creature-in-Emanation gate, enemy Difficult Terrain projection, and attack-hit rider timing. Table/spatial ownership must supply moving Emanation membership, enemy relation, and ground/movement facts without duplicating attack damage, terrain, or map state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; shared table/spatial movement-cost owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -50957,7 +50958,7 @@
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -57445,22 +57446,18 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future save-damage and Hit Point maximum effect owner",
-          "reason": "A future owner must resolve the Constitution Saving Throw, 14d6 Necrotic damage, and failed-save Hit Point maximum reduction bounded not to reduce the maximum below 1, with active-effect cleanup.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "harm"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -63157,8 +63154,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "shared table/spatial area geometry owner; future Hit Point maximum reduction owner",
-          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.; No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does.",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },
@@ -63627,13 +63624,13 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation attack-damage rider owner plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the Concentration aura, slot-scaled d8 damage, hit-time damage-type choice, creature-in-Emanation gate, enemy Difficult Terrain projection, and attack-hit rider timing. Table/spatial ownership must supply moving Emanation membership, enemy relation, and ground/movement facts without duplicating attack damage, terrain, or map state.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; shared table/spatial movement-cost owner",
+          "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership.; Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -63642,7 +63639,7 @@
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -63675,13 +63672,13 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "partial-battle-runtime"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation area-hazard Spell Effect plus table/spatial membership and action-permission owner",
-          "reason": "A future owner must carry Concentration, moving Emanation identity, first-entry/end-turn trigger timing, once-per-turn per-creature save ledger, slot-scaled Force damage with half damage on success, and Bonus Action Disengage permission. Table/spatial ownership must supply Emanation movement/membership facts and avoid duplicating map or action-economy state inside the spell.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner",
+          "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
@@ -63690,7 +63687,7 @@
         },
         "finalDisposition": "catalog-only/dead-for-now",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -68263,22 +68260,18 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future save-damage and Hit Point maximum effect owner",
-          "reason": "A future owner must resolve the Constitution Saving Throw, 14d6 Necrotic damage, and failed-save Hit Point maximum reduction bounded not to reduce the maximum below 1, with active-effect cleanup.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "harm"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

@@ -1135,6 +1135,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.exchangeSpellSlotForFeatureUse": account(
+      "operation",
+      "runtimeCommand.exchangeSpellSlotForFeatureUse",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-slot-feature-use-exchange.ts",
+        "resolveSpellSlotFeatureUseExchange",
+      ),
+      REASONS.admittedSubject,
+    ),
     spawnedCompanionSharedSenses: account(
       "operation",
       "spawnedCompanionSharedSenses",

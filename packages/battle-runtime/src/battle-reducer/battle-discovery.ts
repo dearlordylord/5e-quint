@@ -186,6 +186,7 @@ import {
 } from "./compelled-behavior-discovery.ts";
 import { dropProneAvailable } from "./drop-prone-policy.ts";
 import { weaponGripChangeActs } from "./weapon-grip.ts";
+import { spellSlotFeatureUseExchangeActs } from "./spell-slot-feature-use-exchange.ts";
 import {
   OBJECT_INTERACTION_COMMANDS,
   objectInteractionActs,
@@ -468,8 +469,10 @@ function compelledHaltActs(input: {
   );
   const actor = input.state.combatants.get(input.actorId);
   if (actor !== undefined) {
-    // Halt rules out a move and an action; a grip change is neither.
+    // Halt rules out a move and an action; a grip change and a Spell Slot
+    // exchange are neither.
     input.acts.push(...weaponGripChangeActs(input.state, actor));
+    input.acts.push(...spellSlotFeatureUseExchangeActs(input.state, actor));
   }
   input.acts.push(endTurnAct(input.actorId));
   input.acts.push(...readiedSpellReleaseActs(input.state, input.actorId));
@@ -965,6 +968,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...objectInteractionActs(state, actor));
   acts.push(...changeWeaponAfterAttackActs(state, actor));
   acts.push(...weaponGripChangeActs(state, actor));
+  acts.push(...spellSlotFeatureUseExchangeActs(state, actor));
   acts.push(...persistentAreaSaveConditionEndTurnActs(state, actorId));
   acts.push(...directionalPersistentAreaEndTurnSaveActs(state, actorId));
   acts.push(...ramMovablePersistentAreaEndTurnSaveActs(state, actorId));

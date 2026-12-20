@@ -82,6 +82,8 @@ import {
 } from "../character-creature-execution-facts.ts";
 import {
   characterBattleActivationAlternateCostInitIssue,
+  characterBattleSpellSlotForFeatureUseExchangeInitIssue,
+  characterBattleSpellSlotForFeatureUseExchanges,
   characterBattleActivationAlternateCosts,
   characterBattleMetamagicInitIssue,
   characterBattleMetamagicState,
@@ -586,6 +588,7 @@ export function battleCreatureStateAdmissionFromInit(
     combatantId: input.combatantId,
     initiative: input.initiative,
     maxHp,
+    hitPointMaximumReduction: Hp(0),
     tempHp: creatureInit.tempHp,
     ...initialKnockOutLifecycleFields(creatureInit, initialConditions),
     activeEffects: [],
@@ -757,6 +760,11 @@ export function battleCreatureStateAdmissionFromInit(
       creatureInit.activationAlternateCosts,
       resourceOwnership,
     );
+    const spellSlotForFeatureUseExchanges =
+      characterBattleSpellSlotForFeatureUseExchanges(
+        creatureInit.spellSlotForFeatureUseExchanges,
+        resourceOwnership,
+      );
     const spellcastingPresentationSource = Match.value(
       spellcastingAdmission,
     ).pipe(
@@ -815,10 +823,15 @@ export function battleCreatureStateAdmissionFromInit(
           attackExecution.execution.otherOwnedWeaponAttacks,
         resources,
         heroicInspiration: heroicInspirationAtBattleEntry(creatureInit),
+        spellDamageRollAbilityModifierUses: [],
         ...optionalProperty("metamagic", metamagic),
         ...optionalProperty(
           "activationAlternateCosts",
           activationAlternateCosts,
+        ),
+        ...optionalProperty(
+          "spellSlotForFeatureUseExchanges",
+          spellSlotForFeatureUseExchanges,
         ),
         ...(spellcastingPresentationSource === undefined
           ? {}
@@ -1441,6 +1454,14 @@ function characterResourceInitAdmission(
   });
   if (alternateCostIssue !== null) {
     return battleStateInitIssue(alternateCostIssue);
+  }
+  const exchangeIssue = characterBattleSpellSlotForFeatureUseExchangeInitIssue({
+    exchanges: creatureInit.spellSlotForFeatureUseExchanges ?? [],
+    resources: resources.map(characterBattleResourceInitFromAdmissionInput),
+    hasSpellcasting: creatureInit.spellcasting !== undefined,
+  });
+  if (exchangeIssue !== null) {
+    return battleStateInitIssue(exchangeIssue);
   }
   return Result.succeed(admitted);
 }

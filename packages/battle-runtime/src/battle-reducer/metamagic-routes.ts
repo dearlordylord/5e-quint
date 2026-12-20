@@ -14,11 +14,11 @@ import {
   EXTENDED_METAMAGIC_EFFECT_KIND,
   HEIGHTENED_METAMAGIC_EFFECT_KIND,
   QUICKENED_METAMAGIC_EFFECT_KIND,
-  SEEKING_METAMAGIC_EFFECT_KIND,
   SUBTLE_METAMAGIC_EFFECT_KIND,
   TRANSMUTED_METAMAGIC_EFFECT_KIND,
   TWINNED_METAMAGIC_EFFECT_KIND,
 } from "./metamagic-support.ts";
+import { SEEKING_METAMAGIC_EFFECT_KIND } from "./metamagic-seeking-facts.ts";
 import { isHeightenedSpellTargetChoiceHoleId } from "./spells-damage-fills.ts";
 import {
   battleReducerRouteFill,

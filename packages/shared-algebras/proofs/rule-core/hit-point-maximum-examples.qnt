@@ -148,4 +148,16 @@ module hitPointMaximumExamples {
     val facts = fighterLevelTwoFacts(rolledHigherLevelHitPointGainFor(10, 0, 0), 0)
     assert(not(legalHitPointMaximumFacts(facts)))
   }
+
+  run test_only_a_dead_character_keeps_a_maximum_of_0 = {
+    val facts = {
+      ...fighterLevelTwoFacts(fixedHigherLevelHitPointGainFor(10, 2), 2),
+      hitPointMaximumReduction: 20,
+    }
+    all {
+      assert(effectiveHitPointMaximum(facts) == 0),
+      assert(not(legalHitPointMaximumFacts(facts))),
+      assert(legalHitPointMaximumFactsFor(facts, true)),
+    }
+  }
 }

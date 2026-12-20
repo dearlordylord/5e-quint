@@ -10,6 +10,9 @@ module unitFeatureSpellDamageRollAbilityModifierCore {
   // - .references/srd-5.2.1/classes.md:8676: Elemental Affinity: "when you
   //   cast a spell that deals damage of that type, you can add your Charisma
   //   modifier to one damage roll of that spell."
+  // - .references/srd-5.2.1/classes.md:11538: Empowered Evocation: "Whenever
+  //   you cast a Wizard spell from the Evocation school, you can add your
+  //   Intelligence modifier to one damage roll of that spell."
   // - .references/srd-5.2.1/rules-glossary.md: Critical Hit doubles a damage
   //   roll's dice, not its modifiers.
   // - UBIQUITOUS_LANGUAGE.md: Damage Roll, Ability Modifier, Critical Hit.
@@ -22,8 +25,38 @@ module unitFeatureSpellDamageRollAbilityModifierCore {
     flat: int,
   }
 
+  type SpellSchool =
+    | Abjuration | Conjuration | Divination | Enchantment
+    | Evocation | Illusion | Necromancy | Transmutation
+
+  type SpellcastingClass =
+    | BardSpellcasting | ClericSpellcasting | DruidSpellcasting
+    | PaladinSpellcasting | RangerSpellcasting | SorcererSpellcasting
+    | WarlockSpellcasting | WizardSpellcasting
+
+  // The spellcasting the spell was cast through: a class's Spellcasting
+  // feature, or another source such as a feat's.
+  type SpellCastingSource =
+    | ClassSpellcasting(SpellcastingClass)
+    | OtherSpellSource
+
+  // The cast spell: its school, the spellcasting it was cast through, and
+  // all its damage rolls.
+  type CastSpell = {
+    school: SpellSchool,
+    castingSource: SpellCastingSource,
+    rolls: List[SpellDamageRoll],
+  }
+
+  // The spells a feature's modifier joins: a spell that deals the damage
+  // type, or a spell of the school cast through the class's Spellcasting
+  // feature (a Wizard spell from the Evocation school).
+  type SpellDamageRollAbilityModifierFilter =
+    | DealsDamageType(RuleDamageType)
+    | ClassSpellSchool({ castingClass: SpellcastingClass, school: SpellSchool })
+
   type SpellDamageRollAbilityModifierFeature = {
-    damageType: RuleDamageType,
+    filter: SpellDamageRollAbilityModifierFilter,
     abilityModifier: int,
   }
 
@@ -35,35 +68,50 @@ module unitFeatureSpellDamageRollAbilityModifierCore {
     | NoDamageRollChoice
     | AddToDamageRoll(int)
 
-  // The spell deals the feature's damage type when any of its rolls does, so
-  // any of its rolls may take the modifier.
-  pure def spellDealsFeatureDamageType(
-    rolls: List[SpellDamageRoll],
+  // The spell deals the damage type when any of its rolls does, so any of its
+  // rolls may take the modifier.
+  pure def spellDealsDamageType(spell: CastSpell, damageType: RuleDamageType): bool =
+    spell.rolls.foldl(false, (dealt, roll) => dealt or roll.damageType == damageType)
+
+  pure def spellCastThroughClass(spell: CastSpell, castingClass: SpellcastingClass): bool =
+    match spell.castingSource {
+      | ClassSpellcasting(cast) => cast == castingClass
+      | OtherSpellSource => false
+    }
+
+  pure def featureAdmitsSpell(
+    spell: CastSpell,
     feature: SpellDamageRollAbilityModifierFeature,
   ): bool =
-    rolls.foldl(false, (dealt, roll) => dealt or roll.damageType == feature.damageType)
+    match feature.filter {
+      | DealsDamageType(damageType) => spellDealsDamageType(spell, damageType)
+      | ClassSpellSchool(classSchool) => all {
+          spell.school == classSchool.school,
+          spellCastThroughClass(spell, classSchool.castingClass),
+        }
+    }
 
   pure def legalSpellDamageRollChoice(
-    rolls: List[SpellDamageRoll],
+    spell: CastSpell,
     feature: SpellDamageRollAbilityModifierFeature,
     choice: SpellDamageRollChoice,
   ): bool =
     match choice {
       | NoDamageRollChoice => true
       | AddToDamageRoll(index) => all {
-          spellDealsFeatureDamageType(rolls, feature),
+          featureAdmitsSpell(spell, feature),
           index >= 0,
-          index < rolls.length(),
+          index < spell.rolls.length(),
         }
     }
 
   pure def spellDamageRollBonus(
-    rolls: List[SpellDamageRoll],
+    spell: CastSpell,
     feature: SpellDamageRollAbilityModifierFeature,
     choice: SpellDamageRollChoice,
     index: int,
   ): int =
-    if (not(legalSpellDamageRollChoice(rolls, feature, choice))) 0
+    if (not(legalSpellDamageRollChoice(spell, feature, choice))) 0
     else match choice {
       | NoDamageRollChoice => 0
       | AddToDamageRoll(chosen) => if (chosen == index) feature.abilityModifier else 0
@@ -72,37 +120,37 @@ module unitFeatureSpellDamageRollAbilityModifierCore {
   // A Critical Hit doubles the roll's dice only: its flat bonus and the added
   // modifier are added once.
   pure def spellDamageRollTotal(
-    rolls: List[SpellDamageRoll],
+    spell: CastSpell,
     feature: SpellDamageRollAbilityModifierFeature,
     choice: SpellDamageRollChoice,
     index: int,
     critical: bool,
   ): int = {
-    val roll = rolls[index]
+    val roll = spell.rolls[index]
     val dice = if (critical) 2 * roll.diceTotal else roll.diceTotal
-    dice + roll.flat + spellDamageRollBonus(rolls, feature, choice, index)
+    dice + roll.flat + spellDamageRollBonus(spell, feature, choice, index)
   }
 
   // A successful save's half damage halves the roll's total with the
   // modifier in it, through the shared spell save halving rule.
   pure def halvedSpellDamageRollTotal(
-    rolls: List[SpellDamageRoll],
+    spell: CastSpell,
     feature: SpellDamageRollAbilityModifierFeature,
     choice: SpellDamageRollChoice,
     index: int,
   ): int =
     spellSaveSuccessDamageAmount(
       SpellHalfDamageOnSuccessfulSave,
-      spellDamageRollTotal(rolls, feature, choice, index, false),
+      spellDamageRollTotal(spell, feature, choice, index, false),
     )
 
   // The damage of every roll of the cast, none critical.
   pure def spellDamageTotal(
-    rolls: List[SpellDamageRoll],
+    spell: CastSpell,
     feature: SpellDamageRollAbilityModifierFeature,
     choice: SpellDamageRollChoice,
   ): int =
-    rolls.indices().fold(0, (total, index) =>
-      total + spellDamageRollTotal(rolls, feature, choice, index, false)
+    spell.rolls.indices().fold(0, (total, index) =>
+      total + spellDamageRollTotal(spell, feature, choice, index, false)
     )
 }

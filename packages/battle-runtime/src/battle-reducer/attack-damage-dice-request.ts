@@ -8,7 +8,7 @@ type DamageDiceInput = Pick<
   | "critical"
   | "attackDamageRiders"
   | "spellWeaponDamageRiders"
-  | "spellMarkedDamageRiders"
+  | "spellTargetDamageRiders"
 > & { readonly attackRoll?: AttackRollResult };
 
 export function attackDamageDiceRequest(
@@ -23,7 +23,7 @@ export function attackDamageDiceRequest(
       input.attackRoll,
       input.attackDamageRiders,
       input.spellWeaponDamageRiders,
-      input.spellMarkedDamageRiders,
+      input.spellTargetDamageRiders,
     ).map(({ expr: { dice, dieSize } }) => ({ dice, dieSize })),
   };
 }

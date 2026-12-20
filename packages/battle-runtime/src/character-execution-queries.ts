@@ -255,9 +255,10 @@ export type SpellDamageRollAbilityModifier = Extract<
 >["spellDamageRollAbilityModifier"];
 
 /**
- * The caster's optional ability modifiers for one damage roll of a spell that
- * deals a damage type, each with the feature procedure it belongs to (SRD
- * 5.2.1 classes.md: Elemental Affinity).
+ * The caster's optional ability modifiers for one damage roll of a spell its
+ * filter admits (a spell that deals a damage type, or a spell of a school cast
+ * through a class's Spellcasting feature), each with the feature procedure it
+ * belongs to (SRD 5.2.1 classes.md: Elemental Affinity, Empowered Evocation).
  */
 export function spellDamageRollAbilityModifierBindings(
   execution: CharacterExecutionState,

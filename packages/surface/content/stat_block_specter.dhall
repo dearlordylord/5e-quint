@@ -9,12 +9,35 @@
     { cha = 11, con = 11, dex = 14, int = 10, str = 1, wis = 10 }
   , ac.value = { kind = "literal", value = 12 }
   , actions =
-    [ { description =
-          "Melee Attack Roll: +4, reach 5 ft. Hit: 7 (2d6) Necrotic damage. If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken."
-      , kind = "textOnly"
-      , name = "Life Drain"
+    [ { kind = "executable"
+      , procedure =
+        { attackAbility = "dex"
+        , attackBonus = { kind = "literal", value = 4 }
+        , attackType = "melee"
+        , kind = "attack_roll"
+        , name = "Life Drain"
+        , onHit =
+          [ { amount = Some
+              { expr = { dice = 2, dieSize = 6 }
+              , kind = "fixed"
+              , static = 7
+              }
+            , damageType = Some "necrotic"
+            , kind = "damage"
+            }
+          , { amount =
+                None
+                  { expr : { dice : Natural, dieSize : Natural }
+                  , kind : Text
+                  , static : Natural
+                  }
+            , damageType = None Text
+            , kind = "decrease_hit_point_maximum_by_damage_taken"
+            }
+          ]
+        , reachFeet = 5
+        }
       , procedureOrdinal = 1
-      , reason = "unsupported_action_shape"
       , resourceRefs.kind = "none"
       }
     ]

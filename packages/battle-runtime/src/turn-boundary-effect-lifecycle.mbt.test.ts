@@ -1375,6 +1375,7 @@ function fighterTurnEndDamageEffect(): Extract<
       expr: { dice: 1, dieSize: 6 },
       damageType: "fire",
     },
+    castOn: { actorId: fighterId, round: Round(1) },
     expiresAt: { kind: "endOfTurn", combatantId: fighterId, round: Round(1) },
   };
 }
@@ -1531,6 +1532,7 @@ function turnStartDamageEffect(): Extract<
       dc: { kind: "fixed", dc: difficultyClass(12) },
       successEnds: "spell",
     },
+    castOn: { actorId: goblinId, round: Round(1) },
     expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(1) },
   };
 }
@@ -1545,6 +1547,7 @@ function turnEndDamageEffect(): Extract<
       expr: { dice: 1, dieSize: 6 },
       damageType: "fire",
     },
+    castOn: { actorId: goblinId, round: Round(1) },
     expiresAt: { kind: "endOfTurn", combatantId: goblinId, round: Round(1) },
   };
 }

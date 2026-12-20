@@ -135,6 +135,7 @@ describe("Hosted-weapon spell procedure admission", () => {
           abilityModifier: 3,
         },
         level: 0,
+        school: "transmutation",
         range: { kind: "self" },
         duration: { kind: "instantaneous" },
         components: {

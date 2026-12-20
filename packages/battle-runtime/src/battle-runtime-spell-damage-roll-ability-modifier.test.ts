@@ -8,18 +8,36 @@ import {
   Index,
   movementFeet,
   resourceCount,
+  Round,
   type DamageType,
 } from "@dnd/shared/types";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
+import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
-import elementalAffinityInput from "../../surface/content/sorcerer_elemental_affinity.json";
+import empoweredEvocationInput from "../../surface/content/wizard_empowered_evocation.json";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
+  ELEMENTAL_AFFINITY_CLASS_LEVELS,
+  elementalAffinityUnitRef,
+} from "./elemental-affinity.test-support.ts";
+import {
+  armorClass,
   attackRollFill,
   battleProcedureExecutionRefForSpellHoleForTest,
+  battleResolutionHolesForTest,
+  objectTargetFill,
 } from "./battle-runtime.test-support.ts";
-import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
+import type {
+  BattleFill,
+  BattleHole,
+  BattleSpellDamageRollAbilityModifierUse,
+  BattleState,
+} from "./battle-state-execution.ts";
+import type { BattleTurnAnchor } from "./active-effect/types.ts";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
+import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { spellDamageRollAbilityModifierBindings } from "./character-execution-queries.ts";
 import {
   acidArrowUnitId,
@@ -28,7 +46,9 @@ import {
   scorchingRayUnitId,
   shatterUnitId,
   flameStrikeUnitId,
+  heatMetalUnitId,
   iceKnifeUnitId,
+  magicMissileUnitId,
   spellCasterId,
   spellTargetId,
   unitLibrary,
@@ -43,7 +63,10 @@ import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.
 import {
   damageTypeChoiceFill,
   savingThrowOutcomeFill,
+  bonusSpellAct,
   spellAct,
+  spellManufacturedMetalObjectTargetFill,
+  spellObjectContactTargetsFill,
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
@@ -52,11 +75,16 @@ import {
   endTurn,
   resolveBattleSubject,
 } from "./unit-profile-admission.test-support.ts";
-import type { CombatantId } from "./identity.ts";
-import { BattleFillSchema, BattleHoleSchema } from "./index.ts";
+import type { BattleProcedureExecutionRef, CombatantId } from "./identity.ts";
+import {
+  BattleFillSchema,
+  BattleHoleSchema,
+  SPELL_CAST_REACTION_FACTS_HOLE_ID,
+} from "./index.ts";
 import { battleMechanicalFrontier } from "./battle-mechanical-frontier.ts";
 import { TRANSMUTED_METAMAGIC_EFFECT_KIND } from "./battle-reducer/metamagic-transmuted-facts.ts";
 import type { BattleSpellDamageRollAbilityModifierOption } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
+import { EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE } from "./battle-reducer/spell-reroll-issues.ts";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import { requireResolved } from "./battle-runtime.test-support.ts";
@@ -66,28 +94,26 @@ import {
 } from "./unit-feature-support.ts";
 
 const FIRE_BOLT_UNIT_ID = "fire_bolt";
-const CLASS_LEVELS = [{ className: "sorcerer", level: 6 }] as const;
+const CLASS_LEVELS = ELEMENTAL_AFFINITY_CLASS_LEVELS;
 const TARGET_HP = 40;
 
-function elementalAffinityRecord() {
-  const record = decodeUnitRecordSync(elementalAffinityInput);
-  if (record.kind !== "class_feature") {
-    throw new Error("Expected the Elemental Affinity class feature.");
-  }
-  return record;
-}
+/** The caster's class, Spellcasting source, scores and features. */
+type SpellCaster = Pick<
+  Parameters<typeof spellBattle>[0],
+  | "casterClassLevels"
+  | "casterSpellcastingSourceClassName"
+  | "casterD20Statistics"
+  | "casterUnitRefs"
+>;
 
-function affinityUnitRef(damageType: DamageType) {
-  const unitRef = battleUnitRefWithSupportProfiles({
-    unitRef: {
-      unitId: elementalAffinityRecord().id,
-      selectedOption: { kind: "classFeatureOption", optionId: damageType },
-    },
-    unit: elementalAffinityRecord(),
-    classLevels: CLASS_LEVELS,
-  });
-  if (Result.isFailure(unitRef)) throw new Error(unitRef.failure.message);
-  return unitRef.success;
+/** A Sorcerer 6 (Charisma 16) who chose the damage type. */
+function affinityCasterOptions(damageType: DamageType): SpellCaster {
+  return {
+    casterClassLevels: CLASS_LEVELS,
+    casterSpellcastingSourceClassName: "sorcerer",
+    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    casterUnitRefs: [elementalAffinityUnitRef(damageType)],
+  };
 }
 
 /**
@@ -95,7 +121,7 @@ function affinityUnitRef(damageType: DamageType) {
  * Acid Arrow.
  */
 function affinityCaster(damageType: DamageType) {
-  const unitRef = affinityUnitRef(damageType);
+  const unitRef = elementalAffinityUnitRef(damageType);
   return {
     unitRef,
     session: spellBattle({
@@ -187,7 +213,10 @@ describe("battle runtime: Elemental Affinity's spell damage roll modifier", () =
   test("admits the chosen damage type's modifier as a support profile", () => {
     expect(affinityCaster("fire").unitRef.supportProfiles).toContainEqual({
       kind: SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
-      spellDamageRollAbilityModifier: { ability: "cha", damageType: "fire" },
+      spellDamageRollAbilityModifier: {
+        ability: "cha",
+        spellFilter: { kind: "dealsDamageType", damageType: "fire" },
+      },
     });
   });
 
@@ -198,7 +227,6 @@ describe("battle runtime: Elemental Affinity's spell damage roll modifier", () =
         groupIndex: 0,
         label: "Add CHA modifier to the fire damage roll",
         ability: "cha",
-        damageType: "fire",
         abilityModifier: 3,
       }),
     ]);
@@ -292,7 +320,10 @@ describe("battle runtime: Elemental Affinity's spell damage roll modifier", () =
       caster.origin.execution,
     );
     if (cold === undefined) throw new Error("Expected the cold modifier.");
-    expect(cold.modifier).toEqual({ ability: "cha", damageType: "cold" });
+    expect(cold.modifier).toEqual({
+      ability: "cha",
+      spellFilter: { kind: "dealsDamageType", damageType: "cold" },
+    });
     const { hole, resolve } = fireBoltDamageRoll(session, 15);
     expect(offeredModifiers(hole)).toBeUndefined();
     expect(
@@ -339,6 +370,7 @@ const AREA_TARGET_HP = 50;
  * two creatures, up to its damage roll hole.
  */
 function areaSpellDamageRoll(input: {
+  readonly caster?: SpellCaster;
   readonly spellId: string;
   readonly slotLevel: 3 | 5;
   readonly outcomes: readonly {
@@ -349,10 +381,7 @@ function areaSpellDamageRoll(input: {
   const session = spellBattle({
     preparedSpells: [spellRecord(input.spellId)],
     spellSlots: [{ spellLevel: input.slotLevel, count: 1 }],
-    casterClassLevels: CLASS_LEVELS,
-    casterSpellcastingSourceClassName: "sorcerer",
-    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    casterUnitRefs: [affinityUnitRef("fire")],
+    ...(input.caster ?? affinityCasterOptions("fire")),
     targetHp: AREA_TARGET_HP,
     targetMaxHp: AREA_TARGET_HP,
     extraTargetIds: [SECOND_TARGET_ID],
@@ -426,7 +455,10 @@ describe("battle runtime: Elemental Affinity on an area save spell", () => {
     const [option, ...others] = offeredModifiers(hole) ?? [];
     if (option === undefined) throw new Error("Expected an offered modifier.");
     expect(others).toEqual([]);
-    expect(option).toMatchObject({ groupIndex: 0, damageType: "fire" });
+    expect(option).toMatchObject({
+      groupIndex: 0,
+      label: "Add CHA modifier to the fire damage roll",
+    });
     // 8d6 rolled as 4s is 32, plus Charisma +3: 35 on a failed save, 17 on a
     // successful one.
     const result = resolve({
@@ -646,6 +678,110 @@ describe("battle runtime: Elemental Affinity's modifier beyond the cast hit", ()
     ).toMatchObject({ tag: "invalid" });
   });
 
+  test("records a readied Acid Arrow's use for the turn it is released on", () => {
+    const { session } = affinityCaster("acid");
+    const acidArrow = spellAct({
+      session,
+      spellId: acidArrowUnitId,
+      slotLevel: 2,
+    });
+    const readied = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: {
+          ...acidArrow.subject,
+          mode: { tag: "ready", trigger: "attackHit" },
+        },
+        fills: [],
+      }),
+    ).state;
+    const targetTurn = requireResolved(
+      endTurn({ state: readied, actorId: spellCasterId }),
+    ).state;
+    const release: BattleSubject = {
+      tag: "runtimeCommand",
+      actorId: spellTargetId,
+      command: "releaseReadiedSpell",
+      readiedSpellCasterId: spellCasterId,
+      procedureRef: acidArrow.subject.procedureRef,
+    };
+    const targetFill = spellTargetFill(
+      requireResultHole(
+        resolveBattleSubject({
+          state: targetTurn,
+          subject: release,
+          fills: [],
+        }),
+        "targetChoice",
+      ),
+      acidArrowUnitId,
+      spellCasterId,
+      spellTargetId,
+    );
+    const attackRoll = attackRollFill(
+      requireResultHole(
+        resolveBattleSubject({
+          state: targetTurn,
+          subject: release,
+          fills: [targetFill],
+        }),
+        "attackRoll",
+      ),
+      { total: 25, naturalD20: 15 },
+    );
+    const hole = requireResultHole(
+      resolveBattleSubject({
+        state: targetTurn,
+        subject: release,
+        fills: [targetFill, attackRoll],
+      }),
+      "rolledDice",
+    );
+    const [option] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    const released = requireResolved(
+      resolveBattleSubject({
+        state: targetTurn,
+        subject: release,
+        fills: [
+          targetFill,
+          attackRoll,
+          withChosenModifier(
+            damageRollFillWithGroups(hole, [[1, 1, 1, 1]]),
+            option,
+          ),
+        ],
+      }),
+    ).state;
+    const releasedOn = { actorId: spellTargetId, round: Round(1) };
+    const caster = requireCombatant(released, spellCasterId);
+    if (caster.origin.kind !== "character") {
+      throw new Error("Expected a character caster.");
+    }
+    expect(caster.origin.spellDamageRollAbilityModifierUses).toEqual([
+      {
+        featureProcedureRef: option.procedureRef,
+        casting: {
+          spellProcedureRef: acidArrow.subject.procedureRef,
+          castOn: releasedOn,
+        },
+      },
+    ]);
+    // The lasting effect names the same turn, so the roll at the end of the
+    // target's next turn offers none.
+    const casterTurn = requireResolved(
+      endTurn({ state: released, actorId: spellTargetId }),
+    ).state;
+    const nextTargetTurn = requireResolved(
+      endTurn({ state: casterTurn, actorId: spellCasterId }),
+    ).state;
+    const laterHole = requireResultHole(
+      endTurn({ state: nextTargetTurn, actorId: spellTargetId }),
+      "rolledDice",
+    );
+    expect(offeredModifiers(laterHole)).toBeUndefined();
+  });
+
   test("keeps the offered modifiers but not their labels on the mechanical frontier", () => {
     const { result } = fireBoltDamageRoll(affinityCaster("fire").session, 15);
     if (result.tag !== "needsHoles") throw new Error("Expected a damage hole.");
@@ -726,14 +862,12 @@ const SPELL_ATTACK_ROLLS = {
 function scorchingRay(
   takeOn: number | null,
   rays: readonly ScorchingRayShot[] = THREE_HITS_AT_TARGET,
+  caster: SpellCaster = affinityCasterOptions("fire"),
 ) {
   const session = spellBattle({
     preparedSpells: [spellRecord(scorchingRayUnitId)],
     spellSlots: [{ spellLevel: 2, count: 1 }],
-    casterClassLevels: CLASS_LEVELS,
-    casterSpellcastingSourceClassName: "sorcerer",
-    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    casterUnitRefs: [affinityUnitRef("fire")],
+    ...caster,
     targetHp: AREA_TARGET_HP,
     targetMaxHp: AREA_TARGET_HP,
     extraTargetIds: [SECOND_TARGET_ID],
@@ -891,7 +1025,7 @@ function transmutedFireShatterAtObject(takeModifier: boolean) {
     casterClassLevels: CLASS_LEVELS,
     casterSpellcastingSourceClassName: "sorcerer",
     casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    casterUnitRefs: [affinityUnitRef("fire")],
+    casterUnitRefs: [elementalAffinityUnitRef("fire")],
     casterResources: [
       {
         unit: unitLibrary.requireUnit("sorcerer_font_of_magic"),
@@ -1006,6 +1140,7 @@ function iceKnife(
   scene: {
     readonly attack?: SpellAttackOutcome;
     readonly burstFailures?: readonly CombatantId[];
+    readonly caster?: SpellCaster;
   } = {},
 ) {
   const attack = scene.attack ?? "hit";
@@ -1013,10 +1148,7 @@ function iceKnife(
   const session = spellBattle({
     preparedSpells: [spellRecord(iceKnifeUnitId)],
     spellSlots: [{ spellLevel: 1, count: 1 }],
-    casterClassLevels: CLASS_LEVELS,
-    casterSpellcastingSourceClassName: "sorcerer",
-    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    casterUnitRefs: [affinityUnitRef("cold")],
+    ...(scene.caster ?? affinityCasterOptions("cold")),
     targetHp: TARGET_HP,
     targetMaxHp: TARGET_HP,
     extraTargetIds: [SECOND_TARGET_ID],
@@ -1191,14 +1323,12 @@ function chromaticOrb(input: {
   readonly takeOnFirst: boolean;
   readonly damageType?: DamageType;
   readonly attack?: SpellAttackOutcome;
+  readonly caster?: SpellCaster;
 }) {
   const session = spellBattle({
     preparedSpells: [spellRecord(chromaticOrbUnitId)],
     spellSlots: [{ spellLevel: 1, count: 1 }],
-    casterClassLevels: CLASS_LEVELS,
-    casterSpellcastingSourceClassName: "sorcerer",
-    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
-    casterUnitRefs: [affinityUnitRef("fire")],
+    ...(input.caster ?? affinityCasterOptions("fire")),
     targetHp: TARGET_HP,
     targetMaxHp: TARGET_HP,
     extraTargetIds: [SECOND_TARGET_ID],
@@ -1350,5 +1480,1019 @@ describe("battle runtime: Elemental Affinity on Chromatic Orb", () => {
     const result = leap.resolveLeap(leapOption);
     expect(hpAfter(result, spellTargetId)).toBe(TARGET_HP - 9);
     expect(hpAfter(result, SECOND_TARGET_ID)).toBe(TARGET_HP - 9);
+  });
+});
+
+const WIZARD_CLASS_LEVELS = [{ className: "wizard", level: 10 }] as const;
+
+function empoweredEvocationUnitRef() {
+  const record = decodeUnitRecordSync(empoweredEvocationInput);
+  if (record.kind !== "class_feature") {
+    throw new Error("Expected the Empowered Evocation class feature.");
+  }
+  const unitRef = battleUnitRefWithSupportProfiles({
+    unitRef: { unitId: record.id },
+    unit: record,
+    classLevels: WIZARD_CLASS_LEVELS,
+  });
+  if (Result.isFailure(unitRef)) throw new Error(unitRef.failure.message);
+  return unitRef.success;
+}
+
+/**
+ * A Wizard 10 Evoker (Intelligence 18) with Empowered Evocation, casting
+ * through the Wizard's Spellcasting feature, or as a Wizard 10 / Sorcerer 6
+ * through the Sorcerer's.
+ */
+function evokerCaster(
+  sourceClassName: "wizard" | "sorcerer" = "wizard",
+): SpellCaster {
+  return {
+    casterClassLevels:
+      sourceClassName === "wizard"
+        ? WIZARD_CLASS_LEVELS
+        : [...WIZARD_CLASS_LEVELS, { className: "sorcerer", level: 6 }],
+    casterSpellcastingSourceClassName: sourceClassName,
+    casterD20Statistics: testCharacterD20Statistics({ int: 18 }),
+    casterUnitRefs: [empoweredEvocationUnitRef()],
+  };
+}
+
+describe("battle runtime: Empowered Evocation's spell damage roll modifier", () => {
+  test("admits the Wizard Evocation modifier as a support profile", () => {
+    expect(empoweredEvocationUnitRef().supportProfiles).toContainEqual({
+      kind: SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
+      spellDamageRollAbilityModifier: {
+        ability: "int",
+        spellFilter: {
+          kind: "classSpellSchool",
+          className: "wizard",
+          school: "evocation",
+        },
+      },
+    });
+  });
+
+  test("adds the Intelligence modifier to a Wizard's Fireball for every creature", () => {
+    const { hole, resolve } = areaSpellDamageRoll({
+      caster: evokerCaster(),
+      spellId: fireballUnitId,
+      slotLevel: 3,
+      outcomes: [
+        { targetId: spellTargetId, succeeded: false },
+        { targetId: SECOND_TARGET_ID, succeeded: true },
+      ],
+    });
+    const [option, ...others] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({
+      groupIndex: 0,
+      ability: "int",
+      abilityModifier: 4,
+      label: "Add INT modifier to the fire damage roll",
+    });
+    const result = resolve(
+      withChosenModifier(
+        damageRollFillWithGroups(hole, [[4, 4, 4, 4, 4, 4, 4, 4]]),
+        option,
+      ),
+    );
+    // 8d6 rolled as 4s is 32, plus Intelligence +4: 36, halved to 18.
+    expect(hpAfter(result, spellTargetId)).toBe(AREA_TARGET_HP - 36);
+    expect(hpAfter(result, SECOND_TARGET_ID)).toBe(AREA_TARGET_HP - 18);
+  });
+
+  test("offers nothing on a Fireball cast through another class's Spellcasting", () => {
+    const [wizardOption] =
+      offeredModifiers(
+        areaSpellDamageRoll({
+          caster: evokerCaster(),
+          spellId: fireballUnitId,
+          slotLevel: 3,
+          outcomes: [{ targetId: spellTargetId, succeeded: false }],
+        }).hole,
+      ) ?? [];
+    if (wizardOption === undefined) throw new Error("Expected the modifier.");
+    const { hole, resolve } = areaSpellDamageRoll({
+      caster: evokerCaster("sorcerer"),
+      spellId: fireballUnitId,
+      slotLevel: 3,
+      outcomes: [{ targetId: spellTargetId, succeeded: false }],
+    });
+    expect(offeredModifiers(hole)).toBeUndefined();
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, [[4, 4, 4, 4, 4, 4, 4, 4]]),
+        spellDamageRollAbilityModifiers: [
+          { procedureRef: wizardOption.procedureRef, groupIndex: Index(0) },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
+  });
+
+  test("offers nothing on either roll of a Wizard's Ice Knife, a Conjuration spell", () => {
+    const { attackOptions, burstOptions } = iceKnife("none", {
+      caster: evokerCaster(),
+    });
+    expect(attackOptions).toBeUndefined();
+    expect(burstOptions).toBeUndefined();
+  });
+
+  test("adds the Intelligence modifier to a Wizard's Fire Bolt", () => {
+    const { hole, resolve } = evokerFireBoltDamageRoll("wizardCantrip");
+    const [option, ...others] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({ ability: "int", abilityModifier: 4 });
+    // 2d10 rolled as 5 + 5, plus Intelligence +4.
+    expect(
+      targetHp(
+        resolve(
+          withChosenModifier(damageRollFillWithGroups(hole, [[5, 5]]), option),
+        ),
+      ),
+    ).toBe(TARGET_HP - 14);
+  });
+
+  test("offers nothing on a Fire Bolt cast through a feat's spell access", () => {
+    const { hole } = evokerFireBoltDamageRoll("featCantrip");
+    expect(offeredModifiers(hole)).toBeUndefined();
+  });
+
+  test("offers the Intelligence modifier on one Scorching Ray ray", () => {
+    const { offeredPerRay } = scorchingRay(
+      0,
+      THREE_HITS_AT_TARGET,
+      evokerCaster(),
+    );
+    expect(offeredPerRay[0]).toEqual([
+      expect.objectContaining({ ability: "int", abilityModifier: 4 }),
+    ]);
+    expect(offeredPerRay.slice(1)).toEqual([undefined, undefined]);
+  });
+
+  test("offers the Intelligence modifier on Chromatic Orb's first orb", () => {
+    const { firstOptions } = chromaticOrb({
+      firstRoll: [1, 2, 3],
+      takeOnFirst: false,
+      caster: evokerCaster(),
+    });
+    expect(firstOptions).toEqual([
+      expect.objectContaining({ ability: "int", abilityModifier: 4 }),
+    ]);
+  });
+});
+
+/**
+ * Fire Bolt from a Fire-affinity Sorcerer hitting a 20 HP object that doesn't
+ * burn, up to its damage roll hole.
+ */
+function fireBoltAtObject() {
+  const { session } = affinityCaster("fire");
+  const act = spellAct({ session, spellId: FIRE_BOLT_UNIT_ID });
+  const objectTarget = requireHole(act.initialHoles, "objectTargetChoice");
+  const objectId = battleObjectId("elemental-affinity-fire-bolt-crate");
+  const sourceProcedureRef =
+    battleProcedureExecutionRefForSpellHoleForTest(objectTarget);
+  const target = objectTargetFill({
+    hole: objectTarget,
+    objectId,
+    casterId: spellCasterId,
+    rangeFeet: movementFeet(120),
+    distanceFeet: movementFeet(30),
+    spatialFacts: [
+      {
+        kind: "spellObjectTarget",
+        casterId: spellCasterId,
+        objectId,
+        sourceProcedureRef,
+        rangeFeet: movementFeet(120),
+        distanceFeet: movementFeet(30),
+        armorClass: armorClass(13),
+        damageDisposition: { kind: "hitPoints", hitPoints: Hp(20) },
+      },
+      {
+        kind: "spellObjectIgnition",
+        casterId: spellCasterId,
+        objectId,
+        sourceProcedureRef,
+        disposition: { kind: "notFlammable" },
+      },
+    ],
+  });
+  const attackRoll = attackRollFill(
+    requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [target],
+      }),
+      "attackRoll",
+    ),
+    { total: 25, naturalD20: 15 },
+  );
+  const hole = requireResultHole(
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [target, attackRoll],
+    }),
+    "rolledDice",
+  );
+  const resolve = (damageRoll: Extract<BattleFill, { kind: "rolledDice" }>) =>
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [target, attackRoll, damageRoll],
+    });
+  return { objectId, hole, resolve };
+}
+
+describe("battle runtime: spell damage roll modifiers against an object", () => {
+  test("adds the Charisma modifier to Fire Bolt's damage roll against an object", () => {
+    const { objectId, hole, resolve } = fireBoltAtObject();
+    const [option, ...others] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({ groupIndex: 0, abilityModifier: 3 });
+    // 2d10 rolled as 5 + 5, plus Charisma +3.
+    expect(
+      resolve(
+        withChosenModifier(damageRollFillWithGroups(hole, [[5, 5]]), option),
+      ),
+    ).toMatchObject({
+      tag: "resolved",
+      objectDamages: [
+        expect.objectContaining({
+          objectId,
+          components: [{ damageType: "fire", rolledDamage: 13 }],
+        }),
+      ],
+    });
+  });
+
+  test("rejects the same modifier twice on the object's damage roll", () => {
+    const { hole, resolve } = fireBoltAtObject();
+    const [option] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    const chosen = {
+      procedureRef: option.procedureRef,
+      groupIndex: option.groupIndex,
+    };
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, [[5, 5]]),
+        spellDamageRollAbilityModifiers: [chosen, chosen],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A spell damage roll ability modifier can be added to only one damage roll, once.",
+    });
+  });
+
+  test("rejects an Empowered Spell reroll on the object's damage roll", () => {
+    const { hole, resolve } = fireBoltAtObject();
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, [[5, 5]]),
+        spellDamageReroll: {
+          kind: "reroll",
+          effectKind: "damage_dice_reroll",
+          dice: [{ original: DieRollResult(5), replacement: DieRollResult(9) }],
+        },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
+    });
+  });
+});
+
+/**
+ * A Wizard 10 Evoker's Magic Missile with two darts at the target and one at
+ * the second target, up to its damage roll hole.
+ */
+function magicMissileDamageRoll() {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(magicMissileUnitId)],
+    spellSlots: [{ spellLevel: 1, count: 1 }],
+    ...evokerCaster(),
+    targetHp: AREA_TARGET_HP,
+    targetMaxHp: AREA_TARGET_HP,
+    extraTargetIds: [SECOND_TARGET_ID],
+    extraTargetHp: AREA_TARGET_HP,
+    extraTargetMaxHp: AREA_TARGET_HP,
+  });
+  const act = spellAct({ session, spellId: magicMissileUnitId, slotLevel: 1 });
+  const allocationHole = requireResultHole(
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [],
+    }),
+    "spellTargetAllocation",
+  );
+  const darts: readonly { targetId: CombatantId; count: number }[] = [
+    { targetId: spellTargetId, count: 2 },
+    { targetId: SECOND_TARGET_ID, count: 1 },
+  ];
+  const fills: readonly BattleFill[] = [
+    {
+      kind: "spellTargetAllocation",
+      holeId: allocationHole.holeId,
+      value: { allocations: darts },
+      spatialFacts: darts.map(({ targetId }) => ({
+        kind: "spellTarget" as const,
+        casterId: spellCasterId,
+        targetId,
+        sourceProcedureRef: act.subject.procedureRef,
+      })),
+    },
+    {
+      kind: "targetSpatialFacts",
+      holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
+      spatialFacts: [],
+    },
+  ];
+  const hole = requireResultHole(
+    resolveBattleSubject({ state: session.state, subject: act.subject, fills }),
+    "rolledDice",
+  );
+  const resolve = (damageRoll: Extract<BattleFill, { kind: "rolledDice" }>) =>
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [...fills, damageRoll],
+    });
+  return { hole, resolve };
+}
+
+/**
+ * A Wizard 10 Evoker's readied Magic Missile, released on the target's turn
+ * with all three darts at the target, up to the release's damage roll hole.
+ */
+function readiedMagicMissileDamageRoll() {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(magicMissileUnitId)],
+    spellSlots: [{ spellLevel: 1, count: 1 }],
+    ...evokerCaster(),
+    targetHp: AREA_TARGET_HP,
+    targetMaxHp: AREA_TARGET_HP,
+  });
+  const act = spellAct({ session, spellId: magicMissileUnitId, slotLevel: 1 });
+  const readied = requireResolved(
+    resolveBattleSubject({
+      state: session.state,
+      subject: { ...act.subject, mode: { tag: "ready", trigger: "attackHit" } },
+      fills: [],
+    }),
+  ).state;
+  const targetTurn = requireResolved(
+    endTurn({ state: readied, actorId: spellCasterId }),
+  ).state;
+  const release: BattleSubject = {
+    tag: "runtimeCommand",
+    actorId: spellTargetId,
+    command: "releaseReadiedSpell",
+    readiedSpellCasterId: spellCasterId,
+    procedureRef: act.subject.procedureRef,
+  };
+  const allocationHole = requireResultHole(
+    resolveBattleSubject({ state: targetTurn, subject: release, fills: [] }),
+    "spellTargetAllocation",
+  );
+  const fills: readonly BattleFill[] = [
+    {
+      kind: "spellTargetAllocation",
+      holeId: allocationHole.holeId,
+      value: { allocations: [{ targetId: spellTargetId, count: 3 }] },
+      spatialFacts: [
+        {
+          kind: "spellTarget",
+          casterId: spellCasterId,
+          targetId: spellTargetId,
+          sourceProcedureRef: act.subject.procedureRef,
+        },
+      ],
+    },
+  ];
+  const hole = requireResultHole(
+    resolveBattleSubject({ state: targetTurn, subject: release, fills }),
+    "rolledDice",
+  );
+  const resolve = (damageRoll: Extract<BattleFill, { kind: "rolledDice" }>) =>
+    resolveBattleSubject({
+      state: targetTurn,
+      subject: release,
+      fills: [...fills, damageRoll],
+    });
+  return { hole, resolve };
+}
+
+describe("battle runtime: Empowered Evocation on Magic Missile", () => {
+  test("adds the modifier once to a readied Magic Missile's released darts", () => {
+    const { hole, resolve } = readiedMagicMissileDamageRoll();
+    const [option, ...others] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    const result = resolve(
+      withChosenModifier(damageRollFillWithGroups(hole, [[1, 2, 3]]), option),
+    );
+    // Three darts: 1 + 1, 2 + 1 and 3 + 1, plus Intelligence +4 once.
+    expect(hpAfter(result, spellTargetId)).toBe(AREA_TARGET_HP - 13);
+  });
+
+  test("offers the Intelligence modifier on each target's darts", () => {
+    const { hole } = magicMissileDamageRoll();
+    expect(offeredModifiers(hole)).toEqual([
+      expect.objectContaining({ groupIndex: 0, abilityModifier: 4 }),
+      expect.objectContaining({ groupIndex: 1, abilityModifier: 4 }),
+    ]);
+  });
+
+  test("adds the modifier once, to the chosen dart's target only", () => {
+    const { hole, resolve } = magicMissileDamageRoll();
+    const [option] = offeredModifiers(hole) ?? [];
+    const result = resolve(
+      withChosenModifier(damageRollFillWithGroups(hole, [[2, 3], [4]]), option),
+    );
+    // Two darts: 2 + 1 and 3 + 1, plus Intelligence +4 once.
+    expect(hpAfter(result, spellTargetId)).toBe(AREA_TARGET_HP - 11);
+    // One dart: 4 + 1.
+    expect(hpAfter(result, SECOND_TARGET_ID)).toBe(AREA_TARGET_HP - 5);
+  });
+
+  test("adds the modifier to a later target's darts, labelled by target", () => {
+    const { hole, resolve } = magicMissileDamageRoll();
+    const [, second] = offeredModifiers(hole) ?? [];
+    if (second === undefined) throw new Error("Expected a second option.");
+    expect(second.label).toContain(SECOND_TARGET_ID);
+    const result = resolve(
+      withChosenModifier(damageRollFillWithGroups(hole, [[2, 3], [4]]), second),
+    );
+    // Two darts: 2 + 1 and 3 + 1.
+    expect(hpAfter(result, spellTargetId)).toBe(AREA_TARGET_HP - 7);
+    // One dart: 4 + 1, plus Intelligence +4.
+    expect(hpAfter(result, SECOND_TARGET_ID)).toBe(AREA_TARGET_HP - 9);
+  });
+
+  test("round-trips the allocated roll's offered and chosen modifiers through the codecs", () => {
+    const { hole } = magicMissileDamageRoll();
+    const [option] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    const fill = withChosenModifier(
+      damageRollFillWithGroups(hole, [[2, 3], [4]]),
+      option,
+    );
+    expect(
+      Schema.decodeUnknownSync(BattleHoleSchema)(
+        Schema.encodeUnknownSync(BattleHoleSchema)(hole),
+      ),
+    ).toEqual(hole);
+    expect(
+      Schema.decodeUnknownSync(BattleFillSchema)(
+        Schema.encodeUnknownSync(BattleFillSchema)(fill),
+      ),
+    ).toEqual(fill);
+  });
+
+  test("rejects the modifier on two targets' darts", () => {
+    const { hole, resolve } = magicMissileDamageRoll();
+    const [first, second] = offeredModifiers(hole) ?? [];
+    if (first === undefined || second === undefined) {
+      throw new Error("Expected a modifier for each target.");
+    }
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, [[2, 3], [4]]),
+        spellDamageRollAbilityModifiers: [
+          { procedureRef: first.procedureRef, groupIndex: first.groupIndex },
+          { procedureRef: second.procedureRef, groupIndex: second.groupIndex },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A spell damage roll ability modifier can be added to only one damage roll, once.",
+    });
+  });
+});
+
+/**
+ * A Fire-affinity Sorcerer's Heat Metal on a creature's armor, up to its
+ * damage roll hole.
+ */
+function heatMetalDamageRoll() {
+  const session = spellBattle({
+    preparedSpells: [spellRecord(heatMetalUnitId)],
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+    ...affinityCasterOptions("fire"),
+    targetHp: TARGET_HP,
+    targetMaxHp: TARGET_HP,
+  });
+  const act = spellAct({ session, spellId: heatMetalUnitId, slotLevel: 2 });
+  const objectFill = spellManufacturedMetalObjectTargetFill({
+    hole: requireHole(act.initialHoles, "objectTargetChoice"),
+    objectId: battleObjectId("elemental-affinity-heated-armor"),
+    spellId: heatMetalUnitId,
+    casterId: spellCasterId,
+  });
+  const contactFill = spellObjectContactTargetsFill({
+    hole: requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [objectFill],
+      }),
+      "objectContactTargets",
+    ),
+    targetIds: [spellTargetId],
+  });
+  const fills = [objectFill, contactFill];
+  const hole = requireResultHole(
+    resolveBattleSubject({ state: session.state, subject: act.subject, fills }),
+    "rolledDice",
+  );
+  const resolve = (damageRoll: Extract<BattleFill, { kind: "rolledDice" }>) =>
+    resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [...fills, damageRoll],
+    });
+  return { session, hole, resolve };
+}
+
+describe("battle runtime: Elemental Affinity on Heat Metal's casting", () => {
+  test("adds the Charisma modifier to the damage roll at casting", () => {
+    const { hole, resolve } = heatMetalDamageRoll();
+    const [option, ...others] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({ groupIndex: 0, abilityModifier: 3 });
+    // 2d8 rolled as 3 + 4, plus Charisma +3.
+    expect(
+      hpAfter(
+        resolve(
+          withChosenModifier(damageRollFillWithGroups(hole, [[3, 4]]), option),
+        ),
+        spellTargetId,
+      ),
+    ).toBe(TARGET_HP - 10);
+  });
+
+  test("rejects the same modifier twice on the damage roll", () => {
+    const { hole, resolve } = heatMetalDamageRoll();
+    const [option] = offeredModifiers(hole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    const chosen = {
+      procedureRef: option.procedureRef,
+      groupIndex: option.groupIndex,
+    };
+    expect(
+      resolve({
+        ...damageRollFillWithGroups(hole, [[3, 4]]),
+        spellDamageRollAbilityModifiers: [chosen, chosen],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "A spell damage roll ability modifier can be added to only one damage roll, once.",
+    });
+  });
+});
+
+const EVOKER_DABBLER_FEAT = {
+  id: parseSharedUnitId("feat_synthetic_evoker_dabbler"),
+  kind: "feat",
+  category: "origin",
+  name: "Synthetic Evoker Dabbler",
+  provenance: { kind: "synthetic-test", section: "spell access source" },
+  mechanics: { family: "magic_initiate", spellList: "wizard" },
+} as const;
+
+/**
+ * A synthetic Wizard-list feat's spells (Fire Bolt, Ray of Frost and Burning
+ * Hands with its one free cast) on the Wizard 10 Evoker.
+ */
+function evokerWithWizardFeatSpells(): Partial<
+  Parameters<typeof spellBattle>[0]
+> {
+  const wizard = unitLibrary.requireUnit("class_wizard");
+  if (
+    wizard.kind !== "class" ||
+    wizard.className !== "wizard" ||
+    wizard.spellcasting?.kind !== "wizard_spellcasting_creation"
+  ) {
+    throw new Error("Expected the Wizard class's spell list.");
+  }
+  const burningHands = spellRecord("burning_hands");
+  const caster = evokerCaster();
+  return {
+    ...caster,
+    casterUnitRefs: [
+      ...(caster.casterUnitRefs ?? []),
+      { unit: EVOKER_DABBLER_FEAT, supportProfiles: [] },
+    ],
+    casterResources: [
+      {
+        unit: EVOKER_DABBLER_FEAT,
+        spellAccessFreeCast: { spellId: burningHands.id, count: 1 },
+        usesRemaining: 1,
+      },
+    ],
+    casterSpellAccesses: [
+      {
+        source: {
+          tag: "feat",
+          sourceUnit: EVOKER_DABBLER_FEAT,
+          spellList: {
+            className: wizard.className,
+            ...classSpellListForSpellcastingClassRecord(wizard),
+          },
+        },
+        spellcastingAbilityModifier: 4,
+        cantrips: [spellRecord(FIRE_BOLT_UNIT_ID), spellRecord("ray_of_frost")],
+        levelOneSpell: burningHands,
+      },
+    ],
+  };
+}
+
+/**
+ * A Wizard 10 Evoker's Fire Bolt, a Wizard cantrip or a feat's, hitting the
+ * target, up to its damage roll hole.
+ */
+function evokerFireBoltDamageRoll(source: "wizardCantrip" | "featCantrip") {
+  const session = spellBattle({
+    ...(source === "wizardCantrip"
+      ? { cantrips: [spellRecord(FIRE_BOLT_UNIT_ID)], ...evokerCaster() }
+      : evokerWithWizardFeatSpells()),
+    targetHp: TARGET_HP,
+    targetMaxHp: TARGET_HP,
+  });
+  return spellAttackDamageRoll(session, {
+    spellId: FIRE_BOLT_UNIT_ID,
+    total: 25,
+    natural: 15,
+  });
+}
+
+/** Acid Arrow hitting the target, up to the end of the target's next turn. */
+function acidArrowLaterDamageRoll(takeModifierOnHit: boolean) {
+  const { hole, resolve } = spellAttackDamageRoll(
+    affinityCaster("acid").session,
+    { spellId: acidArrowUnitId, slotLevel: 2, total: 25, natural: 15 },
+  );
+  const [option] = offeredModifiers(hole) ?? [];
+  if (option === undefined) throw new Error("Expected an offered modifier.");
+  const hitRoll = damageRollFillWithGroups(hole, [[1, 1, 1, 1]]);
+  const hit = requireResolved(
+    resolve(takeModifierOnHit ? withChosenModifier(hitRoll, option) : hitRoll),
+  ).state;
+  const targetTurn = requireResolved(
+    endTurn({ state: hit, actorId: spellCasterId }),
+  ).state;
+  const endTargetTurn = (fills: readonly BattleFill[]) =>
+    endTurn({ state: targetTurn, actorId: spellTargetId, fills });
+  const laterHole = requireResultHole(endTargetTurn([]), "rolledDice");
+  return {
+    hitOption: option,
+    hpAfterHit: Number(requireCombatant(targetTurn, spellTargetId).hp),
+    laterHole,
+    endTargetTurn,
+  };
+}
+
+describe("battle runtime: the modifier on a lasting spell's later damage roll", () => {
+  test("offers it on Acid Arrow's later roll when the hit didn't take it", () => {
+    const { hpAfterHit, laterHole, endTargetTurn } =
+      acidArrowLaterDamageRoll(false);
+    const [option, ...others] = offeredModifiers(laterHole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({ groupIndex: 0, abilityModifier: 3 });
+    // 2d4 rolled as 2 + 2, plus Charisma +3.
+    const later = requireResolved(
+      endTargetTurn([
+        withChosenModifier(
+          damageRollFillWithGroups(laterHole, [[2, 2]]),
+          option,
+        ),
+      ]),
+    ).state;
+    expect(Number(requireCombatant(later, spellTargetId).hp)).toBe(
+      hpAfterHit - 7,
+    );
+  });
+
+  test("offers nothing on Acid Arrow's later roll once the hit took it", () => {
+    const { hitOption, laterHole, endTargetTurn } =
+      acidArrowLaterDamageRoll(true);
+    expect(offeredModifiers(laterHole)).toBeUndefined();
+    expect(
+      endTargetTurn([
+        withChosenModifier(
+          damageRollFillWithGroups(laterHole, [[2, 2]]),
+          hitOption,
+        ),
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
+  });
+});
+
+/** Heat Metal cast, then repeated on the caster's next turn up to its roll. */
+function heatMetalRepeatDamageRoll(takeModifierAtCasting: boolean) {
+  const { session, hole, resolve } = heatMetalDamageRoll();
+  const [option] = offeredModifiers(hole) ?? [];
+  if (option === undefined) throw new Error("Expected an offered modifier.");
+  const castRoll = damageRollFillWithGroups(hole, [[1, 1]]);
+  const cast = requireResolved(
+    resolve(
+      takeModifierAtCasting ? withChosenModifier(castRoll, option) : castRoll,
+    ),
+  ).state;
+  const targetTurn = requireResolved(
+    endTurn({ state: cast, actorId: spellCasterId }),
+  ).state;
+  const casterTurn = requireResolved(
+    endTurn({ state: targetTurn, actorId: spellTargetId }),
+  ).state;
+  const repeat = bonusSpellAct({
+    session: battleRuntimeSessionForTest({
+      state: casterTurn,
+      context: session.context,
+    }),
+    spellId: heatMetalUnitId,
+  });
+  const contactFill = spellObjectContactTargetsFill({
+    hole: requireHole(repeat.initialHoles, "objectContactTargets"),
+    targetIds: [spellTargetId],
+  });
+  const resolveRepeat = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({
+      state: casterTurn,
+      subject: repeat.subject,
+      fills: [contactFill, ...fills],
+    });
+  return {
+    castOption: option,
+    hpBeforeRepeat: Number(requireCombatant(casterTurn, spellTargetId).hp),
+    repeatHole: requireResultHole(resolveRepeat([]), "rolledDice"),
+    resolveRepeat,
+  };
+}
+
+describe("battle runtime: the modifier on Heat Metal's later turns", () => {
+  test("offers it on a later turn's roll when the casting's roll didn't take it", () => {
+    const { hpBeforeRepeat, repeatHole, resolveRepeat } =
+      heatMetalRepeatDamageRoll(false);
+    const [option, ...others] = offeredModifiers(repeatHole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(others).toEqual([]);
+    // 2d8 rolled as 3 + 4, plus Charisma +3.
+    expect(
+      hpAfter(
+        resolveRepeat([
+          withChosenModifier(
+            damageRollFillWithGroups(repeatHole, [[3, 4]]),
+            option,
+          ),
+        ]),
+        spellTargetId,
+      ),
+    ).toBe(hpBeforeRepeat - 10);
+  });
+
+  test("records a later turn's use against the casting", () => {
+    const { repeatHole, resolveRepeat } = heatMetalRepeatDamageRoll(false);
+    const [option] = offeredModifiers(repeatHole) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    const repeated = requireResolved(
+      resolveRepeat([
+        withChosenModifier(
+          damageRollFillWithGroups(repeatHole, [[3, 4]]),
+          option,
+        ),
+      ]),
+    ).state;
+    const targetTurn = requireResolved(
+      endTurn({ state: repeated, actorId: spellCasterId }),
+    ).state;
+    const casterTurn = requireResolved(
+      endTurn({ state: targetTurn, actorId: spellTargetId }),
+    ).state;
+    const caster = requireCombatant(casterTurn, spellCasterId);
+    if (caster.origin.kind !== "character") {
+      throw new Error("Expected a character caster.");
+    }
+    expect(caster.origin.spellDamageRollAbilityModifierUses).toEqual([
+      {
+        featureProcedureRef: option.procedureRef,
+        casting: expect.objectContaining({
+          castOn: { actorId: spellCasterId, round: 1 },
+        }),
+      },
+    ]);
+  });
+
+  test("offers nothing on a later turn's roll once the casting's roll took it", () => {
+    const { castOption, repeatHole, resolveRepeat } =
+      heatMetalRepeatDamageRoll(true);
+    expect(offeredModifiers(repeatHole)).toBeUndefined();
+    expect(
+      resolveRepeat([
+        withChosenModifier(
+          damageRollFillWithGroups(repeatHole, [[3, 4]]),
+          castOption,
+        ),
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
+  });
+});
+
+/**
+ * The target's start-of-turn spell damage from the caster's Acid Arrow
+ * procedure cast this turn (a Searing Smite-style effect), up to its roll.
+ */
+function turnStartSpellDamageRoll(
+  recordedUses: (
+    castOn: BattleTurnAnchor,
+    spellProcedureRef: BattleProcedureExecutionRef,
+  ) => readonly BattleSpellDamageRollAbilityModifierUse[],
+) {
+  const { session } = affinityCaster("acid");
+  const spellProcedureRef = spellAct({
+    session,
+    spellId: acidArrowUnitId,
+    slotLevel: 2,
+  }).subject.procedureRef;
+  const castOn = { actorId: spellCasterId, round: Round(1) };
+  const withEffect = battleStateWithAllocatedEffectForTest({
+    state: session.state,
+    ownerId: spellTargetId,
+    effect: {
+      kind: "spellTurnStartDamageAndSave",
+      source: "afterHitTimedDamageAndSave",
+      sourceProcedureRef: spellProcedureRef,
+      sourceCombatantId: spellCasterId,
+      damage: { expr: { dice: 1, dieSize: 6 }, damageType: "acid" },
+      save: {
+        ability: "con",
+        dc: { kind: "caster_spell_save_dc" },
+        successEnds: "spell",
+      },
+      castOn,
+      expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+    },
+  });
+  const caster = requireCombatant(withEffect, spellCasterId);
+  if (caster.origin.kind !== "character") {
+    throw new Error("Expected a character caster.");
+  }
+  const state: BattleState = {
+    ...withEffect,
+    combatants: new Map(withEffect.combatants).set(spellCasterId, {
+      ...caster,
+      origin: {
+        ...caster.origin,
+        spellDamageRollAbilityModifierUses: recordedUses(
+          castOn,
+          spellProcedureRef,
+        ),
+      },
+    }),
+  };
+  return requireResultHole(
+    endTurn({ state, actorId: spellCasterId }),
+    "rolledDice",
+  );
+}
+
+/**
+ * Two end-of-turn damage rolls of one Acid Arrow casting on the target, up to
+ * the end of the target's turn that rolls both.
+ */
+function twoEndOfTurnRollsOfOneCasting() {
+  const { session } = affinityCaster("acid");
+  const sourceProcedureRef = spellAct({
+    session,
+    spellId: acidArrowUnitId,
+    slotLevel: 2,
+  }).subject.procedureRef;
+  const effect = {
+    kind: "spellTurnEndDamage" as const,
+    sourceProcedureRef,
+    sourceCombatantId: spellCasterId,
+    damage: { expr: { dice: 2, dieSize: 4 }, damageType: "acid" as const },
+    castOn: { actorId: spellCasterId, round: Round(1) },
+    expiresAt: {
+      kind: "endOfTurn" as const,
+      combatantId: spellTargetId,
+      round: Round(1),
+    },
+  };
+  const withEffects = battleStateWithAllocatedEffectForTest({
+    state: battleStateWithAllocatedEffectForTest({
+      state: session.state,
+      ownerId: spellTargetId,
+      effect,
+    }),
+    ownerId: spellTargetId,
+    effect,
+  });
+  const targetTurn = requireResolved(
+    endTurn({ state: withEffects, actorId: spellCasterId }),
+  ).state;
+  const endTargetTurn = (fills: readonly BattleFill[]) =>
+    endTurn({ state: targetTurn, actorId: spellTargetId, fills });
+  const result = endTargetTurn([]);
+  if (result.tag !== "needsHoles") throw new Error("Expected damage rolls.");
+  const rolls = battleResolutionHolesForTest(result).filter(
+    (hole): hole is Extract<BattleHole, { kind: "rolledDice" }> =>
+      hole.kind === "rolledDice",
+  );
+  return { rolls, endTargetTurn };
+}
+
+describe("battle runtime: the modifier on one turn's several later rolls", () => {
+  test("offers it on each roll of the casting but takes it on one only", () => {
+    const { rolls, endTargetTurn } = twoEndOfTurnRollsOfOneCasting();
+    const [first, second] = rolls;
+    if (first === undefined || second === undefined) {
+      throw new Error("Expected two end-of-turn damage rolls.");
+    }
+    const [option] = offeredModifiers(first) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(offeredModifiers(second)).toHaveLength(1);
+    const firstRoll = damageRollFillWithGroups(first, [[2, 2]]);
+    const secondRoll = damageRollFillWithGroups(second, [[2, 2]]);
+    expect(
+      endTargetTurn([
+        withChosenModifier(firstRoll, option),
+        withChosenModifier(secondRoll, option),
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
+    expect(
+      targetHp(
+        endTargetTurn([withChosenModifier(firstRoll, option), secondRoll]),
+      ),
+    ).toBe(TARGET_HP - 11);
+  });
+});
+
+describe("battle runtime: the modifier on a spell's start-of-turn damage", () => {
+  test("offers it when the casting hasn't used it", () => {
+    const [option, ...others] =
+      offeredModifiers(turnStartSpellDamageRoll(() => [])) ?? [];
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({ groupIndex: 0, abilityModifier: 3 });
+  });
+
+  test("offers nothing once the casting used it", () => {
+    const [option] = offeredModifiers(turnStartSpellDamageRoll(() => [])) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(
+      offeredModifiers(
+        turnStartSpellDamageRoll((castOn, spellProcedureRef) => [
+          {
+            featureProcedureRef: option.procedureRef,
+            casting: { spellProcedureRef, castOn },
+          },
+        ]),
+      ),
+    ).toBeUndefined();
+  });
+
+  test("offers it again for another casting of the same spell", () => {
+    const [option] = offeredModifiers(turnStartSpellDamageRoll(() => [])) ?? [];
+    if (option === undefined) throw new Error("Expected an offered modifier.");
+    expect(
+      offeredModifiers(
+        turnStartSpellDamageRoll((castOn, spellProcedureRef) => [
+          {
+            featureProcedureRef: option.procedureRef,
+            casting: {
+              spellProcedureRef,
+              // Cast on the target's turn: a readied release, say.
+              castOn: { ...castOn, actorId: spellTargetId },
+            },
+          },
+        ]),
+      ),
+    ).toHaveLength(1);
   });
 });

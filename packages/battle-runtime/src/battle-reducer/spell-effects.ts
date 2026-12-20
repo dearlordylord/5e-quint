@@ -6,7 +6,7 @@ import type { CombatantId } from "../identity.ts";
 import {
   type BattleFill,
   type BattleState,
-  type SpellMarkedDamageRider,
+  type SpellTargetDamageRider,
   type ResolvedSpellAttackDamagePayload,
   type SupportedDamageSpellInvocation,
 } from "../battle-state-execution.ts";
@@ -65,9 +65,9 @@ export function expendSpellSlot(
 export function spellDamageExpression(
   invocation: DamageSpellExecution,
   critical = false,
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): string {
-  return spellDamageComponents(invocation, critical, spellMarkedDamageRiders)
+  return spellDamageComponents(invocation, critical, spellTargetDamageRiders)
     .map((component, index) => {
       const flat = index === 0 ? component.flat : 0;
       return `${component.expr.dice}d${component.expr.dieSize}${signedModifier(flat)}-${component.damageType}`;
@@ -78,7 +78,7 @@ export function spellDamageExpression(
 export function spellDamageComponents(
   invocation: DamageSpellExecution,
   critical = false,
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): readonly (AttackDamageComponent & { readonly flat: number })[] {
   const primaryDamage =
     invocation.procedure === "objectContactDamageRepeat"
@@ -113,7 +113,7 @@ export function spellDamageComponents(
         flat: (damage.expr.flat ?? 0) * repeatedEffectCount,
       };
     }),
-    ...spellMarkedDamageRiders.map((rider) => ({
+    ...spellTargetDamageRiders.map((rider) => ({
       expr: {
         ...rider.damage.expr,
         dice: critical ? rider.damage.expr.dice * 2 : rider.damage.expr.dice,

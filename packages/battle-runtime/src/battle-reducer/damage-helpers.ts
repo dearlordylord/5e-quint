@@ -66,6 +66,7 @@ import {
   type BattleSourceDamageRollPenaltyRollHole,
   type SpellDamageReductionRoll,
   type SpellMarkedDamageRider,
+  type SpellTargetDamageRider,
   type SpellAttackDamageComponent,
   type SpellWeaponDamageRider,
   type SourceDamageRollPenaltyRoll,
@@ -86,6 +87,8 @@ import {
   statBlockAttackDamage,
 } from "./statblock-attacks.ts";
 import type { ResolvedAttackDamageAbilityModifierChoice } from "./attack-damage-ability-modifier-choice.ts";
+import { attackSpellDamageRollAbilityModifierAdditions } from "./attack-spell-damage-roll-ability-modifier.ts";
+import { additionAmountForGroup } from "./spell-damage-roll-ability-modifier.ts";
 import {
   type AttackDamageDieFloorChoiceFill,
   attackDamageDieFloorApplied,
@@ -237,7 +240,7 @@ export function prospectiveAttackDamageTypes(
   attackRoll: AttackRollResult,
   eligibleAttackDamageRiders: readonly OfferedAttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): readonly DamageType[] {
   return [
     ...new Set([
@@ -251,7 +254,7 @@ export function prospectiveAttackDamageTypes(
         attackRoll,
         eligibleAttackDamageRiders,
         spellWeaponDamageRiders,
-        spellMarkedDamageRiders,
+        spellTargetDamageRiders,
       ),
     ]),
   ];
@@ -268,7 +271,7 @@ export function attackDamageByTypeEntries(
   attackRoll?: AttackRollResult,
   attackDamageRiders: readonly AttackDamageRider[] = [],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): readonly DamageAmountByTypeEntry[] {
   return [
     ...attackDamageByType(
@@ -282,7 +285,7 @@ export function attackDamageByTypeEntries(
       attackRoll,
       attackDamageRiders,
       spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
     ),
   ].map(([damageType, amount]) => ({ damageType, amount }));
 }
@@ -298,7 +301,7 @@ export function attackDamageByType(
   attackRoll?: AttackRollResult,
   attackDamageRiders: readonly AttackDamageRider[] = [],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
 ): ReadonlyMap<DamageType, number> {
   const components = attackDamageComponents(
     attack,
@@ -306,7 +309,7 @@ export function attackDamageByType(
     attackRoll,
     attackDamageRiders,
     spellWeaponDamageRiders,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   );
   const fixedBaseDamageEntries = fixedAttackDamageByTypeEntries(
     state,
@@ -327,6 +330,12 @@ export function attackDamageByType(
     attackProcedureRef,
     damageRoll.attackDamageDieFloorChoice,
   );
+  const spellDamageRollAdditions =
+    attackSpellDamageRollAbilityModifierAdditions(
+      state,
+      components,
+      damageRoll,
+    );
   const damageByType = damageRoll.value.reduce<ReadonlyMap<DamageType, number>>(
     (totals, group, index) => {
       const component = components[index];
@@ -353,7 +362,11 @@ export function attackDamageByType(
       if (component.operation === "subtract") {
         return totals;
       }
-      const unadjusted = diceTotal + (component.expr.flat ?? 0) + modifier;
+      const unadjusted =
+        diceTotal +
+        (component.expr.flat ?? 0) +
+        modifier +
+        additionAmountForGroup(spellDamageRollAdditions, index);
       return addDamageAmountForType(totals, component.damageType, unadjusted);
     },
     damageAmountByTypeEntriesToMap(

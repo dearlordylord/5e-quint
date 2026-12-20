@@ -83,7 +83,13 @@ module hitPointMaximum {
 
   // A built character's scores only rise, so the recorded modifiers never fall
   // from one level to the next, and none is above the current one.
-  pure def legalHitPointMaximumFacts(facts: HitPointMaximumFacts): bool = all {
+  // A drain that takes the maximum to 0 kills the creature ("A creature dies
+  // if its Hit Point maximum reaches 0"): only a dead character keeps a
+  // maximum of 0.
+  pure def legalHitPointMaximumFacts(facts: HitPointMaximumFacts): bool =
+    legalHitPointMaximumFactsFor(facts, false)
+
+  pure def legalHitPointMaximumFactsFor(facts: HitPointMaximumFacts, dead: bool): bool = all {
     facts.startingHitPointDie > 0,
     facts.higherLevelHitPointGains.foldl(
       { legal: true, earlier: lowestAbilityModifier },
@@ -97,6 +103,7 @@ module hitPointMaximum {
     ).legal,
     normalHitPointMaximum(facts) > 0,
     facts.hitPointMaximumReduction >= 0,
-    facts.hitPointMaximumReduction < normalHitPointMaximum(facts),
+    facts.hitPointMaximumReduction < normalHitPointMaximum(facts)
+      or (dead and facts.hitPointMaximumReduction == normalHitPointMaximum(facts)),
   }
 }

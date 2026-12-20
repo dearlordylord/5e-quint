@@ -2,6 +2,91 @@
 
 ## 0.2.0 — unreleased
 
+- Conjure Woodland Beings checks that its caster can see the target before
+  offering a triggered save. Its authored save gates, admitted lifecycle and
+  active effect carry `targetVisibility: "caster_can_see"`; Spirit Guardians
+  has no such restriction. Existing saved Conjure Woodland Beings executions
+  and active effects need that field added by hand before reuse. No saved
+  sessions are migrated automatically.
+
+- Breaking: Hit Point maximum drains. Harm is supported in battle: a failed
+  Constitution save takes its Necrotic damage and reduces the target's Hit
+  Point maximum by the damage taken (Temporary Hit Points' share included),
+  not below 1; a success takes half damage only. A save-gated damage spell's
+  `failedSavePostDamageRiders` may hold `hitPointMaximumDecrease`
+  (`amount: "damageTaken"`, `floor` 0 or 1). Battle creatures gain
+  `hitPointMaximumReduction`, what drains took in this battle: Hit Points
+  above the new maximum drop to it, and a creature whose maximum reaches 0
+  dies. Aura of Life now keeps the maximum of the creatures it protects. A
+  character's settlement adds the battle's reduction to its sheet's
+  `hitPointMaximumReduction`; a dead character's sheet may keep a maximum of 0
+  (the reduction equals its normal maximum), and Raise Dead refuses to revive
+  it. Reincarnate's result clears the target sheet's reduction. Saved battles
+  and Play Session continuations need `hitPointMaximumReduction: 0` on each
+  creature, by hand.
+
+- Breaking: a spell's damage on a weapon attack takes a spell damage roll
+  modifier. A weapon attack's damage roll hole (the attack's own, an
+  Opportunity Attack's, Cleave's or Horde Breaker's) now offers
+  `spellDamageRollAbilityModifiers` on each roll group that is a spell's own
+  damage: a smite's, Divine Favor's, Hex's or Hunter's Mark's, or Conjure
+  Minor Elementals' extra damage, when the caster's Elemental Affinity or
+  Empowered Evocation admits that spell. Each casting takes one modifier, on
+  this roll or a later one (a smite's burning). A spell that makes the attack
+  (True Strike) doesn't record the other spells' modifiers for its own
+  casting. The `spellWeaponDamageRider`, `spellMarkedDamageRider` and
+  `spellEmanationAura` effects and the `spellEmanationTargetDamageRider` gain
+  `castOn`, the turn the spell was cast on (a transferred mark keeps its
+  own), and a damage roll hole's `spellWeaponDamageRiders` entries gain
+  `castOn`, null for Enlarge/Reduce's change to the weapon's damage; saved
+  battles and Play Session continuations that hold one must be migrated by
+  hand. A spell attack's damage roll still offers the modifier only on the
+  spell's own roll, not on a Hex or Conjure Minor Elementals roll it carries.
+
+- Breaking: Conjure Minor Elementals. The spell is supported in battle as a
+  15-foot Emanation the table reports creatures in, its caster only if it
+  decides to be in it. Any attack the caster makes that hits a reported
+  creature asks a `damageTypeChoice` hole labelled "Emanation attack damage
+  type" (Acid, Cold, Fire or Lightning) before the damage roll, and adds 2d8
+  of the picked type (1d8 more per slot level above 4). Damage roll holes'
+  and attack roll records' `spellMarkedDamageRiders` is now
+  `spellTargetDamageRiders`, a union of the existing marked rider and the new
+  `spellEmanationTargetDamageRider`; saved battles and Play Session
+  continuations that hold one must be migrated by hand. The spell aura's
+  member grants gain `originAttackHitDamage`. As with a Hunter's Mark or Hex
+  rider, a spell attack's damage roll that carries the Emanation's extra
+  damage offers no Empowered Spell reroll. The Difficult Terrain for the
+  caster's enemies stays with the table.
+- Breaking: Conjure Woodland Beings. The spell is supported in battle as a
+  moving Emanation like Spirit Guardians. Its record now lists its three save
+  triggers with `saveApplication = caster_may_force_target_save`, and a
+  fourth operation that lets the caster take the Disengage action as a Bonus
+  Action while the spell lasts. The cast takes a `selfEmanationArea` area
+  fill and no damage type; the table runs `persistentAreaSaveDamageSave` for
+  each save the caster forces, once per creature per turn, for 5d8 Force
+  damage (1d8 more per slot level above 4), half on a success. The
+  `spellDashBonusAction` active effect is now `spellBonusActionStandardAction`
+  with an `action` of `dash` or `disengage`, and a `bonusActionStandardAction`
+  Disengage subject can carry the `sourceEffectRef` of that effect. The
+  moving Emanation's invocation now carries its `lifecycle`
+  (`unaffectedCreatures`, `memberSpeed`, and `saveApplication`:
+  `forcedOnEveryTrigger` or `casterMayForce`), its `damage` (a casting choice or
+  a fixed type) and its `casterBonusAction`, and its damage roll hole's
+  `damageType` is any damage type.
+- Wild Resurgence in battle. A character whose record has a no-action
+  resource exchange that, once on each of its own turns, spends a Spell Slot
+  to give one use of a use-count resource with no uses left (Druid Wild
+  Resurgence for Wild Shape) brings it into battle. On its own turn, while
+  it can act and the resource has no uses left (ASSUMPTIONS.md A103), Battle
+  offers the runtime command
+  `exchangeSpellSlotForFeatureUse` once for each Spell Slot level with an
+  unexpended slot; it costs no action or movement, is offered while Command's
+  Halt applies, expends the slot, gives one use and can't be made again
+  until the character's next turn. Settlement writes the slot and the use
+  back to the Character Sheet. The record's Long Rest exchange stays on the
+  Character Sheet. The ChatGPT surface offers it as
+  `spend_spell_slot_for_feature_use`.
+
 - Holy Aura. The spell joins the SRD unit catalog and is supported in battle
   as a `spellEmanationAura` like Aura of Life. The creatures the table
   reports in it with `reportEmanationAuraMembers` are the ones the caster
@@ -165,12 +250,74 @@ procedureRef, groupIndex }]`; the modifier is added to that roll once, not
   attack-then-burst spell (Ice Knife's Piercing attack roll or Cold burst
   roll, once a Cold caster's spell deals Cold), and on one attack's damage
   roll of a chained spell attack (Chromatic Orb's first orb or a leap; a leap
-  doesn't offer what an earlier orb's roll took). Other damage-roll owners
-  reject the field. Elemental Affinity is now supported as a profile subset;
-  its deferred mechanics are spell attacks against objects, other spell damage
-  owners such as Cloudkill's cast damage, a lasting spell's later-turn damage
-  rolls and reaction spells' damage rolls. ASSUMPTIONS.md A95 records which
-  rolls count as the casting's.
+  doesn't offer what an earlier orb's roll took). Elemental Affinity is now
+  supported as a profile subset; the entries below add more damage-roll
+  owners. ASSUMPTIONS.md A95 records which rolls count as the casting's.
+
+- Breaking: an offered `spellDamageRollAbilityModifiers` option no longer
+  carries `damageType`. Battle admits Empowered Evocation: a Wizard 10 Evoker
+  can add the Intelligence modifier to one damage roll of an Evocation spell
+  cast through the Wizard's Spellcasting feature (Cone of Cold, Fireball), on
+  the same damage-roll owners as Elemental Affinity. A spell of another school,
+  or one cast through another class's Spellcasting, offers nothing. Spell rule
+  facts carry the spell's `school`; saved battles and Play Session
+  continuations that hold a spell procedure execution must be migrated by hand
+  (add the spell's `school` to its spell rule facts).
+
+- Battle offers the spell damage roll modifiers (Elemental Affinity,
+  Empowered Evocation) on more damage rolls of a casting: a spell attack's
+  roll against an object (Fire Bolt at a crate), a Reaction save spell's roll
+  (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic
+  Missile: the modifier joins that target's roll once, not once per dart), and
+  an object-contact spell's roll at casting (Heat Metal). The allocated-dice
+  damage roll hole (`allocatedDamageDice`) may now carry
+  `spellDamageRollAbilityModifiers`, one per feature for each target group. A persistent area's
+  per-creature rolls and a lasting spell's later-turn rolls still offer none.
+
+- Breaking: a persistent area's save damage rolls offer the spell damage roll
+  modifiers as damage rolls of its casting (ASSUMPTIONS.md A95): Cloudkill's
+  and Insect Plague's rolls when the area appears and on later turns, and
+  Spirit Guardians' rolls. Their `rolledDice` holes (`persistentAreaSaveDamage`
+  with the `stationary`, `translating` and `originAttached` topologies) may
+  carry `spellDamageRollAbilityModifiers`, and a roll that takes one records
+  the casting's use. Spirit Guardians' `persistentAreaSaveDamage` effect
+  (`originAttached`) carries `castOn`, the turn it was cast on; saved battles
+  that hold one must be migrated by hand.
+- Breaking: Moonbeam's and Flaming Sphere's save damage rolls (at the end of a
+  turn, when the area moves into a creature or a creature enters it, and a
+  Flaming Sphere ram) and Spike Growth's movement damage roll offer the spell
+  damage roll modifiers the same way. Their `rolledDice` holes (`movableZone`,
+  `areaMovementDistanceDamage`) may carry `spellDamageRollAbilityModifiers`.
+  The `movableZone` damage roll holes now encode their `damage` (their codec
+  wrongly required a `save` and dropped the hole's facts on a round trip), and
+  Moonbeam's damage roll hole has a codec of its own. Their effects
+  (`persistentAreaSaveDamage` with the `collisionReposition` and
+  `directedReposition` lifecycles, and `areaMovementDistanceDamage`) carry
+  `castOn`; saved battles that hold one must be migrated by hand.
+- Breaking: each exhalation Dragon's Breath grants is a damage roll of the
+  casting that granted it, so its roll offers the caster's spell damage roll
+  modifiers until one exhalation takes one; the modifier is added before a
+  successful save halves the damage. Its `rolledDice` hole
+  (`grantedAreaSaveDamageAction`) may carry `spellDamageRollAbilityModifiers`,
+  and its `grantedAreaSaveDamageAction` effect carries `castOn`; saved battles
+  that hold one must be migrated by hand. Glyph of Warding's explosive rune,
+  Spiritual Weapon's later attacks, a spell condition's start-of-turn damage
+  and a spell's damage added to a weapon attack's roll still offer none.
+
+- Breaking: the spell damage roll modifiers go on any one damage roll of a
+  casting, including a lasting spell's rolls on later turns (ASSUMPTIONS.md
+  A95 rewritten). Heat Metal's damage on a later turn, Acid Arrow's
+  end-of-turn damage and Searing Smite's start-of-turn damage offer a
+  feature's modifier until one of the casting's rolls takes it; their
+  `rolledDice` holes (`spellTurnEndDamage`, `spellTurnStartDamage`) may carry
+  `spellDamageRollAbilityModifiers`. A character's battle state records each
+  casting's use (`spellDamageRollAbilityModifierUses`: the feature procedure,
+  the spell procedure and the turn it was cast on), and the
+  `spellTurnEndDamage` and `spellTurnStartDamageAndSave` effects carry
+  `castOn`, the turn their spell was cast on. Saved battles that hold a
+  character or one of those effects must be migrated by hand (an empty
+  `spellDamageRollAbilityModifierUses`; the effect's `castOn`). A persistent
+  area's rolls and the other later-turn owners still offer none.
 
 - Breaking: Potent Cantrip's record names its trigger as two Spell Outcome
   Triggers, `{ kind: "spell_outcome", on: "attack_missed" }` and

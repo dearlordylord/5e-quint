@@ -116,6 +116,8 @@ function runtimeCommandSubjectKind(discriminatorValue) {
       return "runtimeAttackWeaponChange";
     case "changeWeaponGrip":
       return "runtimeWeaponGrip";
+    case "exchangeSpellSlotForFeatureUse":
+      return "runtimeSpellSlotForFeatureUseExchange";
     case "activateHeldItemCharge":
       return "runtimeHeldItemChargeActivation";
     case "protectionRelevantEffectSave":

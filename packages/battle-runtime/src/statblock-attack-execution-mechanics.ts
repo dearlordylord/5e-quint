@@ -5,12 +5,14 @@ import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
 import type { SupportedCreatureAttackRollMechanics } from "./battle-action-options.ts";
 import {
   statBlockAttackDamageEffectIsSupported,
+  statBlockAttackHitEffectIsRider,
   supportedStatBlockAttackDamage,
 } from "./statblock-attack-damage-support.ts";
 import {
   supportedStatBlockAttackHitConditionRiderEffect,
   supportedStatBlockAttackHitConditionRiders,
 } from "./statblock-attack-hit-condition-support.ts";
+import { supportedStatBlockAttackHitPointMaximumDecreases } from "./statblock-attack-hit-point-maximum-support.ts";
 
 export type StatBlockAttackMechanicsSupportIssue =
   | {
@@ -38,6 +40,29 @@ export function statBlockProcedureEffectIsSupported(
 }
 
 /**
+ * An attack roll's hit effect the battle applies: its damage or a rider after
+ * it. A drain is a hit rider only: no save or support runtime applies one.
+ */
+function statBlockAttackHitEffectIsSupported(
+  effect: CreatureAttackRollMechanics["onHit"][number],
+): boolean {
+  return (
+    statBlockAttackDamageEffectIsSupported(effect) ||
+    statBlockAttackHitEffectIsRider(effect)
+  );
+}
+
+/** The hit's riders after its damage: a size-gated condition or a drain. */
+function statBlockAttackHitRidersAreSupported(
+  attack: CreatureAttackRollMechanics,
+): boolean {
+  return (
+    supportedStatBlockAttackHitConditionRiders(attack) !== null &&
+    supportedStatBlockAttackHitPointMaximumDecreases(attack) !== null
+  );
+}
+
+/**
  * The single path-bearing attack support profile shared by authored admission
  * and runtime projection.  Callers translate effect ordinals into their own
  * graph paths; the support owner remains responsible for the effect rules.
@@ -47,7 +72,7 @@ export function statBlockAttackMechanicsSupport(
 ): StatBlockAttackMechanicsSupport {
   const issues: StatBlockAttackMechanicsSupportIssue[] = [];
   for (const [index, effect] of attack.onHit.entries()) {
-    if (statBlockProcedureEffectIsSupported(effect)) continue;
+    if (statBlockAttackHitEffectIsSupported(effect)) continue;
     issues.push({
       kind: "unsupportedEffect",
       effectOrdinal: PositiveInteger(index + 1),
@@ -58,7 +83,7 @@ export function statBlockAttackMechanicsSupport(
     attack.multiattackCount === undefined &&
     attack.attackBonus.kind === "literal" &&
     supportedStatBlockAttackDamage(attack) !== null &&
-    supportedStatBlockAttackHitConditionRiders(attack) !== null &&
+    statBlockAttackHitRidersAreSupported(attack) &&
     ((attack.attackType === "melee" && attack.reachFeet !== undefined) ||
       (attack.attackType === "ranged" && attack.rangeFeet !== undefined));
   if (!mechanicsSupported) issues.push({ kind: "unsupportedMechanics" });

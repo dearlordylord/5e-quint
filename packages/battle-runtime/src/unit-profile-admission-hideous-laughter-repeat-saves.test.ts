@@ -1,3 +1,4 @@
+import { Round } from "@dnd/shared/types";
 import { isSaveGatedConditionWithRepeatEffect } from "./battle-reducer/staged-condition-repeat-save.ts";
 import {
   BATTLE_WITHOUT_AURAS,
@@ -340,6 +341,7 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
           expr: { dice: 2, dieSize: 4 },
           damageType: "acid",
         },
+        castOn: { actorId: spellTargetId, round: Round(1) },
         expiresAt: {
           kind: "endOfTurn",
           combatantId: spellCasterId,

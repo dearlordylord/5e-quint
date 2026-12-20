@@ -2484,7 +2484,7 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
     );
 
     expect(damage).toMatchObject({
-      spellMarkedDamageRiders: [
+      spellTargetDamageRiders: [
         expect.objectContaining({
           kind: "spellMarkedDamageRider",
           targetCombatantId: skeletonId,

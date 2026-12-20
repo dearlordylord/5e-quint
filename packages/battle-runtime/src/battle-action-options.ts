@@ -1,4 +1,5 @@
 import type { AdmittedThrownWeaponDelivery } from "./weapon-attack-delivery.ts";
+import type { HitPointMaximumDecrease } from "./procedure-execution/spell-execution-vocabulary.ts";
 export type { AdmittedThrownWeaponDelivery } from "./weapon-attack-delivery.ts";
 import type { AdmittedVersatileMeleeDamage } from "./weapon-melee-grip-damage.ts";
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-ATTACK-PROCEDURE-001 RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
@@ -190,6 +191,12 @@ type SupportedStatBlockAttackHitTargetSizeConditionEffect = Extract<
   readonly condition: "prone";
 };
 
+/** A drain by the damage the hit deals (Life Drain). */
+type SupportedStatBlockAttackHitPointMaximumDecreaseEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "decrease_hit_point_maximum_by_damage_taken" }
+>;
+
 type SupportedStatBlockBaseDamageEffectList =
   ReadonlyNonEmptyArray<SupportedStatBlockBaseDamageEffect>;
 
@@ -209,6 +216,10 @@ type SupportedStatBlockAttackEffectList =
   | readonly [
       ...SupportedStatBlockAttackDamageEffectList,
       SupportedStatBlockAttackHitTargetSizeConditionEffect,
+    ]
+  | readonly [
+      ...SupportedStatBlockAttackDamageEffectList,
+      SupportedStatBlockAttackHitPointMaximumDecreaseEffect,
     ];
 
 export type SupportedCreatureAttackRollMechanics = Omit<
@@ -495,6 +506,8 @@ const statBlockAttackDamageSelectionFromSelectedDamage =
 export type SelectedStatBlockAttackHitEffects = {
   readonly damage: SelectedStatBlockAttackDamage;
   readonly conditionRider?: StatBlockAttackHitTargetSizeConditionRider;
+  /** The hit drains the target's Hit Point maximum by the damage it takes. */
+  readonly hitPointMaximumDecrease?: HitPointMaximumDecrease;
 };
 
 export type SelectedStatBlockAttackRollMechanics = OmitEach<

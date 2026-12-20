@@ -1767,7 +1767,7 @@ function saveGatedTurnConstraintBundleProjection(
       (use) => use.kind === "committed" && use.combatantId === spellTargetId,
     ),
     somaticSpellEffectMayApply: target.activeEffects.some(
-      (effect) => effect.kind === "spellDashBonusAction",
+      (effect) => effect.kind === "spellBonusActionStandardAction",
     ),
     somaticFailureStartedConcentration: target.concentration !== null,
     ...multiattack,

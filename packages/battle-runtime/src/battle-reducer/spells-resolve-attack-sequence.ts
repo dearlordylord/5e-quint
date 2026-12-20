@@ -1,9 +1,11 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
+import { spellHitTargetDamageRiders } from "./spell-emanation-target-damage.ts";
 import { spellDamageApplication } from "./spells-damage-fills.ts";
 import { fromNullishOr } from "effect/Array";
 import { Match, Result } from "effect";
 import { armorClassBehindCover } from "@dnd/shared-algebras/cover-algebra";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
+import type { SpellTargetDamageRider } from "../battle-state-execution.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
@@ -75,7 +77,6 @@ import {
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import {
-  activeMarkedDamageRiders,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
   damageAmountByTypeAfterTargetAdjustments,
@@ -139,6 +140,7 @@ import {
   spellDamageRollAbilityModifierOptions,
   spellDamageRollAbilityModifierOptionsNotTaken,
   spellDamageRollAbilityModifierResolution,
+  withSpellDamageRollAbilityModifierOptions,
 } from "./spell-damage-roll-ability-modifier.ts";
 import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
 import {
@@ -513,14 +515,14 @@ function openSpellAttackSequencePartHitWindow(input: {
     ReturnType<typeof spellAttackRollAfterRollDecisions>,
     { tag: "resolved" }
   >["roll"];
-  readonly spellMarkedDamageRiders: ReturnType<typeof activeMarkedDamageRiders>;
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
 }) {
   const {
     part,
     attackRolledState,
     target,
     effectiveAttackRoll,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   } = input;
   if (!input.hit) return null;
   const progress = part.input.spellAttackSequenceProgress;
@@ -565,7 +567,7 @@ function openSpellAttackSequencePartHitWindow(input: {
       damageTypes: [
         ...new Set([
           ...spellDamageTypes(part.invocation),
-          ...spellMarkedDamageRiders.map((rider) => rider.damage.damageType),
+          ...spellTargetDamageRiders.map((rider) => rider.damage.damageType),
         ]),
       ],
       continuation: spellAttackSequenceHitReplay(
@@ -971,19 +973,25 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       );
     }
   }
-  const spellMarkedDamageRiders = hit
-    ? activeMarkedDamageRiders(
-        attackRolledState.combatants.get(input.actorId),
-        target.combatantId,
-      )
-    : [];
+  const targetDamage = spellHitTargetDamageRiders({
+    resolution: input.input,
+    state: attackRolledState,
+    attackerId: input.actorId,
+    targetId: target.combatantId,
+    hit,
+    attackKey: String(input.partIndex),
+  });
+  if (targetDamage.tag === "result") {
+    return retainPendingAfterRoll(targetDamage.result);
+  }
+  const spellTargetDamageRiders = targetDamage.riders;
   const reactionWindow = openSpellAttackSequencePartHitWindow({
     part: input,
     hit,
     attackRolledState,
     target,
     effectiveAttackRoll,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   });
   if (reactionWindow !== null) return reactionWindow;
   const hitUses = resolveHitUses(
@@ -1026,7 +1034,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
           ...input,
           caster: postAttackHitUsesState.combatants.get(input.actorId),
           critical,
-          spellMarkedDamageRiders,
+          spellTargetDamageRiders,
         }),
       ]),
     );
@@ -1036,7 +1044,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     caster: postAttackHitUsesState.combatants.get(input.actorId),
     damageRoll: input.partFill.damageRoll,
     critical,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   });
   if (damageRollResolution.tag === "invalid") {
     return invalidResult(
@@ -1050,7 +1058,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     damageRollResolution.invocation,
     input.partFill.damageRoll,
     damageScale,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
     critical,
   );
   const spellReductionRollHoleForPart = (reduction: SpellDamageReductionRoll) =>
@@ -1261,7 +1269,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         input.fillSet.concentrationSavingThrows,
       damageDisposition,
       saveDamageResult: damageScale,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
       spellDamageReductionRoll: spellReductionRoll,
       spellDamageReductionRollHoleForReduction: spellReductionRollHoleForPart,
       sourceDamageRollPenaltyRoll,
@@ -1337,7 +1345,7 @@ type SpellAttackSequencePartDamageRollInput = {
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
   readonly partIndex: number;
   readonly critical: boolean;
-  readonly spellMarkedDamageRiders: ReturnType<typeof activeMarkedDamageRiders>;
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
 };
 
 /**
@@ -1349,9 +1357,11 @@ function spellAttackSequencePartDamageRollAbilityModifierOptions(
   input: SpellAttackSequencePartDamageRollInput,
 ): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
   return spellDamageRollAbilityModifierOptionsNotTaken(
-    spellDamageRollAbilityModifierOptions(input.caster, [
-      input.invocation.damage.damageType,
-    ]),
+    spellDamageRollAbilityModifierOptions(
+      input.caster,
+      input.invocation.spellRuleFacts,
+      [input.invocation.damage.damageType],
+    ),
     input.fillSet.attackSequencePartFills
       .slice(0, input.partIndex)
       .map((partFill) => partFill.damageRoll),
@@ -1366,13 +1376,11 @@ function spellAttackSequencePartDamageHoleWithModifiers(
     input.invocation,
     input.partIndex,
     input.critical,
-    input.spellMarkedDamageRiders,
+    input.spellTargetDamageRiders,
   );
   const modifiers =
     spellAttackSequencePartDamageRollAbilityModifierOptions(input);
-  return modifiers === null
-    ? hole
-    : { ...hole, spellDamageRollAbilityModifiers: modifiers };
+  return withSpellDamageRollAbilityModifierOptions(hole, modifiers);
 }
 
 /**
@@ -1400,7 +1408,7 @@ function spellAttackSequencePartDamageRollResolution(
         input.invocation,
         input.partIndex,
         input.critical,
-        input.spellMarkedDamageRiders,
+        input.spellTargetDamageRiders,
       ),
   });
 }

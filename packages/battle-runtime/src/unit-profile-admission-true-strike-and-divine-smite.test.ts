@@ -211,6 +211,10 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
         kind: "attackSpellDamageAddition",
         sourceProcedureRef: expect.any(String),
         sourceCombatantId: spellCasterId,
+        castOn: {
+          actorId: spellCasterId,
+          round: state.state.initiative.round,
+        },
         sourceProcedure: "spellHostedWeaponAttack",
         damage: {
           expr: { dice: 1, dieSize: 6 },

@@ -446,6 +446,9 @@ const AttackEffectProjectionSchema = Schema.Union([
     maxCreatureSize: SizeSchema,
   }),
   Schema.Struct({
+    kind: Schema.Literal("decrease_hit_point_maximum_by_damage_taken"),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("apply_condition"),
     condition: ConditionSchema,
     expiresAt: Schema.Literals([
@@ -3602,12 +3605,24 @@ const turnConditionalAttackEffect = (
   ];
 };
 
+const HIT_POINT_MAXIMUM_DECREASE_TEXT =
+  /If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken/;
+
+/** A Life Drain's sentence after the hit's damage. */
+const hitPointMaximumDecreaseAttackEffect = (
+  hit: string,
+): readonly AttackEffectProjection[] =>
+  HIT_POINT_MAXIMUM_DECREASE_TEXT.test(hit)
+    ? [{ kind: "decrease_hit_point_maximum_by_damage_taken" }]
+    : [];
+
 const attackConditionEffects = (
   issueContext: ProjectionIssueContext,
   hit: string,
   entryName: string,
 ): readonly AttackEffectProjection[] => [
   ...sizeConditionalAttackEffect(issueContext, hit, entryName),
+  ...hitPointMaximumDecreaseAttackEffect(hit),
   ...turnConditionalAttackEffect(
     issueContext,
     hit,
@@ -3632,6 +3647,7 @@ const attackHitResidual = (hit: string): string =>
       /If the target is a (?:Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller creature, it has the [A-Za-z]+ condition/,
       "",
     )
+    .replace(HIT_POINT_MAXIMUM_DECREASE_TEXT, "")
     .replace(
       /(?:and )?the target has the [A-Za-z]+ condition until the end of its next turn/,
       "",
@@ -4905,6 +4921,9 @@ const projectAttackEffect = (
       condition: sized.condition,
       maxCreatureSize: sized.maxCreatureSize,
     })),
+    Match.when({ kind: "decrease_hit_point_maximum_by_damage_taken" }, () => ({
+      kind: "decrease_hit_point_maximum_by_damage_taken" as const,
+    })),
     Match.when(
       { kind: "apply_condition", expiresAt: Match.defined },
       (condition) => ({
@@ -5163,6 +5182,7 @@ const projectExecutableProcedure = (
         Match.whenOr(
           { kind: "conditional_bonus_damage" },
           { kind: "apply_condition_if_target_size_at_most" },
+          { kind: "decrease_hit_point_maximum_by_damage_taken" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onFail", kind),
         ),
@@ -5174,6 +5194,7 @@ const projectExecutableProcedure = (
           { kind: "damage" },
           { kind: "conditional_bonus_damage" },
           { kind: "apply_condition_if_target_size_at_most" },
+          { kind: "decrease_hit_point_maximum_by_damage_taken" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onSuccess", kind),
         ),

@@ -148,44 +148,44 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 198,
-      "numerator": 193,
+      "denominator": 202,
+      "numerator": 197,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 198,
-      "numerator": 187,
-      "percent": "94.4%"
+      "denominator": 202,
+      "numerator": 191,
+      "percent": "94.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 244,
-      "numerator": 219,
-      "percent": "89.8%"
+      "denominator": 248,
+      "numerator": 223,
+      "percent": "89.9%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 244,
-      "numerator": 242,
+      "denominator": 248,
+      "numerator": 246,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 258,
-      "numerator": 211,
-      "percent": "81.8%"
+      "denominator": 259,
+      "numerator": 212,
+      "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 198,
-      "numerator": 193,
+      "denominator": 202,
+      "numerator": 197,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 198,
-      "numerator": 193,
+      "denominator": 202,
+      "numerator": 197,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 229,
+      "denominator": 230,
       "numerator": 212,
-      "percent": "92.6%"
+      "percent": "92.2%"
     },
     "supportedProfileCoverage": {
       "denominator": 438,
@@ -9016,13 +9016,26 @@
         "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
         "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts"
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
+        "packages/battle-runtime/src/battle-reducer/save-gated-damage-roll-options.ts",
+        "packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-object-target.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-prepared-slot.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts",
+        "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts"
       ],
-      "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter (a damage type the spell deals). Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when the spell deals that type: a single spell attack's roll, any roll of an area save spell, one attack of a sequence or chain, or Ice Knife's attack or burst roll. The fill names the procedure and roll group it takes; a later roll of the same cast no longer offers a modifier an earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+      "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same casting no longer offers a modifier an earlier roll took. A lasting spell's later-turn rolls (Heat Metal's Bonus Action repeat, end-of-turn and start-of-turn spell damage) offer it too: the caster's record of the modifiers each casting took (the spell procedure and the turn it was cast on) withholds one a casting's earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
       "taskRefs": [
-        "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER"
+        "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER",
+        "GH965-EMPOWERED-EVOCATION-DAMAGE-ROLL-MODIFIER"
       ],
-      "title": "Unit feature adds an ability modifier to one damage roll of a spell that deals a typed damage",
+      "title": "Unit feature adds an ability modifier to one damage roll of a spell its filter admits",
       "verificationOwners": [
         {
           "kind": "qnt-proof",
@@ -9031,6 +9044,14 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-damage-roll-ability-modifier.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/wizard-empowered-evocation-sdk.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
         }
       ]
     },
@@ -9268,6 +9289,38 @@
       ]
     },
     {
+      "id": "spell.invocation-conjure-woodland-beings-moving-emanation",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/resolution-admission.ts",
+        "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a Concentration Spell Slot casting whose self-origin 10-foot Emanation moves with its caster and leaves no creature unaffected, and a Wisdom save for full or half Force damage the caster can force when the Emanation enters a creature's space, a creature enters it, or ends its turn there, once per turn, plus the caster's Bonus Action Disengage while the spell lasts. The table supplies the area identity, each save's trigger, and whether the caster forces the save by running it; battle doesn't measure the Emanation.",
+      "taskRefs": [
+        "GH695-SPIRIT-GUARDIANS-QNT",
+        "GH695-CONJURE-WOODLAND-BEINGS"
+      ],
+      "title": "Spell invocation creates a Conjure Woodland Beings Emanation that moves with its caster, resolves the once-per-turn Wisdom saves for Force damage the caster forces on table-triggered creatures, and grants the caster Disengage as a Bonus Action while it lasts",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts"
+        }
+      ]
+    },
+    {
       "id": "spell.invocation-aura-of-life-emanation-aura",
       "profileKind": "spell-invocation",
       "qntOwners": [
@@ -9277,14 +9330,15 @@
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
         "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
         "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
-        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
       ],
-      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives Necrotic Resistance and Hit Point maximum protection, and 1 Hit Point to an ally that starts its turn in it with 0 Hit Points. The caster is always in its aura; the table reports the allies in it. Battle has no Hit Point maximum reduction for the protection to block.",
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives Necrotic Resistance and Hit Point maximum protection, and 1 Hit Point to an ally that starts its turn in it with 0 Hit Points. The caster is always in its aura; the table reports the allies in it. A drain's damage to a creature that benefits from the aura still applies, but its Hit Point maximum isn't reduced.",
       "taskRefs": [
         "GH695-AURA-OF-LIFE-QNT",
         "GH695-AURA-OF-LIFE"
       ],
-      "title": "Spell invocation creates an Aura of Life Emanation that moves with its caster and gives the caster and the allies the table reports in it Necrotic Resistance, and 1 Hit Point to an ally that starts its turn there with 0 Hit Points",
+      "title": "Spell invocation creates an Aura of Life Emanation that moves with its caster and gives the caster and the allies the table reports in it Necrotic Resistance and a Hit Point maximum drains can't reduce, and 1 Hit Point to an ally that starts its turn there with 0 Hit Points",
       "verificationOwners": [
         {
           "kind": "qnt-proof",
@@ -9297,6 +9351,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/aura-of-life-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts"
         }
       ]
     },
@@ -9331,18 +9389,113 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-holy-aura.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-conjure-minor-elementals-emanation-aura",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-emanation-target-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/hit-damage-type-decisions.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-main.ts",
+        "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 15-foot Emanation moves with its caster and whose attack-hit trigger on a creature adds slot-scaled d8 damage of a damage type chosen from the record's choices. The table reports the creatures in the Emanation, the caster only if it decides to be in it. Every attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) asks the damage type at a hit on a reported creature, before the damage roll.",
+      "taskRefs": [
+        "GH695-CONJURE-MINOR-ELEMENTALS-QNT",
+        "GH695-CONJURE-MINOR-ELEMENTALS"
+      ],
+      "title": "Spell invocation creates a Conjure Minor Elementals Emanation that moves with its caster and makes the caster's attack hits on the creatures the table reports in it deal extra slot-scaled d8 damage of the Acid, Cold, Fire, or Lightning type the caster picks for the attack",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-failed-save-hit-point-maximum-decrease",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/hit-point-maximum.ts",
+        "packages/character-battle-runtime/src/index.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits a save-gated damage spell whose failed-save composite adds a Hit Point maximum decrease linked to the full damage taken, with an optional floor of 0 or 1. On a failed save the target's maximum drops by the damage it took (after Resistance, including what Temporary Hit Points absorbed), not below the floor; Hit Points above the new maximum drop to it; a creature whose maximum reaches 0 dies; a creature an Aura of Life protects keeps its maximum. A successful save deals its damage only. A character's battle reduction is added to its sheet's reduction at settlement.",
+      "taskRefs": [
+        "GH695-HIT-POINT-MAXIMUM-DECREASE-QNT",
+        "GH695-HIT-POINT-MAXIMUM-DECREASE"
+      ],
+      "title": "Spell invocation's failed save drains the target: its Hit Point maximum drops by the damage it took, to the spell's floor, and the creature dies if the maximum reaches 0",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.spell-slot-feature-use-exchange",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-slot-feature-use-exchange.ts",
+        "packages/battle-runtime/src/character-battle-resources.ts",
+        "packages/character-battle-runtime/src/battle-creature-init.ts"
+      ],
+      "sourceBoundary": "A typed Surface resource exchange on an earned class feature with no action cost, a Spell Slot spend, a gain of one expended use of a named use-count resource only when it has no unexpended uses, and a once-per-own-turn limit becomes a battle command on the character's own turn, one for each Spell Slot level with an unexpended slot. The other exchanges of the record stay on the Character Sheet.",
+      "taskRefs": [
+        "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+      ],
+      "title": "Unit feature expends a Spell Slot to give one use of a feature with no uses left, once on each of the character's own turns",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-slot-feature-use-exchange.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 244,
-        "numerator": 219,
-        "percent": "89.8%"
+        "denominator": 248,
+        "numerator": 223,
+        "percent": "89.9%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 244,
-        "numerator": 242,
+        "denominator": 248,
+        "numerator": 246,
         "percent": "99.2%"
       }
     },
@@ -13578,6 +13731,28 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle movement, Stand/Drop Prone, Grapple/Escape/Release, and canonically projected Opportunity Attack frontier facts"
+          },
+          {
+            "obligationId": "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle moving Emanation leaves its caster and designated creatures unaffected, doubles what each foot moves costs the creatures reported in it, and resolves table-triggered once-per-turn Wisdom saves for full or half damage until Concentration ends"
+          }
+        ],
+        "profileId": "spell.invocation-conjure-woodland-beings-moving-emanation",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
             "runtime": "battle",
             "status": "covered",
@@ -13605,6 +13780,54 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell aura gives the creatures the table reports in its Emanation, and its caster when the spell includes it, the spell's grants until Concentration ends: Resistance to a damage type, Hit Points regained by an ally that starts its turn there with 0 Hit Points, Advantage on saving throws, and Disadvantage on attack rolls against a member by an attacker that isn't one, and a saving throw for an attacker of a named creature type that hits a member with a melee attack roll, castings of one spell not combining"
+          }
+        ],
+        "profileId": "spell.invocation-conjure-minor-elementals-emanation-aura",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A drain reduces the creature's Hit Point maximum by the damage it took, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
+          }
+        ],
+        "profileId": "spell.invocation-failed-save-hit-point-maximum-decrease",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "A feature lets a character, once on each of its own turns and with no action, expend a Spell Slot to give itself one use of a feature that has no uses left"
+          }
+        ],
+        "profileId": "unit-feature.spell-slot-feature-use-exchange",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -13614,9 +13837,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 258,
-          "numerator": 211,
-          "percent": "81.8%"
+          "denominator": 259,
+          "numerator": 212,
+          "percent": "81.9%"
         }
       },
       "units": [
@@ -15524,6 +15747,22 @@
                 "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
                 "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
               ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A feature lets a character, once on each of its own turns and with no action, expend a Spell Slot to give itself one use of a feature that has no uses left"
+                }
+              ],
+              "profileId": "unit-feature.spell-slot-feature-use-exchange",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+              ]
             }
           ],
           "unitId": "druid_wild_resurgence"
@@ -16699,6 +16938,83 @@
             }
           ],
           "unitId": "guiding_bolt"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.SPELL.DAMAGE_SAVE_OR_ATTACK_PROCEDURE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle spell direct, attack-roll, save-gated, and attack-burst damage procedure families"
+                },
+                {
+                  "obligationId": "BATTLE.SPELL.INVOCATION_RESOURCE_PROCEDURE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure"
+                }
+              ],
+              "profileId": "spell.invocation-damage-save-or-attack",
+              "profileKind": "spell-invocation",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/spell-invocation-resource-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles.qnt"
+              ],
+              "semanticOwnerPolicy": "profile-local-semantic-core"
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "A drain reduces the creature's Hit Point maximum by the damage it took, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
+                }
+              ],
+              "profileId": "spell.invocation-failed-save-hit-point-maximum-decrease",
+              "profileKind": "spell-invocation",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.REACTION.OFFER_DECLINE_RESUME",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Reaction offer, Ready declaration and release, decline, spend, bounded continuation resume, and damage-triggered Concentration Saving Throw protocol"
+                },
+                {
+                  "obligationId": "BATTLE.SPELL.INVOCATION_RESOURCE_PROCEDURE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle spell invocation action, Spell Slot, access, and target-cardinality resource procedure"
+                },
+                {
+                  "obligationId": "BATTLE.SPELL.READIED_RESPONSE_PROCEDURE",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Readied Spell Response hold, target-domain, release, resource, and Concentration procedure"
+                }
+              ],
+              "profileId": "spell.readied-action-time-spell",
+              "profileKind": "spell-invocation",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/reactions-continuations-concentration.qnt",
+                "packages/shared-algebras/proofs/rule-core/spell-invocation-resource-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/spell-readied-spell-response-core.qnt"
+              ],
+              "semanticOwnerPolicy": "profile-local-semantic-core"
+            }
+          ],
+          "unitId": "harm"
         },
         {
           "joinStatus": "covered",
@@ -20912,7 +21228,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 20,
+    "rowCount": 21,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -21259,6 +21575,25 @@
           "tag": "supported-profile"
         },
         "unitId": "species_tiefling_otherworldly_presence"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "spell",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/harm.json",
+        "support": {
+          "profileIds": [
+            "spell.invocation-damage-save-or-attack",
+            "spell.invocation-failed-save-hit-point-maximum-decrease",
+            "spell.readied-action-time-spell"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "harm"
       }
     ]
   },
@@ -26532,9 +26867,10 @@
     },
     {
       "claimKind": "qnt-proof",
-      "note": "The focused Quint run-block examples give full damage on a failed save and half on a success, one save per creature per turn, none for the caster or a designated creature, an end-turn save only on the creature's own turn, 1d8 more per slot level, a doubled cost for each foot a reported member moves, so the movement it has left halves on entering, and one doubling from two castings of the spell.",
+      "note": "The focused Quint run-block examples give full damage on a failed save and half on a success, one save per creature per turn, none for the caster or a designated creature, an end-turn save only on the creature's own turn, 1d8 more per slot level, a doubled cost for each foot a reported member moves, so the movement it has left halves on entering, and one doubling from two castings of the spell. The same examples own the save ledger and save-for-half damage of the Conjure Woodland Beings Emanation, which designates no creatures and changes no Speed.",
       "profileIds": [
-        "spell.invocation-spirit-guardians-moving-emanation"
+        "spell.invocation-spirit-guardians-moving-emanation",
+        "spell.invocation-conjure-woodland-beings-moving-emanation"
       ],
       "taskId": "GH695-SPIRIT-GUARDIANS-QNT"
     },
@@ -26545,6 +26881,14 @@
         "spell.invocation-spirit-guardians-moving-emanation"
       ],
       "taskId": "GH695-SPIRIT-GUARDIANS"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Conjure Woodland Beings from its Surface record, cast it as a 10-foot moving Emanation with no damage type choice and no unaffected creatures, resolve the Wisdom save for full or half Force damage on each trigger once per turn when the table runs it, let a declined trigger leave a later one on the same turn, refuse it for the caster, scale the damage by slot, end it with Concentration, and let the caster take the Disengage action as a Bonus Action on each of its turns while the spell lasts.",
+      "profileIds": [
+        "spell.invocation-conjure-woodland-beings-moving-emanation"
+      ],
+      "taskId": "GH695-CONJURE-WOODLAND-BEINGS"
     },
     {
       "claimKind": "runtime-evidence",
@@ -26601,6 +26945,70 @@
         "spell.invocation-holy-aura-emanation-aura"
       ],
       "taskId": "GH695-HOLY-AURA"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The damage roll modifier core admits a class-school filter's modifier on any one roll of a spell of that school cast through that class's Spellcasting, and rejects another school, another class's Spellcasting or another spell source.",
+      "profileIds": [
+        "unit-feature.spell-damage-roll-ability-modifier"
+      ],
+      "taskId": "GH965-EMPOWERED-EVOCATION-DAMAGE-ROLL-MODIFIER"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests add a Wizard's Intelligence modifier to Fireball for every creature and offer nothing on Ice Knife or on Fireball cast through the Sorcerer's Spellcasting; an SDK test advances a Wizard 8 Evoker to 10, finds no modifier on Cone of Cold at level 9, adds it once at level 10 for two creatures, rejects a repeat, and keeps it through battle save and restore and sheet settlement.",
+      "profileIds": [
+        "unit-feature.spell-damage-roll-ability-modifier"
+      ],
+      "taskId": "GH965-EMPOWERED-EVOCATION-DAMAGE-ROLL-MODIFIER"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples give the caster's hit on a creature the table reports in its Emanation extra slot-scaled d8s of a damage type it picks from the spell's, refuse another type, give none on a creature not reported, to another attacker, or before anyone is reported, and keep the caster out of its own Emanation unless reported.",
+      "profileIds": [
+        "spell.invocation-conjure-minor-elementals-emanation-aura"
+      ],
+      "taskId": "GH695-CONJURE-MINOR-ELEMENTALS-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Conjure Minor Elementals from its Surface record, cast it with no fills and nobody reported in its 15-foot Emanation, ask the damage type at a Longsword or Fire Bolt hit on a reported creature before the damage roll, add 2d8 (3d8 from a level 5 slot) of the picked type to the damage, refuse a type the spell doesn't offer, add nothing to a hit on a creature not reported or after Concentration ends, and ask nothing at a miss.",
+      "profileIds": [
+        "spell.invocation-conjure-minor-elementals-emanation-aura"
+      ],
+      "taskId": "GH695-CONJURE-MINOR-ELEMENTALS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples reduce the maximum by the damage taken, drop Hit Points to the new maximum, stop at a floor of 1, kill the creature at maximum 0, leave a protected creature's maximum and add drains up.",
+      "profileIds": [
+        "spell.invocation-failed-save-hit-point-maximum-decrease"
+      ],
+      "taskId": "GH695-HIT-POINT-MAXIMUM-DECREASE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Harm from its Surface record as save-gated damage with a failed-save drain to a floor of 1, reduce the maximum by the damage taken on a failed save, deal half damage only on a success, count damage Temporary Hit Points absorb, drop Hit Points to the new maximum, kill a creature whose maximum a floorless synthetic drain takes to 0, and leave the maximum of a caster in its Aura of Life.",
+      "profileIds": [
+        "spell.invocation-failed-save-hit-point-maximum-decrease"
+      ],
+      "taskId": "GH695-HIT-POINT-MAXIMUM-DECREASE"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "A Character Battle SDK test builds a level 5 Druid with both Wild Shape uses expended: Battle offers the exchange at Spell Slot levels 1 to 3, the level 1 exchange gives one Wild Shape use and expends the slot, settlement writes both back to the Character Sheet, a second exchange in the same turn after Wild Shape is refused, another creature's turn refuses it, and the Druid's next turn offers it again.",
+      "profileIds": [
+        "unit-feature.spell-slot-feature-use-exchange"
+      ],
+      "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The exchange core gives one use for one Spell Slot only on the character's own turn, once per turn, with no uses left and an unexpended slot, and allows it again on the next own turn.",
+      "profileIds": [
+        "unit-feature.spell-slot-feature-use-exchange"
+      ],
+      "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -26651,27 +27059,27 @@
         "installedUnitDenominator": 235,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 215,
+        "profileFactDenominator": 218,
         "profileSubsetSupportedUnits": 57,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 150,
-        "selectedIdentityReplayGapUnits": 0,
+        "selectedIdentityReplayDenominator": 151,
+        "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 150,
-        "supportedProfileUnits": 100,
-        "unsupportedOrOtherUnits": 78
+        "supportedProfileUnits": 101,
+        "unsupportedOrOtherUnits": 77
       },
       {
         "executableUnitDenominator": 150,
         "installedUnitDenominator": 150,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 218,
-        "profileSubsetSupportedUnits": 12,
+        "profileFactDenominator": 220,
+        "profileSubsetSupportedUnits": 13,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
-        "supportedProfileUnits": 136,
+        "supportedProfileUnits": 135,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -32192,20 +32600,21 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "character-sheet.resource-exchange",
-          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state on the Character Sheet; it adds no battle action, second pool, or authored-identity dispatch."
+          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state. Its own-turn exchange is carried onto the character's battle init as a pool reference and made by a no-action battle command; the Long Rest exchange stays on the Character Sheet. It adds no second pool or authored-identity dispatch."
         },
         "profileIds": [
           "character-sheet.resource-exchange",
-          "character-sheet.class-feature-use-count-resource"
+          "character-sheet.class-feature-use-count-resource",
+          "unit-feature.spell-slot-feature-use-exchange"
         ],
         "selectedIdentityEvidenceDisposition": {
           "owner": "character-sheet.resource-exchange",
-          "reason": "This record owns resource exchanges only. Its source-scoped runtime witnesses cover that boundary; any spell cast with a created slot owns its separate invocation behavior.",
+          "reason": "This record owns resource exchanges only. Its source-scoped runtime witnesses, on the Character Sheet and in Battle, cover that boundary; any spell cast with a created slot owns its separate invocation behavior.",
           "tag": "not-applicable"
         },
         "supportedMechanics": [
           "Druid grants Wild Resurgence at level 5.",
-          "Once on each of the Druid's own turns, with no Wild Shape uses left, one no-action exchange spends one Spell Slot to regain one Wild Shape use.",
+          "Once on each of the Druid's own turns, with no Wild Shape uses left, one no-action exchange spends one Spell Slot to regain one Wild Shape use, on the Character Sheet or in Battle.",
           "A second no-action exchange spends one Wild Shape use to create one extra level 1 Spell Slot, which vanishes on a Long Rest; it cannot be made again until a Long Rest."
         ],
         "tag": "supported-profile"
@@ -32216,6 +32625,11 @@
           "ownerPath": "packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts",
           "tag": "deterministic-admission-projection",
           "taskId": "GH560-DRUID-WILD-RESURGENCE"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
         }
       ],
       "executableMechanics": true,
@@ -32290,6 +32704,37 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.spell-slot-feature-use-exchange",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-slot-feature-use-exchange.ts",
+            "packages/battle-runtime/src/character-battle-resources.ts",
+            "packages/character-battle-runtime/src/battle-creature-init.ts"
+          ],
+          "sourceBoundary": "A typed Surface resource exchange on an earned class feature with no action cost, a Spell Slot spend, a gain of one expended use of a named use-count resource only when it has no unexpended uses, and a once-per-own-turn limit becomes a battle command on the character's own turn, one for each Spell Slot level with an unexpended slot. The other exchanges of the record stay on the Character Sheet.",
+          "taskRefs": [
+            "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+          ],
+          "title": "Unit feature expends a Spell Slot to give one use of a feature with no uses left, once on each of the character's own turns",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-slot-feature-use-exchange.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
             }
           ]
         }
@@ -36739,34 +37184,10 @@
           {
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
-              "owner": "future spell attack object-target damage owner",
-              "reason": "The object-target spell attack owner opens a damage roll hole but doesn't offer the modifier, and it rejects a fill that names one, until it offers it through the shared resolution helper."
+              "owner": "future glyph release, spell effect attack, spell condition and weapon attack spell damage owners",
+              "reason": "A Glyph of Warding is inscribed outside the battle and its completed-inscription witness names neither the spell procedure nor the class Spellcasting it was cast through, so the battle can't read the spell facts a feature's filter needs; the other owners roll damage for a casting on its casting turn or later and each needs to read and record the casting's one use. Until they do, their rolls offer no modifier and reject a fill that names one."
             },
-            "mechanic": "the modifier on a spell's damage roll against an object target of a spell attack"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future spell damage roll owners",
-              "reason": "Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper."
-            },
-            "mechanic": "the modifier on damage rolls of spell damage owners other than cast spell attacks, area saves, attack sequences, attack-then-burst and chained attacks (for example Cloudkill's cast damage)"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future ongoing spell damage owner",
-              "reason": "Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier."
-            },
-            "mechanic": "the modifier on a lasting spell's later-turn damage rolls"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future reaction spell damage owner",
-              "reason": "Reaction spell damage resolves through reaction owners that don't yet offer the modifier."
-            },
-            "mechanic": "the modifier on reaction spells' damage rolls"
+            "mechanic": "the modifier on Glyph of Warding's explosive rune, Spiritual Weapon's later attacks, a spell condition's start-of-turn damage (Ensnaring Strike), and a spell's damage added to a weapon attack's roll (a smite's, Hex's or Hunter's Mark's)"
           }
         ],
         "profileIds": [
@@ -36785,8 +37206,9 @@
         "supportedMechanics": [
           "Character Creation retains the chosen Acid, Cold, Fire, Lightning or Poison option of the class feature acquisition choice on the build",
           "battle admits the chosen option's passive Resistance to that damage type",
-          "battle offers the Charisma modifier on one damage roll of a cast spell that deals the chosen type: a single spell attack, any roll of an area save spell (applied to every creature and object it damages), one attack of a spell attack sequence, Ice Knife's attack or burst roll, and one Chromatic Orb orb or leap",
+          "battle offers the Charisma modifier on one damage roll of a cast spell that deals the chosen type: a single spell attack, any roll of an area save spell (applied to every creature and object it damages), one attack of a spell attack sequence, Ice Knife's attack or burst roll, and one Chromatic Orb orb or leap; also a spell attack against an object, a Reaction save spell's roll (Hellish Rebuke), one target's darts of Magic Missile, and an object-contact spell's roll at casting (Heat Metal)",
           "a later damage roll of the same cast no longer offers the modifier once an earlier roll took it",
+          "a lasting spell's later damage rolls of the same casting offer the modifier until one of the casting's rolls takes it: Heat Metal's damage on a later turn, Acid Arrow's end-of-turn damage, Searing Smite's start-of-turn damage, a persistent area's save damage (Cloudkill and Insect Plague when the area appears and on later turns, Spirit Guardians' Emanation, Moonbeam, and Flaming Sphere at the end of a turn or when rammed), Spike Growth's movement damage, and each exhalation Dragon's Breath grants; the caster's battle state records each casting's one use per feature, at casting or on a later turn",
           "the modifier is added once to the roll's flat bonus, so a Critical Hit doubles only the dice and a halved save damage halves it with the roll"
         ],
         "tag": "profile-subset-supported"
@@ -36871,13 +37293,26 @@
             "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
             "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts"
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
+            "packages/battle-runtime/src/battle-reducer/save-gated-damage-roll-options.ts",
+            "packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-object-target.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-prepared-slot.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts",
+            "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/movement-procedures.ts"
           ],
-          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter (a damage type the spell deals). Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when the spell deals that type: a single spell attack's roll, any roll of an area save spell, one attack of a sequence or chain, or Ice Knife's attack or burst roll. The fill names the procedure and roll group it takes; a later roll of the same cast no longer offers a modifier an earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same casting no longer offers a modifier an earlier roll took. A lasting spell's later-turn rolls (Heat Metal's Bonus Action repeat, end-of-turn and start-of-turn spell damage) offer it too: the caster's record of the modifiers each casting took (the spell procedure and the turn it was cast on) withholds one a casting's earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
           "taskRefs": [
-            "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER"
+            "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER",
+            "GH965-EMPOWERED-EVOCATION-DAMAGE-ROLL-MODIFIER"
           ],
-          "title": "Unit feature adds an ability modifier to one damage roll of a spell that deals a typed damage",
+          "title": "Unit feature adds an ability modifier to one damage roll of a spell its filter admits",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -36886,6 +37321,14 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-damage-roll-ability-modifier.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wizard-empowered-evocation-sdk.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
             }
           ]
         }
@@ -37870,18 +38313,29 @@
       "claim": {
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
-          "owner": "Character Sheet passive defense projection owner and downstream spell-damage consumers",
-          "reason": "Empowered Evocation's promoted support is the typed sheet/session projection for Wizard Evocation damage-roll modifier eligibility. It consumes existing Spell Access, Spell Definition school, and ability-score facts without duplicating spell rosters, school state, or battle damage state."
+          "owner": "character-sheet-runtime Empowered Evocation projection plus the battle-runtime spell damage roll modifier owner",
+          "reason": "The sheet projection and the battle damage roll modifier read the same retained feature, Spell Definition school and Spellcasting source facts without dispatching on Wizard, Evoker, Empowered Evocation or spell identity. The deferred mechanics below are damage rolls whose owners don't yet offer the modifier."
         },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future glyph release, spell effect attack, spell condition and weapon attack spell damage owners",
+              "reason": "A Glyph of Warding is inscribed outside the battle and its completed-inscription witness names neither the spell procedure nor the class Spellcasting it was cast through, so the battle can't read the spell facts a feature's filter needs; the other owners roll damage for a casting on its casting turn or later and each needs to read and record the casting's one use. Until they do, their rolls offer no modifier and reject a fill that names one."
+            },
+            "mechanic": "the modifier on Glyph of Warding's explosive rune, Spiritual Weapon's later attacks, a spell condition's start-of-turn damage (Ensnaring Strike), and a spell's damage added to a weapon attack's roll (a smite's, Hex's or Hunter's Mark's)"
+          }
+        ],
         "profileIds": [
-          "character-sheet.passive-defense-projection"
+          "character-sheet.passive-defense-projection",
+          "unit-feature.spell-damage-roll-ability-modifier"
         ],
         "rawRequirementIds": [
           "RAW-SRD521-WIZARD-EMPOWERED-EVOCATION-LEVEL-10"
         ],
         "selectedIdentityEvidenceDisposition": {
-          "owner": "Character Sheet Empowered Evocation damage-roll modifier projection tests",
-          "reason": "Empowered Evocation is admitted from retained class-feature ownership and projected by deterministic Character Sheet tests over typed Spell Definition and Spell Access facts. This sheet/session projection has no separate selected-identity replay driver; the focused deterministic test binds the authored SRD Unit identity to the promoted Wizard Evocation damage-roll modifier projection.",
+          "owner": "unit-feature.spell-damage-roll-ability-modifier",
+          "reason": "Empowered Evocation is a level-10 Evoker class feature retained on the build. Deterministic Character Sheet and battle tests decode the authored SRD Unit record and admit its Wizard Evocation damage roll modifier through the generic spell damage roll modifier owner, and an SDK test reaches it through Wizard 8 to 10 advancement; the feature has no activation or invocation of its own to replay.",
           "tag": "not-applicable"
         },
         "supportedMechanics": [
@@ -37889,9 +38343,14 @@
           "the projection accepts only Wizard Spell Access from the existing spellcasting source facts",
           "the projection accepts only Evocation Spell Definitions from authored spell mechanics school facts",
           "the projection derives the Intelligence modifier from the CharacterBuild ability scores and returns it as the one-damage-roll modifier candidate",
-          "non-Evocation spells and non-Wizard spell-source attempts are rejected before producing a modifier"
+          "non-Evocation spells and non-Wizard spell-source attempts are rejected before producing a modifier",
+          "battle admits the feature's modifier as a filter for Evocation spells cast through the Wizard's Spellcasting feature",
+          "battle offers the Intelligence modifier on one damage roll of such a cast on the same damage-roll owners as Elemental Affinity: a single spell attack, any roll of an area save spell (applied to every creature and object it damages), one attack of a spell attack sequence, either roll of an attack-then-burst spell, one attack of a chained spell, a spell attack against an object, a Reaction save spell's roll, one target's darts of Magic Missile, and an object-contact spell's roll at casting",
+          "a spell of another school, or one cast through another class's Spellcasting, offers no modifier and rejects a named one",
+          "a later damage roll of the same cast no longer offers the modifier once an earlier roll took it, and the modifier is added once to the roll's flat bonus",
+          "a lasting spell's later damage rolls of the same casting offer the modifier until one of the casting's rolls takes it: Heat Metal's damage on a later turn, Acid Arrow's end-of-turn damage, Searing Smite's start-of-turn damage, a persistent area's save damage (Cloudkill and Insect Plague when the area appears and on later turns, Spirit Guardians' Emanation, Moonbeam, and Flaming Sphere at the end of a turn or when rammed), Spike Growth's movement damage, and each exhalation Dragon's Breath grants; the caster's battle state records each casting's one use per feature, at casting or on a later turn"
         ],
-        "tag": "supported-profile"
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
       "evidence": [
@@ -37924,6 +38383,60 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.spell-damage-roll-ability-modifier",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-queries.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-attack-damage-roll-options.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-burst.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts",
+            "packages/battle-runtime/src/battle-reducer/save-gated-damage-roll-options.ts",
+            "packages/battle-runtime/src/battle-reducer/triggered-reaction-spell-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-object-target.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-prepared-slot.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts",
+            "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/movement-procedures.ts"
+          ],
+          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same casting no longer offers a modifier an earlier roll took. A lasting spell's later-turn rolls (Heat Metal's Bonus Action repeat, end-of-turn and start-of-turn spell damage) offer it too: the caster's record of the modifiers each casting took (the spell procedure and the turn it was cast on) withholds one a casting's earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+          "taskRefs": [
+            "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER",
+            "GH965-EMPOWERED-EVOCATION-DAMAGE-ROLL-MODIFIER"
+          ],
+          "title": "Unit feature adds an ability modifier to one damage roll of a spell its filter admits",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-spell-damage-roll-ability-modifier.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wizard-empowered-evocation-sdk.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
             }
           ]
         }
@@ -43858,19 +44371,139 @@
         "status": "installed"
       },
       "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future save-damage and Hit Point maximum effect owner",
-          "reason": "A future owner must resolve the Constitution Saving Throw, 14d6 Necrotic damage, and failed-save Hit Point maximum reduction bounded not to reduce the maximum below 1, with active-effect cleanup."
-        },
-        "reason": "Harm is authored and installed, but Constitution-save Necrotic damage and the failed-save Hit Point maximum reduction are not owned by a promoted runtime profile.",
-        "tag": "unsupported-profile"
+        "profileIds": [
+          "spell.invocation-damage-save-or-attack",
+          "spell.invocation-failed-save-hit-point-maximum-decrease",
+          "spell.readied-action-time-spell"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "tag": "supported-profile"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-HIT-POINT-MAXIMUM-DECREASE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-damage-save-or-attack",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles.qnt",
+            "packages/shared-algebras/proofs/rule-core/spell-invocation-resource-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE10",
+            "QMBT5",
+            "SRDINV29E",
+            "SRDINV32B",
+            "SRDINV34",
+            "SRDINV59A",
+            "SRDINV59B",
+            "SRDINV79",
+            "SRDINV51",
+            "SRDINV52",
+            "SRDINV64",
+            "SRDINV67",
+            "SRDINV69B",
+            "SRDINV84A",
+            "SRDINV84B",
+            "SRDINV89A",
+            "L19E-01-L5-AREA-SAVE-DAMAGE"
+          ],
+          "title": "Spell invocation resolves supported attack-roll or save-gated damage effects",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-save-gated-damage-resolution-tests.qnt"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "spell.invocation-failed-save-hit-point-maximum-decrease",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/_save-gate-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
+            "packages/battle-runtime/src/battle-reducer/hit-point-maximum.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits a save-gated damage spell whose failed-save composite adds a Hit Point maximum decrease linked to the full damage taken, with an optional floor of 0 or 1. On a failed save the target's maximum drops by the damage it took (after Resistance, including what Temporary Hit Points absorbed), not below the floor; Hit Points above the new maximum drop to it; a creature whose maximum reaches 0 dies; a creature an Aura of Life protects keeps its maximum. A successful save deals its damage only. A character's battle reduction is added to its sheet's reduction at settlement.",
+          "taskRefs": [
+            "GH695-HIT-POINT-MAXIMUM-DECREASE-QNT",
+            "GH695-HIT-POINT-MAXIMUM-DECREASE"
+          ],
+          "title": "Spell invocation's failed save drains the target: its Hit Point maximum drops by the damage it took, to the spell's floor, and the creature dies if the maximum reaches 0",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "spell.readied-action-time-spell",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-readied-spell-response-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/reactions-continuations-concentration.qnt",
+            "packages/shared-algebras/proofs/rule-core/spell-invocation-resource-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE8",
+            "QCORE10",
+            "QMBT5"
+          ],
+          "title": "Action-time spell can be readied and released through the reaction protocol",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-spells.mbt.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/harm.json",
       "unitId": "harm"
     },
@@ -61181,7 +61814,7 @@
         "battleReadinessClosure": {
           "kind": "table-spatial-derivation",
           "owner": "battle-runtime spell-aura owner plus table/spatial owners",
-          "reason": "The runtime owns cast admission, the aura's lifecycle, the Resistance its members have, the turn-start healing and Concentration cleanup. Where creatures are, who is in the aura and who is an ally remain table-reported facts."
+          "reason": "The runtime owns cast admission, the aura's lifecycle, the Resistance its members have, their Hit Point maximum protection, the turn-start healing and Concentration cleanup. Where creatures are, who is in the aura and who is an ally remain table-reported facts."
         },
         "deferredMechanics": [
           {
@@ -61191,14 +61824,6 @@
               "reason": "The runtime consumes the table's member reports; it doesn't infer positions, membership or ally relations."
             },
             "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future Hit Point maximum reduction owner",
-              "reason": "No battle mechanic reduces a Hit Point maximum yet, so the protection has nothing to block; the runtime keeps the grant on the aura for when one does."
-            },
-            "mechanic": "Hit Point maximums that can't be reduced"
           }
         ],
         "profileIds": [
@@ -61217,6 +61842,7 @@
           "caster-owned Concentration up to 10 minutes",
           "a 30-foot Emanation that originates from the caster and moves with it, the caster always in it",
           "the caster and each ally the table reports in the aura have Resistance to Necrotic damage",
+          "a drain doesn't reduce the Hit Point maximum of the caster or an ally the table reports in the aura; its damage still applies",
           "an ally the table reports in the aura that starts its turn with 0 Hit Points regains 1 Hit Point, ordered with its other start-of-turn occurrences; castings of the spell don't combine",
           "Concentration and duration cleanup remove the aura"
         ],
@@ -61243,14 +61869,15 @@
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
             "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
             "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
-            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-apply.ts"
           ],
-          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives Necrotic Resistance and Hit Point maximum protection, and 1 Hit Point to an ally that starts its turn in it with 0 Hit Points. The caster is always in its aura; the table reports the allies in it. Battle has no Hit Point maximum reduction for the protection to block.",
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 30-foot Emanation moves with its caster and passively gives Necrotic Resistance and Hit Point maximum protection, and 1 Hit Point to an ally that starts its turn in it with 0 Hit Points. The caster is always in its aura; the table reports the allies in it. A drain's damage to a creature that benefits from the aura still applies, but its Hit Point maximum isn't reduced.",
           "taskRefs": [
             "GH695-AURA-OF-LIFE-QNT",
             "GH695-AURA-OF-LIFE"
           ],
-          "title": "Spell invocation creates an Aura of Life Emanation that moves with its caster and gives the caster and the allies the table reports in it Necrotic Resistance, and 1 Hit Point to an ally that starts its turn there with 0 Hit Points",
+          "title": "Spell invocation creates an Aura of Life Emanation that moves with its caster and gives the caster and the allies the table reports in it Necrotic Resistance and a Hit Point maximum drains can't reduce, and 1 Hit Point to an ally that starts its turn there with 0 Hit Points",
           "verificationOwners": [
             {
               "kind": "qnt-proof",
@@ -61263,6 +61890,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/aura-of-life-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts"
             }
           ]
         }
@@ -61941,18 +62572,95 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation attack-damage rider owner plus table/spatial aura-membership owner",
-          "reason": "A future owner must carry the Concentration aura, slot-scaled d8 damage, hit-time damage-type choice, creature-in-Emanation gate, enemy Difficult Terrain projection, and attack-hit rider timing. Table/spatial ownership must supply moving Emanation membership, enemy relation, and ground/movement facts without duplicating attack damage, terrain, or map state."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime spell-aura owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the extra damage and its damage type choice at the caster's hits, and Concentration cleanup. Where creatures are remains a table-reported fact."
         },
-        "reason": "Conjure Minor Elementals is an SRD level-4 Spell Definition whose local SRD text creates a self-origin 15-foot Emanation, adds chosen Acid/Cold/Fire/Lightning damage to the caster's attack hits against creatures in the Emanation, and makes the ground Difficult Terrain for enemies. No promoted profile is claimed until an attack-rider aura owner exists.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership."
+            },
+            "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial movement-cost owner",
+              "reason": "Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain."
+            },
+            "mechanic": "the ground in the Emanation is Difficult Terrain for the caster's enemies"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-conjure-minor-elementals-emanation-aura"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Conjure Minor Elementals admission owner",
+          "reason": "Conjure Minor Elementals support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4 Spell Slot casting from the authored SRD Conjure Minor Elementals Unit, higher slots too",
+          "caster-owned Concentration up to 10 minutes",
+          "a 15-foot Emanation that originates from the caster and moves with it",
+          "any attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) that hits a creature the table reports in the Emanation deals an extra 2d8 damage, 1d8 more for each slot level above 4",
+          "the caster picks Acid, Cold, Fire, or Lightning for that damage at the hit, before the damage roll; another type is refused",
+          "Concentration and duration cleanup remove the Emanation and its extra damage"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CONJURE-MINOR-ELEMENTALS"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-conjure-minor-elementals-emanation-aura",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-emanation-target-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/hit-damage-type-decisions.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-main.ts",
+            "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 15-foot Emanation moves with its caster and whose attack-hit trigger on a creature adds slot-scaled d8 damage of a damage type chosen from the record's choices. The table reports the creatures in the Emanation, the caster only if it decides to be in it. Every attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) asks the damage type at a hit on a reported creature, before the damage roll.",
+          "taskRefs": [
+            "GH695-CONJURE-MINOR-ELEMENTALS-QNT",
+            "GH695-CONJURE-MINOR-ELEMENTALS"
+          ],
+          "title": "Spell invocation creates a Conjure Minor Elementals Emanation that moves with its caster and makes the caster's attack hits on the creatures the table reports in it deal extra slot-scaled d8 damage of the Acid, Cold, Fire, or Lightning type the caster picks for the attack",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/conjure_minor_elementals.json",
       "unitId": "conjure_minor_elementals"
     },
@@ -61969,18 +62677,87 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active self-Emanation area-hazard Spell Effect plus table/spatial membership and action-permission owner",
-          "reason": "A future owner must carry Concentration, moving Emanation identity, first-entry/end-turn trigger timing, once-per-turn per-creature save ledger, slot-scaled Force damage with half damage on success, and Bonus Action Disengage permission. Table/spatial ownership must supply Emanation movement/membership facts and avoid duplicating map or action-economy state inside the spell."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime moving-Emanation owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the once-per-turn save ledger, save-for-half damage, the Bonus Action Disengage and Concentration cleanup. Where creatures are, which ones the Emanation enters or that enter it, and whether the caster forces each save remain table-reported facts."
         },
-        "reason": "Conjure Woodland Beings is an SRD level-4 Spell Definition whose local SRD text creates a self-origin 10-foot Emanation that triggers Wisdom save Force damage once per turn and grants Bonus Action Disengage. No promoted profile is claimed until a moving Emanation hazard and spell-granted action owner exists.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters."
+            },
+            "mechanic": "automatic Emanation geometry and trigger derivation as the caster and other creatures move"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-conjure-woodland-beings-moving-emanation"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Conjure Woodland Beings admission owner",
+          "reason": "Conjure Woodland Beings support is a spell-slot battle procedure with table-supplied area and trigger facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Conjure Woodland Beings Unit",
+          "caster-owned Concentration up to 10 minutes",
+          "a 10-foot Emanation that originates from the caster and moves with it, with the caster outside it",
+          "caller-supplied Emanation-enters-space, first-entry-on-a-turn and end-turn trigger facts are accepted as Wisdom Saving Throw command subjects with one once-per-turn save ledger; the caster forces a save by running it, and a trigger it declines leaves the creature's save for the turn unspent",
+          "failed saves take 5d8 Force damage and successful saves half",
+          "the damage increases by 1d8 for each slot level above 4",
+          "the caster can take the Disengage action as a Bonus Action on each of its turns, the casting turn included, while the spell lasts",
+          "Concentration and duration cleanup remove the Emanation and the Bonus Action Disengage"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CONJURE-WOODLAND-BEINGS"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-conjure-woodland-beings-moving-emanation",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/resolution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a Concentration Spell Slot casting whose self-origin 10-foot Emanation moves with its caster and leaves no creature unaffected, and a Wisdom save for full or half Force damage the caster can force when the Emanation enters a creature's space, a creature enters it, or ends its turn there, once per turn, plus the caster's Bonus Action Disengage while the spell lasts. The table supplies the area identity, each save's trigger, and whether the caster forces the save by running it; battle doesn't measure the Emanation.",
+          "taskRefs": [
+            "GH695-SPIRIT-GUARDIANS-QNT",
+            "GH695-CONJURE-WOODLAND-BEINGS"
+          ],
+          "title": "Spell invocation creates a Conjure Woodland Beings Emanation that moves with its caster, resolves the once-per-turn Wisdom saves for Force damage the caster forces on table-triggered creatures, and grants the caster Disengage as a Bonus Action while it lasts",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json",
       "unitId": "conjure_woodland_beings"
     },

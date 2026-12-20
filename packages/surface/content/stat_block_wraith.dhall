@@ -9,20 +9,70 @@
     { cha = 15, con = 16, dex = 16, int = 12, str = 6, wis = 14 }
   , ac.value = { kind = "literal", value = 13 }
   , actions =
-    [ { description =
-          "Melee Attack Roll: +6, reach 5 ft. Hit: 21 (4d8 + 3) Necrotic damage. If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken."
-      , kind = "textOnly"
-      , name = "Life Drain"
+    [ { description = None Text
+      , kind = "executable"
+      , name = None Text
+      , procedure = Some
+        { attackAbility = "dex"
+        , attackBonus = { kind = "literal", value = 6 }
+        , attackType = "melee"
+        , kind = "attack_roll"
+        , name = "Life Drain"
+        , onHit =
+          [ { amount = Some
+              { expr = { dice = 4, dieSize = 8, flat = 3 }
+              , kind = "fixed"
+              , static = 21
+              }
+            , damageType = Some "necrotic"
+            , kind = "damage"
+            }
+          , { amount =
+                None
+                  { expr : { dice : Natural, dieSize : Natural, flat : Natural }
+                  , kind : Text
+                  , static : Natural
+                  }
+            , damageType = None Text
+            , kind = "decrease_hit_point_maximum_by_damage_taken"
+            }
+          ]
+        , reachFeet = 5
+        }
       , procedureOrdinal = 1
-      , reason = "unsupported_action_shape"
+      , reason = None Text
       , resourceRefs.kind = "none"
       }
-    , { description =
+    , { description = Some
           "The wraith targets a Humanoid corpse within 10 feet of itself that has been dead for no longer than 1 minute. The target's spirit rises as a Specter in the space of its corpse or in the nearest unoccupied space. The specter is under the wraith's control. The wraith can have no more than seven specters under its control at a time."
       , kind = "textOnly"
-      , name = "Create Specter"
+      , name = Some "Create Specter"
+      , procedure =
+          None
+            { attackAbility : Text
+            , attackBonus : { kind : Text, value : Natural }
+            , attackType : Text
+            , kind : Text
+            , name : Text
+            , onHit :
+                List
+                  { amount :
+                      Optional
+                        { expr :
+                            { dice : Natural
+                            , dieSize : Natural
+                            , flat : Natural
+                            }
+                        , kind : Text
+                        , static : Natural
+                        }
+                  , damageType : Optional Text
+                  , kind : Text
+                  }
+            , reachFeet : Natural
+            }
       , procedureOrdinal = 2
-      , reason = "unsupported_action_shape"
+      , reason = Some "unsupported_action_shape"
       , resourceRefs.kind = "none"
       }
     ]

@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-condition-immunity
+import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { conditionsEndedOnOngoingFeatureEntry } from "./ongoing-feature-augment.ts";
@@ -1973,7 +1974,7 @@ function validateMagicActionHealingPoolDistribution(input: {
       /* v8 ignore next -- @preserve -- Malformed Unit-feature fill set: this validation result rejects duplicate, mismatched, out-of-range, or mechanically contradictory feature fills. */
       return {
         tag: "invalid",
-        message: `Magic Action healing cannot restore target "${allocation.targetId}" above half its Hit Point Maximum (${cap} HP). The target has ${target.hp}/${target.maxHp} HP; healing it by ${healing} HP exceeds the ${cap - Number(target.hp)} HP it can regain before reaching that ceiling. allocations.hitPoints means HP regained, not final HP.`,
+        message: `Magic Action healing cannot restore target "${allocation.targetId}" above half its Hit Point Maximum (${cap} HP). The target has ${target.hp}/${effectiveHitPointMaximum(target)} HP; healing it by ${healing} HP exceeds the ${cap - Number(target.hp)} HP it can regain before reaching that ceiling. allocations.hitPoints means HP regained, not final HP.`,
       };
     }
     /* v8 ignore stop -- @preserve */

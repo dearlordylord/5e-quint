@@ -42,7 +42,7 @@ import type {
   D20TestOutcomeRerolls,
   D20TestRerollUses,
 } from "./d20-test-outcome-rerolls.ts";
-import { SEEKING_METAMAGIC_EFFECT_KIND } from "./metamagic-support.ts";
+import { SEEKING_METAMAGIC_EFFECT_KIND } from "./metamagic-seeking-facts.ts";
 import { SEEKING_SPELL_REROLL_UNSUPPORTED_ATTACK_ROLL_OWNER_MESSAGE } from "./spell-reroll-issues.ts";
 
 /** The sources that may reroll an attack roll's d20. */

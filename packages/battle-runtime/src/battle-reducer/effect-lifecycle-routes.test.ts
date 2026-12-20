@@ -691,6 +691,7 @@ describe("effect lifecycle route boundary", () => {
         ),
         sourceCombatantId: fighterId,
         damage: { expr: { dice: 1, dieSize: 6 }, damageType: "fire" },
+        castOn: { actorId: fighterId, round: Round(1) },
         expiresAt: {
           kind: "endOfTurn",
           combatantId: goblinId,
@@ -842,6 +843,7 @@ describe("effect lifecycle route boundary", () => {
           dc: { kind: "caster_spell_save_dc" },
           successEnds: "spell",
         },
+        castOn: { actorId: goblinId, round: Round(1) },
         expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
       },
     });

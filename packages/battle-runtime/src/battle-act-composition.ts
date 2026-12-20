@@ -795,6 +795,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   consumeHeldHealingPotion: "Use Held Potion of Healing",
   activateHeldItemCharge: "Activate Held Magic Item",
   changeWeaponGrip: "Change Grip",
+  exchangeSpellSlotForFeatureUse: "Expend a Spell Slot to Regain a Use",
   releaseReadiedSpell: "Release Readied Spell",
   releaseReadiedMovement: "Release Readied Movement",
   reportReadyTrigger: "Report Ready Trigger",

@@ -1,4 +1,5 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
+import { optionalProperty } from "../optional-property.ts";
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // Spell active-effect application extracted from spells-holes-fills.ts.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-self-transformation-mode spell.invocation-spell-created-held-object
@@ -33,6 +34,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.OBJECT_LIGHT_EMITTER_LIFECYCLE BATTLE.SPELL.DANCING_LIGHTS_EMITTER_LIFECYCLE
 export { applyDirectConditionSpellEffects } from "./direct-condition-lifecycle.ts";
 
+import { currentTurnAnchor } from "./spell-casting-turn.ts";
 import { givesCondition } from "../active-effect/condition-ledger.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import type { SpellCombiningKey } from "../procedure-execution/spell-combining-key.ts";
@@ -57,6 +59,7 @@ import type {
 import {
   allocateBattleEffectOccurrenceForCreature,
   allocateBattleStoredLightEmitterForCreature,
+  type BattleActiveEffectOccurrenceTemplate,
   type BattleSourcedEffectOccurrenceTemplate,
 } from "../effect-execution-ref.ts";
 import {
@@ -110,6 +113,7 @@ import {
   type BattleSightObserver,
   type BattleSightObscurement,
   type BattleCasterDesignatedSelfEmanationAreaChoice,
+  type BattleSelfEmanationAreaChoice,
   type BattleSpellAreaChoice,
   type BattleState,
   type BattleExecutableSpellInvocation,
@@ -378,6 +382,7 @@ export function applyCreatureSpellAttackHitEffects(
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
         damage: invocation.laterDamage,
+        castOn: currentTurnAnchor(state),
         expiresAt: endOfNextTurnExpiration(
           state,
           targetId,
@@ -2165,6 +2170,21 @@ function battleStateAfterReplacingCasterActiveEffect(input: {
   readonly actorId: CombatantId;
   readonly activeEffect: CasterAreaSpellActiveEffectTemplate;
 }): BattleState {
+  return battleStateAfterReplacingActiveEffect({
+    ...input,
+    replaces: (activeEffect) =>
+      sameCasterAreaSpellOccurrence(activeEffect, input.activeEffect),
+  });
+}
+
+// The state with the effect given to the creature in place of the effects it
+// replaces.
+function battleStateAfterReplacingActiveEffect(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly activeEffect: BattleActiveEffectOccurrenceTemplate;
+  readonly replaces: (activeEffect: BattleActiveEffect) => boolean;
+}): BattleState {
   const owner = input.state.combatants.get(input.actorId);
   if (owner === undefined) return input.state;
   const allocation = allocateBattleEffectOccurrenceForCreature({
@@ -2177,8 +2197,7 @@ function battleStateAfterReplacingCasterActiveEffect(input: {
       ...allocation.owner,
       activeEffects: [
         ...allocation.owner.activeEffects.filter(
-          (activeEffect) =>
-            !sameCasterAreaSpellOccurrence(activeEffect, input.activeEffect),
+          (activeEffect) => !input.replaces(activeEffect),
         ),
         allocation.effect,
       ],
@@ -2305,6 +2324,7 @@ export function applyRamMovablePersistentAreaCastEffect(input: {
       ),
       sourceProcedureRef: input.invocation.sourceProcedureRef,
       sourceCombatantId: input.actorId,
+      castOn: currentTurnAnchor(input.state),
       areaId: input.areaId,
       expiresAt: {
         kind: "concentration" as const,
@@ -2439,6 +2459,7 @@ export function applyAreaMovementDistanceDamageCastEffect(input: {
       kind: "areaMovementDistanceDamage" as const,
       sourceProcedureRef: input.invocation.sourceProcedureRef,
       sourceCombatantId: input.actorId,
+      castOn: currentTurnAnchor(input.state),
       areaId: input.areaId,
       expiresAt: {
         kind: "concentration" as const,
@@ -2474,6 +2495,7 @@ export function applyMovablePersistentAreaCastEffect(input: {
       ),
       sourceProcedureRef: input.invocation.sourceProcedureRef,
       sourceCombatantId: input.actorId,
+      castOn: currentTurnAnchor(input.state),
       areaId: input.areaId,
       savedThisTurn: [],
       shapeShiftSuppressed: [],
@@ -2614,11 +2636,13 @@ export function applyTranslatingPersistentAreaAreaHazardCastEffect(input: {
 export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
-  readonly area: BattleCasterDesignatedSelfEmanationAreaChoice;
-  readonly damageType: BattleOriginAttachedPersistentAreaSaveDamageInvocation["damage"]["damageTypeChoices"][number];
+  readonly area:
+    | BattleCasterDesignatedSelfEmanationAreaChoice
+    | BattleSelfEmanationAreaChoice;
+  readonly damageType: DamageType;
   readonly invocation: BattleOriginAttachedPersistentAreaSaveDamageInvocation;
 }): BattleState {
-  const cast = battleStateAfterReplacingCasterActiveEffect({
+  const emanation = battleStateAfterReplacingCasterActiveEffect({
     state: input.state,
     actorId: input.actorId,
     activeEffect: {
@@ -2626,9 +2650,17 @@ export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
       lifecycle: input.invocation.lifecycle.kind,
       sourceProcedureRef: input.invocation.sourceProcedureRef,
       sourceCombatantId: input.actorId,
+      castOn: currentTurnAnchor(input.state),
       areaId: input.area.areaId,
       savedThisTurn: [],
-      unaffectedCreatureIds: input.area.unaffectedCreatureIds,
+      ...optionalProperty(
+        "targetVisibility",
+        input.invocation.lifecycle.targetVisibility,
+      ),
+      unaffectedCreatureIds:
+        input.area.kind === "casterDesignatedSelfEmanationArea"
+          ? input.area.unaffectedCreatureIds
+          : [],
       damageType: input.damageType,
       expiresAt: {
         kind: "concentration" as const,
@@ -2637,6 +2669,11 @@ export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
       },
     },
   });
+  const cast = stateWithOriginAttachedCasterBonusAction(
+    emanation,
+    input.actorId,
+    input.invocation,
+  );
   // A new casting's Emanation has no members until the table reports them,
   // whoever an earlier casting's had.
   return {
@@ -2647,6 +2684,36 @@ export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
         entry.auraRef !== input.invocation.sourceProcedureRef,
     ),
   };
+}
+
+// The standard action a moving Emanation lets its caster take as a Bonus
+// Action while it lasts (Conjure Woodland Beings' Disengage): a permission
+// that ends with the caster's Concentration on the spell.
+function stateWithOriginAttachedCasterBonusAction(
+  state: BattleState,
+  actorId: CombatantId,
+  invocation: BattleOriginAttachedPersistentAreaSaveDamageInvocation,
+): BattleState {
+  const casterBonusAction = invocation.casterBonusAction;
+  if (casterBonusAction.kind === "none") return state;
+  return battleStateAfterReplacingActiveEffect({
+    state,
+    actorId,
+    activeEffect: {
+      kind: "spellBonusActionStandardAction",
+      action: casterBonusAction.action,
+      sourceProcedureRef: invocation.sourceProcedureRef,
+      sourceCombatantId: actorId,
+      expiresAt: {
+        kind: "concentration",
+        combatantId: actorId,
+        durationTicks: invocation.durationTicks,
+      },
+    },
+    replaces: (effect) =>
+      effect.kind === "spellBonusActionStandardAction" &&
+      effect.sourceProcedureRef === invocation.sourceProcedureRef,
+  });
 }
 
 export function applyDirectionalPersistentAreaCastEffect(input: {
@@ -3637,6 +3704,7 @@ export function applyGrantedAreaSaveDamageActionSpellEffect(
       sourceProcedureRef: procedureRef,
       sourceCombatantId: actorId,
       damageType,
+      castOn: currentTurnAnchor(state),
       expiresAt: invocation.activeEffect.expiresAt,
     },
   });
