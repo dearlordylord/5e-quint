@@ -1315,7 +1315,10 @@ function resolveReactionAttackGrazeDamage(
 function resolveReactionAttackHitDamagePath(
   input: ReactionAttackAfterHitInput,
 ): BattleResolutionResult {
+  // A rider (Sneak Attack, Hunter's Mark) rolls its dice on top of a flat
+  // weapon's fixed damage, as on the main attack path.
   const fixedDamageAmount =
+    input.hitDamageRiders.length > 0 ||
     input.spellMarkedDamageRiders.length > 0 ||
     input.spellWeaponDamageRiders.length > 0
       ? null

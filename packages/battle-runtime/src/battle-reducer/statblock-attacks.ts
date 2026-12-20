@@ -42,7 +42,6 @@ import {
 import {
   UNARMED_STRIKE_NAME,
   type BoundSupportedAttackActionOption,
-  type BattleWeaponDamage,
   type AdmittedThrownWeaponDelivery,
   type CharacterUnarmedStrikeActionOption,
   type CharacterWeaponAttackActionOption,
@@ -376,17 +375,6 @@ function thrownWeaponTargetConstraint(
   };
 }
 
-/**
- * A weapon's damage dice, or `null` for a weapon whose damage is a flat
- * amount (the Blowgun's 1 Piercing). A flat weapon rolls no damage dice of its
- * own: its damage is fixed attack damage, like an Unarmed Strike's.
- */
-export function selectedWeaponDamage(
-  weapon: CharacterWeaponAttackActionOption["weapon"],
-): BattleWeaponDamage | null {
-  return weapon.damage.kind === "dice" ? weapon.damage : null;
-}
-
 export function attackActionOptionName(
   attack: SupportedAttackActionOption,
 ): string {
@@ -520,14 +508,11 @@ export function attackDamage(attack: SupportedAttackActionOption):
   return Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, (weaponAttack) => {
       const damage = weaponAttack.weapon.damage;
+      // A flat weapon's amount (the Blowgun's 1) is in attackDamageModifier,
+      // as an Unarmed Strike's base damage is, so it isn't repeated here.
       return damage.kind === "dice"
         ? damage
-        : {
-            dice: 0,
-            dieSize: 1,
-            flat: damage.amount,
-            damageType: damage.damageType,
-          };
+        : { dice: 0, dieSize: 1, flat: 0, damageType: damage.damageType };
     }),
     Match.when({ kind: "unarmedStrike" }, (unarmedStrike) =>
       unarmedStrikeAttackDamage(unarmedStrike),
@@ -1298,22 +1283,8 @@ export function attackDamageComponents(
   }));
   const baseComponents = Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, (weaponAttack) => {
-      const damage = selectedWeaponDamage(weaponAttack.weapon);
-      if (damage === null) return [];
-      return [
-        {
-          expr: critical
-            ? {
-                dice: damage.dice * 2,
-                dieSize: damage.dieSize,
-              }
-            : {
-                dice: damage.dice,
-                dieSize: damage.dieSize,
-              },
-          damageType: damage.damageType,
-        },
-      ];
+      const component = weaponDamageComponent(weaponAttack, critical);
+      return component === null ? [] : [component];
     }),
     Match.when({ kind: "unarmedStrike" }, (unarmedStrike) => {
       const expr = unarmedStrikeDamageDiceExpr(unarmedStrike, critical);
@@ -1379,8 +1350,10 @@ export function weaponDamageComponent(
   if (attack.kind !== "weapon") {
     return null;
   }
-  const damage = selectedWeaponDamage(attack.weapon);
-  if (damage === null) {
+  // A flat weapon (the Blowgun's "1 Piercing") rolls no damage dice of its
+  // own: its damage is fixed attack damage, like an Unarmed Strike's.
+  const damage = attack.weapon.damage;
+  if (damage.kind !== "dice") {
     return null;
   }
   return {

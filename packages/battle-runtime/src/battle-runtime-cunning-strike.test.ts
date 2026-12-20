@@ -575,6 +575,59 @@ describe("battle runtime: Cunning Strike", () => {
     });
   });
 
+  // A flat-damage weapon rolls no damage of its own, but a rider still rolls
+  // its dice: a reaction attack's Sneak Attack must not be dropped.
+  test("an Opportunity Attack with a flat-damage weapon still rolls Sneak Attack", () => {
+    const { session, startedReaction, subject, hitFills } =
+      cunningStrikeOpportunityAttackHit({ withFlatDagger: true });
+    const option = requireHole(
+      resolveBattleSubject({
+        state: startedReaction.state,
+        subject,
+        fills: hitFills,
+      }),
+      "cunningStrikeOption",
+    );
+    const throughOption = [
+      ...hitFills,
+      cunningStrikeOptionFill(option, { kind: "decline" }),
+    ];
+    const damage = requireHole(
+      resolveBattleSubject({
+        state: startedReaction.state,
+        subject,
+        fills: throughOption,
+      }),
+      "rolledDice",
+    );
+    expect(damage).toMatchObject({
+      attackDamageRiders: [
+        expect.objectContaining({
+          procedureRef: requireCharacterUnitProcedureRefForTest(
+            session,
+            fighterId,
+            "rogue_sneak_attack",
+          ),
+          damage: { dice: 3, dieSize: 6, damageType: "piercing" },
+        }),
+      ],
+    });
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: startedReaction.state,
+        subject,
+        fills: [
+          ...throughOption,
+          damageRollFillWithGroups(damage, [[6, 5, 4]]),
+        ],
+      }),
+    );
+    // The goblin's 40 Temporary Hit Points take 1 flat + the Dexterity
+    // modifier 3 + Sneak Attack 15.
+    expect(targetTempHp(startedReaction.state)).toBe(40);
+    expect(targetTempHp(resolved.state)).toBe(21);
+  });
+
   test("Opportunity Attack refuses a Cunning Strike option the hit did not offer", () => {
     const window = cunningStrikeOpportunityAttackDamageWindow("trip");
     const forgedFills = window.damageAppliedFills.map((fill) =>
@@ -1665,6 +1718,8 @@ type CunningStrikeBattleInput = {
   readonly withSneakAttackAlly?: boolean;
   readonly withSupremeSneak?: boolean;
   readonly withVex?: boolean;
+  /** A Dagger that deals flat damage, like the SRD Blowgun's "1 Piercing". */
+  readonly withFlatDagger?: boolean;
   /** The spell a Wizard readies before the Rogue for a failed save. */
   readonly readiedSpellOnFailedSave?: "ray_of_frost" | "fire_bolt";
   readonly withHellishRebukeTarget?: boolean;
@@ -1674,6 +1729,17 @@ type CunningStrikeBattleInput = {
 };
 
 const cunningStrikeAllyId = combatantId("cunning-strike-ally");
+
+function testFlatDaggerAttack(): ReturnType<typeof testDaggerAttack> {
+  const dagger = testDaggerAttack();
+  return {
+    ...dagger,
+    weapon: {
+      ...dagger.weapon,
+      damage: { kind: "flat", amount: 1, damageType: "piercing" },
+    },
+  };
+}
 const cuttingWordsBardId = combatantId("cutting-words-bard");
 
 function supremeSneakFeature(): NonNullable<
@@ -1924,6 +1990,38 @@ function cunningStrikeOpportunityAttackDamageWindow(
   optionId: CunningStrikeOptionId,
   input: CunningStrikeBattleInput = {},
 ): CunningStrikeStagedDamageWindow {
+  const { session, startedReaction, subject, hitFills } =
+    cunningStrikeOpportunityAttackHit(input);
+  const option = requireHole(
+    resolveBattleSubject({
+      state: startedReaction.state,
+      subject,
+      fills: hitFills,
+    }),
+    "cunningStrikeOption",
+  );
+
+  return {
+    session: battleRuntimeSessionForTest({
+      ...session,
+      state: startedReaction.state,
+    }),
+    state: startedReaction.state,
+    subject,
+    damageAppliedFills: cunningStrikeDamageAppliedFills({
+      state: startedReaction.state,
+      subject,
+      prefixFills: hitFills,
+      option,
+      optionId,
+    }),
+  };
+}
+
+/** The Rogue's Opportunity Attack hit with Advantage and Sneak Attack taken. */
+function cunningStrikeOpportunityAttackHit(
+  input: CunningStrikeBattleInput = {},
+) {
   const session = cunningStrikeBattle({ ...input, withSneakAttackAlly: true });
   const state = requireResolved(
     endTurn({
@@ -1994,30 +2092,7 @@ function cunningStrikeOpportunityAttackDamageWindow(
     attackRollFill(roll, attackRoll),
     takeSneakAttackAt(session, roll),
   ];
-  const option = requireHole(
-    resolveBattleSubject({
-      state: startedReaction.state,
-      subject,
-      fills: hitFills,
-    }),
-    "cunningStrikeOption",
-  );
-
-  return {
-    session: battleRuntimeSessionForTest({
-      ...session,
-      state: startedReaction.state,
-    }),
-    state: startedReaction.state,
-    subject,
-    damageAppliedFills: cunningStrikeDamageAppliedFills({
-      state: startedReaction.state,
-      subject,
-      prefixFills: hitFills,
-      option,
-      optionId,
-    }),
-  };
+  return { session, startedReaction, subject, hitFills };
 }
 
 function cunningStrikeDamageAppliedFills(input: {
@@ -2128,7 +2203,9 @@ function cunningStrikeBattle(
       ? testVexShortswordAttack()
       : input.withOffHandAttack
         ? testShortswordAttack()
-        : testDaggerAttack();
+        : input.withFlatDagger
+          ? testFlatDaggerAttack()
+          : testDaggerAttack();
   const started = startBattleSessionRight({
     battleId: battleId("battle-cunning-strike"),
     combatants: [

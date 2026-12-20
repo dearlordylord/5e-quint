@@ -1206,7 +1206,13 @@ function ordinaryObjectAttackDamage<
     input.attack,
     input.effectiveAttackRoll,
   );
-  if (fixedDamage !== null) {
+  // A rider (Frenzy, Enlarge/Reduce's 1d4) rolls its dice on top of fixed
+  // damage, as on a creature hit; only riderless fixed damage skips the roll.
+  if (
+    fixedDamage !== null &&
+    input.attackDamageRiders.length === 0 &&
+    input.spellWeaponDamageRiders.length === 0
+  ) {
     return input.fillSet.damageRoll === undefined
       ? { tag: "entries", entries: fixedDamage }
       : {
@@ -6728,6 +6734,18 @@ type FollowUpAttackDamageRolled = {
   >;
 };
 
+/**
+ * A follow-up attack's fixed damage on a hit, with no damage roll: a flat
+ * weapon's (the Blowgun's "1 Piercing") when no rider adds dice to it.
+ */
+type FollowUpAttackFixedDamage = {
+  readonly tag: "fixedDamage";
+  readonly event: Extract<
+    BattleAttackDamageEvent,
+    { readonly kind: "aggregateDamage" }
+  >;
+};
+
 /** A follow-up attack's damage roll on a hit, with the riders it carries. */
 function followUpAttackDamageRoll(
   stage: FollowUpAttackHitStage & {
@@ -6735,8 +6753,42 @@ function followUpAttackDamageRoll(
   },
 ):
   | FollowUpAttackDamageRolled
+  | FollowUpAttackFixedDamage
   | Extract<FollowUpAttackOutcome, { tag: "result" }> {
   const { input, prepared, rolled, riders, hitDamageRiders } = stage;
+  const fixedDamage = eligibleFixedHitDamage({
+    baseDamage: fixedAttackDamageByTypeEntries(
+      rolled.state,
+      rolled.state.combatants.get(input.subject.actorId),
+      prepared.attack,
+      prepared.attackRoll.attackRoll,
+    ),
+    attackDamageRiders: hitDamageRiders,
+    spellMarkedDamageRiders: riders.spellMarked,
+    spellWeaponDamageRiders: riders.spellWeapon,
+  });
+  if (fixedDamage !== null) {
+    if (
+      prepared.family.fills.damageRoll !== undefined ||
+      prepared.family.fills.sourceDamageRollPenaltyRolls.length > 0
+    ) {
+      return {
+        tag: "result",
+        result: invalidResult(
+          input.state,
+          "invalidFill",
+          "Fixed attack damage does not use a damage roll or a source damage roll penalty.",
+        ),
+      };
+    }
+    return {
+      tag: "fixedDamage",
+      event: {
+        kind: "aggregateDamage",
+        damageByTypeBeforeTargetAdjustments: fixedDamage,
+      },
+    };
+  }
   const damageDieFloorChoiceProcedureRefs =
     eligibleAttackDamageDieFloorProcedureRefs(
       rolled.state,
@@ -6939,7 +6991,7 @@ function followUpAttackSourceDamageRollPenalty(input: {
 
 function dealFollowUpAttackDamage(
   stage: FollowUpAttackStage & {
-    readonly damage: FollowUpAttackDamageRolled;
+    readonly damage: FollowUpAttackDamageRolled | FollowUpAttackFixedDamage;
     readonly shovePushesBeforeDamage: readonly BattleShovePushOutcome[];
     readonly hordeBreakerHitAfterDamage?: BattleAttackHitAfterDamage;
   },
@@ -6972,12 +7024,20 @@ function dealFollowUpAttackDamage(
     tag: "result",
     result: resolveFollowUpAttackDamageDealt({
       ...stage,
-      damageSource: {
-        kind: "rolled",
-        damageRoll: damage.damageRoll,
-        event: damage.event,
-      },
-      attackDamageRiders: damage.selectedRiders,
+      damageSource:
+        damage.tag === "fixedDamage"
+          ? {
+              kind: "fixed",
+              holeId: prepared.attackRoll.fill.holeId,
+              event: damage.event,
+            }
+          : {
+              kind: "rolled",
+              damageRoll: damage.damageRoll,
+              event: damage.event,
+            },
+      attackDamageRiders:
+        damage.tag === "fixedDamage" ? [] : damage.selectedRiders,
       critical: rolled.critical,
     }),
   };
