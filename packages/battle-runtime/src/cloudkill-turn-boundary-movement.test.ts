@@ -684,14 +684,44 @@ function withCommandDrop(
 function persistentAreaSourceTurnTranslationFill(
   hole: BattlePersistentAreaSourceTurnTranslationHole,
   affectedCombatantIdsInResolutionOrder: readonly CombatantId[],
+  otherCloudkillOutsideFor?: BattleState,
 ) {
   return {
     kind: "persistentAreaSourceTurnTranslation" as const,
     holeId: hole.holeId,
     value: {
       affectedCombatantIdsInResolutionOrder,
+      ...(otherCloudkillOutsideFor === undefined
+        ? {}
+        : {
+            sameSpellAreaMembership: affectedCombatantIdsInResolutionOrder.map(
+              (combatantId) => ({
+                combatantId,
+                areas: otherCloudkillRefs(otherCloudkillOutsideFor, hole).map(
+                  (effectRef) => ({ effectRef, holdsSaver: false }),
+                ),
+              }),
+            ),
+          }),
     },
   };
+}
+
+// The battle's other Cloudkill castings than the one moving: with two in the
+// battle, the table says whether each also holds a creature the moving area
+// enters ("Combining Spell Effects").
+function otherCloudkillRefs(
+  state: BattleState,
+  hole: BattlePersistentAreaSourceTurnTranslationHole,
+) {
+  return [...state.combatants.values()].flatMap((combatant) =>
+    combatant.activeEffects.flatMap((effect) =>
+      effect.kind === "persistentAreaSaveDamage" &&
+      effect.effectRef !== hole.effectRef
+        ? [effect.effectRef]
+        : [],
+    ),
+  );
 }
 
 function startTurnOccurrenceOrderFill(
@@ -2267,6 +2297,65 @@ describe("Cloudkill source-turn movement", () => {
     ).toMatchObject({ tag: "resolved" });
   });
 
+  test("a moving Cloudkill needs the table's facts about another Cloudkill's area", () => {
+    const cast = castCloudkill();
+    const targetTurn = endTurn({ state: cast.state, actorId: spellCasterId });
+    if (targetTurn.tag !== "resolved") {
+      throw new Error("Expected the target turn to start.");
+    }
+    const boundaryState = withSecondCloudkillMovement(targetTurn.state);
+    const orderHole = requireResultHole(
+      endTurn({ state: boundaryState, actorId: spellTargetId }),
+      "startTurnOccurrenceOrder",
+    );
+    const orderFill = startTurnOccurrenceOrderFill(orderHole, () => 0);
+    const movementHole = requireResultHole(
+      endTurn({
+        state: boundaryState,
+        actorId: spellTargetId,
+        fills: [orderFill],
+      }),
+      "persistentAreaSourceTurnTranslation",
+    );
+    const afterMovement = (
+      fill: ReturnType<typeof persistentAreaSourceTurnTranslationFill>,
+    ) =>
+      endTurn({
+        state: boundaryState,
+        actorId: spellTargetId,
+        fills: [orderFill, fill],
+      });
+    expect(
+      afterMovement(
+        persistentAreaSourceTurnTranslationFill(movementHole, [spellCasterId]),
+      ),
+    ).toMatchObject({
+      tag: "invalid",
+      message: expect.stringContaining("supply sameSpellAreaMembership"),
+    });
+    const withFacts = persistentAreaSourceTurnTranslationFill(
+      movementHole,
+      [spellCasterId],
+      boundaryState,
+    );
+    expect(
+      afterMovement({
+        ...withFacts,
+        value: {
+          ...withFacts.value,
+          affectedCombatantIdsInResolutionOrder: [],
+        },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: expect.stringContaining("same-spell area facts"),
+    });
+    expect(
+      requireResultHole(afterMovement(withFacts), "savingThrowOutcome"),
+    ).toBeDefined();
+  });
+
   test("applies an exact Temporary Hit Point occurrence between two movements", () => {
     const cast = castCloudkill();
     const targetTurn = endTurn({ state: cast.state, actorId: spellCasterId });
@@ -2340,6 +2429,7 @@ describe("Cloudkill source-turn movement", () => {
         "persistentAreaSourceTurnTranslation",
       ),
       [spellCasterId],
+      boundaryState,
     );
     const saveFrontier = endTurn({
       state: boundaryState,
@@ -2986,6 +3076,7 @@ describe("Cloudkill source-turn movement", () => {
         "persistentAreaSourceTurnTranslation",
       ),
       [spellTargetId],
+      boundaryState,
     );
     const saveFrontier = endTurn({
       state: boundaryState,

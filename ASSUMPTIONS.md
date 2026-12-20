@@ -1277,3 +1277,33 @@ which speaks of Invisible creatures.
 [Decision](packages/battle-runtime/src/battle-reducer/observer-sight.ts) ·
 [Conjure Woodland Beings](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Attack rolls](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).
+
+## A107: Castings of one damage-area spell that hold a creature at once act as one
+
+**Assumption:** When the areas of two or more castings of the same spell hold
+a creature at the moment one of them would make it save (Conjure Woodland
+Beings, Spirit Guardians, Cloudkill, Insect Plague), only one casting applies:
+the most potent, which for a damage area is the one with more damage (more or
+bigger dice), or the most recent of equally potent castings. Recency is the
+round and turn order of the turns they were cast on; two castings of one turn
+aren't ordered, so neither outranks the other. Castings that hold the creature
+at once share one save per turn, so a creature that saved against one of them
+this turn and is still in its area doesn't save against another. A casting
+whose area doesn't hold the creature at that moment doesn't matter, so moving
+out of one area and into another on the same turn gives a save from each.
+The runtime owns no positions: the table says, for every other casting of the
+spell that could affect the creature, whether its area holds it, and a casting
+it doesn't speak to is never assumed empty. Different spells still each apply.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
+Effects": "the effects of the same spell cast multiple times don't combine.
+Instead, the most potent effect ... applies while their durations overlap. The
+most recent effect applies if the castings are equally potent". The rules
+don't say how potency compares for damage areas whose save DCs or damage
+types differ (Spirit Guardians' Radiant or Necrotic), or whether "once per
+turn" counts per casting; damage dice and the shared turn limit are this
+reading.
+
+[Selection](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
+[Save trigger](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Combining rule](packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts).

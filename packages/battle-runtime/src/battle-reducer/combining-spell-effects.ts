@@ -66,3 +66,40 @@ export function combinedSpellEffects<Effect extends SpellCastingEffect>(
     ),
   );
 }
+
+/**
+ * Which of two castings of one spell began later: positive when the first
+ * did, negative when the second did, zero when the battle can't tell.
+ */
+export type SpellCastingRecency<Effect> = (
+  effect: Effect,
+  other: Effect,
+) => number;
+
+/**
+ * Whether a casting's effect applies over the other castings of the same spell
+ * that reach the creature at the same moment: none of them is more potent, or
+ * as potent and more recent. Two equally potent castings whose order the
+ * battle can't tell don't outrank each other, so either may apply. Pass the
+ * other effects only; effects of other spells never stop it.
+ */
+export function spellCastingEffectApplies<Effect extends SpellCastingEffect>(
+  effect: Effect,
+  others: readonly Effect[],
+  potency: SpellCastingPotency<Effect>,
+  recency: SpellCastingRecency<Effect>,
+): boolean {
+  const effectPotency = potency(effect);
+  return others.every((other) => {
+    if (
+      !sameSpellCombiningKey(effect.spellCombiningKey, other.spellCombiningKey)
+    ) {
+      return true;
+    }
+    const otherPotency = potency(other);
+    return (
+      effectPotency > otherPotency ||
+      (effectPotency === otherPotency && recency(other, effect) <= 0)
+    );
+  });
+}

@@ -2,6 +2,20 @@
 
 ## 0.2.0 — unreleased
 
+- Castings of one damage-area spell no longer add up on a creature that is
+  in more than one of their areas at once ("Combining Spell Effects",
+  ASSUMPTIONS A107): of Conjure Woodland Beings, Spirit Guardians, Cloudkill
+  or Insect Plague castings holding the saver, only the one with the most
+  damage dice applies, or the most recent of equally potent ones, and the
+  creature saves against them once per turn. Breaking: when the battle has
+  another casting of the same spell that could affect the saver, the
+  `persistentAreaSaveDamageSave` subject must carry `sameSpellAreaMembership`
+  (whether each other casting's area holds the saver), and a Cloudkill
+  movement fill carries it per affected creature; without it the save is
+  refused. Cloudkill and Insect Plague executions now carry the spell's
+  `spellCombiningKey`, so retained executions saved before this change no
+  longer decode.
+
 - Sight is one shared decision (`resolveObserverSight`,
   `resolveObserverLocation`, `combatantSightOfTarget`). Conjure Woodland
   Beings' save trigger goes through it: a Blinded caster with Blindsight, or a

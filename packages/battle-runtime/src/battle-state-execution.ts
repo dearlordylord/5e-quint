@@ -9011,6 +9011,15 @@ export type BattlePersistentAreaSourceTurnTranslationFill = {
   readonly holeId: BattleHoleId;
   readonly value: {
     readonly affectedCombatantIdsInResolutionOrder: readonly CombatantId[];
+    /**
+     * For an affected creature, whether the area of each other casting of
+     * the spell also holds it as this area moves into it ("Combining Spell
+     * Effects"): needed when the battle has another casting of the spell.
+     */
+    readonly sameSpellAreaMembership?: readonly {
+      readonly combatantId: CombatantId;
+      readonly areas: import("./battle-subjects.ts").SameSpellAreaMembership;
+    }[];
   };
 };
 export type BattleSelfRestorationChoiceFill = {

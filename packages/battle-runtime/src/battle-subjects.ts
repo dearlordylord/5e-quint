@@ -301,6 +301,20 @@ export const BattlePersistentAreaSaveCompositeTriggerSchema = Schema.Union([
 export type BattlePersistentAreaSaveCompositeTrigger =
   typeof BattlePersistentAreaSaveCompositeTriggerSchema.Type;
 
+/**
+ * Whether the saver is also in the area of each other casting of the same
+ * spell when this trigger happens, one entry per casting the battle has
+ * (RAW: spells.md, "Combining Spell Effects"). The runtime owns no positions,
+ * so the table says which areas hold the creature at that moment.
+ */
+export const SameSpellAreaMembershipSchema = Schema.Array(
+  Schema.Struct({
+    effectRef: BattleEffectExecutionRef,
+    holdsSaver: Schema.Boolean,
+  }),
+);
+export type SameSpellAreaMembership = typeof SameSpellAreaMembershipSchema.Type;
+
 export const BattleStationaryPersistentAreaSaveDamageTriggerSchema =
   Schema.Union([
     Schema.Struct({
@@ -1385,6 +1399,7 @@ export const BattleSubjectSchema = Schema.Union([
     areaMembershipTrigger:
       BattleStationaryPersistentAreaSaveDamageTriggerSchema,
     casterSightFacts: Schema.optionalKey(Schema.Never),
+    sameSpellAreaMembership: Schema.optionalKey(SameSpellAreaMembershipSchema),
   }),
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
@@ -1397,6 +1412,7 @@ export const BattleSubjectSchema = Schema.Union([
      * save targets the caster must see.
      */
     casterSightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
+    sameSpellAreaMembership: Schema.optionalKey(SameSpellAreaMembershipSchema),
   }),
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),

@@ -2,6 +2,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP
 import { optionalProperty } from "../optional-property.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
@@ -108,6 +109,7 @@ import {
   applySaveDamageResult,
 } from "./spells-damage-fills.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
+import { sameSpellAreaOverlapIssue } from "./same-spell-area-overlap.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 
 type PersistentAreaSaveDamageOccurrence = Extract<
@@ -945,6 +947,22 @@ function parsePersistentAreaSaveDamageProcedure(
         candidate.resolution.state,
         "staleSubject",
         `${persistentAreaProcedureName(candidate.kind)} save was already resolved for this target this turn.`,
+      ),
+    };
+  }
+  const overlapIssue = sameSpellAreaOverlapIssue({
+    state: candidate.resolution.state,
+    effectRef: candidate.locatedEffect.effect.effectRef,
+    saverId: candidate.resolution.subject.actorId,
+    membership: candidate.resolution.subject.sameSpellAreaMembership,
+  });
+  if (overlapIssue !== null) {
+    return {
+      tag: "invalid",
+      result: invalidResult(
+        candidate.resolution.state,
+        "staleSubject",
+        overlapIssue,
       ),
     };
   }

@@ -151,7 +151,9 @@ export function battleContinuationFillEquals(
         arrayValuesEqual(
           left.value.affectedCombatantIdsInResolutionOrder,
           b.value.affectedCombatantIdsInResolutionOrder,
-        ),
+        ) &&
+        JSON.stringify(left.value.sameSpellAreaMembership ?? []) ===
+          JSON.stringify(b.value.sameSpellAreaMembership ?? []),
       endTurnOccurrenceOrder: (left) =>
         b.kind === "endTurnOccurrenceOrder" &&
         left.holeId === b.holeId &&

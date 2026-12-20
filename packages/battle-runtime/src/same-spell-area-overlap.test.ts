@@ -1,0 +1,245 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP
+//
+// Two castings of one damage-area spell holding a creature at once don't
+// combine: the most potent applies, the most recent when equally potent, and
+// the creature saves against them once per turn (ASSUMPTIONS.md A107). RAW:
+// .references/srd-5.2.1/spells.md, "Combining Spell Effects".
+import { Result } from "effect";
+import { describe, expect, test } from "vitest";
+import { breakBattleConcentration } from "./battle-reducer/damage-apply.ts";
+import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
+import {
+  transactionHoleForTest,
+  transactionNextAnswerForTest,
+} from "./battle-runtime.test-support.ts";
+import type { BattleState } from "./battle-state-execution.ts";
+import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+} from "./index.ts";
+import {
+  TARGET_HP,
+  afterFailedSave,
+  areaOf,
+  failedSave,
+  firstCasterId,
+  membership,
+  saveSubject,
+  saverHp,
+  saverId,
+  secondCasterId,
+  turnOf,
+  castings,
+  type Casting,
+} from "./same-spell-area-overlap.test-support.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { damageRollFillWithGroups } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { singleTargetSavingThrowOutcomeFill } from "./unit-profile-admission-spell-fill.test-support.ts";
+
+// The saver is in both casters' areas.
+function inBoth(state: BattleState, casterId: typeof firstCasterId) {
+  const other = casterId === firstCasterId ? secondCasterId : firstCasterId;
+  return saveSubject(state, casterId, membership(state, [[other, true]]));
+}
+
+function expectRefused(
+  state: BattleState,
+  subject: ReturnType<typeof saveSubject>,
+  message: RegExp,
+) {
+  expect(failedSave(state, subject)).toMatchObject({
+    tag: "invalid",
+    reason: "staleSubject",
+    message: expect.stringMatching(message),
+  });
+}
+
+const OUTRANKED = /more potent, or as potent and more recent/;
+const SAVED_THIS_TURN = /already saved this turn against another casting/;
+const NEEDS_FACTS = /supply sameSpellAreaMembership/;
+
+const CWB_4: Casting = ["conjure_woodland_beings", 4];
+const CWB_5: Casting = ["conjure_woodland_beings", 5];
+const SG_4: Casting = ["spirit_guardians", 4];
+
+describe("castings of one damage-area spell holding a creature don't combine", () => {
+  test("controls: one casting, and two different spells, each deal their damage", () => {
+    const single = castings(CWB_4);
+    expect(
+      saverHp(
+        afterFailedSave(single.state, saveSubject(single.state, firstCasterId)),
+      ),
+    ).toBe(TARGET_HP - 5);
+
+    const different = castings(CWB_4, SG_4);
+    const afterWoodland = afterFailedSave(
+      different.state,
+      saveSubject(different.state, firstCasterId),
+    );
+    const afterBoth = afterFailedSave(
+      afterWoodland,
+      saveSubject(afterWoodland, secondCasterId),
+    );
+    expect(saverHp(afterBoth)).toBe(TARGET_HP - 5 - 4);
+  });
+
+  test("two equally potent castings: the more recent applies, once", () => {
+    const { state } = castings(CWB_4, CWB_4);
+    expectRefused(state, inBoth(state, firstCasterId), OUTRANKED);
+    const after = afterFailedSave(state, inBoth(state, secondCasterId));
+    expect(saverHp(after)).toBe(TARGET_HP - 5);
+    expectRefused(after, inBoth(after, firstCasterId), SAVED_THIS_TURN);
+  });
+
+  test("a more potent casting applies over a more recent one", () => {
+    const { state } = castings(CWB_5, CWB_4);
+    expectRefused(state, inBoth(state, secondCasterId), OUTRANKED);
+    const after = afterFailedSave(state, inBoth(state, firstCasterId));
+    expect(saverHp(after)).toBe(TARGET_HP - 6);
+    expectRefused(after, inBoth(after, secondCasterId), SAVED_THIS_TURN);
+  });
+
+  test("Spirit Guardians castings don't combine either", () => {
+    const { state } = castings(SG_4, SG_4);
+    expectRefused(state, inBoth(state, firstCasterId), OUTRANKED);
+    const after = afterFailedSave(state, inBoth(state, secondCasterId));
+    expect(saverHp(after)).toBe(TARGET_HP - 4);
+    expectRefused(after, inBoth(after, firstCasterId), SAVED_THIS_TURN);
+  });
+
+  test("without the table's membership facts, no casting is assumed to hold the creature", () => {
+    const { state } = castings(CWB_4, CWB_4);
+    expectRefused(state, saveSubject(state, secondCasterId), NEEDS_FACTS);
+    expectRefused(state, saveSubject(state, secondCasterId, []), NEEDS_FACTS);
+    expectRefused(
+      state,
+      saveSubject(
+        state,
+        secondCasterId,
+        membership(state, [
+          [firstCasterId, true],
+          [firstCasterId, true],
+        ]),
+      ),
+      /more than once/,
+    );
+    // The casting's own area isn't "another casting".
+    expectRefused(
+      state,
+      saveSubject(
+        state,
+        secondCasterId,
+        membership(state, [
+          [firstCasterId, true],
+          [secondCasterId, true],
+        ]),
+      ),
+      /isn't another casting of this spell/,
+    );
+    // Nothing was consumed.
+    expect(areaOf(state, firstCasterId).savedThisTurn).toEqual([]);
+    expect(areaOf(state, secondCasterId).savedThisTurn).toEqual([]);
+    expect(saverHp(state)).toBe(TARGET_HP);
+  });
+
+  test("a different spell's area needs no membership facts", () => {
+    const { state } = castings(CWB_4, SG_4);
+    expectRefused(
+      state,
+      saveSubject(
+        state,
+        secondCasterId,
+        membership(state, [[firstCasterId, true]]),
+      ),
+      /isn't another casting of this spell/,
+    );
+  });
+
+  test("sequential, non-overlapping triggers each apply", () => {
+    const { state } = castings(CWB_5, CWB_4);
+    // Only the weaker, newer area holds the creature now.
+    const onlyWeaker = saveSubject(
+      state,
+      secondCasterId,
+      membership(state, [[firstCasterId, false]]),
+    );
+    const afterWeaker = afterFailedSave(state, onlyWeaker);
+    expect(saverHp(afterWeaker)).toBe(TARGET_HP - 5);
+    // On its next turn, only the stronger area holds it.
+    const later = turnOf(afterWeaker, saverId);
+    const afterStronger = afterFailedSave(
+      later,
+      saveSubject(
+        later,
+        firstCasterId,
+        membership(later, [[secondCasterId, false]]),
+      ),
+    );
+    expect(saverHp(afterStronger)).toBe(TARGET_HP - 5 - 6);
+  });
+
+  test("when the applying casting ends, the other casting applies again", () => {
+    const { state } = castings(CWB_5, CWB_4);
+    expectRefused(state, inBoth(state, secondCasterId), OUTRANKED);
+    const strongerEnded = breakBattleConcentration(state, firstCasterId);
+    expect(
+      strongerEnded.combatants
+        .get(firstCasterId)
+        ?.activeEffects.some(({ kind }) => kind === "persistentAreaSaveDamage"),
+    ).toBe(false);
+    const after = afterFailedSave(
+      strongerEnded,
+      saveSubject(strongerEnded, secondCasterId),
+    );
+    expect(saverHp(after)).toBe(TARGET_HP - 5);
+  });
+
+  test("the membership facts survive a retained and restored save", () => {
+    const { session, state } = castings(CWB_4, CWB_4);
+    const subject = inBoth(state, secondCasterId);
+    const asked = settleBattleRuntimeTransaction({
+      session: battleRuntimeSessionForTest({ ...session, state }),
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject, fills: [] },
+    });
+    const pending = transactionNextAnswerForTest(asked);
+    const retained = retainBattleRuntimeContinuation(
+      pending.session,
+      pending.transaction,
+    );
+    if (Result.isFailure(retained)) throw new Error(retained.failure);
+    const restored = restoreBattleRuntimeContinuation(
+      structuredClone(retained.success),
+    );
+    if (Result.isFailure(restored)) throw new Error(restored.failure);
+    const saveFill = singleTargetSavingThrowOutcomeFill(
+      transactionHoleForTest(asked, "savingThrowOutcome"),
+      saverId,
+      false,
+    );
+    const damage = settleBattleRuntimeTransaction({
+      ...restored.success,
+      operation: { kind: "ordinarySubject", subject, fills: [saveFill] },
+    });
+    if (damage.tag === "invalid") throw new Error(damage.resolution.message);
+    const resolved = settleBattleRuntimeTransaction({
+      ...transactionNextAnswerForTest(damage),
+      operation: {
+        kind: "ordinarySubject",
+        subject,
+        fills: [
+          damageRollFillWithGroups(
+            transactionHoleForTest(damage, "rolledDice"),
+            [[1, 1, 1, 1, 1]],
+          ),
+        ],
+      },
+    });
+    if (resolved.tag !== "settled") {
+      throw new Error(
+        resolved.tag === "invalid" ? resolved.resolution.message : resolved.tag,
+      );
+    }
+    expect(saverHp(resolved.session.state)).toBe(TARGET_HP - 5);
+  });
+});
