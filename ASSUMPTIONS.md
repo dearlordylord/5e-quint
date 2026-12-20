@@ -1081,7 +1081,13 @@ Divine Favor's, Hex's, Conjure Minor Elementals' extra damage): one attack's
 damage roll may carry two castings' rolls, such as a smite's and Conjure Minor
 Elementals', each offering its own casting's modifier. A spell that makes the
 weapon attack (True Strike) doesn't take the modifier for the rolls of the
-other spells on it. A readied spell counts when it is released. Empowered Evocation's Intelligence modifier ("one damage roll of
+other spells on it. A readied spell counts when it is released. Spiritual
+Weapon's attacks are damage rolls of the casting that created the force: the
+attack made as it is cast and each later turn's attack, so once one of them
+takes the modifier, the others don't offer it. A spell condition's
+start-of-turn damage (Ensnaring Strike's, while the target is Restrained)
+belongs to the casting that gave the condition, on the turn it was cast.
+Empowered Evocation's Intelligence modifier ("one damage roll of
 that spell") goes on the same rolls, its one use counted apart from Elemental
 Affinity's.
 
@@ -1097,7 +1103,9 @@ rolls, on its casting turn or later, with the damage type the spell then deals.
 
 [Offered modifiers and their resolution](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts);
 [each casting's use](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts);
-[a weapon attack's spell rolls](packages/battle-runtime/src/battle-reducer/attack-spell-damage-roll-ability-modifier.ts).
+[a weapon attack's spell rolls](packages/battle-runtime/src/battle-reducer/attack-spell-damage-roll-ability-modifier.ts);
+[Spiritual Weapon's attacks](packages/battle-runtime/src/battle-reducer/spell-attack-damage-roll-options.ts);
+[start-of-turn damage](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts).
 
 ## A96: A turned creature moves as far as the table rules it can, then its turn ends
 
@@ -1224,6 +1232,7 @@ what affected the creature's old body, the drain included.
 [Drain](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
 [Sheet maximum](packages/character-sheet-runtime/src/hit-points.ts) ·
 [Reincarnate](packages/character-sheet-runtime/src/restoration-death-spells.ts).
+
 ## A103: A character makes Wild Resurgence's Spell Slot exchange only while it can act
 
 **Assumption:** In battle, Wild Resurgence's exchange (a Spell Slot for one

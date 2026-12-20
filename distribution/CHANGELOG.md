@@ -2,6 +2,22 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
+  damage take a spell damage roll modifier. Spiritual Weapon's damage roll
+  hole, on the attack made as it is cast and on each later turn's attack,
+  offers `spellDamageRollAbilityModifiers` when the caster has a feature whose
+  filter admits the spell (no SRD feature does: Elemental Affinity's types
+  don't include Force or Piercing, and both spells are outside the Wizard
+  list), and the chosen modifier is
+  recorded against the casting that created the force, so its other attacks
+  stop offering it. Ensnaring Strike's start-of-turn damage roll hole
+  (`spellTurnStartDamage`, condition trigger) offers them the same way for the
+  casting that Restrained the target. A condition active effect's
+  `turnStartDamage` now carries `castOn`, the turn its spell was cast on.
+  Saved battles and Play Session continuations with such an effect need
+  `castOn` added by hand. An Empowered Spell reroll on Spiritual Weapon's
+  damage roll is still rejected.
+
 - Conjure Woodland Beings checks that its caster can see the target before
   offering a triggered save. Its authored save gates, admitted lifecycle and
   active effect carry `targetVisibility: "caster_can_see"`; Spirit Guardians

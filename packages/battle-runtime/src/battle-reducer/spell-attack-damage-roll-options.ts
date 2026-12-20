@@ -3,13 +3,19 @@ import {
   spellAttackDamagePayloadIsResolved,
   type BattleCreatureState,
   type BattleRolledDiceFill,
+  type BattleState,
 } from "../battle-state-execution.ts";
 import type { RuntimeSpellProcedureExecution as RuntimeSpellProcedure } from "../character-execution.ts";
+import type { CombatantId } from "../identity.ts";
+import {
+  laterSpellDamageRollAbilityModifierOptions,
+  spatialMeleeSpellAttackProxyDamageRollSource,
+} from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
   selectedSpellDamageRollAbilityModifierAdditions,
   spellDamageRollAbilityModifierOptions,
   spellDamageWithRollAbilityModifiers,
-  type BattleSpellDamageRollAbilityModifierOption,
+  type SpellDamageRollAbilityModifierOptions,
 } from "./spell-damage-roll-ability-modifier.ts";
 import { spellDamageRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 
@@ -32,6 +38,34 @@ export function spellAttackDamageRollAbilityModifierOptions(
 }
 
 /**
+ * The ability modifiers a spell attack's damage roll offers on the caster's
+ * own turn: a cast spell attack's
+ * ({@link spellAttackDamageRollAbilityModifierOptions}), Spiritual Weapon's
+ * attack as it is cast, and the force's later attacks, each of which offers
+ * the modifiers its casting hasn't used on an earlier roll (ASSUMPTIONS.md
+ * A95).
+ */
+export function castOrRepeatedSpellAttackDamageRollAbilityModifierOptions(
+  state: BattleState,
+  casterId: CombatantId,
+  invocation: RuntimeSpellProcedure,
+): SpellDamageRollAbilityModifierOptions {
+  const caster = state.combatants.get(casterId);
+  if (invocation.procedure !== "spatialMeleeSpellAttackProxy") {
+    return spellAttackDamageRollAbilityModifierOptions(caster, invocation);
+  }
+  return invocation.operation === "createAndAttack"
+    ? spellDamageRollAbilityModifierOptions(caster, invocation.spellRuleFacts, [
+        invocation.damage.damageType,
+      ])
+    : laterSpellDamageRollAbilityModifierOptions(
+        state,
+        spatialMeleeSpellAttackProxyDamageRollSource(invocation.activeEffect),
+        invocation.damage.damageType,
+      );
+}
+
+/**
  * The amounts the ability modifiers the caster added give a spell attack's
  * damage roll, or why the roll's Empowered Spell reroll (whose issue the
  * damage-roll owner checks first) or added modifiers don't match what the
@@ -39,20 +73,14 @@ export function spellAttackDamageRollAbilityModifierOptions(
  */
 export function spellAttackDamageRollOptionsResolution(input: {
   readonly empoweredRerollIssue: string | null;
-  readonly caster: BattleCreatureState | undefined;
-  readonly invocation: RuntimeSpellProcedure;
+  readonly offered: SpellDamageRollAbilityModifierOptions;
   readonly damageRoll: BattleRolledDiceFill;
 }): ReturnType<typeof selectedSpellDamageRollAbilityModifierAdditions> {
   if (input.empoweredRerollIssue !== null) {
     return { tag: "invalid", message: input.empoweredRerollIssue };
   }
-  const offered: readonly BattleSpellDamageRollAbilityModifierOption[] =
-    spellAttackDamageRollAbilityModifierOptions(
-      input.caster,
-      input.invocation,
-    ) ?? [];
   return selectedSpellDamageRollAbilityModifierAdditions(
-    offered,
+    input.offered ?? [],
     input.damageRoll,
   );
 }
@@ -74,8 +102,7 @@ export function spellAttackDamageWithRollOptionsWithoutReroll<
   | { readonly tag: "resolved"; readonly invocation: I } {
   const additions = spellAttackDamageRollOptionsResolution({
     empoweredRerollIssue: spellDamageRerollUnsupportedIssue(damageRoll),
-    caster,
-    invocation,
+    offered: spellAttackDamageRollAbilityModifierOptions(caster, invocation),
     damageRoll,
   });
   return additions.tag === "invalid"

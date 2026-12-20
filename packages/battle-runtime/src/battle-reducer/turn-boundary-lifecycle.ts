@@ -27,6 +27,7 @@ import type {
   ConditionActiveEffect,
   ConditionActiveEffectEndingBy,
   ConditionEffectFollowUpSave,
+  SpellConditionTurnStartDamage,
 } from "../active-effect/types.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
 import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
@@ -124,10 +125,7 @@ import type {
   SpellTurnStartDamage,
   BattleTurnStartEntry,
 } from "../battle-state-execution.ts";
-import {
-  battleResolutionResultCommitsState,
-  validateRolledDiceFillForDiceExpr,
-} from "../battle-state-execution.ts";
+import { battleResolutionResultCommitsState } from "../battle-state-execution.ts";
 import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
 import {
   type LaterSpellDamageRollSource,
@@ -1650,7 +1648,7 @@ function spellTurnStartDamageEffects(
 
 type SpellTurnStartDamageEffect =
   | (ConditionActiveEffect & {
-      readonly turnStartDamage: SpellTurnStartDamage;
+      readonly turnStartDamage: SpellConditionTurnStartDamage;
     })
   | Extract<
       BattleActiveEffect,
@@ -1823,7 +1821,9 @@ function spellTurnEndDamageDownstreamFillsForRawHoles<
 function spellTurnStartDamageForEffect(
   effect: SpellTurnStartDamageEffect,
 ): SpellTurnStartDamage {
-  return effect.kind === "condition" ? effect.turnStartDamage : effect.damage;
+  if (effect.kind !== "condition") return effect.damage;
+  const { expr, damageType } = effect.turnStartDamage;
+  return { expr, damageType };
 }
 
 function spellTurnStartDamageTrigger(
@@ -1840,28 +1840,31 @@ function spellTurnStartDamageTrigger(
 }
 
 /**
- * A spell's start-of-turn damage source whose later rolls offer the caster's
- * spell damage roll modifiers: Searing Smite's. A spell condition's
- * start-of-turn damage names no casting turn, so its rolls offer none.
+ * The casting a spell's start-of-turn damage roll belongs to, whose unused
+ * spell damage roll modifiers the roll offers: Searing Smite's burning, or a
+ * spell condition's damage (Ensnaring Strike's), with the turn it was cast on.
  */
 function spellTurnStartDamageLaterSource(
   effect: SpellTurnStartDamageEffect,
-): LaterSpellDamageRollSource | null {
-  return effect.kind === "condition" ? null : effect;
+): LaterSpellDamageRollSource {
+  return effect.kind === "condition"
+    ? {
+        sourceCombatantId: effect.sourceCombatantId,
+        sourceProcedureRef: effect.sourceProcedureRef,
+        castOn: effect.turnStartDamage.castOn,
+      }
+    : effect;
 }
 
 function spellTurnStartDamageModifierOptions(
   state: BattleState,
   effect: SpellTurnStartDamageEffect,
 ): ReturnType<typeof laterSpellDamageRollAbilityModifierOptions> {
-  const source = spellTurnStartDamageLaterSource(effect);
-  return source === null
-    ? null
-    : laterSpellDamageRollAbilityModifierOptions(
-        state,
-        source,
-        spellTurnStartDamageForEffect(effect).damageType,
-      );
+  return laterSpellDamageRollAbilityModifierOptions(
+    state,
+    spellTurnStartDamageLaterSource(effect),
+    spellTurnStartDamageForEffect(effect).damageType,
+  );
 }
 
 function spellTurnStartDamageModifierAmount(
@@ -1869,15 +1872,12 @@ function spellTurnStartDamageModifierAmount(
   effect: SpellTurnStartDamageEffect,
   roll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
 ): number {
-  const source = spellTurnStartDamageLaterSource(effect);
-  return source === null
-    ? 0
-    : laterSpellDamageRollAbilityModifierAmount(
-        state,
-        source,
-        spellTurnStartDamageForEffect(effect).damageType,
-        roll,
-      );
+  return laterSpellDamageRollAbilityModifierAmount(
+    state,
+    spellTurnStartDamageLaterSource(effect),
+    spellTurnStartDamageForEffect(effect).damageType,
+    roll,
+  );
 }
 
 function spellTurnStartDamageRollIssue(
@@ -1885,11 +1885,12 @@ function spellTurnStartDamageRollIssue(
   effect: SpellTurnStartDamageEffect,
   roll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
 ): string | null {
-  const source = spellTurnStartDamageLaterSource(effect);
-  const damage = spellTurnStartDamageForEffect(effect);
-  return source === null
-    ? validateRolledDiceFillForDiceExpr(roll, damage.expr)
-    : validateLaterSpellDamageRollFill(state, source, damage, roll);
+  return validateLaterSpellDamageRollFill(
+    state,
+    spellTurnStartDamageLaterSource(effect),
+    spellTurnStartDamageForEffect(effect),
+    roll,
+  );
 }
 
 function stateWithSpellTurnStartDamageModifierUses(
@@ -1897,10 +1898,11 @@ function stateWithSpellTurnStartDamageModifierUses(
   effect: SpellTurnStartDamageEffect,
   roll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
 ): BattleState {
-  const source = spellTurnStartDamageLaterSource(effect);
-  return source === null
-    ? state
-    : stateWithLaterSpellDamageRollAbilityModifierUses(state, source, roll);
+  return stateWithLaterSpellDamageRollAbilityModifierUses(
+    state,
+    spellTurnStartDamageLaterSource(effect),
+    roll,
+  );
 }
 
 function spellTurnStartDamageRollHole(
