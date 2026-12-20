@@ -55,6 +55,7 @@ import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
 import type { RolledDiceGroup } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   DieRollResult,
+  Index,
   Round,
   movementFeet,
   proficiencyBonus,
@@ -166,6 +167,11 @@ import {
   statBlockWithCreatureType,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
+import { spellDamageRollAbilityModifierBindings } from "./character-execution-queries.ts";
+import {
+  elementalAffinityUnitRef,
+  syntheticElementalAffinityRecord,
+} from "./elemental-affinity.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   ReplayContinuationExecution,
@@ -3965,6 +3971,47 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     expect(glyphEffects(resolved.state)).toEqual([]);
   });
 
+  test("stored Spiritual Weapon damage offers no spell damage roll modifier and refuses one", () => {
+    const release = spatialMeleeSpellAttackProxyGlyphReleaseDriver({
+      casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+      casterUnitRefs: [
+        elementalAffinityUnitRef(
+          "force",
+          syntheticElementalAffinityRecord("force"),
+        ),
+      ],
+    });
+    const caster = requireCombatant(release.state, spellCasterId);
+    if (caster.origin.kind !== "character") {
+      throw new Error("Expected the Glyph caster to be a character.");
+    }
+    const [affinity] = spellDamageRollAbilityModifierBindings(
+      caster.origin.execution,
+    );
+    if (affinity === undefined) {
+      throw new Error("Expected the caster's Elemental Affinity binding.");
+    }
+    const frontier = storedSpiritualWeaponDamageFrontier(
+      release,
+      release.state,
+      (hole) => ({
+        ...glyphDamageRollFill(hole, [[5]]),
+        spellDamageRollAbilityModifiers: [
+          { procedureRef: affinity.procedureRef, groupIndex: Index(0) },
+        ],
+      }),
+    );
+
+    expect("spellDamageRollAbilityModifiers" in frontier.damageRoll).toBe(
+      false,
+    );
+    expect(frontier.result).toMatchObject({
+      tag: "invalidWitness",
+      reason: "storedSpellResolutionInvalid",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
+  });
+
   test("stored Spiritual Weapon damage breaks target Concentration after a failed save", () => {
     const release = spatialMeleeSpellAttackProxyGlyphReleaseDriver({
       targetHp: 20,
@@ -6631,6 +6678,9 @@ function spatialMeleeSpellAttackProxyGlyphReleaseDriver(
 function storedSpiritualWeaponDamageFrontier(
   release: ReturnType<typeof spatialMeleeSpellAttackProxyGlyphReleaseDriver>,
   state: BattleState = release.state,
+  damageRollFill: (
+    hole: Extract<BattleHole, { readonly kind: "rolledDice" }>,
+  ) => BattleFill = (hole) => glyphDamageRollFill(hole, [[5]]),
 ) {
   const needsForcePosition = release.resolve([], state);
   const forcePosition = requireReleaseHole(
@@ -6661,9 +6711,13 @@ function storedSpiritualWeaponDamageFrontier(
     expectNeedsReleaseHoles(needsDamageRoll),
     "rolledDice",
   );
-  const damageFill = glyphDamageRollFill(damageRoll, [[5]]);
-  const fills = [forcePositionFill, attackFill, damageFill] as const;
+  const fills = [
+    forcePositionFill,
+    attackFill,
+    damageRollFill(damageRoll),
+  ] as const;
   return {
+    damageRoll,
     fills,
     result: release.resolve(fills, needsDamageRoll.state),
   };

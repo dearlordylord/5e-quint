@@ -550,7 +550,11 @@ describe("battle runtime: the modifier on Ensnaring Strike's start-of-turn damag
       second.resolve(
         withModifiers(damageRollFillWithGroups(second.hole, [[4]]), [option]),
       ),
-    ).toMatchObject({ tag: "invalid" });
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
   });
 
   test("a later turn's roll offers it when no earlier roll took it", () => {
@@ -572,7 +576,12 @@ describe("battle runtime: the modifier on Ensnaring Strike's start-of-turn damag
       resolve(
         withModifiers(damageRollFillWithGroups(hole, [[4]]), [option, option]),
       ),
-    ).toMatchObject({ tag: "invalid" });
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        "A spell damage roll ability modifier can be added to only one damage roll, once.",
+    });
   });
 
   test("offers nothing when Piercing isn't the affinity's type, and refuses a forged one", () => {
@@ -582,7 +591,11 @@ describe("battle runtime: the modifier on Ensnaring Strike's start-of-turn damag
     const forged = requireOption(turnStartDamage(ensnaredTarget().state).hole);
     expect(
       resolve(withModifiers(damageRollFillWithGroups(hole, [[4]]), [forged])),
-    ).toMatchObject({ tag: "invalid" });
+    ).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: "The spell damage roll doesn't offer that ability modifier.",
+    });
   });
 
   test("the Restrained effect keeps its casting turn through a snapshot", () => {
