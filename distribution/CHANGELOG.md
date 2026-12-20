@@ -12,7 +12,7 @@
   `persistentAreaSaveDamageSave` subject must carry `sameSpellAreaMembership`
   (whether each other casting's area holds the saver), and a Cloudkill
   movement fill carries it per affected creature; without it the save is
-  refused. Cloudkill and Insect Plague executions now carry the spell's
+  refused. A fact about a casting that has since ended is set aside. Cloudkill and Insect Plague executions now carry the spell's
   `spellCombiningKey`, so retained executions saved before this change no
   longer decode.
 

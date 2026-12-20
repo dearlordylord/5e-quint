@@ -169,6 +169,65 @@ function ordinaryReplaySubject(result: NeedsHolesResult) {
   return result.frontier.replaySubject;
 }
 
+// The other Cloudkill than the moving one, as potent, began later: on the
+// target's turn, so it outranks the moving one where both hold a creature.
+function withOtherCloudkillCastLater(
+  state: BattleState,
+  movingEffectRef: BattleEffectExecutionRef,
+): BattleState {
+  return {
+    ...state,
+    combatants: new Map(
+      [...state.combatants].map(([id, combatant]) => [
+        id,
+        {
+          ...combatant,
+          activeEffects: combatant.activeEffects.map((effect) =>
+            effect.kind === "persistentAreaSaveDamage" &&
+            effect.lifecycle === "sourceTurnTranslation" &&
+            effect.effectRef !== movingEffectRef
+              ? {
+                  ...effect,
+                  appearanceOccurrence: {
+                    ...effect.appearanceOccurrence,
+                    actorId: spellTargetId,
+                  },
+                }
+              : effect,
+          ),
+        },
+      ]),
+    ),
+  };
+}
+
+// The caster concentrates on the other Cloudkill than the moving one, so a
+// failed Concentration save ends that casting and leaves the moving one.
+function withCasterConcentratingOnOtherCloudkill(
+  state: BattleState,
+  movingEffectRef: BattleEffectExecutionRef,
+): BattleState {
+  const caster = state.combatants.get(spellCasterId);
+  const other = caster?.activeEffects.find(
+    (effect) =>
+      effect.kind === "persistentAreaSaveDamage" &&
+      effect.effectRef !== movingEffectRef,
+  );
+  if (caster === undefined || other?.kind !== "persistentAreaSaveDamage") {
+    throw new Error("Expected the caster's other Cloudkill.");
+  }
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(spellCasterId, {
+      ...caster,
+      concentration: {
+        effectKind: "spellEffect",
+        sourceProcedureRef: other.sourceProcedureRef,
+      },
+    }),
+  };
+}
+
 function withSecondCloudkillMovement(state: BattleState): BattleState {
   for (const [combatantId, combatant] of state.combatants) {
     const effect = combatant.activeEffects.find(
@@ -2374,31 +2433,10 @@ describe("Cloudkill source-turn movement", () => {
       endTurn({ state: twoClouds, actorId: spellTargetId, fills: [orderFill] }),
       "persistentAreaSourceTurnTranslation",
     );
-    // The other casting, as potent, began later: on the target's turn.
-    const boundaryState: BattleState = {
-      ...twoClouds,
-      combatants: new Map(
-        [...twoClouds.combatants].map(([id, combatant]) => [
-          id,
-          {
-            ...combatant,
-            activeEffects: combatant.activeEffects.map((effect) =>
-              effect.kind === "persistentAreaSaveDamage" &&
-              effect.lifecycle === "sourceTurnTranslation" &&
-              effect.effectRef !== movementHole.effectRef
-                ? {
-                    ...effect,
-                    appearanceOccurrence: {
-                      ...effect.appearanceOccurrence,
-                      actorId: spellTargetId,
-                    },
-                  }
-                : effect,
-            ),
-          },
-        ]),
-      ),
-    };
+    const boundaryState = withOtherCloudkillCastLater(
+      twoClouds,
+      movementHole.effectRef,
+    );
     const fill = persistentAreaSourceTurnTranslationFill(
       movementHole,
       [spellCasterId],
@@ -2443,6 +2481,128 @@ describe("Cloudkill source-turn movement", () => {
         "savingThrowOutcome",
       ),
     ).toBeDefined();
+  });
+
+  test("a moving Cloudkill saves a creature once the casting outranking it there ends", () => {
+    const cast = castCloudkill();
+    const targetTurn = endTurn({ state: cast.state, actorId: spellCasterId });
+    if (targetTurn.tag !== "resolved") {
+      throw new Error("Expected the target turn to start.");
+    }
+    const twoClouds = withSecondCloudkillMovement(targetTurn.state);
+    const orderHole = requireResultHole(
+      endTurn({ state: twoClouds, actorId: spellTargetId }),
+      "startTurnOccurrenceOrder",
+    );
+    const orderFill = startTurnOccurrenceOrderFill(orderHole, () => 0);
+    const movementHole = requireResultHole(
+      endTurn({ state: twoClouds, actorId: spellTargetId, fills: [orderFill] }),
+      "persistentAreaSourceTurnTranslation",
+    );
+    // The moving Cloudkill enters the caster, then the target. Only the other
+    // Cloudkill, which the caster concentrates on, also holds the target.
+    const boundaryState = withCasterConcentratingOnOtherCloudkill(
+      withOtherCloudkillCastLater(twoClouds, movementHole.effectRef),
+      movementHole.effectRef,
+    );
+    const [otherCloudkillRef] = otherCloudkillRefs(boundaryState, movementHole);
+    if (otherCloudkillRef === undefined) {
+      throw new Error("Expected the other Cloudkill.");
+    }
+    const movementFill = {
+      kind: "persistentAreaSourceTurnTranslation" as const,
+      holeId: movementHole.holeId,
+      value: {
+        affectedCombatantIdsInResolutionOrder: [spellCasterId, spellTargetId],
+        sameSpellAreaMembership: [
+          {
+            combatantId: spellCasterId,
+            areas: [{ effectRef: otherCloudkillRef, holdsSaver: false }],
+          },
+          {
+            combatantId: spellTargetId,
+            areas: [{ effectRef: otherCloudkillRef, holdsSaver: true }],
+          },
+        ],
+      },
+    };
+    const casterSaveFill = singleTargetSavingThrowOutcomeFill(
+      requireResultHole(
+        endTurn({
+          state: boundaryState,
+          actorId: spellTargetId,
+          fills: [orderFill, movementFill],
+        }),
+        "savingThrowOutcome",
+      ),
+      spellCasterId,
+      false,
+    );
+    const damageFill = damageRollFillWithGroups(
+      requireResultHole(
+        endTurn({
+          state: boundaryState,
+          actorId: spellTargetId,
+          fills: [orderFill, movementFill, casterSaveFill],
+        }),
+        "rolledDice",
+      ),
+      [[1, 1, 1, 1, 1]],
+    );
+    const throughDamage = [orderFill, movementFill, casterSaveFill, damageFill];
+    const concentrationFrontier = endTurn({
+      state: boundaryState,
+      actorId: spellTargetId,
+      fills: throughDamage,
+    });
+    const concentrationHole = requireResultHole(
+      concentrationFrontier,
+      "concentrationSavingThrow",
+    );
+    if (concentrationFrontier.tag !== "needsHoles") {
+      throw new Error("Expected the caster's Concentration save.");
+    }
+    const targetSaves = (succeeded: boolean) => {
+      const fills = [
+        ...throughDamage,
+        concentrationSavingThrowFill(concentrationHole, succeeded),
+      ];
+      return {
+        direct: endTurn({
+          state: boundaryState,
+          actorId: spellTargetId,
+          fills,
+        }),
+        resumed: resolveBattleSubject({
+          state: concentrationFrontier.state,
+          subject: ordinaryReplaySubject(concentrationFrontier),
+          fills,
+        }),
+      };
+    };
+    const targetSaveHole = expect.objectContaining({
+      kind: "savingThrowOutcome",
+      persistentAreaSaveDamage: expect.objectContaining({
+        effectRef: movementHole.effectRef,
+        targetId: spellTargetId,
+      }),
+    });
+
+    // The caster's Concentration breaks: the other Cloudkill ends, and the
+    // moving one now gives the target its save, by either route.
+    for (const result of Object.values(targetSaves(false))) {
+      expect(result).toMatchObject({
+        tag: "needsHoles",
+        frontier: { kind: "holes", holes: [targetSaveHole] },
+      });
+    }
+    // The caster keeps Concentration: the target stays set aside.
+    for (const result of Object.values(targetSaves(true))) {
+      expect(result).not.toMatchObject({
+        tag: "needsHoles",
+        frontier: { kind: "holes", holes: [targetSaveHole] },
+      });
+    }
   });
 
   test("the table's same-spell facts compare equal in any order", () => {

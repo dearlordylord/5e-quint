@@ -1301,9 +1301,9 @@ spell that could affect the creature, whether its area holds it, and a casting
 it doesn't speak to is never assumed empty. A moving Cloudkill skips a creature
 that another casting outranks it for, with no save, and the turn goes on; the
 question is asked when that creature's save comes up, so a casting that ended
-earlier in the same movement no longer counts. A save the table asks for
-directly is refused instead. Different spells still
-each apply.
+earlier in the same movement no longer counts, and what the table said about it
+is set aside. A save the table asks for directly is refused instead. Different
+spells still each apply.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
 Effects": "the effects of the same spell cast multiple times don't combine.

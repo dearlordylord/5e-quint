@@ -14,6 +14,10 @@ import {
 } from "./battle-runtime.test-support.ts";
 import type { BattleState } from "./battle-state-execution.ts";
 import {
+  type BattleEffectExecutionRef,
+  battleEffectExecutionRef,
+} from "./identity.ts";
+import {
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
 } from "./index.ts";
@@ -52,6 +56,16 @@ function expectRefused(
     reason: "staleSubject",
     message: expect.stringMatching(message),
   });
+}
+
+// The same owner's ref at an ordinal it never allocated.
+function forgedEffectRef(
+  effectRef: BattleEffectExecutionRef,
+): BattleEffectExecutionRef {
+  const parsed: unknown = JSON.parse(effectRef);
+  return battleEffectExecutionRef(
+    JSON.stringify({ ...(parsed as object), ordinal: 99 }),
+  );
 }
 
 const OUTRANKED = /more potent, or as potent and more recent/;
@@ -217,6 +231,26 @@ describe("castings of one damage-area spell holding a creature don't combine", (
       saveSubject(strongerEnded, secondCasterId),
     );
     expect(saverHp(after)).toBe(TARGET_HP - 5);
+    // Facts the table gave before the casting ended say nothing any more.
+    const afterStaleFacts = afterFailedSave(
+      strongerEnded,
+      saveSubject(
+        strongerEnded,
+        secondCasterId,
+        membership(state, [[firstCasterId, true]]),
+      ),
+    );
+    expect(saverHp(afterStaleFacts)).toBe(TARGET_HP - 5);
+    // A ref no creature of the battle ever allocated is still refused.
+    const [stale] = membership(state, [[firstCasterId, true]]);
+    if (stale === undefined) throw new Error("Expected the stale fact.");
+    expectRefused(
+      strongerEnded,
+      saveSubject(strongerEnded, secondCasterId, [
+        { ...stale, effectRef: forgedEffectRef(stale.effectRef) },
+      ]),
+      /isn't another casting of this spell/,
+    );
   });
 
   test("the membership facts survive a retained and restored save", () => {

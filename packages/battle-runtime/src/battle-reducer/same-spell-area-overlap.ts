@@ -18,7 +18,11 @@ import { initiativeOrder } from "@dnd/shared-algebras/initiative-algebra";
 import type { BattleTurnAnchor } from "../active-effect/types.ts";
 import type { BattleState } from "../battle-state-execution.ts";
 import type { SameSpellAreaMembership } from "../battle-subjects.ts";
-import type { BattleEffectExecutionRef, CombatantId } from "../identity.ts";
+import {
+  type BattleEffectExecutionRef,
+  battleEffectExecutionRefOrdinalIsBefore,
+  type CombatantId,
+} from "../identity.ts";
 import {
   sameSpellCombiningKey,
   type SpellCombiningKey,
@@ -122,6 +126,28 @@ function areaCastingRecency(
   };
 }
 
+// A casting that has ended since the table spoke: no effect has its ref any
+// more, though a creature of the battle allocated it. A Concentration broken
+// earlier in a moving area's saves ends one before later creatures save.
+function endedCastingRef(
+  state: BattleState,
+  effectRef: BattleEffectExecutionRef,
+): boolean {
+  const combatants = [...state.combatants.values()];
+  return (
+    !combatants.some(({ activeEffects }) =>
+      activeEffects.some((effect) => effect.effectRef === effectRef),
+    ) &&
+    combatants.some(({ origin, nextEffectOrdinal }) =>
+      battleEffectExecutionRefOrdinalIsBefore(
+        effectRef,
+        origin.execution.scopeRef,
+        nextEffectOrdinal,
+      ),
+    )
+  );
+}
+
 // Why the table's membership facts can't be used: they name a casting that
 // isn't another casting of this spell that reaches the saver, name one twice,
 // or leave one out.
@@ -175,7 +201,10 @@ export function sameSpellAreaOverlap(input: {
       ) &&
       !other.unaffectedIds.includes(input.saverId),
   );
-  const membership = input.membership ?? [];
+  // A fact about a casting that has since ended says nothing any more.
+  const membership = (input.membership ?? []).filter(
+    ({ effectRef }) => !endedCastingRef(input.state, effectRef),
+  );
   const factsIssue = membershipFactsIssue(rivals, membership);
   if (factsIssue !== null) return { tag: "factsMissing", message: factsIssue };
   const holding = rivals.filter(({ effectRef }) =>
