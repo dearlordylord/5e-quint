@@ -176,6 +176,10 @@ export function attackGrantForHostSubject(
       () => "lightWeaponExtraAttack" as const,
     ),
     Match.when(
+      { tag: "attackActionOffHandAttack" },
+      () => "lightWeaponExtraAttack" as const,
+    ),
+    Match.when(
       { tag: "bonusAction", action: "martialArtsUnarmedStrike" },
       () => "martialArtsBonusUnarmedStrike" as const,
     ),

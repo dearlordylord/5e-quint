@@ -1048,6 +1048,16 @@ export const BattleSubjectSchema = Schema.Union([
     actorId: CombatantId,
     action: Schema.Literal("ready"),
   }),
+  // SRD 5.2.1 equipment.md, Nick: the Light property's extra attack made "as
+  // part of the Attack action instead of as a Bonus Action", once per turn.
+  Schema.Struct({
+    tag: Schema.Literal("attackActionOffHandAttack"),
+    actorId: CombatantId,
+    procedureRef: BattleAttackProcedureExecutionRef,
+    attackAbility: BattleAttackExecutionAbilitySchema,
+    attackDamageType: DamageTypeSchema,
+    weaponDelivery: Schema.optionalKey(WeaponAttackDeliverySchema),
+  }),
   Schema.Union([
     Schema.Struct({
       tag: Schema.Literal("bonusAction"),
@@ -1722,6 +1732,7 @@ export function battleSubjectProcedureRefs(
       action: battleActionSubjectProcedureRefs,
       companionAttack: (value) => [value.procedureRef],
       bonusAction: (value) => [value.procedureRef],
+      attackActionOffHandAttack: (value) => [value.procedureRef],
       bonusActionStandardAction: (value) => [value.procedureRef],
       monkFocusOption: (value) => [value.procedureRef],
       monkFocusFlurryOfBlowsStrike: (value) => [
@@ -1813,6 +1824,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
       action: (value) => value.actorId,
       companionAttack: (value) => value.familiarId,
       bonusAction: (value) => value.actorId,
+      attackActionOffHandAttack: (value) => value.actorId,
       bonusActionStandardAction: (value) => value.actorId,
       monkFocusOption: (value) => value.actorId,
       monkFocusFlurryOfBlowsStrike: (value) => value.actorId,
@@ -2028,6 +2040,7 @@ export function battleSubjectBoundExecutionReferences(
       action: battleActionSubjectBoundExecutionReferences,
       companionAttack: noBoundExecutionReferences,
       bonusAction: noBoundExecutionReferences,
+      attackActionOffHandAttack: noBoundExecutionReferences,
       bonusActionStandardAction:
         battleBonusActionStandardActionBoundExecutionReferences,
       monkFocusOption: noBoundExecutionReferences,
@@ -2208,6 +2221,13 @@ function battleSubjectKey(subject: BattleSubject): string {
         action.actorId,
         action.action,
         attackExecutionSelectionKey(action),
+      ]),
+    ),
+    Match.when({ tag: "attackActionOffHandAttack" }, (attack) =>
+      JSON.stringify([
+        attack.tag,
+        attack.actorId,
+        attackExecutionSelectionKey(attack),
       ]),
     ),
     Match.when(

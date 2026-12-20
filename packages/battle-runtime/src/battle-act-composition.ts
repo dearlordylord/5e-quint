@@ -282,18 +282,10 @@ function intrinsicActPresentation(
   }
   const presentation = intrinsicSubjectPresentation(state, context, subject);
   if (presentation === undefined) return undefined;
-  if (
-    presentation.kind === "attack" &&
-    ((subject.tag === "action" && subject.action === "attack") ||
-      (subject.tag === "bonusAction" && subject.action === "offHandAttack"))
-  ) {
-    const isOffHandAttack = subject.tag === "bonusAction";
+  if (presentation.kind === "attack" && isWeaponAttackActSubject(subject)) {
     const weapon = attackWeaponPhrase(subject, presentation.name);
     return {
-      label: isOffHandAttack ? "Light Property Bonus Action Attack" : "Attack",
-      summary: isOffHandAttack
-        ? `Make the Light property Bonus Action attack ${weapon}.`
-        : `Take the Attack action ${weapon}.`,
+      ...attackActText(subject.tag, weapon),
       presentation,
     };
   }
@@ -346,16 +338,12 @@ function intrinsicSubjectPresentation(
           name: name.success,
         };
   }
-  const attackSubject =
-    (subject.tag === "action" && subject.action === "attack") ||
-    (subject.tag === "bonusAction" && subject.action === "offHandAttack")
-      ? subject
-      : undefined;
+  const attackSubject = isWeaponAttackActSubject(subject) ? subject : undefined;
   if (attackSubject !== undefined) {
     const attackOptions =
-      attackSubject.tag === "bonusAction"
-        ? offHandAttackActionOptionsForActor(state, attackSubject.actorId)
-        : attackActionOptionsForActor(state, attackSubject.actorId);
+      attackSubject.tag === "action"
+        ? attackActionOptionsForActor(state, attackSubject.actorId)
+        : offHandAttackActionOptionsForActor(state, attackSubject.actorId);
     const attack = attackOptions.find((candidate) =>
       boundAttackExecutionSelectionMatchesOption(attackSubject, candidate),
     );
@@ -419,6 +407,43 @@ function statBlockProcedureOrIntrinsicPresentation(
  * A thrown attack shares its weapon's name with the melee attack, so its
  * summary names the throw.
  */
+/**
+ * An Attack action attack, or the Light property's extra attack as a Bonus
+ * Action or, with Nick, as part of the Attack action.
+ */
+function isWeaponAttackActSubject(
+  subject: IntrinsicBattleSubject,
+): subject is Extract<
+  IntrinsicBattleSubject,
+  | { readonly tag: "action"; readonly action: "attack" }
+  | { readonly tag: "attackActionOffHandAttack" }
+  | { readonly tag: "bonusAction"; readonly action: "offHandAttack" }
+> {
+  return (
+    (subject.tag === "action" && subject.action === "attack") ||
+    subject.tag === "attackActionOffHandAttack" ||
+    (subject.tag === "bonusAction" && subject.action === "offHandAttack")
+  );
+}
+
+/** The label and summary of an Attack action attack or a Light extra attack. */
+function attackActText(
+  tag: "action" | "attackActionOffHandAttack" | "bonusAction",
+  weapon: string,
+): { readonly label: string; readonly summary: string } {
+  if (tag === "bonusAction")
+    return {
+      label: "Light Property Bonus Action Attack",
+      summary: `Make the Light property Bonus Action attack ${weapon}.`,
+    };
+  if (tag === "attackActionOffHandAttack")
+    return {
+      label: "Nick Extra Attack",
+      summary: `Make the Light property extra attack ${weapon} as part of the Attack action (Nick).`,
+    };
+  return { label: "Attack", summary: `Take the Attack action ${weapon}.` };
+}
+
 function attackWeaponPhrase(
   subject: IntrinsicBattleSubject,
   name: string,
@@ -869,6 +894,7 @@ function intrinsicActPresentationLabel(
     ),
     byTag("spawnedCompanionSharedSenses", () => "Share Familiar Senses"),
     byTag("companionAttack", () => "Pact Familiar Attack"),
+    byTag("attackActionOffHandAttack", () => "Nick Extra Attack"),
     byTag(
       "monkFocusFlurryOfBlowsStrike",
       () => "Flurry of Blows Unarmed Strike",

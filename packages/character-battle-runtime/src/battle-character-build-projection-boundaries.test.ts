@@ -18,6 +18,7 @@ import {
   levelFiveMartialBuild,
   requireSuccess,
   unitLibrary,
+  unsupportedNickUnitLibrary,
 } from "./sdk-integration.test-support.ts";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
@@ -667,6 +668,14 @@ describe("Character Build battle spell projection boundaries", () => {
           unitLibrary,
         }),
       ),
+    ).toEqual([]);
+    expect(
+      requireSuccess(
+        characterBuildEquippedWeaponBattleBlockers({
+          build: masteryBuild,
+          unitLibrary: unsupportedNickUnitLibrary,
+        }),
+      ),
     ).toEqual([
       {
         slot: "main",
@@ -684,7 +693,7 @@ describe("Character Build battle spell projection boundaries", () => {
       initiative: initiativeScore(10),
       ammunitionStocks: [],
       resourceExpenditures: [],
-      unitLibrary,
+      unitLibrary: unsupportedNickUnitLibrary,
     });
     expect(result._tag).toBe("Failure");
     if (result._tag === "Success") return;

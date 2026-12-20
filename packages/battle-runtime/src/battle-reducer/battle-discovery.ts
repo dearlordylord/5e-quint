@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
 import {
   battleEmanationAuras,
   reportedEmanationAuraMemberIds,
@@ -93,6 +95,7 @@ import {
   attackActionOptionsAfterWeaponChange,
   martialArtsBonusUnarmedStrikeActionOptionForActor,
   offHandAttackActionOptionsForActor,
+  offHandAttackNickProcedureRef,
   offHandAttackPrerequisiteMet,
 } from "./attack-damage-apply.ts";
 import { readyDeclarationHole, readyResponseChoices } from "./ready.ts";
@@ -899,24 +902,7 @@ function discoverBattleActsWithoutRouteEvents(
       });
     }
   }
-  for (const offHand of offHandAttackActionOptionsForActor(state, actorId)) {
-    if (
-      combatantCanTakeActions(state, state.combatants.get(actorId)) &&
-      canSpendBonusAction(state.currentTurnResources) &&
-      offHandAttackPrerequisiteMet(state, actorId, offHand) &&
-      attackTargetChoices(state, actorId, offHand).length > 0
-    ) {
-      acts.push({
-        subject: {
-          tag: "bonusAction",
-          actorId,
-          action: "offHandAttack",
-          ...attackExecutionSelectionForOption(offHand),
-        },
-        initialHoles: [attackTargetHole(state, actorId, offHand)],
-      });
-    }
-  }
+  acts.push(...offHandExtraAttackActs(state, actorId));
   const martialArtsUnarmedStrike =
     martialArtsBonusUnarmedStrikeActionOptionForActor(state, actorId);
   if (
@@ -2547,4 +2533,51 @@ function proneTransitionActs(
         },
       ]
     : [];
+}
+
+/**
+ * The Light property's extra attack with each off-hand weapon option. With
+ * Nick it is part of the Attack action and keeps the Bonus Action, so only
+ * that route is offered.
+ */
+function offHandExtraAttackActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  if (!combatantCanTakeActions(state, state.combatants.get(actorId))) return [];
+  return offHandAttackActionOptionsForActor(state, actorId).flatMap(
+    (offHand): readonly BattleActDiscoveryCandidate[] => {
+      if (
+        !offHandAttackPrerequisiteMet(state, actorId, offHand) ||
+        attackTargetChoices(state, actorId, offHand).length === 0
+      )
+        return [];
+      const initialHoles = [attackTargetHole(state, actorId, offHand)];
+      const selection = attackExecutionSelectionForOption(offHand);
+      if (offHandAttackNickProcedureRef(state, actorId, offHand) !== undefined)
+        return [
+          {
+            subject: {
+              tag: "attackActionOffHandAttack",
+              actorId,
+              ...selection,
+            },
+            initialHoles,
+          },
+        ];
+      return canSpendBonusAction(state.currentTurnResources)
+        ? [
+            {
+              subject: {
+                tag: "bonusAction",
+                actorId,
+                action: "offHandAttack",
+                ...selection,
+              },
+              initialHoles,
+            },
+          ]
+        : [];
+    },
+  );
 }

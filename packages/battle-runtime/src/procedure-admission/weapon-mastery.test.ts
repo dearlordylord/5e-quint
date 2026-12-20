@@ -105,9 +105,9 @@ const canonicalMasteries = [
       },
     },
   ],
+  // Nick changes what the Light property's extra attack costs: no trigger.
+  ["mastery_nick", { kind: "weaponMasteryNick" }],
 ] as const;
-
-const canonicalUnsupportedMasteries = ["mastery_nick"] as const;
 
 describe("atomic Weapon Mastery procedure admission", () => {
   test.each(canonicalMasteries)(
@@ -130,22 +130,6 @@ describe("atomic Weapon Mastery procedure admission", () => {
             unowned: [],
           },
         },
-      });
-    },
-  );
-
-  test.each(canonicalUnsupportedMasteries)(
-    "%s remains represented but unsupported by Battle admission",
-    (unitId) => {
-      const unit = unitLibrary.requireUnit(unitId);
-
-      expect(admitWeaponMasteryProcedure(unit)).toMatchObject({
-        tag: "rejected",
-        issues: [
-          {
-            procedure: "unrecognizedWeaponMastery",
-          },
-        ],
       });
     },
   );

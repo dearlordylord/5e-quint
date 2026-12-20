@@ -41,6 +41,7 @@ import {
   FOLLOW_UP_ATTACK_TARGET_BOUNDS,
   FOLLOW_UP_ATTACK_DAMAGE_ABILITY_MODIFIERS,
   WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
+  WEAPON_MASTERY_NICK_SUPPORT_PROFILE,
   type BattleFollowUpAttack,
 } from "../unit-feature-execution-constants.ts";
 import {
@@ -185,6 +186,9 @@ export const WeaponMasteryProcedureExecutionSchema = Schema.Union([
     kind: Schema.Literal(WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE),
     trigger: AttackOutcomeTriggerExecutionSchema,
     followUpAttack: FollowUpAttackExecutionSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal(WEAPON_MASTERY_NICK_SUPPORT_PROFILE),
   }),
 ]);
 

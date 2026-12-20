@@ -183,6 +183,7 @@ import {
   statBlockProcedureResourcesAvailable,
 } from "../stat-block-execution-state.ts";
 import {
+  resolveAttackActionOffHandAttack,
   resolveMartialArtsBonusUnarmedStrike,
   resolveOffHandAttack,
 } from "./attack-offhand.ts";
@@ -758,6 +759,51 @@ function replayObjectOutcomesRouteOption(options: BattleInterruptRouteOptions) {
     : {};
 }
 
+type CharacterExtraAttackSubject = Extract<
+  BattleSubject,
+  | { readonly tag: "attackActionOffHandAttack" }
+  | {
+      readonly tag: "bonusAction";
+      readonly action: "offHandAttack" | "martialArtsUnarmedStrike";
+    }
+>;
+
+/**
+ * A character's attack beside the Attack action's own attacks: the Light
+ * property's extra attack (a Bonus Action, or with Nick part of the Attack
+ * action) and the Martial Arts Bonus Unarmed Strike.
+ */
+function isCharacterExtraAttackSubject(
+  subject: BattleSubject,
+): subject is CharacterExtraAttackSubject {
+  return (
+    subject.tag === "attackActionOffHandAttack" ||
+    (subject.tag === "bonusAction" &&
+      (subject.action === "offHandAttack" ||
+        subject.action === "martialArtsUnarmedStrike"))
+  );
+}
+
+function resolveCharacterExtraAttackSubject(
+  input: AdmittedBattleResolutionInput,
+  subject: CharacterExtraAttackSubject,
+  interruptConsumerOptions: ReturnType<typeof interruptConsumerRouteOptions>,
+): BattleResolutionResult {
+  if (subject.tag === "attackActionOffHandAttack")
+    return resolveAttackActionOffHandAttack({
+      ...input,
+      subject,
+      ...interruptConsumerOptions,
+    });
+  return subject.action === "offHandAttack"
+    ? resolveOffHandAttack({ ...input, subject, ...interruptConsumerOptions })
+    : resolveMartialArtsBonusUnarmedStrike({
+        ...input,
+        subject,
+        ...interruptConsumerOptions,
+      });
+}
+
 function interruptConsumerRouteOptions(
   options: BattleInterruptRouteOptions,
   occurrence: ReturnType<typeof handledInterruptOccurrenceForRoute>,
@@ -1267,21 +1313,12 @@ function resolveBattleSubjectAfterD20TestRerolls(
         },
       );
     }
-    if (subject.tag === "bonusAction") {
-      if (subject.action === "offHandAttack") {
-        return resolveOffHandAttack({
-          ...input,
-          subject,
-          ...interruptConsumerOptions,
-        });
-      }
-      if (subject.action === "martialArtsUnarmedStrike") {
-        return resolveMartialArtsBonusUnarmedStrike({
-          ...input,
-          subject,
-          ...interruptConsumerOptions,
-        });
-      }
+    if (isCharacterExtraAttackSubject(subject)) {
+      return resolveCharacterExtraAttackSubject(
+        input,
+        subject,
+        interruptConsumerOptions,
+      );
     }
     if (subject.tag === "monkFocusOption") {
       return resolveMonkFocusOption({ ...input, subject });

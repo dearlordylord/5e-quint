@@ -172,9 +172,8 @@ export const SUPPORTED_FIGHTING_STYLE_OPTION_IDS = [
   ...SUPPORTED_FIGHTING_STYLE_UNIT_IDS.map(creationChoiceOptionId),
 ] as const satisfies ReadonlyArray<CreationChoiceOptionId>;
 /**
- * The weapons whose mastery a character can choose: every published weapon
- * whose Weapon Mastery Battle runs. The Nick weapons (Dagger, Light Hammer,
- * Scimitar and Sickle) wait for Nick in Battle.
+ * The weapons whose mastery a character can choose: every published weapon,
+ * since Battle runs every Weapon Mastery.
  */
 export const PHASE1_WEAPON_MASTERY_UNIT_IDS = [
   authoredUnitId(PHASE1_WEAPON_LONGSWORD_UNIT_ID),
@@ -211,6 +210,10 @@ export const PHASE1_WEAPON_MASTERY_UNIT_IDS = [
   authoredUnitId("weapon_musket"),
   authoredUnitId("weapon_pistol"),
   authoredUnitId("weapon_blowgun"),
+  authoredUnitId("weapon_dagger"),
+  authoredUnitId("weapon_light_hammer"),
+  authoredUnitId("weapon_scimitar"),
+  authoredUnitId("weapon_sickle"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
 export const SUPPORTED_WEAPON_MASTERY_OPTION_IDS = [
   ...PHASE1_WEAPON_MASTERY_UNIT_IDS.map(creationChoiceOptionId),

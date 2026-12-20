@@ -34,7 +34,7 @@ import { Match } from "effect";
 import type { DamageAmount } from "@dnd/shared/types";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
-import type { CombatantId } from "../identity.ts";
+import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type {
   BattleAfterDamageEvent,
   BattleAttackDamageContinuationConcentrationFrame,
@@ -50,6 +50,7 @@ import type {
   BattleResolutionResult,
   BattleState,
   BattleTargetSpatialFact,
+  CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
 import { DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY } from "../battle-state-execution.ts";
 import type {
@@ -249,21 +250,50 @@ export function resumeInterruptedProcedure(
 
 export function markedBonusAttackPaymentMatches(
   state: BattleState,
-  subject: Extract<BattleSubject, { readonly tag: "bonusAction" }>,
+  subject: Extract<
+    BattleSubject,
+    { readonly tag: "bonusAction" | "attackActionOffHandAttack" }
+  >,
 ): boolean {
-  if (
-    state.currentTurnResources.currentHasBonusAction ||
-    subject.actorId !== currentActorId(state)
-  )
-    return false;
   const actor = state.combatants.get(subject.actorId);
-  if (actor?.origin.kind !== "character") return false;
+  return (
+    subject.actorId === currentActorId(state) &&
+    actor?.origin.kind === "character" &&
+    extraAttackPaymentMatches(state, subject, actor.origin)
+  );
+}
+
+/**
+ * A Bonus Action attack is paid with the Bonus Action, and Nick's extra attack
+ * with the turn's one Light extra attack; each names its own attack.
+ */
+function extraAttackPaymentMatches(
+  state: BattleState,
+  subject: Extract<
+    BattleSubject,
+    { readonly tag: "bonusAction" | "attackActionOffHandAttack" }
+  >,
+  origin: CharacterBattleCreatureState["origin"],
+): boolean {
+  const resources = state.currentTurnResources;
+  if (subject.tag === "attackActionOffHandAttack")
+    return (
+      resources.lightWeaponAttackMade?.extraAttackMade === true &&
+      subject.procedureRef === offHandAttackProcedureRef(origin)
+    );
+  if (resources.currentHasBonusAction) return false;
   if (subject.action === "offHandAttack")
-    return subject.procedureRef === actor.origin.offHandAttack?.procedureRef;
+    return subject.procedureRef === offHandAttackProcedureRef(origin);
   return (
     subject.action === "martialArtsUnarmedStrike" &&
-    subject.procedureRef === actor.origin.unarmedStrike.procedureRef
+    subject.procedureRef === origin.unarmedStrike.procedureRef
   );
+}
+
+function offHandAttackProcedureRef(
+  origin: CharacterBattleCreatureState["origin"],
+): BattleProcedureExecutionRef | undefined {
+  return origin.offHandAttack?.procedureRef;
 }
 
 export function supportsMarkedAttackDamageContinuation(
@@ -281,7 +311,10 @@ export function supportsMarkedAttackDamageContinuation(
       primary.attack.kind !== "unarmedStrike")
   )
     return false;
-  if (participant.tag === "bonusAction")
+  if (
+    participant.tag === "bonusAction" ||
+    participant.tag === "attackActionOffHandAttack"
+  )
     return markedBonusAttackPaymentMatches(state, participant);
   return participant.tag === "action" && participant.action === "attack";
 }

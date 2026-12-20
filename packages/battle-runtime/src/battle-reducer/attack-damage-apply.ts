@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
 // KERNEL-COVERAGE: runtime-owner BATTLE.EQUIPMENT.LOADING_WEAPON
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { loadingWeaponFireAllowedForAttackAction } from "./loading-weapon.ts";
@@ -67,6 +69,7 @@ import { attackDamageAbilityModifierChoiceProcedureRefs } from "./attack-damage-
 import {
   LIGHT_EXTRA_ATTACK_DAMAGE_ABILITY_MODIFIER_SUPPORT_PROFILE,
   MARTIAL_ARTS_ATTACK_PROJECTION_SUPPORT_PROFILE,
+  WEAPON_MASTERY_NICK_SUPPORT_PROFILE,
 } from "../unit-feature-execution-constants.ts";
 import {
   type AttackDamageRider,
@@ -1809,8 +1812,34 @@ export function offHandAttackPrerequisiteMet(
   const priorLightAttack = state.currentTurnResources.lightWeaponAttackMade;
   return (
     priorLightAttack !== undefined &&
+    priorLightAttack.extraAttackMade !== true &&
     priorLightAttack.weaponItemId !== offHandItemId
   );
+}
+
+/**
+ * The Nick Weapon Mastery that lets the off-hand weapon's Light extra attack
+ * be made as part of the Attack action: the off-hand weapon's own mastery
+ * property is Nick, and the attacker's Nick procedure is bound.
+ */
+export function offHandAttackNickProcedureRef(
+  state: BattleState,
+  actorId: CombatantId,
+  offHand: CharacterWeaponAttackActionOption,
+): BattleProcedureExecutionRef | undefined {
+  const actor = state.combatants.get(actorId);
+  if (
+    !isCharacterBattleCreatureState(actor) ||
+    !("masteryProperty" in offHand.weapon) ||
+    offHand.weapon.masteryProperty !== "nick"
+  )
+    return undefined;
+  return actor.origin.execution.procedureBindings.find(
+    ({ procedure }) =>
+      procedure.kind === "unitSupportProfile" &&
+      typeof procedure.execution === "object" &&
+      procedure.execution.kind === WEAPON_MASTERY_NICK_SUPPORT_PROFILE,
+  )?.procedureRef;
 }
 
 export function heldWeaponItemIdForAttack(

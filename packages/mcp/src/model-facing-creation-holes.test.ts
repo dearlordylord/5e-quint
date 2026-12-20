@@ -16,9 +16,21 @@ import { discoverModelFacingCreationState } from "./model-facing-creation-holes.
 
 describe("model-facing creation holes", () => {
   test.each(["weapon_dagger", "weapon_scimitar"])(
-    "does not advertise or accept unsupported mastery %s",
+    "does not advertise or accept mastery %s once the support profile omits it",
     (weaponUnitId) => {
-      const services = createMcpApplicationServices();
+      const defaultServices = createMcpApplicationServices();
+      const services = createMcpApplicationServices({
+        characterCreationSupportProfile: {
+          ...CHARACTER_CREATION_SUPPORT_PROFILE,
+          unitOptionIdsByChoiceKey: {
+            ...CHARACTER_CREATION_SUPPORT_PROFILE.unitOptionIdsByChoiceKey,
+            [WEAPON_MASTERY_OPTIONS_CHOICE_KEY]:
+              CHARACTER_CREATION_SUPPORT_PROFILE.unitOptionIdsByChoiceKey[
+                WEAPON_MASTERY_OPTIONS_CHOICE_KEY
+              ].filter((optionId) => optionId !== weaponUnitId),
+          },
+        },
+      });
       const base = createCharacterDraft({ unitLibrary: services.unitLibrary });
       const draft = {
         ...base,
@@ -31,18 +43,29 @@ describe("model-facing creation holes", () => {
           ),
         },
       };
-      const projected = discoverModelFacingCreationState({
-        draft,
-        unitLibrary: services.unitLibrary,
-        supportProfile: services.characterCreationSupportProfile,
-      });
-      assert(projected.tag === "projected");
-      const mastery = projected.value.holes.find(
-        (hole) =>
-          hole.source.tag === "unitChoice" &&
-          hole.source.choiceKey === WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
-      );
-      assert(mastery?.kind === "choice");
+      const masteryHole = (
+        supportProfile: typeof services.characterCreationSupportProfile,
+      ) => {
+        const projected = discoverModelFacingCreationState({
+          draft,
+          unitLibrary: services.unitLibrary,
+          supportProfile,
+        });
+        assert(projected.tag === "projected");
+        const hole = projected.value.holes.find(
+          (candidate) =>
+            candidate.source.tag === "unitChoice" &&
+            candidate.source.choiceKey === WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
+        );
+        assert(hole?.kind === "choice");
+        return hole;
+      };
+      expect(
+        masteryHole(
+          defaultServices.characterCreationSupportProfile,
+        ).options.map(({ optionId }) => optionId),
+      ).toContain(weaponUnitId);
+      const mastery = masteryHole(services.characterCreationSupportProfile);
       expect(mastery.options.map(({ optionId }) => optionId)).not.toContain(
         weaponUnitId,
       );

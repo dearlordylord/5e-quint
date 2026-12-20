@@ -1330,6 +1330,7 @@ export type BattleAttackHostSubject =
       BattleSubject,
       { readonly tag: "bonusAction"; readonly action: "offHandAttack" }
     >
+  | Extract<BattleSubject, { readonly tag: "attackActionOffHandAttack" }>
   | Extract<
       BattleSubject,
       {
@@ -4929,6 +4930,11 @@ export type BattleTurnResources = ActionEconomyState & {
   readonly pendingAttackRollMissToHitReplacementSelection?: PendingAttackRollMissToHitReplacementSelection;
   readonly lightWeaponAttackMade?: {
     readonly weaponItemId: BattleObjectId;
+    /**
+     * The Light property's one extra attack this turn has been made, as a
+     * Bonus Action or, with Nick, as part of the Attack action.
+     */
+    readonly extraAttackMade?: true;
   };
   readonly dashMovementBonusFeet: MovementFeet;
   readonly disengaged: boolean;
@@ -9692,6 +9698,11 @@ export type OffHandAttackBattleResolutionInput =
     >
   > &
     BattleInterruptConsumerOptions;
+export type AttackActionOffHandAttackBattleResolutionInput =
+  BattleResolutionInputForSubject<
+    Extract<BattleSubject, { readonly tag: "attackActionOffHandAttack" }>
+  > &
+    BattleInterruptConsumerOptions;
 export type MartialArtsBonusUnarmedStrikeBattleResolutionInput =
   BattleResolutionInputForSubject<
     Extract<
@@ -10162,6 +10173,11 @@ export type BattleTurnSnapshot = {
   readonly grapplerPunchAndGrabUsedThisTurn: readonly CombatantId[];
   readonly lightWeaponAttackMade?: {
     readonly weaponItemId: BattleObjectId;
+    /**
+     * The Light property's one extra attack this turn has been made, as a
+     * Bonus Action or, with Nick, as part of the Attack action.
+     */
+    readonly extraAttackMade?: true;
   };
   readonly dashMovementBonusFeet: MovementFeet;
   readonly disengaged: boolean;

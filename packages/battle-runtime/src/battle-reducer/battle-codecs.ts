@@ -7552,7 +7552,10 @@ const BattleTurnSnapshotInferredSchema = Schema.Struct({
   ),
   grapplerPunchAndGrabUsedThisTurn: Schema.Array(CombatantId),
   lightWeaponAttackMade: Schema.optionalKey(
-    Schema.Struct({ weaponItemId: BattleObjectId }),
+    Schema.Struct({
+      weaponItemId: BattleObjectId,
+      extraAttackMade: Schema.optionalKey(Schema.Literal(true)),
+    }),
   ),
   jumpDistanceMultiplier: Schema.NullOr(
     Schema.Struct({ multiplier: Schema.Literal(2) }),
@@ -11299,6 +11302,7 @@ function serializedBattleSubjectOwnsBoundProcedure(
     Match.discriminatorsExhaustive("tag")({
       action: actorOwnsProcedureRefs,
       actionSpell: actorOwnsProcedureRefs,
+      attackActionOffHandAttack: actorOwnsProcedureRefs,
       bonusAction: actorOwnsProcedureRefs,
       bonusActionDashSpell: actorOwnsProcedureRefs,
       bonusActionSpell: actorOwnsProcedureRefs,

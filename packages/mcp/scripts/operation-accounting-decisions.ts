@@ -428,6 +428,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    attackActionOffHandAttack: account(
+      "operation",
+      "attackActionOffHandAttack",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
+        "resolveAttackActionOffHandAttack",
+      ),
+      REASONS.admittedSubject,
+    ),
     "bonusAction.martialArtsUnarmedStrike": account(
       "operation",
       "bonusAction.martialArtsUnarmedStrike",
@@ -5032,6 +5041,15 @@ export const OPERATION_ACCOUNTING = {
         "resolveWeaponMasteryGraze",
       ),
       REASONS.unitContinuation,
+    ),
+    weaponMasteryNick: account(
+      "internal",
+      "weaponMasteryNick",
+      at(
+        "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
+        "offHandAttackNickProcedureRef",
+      ),
+      REASONS.unitFact,
     ),
     weaponMasteryPush: account(
       "continuation",

@@ -1,4 +1,4 @@
-import { Result } from "effect";
+import { Option, Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -8,6 +8,7 @@ import {
 import { battleObjectId } from "./identity.ts";
 import { admitWeaponDefinition } from "./procedure-admission/weapon-definition.ts";
 import { unitLibrary } from "./battle-runtime.test-support.ts";
+import { unitMechanicsVariant } from "./unit-profile-admission-catalog.test-support.ts";
 
 function weaponDefinition(weaponUnitId: string) {
   const weapon = unitLibrary.requireUnit(weaponUnitId);
@@ -15,6 +16,37 @@ function weaponDefinition(weaponUnitId: string) {
   const admission = admitWeaponDefinition({
     weapon,
     unitCatalog: unitLibrary,
+  });
+  if (admission.tag === "rejected") {
+    throw new Error(admission.issues.map(({ message }) => message).join(" "));
+  }
+  return { weapon, admission };
+}
+
+/** The Dagger, its Nick record given a mechanics family Battle lacks. */
+function daggerWithUnsupportedMastery() {
+  const weapon = unitLibrary.requireUnit("weapon_dagger");
+  if (weapon.kind !== "weapon") throw new Error("Expected weapon fixture.");
+  const mastery = unitMechanicsVariant(
+    unitLibrary.requireUnit("mastery_nick"),
+    {
+      id: "mastery_nick",
+      mechanics: { family: "synthetic_mastery_family" },
+    },
+  );
+  const units = [weapon, mastery];
+  const admission = admitWeaponDefinition({
+    weapon,
+    unitCatalog: {
+      getUnit: (id) =>
+        Option.fromNullishOr(units.find((unit) => unit.id === id)),
+      listUnits: () => units,
+      requireUnit: (id) => {
+        const unit = units.find((candidate) => candidate.id === id);
+        if (unit === undefined) throw new Error(`Unknown test Unit: ${id}.`);
+        return unit;
+      },
+    },
   });
   if (admission.tag === "rejected") {
     throw new Error(admission.issues.map(({ message }) => message).join(" "));
@@ -76,7 +108,7 @@ describe("character weapon execution binding", () => {
   });
 
   test("binds a weapon whose mastery Battle lacks for ordinary use, and refuses that mastery when selected", () => {
-    const { weapon, admission } = weaponDefinition("weapon_dagger");
+    const { weapon, admission } = daggerWithUnsupportedMastery();
     expect(admission).toMatchObject({ masterySupport: "unsupported" });
 
     const ordinary = bindCharacterWeaponExecutionWeapon({

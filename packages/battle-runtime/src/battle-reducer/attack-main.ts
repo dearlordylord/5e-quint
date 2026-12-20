@@ -1298,6 +1298,7 @@ function attackSubjectSupportsMarkedDamage(
 ): boolean {
   return (
     (subject.tag === "action" && subject.action === "attack") ||
+    subject.tag === "attackActionOffHandAttack" ||
     (subject.tag === "bonusAction" &&
       (subject.action === "offHandAttack" ||
         subject.action === "martialArtsUnarmedStrike"))
@@ -5752,7 +5753,8 @@ function additionalAttackWithSameWeapon(
 ):
   | Extract<BoundSupportedAttackActionOption, { readonly kind: "weapon" }>
   | undefined {
-  return subject.tag === "bonusAction" && subject.action === "offHandAttack"
+  return subject.tag === "attackActionOffHandAttack" ||
+    (subject.tag === "bonusAction" && subject.action === "offHandAttack")
     ? offHandWeaponOrdinaryAttackOption(state, subject.actorId, attack)
     : attack;
 }

@@ -167,6 +167,7 @@ const COMPELLED_HALT_SUPPRESSES_SUBJECT_TAG = {
   monkFocusFlurryOfBlowsStrike: true,
   monkFocusOption: true,
   companionAttack: true,
+  attackActionOffHandAttack: true,
   unitFeature: true,
   unitFeatureHeldWeaponActivation: true,
 } as const satisfies Record<

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { Result } from "effect";
-import { CLASS_NAMES, unitId } from "@dnd/shared/game-facts";
+import { CLASS_NAMES } from "@dnd/shared/game-facts";
 import { classLevel } from "@dnd/shared/types";
 import {
   buildUnitCatalog,
@@ -54,11 +54,7 @@ type KnownAdmissionFailure = AdmissionFailure & {
 };
 
 const KNOWN_ADMISSION_FAILURES = [
-  {
-    unitId: unitId("mastery_nick"),
-    claimTag: "unsupported-profile",
-    message: "Unsupported battle Weapon Mastery Unit hook: mastery_nick.",
-  },
+  // Every detected SRD Unit is admitted.
 ] as const satisfies ReadonlyArray<KnownAdmissionFailure>;
 
 describe("unit support admission census", () => {

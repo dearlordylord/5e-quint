@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // Bonus Action attacks: the Light property attack and the Martial Arts Bonus
 // Unarmed Strike, admitted here and resolved by the attack procedure.
@@ -12,8 +14,10 @@ import {
 } from "../battle-action-options.ts";
 import { spendAmmunitionForAcceptedAttack } from "../battle-ammunition.ts";
 import type {
+  AttackActionOffHandAttackBattleResolutionInput,
   BattleResolutionResult,
   BattleState,
+  BattleTurnResources,
   MartialArtsBonusUnarmedStrikeBattleResolutionInput,
   OffHandAttackBattleResolutionInput,
 } from "../battle-state-execution.ts";
@@ -21,6 +25,7 @@ import type { CombatantId } from "../identity.ts";
 import {
   martialArtsBonusUnarmedStrikeActionOptionForActor,
   offHandAttackActionOptionsForActor,
+  offHandAttackNickProcedureRef,
   offHandAttackPrerequisiteMet,
 } from "./attack-damage-apply.ts";
 import { resolveSelectedAttackProcedure } from "./attack-main.ts";
@@ -43,6 +48,76 @@ export function resolveOffHandAttack(
       attack.kind === "weapon" &&
       offHandAttackPrerequisiteMet(state, actorId, attack),
   });
+}
+
+/**
+ * Nick (SRD 5.2.1 equipment.md): the Light property's extra attack made as
+ * part of the Attack action instead of as a Bonus Action. It keeps the Bonus
+ * Action, and it is the turn's one Light extra attack, so neither route offers
+ * another after it.
+ */
+export function resolveAttackActionOffHandAttack(
+  input: AttackActionOffHandAttackBattleResolutionInput,
+): BattleResolutionResult {
+  const actorId = input.subject.actorId;
+  const attack = offHandAttackActionOptionsForActor(input.state, actorId).find(
+    (option) =>
+      boundAttackExecutionSelectionMatchesOption(input.subject, option),
+  );
+  if (
+    attack === undefined ||
+    attack.kind !== "weapon" ||
+    !offHandAttackPrerequisiteMet(input.state, actorId, attack) ||
+    offHandAttackNickProcedureRef(input.state, actorId, attack) === undefined
+  ) {
+    return invalidResult(
+      input.state,
+      "unsupportedActOption",
+      "Nick's extra attack is not available: it needs an off-hand weapon whose mastery is Nick, an earlier Attack action attack with a different weapon, and no off-hand extra attack yet this turn.",
+    );
+  }
+  return resolveSelectedAttackProcedure(input, attack, spendNickExtraAttack);
+}
+
+/**
+ * Nick's extra attack costs no Bonus Action: it spends the turn's one Light
+ * extra attack, and its ammunition once the attack is made.
+ */
+function spendNickExtraAttack(
+  state: BattleState,
+  actorId: CombatantId,
+  attack: BoundSupportedAttackActionOption,
+  timing: { readonly kind: "acceptedAttack" | "attackPreventedBeforeRoll" },
+): Extract<BattleResolutionResult, { readonly tag: "resolved" | "invalid" }> {
+  const spentState = {
+    ...state,
+    currentTurnResources: clearPendingAttackRollMissToHitReplacementSelection(
+      offHandExtraAttackSpent(state.currentTurnResources),
+      actorId,
+    ),
+  };
+  const nextState =
+    timing.kind === "acceptedAttack"
+      ? spendAmmunitionForAcceptedAttack({ state: spentState, actorId, attack })
+      : spentState;
+  return {
+    tag: "resolved",
+    state: nextState,
+    snapshot: snapshotBattle(nextState),
+  };
+}
+
+/** The turn resources once the turn's one Light extra attack is made. */
+function offHandExtraAttackSpent(
+  resources: BattleTurnResources,
+): BattleTurnResources {
+  const prior = resources.lightWeaponAttackMade;
+  return prior === undefined
+    ? resources
+    : {
+        ...resources,
+        lightWeaponAttackMade: { ...prior, extraAttackMade: true },
+      };
 }
 
 export function resolveMartialArtsBonusUnarmedStrike(
@@ -131,7 +206,7 @@ function spendBonusActionAttack(
   const spentState = {
     ...spent.state,
     currentTurnResources: clearPendingAttackRollMissToHitReplacementSelection(
-      spent.state.currentTurnResources,
+      offHandExtraAttackSpent(spent.state.currentTurnResources),
       actorId,
     ),
   };

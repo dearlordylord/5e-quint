@@ -138,9 +138,9 @@
       "value": 525
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 273,
+      "denominator": 274,
       "numerator": 261,
-      "percent": "95.6%"
+      "percent": "95.3%"
     },
     "profileClassificationCoverage": {
       "denominator": 525,
@@ -148,49 +148,49 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 198,
-      "numerator": 193,
+      "denominator": 199,
+      "numerator": 194,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 198,
-      "numerator": 187,
-      "percent": "94.4%"
+      "denominator": 199,
+      "numerator": 188,
+      "percent": "94.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 244,
-      "numerator": 219,
+      "denominator": 245,
+      "numerator": 220,
       "percent": "89.8%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 244,
-      "numerator": 242,
+      "denominator": 245,
+      "numerator": 243,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 258,
-      "numerator": 211,
-      "percent": "81.8%"
+      "denominator": 259,
+      "numerator": 212,
+      "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 198,
-      "numerator": 193,
+      "denominator": 199,
+      "numerator": 194,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 198,
-      "numerator": 193,
+      "denominator": 199,
+      "numerator": 194,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 229,
+      "denominator": 230,
       "numerator": 212,
-      "percent": "92.6%"
+      "percent": "92.2%"
     },
     "supportedProfileCoverage": {
       "denominator": 438,
-      "numerator": 273,
-      "percent": "62.3%"
+      "numerator": 274,
+      "percent": "62.6%"
     }
   },
   "profiles": [
@@ -8557,6 +8557,35 @@
       ]
     },
     {
+      "id": "unit-feature.weapon-mastery-nick",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/weapon-mastery-nick-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
+        "packages/battle-runtime/src/procedure-admission/weapon-mastery.ts"
+      ],
+      "sourceBoundary": "Battle admission retains the selected Nick mastery on the off-hand weapon. After an Attack action attack with a different Light weapon, Battle offers that weapon's Light extra attack as part of the Attack action, keeping the Bonus Action. Either route spends the turn's one Light extra attack. Damage keeps the Light property's ability modifier rule.",
+      "taskRefs": [
+        "GH529-WEAPON-MASTERY-NICK"
+      ],
+      "title": "Weapon Mastery Nick makes the Light property's extra attack part of the Attack action instead of a Bonus Action, once per turn",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-nick-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-mastery-nick.test.ts"
+        }
+      ]
+    },
+    {
       "id": "unit-feature.combat-turn-start-heroic-inspiration",
       "profileKind": "battle-procedure",
       "qntOwners": [
@@ -9336,13 +9365,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 244,
-        "numerator": 219,
+        "denominator": 245,
+        "numerator": 220,
         "percent": "89.8%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 244,
-        "numerator": 242,
+        "denominator": 245,
+        "numerator": 243,
         "percent": "99.2%"
       }
     },
@@ -13201,6 +13230,28 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          },
+          {
+            "obligationId": "BATTLE.FEATURE.WEAPON_MASTERY_NICK",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Weapon Mastery Nick: the Light property's extra attack with an unlocked Nick weapon may be made as part of the Attack action instead of as a Bonus Action, once per turn"
+          }
+        ],
+        "profileId": "unit-feature.weapon-mastery-nick",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/weapon-mastery-nick-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.FEATURE.COMBAT_TURN_START_HEROIC_INSPIRATION",
             "runtime": "battle",
             "status": "covered",
@@ -13614,9 +13665,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 258,
-          "numerator": 211,
-          "percent": "81.8%"
+          "denominator": 259,
+          "numerator": 212,
+          "percent": "81.9%"
         }
       },
       "units": [
@@ -17476,6 +17527,34 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                },
+                {
+                  "obligationId": "BATTLE.FEATURE.WEAPON_MASTERY_NICK",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Weapon Mastery Nick: the Light property's extra attack with an unlocked Nick weapon may be made as part of the Attack action instead of as a Bonus Action, once per turn"
+                }
+              ],
+              "profileId": "unit-feature.weapon-mastery-nick",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/weapon-mastery-nick-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "mastery_nick"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
                   "runtime": "battle",
                   "status": "covered",
@@ -20912,7 +20991,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 20,
+    "rowCount": 21,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -21083,6 +21162,23 @@
           "tag": "supported-profile"
         },
         "unitId": "potion_of_healing"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "mastery",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/mastery_nick.json",
+        "support": {
+          "profileIds": [
+            "unit-feature.weapon-mastery-nick"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "mastery_nick"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -26139,6 +26235,22 @@
         "unit-feature.weapon-mastery-graze"
       ],
       "taskId": "GH530-WEAPON-MASTERY-GRAZE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Nick rule-core examples cover the Attack action route keeping the Bonus Action, its rejections, and one Light extra attack per turn by either route.",
+      "profileIds": [
+        "unit-feature.weapon-mastery-nick"
+      ],
+      "taskId": "GH529-WEAPON-MASTERY-NICK"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover the Nick route offered only after a Light attack, keeping the Bonus Action and the Light damage rule, refusing both routes afterwards (also after another Light attack), the Bonus Action route without Nick, and the snapshot codec.",
+      "profileIds": [
+        "unit-feature.weapon-mastery-nick"
+      ],
+      "taskId": "GH529-WEAPON-MASTERY-NICK"
     },
     {
       "claimKind": "qnt-proof",
@@ -40917,20 +41029,49 @@
         "status": "installed"
       },
       "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future Light-property extra-attack timing mastery owner",
-          "reason": "A future owner must gate Nick on an unlocked mastery for the attacking weapon, integrate the Light property's extra attack with Attack action and Bonus Action resources, and enforce the once-per-turn limit without authored-identity dispatch."
-        },
-        "futureProfileOwner": "future Light-property extra-attack timing mastery owner",
-        "reason": "Nick is authored and installed, but Battle admission rejects its Light-property extra-attack timing replacement because no promoted runtime profile owns moving that extra attack from a Bonus Action into the Attack action once per turn.",
-        "tag": "unsupported-profile"
+        "profileIds": [
+          "unit-feature.weapon-mastery-nick"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "tag": "supported-profile"
       },
       "collectionId": "srd-5.2.1",
       "evidence": [],
       "executableMechanics": true,
       "kind": "mastery",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "unit-feature.weapon-mastery-nick",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/weapon-mastery-nick-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-offhand.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
+            "packages/battle-runtime/src/battle-reducer/battle-discovery.ts",
+            "packages/battle-runtime/src/procedure-admission/weapon-mastery.ts"
+          ],
+          "sourceBoundary": "Battle admission retains the selected Nick mastery on the off-hand weapon. After an Attack action attack with a different Light weapon, Battle offers that weapon's Light extra attack as part of the Attack action, keeping the Bonus Action. Either route spends the turn's one Light extra attack. Damage keeps the Light property's ability modifier rule.",
+          "taskRefs": [
+            "GH529-WEAPON-MASTERY-NICK"
+          ],
+          "title": "Weapon Mastery Nick makes the Light property's extra attack part of the Attack action instead of a Bonus Action, once per turn",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/weapon-mastery-nick-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-weapon-mastery-nick.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/mastery_nick.json",
       "unitId": "mastery_nick"
     },

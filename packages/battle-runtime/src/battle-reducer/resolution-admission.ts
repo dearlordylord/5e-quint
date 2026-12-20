@@ -47,6 +47,7 @@ export function admitBattleResolutionInput(
       action: () => admitWithoutCharacterBinding(input),
       companionAttack: () => admitWithoutCharacterBinding(input),
       bonusAction: () => admitWithoutCharacterBinding(input),
+      attackActionOffHandAttack: () => admitWithoutCharacterBinding(input),
       monkFocusFlurryOfBlowsStrike: () => admitWithoutCharacterBinding(input),
       companionLifecycle: () => admitWithoutCharacterBinding(input),
       spawnedCompanionSharedSenses: () => admitWithoutCharacterBinding(input),

@@ -125,6 +125,7 @@ import {
   syntheticFinesseWeaponUnitId,
   syntheticFinesseWeaponUnitLibrary,
   syntheticRangedWeaponUnitId,
+  unsupportedNickUnitLibrary,
 } from "./sdk-integration.test-support.ts";
 import { characterUnarmoredArmorClassBases } from "./battle-character-build-projection.ts";
 import {
@@ -2147,9 +2148,16 @@ describe("Character Sheet battle handoff", () => {
   });
 
   test("passes Dagger's installed mastery reference to downstream support admission", () => {
-    const dagger = characterBattleSupportProjection(build, unitLibrary, [
-      { weaponUnitId: authoredUnitId("weapon_dagger") },
-    ]);
+    expect(
+      characterBattleSupportProjection(build, unitLibrary, [
+        { weaponUnitId: authoredUnitId("weapon_dagger") },
+      ]),
+    ).toMatchObject({ _tag: "Success" });
+    const dagger = characterBattleSupportProjection(
+      build,
+      unsupportedNickUnitLibrary,
+      [{ weaponUnitId: authoredUnitId("weapon_dagger") }],
+    );
 
     expect(dagger).toMatchObject({
       _tag: "Failure",
@@ -2276,7 +2284,7 @@ describe("Character Sheet battle handoff", () => {
         build: daggerBuild,
         currentHp: Hp(8),
         tempHp: Hp(0),
-        unitLibrary,
+        unitLibrary: unsupportedNickUnitLibrary,
       }),
     );
     const roster = composeBattleRoster([
@@ -2286,7 +2294,7 @@ describe("Character Sheet battle handoff", () => {
           kind: "available",
           input: {
             sheet,
-            unitLibrary,
+            unitLibrary: unsupportedNickUnitLibrary,
             statBlockCatalog,
             combatantId: combatantId("roster-selected-dagger-mastery"),
             displayName: "Roster Selected Dagger Mastery",
@@ -13440,7 +13448,7 @@ describe("Character Build battle projection", () => {
     expect(
       characterBattleWeaponAttackInitProjection({
         build: daggerBuild,
-        unitLibrary,
+        unitLibrary: unsupportedNickUnitLibrary,
         weaponMasteries: [{ weaponUnitId: authoredUnitId("weapon_dagger") }],
         classLevels: [{ className: "monk", level: 1 }],
       }),

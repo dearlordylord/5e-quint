@@ -936,16 +936,26 @@ function paidAttackHost(frame: RetainedInterruptFrame) {
   return undefined;
 }
 
+/**
+ * An attack paid for outside the Attack action: a Bonus Action attack, or
+ * Nick's extra attack, paid with the turn's one Light extra attack.
+ */
 function isPaidBonusAttackSubject(
   subject: BattleSubject | undefined,
-): subject is Extract<
-  BattleSubject,
-  { tag: "bonusAction"; action: "offHandAttack" | "martialArtsUnarmedStrike" }
-> {
+): subject is
+  | Extract<
+      BattleSubject,
+      {
+        tag: "bonusAction";
+        action: "offHandAttack" | "martialArtsUnarmedStrike";
+      }
+    >
+  | Extract<BattleSubject, { tag: "attackActionOffHandAttack" }> {
   return (
-    subject?.tag === "bonusAction" &&
-    (subject.action === "offHandAttack" ||
-      subject.action === "martialArtsUnarmedStrike")
+    subject?.tag === "attackActionOffHandAttack" ||
+    (subject?.tag === "bonusAction" &&
+      (subject.action === "offHandAttack" ||
+        subject.action === "martialArtsUnarmedStrike"))
   );
 }
 
