@@ -111,7 +111,7 @@ import {
   applySaveDamageResult,
 } from "./spells-damage-fills.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
-import { sameSpellAreaOverlapIssue } from "./same-spell-area-overlap.ts";
+import { sameSpellAreaOverlap } from "./same-spell-area-overlap.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 
 type PersistentAreaSaveDamageOccurrence = Extract<
@@ -971,19 +971,19 @@ function parsePersistentAreaSaveDamageProcedure(
       ),
     };
   }
-  const overlapIssue = sameSpellAreaOverlapIssue({
+  const overlap = sameSpellAreaOverlap({
     state: candidate.resolution.state,
     effectRef: candidate.locatedEffect.effect.effectRef,
     saverId: candidate.resolution.subject.actorId,
     membership: candidate.resolution.subject.sameSpellAreaMembership,
   });
-  if (overlapIssue !== null) {
+  if (overlap.tag !== "applies") {
     return {
       tag: "invalid",
       result: invalidResult(
         candidate.resolution.state,
         "staleSubject",
-        overlapIssue,
+        overlap.message,
       ),
     };
   }

@@ -61,6 +61,8 @@ const NEEDS_FACTS = /supply sameSpellAreaMembership/;
 const CWB_4: Casting = ["conjure_woodland_beings", 4];
 const CWB_5: Casting = ["conjure_woodland_beings", 5];
 const SG_4: Casting = ["spirit_guardians", 4];
+const IP_5: Casting = ["insect_plague", 5];
+const IP_6: Casting = ["insect_plague", 6];
 
 describe("castings of one damage-area spell holding a creature don't combine", () => {
   test("controls: one casting, and two different spells, each deal their damage", () => {
@@ -105,6 +107,29 @@ describe("castings of one damage-area spell holding a creature don't combine", (
     const after = afterFailedSave(state, inBoth(state, secondCasterId));
     expect(saverHp(after)).toBe(TARGET_HP - 4);
     expectRefused(after, inBoth(after, firstCasterId), SAVED_THIS_TURN);
+  });
+
+  test("Insect Plague castings, which stay where they were cast, don't combine either", () => {
+    const equal = castings(IP_5, IP_5);
+    expectRefused(equal.state, inBoth(equal.state, firstCasterId), OUTRANKED);
+    expect(
+      saverHp(
+        afterFailedSave(equal.state, inBoth(equal.state, secondCasterId)),
+      ),
+    ).toBe(TARGET_HP - 4);
+
+    const stronger = castings(IP_6, IP_5);
+    expectRefused(
+      stronger.state,
+      inBoth(stronger.state, secondCasterId),
+      OUTRANKED,
+    );
+    const after = afterFailedSave(
+      stronger.state,
+      inBoth(stronger.state, firstCasterId),
+    );
+    expect(saverHp(after)).toBe(TARGET_HP - 5);
+    expectRefused(after, inBoth(after, secondCasterId), SAVED_THIS_TURN);
   });
 
   test("without the table's membership facts, no casting is assumed to hold the creature", () => {

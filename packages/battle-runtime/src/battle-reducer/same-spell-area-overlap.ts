@@ -40,7 +40,7 @@ type AreaCasting = {
     readonly flat?: number;
   };
   readonly savedThisTurn: readonly CombatantId[];
-  /** The creatures other than its origin and those its caster left unaffected. */
+  /** Its origin and the creatures its caster left unaffected: it never affects them. */
   readonly unaffectedIds: readonly CombatantId[];
 };
 
@@ -142,24 +142,30 @@ function membershipFactsIssue(
 }
 
 /**
- * Why this casting's area can't make the saver save now, because of the other
- * castings of its spell: the table hasn't said whether their areas hold the
- * creature, one of the areas that holds it already made it save this turn,
- * or one of them is more potent, or as potent and more recent. Null when this
- * casting applies, as it always does when no other casting of its spell can
- * affect the creature.
+ * Whether this casting's area makes the saver save now, given the other
+ * castings of its spell. `factsMissing`: the table hasn't said, or said
+ * wrongly, whether their areas hold the creature. `setAside`: one of the
+ * areas that holds it already made it save this turn, or one of them is more
+ * potent, or as potent and more recent, so this casting makes no save. A
+ * casting applies whenever no other casting of its spell can affect the
+ * creature.
  */
-export function sameSpellAreaOverlapIssue(input: {
+export type SameSpellAreaOverlap =
+  | { readonly tag: "applies" }
+  | { readonly tag: "factsMissing"; readonly message: string }
+  | { readonly tag: "setAside"; readonly message: string };
+
+export function sameSpellAreaOverlap(input: {
   readonly state: BattleState;
   readonly effectRef: BattleEffectExecutionRef;
   readonly saverId: CombatantId;
   readonly membership: SameSpellAreaMembership | undefined;
-}): string | null {
+}): SameSpellAreaOverlap {
   const castings = areaCastings(input.state);
   const casting = castings.find(
     ({ effectRef }) => effectRef === input.effectRef,
   );
-  if (casting === undefined) return null;
+  if (casting === undefined) return { tag: "applies" };
   const rivals = castings.filter(
     (other) =>
       other.effectRef !== casting.effectRef &&
@@ -171,14 +177,18 @@ export function sameSpellAreaOverlapIssue(input: {
   );
   const membership = input.membership ?? [];
   const factsIssue = membershipFactsIssue(rivals, membership);
-  if (factsIssue !== null) return factsIssue;
+  if (factsIssue !== null) return { tag: "factsMissing", message: factsIssue };
   const holding = rivals.filter(({ effectRef }) =>
     membership.some((fact) => fact.effectRef === effectRef && fact.holdsSaver),
   );
   if (
     holding.some(({ savedThisTurn }) => savedThisTurn.includes(input.saverId))
   ) {
-    return "This creature already saved this turn against another casting of this spell whose area still holds it.";
+    return {
+      tag: "setAside",
+      message:
+        "This creature already saved this turn against another casting of this spell whose area still holds it.",
+    };
   }
   return spellCastingEffectApplies(
     casting,
@@ -186,6 +196,10 @@ export function sameSpellAreaOverlapIssue(input: {
     areaCastingPotency,
     areaCastingRecency(input.state),
   )
-    ? null
-    : "A more potent, or as potent and more recent, casting of this spell also holds this creature: only that casting makes it save.";
+    ? { tag: "applies" }
+    : {
+        tag: "setAside",
+        message:
+          "A more potent, or as potent and more recent, casting of this spell also holds this creature: only that casting makes it save.",
+      };
 }

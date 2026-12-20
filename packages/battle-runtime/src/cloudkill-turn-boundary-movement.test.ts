@@ -7,6 +7,8 @@ import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import { Match, Option, Schema } from "effect";
 import { Hp, Round } from "@dnd/shared/types";
 import fc from "fast-check";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
 import { describe, expect, test } from "vitest";
 
 import cloudkillInput from "../../surface/content/cloudkill.json";
@@ -2354,6 +2356,151 @@ describe("Cloudkill source-turn movement", () => {
     expect(
       requireResultHole(afterMovement(withFacts), "savingThrowOutcome"),
     ).toBeDefined();
+  });
+
+  test("a moving Cloudkill skips a creature a more recent Cloudkill also holds", () => {
+    const cast = castCloudkill();
+    const targetTurn = endTurn({ state: cast.state, actorId: spellCasterId });
+    if (targetTurn.tag !== "resolved") {
+      throw new Error("Expected the target turn to start.");
+    }
+    const twoClouds = withSecondCloudkillMovement(targetTurn.state);
+    const orderHole = requireResultHole(
+      endTurn({ state: twoClouds, actorId: spellTargetId }),
+      "startTurnOccurrenceOrder",
+    );
+    const orderFill = startTurnOccurrenceOrderFill(orderHole, () => 0);
+    const movementHole = requireResultHole(
+      endTurn({ state: twoClouds, actorId: spellTargetId, fills: [orderFill] }),
+      "persistentAreaSourceTurnTranslation",
+    );
+    // The other casting, as potent, began later: on the target's turn.
+    const boundaryState: BattleState = {
+      ...twoClouds,
+      combatants: new Map(
+        [...twoClouds.combatants].map(([id, combatant]) => [
+          id,
+          {
+            ...combatant,
+            activeEffects: combatant.activeEffects.map((effect) =>
+              effect.kind === "persistentAreaSaveDamage" &&
+              effect.lifecycle === "sourceTurnTranslation" &&
+              effect.effectRef !== movementHole.effectRef
+                ? {
+                    ...effect,
+                    appearanceOccurrence: {
+                      ...effect.appearanceOccurrence,
+                      actorId: spellTargetId,
+                    },
+                  }
+                : effect,
+            ),
+          },
+        ]),
+      ),
+    };
+    const fill = persistentAreaSourceTurnTranslationFill(
+      movementHole,
+      [spellCasterId],
+      boundaryState,
+    );
+    const holding = {
+      ...fill,
+      value: {
+        ...fill.value,
+        sameSpellAreaMembership: (fill.value.sameSpellAreaMembership ?? []).map(
+          (fact) => ({
+            ...fact,
+            areas: fact.areas.map((area) => ({ ...area, holdsSaver: true })),
+          }),
+        ),
+      },
+    };
+    const afterMovement = endTurn({
+      state: boundaryState,
+      actorId: spellTargetId,
+      fills: [orderFill, holding],
+    });
+    // No save for the caster: the turn boundary goes on to the next Cloudkill.
+    expect(afterMovement).toMatchObject({ tag: "needsHoles" });
+    if (afterMovement.tag !== "needsHoles") return;
+    expect(afterMovement.frontier).toMatchObject({
+      kind: "holes",
+      holes: [
+        expect.objectContaining({
+          kind: "persistentAreaSourceTurnTranslation",
+        }),
+      ],
+    });
+    // Outside the other area, the caster saves against the moving one.
+    expect(
+      requireResultHole(
+        endTurn({
+          state: boundaryState,
+          actorId: spellTargetId,
+          fills: [orderFill, fill],
+        }),
+        "savingThrowOutcome",
+      ),
+    ).toBeDefined();
+  });
+
+  test("the table's same-spell facts compare equal in any order", () => {
+    const fill = (
+      facts: readonly (readonly [
+        string,
+        readonly (readonly [string, boolean])[],
+      ])[],
+    ) => ({
+      kind: "persistentAreaSourceTurnTranslation" as const,
+      holeId: holeId("same-spell-membership-order"),
+      value: {
+        affectedCombatantIdsInResolutionOrder: [spellCasterId, spellTargetId],
+        sameSpellAreaMembership: facts.map(([combatantId, areas]) => ({
+          combatantId: combatantId as CombatantId,
+          areas: areas.map(([effectRef, holdsSaver]) => ({
+            holdsSaver,
+            effectRef: effectRef as BattleEffectExecutionRef,
+          })),
+        })),
+      },
+    });
+    const listed = fill([
+      [
+        spellCasterId,
+        [
+          ["a", true],
+          ["b", false],
+        ],
+      ],
+      [spellTargetId, [["a", false]]],
+    ]);
+    const reordered = fill([
+      [spellTargetId, [["a", false]]],
+      [
+        spellCasterId,
+        [
+          ["b", false],
+          ["a", true],
+        ],
+      ],
+    ]);
+    expect(battleContinuationFillEquals(listed, reordered)).toBe(true);
+    expect(
+      battleContinuationFillEquals(
+        listed,
+        fill([
+          [
+            spellCasterId,
+            [
+              ["a", false],
+              ["b", false],
+            ],
+          ],
+          [spellTargetId, [["a", false]]],
+        ]),
+      ),
+    ).toBe(false);
   });
 
   test("applies an exact Temporary Hit Point occurrence between two movements", () => {

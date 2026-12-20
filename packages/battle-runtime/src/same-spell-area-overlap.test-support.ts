@@ -1,11 +1,12 @@
-// A battle where two casters each have Conjure Woodland Beings and Spirit
-// Guardians prepared, for the same-spell overlap tests: the first caster acts
+// A battle where two casters each have Conjure Woodland Beings, Spirit
+// Guardians and Insect Plague prepared, for the same-spell overlap tests: the first caster acts
 // first, the target second and the second caster third, so the second
 // caster's castings are always the more recent.
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import conjureWoodlandBeingsInput from "../../surface/content/conjure_woodland_beings.json";
 import spiritGuardiansInput from "../../surface/content/spirit_guardians.json";
+import insectPlagueInput from "../../surface/content/insect_plague.json";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { wizardSpellcasting } from "./battle-runtime.test-support.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
@@ -30,6 +31,7 @@ import {
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   damageTypeChoiceFill,
+  insectPlagueAreaFill,
   singleTargetSavingThrowOutcomeFill,
   spellAct,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -42,13 +44,16 @@ export const TARGET_HP = 100;
 export const secondCasterId = combatantId("same-spell-overlap-second-caster");
 export { spellCasterId as firstCasterId, spellTargetId as saverId };
 
-export type OverlapSpell = "conjure_woodland_beings" | "spirit_guardians";
-export type OverlapSlotLevel = 4 | 5;
+export type OverlapSpell =
+  | "conjure_woodland_beings"
+  | "spirit_guardians"
+  | "insect_plague";
+export type OverlapSlotLevel = 4 | 5 | 6;
 export type AreaEffect = Extract<
   BattleActiveEffect,
   {
     readonly kind: "persistentAreaSaveDamage";
-    readonly lifecycle: "originAttached";
+    readonly lifecycle: "originAttached" | "stationary";
   }
 >;
 
@@ -61,10 +66,12 @@ function spellRecord(input: unknown): SpellRecord {
 const SPELLS = [
   spellRecord(conjureWoodlandBeingsInput),
   spellRecord(spiritGuardiansInput),
+  spellRecord(insectPlagueInput),
 ];
 const SLOTS = [
   { spellLevel: 4, count: 2 },
   { spellLevel: 5, count: 1 },
+  { spellLevel: 6, count: 1 },
 ] as const;
 
 /** The two casters' battle, before anyone casts. */
@@ -115,18 +122,21 @@ export function cast(input: {
   const areaId = battleAreaId(
     `same-spell-overlap:${currentActorId(input.state)}:${input.spell}`,
   );
-  const areaFill = {
-    kind: "spellAreaChoice" as const,
-    holeId: area.holeId,
-    value:
-      input.spell === "spirit_guardians"
-        ? {
-            kind: "casterDesignatedSelfEmanationArea" as const,
-            areaId,
-            unaffectedCreatureIds: [],
-          }
-        : { kind: "selfEmanationArea" as const, areaId },
-  };
+  const areaFill =
+    input.spell === "insect_plague"
+      ? insectPlagueAreaFill(area, areaId)
+      : {
+          kind: "spellAreaChoice" as const,
+          holeId: area.holeId,
+          value:
+            input.spell === "spirit_guardians"
+              ? {
+                  kind: "casterDesignatedSelfEmanationArea" as const,
+                  areaId,
+                  unaffectedCreatureIds: [],
+                }
+              : { kind: "selfEmanationArea" as const, areaId },
+        };
   const first = resolveBattleSubject({
     state: input.state,
     subject: act.subject,
@@ -152,12 +162,13 @@ export function cast(input: {
   return cast.state;
 }
 
-/** The caster's damage Emanation. */
+/** The caster's damage area: its Emanation or its Insect Plague. */
 export function areaOf(state: BattleState, casterId: CombatantId): AreaEffect {
   const effect = requireCombatant(state, casterId).activeEffects.find(
     (candidate): candidate is AreaEffect =>
       candidate.kind === "persistentAreaSaveDamage" &&
-      candidate.lifecycle === "originAttached",
+      (candidate.lifecycle === "originAttached" ||
+        candidate.lifecycle === "stationary"),
   );
   if (effect === undefined) throw new Error(`Expected ${casterId}'s area.`);
   return effect;
