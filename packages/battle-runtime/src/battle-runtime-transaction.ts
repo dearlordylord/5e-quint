@@ -17,7 +17,7 @@ import {
   compareCodePoints,
 } from "@dnd/shared/structural-value";
 import {
-  markedBonusAttackPaymentMatches,
+  markedExtraAttackPaymentMatches,
   supportsMarkedAttackDamageContinuation,
   isCunningStrikeAfterDamageAnswer,
 } from "./battle-reducer/interrupt-continuation.ts";
@@ -46,7 +46,11 @@ import {
   creatureSiphoningSpellAttackSource,
   spellAttackHasSiphoningRepeat,
 } from "./creature-spell-procedure.ts";
-import { BattleSubjectSchema } from "./battle-subjects.ts";
+import {
+  BattleSubjectSchema,
+  isCharacterExtraAttackSubject,
+  type CharacterExtraAttackSubjectShape,
+} from "./battle-subjects.ts";
 import { parseCharacterBattleClassLevels } from "./character-class-level.ts";
 import { martialArtsSrdDieSizeAtClassLevel } from "./unit-feature-execution-constants.ts";
 
@@ -940,23 +944,10 @@ function paidAttackHost(frame: RetainedInterruptFrame) {
  * An attack paid for outside the Attack action: a Bonus Action attack, or
  * Nick's extra attack, paid with the turn's one Light extra attack.
  */
-function isPaidBonusAttackSubject(
+function isPaidExtraAttackSubject(
   subject: BattleSubject | undefined,
-): subject is
-  | Extract<
-      BattleSubject,
-      {
-        tag: "bonusAction";
-        action: "offHandAttack" | "martialArtsUnarmedStrike";
-      }
-    >
-  | Extract<BattleSubject, { tag: "attackActionOffHandAttack" }> {
-  return (
-    subject?.tag === "attackActionOffHandAttack" ||
-    (subject?.tag === "bonusAction" &&
-      (subject.action === "offHandAttack" ||
-        subject.action === "martialArtsUnarmedStrike"))
-  );
+): subject is Extract<BattleSubject, CharacterExtraAttackSubjectShape> {
+  return subject !== undefined && isCharacterExtraAttackSubject(subject);
 }
 
 function retainedPaidBonusAttackMatchesTransaction(
@@ -974,8 +965,8 @@ function retainedPaidBonusAttackMatchesTransaction(
   if (
     subject === undefined ||
     !(
-      isPaidBonusAttackSubject(subject) ||
-      isPaidBonusAttackSubject(transaction.subject)
+      isPaidExtraAttackSubject(subject) ||
+      isPaidExtraAttackSubject(transaction.subject)
     )
   )
     return true;
@@ -1078,8 +1069,8 @@ function retainedMarkedFrameAdmissionIssue(
 ): string | null {
   const paid = paidAttackHost(frame);
   if (
-    isPaidBonusAttackSubject(paid) &&
-    !markedBonusAttackPaymentMatches(state, paid)
+    isPaidExtraAttackSubject(paid) &&
+    !markedExtraAttackPaymentMatches(state, paid)
   )
     return "Saved damage checkpoint requires the owning paid Bonus Action attack.";
   if (
@@ -1089,7 +1080,7 @@ function retainedMarkedFrameAdmissionIssue(
     return "Saved marked damage work does not belong to its primary damage Reaction.";
   if (
     pending !== undefined &&
-    isPaidBonusAttackSubject(paid) &&
+    isPaidExtraAttackSubject(paid) &&
     paid.actorId !== pending.ownerId
   )
     return "Saved marked damage work requires the owning paid Bonus Action attack.";

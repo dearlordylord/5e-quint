@@ -80,7 +80,9 @@ export {
   unofferedEligibleResponders,
 } from "./battle-snapshot.ts";
 import {
+  isCharacterExtraAttackSubject,
   sameBattleSubject,
+  type CharacterExtraAttackSubjectShape,
   type BattleSubject,
   type BattleSubjectAction,
   type BattleInterruptSubject,
@@ -761,28 +763,8 @@ function replayObjectOutcomesRouteOption(options: BattleInterruptRouteOptions) {
 
 type CharacterExtraAttackSubject = Extract<
   BattleSubject,
-  | { readonly tag: "attackActionOffHandAttack" }
-  | {
-      readonly tag: "bonusAction";
-      readonly action: "offHandAttack" | "martialArtsUnarmedStrike";
-    }
+  CharacterExtraAttackSubjectShape
 >;
-
-/**
- * A character's attack beside the Attack action's own attacks: the Light
- * property's extra attack (a Bonus Action, or with Nick part of the Attack
- * action) and the Martial Arts Bonus Unarmed Strike.
- */
-function isCharacterExtraAttackSubject(
-  subject: BattleSubject,
-): subject is CharacterExtraAttackSubject {
-  return (
-    subject.tag === "attackActionOffHandAttack" ||
-    (subject.tag === "bonusAction" &&
-      (subject.action === "offHandAttack" ||
-        subject.action === "martialArtsUnarmedStrike"))
-  );
-}
 
 function resolveCharacterExtraAttackSubject(
   input: AdmittedBattleResolutionInput,

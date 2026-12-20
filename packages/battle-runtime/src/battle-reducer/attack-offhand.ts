@@ -47,6 +47,7 @@ export function resolveOffHandAttack(
     prerequisiteMet: (state, actorId, attack) =>
       attack.kind === "weapon" &&
       offHandAttackPrerequisiteMet(state, actorId, attack),
+    spendsOffHandExtraAttack: true,
   });
 }
 
@@ -87,12 +88,37 @@ function spendNickExtraAttack(
   state: BattleState,
   actorId: CombatantId,
   attack: BoundSupportedAttackActionOption,
-  timing: { readonly kind: "acceptedAttack" | "attackPreventedBeforeRoll" },
+  timing: AttackSpendTiming,
 ): Extract<BattleResolutionResult, { readonly tag: "resolved" | "invalid" }> {
+  return attackSpendSettled(
+    state,
+    actorId,
+    attack,
+    timing,
+    offHandExtraAttackSpent(state.currentTurnResources),
+  );
+}
+
+type AttackSpendTiming = {
+  readonly kind: "acceptedAttack" | "attackPreventedBeforeRoll";
+};
+
+/**
+ * An extra attack's spend once its turn resources are paid: like every
+ * attack's spend, it ends the attack's pending miss-to-hit replacement
+ * selection, and it spends the ammunition once the attack is made.
+ */
+function attackSpendSettled(
+  state: BattleState,
+  actorId: CombatantId,
+  attack: BoundSupportedAttackActionOption,
+  timing: AttackSpendTiming,
+  resources: BattleTurnResources,
+): Extract<BattleResolutionResult, { readonly tag: "resolved" }> {
   const spentState = {
     ...state,
     currentTurnResources: clearPendingAttackRollMissToHitReplacementSelection(
-      offHandExtraAttackSpent(state.currentTurnResources),
+      resources,
       actorId,
     ),
   };
@@ -137,6 +163,7 @@ export function resolveMartialArtsBonusUnarmedStrike(
         : undefined;
     },
     prerequisiteMet: () => true,
+    spendsOffHandExtraAttack: false,
   });
 }
 
@@ -156,6 +183,11 @@ type BonusActionAttackConfig = {
     actorId: CombatantId,
     attack: SupportedAttackActionOption,
   ) => boolean;
+  /**
+   * Whether the attack is the Light property's extra attack, the turn's one,
+   * which the Martial Arts Bonus Unarmed Strike is not.
+   */
+  readonly spendsOffHandExtraAttack: boolean;
 };
 
 /**
@@ -187,38 +219,41 @@ function resolveBonusActionAttack(
     return staleBonusActionResult(input.state);
   }
   /* v8 ignore stop -- @preserve */
-  return resolveSelectedAttackProcedure(input, attack, spendBonusActionAttack);
+  return resolveSelectedAttackProcedure(
+    input,
+    attack,
+    (state, actorId, selected, timing) =>
+      spendBonusActionAttack(
+        state,
+        actorId,
+        selected,
+        timing,
+        config.spendsOffHandExtraAttack,
+      ),
+  );
 }
 
 /**
- * The Bonus Action attack's cost: the Bonus Action, and its ammunition once
- * the attack is made. Like every attack's spend, it ends the attack's pending
- * miss-to-hit replacement selection.
+ * The Bonus Action attack's cost: the Bonus Action, and for the Light
+ * property's extra attack the turn's one Light extra attack.
  */
 function spendBonusActionAttack(
   state: BattleState,
   actorId: CombatantId,
   attack: BoundSupportedAttackActionOption,
-  timing: { readonly kind: "acceptedAttack" | "attackPreventedBeforeRoll" },
+  timing: AttackSpendTiming,
+  spendsOffHandExtraAttack: boolean,
 ): Extract<BattleResolutionResult, { readonly tag: "resolved" | "invalid" }> {
   const spent = spendOffHandBonusAction(state);
   if (spent.tag === "invalid") return spent;
-  const spentState = {
-    ...spent.state,
-    currentTurnResources: clearPendingAttackRollMissToHitReplacementSelection(
-      offHandExtraAttackSpent(spent.state.currentTurnResources),
-      actorId,
-    ),
-  };
-  const nextState =
-    timing.kind === "acceptedAttack"
-      ? spendAmmunitionForAcceptedAttack({ state: spentState, actorId, attack })
-      : spentState;
-  return {
-    tag: "resolved",
-    state: nextState,
-    snapshot: snapshotBattle(nextState),
-  };
+  const resources = spent.state.currentTurnResources;
+  return attackSpendSettled(
+    spent.state,
+    actorId,
+    attack,
+    timing,
+    spendsOffHandExtraAttack ? offHandExtraAttackSpent(resources) : resources,
+  );
 }
 
 export function spendOffHandBonusAction(

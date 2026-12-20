@@ -18,6 +18,8 @@ import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
   ESCAPE_GRAPPLE_SKILL_NAMES,
   isCharacterProcedureBattleSubject,
+  isOffHandExtraAttackSubject,
+  type OffHandExtraAttackSubjectShape,
   spellEffectInvocationRef,
 } from "./battle-subjects.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
@@ -404,10 +406,6 @@ function statBlockProcedureOrIntrinsicPresentation(
 }
 
 /**
- * A thrown attack shares its weapon's name with the melee attack, so its
- * summary names the throw.
- */
-/**
  * An Attack action attack, or the Light property's extra attack as a Bonus
  * Action or, with Nick, as part of the Attack action.
  */
@@ -416,13 +414,11 @@ function isWeaponAttackActSubject(
 ): subject is Extract<
   IntrinsicBattleSubject,
   | { readonly tag: "action"; readonly action: "attack" }
-  | { readonly tag: "attackActionOffHandAttack" }
-  | { readonly tag: "bonusAction"; readonly action: "offHandAttack" }
+  | OffHandExtraAttackSubjectShape
 > {
   return (
     (subject.tag === "action" && subject.action === "attack") ||
-    subject.tag === "attackActionOffHandAttack" ||
-    (subject.tag === "bonusAction" && subject.action === "offHandAttack")
+    isOffHandExtraAttackSubject(subject)
   );
 }
 
@@ -444,6 +440,10 @@ function attackActText(
   return { label: "Attack", summary: `Take the Attack action ${weapon}.` };
 }
 
+/**
+ * A thrown attack shares its weapon's name with the melee attack, so its
+ * summary names the throw.
+ */
 function attackWeaponPhrase(
   subject: IntrinsicBattleSubject,
   name: string,

@@ -2145,6 +2145,60 @@ export function battleSubjectForReplay<const Subject extends BattleSubject>(
   return subject;
 }
 
+/**
+ * The Light property's extra attack, made as a Bonus Action or, with Nick, as
+ * part of the Attack action.
+ */
+export type OffHandExtraAttackSubjectShape =
+  | { readonly tag: "attackActionOffHandAttack" }
+  | { readonly tag: "bonusAction"; readonly action: "offHandAttack" };
+
+/**
+ * A character's attack beside the Attack action's own attacks: the Light
+ * property's extra attack and the Martial Arts Bonus Unarmed Strike.
+ */
+export type CharacterExtraAttackSubjectShape =
+  | OffHandExtraAttackSubjectShape
+  | {
+      readonly tag: "bonusAction";
+      readonly action: "martialArtsUnarmedStrike";
+    };
+
+/** Whether the subject is the Light property's extra attack, by either route. */
+export function isOffHandExtraAttackSubject<
+  Subject extends { readonly tag: string },
+>(
+  subject: Subject,
+): subject is Extract<Subject, OffHandExtraAttackSubjectShape> {
+  return (
+    subject.tag === "attackActionOffHandAttack" ||
+    bonusActionSubjectIs(subject, "offHandAttack")
+  );
+}
+
+/** Whether the subject is a character's extra attack (see the shape above). */
+export function isCharacterExtraAttackSubject<
+  Subject extends { readonly tag: string },
+>(
+  subject: Subject,
+): subject is Extract<Subject, CharacterExtraAttackSubjectShape> {
+  return (
+    isOffHandExtraAttackSubject(subject) ||
+    bonusActionSubjectIs(subject, "martialArtsUnarmedStrike")
+  );
+}
+
+function bonusActionSubjectIs(
+  subject: { readonly tag: string },
+  action: string,
+): boolean {
+  return (
+    subject.tag === "bonusAction" &&
+    "action" in subject &&
+    subject.action === action
+  );
+}
+
 export function sameBattleSubject(
   left: BattleSubject,
   right: BattleSubject,

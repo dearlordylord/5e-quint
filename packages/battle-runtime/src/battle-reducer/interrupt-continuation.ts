@@ -248,7 +248,7 @@ export function resumeInterruptedProcedure(
   throw new Error("Unhandled interrupted procedure variant.");
 }
 
-export function markedBonusAttackPaymentMatches(
+export function markedExtraAttackPaymentMatches(
   state: BattleState,
   subject: Extract<
     BattleSubject,
@@ -315,7 +315,7 @@ export function supportsMarkedAttackDamageContinuation(
     participant.tag === "bonusAction" ||
     participant.tag === "attackActionOffHandAttack"
   )
-    return markedBonusAttackPaymentMatches(state, participant);
+    return markedExtraAttackPaymentMatches(state, participant);
   return participant.tag === "action" && participant.action === "attack";
 }
 
