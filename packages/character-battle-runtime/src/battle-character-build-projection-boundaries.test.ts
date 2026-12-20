@@ -578,10 +578,10 @@ describe("Character Build battle spell projection boundaries", () => {
     });
   });
 
-  // The Light off-hand attack's Two-Weapon Fighting modifier choice rides on a
-  // damage roll, which a flat-damage weapon never makes; no SRD flat-damage
-  // weapon is Light.
-  test("still refuses a flat-damage Blowgun in the off-hand slot", () => {
+  // The off-hand slot binds a flat-damage weapon too; Battle makes the Light
+  // property's extra attack only with Light melee weapons, which the Blowgun
+  // isn't, so it is carried there but not attacked with.
+  test("binds a flat-damage Blowgun in the off-hand slot", () => {
     const build = levelFiveMartialBuild({
       classUnitId: authoredUnitId("class_fighter"),
       weaponUnitId: authoredUnitId("weapon_dagger"),
@@ -616,11 +616,9 @@ describe("Character Build battle spell projection boundaries", () => {
       classLevels: [{ className: "fighter", level: 5 }],
     });
 
-    expect(result).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message: "Off-hand weapon loadout must reference a Weapon Unit.",
-      },
+    expect(requireSuccess(result).offHandAttack?.weapon).toMatchObject({
+      weaponUnitId: "weapon_blowgun",
+      damage: { kind: "flat", amount: 1, damageType: "piercing" },
     });
   });
 

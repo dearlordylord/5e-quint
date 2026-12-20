@@ -1241,14 +1241,7 @@ function characterWeaponDefinitionForBattle(input: {
       battleCreatureInitIssueMessage(unit.failure),
     );
   }
-  // Battle's Light off-hand attack offers the Two-Weapon Fighting modifier
-  // choice on its damage roll, which a flat-damage weapon (the Blowgun's "1
-  // Piercing") never makes. No SRD flat-damage weapon is Light, so the
-  // off-hand slot still refuses one; the main hand attacks with it.
-  if (
-    unit.success.kind !== "weapon" ||
-    (input.request.slot === "offHand" && unit.success.damage.kind === "flat")
-  ) {
+  if (unit.success.kind !== "weapon") {
     return Match.value(input.request.slot).pipe(
       Match.when("offHand", () =>
         battleCreatureInitIssue(
