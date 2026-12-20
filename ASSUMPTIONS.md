@@ -1261,7 +1261,12 @@ same surface but never counts as seeing it. Truesight doesn't find a creature
 that is hidden, which stays a matter for the Hide rules. With no spatial facts
 the decision rests on conditions and effects alone, as before; where only a
 special sense could decide, the answer is that the facts are missing, never a
-sighting. Attack rolls keep their own contributions: Truesight within range
+sighting; where no facts could make a sighting (Tremorsense alone), the
+answer is that the observer doesn't see. The observer's senses are its Stat
+Block's or Wild Shape form's, plus its class features' and species traits';
+in Wild Shape its species traits' senses are set aside. A species lineage's
+senses (an Elf's chosen lineage) don't reach the decision, since a battle
+doesn't keep the lineage choice. Attack rolls keep their own contributions: Truesight within range
 takes away an Invisible creature's attack benefit against that observer, as
 See Invisibility and Blindsight already did.
 

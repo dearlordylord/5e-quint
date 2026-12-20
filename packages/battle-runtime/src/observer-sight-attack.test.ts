@@ -11,9 +11,17 @@ import {
   characterAttackSubjectForTest,
   characterSeed,
   combatantId,
+  fighterId,
+  goblinAttackSubject,
+  goblinId,
+  requireHole,
+  resolveBattleSubject,
+  startBattleRight,
   startBattleSessionRight,
+  statBlockCreatureInit,
   targetFill,
 } from "./battle-runtime.test-support.ts";
+import type { BattleState } from "./index.ts";
 import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
 
 const attackerId = combatantId("truesight-attacker");
@@ -146,3 +154,62 @@ test.each([
     expect(attackRollMode(input)).toBe(mode);
   },
 );
+
+/** The Goblin Warrior's Scimitar roll mode against an Invisible Fighter. */
+function statBlockAttackRollModeAgainstInvisible(
+  truesightFeet: number | undefined,
+) {
+  const started = startBattleRight({
+    battleId: battleId("battle:stat-block-truesight-attack"),
+    combatants: [
+      characterSeed({ initiative: 10, conditions: ["invisible"] }),
+      statBlockCreatureInit({ initiative: 20 }),
+    ],
+  });
+  const goblin = started.combatants.get(goblinId);
+  if (goblin?.origin.kind !== "statBlock")
+    throw new Error("Expected the Goblin Warrior.");
+  const combatants = new Map(started.combatants);
+  combatants.set(goblinId, {
+    ...goblin,
+    origin: {
+      ...goblin.origin,
+      mechanics: {
+        ...goblin.origin.mechanics,
+        specialSenses:
+          truesightFeet === undefined
+            ? []
+            : [
+                {
+                  kind: "truesight",
+                  rangeFeet: PositiveInteger(truesightFeet),
+                },
+              ],
+      },
+    },
+  });
+  const state: BattleState = { ...started, combatants };
+  const subject = goblinAttackSubject(state, "Scimitar");
+  const target = requireHole(
+    resolveBattleSubject({ state, subject, fills: [] }),
+    "targetChoice",
+  );
+  const roll = requireHole(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [targetFill(target, fighterId)],
+    }),
+    "attackRoll",
+  );
+  return roll.rollMode ?? "normal";
+}
+
+// Without a runtime session, a Stat Block's own senses still decide: the
+// attack reads the same senses the Conjure Woodland Beings gate reads.
+test("a Stat Block's Truesight counts in a state-only attack", () => {
+  expect(statBlockAttackRollModeAgainstInvisible(undefined)).toBe(
+    "disadvantage",
+  );
+  expect(statBlockAttackRollModeAgainstInvisible(30)).toBe("normal");
+});

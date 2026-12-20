@@ -29,13 +29,22 @@ module battleRuntimeCasterSightMbt {
 
   var qState: CasterSightWitnessState
 
+  // Without spatial facts the gate asks for them only when they could let
+  // the caster see the target; Tremorsense alone never would.
   pure def triggerOutcome(facts: ObserverSightFacts): CasterSightOutcome =
-    match observerLocation(facts) {
-      | LocatedBySight(_) => SaveOffered
-      | LocatedByTremorsense => TremorsenseOnly
-      | NotLocated => NotSeen
-      | LocationNeedsSpatialFacts => NeedsCasterSightFacts
-    }
+    if (not(facts.hasSpatialFacts))
+      match observerSight(facts) {
+        | Sees(_) => SaveOffered
+        | DoesNotSee => NotSeen
+        | NeedsSpatialFacts => NeedsCasterSightFacts
+      }
+    else
+      match observerLocation(facts) {
+        | LocatedBySight(_) => SaveOffered
+        | LocatedByTremorsense => TremorsenseOnly
+        | NotLocated => NotSeen
+        | LocationNeedsSpatialFacts => NeedsCasterSightFacts
+      }
 
   action init = qState' = { qOutcome: Init }
 
