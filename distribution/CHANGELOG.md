@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Glyph of Warding's explosive rune takes a spell damage roll modifier. The
+  rune's damage roll hole (`glyphExplosiveRune`) offers
+  `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental
+  Affinity of the rune's damage type, and the release adds the chosen
+  modifier to the roll, so `damageRollTotal` and each creature's damage
+  (halved on a successful save) include it. The filter reads Glyph of
+  Warding's school, now part of the admitted explosive-rune profile
+  (`school`), and the caster's class Spellcasting; as an Abjuration spell it
+  never qualifies for Empowered Evocation. A rune damage roll fill naming a
+  modifier the hole doesn't offer, or an Empowered Spell reroll, is now
+  rejected as `damageRollMismatch` instead of ignored.
+
 - Conjure Woodland Beings checks that its caster can see the target before
   offering a triggered save. Its authored save gates, admitted lifecycle and
   active effect carry `targetVisibility: "caster_can_see"`; Spirit Guardians

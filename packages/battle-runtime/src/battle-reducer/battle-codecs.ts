@@ -3578,18 +3578,21 @@ const BattleHolePayloadMembers = [
     },
     SpellDamageRollAbilityModifierHoleOptionsFields,
   ),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("rolledDice"),
-    glyphExplosiveRune: Schema.Struct({
-      sourceCombatantId: CombatantId,
-      sourceProcedureRef: BattleProcedureExecutionRef,
-      effectRef: BattleEffectExecutionRef,
-      damage: Schema.Struct({
-        expr: DiceExprSchema,
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      glyphExplosiveRune: Schema.Struct({
+        sourceCombatantId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        effectRef: BattleEffectExecutionRef,
+        damage: Schema.Struct({
+          expr: DiceExprSchema,
+        }),
       }),
-    }),
-  }),
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("rolledDice"),

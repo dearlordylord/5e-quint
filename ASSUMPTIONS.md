@@ -1081,9 +1081,13 @@ Divine Favor's, Hex's, Conjure Minor Elementals' extra damage): one attack's
 damage roll may carry two castings' rolls, such as a smite's and Conjure Minor
 Elementals', each offering its own casting's modifier. A spell that makes the
 weapon attack (True Strike) doesn't take the modifier for the rolls of the
-other spells on it. A readied spell counts when it is released. Empowered Evocation's Intelligence modifier ("one damage roll of
-that spell") goes on the same rolls, its one use counted apart from Elemental
-Affinity's.
+other spells on it. A readied spell counts when it is released. A triggered
+Glyph of Warding's explosive rune is a damage roll of the casting that created
+the glyph, with the damage type chosen then; the rune ends the spell, so it is
+that casting's only roll. Empowered Evocation's Intelligence modifier ("one
+damage roll of that spell") goes on the same rolls, its one use counted apart
+from Elemental Affinity's; Glyph of Warding, an Abjuration spell, never
+qualifies.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 6: Elemental
 Affinity": "when you cast a spell that deals damage of that type, you can add
@@ -1097,7 +1101,8 @@ rolls, on its casting turn or later, with the damage type the spell then deals.
 
 [Offered modifiers and their resolution](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts);
 [each casting's use](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts);
-[a weapon attack's spell rolls](packages/battle-runtime/src/battle-reducer/attack-spell-damage-roll-ability-modifier.ts).
+[a weapon attack's spell rolls](packages/battle-runtime/src/battle-reducer/attack-spell-damage-roll-ability-modifier.ts);
+[a glyph's explosive rune](packages/battle-runtime/src/battle-reducer/glyph-explosive-rune-damage-roll-ability-modifier.ts).
 
 ## A96: A turned creature moves as far as the table rules it can, then its turn ends
 
@@ -1224,6 +1229,7 @@ what affected the creature's old body, the drain included.
 [Drain](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
 [Sheet maximum](packages/character-sheet-runtime/src/hit-points.ts) ·
 [Reincarnate](packages/character-sheet-runtime/src/restoration-death-spells.ts).
+
 ## A103: A character makes Wild Resurgence's Spell Slot exchange only while it can act
 
 **Assumption:** In battle, Wild Resurgence's exchange (a Spell Slot for one

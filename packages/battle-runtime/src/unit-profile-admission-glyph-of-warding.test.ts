@@ -107,6 +107,12 @@ import {
   type BattleSpellCastReactionFact,
   type GlyphStoredSpellInvocationCandidate,
 } from "./battle-state-execution.ts";
+import type {
+  BattleSpellDamageRollAbilityModifierFill,
+  BattleSpellDamageRollAbilityModifierOption,
+} from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
+import { BattleHoleSchema } from "./index.ts";
+import { isReadonlyArrayNonEmpty } from "effect/Array";
 import type { CharacterBattleCreatureInit } from "./battle-init.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import {
@@ -167,6 +173,14 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import {
+  ELEMENTAL_AFFINITY_CLASS_LEVELS,
+  elementalAffinityUnitRef,
+} from "./elemental-affinity.test-support.ts";
+import {
+  empoweredEvocationUnitRef,
+  WIZARD_CLASS_LEVELS,
+} from "./empowered-evocation.test-support.ts";
 import {
   ReplayContinuationExecution,
   resolveReplayContinuationFromState,
@@ -624,6 +638,7 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
 
     expect(profile).toEqual({
       kind: "glyphExplosiveRuneReleaseProfile",
+      school: "abjuration",
       area: {
         kind: "sphere",
         radiusFeet: movementFeet(20),
@@ -7026,3 +7041,261 @@ function glyphReplayProcedure(
     },
   };
 }
+
+describe("Glyph of Warding explosive rune: spell damage roll ability modifiers", () => {
+  const RUNE_TARGET_HP = 60;
+  type RuneCaster = Pick<
+    Parameters<typeof spellBattle>[0],
+    | "casterClassLevels"
+    | "casterSpellcastingSourceClassName"
+    | "casterD20Statistics"
+    | "casterUnitRefs"
+  >;
+  /** A Sorcerer 6 (Charisma 16) with Elemental Affinity (Fire). */
+  const fireAffinityCaster: RuneCaster = {
+    casterClassLevels: ELEMENTAL_AFFINITY_CLASS_LEVELS,
+    casterSpellcastingSourceClassName: "sorcerer",
+    casterD20Statistics: testCharacterD20Statistics({ cha: 16 }),
+    casterUnitRefs: [elementalAffinityUnitRef("fire")],
+  };
+  /**
+   * A Wizard 10 Evoker (Intelligence 18) casting through the Wizard's
+   * Spellcasting, or as a Wizard 10 / Sorcerer 6 through the Sorcerer's.
+   */
+  const evokerCaster = (
+    className: "wizard" | "sorcerer" = "wizard",
+  ): RuneCaster => ({
+    casterClassLevels:
+      className === "wizard"
+        ? WIZARD_CLASS_LEVELS
+        : [...WIZARD_CLASS_LEVELS, { className: "sorcerer", level: 6 }],
+    casterSpellcastingSourceClassName: className,
+    casterD20Statistics: testCharacterD20Statistics({ int: 18 }),
+    casterUnitRefs: [empoweredEvocationUnitRef()],
+  });
+
+  /**
+   * A level 3 glyph's rune triggered on two creatures: the target fails its
+   * save, the second succeeds.
+   */
+  function triggeredRune(input: {
+    readonly caster: RuneCaster;
+    readonly damageType: DamageType;
+    readonly profile?: GlyphExplosiveRuneReleaseProfile;
+  }) {
+    const state = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+        release: { kind: "explosiveRune", damageType: input.damageType },
+      }),
+      glyphBattle({
+        ...input.caster,
+        targetHp: RUNE_TARGET_HP,
+        targetMaxHp: RUNE_TARGET_HP,
+        extraTargetIds: [thunderwaveSecondTargetId],
+        extraTargetHp: RUNE_TARGET_HP,
+        extraTargetMaxHp: RUNE_TARGET_HP,
+      }),
+    );
+    const [effect] = glyphEffects(state);
+    if (effect === undefined) throw new Error("Expected the glyph.");
+    const profile = input.profile ?? requireGlyphExplosiveRuneProfile();
+    const targetIds = [spellTargetId, thunderwaveSecondTargetId] as const;
+    const release = (
+      damageRoll?: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+    ) =>
+      releaseGlyphExplosiveRune({
+        state,
+        profile,
+        witness: {
+          kind: "tableWitnessedGlyphExplosiveRuneRelease",
+          triggerOccurrence: glyphTriggerOccurrenceWitness(effect.effectRef),
+          coveredAreaId: glyphCoveredAreaId,
+          areaMembership: {
+            kind: "creaturesInArea",
+            affectedTargetIds: targetIds,
+            savingThrowOutcomes: [
+              glyphSavingThrowOutcomeFillForTargets({
+                state,
+                effect,
+                targetIds,
+                outcomes: [
+                  {
+                    targetId: spellTargetId,
+                    succeeded: false,
+                    withoutRoll: true,
+                  },
+                  {
+                    targetId: thunderwaveSecondTargetId,
+                    succeeded: true,
+                    withoutRoll: true,
+                  },
+                ],
+              }),
+            ],
+            ...(damageRoll === undefined ? {} : { damageRoll }),
+            spellDamageReductionRolls: [],
+            concentrationSavingThrows: [],
+            damageDispositions: [],
+            saveGatedConditionWithRepeatDamageRepeatSaves: [],
+          },
+        },
+      });
+    const needsDamage = release();
+    if (needsDamage.tag !== "needsHoles") {
+      throw new Error(JSON.stringify(needsDamage));
+    }
+    const hole = requireReleaseHole(needsDamage.holes, "rolledDice");
+    if (!("glyphExplosiveRune" in hole)) {
+      throw new Error("Expected the rune's damage roll.");
+    }
+    /** The rune's 5d8 rolled as 4s (20), with the chosen modifiers. */
+    const rolledFours = (
+      modifiers: readonly BattleSpellDamageRollAbilityModifierFill[] = [],
+    ): Extract<BattleFill, { readonly kind: "rolledDice" }> => ({
+      ...glyphDamageRollFill(hole, [[4, 4, 4, 4, 4]]),
+      ...(isReadonlyArrayNonEmpty(modifiers)
+        ? { spellDamageRollAbilityModifiers: modifiers }
+        : {}),
+    });
+    return { hole, release, rolledFours };
+  }
+
+  const hpAfter = (
+    result: ReturnType<typeof releaseGlyphExplosiveRune>,
+    targetId: CombatantId,
+  ): number => {
+    if (result.tag !== "released") throw new Error(JSON.stringify(result));
+    return Number(requireCombatant(result.state, targetId).hp);
+  };
+
+  const chosen = (
+    option: BattleSpellDamageRollAbilityModifierOption,
+  ): BattleSpellDamageRollAbilityModifierFill => ({
+    procedureRef: option.procedureRef,
+    groupIndex: option.groupIndex,
+  });
+
+  test("offers Elemental Affinity on a rune of the affinity's type and adds it for every creature", () => {
+    const { hole, release, rolledFours } = triggeredRune({
+      caster: fireAffinityCaster,
+      damageType: "fire",
+    });
+    const [option, ...others] = hole.spellDamageRollAbilityModifiers ?? [];
+    if (option === undefined) throw new Error("Expected the modifier.");
+    expect(others).toEqual([]);
+    expect(option).toMatchObject({
+      groupIndex: 0,
+      ability: "cha",
+      abilityModifier: 3,
+      label: "Add CHA modifier to the fire damage roll",
+    });
+
+    const taken = release(rolledFours([chosen(option)]));
+    // 5d8 rolled as 4s is 20, plus Charisma +3: 23, halved to 11.
+    expect(taken).toMatchObject({ tag: "released", damageRollTotal: 23 });
+    expect(hpAfter(taken, spellTargetId)).toBe(RUNE_TARGET_HP - 23);
+    expect(hpAfter(taken, thunderwaveSecondTargetId)).toBe(RUNE_TARGET_HP - 11);
+
+    const declined = release(rolledFours());
+    expect(declined).toMatchObject({ tag: "released", damageRollTotal: 20 });
+    expect(hpAfter(declined, spellTargetId)).toBe(RUNE_TARGET_HP - 20);
+    expect(hpAfter(declined, thunderwaveSecondTargetId)).toBe(
+      RUNE_TARGET_HP - 10,
+    );
+  });
+
+  test("rejects the modifier named twice on the rune's roll", () => {
+    const { hole, release, rolledFours } = triggeredRune({
+      caster: fireAffinityCaster,
+      damageType: "fire",
+    });
+    const [option] = hole.spellDamageRollAbilityModifiers ?? [];
+    if (option === undefined) throw new Error("Expected the modifier.");
+    expect(
+      release(rolledFours([chosen(option), chosen(option)])),
+    ).toMatchObject({ tag: "invalidWitness", reason: "damageRollMismatch" });
+  });
+
+  test("offers nothing on a rune of another damage type and rejects the modifier named anyway", () => {
+    const [fireOption] =
+      triggeredRune({ caster: fireAffinityCaster, damageType: "fire" }).hole
+        .spellDamageRollAbilityModifiers ?? [];
+    if (fireOption === undefined) throw new Error("Expected the modifier.");
+    const { hole, release, rolledFours } = triggeredRune({
+      caster: fireAffinityCaster,
+      damageType: "thunder",
+    });
+    expect(hole).not.toHaveProperty("spellDamageRollAbilityModifiers");
+    expect(release(rolledFours([chosen(fireOption)]))).toMatchObject({
+      tag: "invalidWitness",
+      reason: "damageRollMismatch",
+    });
+  });
+
+  test("rejects an Empowered Spell reroll on the rune's roll", () => {
+    const { release, rolledFours } = triggeredRune({
+      caster: fireAffinityCaster,
+      damageType: "fire",
+    });
+    expect(
+      release({
+        ...rolledFours(),
+        spellDamageReroll: {
+          kind: "reroll",
+          effectKind: "damage_dice_reroll",
+          dice: [{ original: DieRollResult(4), replacement: DieRollResult(8) }],
+        },
+      }),
+    ).toMatchObject({ tag: "invalidWitness", reason: "damageRollMismatch" });
+  });
+
+  test("offers no Empowered Evocation on the rune: Glyph of Warding is an Abjuration spell", () => {
+    const { hole } = triggeredRune({
+      caster: evokerCaster(),
+      damageType: "fire",
+    });
+    expect(hole).not.toHaveProperty("spellDamageRollAbilityModifiers");
+  });
+
+  test("reads the school and the caster's class Spellcasting for Empowered Evocation's filter", () => {
+    // A rune whose spell were an Evocation spell: the Wizard's own
+    // Spellcasting admits it, another class's doesn't.
+    const evocation = {
+      ...requireGlyphExplosiveRuneProfile(),
+      school: "evocation",
+    } as const;
+    const { hole, release, rolledFours } = triggeredRune({
+      caster: evokerCaster(),
+      damageType: "fire",
+      profile: evocation,
+    });
+    const [option] = hole.spellDamageRollAbilityModifiers ?? [];
+    if (option === undefined) throw new Error("Expected the modifier.");
+    expect(option).toMatchObject({ ability: "int", abilityModifier: 4 });
+    expect(release(rolledFours([chosen(option)]))).toMatchObject({
+      tag: "released",
+      damageRollTotal: 24,
+    });
+    expect(
+      triggeredRune({
+        caster: evokerCaster("sorcerer"),
+        damageType: "fire",
+        profile: evocation,
+      }).hole,
+    ).not.toHaveProperty("spellDamageRollAbilityModifiers");
+  });
+
+  test("round-trips the offered modifiers through the hole codec", () => {
+    const { hole } = triggeredRune({
+      caster: fireAffinityCaster,
+      damageType: "fire",
+    });
+    expect(hole.spellDamageRollAbilityModifiers).toHaveLength(1);
+    expect(
+      Schema.decodeUnknownSync(BattleHoleSchema)(
+        Schema.encodeUnknownSync(BattleHoleSchema)(hole),
+      ),
+    ).toEqual(hole);
+  });
+});
