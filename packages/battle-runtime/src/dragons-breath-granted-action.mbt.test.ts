@@ -462,7 +462,10 @@ function requestSavingThrow(
   });
   expect(result).toMatchObject({
     tag: "needsHoles",
-    holes: [expect.objectContaining({ kind: "savingThrowOutcome" })],
+    frontier: {
+      kind: "holes",
+      holes: [expect.objectContaining({ kind: "savingThrowOutcome" })],
+    },
   });
   if (result.tag !== "needsHoles") {
     throw new Error("Expected Dragon's Breath exhale Saving Throw hole.");
@@ -501,7 +504,10 @@ function resolveSavingThrow(
   });
   expect(result).toMatchObject({
     tag: "needsHoles",
-    holes: [expect.objectContaining({ kind: "rolledDice" })],
+    frontier: {
+      kind: "holes",
+      holes: [expect.objectContaining({ kind: "rolledDice" })],
+    },
   });
   if (result.tag !== "needsHoles") {
     throw new Error("Expected Dragon's Breath damage roll hole.");
@@ -550,7 +556,10 @@ function resolveDamageRoll(
   });
   expect(result).toMatchObject({
     tag: "needsHoles",
-    holes: [expect.objectContaining({ kind: "concentrationSavingThrow" })],
+    frontier: {
+      kind: "holes",
+      holes: [expect.objectContaining({ kind: "concentrationSavingThrow" })],
+    },
   });
   if (result.tag !== "needsHoles") {
     throw new Error("Expected Dragon's Breath concentration hole.");
