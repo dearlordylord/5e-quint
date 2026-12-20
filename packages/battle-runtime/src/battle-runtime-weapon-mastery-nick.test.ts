@@ -351,7 +351,7 @@ describe("Weapon Mastery Nick", () => {
     });
     const rejected = restoreBattleRuntimeContinuation(refunded);
     expect(Result.isFailure(rejected) && rejected.failure).toBe(
-      "Saved damage checkpoint requires the owning paid Bonus Action attack.",
+      "Saved damage checkpoint requires the owning paid extra attack.",
     );
   });
 });

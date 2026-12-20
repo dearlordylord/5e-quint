@@ -1072,7 +1072,7 @@ function retainedMarkedFrameAdmissionIssue(
     isPaidExtraAttackSubject(paid) &&
     !markedExtraAttackPaymentMatches(state, paid)
   )
-    return "Saved damage checkpoint requires the owning paid Bonus Action attack.";
+    return "Saved damage checkpoint requires the owning paid extra attack.";
   if (
     frame.kind === "interruptCheckpoint" &&
     !retainedMarkedPrimaryReactionMatches(state, frame.frame)
@@ -1083,7 +1083,7 @@ function retainedMarkedFrameAdmissionIssue(
     isPaidExtraAttackSubject(paid) &&
     paid.actorId !== pending.ownerId
   )
-    return "Saved marked damage work requires the owning paid Bonus Action attack.";
+    return "Saved marked damage work requires the owning paid extra attack.";
   return null;
 }
 
@@ -1997,7 +1997,7 @@ export function restoreBattleRuntimeContinuation(
           )
         )
           return yield* Result.fail(
-            "Saved paid Bonus Action checkpoint differs from its owning attack transaction.",
+            "Saved paid extra attack checkpoint differs from its owning attack transaction.",
           );
 
         const completion = yield* restoreLayerCompletion(retained.completion);
