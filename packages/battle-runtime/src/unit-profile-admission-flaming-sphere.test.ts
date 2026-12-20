@@ -361,6 +361,7 @@ describe("L12G deterministic Flaming Sphere admission", () => {
       effectRef: sphere.effectRef,
       sourceProcedureRef: sphere.sourceProcedureRef,
       sourceCombatantId: sphere.sourceCombatantId,
+      castOn: sphere.castOn,
       areaId: sphere.areaId,
       savedThisTurn: [],
       shapeShiftSuppressed: [],

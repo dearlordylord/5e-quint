@@ -169,7 +169,12 @@ type StatBlockProcedureEffect =
       readonly kind: "apply_condition_if_target_size_at_most";
       readonly condition: SurfaceCondition;
       readonly maxCreatureSize: Size;
-    };
+    }
+  /**
+   * "If the target is a creature, its Hit Point maximum decreases by an
+   * amount equal to the damage taken" (a Life Drain): after the hit's damage.
+   */
+  | { readonly kind: "decrease_hit_point_maximum_by_damage_taken" };
 
 type StatBlockSaveSuccessOutcome =
   | { readonly kind: "half_damage" }

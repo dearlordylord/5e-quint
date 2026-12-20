@@ -171,6 +171,7 @@ import {
 
 import {
   attackDamageComponents,
+  type AttackDamageComponent,
   clearPendingAttackRollMissToHitReplacementSelection,
   selectedAttackDamageDieFloorChoice,
   selectedWeaponDamageDiceRollChoice,
@@ -223,7 +224,7 @@ import type {
   MultiattackBattleResolutionInput,
   SearchBattleResolutionInput,
   ShoveBattleResolutionInput,
-  SpellMarkedDamageRider,
+  SpellTargetDamageRider,
   SpellAttackDamageComponent,
   StatBlockBattleCreatureState,
   StatBlockBonusActionOptionBattleResolutionInput,
@@ -261,7 +262,12 @@ import {
   spendEscapeGrappleActionResource,
   statBlockMultiattackActionResourceMatchesProcedure,
 } from "./action-resource-kinds.ts";
-import { spellDamageRollOptionsUnsupportedIssue } from "./spell-damage-roll-ability-modifier.ts";
+import { spellDamageRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
+import {
+  ATTACK_SPELL_DAMAGE_ROLL_ABILITY_MODIFIERS_UNOFFERED,
+  type AttackSpellDamageRollAbilityModifierOffer,
+  attackSpellDamageRollAbilityModifiersIssue,
+} from "./attack-spell-damage-roll-ability-modifier.ts";
 import {
   SHOVE_PUSH_DISTANCE_FEET,
   UNCONSCIOUS_ATTACK_CRITICAL_DISTANCE_FEET,
@@ -2147,6 +2153,8 @@ export function shoveFillSet(fills: readonly BattleFill[]): ShoveFillSet {
 type ResolvedAttackDamageSelection = {
   readonly abilityModifierChoice: ResolvedAttackDamageAbilityModifierChoice;
   readonly weaponDamageDiceRollChoice: WeaponDamageDiceRollChoiceFill | null;
+  /** The roll groups the fill was checked against, for recording its uses. */
+  readonly components: readonly AttackDamageComponent[];
 };
 
 export function validateAttackDamageFill(
@@ -2157,11 +2165,12 @@ export function validateAttackDamageFill(
   /** The hit's damage riders, less any Cunning Strike effect's die cost. */
   attackDamageRiders: readonly AttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[] = [],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[] = [],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[] = [],
   ongoingDamageModifier = 0,
   /** The weapon damage dice roll choices (Savage Attacker's) taken at the hit. */
   takenWeaponDamageDiceRollChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
   eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[] = [],
+  spellDamageRollAbilityModifierOffer: AttackSpellDamageRollAbilityModifierOffer = ATTACK_SPELL_DAMAGE_ROLL_ABILITY_MODIFIERS_UNOFFERED,
 ): Result.Result<ResolvedAttackDamageSelection, string> {
   if (
     fill.holeId !==
@@ -2170,20 +2179,15 @@ export function validateAttackDamageFill(
       critical,
       attackRoll,
       spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
       ongoingDamageModifier,
     )
   ) {
-    return Result.fail(
-      critical
-        ? "Critical hit damage must use the critical damage hole."
-        : "Attack damage must use the normal hit damage hole.",
-    );
+    return Result.fail(attackDamageHoleMismatchMessage(critical));
   }
-  const spellDamageRollOptionsIssue =
-    spellDamageRollOptionsUnsupportedIssue(fill);
-  if (spellDamageRollOptionsIssue !== null) {
-    return Result.fail(spellDamageRollOptionsIssue);
+  const spellDamageRerollIssue = spellDamageRerollUnsupportedIssue(fill);
+  if (spellDamageRerollIssue !== null) {
+    return Result.fail(spellDamageRerollIssue);
   }
 
   const weaponDamageDiceRollChoiceResult = takenWeaponDamageDiceRollChoice(
@@ -2194,20 +2198,22 @@ export function validateAttackDamageFill(
     return Result.fail(weaponDamageDiceRollChoiceResult.failure);
   }
   const weaponDamageDiceRollChoice = weaponDamageDiceRollChoiceResult.success;
-  const attackDamageDieFloorChoiceIssue = validateAttackDamageDieFloorChoice(
-    fill,
-    eligibleAttackDamageDieFloorChoiceProcedureRefs,
-    attackDamageComponents(
-      attack,
-      critical,
-      attackRoll,
-      attackDamageRiders,
-      spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
-    ),
+  const components = attackDamageComponents(
+    attack,
+    critical,
+    attackRoll,
+    attackDamageRiders,
+    spellWeaponDamageRiders,
+    spellTargetDamageRiders,
   );
-  if (attackDamageDieFloorChoiceIssue !== null) {
-    return Result.fail(attackDamageDieFloorChoiceIssue);
+  const componentChoicesIssue = attackDamageComponentChoicesIssue(
+    fill,
+    components,
+    eligibleAttackDamageDieFloorChoiceProcedureRefs,
+    spellDamageRollAbilityModifierOffer,
+  );
+  if (componentChoicesIssue !== null) {
+    return Result.fail(componentChoicesIssue);
   }
   const abilityModifierChoice = validateAttackDamageAbilityModifierChoice(
     fill,
@@ -2221,16 +2227,47 @@ export function validateAttackDamageFill(
       attackRoll,
       attackDamageRiders,
       spellWeaponDamageRiders,
-      spellMarkedDamageRiders,
+      spellTargetDamageRiders,
       weaponDamageDiceRollChoice ?? undefined,
     );
     return diceIssue === null
       ? Result.succeed({
           abilityModifierChoice: choice,
           weaponDamageDiceRollChoice,
+          components,
         })
       : Result.fail(diceIssue);
   });
+}
+
+function attackDamageHoleMismatchMessage(critical: boolean): string {
+  return critical
+    ? "Critical hit damage must use the critical damage hole."
+    : "Attack damage must use the normal hit damage hole.";
+}
+
+/**
+ * Why the fill's choices about its roll groups don't match the hole: a
+ * damage-die floor choice, or an ability modifier on a spell's roll.
+ */
+function attackDamageComponentChoicesIssue(
+  fill: BattleRolledDiceFill,
+  components: ReturnType<typeof attackDamageComponents>,
+  eligibleAttackDamageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[],
+  spellDamageRollAbilityModifierOffer: AttackSpellDamageRollAbilityModifierOffer,
+): string | null {
+  return (
+    validateAttackDamageDieFloorChoice(
+      fill,
+      eligibleAttackDamageDieFloorChoiceProcedureRefs,
+      components,
+    ) ??
+    attackSpellDamageRollAbilityModifiersIssue(
+      spellDamageRollAbilityModifierOffer,
+      components,
+      fill,
+    )
+  );
 }
 
 /**
@@ -2273,7 +2310,7 @@ export function resolveFollowUpAttackDamageChoice(input: {
   readonly attackRoll: AttackRollResult;
   readonly attackDamageRiders: readonly AttackDamageRider[];
   readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
-  readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
 }): Result.Result<ResolvedAttackDamageAbilityModifierChoice, string> {
   const diceIssue = validateRolledDiceForWeaponAttack(
     input.fill.value,
@@ -2282,7 +2319,7 @@ export function resolveFollowUpAttackDamageChoice(input: {
     input.attackRoll,
     input.attackDamageRiders,
     input.spellWeaponDamageRiders,
-    input.spellMarkedDamageRiders,
+    input.spellTargetDamageRiders,
   );
   if (diceIssue !== null) {
     return Result.fail(diceIssue);
@@ -2351,7 +2388,7 @@ export function validateRolledDiceForWeaponAttack(
   attackRoll: AttackRollResult,
   attackDamageRiders: readonly AttackDamageRider[],
   spellWeaponDamageRiders: readonly SpellAttackDamageComponent[],
-  spellMarkedDamageRiders: readonly SpellMarkedDamageRider[],
+  spellTargetDamageRiders: readonly SpellTargetDamageRider[],
   weaponDamageDiceRollChoice?: WeaponDamageDiceRollChoiceFill,
 ): string | null {
   const components = attackDamageComponents(
@@ -2360,7 +2397,7 @@ export function validateRolledDiceForWeaponAttack(
     attackRoll,
     attackDamageRiders,
     spellWeaponDamageRiders,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   );
   /* v8 ignore start -- @preserve -- Malformed weapon-damage fill: attack discovery publishes exactly one rolled-dice group for every computed damage component. */
   if (groups.length !== components.length) {

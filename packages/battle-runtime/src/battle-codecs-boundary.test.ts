@@ -10,6 +10,7 @@ import {
   Integer,
   NonNegativeInteger,
   PositiveInteger,
+  Round,
 } from "@dnd/shared/types";
 import {
   statBlockId as parseSharedStatBlockId,
@@ -472,6 +473,7 @@ function codecFixture() {
           kind: "spellMarkedDamageRider",
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
+          castOn: { actorId: wizardId, round: Round(1) },
           targetCombatantId: skeletonId,
           transfer: { kind: "available", retargetTiming: "sameTurn" },
           abilityCheckBehavior: { kind: "none" },
@@ -496,6 +498,7 @@ function codecFixture() {
             dc: { kind: "caster_spell_save_dc" },
             successEnds: "spell",
           },
+          castOn: { actorId: wizardId, round: Round(1) },
           expiresAt: {
             kind: "duration",
             durationTicks: elapsedTimeTicks(10),
@@ -639,6 +642,7 @@ function codecFixture() {
           lifecycle: "collisionReposition",
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
+          castOn: { actorId: wizardId, round: Round(1) },
           areaId: battleAreaId("area:codec-flaming-sphere"),
           expiresAt: {
             kind: "concentration",
@@ -655,6 +659,7 @@ function codecFixture() {
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
           damage: { expr: { dice: 1, dieSize: 6 }, damageType: "cold" },
+          castOn: { actorId: wizardId, round: Round(1) },
           expiresAt: {
             kind: "endOfTurn",
             combatantId: skeletonId,
@@ -711,6 +716,7 @@ function codecFixture() {
           kind: "areaMovementDistanceDamage",
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
+          castOn: { actorId: wizardId, round: Round(1) },
           areaId: battleAreaId("area:codec-spike-growth"),
           expiresAt: {
             kind: "concentration",
@@ -1297,7 +1303,7 @@ const rolledDiceCases: readonly CodecCase[] = [
     rolled("sourceProcedureRefWithMarkedRider", {
       critical: false,
       sourceProcedureRef: fixture.sourceProcedureRef,
-      spellMarkedDamageRiders: [markedRider],
+      spellTargetDamageRiders: [markedRider],
     }),
   ),
   successCase(
@@ -1381,7 +1387,7 @@ const rolledDiceCases: readonly CodecCase[] = [
         effectRef: fixture.movableZoneEffectRef,
         areaId: battleAreaId("area:codec-flaming-sphere"),
         trigger: "endsTurnWithinFiveFeetOfSphere",
-        save: save("dex"),
+        damage,
       },
     }),
   ),

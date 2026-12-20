@@ -34,7 +34,7 @@ import { Match } from "effect";
 //   Invocation, and Spell Effect.
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
-import { difficultyClass } from "@dnd/shared/types";
+import { difficultyClass, Round } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
 
 import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts";
@@ -1607,6 +1607,7 @@ function withCharismaDisadvantageAgainstCaster(
     effectRef: battleEffectExecutionRefForTest("roll-modifier-hex"),
     sourceProcedureRef: battleProcedureExecutionRefForTest(String("hex")),
     sourceCombatantId: spellTargetId,
+    castOn: { actorId: spellTargetId, round: Round(1) },
     targetCombatantId: spellCasterId,
     transfer: {
       kind: "awaitingTargetDrop",

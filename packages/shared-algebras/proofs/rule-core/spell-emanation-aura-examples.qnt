@@ -1,6 +1,7 @@
 // -*- mode: Bluespec; -*-
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof spell.invocation-aura-of-life-emanation-aura
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof spell.invocation-holy-aura-emanation-aura
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof spell.invocation-conjure-minor-elementals-emanation-aura
 
 module spellEmanationAuraExamples {
   import spellEmanationAura.* from "./spell-emanation-aura"
@@ -108,5 +109,39 @@ module spellEmanationAuraExamples {
       assert(meleeHitSaves(Set(withAl, deeHoly), fiend, al).size() == 1),
       assert(meleeHitSaves(Set(cast), fiend, al) == Set()),
     }
+  }
+
+  pure val elementalsSpell = 400
+  pure val acid = 12
+  pure val cold = 13
+  pure val fire = 14
+  pure val lightning = 15
+  pure val elementalTypes = Set(acid, cold, fire, lightning)
+  pure val elementals = castOriginHitDamageAura(cleo, elementalsSpell, slotScaledDice(2, 4, 4), elementalTypes)
+
+  run test_origin_hit_damage_only_on_reported_creatures = {
+    val withGob = settled(reportMembers(elementals, Set(gob)))
+    all {
+      assert(originHitDamage(Set(elementals), cleo, gob, fire) == NoOriginHitDamage),
+      assert(originHitDamage(Set(withGob), cleo, gob, fire) == OriginHitDamageDice(2)),
+      assert(originHitDamage(Set(withGob), cleo, al, fire) == NoOriginHitDamage),
+      assert(not(inAura(elementals, cleo))),
+    }
+  }
+
+  run test_origin_hit_damage_only_for_the_caster_and_its_types = {
+    val withGob = settled(reportMembers(elementals, Set(gob)))
+    all {
+      assert(originHitDamage(Set(withGob), al, gob, fire) == NoOriginHitDamage),
+      assert(originHitDamage(Set(withGob), cleo, gob, radiant) == OriginHitDamageRejected),
+      assert(originHitDamage(Set(withGob), cleo, gob, lightning) == OriginHitDamageDice(2)),
+    }
+  }
+
+  run test_origin_hit_damage_scales_with_the_slot = {
+    val upcast = settled(reportMembers(
+      castOriginHitDamageAura(cleo, elementalsSpell, slotScaledDice(2, 4, 6), elementalTypes),
+      Set(gob)))
+    assert(originHitDamage(Set(upcast), cleo, gob, cold) == OriginHitDamageDice(4))
   }
 }

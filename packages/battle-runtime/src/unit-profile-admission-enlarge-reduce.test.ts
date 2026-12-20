@@ -31,6 +31,7 @@ import {
   proficiencyBonus,
   proficiencyBonusForCharacterLevel,
   resourceCount,
+  Round,
   spellSlotLevel,
 } from "@dnd/shared/types";
 import {
@@ -2278,6 +2279,7 @@ function withLowLevelInjectedDamageInteractions(
           kind: "spellWeaponDamageRider" as const,
           sourceProcedureRef: riderProcedureRef,
           sourceCombatantId: spellCasterId,
+          castOn: { actorId: spellCasterId, round: Round(1) },
           trigger: {
             on: "attackHit" as const,
             filter: { anyOf: [{ attackSource: "weapon" as const }] },
@@ -2329,6 +2331,7 @@ function withSyntheticMarkedDamageRider(state: BattleState): BattleState {
         "synthetic-reduce-damage-aggregation-mark",
       ),
       sourceCombatantId: spellCasterId,
+      castOn: { actorId: spellCasterId, round: Round(1) },
       targetCombatantId: spellTargetId,
       transfer: {
         kind: "awaitingTargetDrop",

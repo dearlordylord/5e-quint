@@ -24,6 +24,10 @@ import {
   supportedStatBlockAttackHitConditionRiders,
 } from "./statblock-attack-hit-condition-support.ts";
 import {
+  statBlockAttackHitEffectIsHitPointMaximumDecrease,
+  supportedStatBlockAttackHitPointMaximumDecreases,
+} from "./statblock-attack-hit-point-maximum-support.ts";
+import {
   statBlockAdvantageBonusDamageComponentRef,
   statBlockAttackDamageComponentRefsMatchSelectionRoles,
   parseStatBlockBaseDamageComponentOrdinal,
@@ -114,14 +118,25 @@ function supportedStatBlockAttackDamageEffects(
   for (const effect of attack.onHit) {
     const parsed = supportedStatBlockAttackDamageEffect(effect);
     if (parsed === null) {
-      if (supportedStatBlockAttackHitConditionRiderEffect(effect) !== null) {
-        continue;
-      }
+      if (statBlockAttackHitEffectIsRider(effect)) continue;
       return null;
     }
     effects.push(parsed);
   }
   return effects;
+}
+
+/**
+ * A supported hit effect that follows the damage: a size-gated condition or a
+ * drain. The attack's damage walk skips it, and attack admission accepts it.
+ */
+export function statBlockAttackHitEffectIsRider(
+  effect: CreatureAttackRollMechanics["onHit"][number],
+): boolean {
+  return (
+    supportedStatBlockAttackHitConditionRiderEffect(effect) !== null ||
+    statBlockAttackHitEffectIsHitPointMaximumDecrease(effect)
+  );
 }
 
 function referencedStatBlockBaseDamageComponents(
@@ -274,11 +289,14 @@ export function selectedStatBlockAttackRollOptions(
 ): readonly SelectedStatBlockAttackRollMechanics[] {
   const damage = supportedStatBlockAttackDamage(attack);
   const [conditionRider] = supportedStatBlockAttackHitConditionRiders(attack);
+  const [hitPointMaximumDecrease] =
+    supportedStatBlockAttackHitPointMaximumDecreases(attack);
   return selectedStatBlockAttackDamageOptions(damage).map(
     (selectedDamage): SelectedStatBlockAttackRollMechanics => {
       const onHit = {
         damage: selectedDamage,
         ...optionalProperty("conditionRider", conditionRider),
+        ...optionalProperty("hitPointMaximumDecrease", hitPointMaximumDecrease),
       };
       const common = {
         attackAbility: attack.attackAbility,

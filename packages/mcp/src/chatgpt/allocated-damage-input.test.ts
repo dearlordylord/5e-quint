@@ -205,6 +205,22 @@ it("publishes allocation-ordered damage groups and resolves preserved faces thro
       );
       expect(validate(unsupported).valid).toBe(false);
     }
+    // A spell damage roll modifier is an allocated roll's own choice: the
+    // schema admits it, and the runtime checks it against the hole's offer.
+    const namedModifier = {
+      ...fill,
+      spellDamageRollAbilityModifiers: [
+        { procedureRef: allocation.sourceProcedureRef, groupIndex: 0 },
+      ],
+    };
+    expect(validate(namedModifier).valid).toBe(true);
+    const notOffered = await client.callTool({
+      name: "provide_battle_input",
+      arguments: { playSessionId, fill: namedModifier },
+    });
+    expect(JSON.stringify(notOffered)).toContain(
+      "doesn't offer that ability modifier",
+    );
     const resolved = await client.callTool({
       name: "provide_battle_input",
       arguments: { playSessionId, fill },

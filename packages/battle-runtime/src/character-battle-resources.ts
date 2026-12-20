@@ -1,4 +1,4 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.activation-alternate-cost unit-feature.spell-slot-feature-use-exchange
 import {
   AbilityModifier,
   NonNegativeInteger,
@@ -15,7 +15,7 @@ import {
 import { spellAdmissionIdentity } from "./procedure-execution/spell-combining-key.ts";
 import { Brand, Match, Option, Result } from "effect";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
-// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import { zeroHitPointReplacementUnitProfile } from "@dnd/shared-algebras/zero-hit-point-replacement-algebra";
 import type {
@@ -98,6 +98,7 @@ import {
 import {
   type CharacterBattleActivationAlternateCost,
   type CharacterBattleActivationResource,
+  type CharacterBattleSpellSlotForFeatureUseExchange,
   type CharacterBattleMetamagicOptionFact,
   type CharacterBattleMetamagicState,
   type CharacterBattleResourceExecutionFacts,
@@ -119,6 +120,7 @@ export {
   type CharacterBattlePointPoolSpendIssue,
   type CharacterBattlePointPoolResourceState,
   type CharacterBattleActivationAlternateCost,
+  type CharacterBattleSpellSlotForFeatureUseExchange,
   type CharacterBattleMetamagicEffectKind,
   type CharacterBattleMetamagicOptionFact,
   type CharacterBattleMetamagicState,
@@ -465,6 +467,14 @@ export type CharacterBattleActivationAlternateCostInit = {
   readonly featureUnitId: UnitRecord["id"];
   readonly pointResourceUnitId: UnitRecord["id"];
   readonly points: ResourceCount;
+};
+/**
+ * A no-action exchange the character can make once on each of its own turns:
+ * while a limited use-count resource, named by its Unit, has no uses left,
+ * spend one Spell Slot to give the character one use of it.
+ */
+export type CharacterBattleSpellSlotForFeatureUseExchangeInit = {
+  readonly resourceUnitId: UnitRecord["id"];
 };
 export type CharacterBattleMetamagicInit = {
   readonly sorceryPointResourceUnitId: UnitRecord["id"];
@@ -1313,6 +1323,58 @@ export function characterBattleActivationAlternateCostInitIssue(input: {
     }
   }
   return null;
+}
+
+/** Why the Spell Slot exchanges don't fit the character's resources, if they don't. */
+export function characterBattleSpellSlotForFeatureUseExchangeInitIssue(input: {
+  readonly exchanges: readonly CharacterBattleSpellSlotForFeatureUseExchangeInit[];
+  readonly resources: readonly CharacterBattleResourceInit[];
+  readonly hasSpellcasting: boolean;
+}): string | null {
+  if (input.exchanges.length > 0 && !input.hasSpellcasting) {
+    return "A Spell Slot exchange requires the character's spellcasting.";
+  }
+  const restoredUnitIds = input.exchanges.map(
+    (exchange) => exchange.resourceUnitId,
+  );
+  if (new Set(restoredUnitIds).size !== restoredUnitIds.length) {
+    return "A resource's Spell Slot exchange must be named once.";
+  }
+  const limitedUseCount = (unitId: UnitRecord["id"]) => {
+    const resource = input.resources.find(
+      (candidate) => candidate.unit.id === unitId,
+    );
+    const admitted =
+      resource === undefined
+        ? null
+        : characterBattleResourceForUnitOrNull(resource.unit);
+    return admitted?.kind === "use_count" && admitted.cap.kind !== "unlimited";
+  };
+  return restoredUnitIds.every(limitedUseCount)
+    ? null
+    : "A Spell Slot exchange requires its limited use-count resource.";
+}
+
+/** The Spell Slot exchanges, with the pool references of the resources they restore. */
+export function characterBattleSpellSlotForFeatureUseExchanges(
+  exchanges:
+    | readonly CharacterBattleSpellSlotForFeatureUseExchangeInit[]
+    | undefined,
+  ownership: readonly CharacterBattleResourceOwnership[],
+):
+  | ReadonlyNonEmptyArray<CharacterBattleSpellSlotForFeatureUseExchange>
+  | undefined {
+  const admitted = (exchanges ?? []).flatMap((exchange) => {
+    const resourcePoolRef = ownership.find(
+      (candidate) =>
+        candidate.purpose.tag === "unitResource" &&
+        candidate.unit.id === exchange.resourceUnitId,
+    )?.resourcePoolRef;
+    /* v8 ignore next -- @preserve -- Admission checked the resource with characterBattleSpellSlotForFeatureUseExchangeInitIssue. */
+    if (resourcePoolRef === undefined) return [];
+    return [{ resourcePoolRef, madeInRound: null }];
+  });
+  return isReadonlyArrayNonEmpty(admitted) ? admitted : undefined;
 }
 
 /** The activation alternate costs, with their resources' pool references. */

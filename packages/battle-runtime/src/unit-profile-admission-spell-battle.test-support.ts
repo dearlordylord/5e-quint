@@ -64,6 +64,13 @@ export function spellBattle(input: {
   readonly casterSpellcastingSourceClassName?: ClassName;
   readonly cantrips?: readonly SpellRecord[];
   readonly preparedSpells?: readonly SpellRecord[];
+  /** The caster's spells from other sources than the class (a feat's). */
+  readonly casterSpellAccesses?: NonNullable<
+    Extract<
+      CharacterBattleCombatantInit["creatureInit"],
+      { readonly kind: "character" }
+    >["spellcasting"]
+  >["spellAccesses"];
   readonly casterFeaturePreparedSpells?: NonNullable<
     Extract<
       CharacterBattleCombatantInit["creatureInit"],
@@ -208,7 +215,7 @@ export function spellBattle(input: {
           cantrips: input.cantrips ?? [],
           preparedSpells: input.preparedSpells ?? [],
           featurePreparedSpells: input.casterFeaturePreparedSpells ?? [],
-          spellAccesses: [],
+          spellAccesses: input.casterSpellAccesses ?? [],
           spellbookRitualSpellAccesses: [],
           invocationSpellAccesses: [],
           spellSlots: input.spellSlots ?? [{ spellLevel: 1, count: 2 }],

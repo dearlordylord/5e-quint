@@ -539,4 +539,53 @@ describe("mechanical attack option projection", () => {
       ).toBe(true);
     }
   });
+
+  test("keeps a stat block hit's drain through strict decoding and projection", () => {
+    const { conditionRider: _conditionRider, ...onHitWithoutRider } =
+      staticStatBlockAttack.attack.onHit;
+    const drainingAttack = {
+      ...staticStatBlockAttack,
+      attack: {
+        ...staticStatBlockAttack.attack,
+        onHit: {
+          ...onHitWithoutRider,
+          hitPointMaximumDecrease: { amount: "damageTaken", floor: 0 },
+        },
+      },
+    };
+    const decoded = Schema.decodeUnknownResult(
+      SupportedAttackActionOptionSchema,
+      STRICT_OBJECT_PARSE_OPTIONS,
+    )(drainingAttack);
+    if (Result.isFailure(decoded)) throw new Error(String(decoded.failure));
+    expect(
+      Schema.encodeSync(SupportedAttackActionOptionSchema)(decoded.success),
+    ).toEqual(
+      Schema.encodeSync(SupportedAttackActionOptionSchema)(
+        decodeSupportedAttack(drainingAttack),
+      ),
+    );
+    expect(projectMechanicalAttackActionOption(decoded.success)).toMatchObject({
+      attack: {
+        onHit: { hitPointMaximumDecrease: { amount: "damageTaken", floor: 0 } },
+      },
+    });
+    expect(
+      Result.isFailure(
+        Schema.decodeUnknownResult(
+          SupportedAttackActionOptionSchema,
+          STRICT_OBJECT_PARSE_OPTIONS,
+        )({
+          ...drainingAttack,
+          attack: {
+            ...drainingAttack.attack,
+            onHit: {
+              ...drainingAttack.attack.onHit,
+              hitPointMaximumDecrease: { amount: "damageTaken", floor: 2 },
+            },
+          },
+        }),
+      ),
+    ).toBe(true);
+  });
 });

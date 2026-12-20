@@ -8,6 +8,7 @@ import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validati
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.brutal-strike
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ORDINARY_OBJECT_PROCEDURE BATTLE.DAMAGE.OBJECT_DAMAGE_TRANSITION
 
+import { isSpellEmanationTargetDamageTypeHoleId } from "./spell-emanation-target-damage.ts";
 import { Match } from "effect";
 import {
   ATTACK_OUTCOME_POINT_EVENTS,
@@ -1251,6 +1252,8 @@ function processDamageTypeChoiceFill(
   fill: Extract<BattleFill, { readonly kind: "damageTypeChoice" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
+  // A spell Emanation's extra damage type: the hit reads it from the fills.
+  if (isSpellEmanationTargetDamageTypeHoleId(fill.holeId)) return null;
   if (
     fill.holeId ===
     ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_TYPE_HOLE_ID

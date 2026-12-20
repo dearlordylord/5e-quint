@@ -2036,9 +2036,9 @@ function spellDashBonusActionEffectCount(state: BattleState): number {
       (
         effect,
       ): effect is BattleActiveEffect & {
-        readonly kind: "spellDashBonusAction";
+        readonly kind: "spellBonusActionStandardAction";
       } =>
-        effect.kind === "spellDashBonusAction" &&
+        effect.kind === "spellBonusActionStandardAction" &&
         effect.sourceCombatantId === casterId,
     ).length ?? 0
   );

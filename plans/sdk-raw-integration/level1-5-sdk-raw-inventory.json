@@ -332,24 +332,32 @@
         "evidenceTags": ["deterministic-admission-projection"],
         "profileIds": [
           "character-sheet.resource-exchange",
-          "character-sheet.class-feature-use-count-resource"
+          "character-sheet.class-feature-use-count-resource",
+          "unit-feature.spell-slot-feature-use-exchange"
         ],
-        "profileOwnerBoundaries": ["character-sheet"],
+        "profileOwnerBoundaries": [
+          "character-battle-to-battle",
+          "character-sheet"
+        ],
         "rowEvidenceOwnerBoundaries": [],
         "selectedIdentityEvidenceDisposition": {
           "owner": "character-sheet.resource-exchange",
-          "reason": "This record owns resource exchanges only. Its source-scoped runtime witnesses cover that boundary; any spell cast with a created slot owns its separate invocation behavior.",
+          "reason": "This record owns resource exchanges only. Its source-scoped runtime witnesses, on the Character Sheet and in Battle, cover that boundary; any spell cast with a created slot owns its separate invocation behavior.",
           "tag": "not-applicable"
         },
         "source": "unit-profile-owner-evidence",
         "unclassifiedProfileIds": [],
-        "unitEvidenceOwnerBoundaries": ["character-sheet"],
+        "unitEvidenceOwnerBoundaries": [
+          "character-battle-runtime",
+          "character-sheet"
+        ],
         "unitEvidenceOwnerPaths": [
+          "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts",
           "packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-sheet",
+      "proposedOwnerBoundary": "multi-owner-sdk-split",
       "rowId": "srd521:classes:level-5:class-feature-grant:druid_wild_resurgence",
       "rowKind": "class-feature-grant",
       "sdkInventoryDisposition": "sdk-scenario-needed",
@@ -371,7 +379,7 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "character-sheet.resource-exchange",
-          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state on the Character Sheet; it adds no battle action, second pool, or authored-identity dispatch.",
+          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state. Its own-turn exchange is carried onto the character's battle init as a pool reference and made by a no-action battle command; the Long Rest exchange stays on the Character Sheet. It adds no second pool or authored-identity dispatch.",
           "source": "unit-claim",
           "state": "recorded"
         },
@@ -8401,40 +8409,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["druid_wild_resurgence"],
-      "categories": ["class feature"],
-      "classNames": ["Druid"],
-      "groupId": "l15-sdk-raw-07:character-sheet-sdk:druid-wild-resurgence",
-      "lane": "character-sheet-sdk",
-      "levelBands": ["level-5"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-sheet"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"character-sheet-sdk\",\"druid_wild_resurgence\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:3600"],
-      "rowCount": 1,
-      "rowKinds": ["class-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "druid_wild_resurgence",
-          "className": "Druid",
-          "concept": "Druid Wild Resurgence",
-          "levelBand": "level-5",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-sheet",
-          "rowId": "srd521:classes:level-5:class-feature-grant:druid_wild_resurgence",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 3605,
-            "lineStart": 3600,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Druid Wild Resurgence"],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["wizard_memorize_spell"],
       "categories": ["class feature"],
       "classNames": ["Wizard"],
@@ -10612,6 +10586,40 @@
       ],
       "sampleConcepts": ["Druid spell list Wind Wall"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["druid_wild_resurgence"],
+      "categories": ["class feature"],
+      "classNames": ["Druid"],
+      "groupId": "l15-sdk-raw-07:multi-owner-feature-sdk:druid-wild-resurgence",
+      "lane": "multi-owner-feature-sdk",
+      "levelBands": ["level-5"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["multi-owner-sdk-split"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"multi-owner-feature-sdk\",\"druid_wild_resurgence\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:3600"],
+      "rowCount": 1,
+      "rowKinds": ["class-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "druid_wild_resurgence",
+          "className": "Druid",
+          "concept": "Druid Wild Resurgence",
+          "levelBand": "level-5",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "multi-owner-sdk-split",
+          "rowId": "srd521:classes:level-5:class-feature-grant:druid_wild_resurgence",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 3605,
+            "lineStart": 3600,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Druid Wild Resurgence"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-07"
     },
     {
@@ -25561,24 +25569,32 @@
         "evidenceTags": ["deterministic-admission-projection"],
         "profileIds": [
           "character-sheet.resource-exchange",
-          "character-sheet.class-feature-use-count-resource"
+          "character-sheet.class-feature-use-count-resource",
+          "unit-feature.spell-slot-feature-use-exchange"
         ],
-        "profileOwnerBoundaries": ["character-sheet"],
+        "profileOwnerBoundaries": [
+          "character-battle-to-battle",
+          "character-sheet"
+        ],
         "rowEvidenceOwnerBoundaries": [],
         "selectedIdentityEvidenceDisposition": {
           "owner": "character-sheet.resource-exchange",
-          "reason": "This record owns resource exchanges only. Its source-scoped runtime witnesses cover that boundary; any spell cast with a created slot owns its separate invocation behavior.",
+          "reason": "This record owns resource exchanges only. Its source-scoped runtime witnesses, on the Character Sheet and in Battle, cover that boundary; any spell cast with a created slot owns its separate invocation behavior.",
           "tag": "not-applicable"
         },
         "source": "unit-profile-owner-evidence",
         "unclassifiedProfileIds": [],
-        "unitEvidenceOwnerBoundaries": ["character-sheet"],
+        "unitEvidenceOwnerBoundaries": [
+          "character-battle-runtime",
+          "character-sheet"
+        ],
         "unitEvidenceOwnerPaths": [
+          "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts",
           "packages/character-sheet-runtime/src/druid-wild-resurgence.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-sheet",
+      "proposedOwnerBoundary": "multi-owner-sdk-split",
       "rowId": "srd521:classes:level-5:class-feature-grant:druid_wild_resurgence",
       "rowKind": "class-feature-grant",
       "sdkInventoryDisposition": "sdk-scenario-needed",
@@ -25600,7 +25616,7 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "character-sheet.resource-exchange",
-          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state on the Character Sheet; it adds no battle action, second pool, or authored-identity dispatch.",
+          "reason": "Wild Resurgence trades between the existing Wild Shape use-count resource and Spell Slot state. Its own-turn exchange is carried onto the character's battle init as a pool reference and made by a no-action battle command; the Long Rest exchange stays on the Character Sheet. It adds no second pool or authored-identity dispatch.",
           "source": "unit-claim",
           "state": "recorded"
         },
@@ -62126,8 +62142,9 @@
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
       "character-battle-to-battle": 52,
-      "character-sheet": 4,
+      "character-sheet": 3,
       "future-runtime-owner-before-sdk": 55,
+      "multi-owner-sdk-split": 1,
       "table-only-closure": 15
     },
     "level5CompletionRowsByOwnerBoundaryStatus": {
@@ -62144,9 +62161,10 @@
     "level5ScenarioGroupsByLane": {
       "battle-feature-sdk": 1,
       "battle-spell-sdk": 2,
-      "character-sheet-sdk": 3,
+      "character-sheet-sdk": 2,
       "explicit-closure": 12,
       "future-owner-before-sdk": 25,
+      "multi-owner-feature-sdk": 1,
       "seed-present": 48,
       "table-only-closure": 4
     },
@@ -62169,10 +62187,10 @@
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
-      "character-sheet": 10,
+      "character-sheet": 9,
       "character-sheet-spell-access": 12,
       "future-runtime-owner-before-sdk": 61,
-      "multi-owner-sdk-split": 7,
+      "multi-owner-sdk-split": 8,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
     },
@@ -62211,10 +62229,10 @@
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
-      "character-sheet-sdk": 9,
+      "character-sheet-sdk": 8,
       "explicit-closure": 60,
       "future-owner-before-sdk": 29,
-      "multi-owner-feature-sdk": 6,
+      "multi-owner-feature-sdk": 7,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
       "spell-effect-owner-review": 34,
@@ -81790,40 +81808,6 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
-      "candidateUnitIds": ["druid_wild_resurgence"],
-      "categories": ["class feature"],
-      "classNames": ["Druid"],
-      "groupId": "l15-sdk-raw-07:character-sheet-sdk:druid-wild-resurgence",
-      "lane": "character-sheet-sdk",
-      "levelBands": ["level-5"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-sheet"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"character-sheet-sdk\",\"druid_wild_resurgence\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:3600"],
-      "rowCount": 1,
-      "rowKinds": ["class-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "druid_wild_resurgence",
-          "className": "Druid",
-          "concept": "Druid Wild Resurgence",
-          "levelBand": "level-5",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-sheet",
-          "rowId": "srd521:classes:level-5:class-feature-grant:druid_wild_resurgence",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 3605,
-            "lineStart": 3600,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Druid Wild Resurgence"],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
       "candidateUnitIds": ["wizard_memorize_spell"],
       "categories": ["class feature"],
       "classNames": ["Wizard"],
@@ -84001,6 +83985,40 @@
       ],
       "sampleConcepts": ["Druid spell list Wind Wall"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
+      "candidateUnitIds": ["druid_wild_resurgence"],
+      "categories": ["class feature"],
+      "classNames": ["Druid"],
+      "groupId": "l15-sdk-raw-07:multi-owner-feature-sdk:druid-wild-resurgence",
+      "lane": "multi-owner-feature-sdk",
+      "levelBands": ["level-5"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["multi-owner-sdk-split"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"multi-owner-feature-sdk\",\"druid_wild_resurgence\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:3600"],
+      "rowCount": 1,
+      "rowKinds": ["class-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "druid_wild_resurgence",
+          "className": "Druid",
+          "concept": "Druid Wild Resurgence",
+          "levelBand": "level-5",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "multi-owner-sdk-split",
+          "rowId": "srd521:classes:level-5:class-feature-grant:druid_wild_resurgence",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 3605,
+            "lineStart": 3600,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Druid Wild Resurgence"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
       "taskId": "L15-SDK-RAW-07"
     },
     {

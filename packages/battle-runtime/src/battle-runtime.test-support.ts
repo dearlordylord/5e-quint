@@ -4402,7 +4402,7 @@ export function rolledDiceGroup(
   };
 }
 
-function admitSelectedWeaponMasteryForCharacterSeed(
+export function admitSelectedWeaponMasteryForCharacterSeed(
   attack: CharacterBattleCreatureInitWeaponAttack,
   weaponMasteries: Extract<
     CharacterBattleCombatantInit["creatureInit"],
@@ -4508,6 +4508,10 @@ export function characterSeed(input: {
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
   >["activationAlternateCosts"];
+  readonly spellSlotForFeatureUseExchanges?: Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["spellSlotForFeatureUseExchanges"];
   readonly unitFeatures?: Extract<
     CharacterBattleCombatantInit["creatureInit"],
     { readonly kind: "character" }
@@ -4751,6 +4755,12 @@ export function characterSeed(input: {
       ...(input.activationAlternateCosts === undefined
         ? {}
         : { activationAlternateCosts: input.activationAlternateCosts }),
+      ...(input.spellSlotForFeatureUseExchanges === undefined
+        ? {}
+        : {
+            spellSlotForFeatureUseExchanges:
+              input.spellSlotForFeatureUseExchanges,
+          }),
       ...(parsedDruidWildShapeAvailableForms === undefined
         ? {}
         : { druidWildShapeAvailableForms: parsedDruidWildShapeAvailableForms }),
@@ -7138,10 +7148,12 @@ export function wizardVsRogueBattle(input: {
 export function wizardSpellcasting(input?: {
   readonly cantrips?: readonly SpellRecord[];
   readonly preparedSpells?: readonly SpellRecord[];
-  readonly spellSlots?: readonly {
-    readonly spellLevel: 1 | 2 | 3 | 4 | 5;
-    readonly count: number;
-  }[];
+  readonly spellSlots?: NonNullable<
+    Extract<
+      CharacterBattleCombatantInit["creatureInit"],
+      { readonly kind: "character" }
+    >["spellcasting"]
+  >["spellSlots"];
   readonly invocationSpellAccesses?: NonNullable<
     Extract<
       CharacterBattleCombatantInit["creatureInit"],

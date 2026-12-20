@@ -205,7 +205,11 @@ export type AfterHitTimedDamageAndSaveSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
     readonly actionCost: "magicAction" | "bonusAction";
-    readonly activeEffect: SpellActiveEffectTemplate<"spellTurnStartDamageAndSave">;
+    /** The effect's facts; the casting's turn is bound when it is cast. */
+    readonly activeEffect: Omit<
+      SpellActiveEffectTemplate<"spellTurnStartDamageAndSave">,
+      "castOn"
+    >;
     readonly immediateDamage: {
       readonly expr: DiceExpr;
       readonly damageType: DamageType;
@@ -558,9 +562,10 @@ export type GrantedAreaSaveDamageActionSpellProcedureExecution =
     readonly access: LeveledSpellAccess;
     readonly actionCost: typeof GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS.actionCost;
     readonly ability: typeof GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS.ability;
+    /** The effect's facts; the casting's turn is bound when it is cast. */
     readonly activeEffect: Omit<
       SpellActiveEffectTemplate<"grantedAreaSaveDamageAction">,
-      "damageType"
+      "damageType" | "castOn"
     >;
     readonly dc: DcSource;
     readonly coneLengthFeet: MovementFeet &
@@ -583,7 +588,9 @@ export type GrantedAlternateActionCostSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
     readonly actionCost: "magicAction" | "bonusAction";
-    readonly activeEffect: SpellActiveEffectTemplate<"spellDashBonusAction">;
+    readonly activeEffect: SpellActiveEffectTemplate<"spellBonusActionStandardAction"> & {
+      readonly action: "dash";
+    };
     readonly procedure: "grantedAlternateActionCost";
     readonly resource: LeveledSpellInvocationResource;
   };
@@ -823,24 +830,13 @@ export type OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly ability: "wis";
     readonly access: LeveledSpellAccess;
-    readonly damage: {
-      readonly expr: DiceExpr;
-      readonly damageTypeChoices: readonly [
-        Extract<DamageType, "radiant">,
-        Extract<DamageType, "necrotic">,
-      ];
-    };
+    readonly damage: OriginAttachedPersistentAreaDamage;
     readonly dc: DcSource;
     readonly durationTicks: ElapsedTimeTicks;
     readonly procedure: "persistentAreaSaveDamage";
-    readonly lifecycle: {
-      readonly kind: "originAttached";
-      readonly unaffectedCreatures: "casterDesignatesAtCasting";
-      readonly speedRatio: {
-        readonly numerator: 1;
-        readonly denominator: 2;
-      };
-    };
+    readonly lifecycle: OriginAttachedPersistentAreaLifecycle;
+    /** A standard action the caster can take as a Bonus Action while the spell lasts. */
+    readonly casterBonusAction: OriginAttachedPersistentAreaCasterBonusAction;
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
     readonly targeting: {
@@ -850,6 +846,59 @@ export type OriginAttachedPersistentAreaSaveDamageSpellProcedureExecution =
     /** The spell, for "Combining Spell Effects" with its halved Speed. */
     readonly spellCombiningKey: SpellCombiningKey;
   };
+
+/**
+ * A moving Emanation's save damage: the caster picks its type at casting
+ * (Spirit Guardians), or the spell fixes it (Conjure Woodland Beings).
+ */
+export type OriginAttachedPersistentAreaDamage =
+  | {
+      readonly kind: "castingChoice";
+      readonly expr: DiceExpr;
+      readonly damageTypeChoices: readonly [
+        Extract<DamageType, "radiant">,
+        Extract<DamageType, "necrotic">,
+      ];
+    }
+  | {
+      readonly kind: "fixed";
+      readonly expr: DiceExpr;
+      readonly damageType: DamageType;
+    };
+
+/**
+ * Whether each trigger of a moving Emanation forces the creature's save, or
+ * the caster may force it ("you can force that creature to make a ... save").
+ */
+export const ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_APPLICATIONS = [
+  "forcedOnEveryTrigger",
+  "casterMayForce",
+] as const;
+
+/**
+ * How a moving Emanation treats the creatures in it: whether the caster
+ * designates creatures it leaves unaffected at casting, whether the others'
+ * Speed is halved in it, and whether its triggers force the save or let the
+ * caster force it.
+ */
+export type OriginAttachedPersistentAreaLifecycle = {
+  readonly targetVisibility?: "caster_can_see";
+  readonly kind: "originAttached";
+  readonly unaffectedCreatures: "casterDesignatesAtCasting" | "noneDesignated";
+  readonly memberSpeed:
+    | {
+        readonly kind: "ratio";
+        readonly numerator: 1;
+        readonly denominator: 2;
+      }
+    | { readonly kind: "unchanged" };
+  readonly saveApplication: (typeof ORIGIN_ATTACHED_PERSISTENT_AREA_SAVE_APPLICATIONS)[number];
+};
+
+/** The standard action, if any, a moving Emanation lets its caster take as a Bonus Action. */
+export type OriginAttachedPersistentAreaCasterBonusAction =
+  | { readonly kind: "none" }
+  | { readonly kind: "standardAction"; readonly action: "disengage" };
 
 export type FixedCostMovementReplacementSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
@@ -1609,7 +1658,11 @@ export type WeaponDamageRiderSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly access: LeveledSpellAccess;
     readonly actionCost: "magicAction" | "bonusAction";
-    readonly activeEffect: SpellActiveEffectTemplate<"spellWeaponDamageRider">;
+    /** The rider's facts; the casting's turn is bound when it is cast. */
+    readonly activeEffect: Omit<
+      SpellActiveEffectTemplate<"spellWeaponDamageRider">,
+      "castOn"
+    >;
     readonly procedure: "weaponDamageRider";
     readonly resource: LeveledSpellInvocationResource;
   };
@@ -1687,7 +1740,9 @@ export type SpawnedCompanionLifecycleExecutionFacts = {
  * saving throws, Disadvantage on attack rolls against it, and a saving throw
  * that an attacker of the listed creature types makes when it hits the member
  * with a melee attack roll, on a failure having the condition until the end
- * of its next turn (Holy Aura).
+ * of its next turn (Holy Aura); and extra damage, of a type the caster picks
+ * for each attack, when the caster hits the member with an attack (Conjure
+ * Minor Elementals).
  */
 export type SpellEmanationAuraMemberGrant =
   | { readonly kind: "resistedDamageType"; readonly damageType: DamageType }
@@ -1706,6 +1761,13 @@ export type SpellEmanationAuraMemberGrant =
       ];
       readonly ability: Ability;
       readonly failedSaveCondition: Condition;
+    }
+  | {
+      readonly kind: "originAttackHitDamage";
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageTypeChoices: readonly [DamageType, ...DamageType[]];
+      };
     };
 
 /**

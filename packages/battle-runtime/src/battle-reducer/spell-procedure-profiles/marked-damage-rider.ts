@@ -1,3 +1,4 @@
+import type { BattleTurnAnchor } from "../../active-effect/types.ts";
 import { attackOutcomeTriggerFiresForEveryAttack } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import { attackOutcomeTriggerForAuthoredTrigger } from "../../procedure-admission/attack-outcome-trigger.ts";
 import type { AdmittedSpellFacts } from "./profile.ts";
@@ -145,6 +146,7 @@ import {
   spellProcedureExecutionSchema,
 } from "./profile.ts";
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
+import { currentTurnAnchor } from "../spell-casting-turn.ts";
 
 type MarkedDamageRiderInvocation = Extract<
   SupportedSpellInvocation,
@@ -1875,6 +1877,28 @@ function markedDamageRiderTransferIsAvailable(
   });
 }
 
+/**
+ * The casting a mark's rider belongs to: a new casting on this turn, or the
+ * transferred mark's own, which keeps its casting turn.
+ */
+function markedDamageRiderCasting(
+  state: BattleState,
+  invocation: BattleExecutableSpellInvocation<MarkedDamageRiderInvocation>,
+): {
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly castOn: BattleTurnAnchor;
+} {
+  return invocation.action === "transfer"
+    ? {
+        sourceProcedureRef: invocation.activeEffect.sourceProcedureRef,
+        castOn: invocation.activeEffect.castOn,
+      }
+    : {
+        sourceProcedureRef: invocation.sourceProcedureRef,
+        castOn: currentTurnAnchor(state),
+      };
+}
+
 function applyMarkedDamageRiderSpellEffect(
   state: BattleState,
   actorId: CombatantId,
@@ -1909,10 +1933,7 @@ function applyMarkedDamageRiderSpellEffect(
   const activeEffect = {
     kind: "spellMarkedDamageRider" as const,
     effectRef: occurrence.effectRef,
-    sourceProcedureRef:
-      invocation.action === "transfer"
-        ? invocation.activeEffect.sourceProcedureRef
-        : invocation.sourceProcedureRef,
+    ...markedDamageRiderCasting(state, invocation),
     sourceCombatantId: actorId,
     targetCombatantId: targetId,
     transfer,

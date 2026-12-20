@@ -335,6 +335,12 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
         expiresAt,
       );
     }),
+    Match.when(
+      { kind: "decrease_hit_point_maximum_by_damage_taken" },
+      (drain) => {
+        expect(Object.keys(drain)).toEqual(["kind"]);
+      },
+    ),
     Match.exhaustive,
   );
 }

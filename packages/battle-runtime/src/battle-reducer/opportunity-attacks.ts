@@ -1,4 +1,7 @@
 import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
+import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
+import { hitDamageDecisions } from "./hit-damage-type-decisions.ts";
+import { SINGLE_ATTACK_KEY } from "./spell-emanation-target-damage.ts";
 import * as Result from "effect/Result";
 import { Match } from "effect";
 import {
@@ -12,7 +15,7 @@ import { thrownWeaponLandingIssue } from "./thrown-weapon-attack.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze spell.invocation-conjure-minor-elementals-emanation-aura
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-ray-of-enfeeblement-damage-penalty
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike
@@ -61,7 +64,6 @@ import {
 import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 import {
-  activeMarkedDamageRiders,
   activeSpellWeaponDamageRiders,
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
@@ -112,6 +114,7 @@ import {
 } from "./attack-spatial.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { stateWithAttackSpellDamageRollAbilityModifierUses } from "./attack-spell-damage-roll-ability-modifier.ts";
 import { parseAttackRollRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import {
   attackOutcomeFactsForAttack,
@@ -139,6 +142,7 @@ import type {
   BattleShovePushOutcome,
   BattleState,
   BattleTargetSpatialFact,
+  SpellTargetDamageRider,
   WeaponDamageDiceRollChoiceFill,
 } from "../battle-state-execution.ts";
 import {
@@ -871,26 +875,18 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     attack,
     targetSpatialFacts: afterRollInput.context.targetSpatialFacts,
   });
-  const frenzyDamageType = frenzyDamageTypeDecision({
-    state: attackRolledState,
-    attackerId: subject.reactorId,
+  const decisions = hitDamageDecisions({
+    resolution: input,
     attack,
-    target: CREATURE_ATTACK_TARGET,
+    attackerId: subject.reactorId,
+    targetId: subject.targetId,
+    selectedFrenzyDamageType: fillSet.frenzyDamageTypeChoice?.value,
     grantedBy: attackGrantForHostSubject(input.subject),
-    hitWithAttackRoll: hit,
-    selectedDamageType: fillSet.frenzyDamageTypeChoice?.value,
+    hit,
+    attackRolledState,
+    attackKey: SINGLE_ATTACK_KEY,
   });
-  if (frenzyDamageType.tag === "decisionRequired") {
-    return needsHolesResult(attackRolledState, input.subject, [
-      frenzyDamageType.hole,
-    ]);
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (frenzyDamageType.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", frenzyDamageType.message);
-  }
-  /* v8 ignore stop -- @preserve */
+  if (decisions.tag === "result") return decisions.result;
   const hitFacts = reactionAttackHitFacts({
     state: attackRolledState,
     subject,
@@ -899,14 +895,15 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     effectiveAttackRoll,
     hit,
     hiddenBeforeAttack,
-    frenzyDamageType,
+    frenzyDamageType: decisions.frenzyDamageType,
+    spellTargetDamageRiders: decisions.spellTargetDamageRiders,
   });
   const {
     eligibleDamageRiders,
     eligibleDamageDiceChoiceUnitIds,
     eligibleDamageDieFloorChoiceUnitIds,
     spellWeaponDamageRiders,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   } = hitFacts;
   if (hit && input.handledInterruptTrigger !== "attackHit") {
     const reactionWindow = maybeOpenInterruptWindow(
@@ -934,7 +931,7 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
           effectiveAttackRoll,
           eligibleDamageRiders,
           spellWeaponDamageRiders,
-          spellMarkedDamageRiders,
+          spellTargetDamageRiders,
         ),
         continuation: {
           kind: "replay",
@@ -962,7 +959,7 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     eligibleDamageDiceChoiceUnitIds,
     eligibleDamageDieFloorChoiceUnitIds,
     spellWeaponDamageRiders,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
     hiddenBeforeAttack,
   });
 }
@@ -978,12 +975,12 @@ type ReactionAttackHitFacts = {
   readonly spellWeaponDamageRiders: ReturnType<
     typeof activeSpellWeaponDamageRiders
   >;
-  readonly spellMarkedDamageRiders: ReturnType<typeof activeMarkedDamageRiders>;
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
 };
 
 type ReactionAttackHitRiderFacts = Pick<
   ReactionAttackHitFacts,
-  "eligibleDamageRiders" | "spellWeaponDamageRiders" | "spellMarkedDamageRiders"
+  "eligibleDamageRiders" | "spellWeaponDamageRiders" | "spellTargetDamageRiders"
 >;
 
 function reactionAttackHitRiderFacts(input: {
@@ -996,6 +993,7 @@ function reactionAttackHitRiderFacts(input: {
     ReturnType<typeof frenzyDamageTypeDecision>,
     { readonly tag: "decisionRequired" | "invalid" }
   >;
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
 }): ReactionAttackHitRiderFacts {
   return {
     eligibleDamageRiders: input.hit
@@ -1019,12 +1017,7 @@ function reactionAttackHitRiderFacts(input: {
           attackGrantForHostSubject(input.subject),
         )
       : [],
-    spellMarkedDamageRiders: input.hit
-      ? activeMarkedDamageRiders(
-          input.state.combatants.get(input.subject.reactorId),
-          input.subject.targetId,
-        )
-      : [],
+    spellTargetDamageRiders: input.spellTargetDamageRiders,
   };
 }
 
@@ -1040,12 +1033,13 @@ function reactionAttackHitFacts(input: {
     ReturnType<typeof frenzyDamageTypeDecision>,
     { readonly tag: "decisionRequired" | "invalid" }
   >;
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
 }): ReactionAttackHitFacts {
   const riderFacts = reactionAttackHitRiderFacts(input);
   const {
     eligibleDamageRiders,
     spellWeaponDamageRiders,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   } = riderFacts;
   const eligibleDamageDiceChoiceUnitIds = input.hit
     ? eligibleWeaponDamageDiceRollChoiceProcedureRefs(
@@ -1069,7 +1063,7 @@ function reactionAttackHitFacts(input: {
     eligibleDamageDiceChoiceUnitIds,
     eligibleDamageDieFloorChoiceUnitIds,
     spellWeaponDamageRiders,
-    spellMarkedDamageRiders,
+    spellTargetDamageRiders,
   };
 }
 
@@ -1093,7 +1087,7 @@ type ReactionAttackDamagePathInput = {
   readonly spellWeaponDamageRiders: ReturnType<
     typeof activeSpellWeaponDamageRiders
   >;
-  readonly spellMarkedDamageRiders: ReturnType<typeof activeMarkedDamageRiders>;
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
   /** Whether the attacker was hidden before the attack, for Cunning Strike. */
   readonly hiddenBeforeAttack: BattleHiddenState | null;
 };
@@ -1319,7 +1313,7 @@ function resolveReactionAttackHitDamagePath(
   // weapon's fixed damage, as on the main attack path.
   const fixedDamageAmount =
     input.hitDamageRiders.length > 0 ||
-    input.spellMarkedDamageRiders.length > 0 ||
+    input.spellTargetDamageRiders.length > 0 ||
     input.spellWeaponDamageRiders.length > 0
       ? null
       : fixedAttackDamageAmount(
@@ -1440,7 +1434,7 @@ function resolveReactionAttackMissingDamage(
       input.effectiveAttackRoll,
       input.hitDamageRiders,
       input.spellWeaponDamageRiders,
-      input.spellMarkedDamageRiders,
+      input.spellTargetDamageRiders,
       ongoingFeatureDamageModifier(
         attackRolledState,
         attackRolledState.combatants.get(context.input.subject.reactorId),
@@ -1448,6 +1442,7 @@ function resolveReactionAttackMissingDamage(
       ),
       input.hitWeaponDamageDiceRollChoices,
       input.eligibleDamageDieFloorChoiceUnitIds,
+      { tag: "offered", state: attackRolledState },
     ),
   ]);
 }
@@ -1470,7 +1465,7 @@ function resolveReactionAttackRolledDamage(
     input.effectiveAttackRoll,
     input.hitDamageRiders,
     input.spellWeaponDamageRiders,
-    input.spellMarkedDamageRiders,
+    input.spellTargetDamageRiders,
     ongoingFeatureDamageModifier(
       attackRolledState,
       attackRolledState.combatants.get(context.input.subject.reactorId),
@@ -1478,6 +1473,7 @@ function resolveReactionAttackRolledDamage(
     ),
     input.hitWeaponDamageDiceRollChoices,
     input.eligibleDamageDieFloorChoiceUnitIds,
+    { tag: "offered", state: attackRolledState },
   );
   if (Result.isFailure(damageValidation)) {
     return invalidResult(
@@ -1500,7 +1496,7 @@ function resolveReactionAttackRolledDamage(
     input.effectiveAttackRoll,
     input.hitDamageRiders,
     input.spellWeaponDamageRiders,
-    input.spellMarkedDamageRiders,
+    input.spellTargetDamageRiders,
   );
   const expectedSourcePenaltyHole =
     sourceDamageRollPenaltyRollHoleForDamageRoll(
@@ -1547,7 +1543,12 @@ function resolveReactionAttackRolledDamage(
     resolutionInput,
     fillSet,
     targetSpatialFacts: context.targetSpatialFacts,
-    preConsumptionState: attackRolledState,
+    // The casting of each spell roll the damage took a modifier on uses it.
+    preConsumptionState: stateWithAttackSpellDamageRollAbilityModifierUses(
+      attackRolledState,
+      damageValidation.success.components,
+      input.damageRoll,
+    ),
     attacker: input.context.reactor,
     target: input.target,
     attack: input.attack,
@@ -1823,6 +1824,7 @@ function resolveReactionAttackDamageTransaction(input: {
     targetId: subject.targetId,
     damageAmount: reducedDamageAmount,
     deathFailuresAtZeroHp: critical ? 2 : 1,
+    hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
     damageDisposition: fillSet.damageDisposition,
     ...pathDamageApplication,
     concentrationSavingThrow: primaryConcentrationSavingThrow,

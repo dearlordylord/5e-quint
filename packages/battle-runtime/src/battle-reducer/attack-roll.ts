@@ -1,6 +1,11 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_VEX
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
+import {
+  type AttackSpellDamageRollAbilityModifierOffer,
+  attackSpellDamageRollAbilityModifierOptions,
+} from "./attack-spell-damage-roll-ability-modifier.ts";
+import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
 import { Match } from "effect";
 import type { FollowUpAttackProcedure } from "./triggered-use-stage.ts";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
@@ -93,7 +98,7 @@ import {
   type BattleState,
   type BattleTargetSpatialFact,
   type SpellAttackDamageComponent,
-  type SpellMarkedDamageRider,
+  type SpellTargetDamageRider,
   type SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
 import {
@@ -178,6 +183,7 @@ import {
 import {
   attackActionBonusWithPassiveFeatureBonus,
   attackActionOptionName,
+  attackDamageComponents,
   attackRollMissToHitReplacementHolePayloadForAttacker,
   attackOutcomeFactsForAttack,
   CREATURE_ATTACK_TARGET,
@@ -1166,10 +1172,12 @@ export type FollowUpAttackDamageRequest = {
   readonly attackRoll: BattleAttackRollResult;
   readonly attackDamageRiders: readonly AttackDamageRider[];
   readonly spellWeaponDamageRiders: readonly SpellAttackDamageComponent[];
-  readonly spellMarkedDamageRiders: readonly SpellMarkedDamageRider[];
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
   /** The ongoing features' bonus to the damage, such as Rage Damage. */
   readonly ongoingDamageModifier: number;
   readonly damageDieFloorChoiceProcedureRefs: readonly BattleProcedureExecutionRef[];
+  /** Whether the roll offers the casters' modifiers on its spell rolls. */
+  readonly spellDamageRollAbilityModifierOffer: AttackSpellDamageRollAbilityModifierOffer;
 };
 
 /** The damage roll hole of Cleave's or Horde Breaker's attack. */
@@ -1184,41 +1192,60 @@ export function followUpAttackDamageHole(
     attackRoll,
     request.attackDamageRiders,
     request.spellWeaponDamageRiders,
-    request.spellMarkedDamageRiders,
+    request.spellTargetDamageRiders,
     request.ongoingDamageModifier,
   );
   const damageDieFloorProcedureRefs = attackDamageDieFloorChoiceProcedureRefs(
     request.damageDieFloorChoiceProcedureRefs,
   );
-  return {
-    kind: "rolledDice",
-    ...followUpAttackDamageHoleIdentity(procedure),
-    label: `${followUpAttackName(procedure)} damage (${expression})`,
-    attack: unboundAttackActionOption(attack),
-    critical,
-    damageDice: attackDamageDiceRequest({
-      attack,
+  const spellDamageRollAbilityModifiers =
+    attackSpellDamageRollAbilityModifierOptions(
+      request.spellDamageRollAbilityModifierOffer,
+      attackDamageComponents(
+        attack,
+        critical,
+        attackRoll,
+        request.attackDamageRiders,
+        request.spellWeaponDamageRiders,
+        request.spellTargetDamageRiders,
+      ),
+    );
+  return withSpellDamageRollAbilityModifierOptions<BattleDamageRollHole>(
+    {
+      kind: "rolledDice",
+      ...followUpAttackDamageHoleIdentity(procedure),
+      label: `${followUpAttackName(procedure)} damage (${expression})`,
+      attack: unboundAttackActionOption(attack),
       critical,
-      attackRoll,
-      attackDamageRiders: request.attackDamageRiders,
-      spellWeaponDamageRiders: request.spellWeaponDamageRiders,
-      spellMarkedDamageRiders: request.spellMarkedDamageRiders,
-    }),
-    ...nonEmptyArrayProperty("attackDamageRiders", request.attackDamageRiders),
-    ...nonEmptyArrayProperty(
-      "spellWeaponDamageRiders",
-      request.spellWeaponDamageRiders,
-    ),
-    ...nonEmptyArrayProperty(
-      "spellMarkedDamageRiders",
-      request.spellMarkedDamageRiders,
-    ),
-    ...(damageDieFloorProcedureRefs === null
-      ? {}
-      : {
-          attackDamageDieFloorChoiceProcedureRefs: damageDieFloorProcedureRefs,
-        }),
-  };
+      damageDice: attackDamageDiceRequest({
+        attack,
+        critical,
+        attackRoll,
+        attackDamageRiders: request.attackDamageRiders,
+        spellWeaponDamageRiders: request.spellWeaponDamageRiders,
+        spellTargetDamageRiders: request.spellTargetDamageRiders,
+      }),
+      ...nonEmptyArrayProperty(
+        "attackDamageRiders",
+        request.attackDamageRiders,
+      ),
+      ...nonEmptyArrayProperty(
+        "spellWeaponDamageRiders",
+        request.spellWeaponDamageRiders,
+      ),
+      ...nonEmptyArrayProperty(
+        "spellTargetDamageRiders",
+        request.spellTargetDamageRiders,
+      ),
+      ...(damageDieFloorProcedureRefs === null
+        ? {}
+        : {
+            attackDamageDieFloorChoiceProcedureRefs:
+              damageDieFloorProcedureRefs,
+          }),
+    },
+    spellDamageRollAbilityModifiers,
+  );
 }
 
 /** The name a follow-up attack's holes are labelled with. */

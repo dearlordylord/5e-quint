@@ -44,6 +44,7 @@ const ref = {
 };
 const definition = {
   level: 1,
+  school: "evocation",
   range: { kind: "self" },
   duration: { kind: "instantaneous" },
   components: {

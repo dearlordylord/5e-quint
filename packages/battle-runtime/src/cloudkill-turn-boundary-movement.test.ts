@@ -535,6 +535,7 @@ function withSourceStartTurnDamage(
         dc: { kind: "caster_spell_save_dc" },
         successEnds: "spell",
       },
+      castOn: { actorId: sourceCombatantId, round: Round(1) },
       expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
     },
   });

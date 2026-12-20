@@ -1,4 +1,5 @@
-// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura spell.invocation-holy-aura-emanation-aura
+// KERNEL-COVERAGE: runtime-owner BATTLE.HIT_POINTS.MAXIMUM_DECREASE
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura spell.invocation-holy-aura-emanation-aura spell.invocation-conjure-minor-elementals-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
@@ -26,6 +27,7 @@ import type { Condition, DamageType } from "@dnd/shared/types";
 import type { CreatureType } from "@dnd/shared/game-facts";
 import type { MovementFeet, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { combatantConditionsApartFromAuras } from "../active-effect/condition-ledger.ts";
+import type { BattleTurnAnchor } from "../active-effect/types.ts";
 import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import type {
   BattleActiveEffect,
@@ -86,6 +88,8 @@ export type BattleEmanationAuraSource =
       readonly kind: "spellArea";
       readonly origin: SpellEmanationAuraOriginRole;
       readonly unaffectedCreatureIds: readonly CombatantId[];
+      /** The turn the spell was cast on. */
+      readonly castOn: BattleTurnAnchor;
     };
 
 /**
@@ -184,6 +188,8 @@ function slowingSpellEmanationAuraOf(
   if (effect.lifecycle !== "originAttached") return [];
   const bound = boundPersistentAreaSaveDamageEffect(creature, effect);
   if (bound?.kind !== "originAttached") return [];
+  const memberSpeed = bound.facts.lifecycle.memberSpeed;
+  if (memberSpeed.kind === "unchanged") return [];
   return [
     {
       originId: creature.combatantId,
@@ -192,14 +198,13 @@ function slowingSpellEmanationAuraOf(
         kind: "spellArea" as const,
         origin: "unaffected" as const,
         unaffectedCreatureIds: bound.effect.unaffectedCreatureIds,
+        castOn: bound.effect.castOn,
       },
       radiusFeet: bound.facts.targeting.radiusFeet,
       memberGrants: [
         {
           kind: "movementCostMultiplier" as const,
-          multiplier:
-            bound.facts.lifecycle.speedRatio.denominator /
-            bound.facts.lifecycle.speedRatio.numerator,
+          multiplier: memberSpeed.denominator / memberSpeed.numerator,
           spellCombiningKey: bound.facts.spellCombiningKey,
         },
       ],
@@ -231,6 +236,7 @@ function grantingSpellEmanationAuraOf(
         kind: "spellArea",
         origin: facts.originRole,
         unaffectedCreatureIds: [],
+        castOn: effect.castOn,
       },
       radiusFeet: facts.targeting.radiusFeet,
       memberGrants: [first, ...rest],
@@ -446,10 +452,15 @@ function isSpellAuraGrant<Kind extends SpellEmanationAuraMemberGrant["kind"]>(
 }
 
 /** A spell aura's grant of one kind, with the aura that gives it. */
-type SpellAuraGrantOccurrence<
+export type SpellAuraGrantOccurrence<
   Kind extends SpellEmanationAuraMemberGrant["kind"],
 > = {
   readonly aura: BattleEmanationAuraOccurrence;
+  /** The spell's Emanation the grant comes from. */
+  readonly source: Extract<
+    BattleEmanationAuraSource,
+    { readonly kind: "spellArea" }
+  >;
   readonly grant: SpellAuraGrant<Kind>;
 };
 
@@ -465,11 +476,14 @@ function spellAuraGrantOccurrencesBenefiting<
 ): readonly SpellAuraGrantOccurrence<Kind>[] {
   return emanationAurasBenefiting(state, creatureId)
     .filter((aura) => emanationAuraIsActive(state, aura) && reaches(aura))
-    .flatMap((aura) =>
-      aura.memberGrants
-        .filter((grant) => isSpellAuraGrant(grant, kind))
-        .map((grant) => ({ aura, grant })),
-    );
+    .flatMap((aura) => {
+      const source = aura.source;
+      return source.kind === "spellArea"
+        ? aura.memberGrants
+            .filter((grant) => isSpellAuraGrant(grant, kind))
+            .map((grant) => ({ aura, source, grant }))
+        : [];
+    });
 }
 
 // The spell grants of this kind the creature gains from the active auras it
@@ -491,6 +505,26 @@ function spellAuraGrantsBenefiting<
 }
 
 /**
+ * The extra damage the attacker's spells add to its hit on the creature: each
+ * active Emanation of a spell the attacker cast that the creature benefits
+ * from and that makes its caster's hits on its members deal more, with that
+ * aura. RAW: spells.md, "Conjure Minor Elementals": "any attack you make
+ * deals an extra 2d8 damage when you hit a creature in the Emanation".
+ */
+export function emanationAuraOriginAttackHitDamage(
+  state: EmanationAuraBattle,
+  attackerId: CombatantId,
+  creatureId: CombatantId,
+): readonly SpellAuraGrantOccurrence<"originAttackHitDamage">[] {
+  return spellAuraGrantOccurrencesBenefiting(
+    state,
+    creatureId,
+    "originAttackHitDamage",
+    (aura) => aura.originId === attackerId,
+  );
+}
+
+/**
  * Whether an active spell aura the creature benefits from gives it Resistance
  * to the damage type. RAW: spells.md, "Aura of Life": "While in the aura, you
  * and your allies have Resistance to Necrotic damage".
@@ -506,6 +540,25 @@ export function emanationAuraResistsDamageType(
     "resistedDamageType",
     () => true,
   ).some((grant) => grant.damageType === damageType);
+}
+
+/**
+ * Whether an active spell aura the creature benefits from keeps its Hit Point
+ * maximum from being reduced. RAW: spells.md, "Aura of Life": "While in the
+ * aura, you and your allies ... your Hit Point maximums can't be reduced."
+ */
+export function emanationAuraProtectsHitPointMaximum(
+  state: EmanationAuraBattle,
+  creatureId: CombatantId,
+): boolean {
+  return (
+    spellAuraGrantsBenefiting(
+      state,
+      creatureId,
+      "hitPointMaximumProtection",
+      () => true,
+    ).length > 0
+  );
 }
 
 /**

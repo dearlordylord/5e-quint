@@ -87,7 +87,6 @@ import {
   webUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import { EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE } from "./battle-reducer/spell-reroll-issues.ts";
-import { SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
 import type { BattleFill } from "./battle-state-execution.ts";
 import type { BattleProcedureExecutionRef } from "./identity.ts";
 import { Index } from "@dnd/shared/types";
@@ -352,6 +351,7 @@ describe("L12G deterministic Moonbeam admission", () => {
       effectRef: beam.effectRef,
       sourceProcedureRef: beam.sourceProcedureRef,
       sourceCombatantId: beam.sourceCombatantId,
+      castOn: beam.castOn,
       areaId: beam.areaId,
       expiresAt: beam.expiresAt,
     } as const satisfies BattleActiveEffect;
@@ -645,9 +645,9 @@ describe("L12G deterministic Moonbeam admission", () => {
     });
   });
 
-  // Elemental Affinity adds its modifier when the spell is cast, not to a
-  // lasting spell's damage on a later turn.
-  test("end-turn damage rejects a spell damage roll ability modifier", () => {
+  // The end-turn roll offers only the caster's features' modifiers
+  // (ASSUMPTIONS.md A95); this caster has none, so a named one is refused.
+  test("end-turn damage rejects a spell damage roll ability modifier it doesn't offer", () => {
     expect(
       moonbeamEndTurnDamageWithFeatureChoice((procedureRef) => ({
         spellDamageRollAbilityModifiers: [
@@ -656,8 +656,7 @@ describe("L12G deterministic Moonbeam admission", () => {
       })),
     ).toMatchObject({
       tag: "invalid",
-      message:
-        SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
+      message: "The spell damage roll doesn't offer that ability modifier.",
     });
   });
 

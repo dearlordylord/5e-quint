@@ -2,6 +2,7 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-aura-of-life-emanation-aura
 // UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-holy-aura-emanation-aura
+// UNIT-PROFILE-COVERAGE: qnt-owner spell.invocation-conjure-minor-elementals-emanation-aura
 
 // RAW trace:
 // - .references/srd-5.2.1/spells.md, "Aura of Life": "An aura radiates from
@@ -16,6 +17,11 @@
 //   an Undead hits an affected creature with a melee attack roll, the
 //   attacker must succeed on a Constitution saving throw or have the Blinded
 //   condition until the end of its next turn."
+// - .references/srd-5.2.1/spells.md, "Conjure Minor Elementals": "any attack
+//   you make deals an extra 2d8 damage when you hit a creature in the
+//   Emanation. This damage is Acid, Cold, Fire, or Lightning (your choice
+//   when you make the attack)." Using a Higher-Level Spell Slot: "The damage
+//   increases by 1d8 for each spell slot level above 4."
 // - .references/srd-5.2.1/rules-glossary.md, "Emanation [Area of Effect]":
 //   the Emanation moves with its origin, which isn't in its area unless its
 //   creator decides otherwise; "you and your allies" puts the caster in it.
@@ -33,7 +39,9 @@
 // starts its turn there, Advantage on saving throws, Disadvantage on attack
 // rolls against a member by an attacker that isn't one (A101), the saving
 // throw an attacker of a named creature type makes after hitting a member
-// with a melee attack roll, and castings of one spell not combining. Where creatures are is the table's.
+// with a melee attack roll, the extra dice of a damage type its caster picks
+// that the caster's hit on a member deals, and castings of one spell not
+// combining. Where creatures are is the table's.
 
 module spellEmanationAura {
   type AuraCreatureId = int
@@ -57,6 +65,10 @@ module spellEmanationAura {
     // The creature types of the attackers that save after a melee hit on a
     // member.
     meleeHitSaveAttackerTypes: Set[AuraCreatureType],
+    // The extra d8s the caster's hit on a member deals (0 for none), of one
+    // of these damage types, the caster's pick.
+    originHitDamageDice: int,
+    originHitDamageTypes: Set[AuraDamageType],
     // The creatures the table reports in the aura.
     members: Set[AuraCreatureId],
   }
@@ -64,6 +76,11 @@ module spellEmanationAura {
   type AuraMembersResult =
     | AuraMembersRejected
     | AuraMembersSettled(SpellAura)
+
+  type OriginHitDamage =
+    | NoOriginHitDamage
+    | OriginHitDamageRejected
+    | OriginHitDamageDice(int)
 
   // A new casting's aura: the table hasn't reported anyone in it yet.
   pure def castAura(
@@ -80,6 +97,8 @@ module spellEmanationAura {
     savingThrowAdvantage: false,
     attackDisadvantageAgainst: false,
     meleeHitSaveAttackerTypes: Set(),
+    originHitDamageDice: 0,
+    originHitDamageTypes: Set(),
     members: Set(),
   }
 
@@ -99,6 +118,35 @@ module spellEmanationAura {
     savingThrowAdvantage: true,
     attackDisadvantageAgainst: true,
     meleeHitSaveAttackerTypes: meleeHitSaveAttackerTypes,
+    originHitDamageDice: 0,
+    originHitDamageTypes: Set(),
+    members: Set(),
+  }
+
+  // The dice a slot-scaled amount rolls: one more for each slot level above
+  // the spell's.
+  pure def slotScaledDice(baseDice: int, spellLevel: int, slotLevel: int): int =
+    baseDice + slotLevel - spellLevel
+
+  // A new casting's aura that makes its caster's hits on the creatures in it
+  // deal extra dice: the Emanation's origin isn't in it unless the table
+  // reports it, and nobody is in it until the table reports.
+  pure def castOriginHitDamageAura(
+    originId: AuraCreatureId,
+    spell: AuraSpellId,
+    dice: int,
+    damageTypes: Set[AuraDamageType],
+  ): SpellAura = {
+    originId: originId,
+    spell: spell,
+    casterChosen: true,
+    resistedDamageTypes: Set(),
+    turnStartHitPoints: 0,
+    savingThrowAdvantage: false,
+    attackDisadvantageAgainst: false,
+    meleeHitSaveAttackerTypes: Set(),
+    originHitDamageDice: dice,
+    originHitDamageTypes: damageTypes,
     members: Set(),
   }
 
@@ -147,4 +195,16 @@ module spellEmanationAura {
   pure def meleeHitSaves(auras: Set[SpellAura], attackerType: AuraCreatureType, target: AuraCreatureId): Set[AuraSpellId] =
     auras.filter(aura => inAura(aura, target) and aura.meleeHitSaveAttackerTypes.contains(attackerType))
       .map(aura => aura.spell)
+
+  // The extra dice the attacker's hit on the target deals from the auras the
+  // attacker cast that the target is in, of the damage type the attacker
+  // picks; a type an aura doesn't offer is refused. A miss deals none, so
+  // the caller asks only at a hit.
+  pure def originHitDamage(auras: Set[SpellAura], attacker: AuraCreatureId, target: AuraCreatureId, damageType: AuraDamageType): OriginHitDamage = {
+    val reaching = auras.filter(aura =>
+      aura.originId == attacker and aura.originHitDamageDice > 0 and inAura(aura, target))
+    if (reaching == Set()) NoOriginHitDamage
+    else if (reaching.exists(aura => not(aura.originHitDamageTypes.contains(damageType)))) OriginHitDamageRejected
+    else OriginHitDamageDice(reaching.fold(0, (total, aura) => total + aura.originHitDamageDice))
+  }
 }

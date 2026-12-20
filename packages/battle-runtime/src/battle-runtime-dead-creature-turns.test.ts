@@ -243,6 +243,7 @@ describe("dead creatures' turns", () => {
           effect: {
             kind: "spellTurnEndDamage",
             damage: { expr: { dice: 1, dieSize: 6 }, damageType: "fire" },
+            castOn: { actorId: allyId, round: Round(1) },
             expiresAt: {
               kind: "endOfTurn",
               combatantId: fighterId,
@@ -313,6 +314,7 @@ describe("dead creatures' turns", () => {
         effect: {
           kind: "spellTurnEndDamage",
           damage: { expr: { dice: 1, dieSize: 6 }, damageType: "fire" },
+          castOn: { actorId: goblinId, round: Round(1) },
           expiresAt: {
             kind: "endOfTurn",
             combatantId: goblinId,
@@ -337,6 +339,7 @@ describe("dead creatures' turns", () => {
             dc: { kind: "fixed", dc: difficultyClass(12) },
             successEnds: "spell",
           },
+          castOn: { actorId: goblinId, round: Round(1) },
           expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
         },
       });
@@ -355,6 +358,7 @@ describe("dead creatures' turns", () => {
             dc: { kind: "fixed", dc: difficultyClass(12) },
             successEnds: "spell",
           },
+          castOn: { actorId: goblinId, round: Round(1) },
           expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
         },
       });

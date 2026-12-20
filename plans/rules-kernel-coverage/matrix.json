@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 228,
-    "covered": 212,
+    "total": 230,
+    "covered": 214,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 183,
+      "battle": 185,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 212,
+      "covered": 214,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 235,
+    "total": 236,
     "bySubject": {
       "battle-hole-family": 117,
       "battle-fill-kind": 73,
-      "battle-subject-kind": 45
+      "battle-subject-kind": 46
     },
     "byClassification": {
-      "semantic-frontier": 174,
+      "semantic-frontier": 175,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 61,
       "unsupported-dead-branch": 0
@@ -75,6 +75,7 @@
         }
       ],
       "profiles": [
+        "spell.invocation-conjure-woodland-beings-moving-emanation",
         "spell.invocation-expeditious-retreat-dash",
         "spell.invocation-forced-reaction-movement",
         "spell.invocation-grease-ground-hazard",
@@ -8378,7 +8379,10 @@
           "ownerPath": "packages/character-battle-runtime/src/spirit-guardians-sdk-handoff.test.ts"
         }
       ],
-      "profiles": ["spell.invocation-spirit-guardians-moving-emanation"],
+      "profiles": [
+        "spell.invocation-conjure-woodland-beings-moving-emanation",
+        "spell.invocation-spirit-guardians-moving-emanation"
+      ],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
       ],
@@ -8419,6 +8423,7 @@
       ],
       "profiles": [
         "spell.invocation-aura-of-life-emanation-aura",
+        "spell.invocation-conjure-minor-elementals-emanation-aura",
         "spell.invocation-holy-aura-emanation-aura"
       ],
       "qntOwners": [
@@ -8447,6 +8452,58 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell aura gives the creatures the table reports in its Emanation, and its caster when the spell includes it, the spell's grants until Concentration ends: Resistance to a damage type, Hit Points regained by an ally that starts its turn there with 0 Hit Points, Advantage on saving throws, and Disadvantage on attack rolls against a member by an attacker that isn't one, and a saving throw for an attacker of a named creature type that hits a member with a melee attack roll, castings of one spell not combining"
+    },
+    {
+      "id": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-harm.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-failed-save-hit-point-maximum-decrease"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
+        "packages/battle-runtime/src/battle-reducer/hit-point-maximum.ts",
+        "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/playing-the-game.md#Hit Point Maximum of 0",
+        ".references/srd-5.2.1/spells.md#Harm",
+        ".references/srd-5.2.1/spells.md#Aura of Life"
+      ],
+      "title": "A drain reduces the creature's Hit Point maximum by the damage it took, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
+    },
+    {
+      "id": "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
+      "kind": "resource-sequencing",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.spell-slot-feature-use-exchange"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+      ],
+      "reason": "The QNT owner admits the exchange only on the character's own turn, not yet made that turn, with no uses of the feature left and an unexpended Spell Slot of the chosen level; it gives one use, expends the slot and marks the turn. Battle keeps the round of the character's turn it last made each exchange in, refuses other creatures' turns through the current-actor check, and offers one exchange for each Spell Slot level with an unexpended slot.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-slot-feature-use-exchange.ts",
+        "packages/battle-runtime/src/character-battle-resources.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/classes.md#Level 5: Wild Resurgence"
+      ],
+      "title": "A feature lets a character, once on each of its own turns and with no action, expend a Spell Slot to give itself one use of a feature that has no uses left"
     }
   ],
   "battleHoleFrontier": [
@@ -10846,6 +10903,18 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
+        "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"
+      ],
+      "followUpTaskIds": [],
+      "id": "runtimeSpellSlotForFeatureUseExchange",
+      "reason": "The admitted runtime command names the use-count resource's pool and the Spell Slot level. The owning transition expends the slot, gives one use and marks the character's turn, with no fills.",
+      "subject": "battle-subject-kind",
+      "subjectKind": "runtimeSpellSlotForFeatureUseExchange"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
         "BATTLE.ITEM.HELD_CHARGE_HEALING",
         "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"
       ],
@@ -12102,12 +12171,31 @@
       "profileId": "spell.invocation-spirit-guardians-moving-emanation"
     },
     {
+      "obligationIds": [
+        "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
+        "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND"
+      ],
+      "profileId": "spell.invocation-conjure-woodland-beings-moving-emanation"
+    },
+    {
       "obligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
       "profileId": "spell.invocation-aura-of-life-emanation-aura"
     },
     {
       "obligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
       "profileId": "spell.invocation-holy-aura-emanation-aura"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"],
+      "profileId": "spell.invocation-conjure-minor-elementals-emanation-aura"
+    },
+    {
+      "obligationIds": ["BATTLE.HIT_POINTS.MAXIMUM_DECREASE"],
+      "profileId": "spell.invocation-failed-save-hit-point-maximum-decrease"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"],
+      "profileId": "unit-feature.spell-slot-feature-use-exchange"
     }
   ],
   "qntOwnerRoles": [
@@ -16635,6 +16723,30 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models a drain's Hit Point maximum reduction by the damage taken, its floor, Hit Points kept within the new maximum, death at maximum 0 and an aura's protection.",
+      "obligationIds": ["BATTLE.HIT_POINTS.MAXIMUM_DECREASE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for Harm's failed-save drain, Hit Points dropping to the new maximum, the floor of 1, death at maximum 0, Aura of Life's protection and drains adding up.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt is the covered obligation QNT owner for the once-per-own-turn no-action exchange of a Spell Slot for one use of a feature with no uses left, without importing authored Unit catalog rows.",
+      "obligationIds": ["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable focused examples for the Spell Slot for feature use exchange core.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18331,6 +18443,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-maximum-examples.qnt",
       "role": "proof-only"
     },
@@ -18748,6 +18870,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-expenditure.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -25858,6 +25990,50 @@
         "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "comparison",
+        "if-expression",
+        "int",
+        "let-binding",
+        "pure-def",
+        "record"
+      ],
+      "obligationId": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/hit-point-maximum-decrease.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "all-block",
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pure-def",
+        "record",
+        "record-update"
+      ],
+      "obligationId": "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26118,6 +26294,8 @@
     "spell.invocation-condition-immunity-turn-start-temporary-hit-points",
     "spell.invocation-condition-removal-protection",
     "spell.invocation-condition-save",
+    "spell.invocation-conjure-minor-elementals-emanation-aura",
+    "spell.invocation-conjure-woodland-beings-moving-emanation",
     "spell.invocation-creature-size-change",
     "spell.invocation-damage-reduction",
     "spell.invocation-damage-save-or-attack",
@@ -26128,6 +26306,7 @@
     "spell.invocation-dragons-breath-granted-action",
     "spell.invocation-dragons-breath-initial",
     "spell.invocation-expeditious-retreat-dash",
+    "spell.invocation-failed-save-hit-point-maximum-decrease",
     "spell.invocation-feather-fall-mitigation",
     "spell.invocation-flaming-sphere-hazard-ram",
     "spell.invocation-fog-cloud-obscurement",
@@ -26311,6 +26490,7 @@
     "unit-feature.self-restoration-end-turn",
     "unit-feature.spell-concentration-damage-protection",
     "unit-feature.spell-damage-roll-ability-modifier",
+    "unit-feature.spell-slot-feature-use-exchange",
     "unit-feature.spell-slot-healing-caster-recovery",
     "unit-feature.spell-slot-healing-modifier",
     "unit-feature.stunning-strike",

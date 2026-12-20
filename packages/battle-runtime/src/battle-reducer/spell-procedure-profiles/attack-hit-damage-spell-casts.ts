@@ -6,6 +6,7 @@
 // execution half of their profiles, kept apart from the profiles' admission
 // of authored Surface mechanics so the attack that casts them reaches only
 // execution code.
+import { currentTurnAnchor } from "../spell-casting-turn.ts";
 import { spendActivationResource } from "@dnd/shared-algebras/action-economy-algebra";
 import { Match, Result } from "effect";
 import type {
@@ -19,6 +20,7 @@ import type {
   BattleResourcePoolExecutionRef,
   CombatantId,
 } from "../../identity.ts";
+import type { BattleTurnAnchor } from "../../active-effect/types.ts";
 import { replaceTargetActiveEffect } from "../active-effect-replacement.ts";
 import { castAfterHitSlotSpell } from "../after-hit-spell-resolution.ts";
 import { battleCreatureType } from "../domain-helpers.ts";
@@ -100,6 +102,12 @@ function spendAfterHitSpellCastResources(
   });
 }
 
+/** Who cast a spell at the hit, on which turn. */
+export type AttackHitDamageSpellCasting = {
+  readonly casterId: CombatantId;
+  readonly castOn: BattleTurnAnchor;
+};
+
 /**
  * The damage Divine Smite adds to the attack whose hit cast it ("The target
  * takes an extra 2d8 Radiant damage from the attack. The damage increases by
@@ -107,7 +115,7 @@ function spendAfterHitSpellCastResources(
  */
 export function afterHitDamageSpellDamage(
   invocation: AfterHitDamageExecution,
-  casterId: CombatantId,
+  casting: AttackHitDamageSpellCasting,
   target: BattleCreatureState,
 ): AttackSpellDamageAddition {
   const targetCreatureType = battleCreatureType(target);
@@ -120,7 +128,8 @@ export function afterHitDamageSpellDamage(
     kind: "attackSpellDamageAddition",
     sourceProcedure: "afterHitDamage",
     sourceProcedureRef: invocation.sourceProcedureRef,
-    sourceCombatantId: casterId,
+    sourceCombatantId: casting.casterId,
+    castOn: casting.castOn,
     damage: {
       expr: {
         ...invocation.damage.expr,
@@ -178,6 +187,7 @@ function applyAfterHitTimedDamageAndSaveSpellEffect(
     {
       ...invocation.activeEffect,
       sourceProcedureRef: invocation.sourceProcedureRef,
+      castOn: currentTurnAnchor(state),
     },
   );
 }
@@ -207,13 +217,14 @@ export function resolveAfterHitTimedDamageAndSave(
 /** The damage Searing Smite adds to the attack whose hit cast it ("As you hit the target, it takes an extra 1d6 Fire damage from the attack"). */
 export function afterHitTimedDamageAndSaveSpellDamage(
   invocation: AfterHitTimedDamageAndSaveExecution,
-  casterId: CombatantId,
+  casting: AttackHitDamageSpellCasting,
 ): AttackSpellDamageAddition {
   return {
     kind: "attackSpellDamageAddition",
     sourceProcedure: "afterHitTimedDamageAndSave",
     sourceProcedureRef: invocation.sourceProcedureRef,
-    sourceCombatantId: casterId,
+    sourceCombatantId: casting.casterId,
+    castOn: casting.castOn,
     damage: {
       expr: invocation.immediateDamage.expr,
       damageType: invocation.immediateDamage.damageType,
@@ -265,13 +276,14 @@ export function resolveAfterHitDamageAndIllumination(
 /** The damage Shining Smite adds to the attack whose hit cast it ("The target hit by the strike takes an extra 2d6 Radiant damage from the attack"). */
 export function afterHitDamageAndIlluminationSpellDamage(
   invocation: AfterHitDamageAndIlluminationExecution,
-  casterId: CombatantId,
+  casting: AttackHitDamageSpellCasting,
 ): AttackSpellDamageAddition {
   return {
     kind: "attackSpellDamageAddition",
     sourceProcedure: "afterHitDamageAndIllumination",
     sourceProcedureRef: invocation.sourceProcedureRef,
-    sourceCombatantId: casterId,
+    sourceCombatantId: casting.casterId,
+    castOn: casting.castOn,
     damage: {
       expr: invocation.damage.expr,
       damageType: invocation.damage.damageType,

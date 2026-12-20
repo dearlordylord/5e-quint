@@ -85,6 +85,8 @@ export function creatureSizeChangeAttackDamageComponent(
   return {
     sourceProcedureRef: effect.sourceProcedureRef,
     sourceCombatantId: effect.sourceCombatantId,
+    // The spell changes the attack's own damage; it deals no damage itself.
+    castOn: null,
     damage: {
       expr: {
         dice: CREATURE_SIZE_CHANGE_DAMAGE_DICE,

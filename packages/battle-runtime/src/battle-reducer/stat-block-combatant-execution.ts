@@ -4,7 +4,7 @@ import {
   initiativeEntries,
   insertAtOrderIndex,
 } from "@dnd/shared-algebras/initiative-algebra";
-import { movementFeet, type Hp } from "@dnd/shared/types";
+import { Hp, movementFeet } from "@dnd/shared/types";
 import { Match, Result } from "effect";
 
 import {
@@ -86,6 +86,7 @@ export function addBattleStatBlockCombatant(input: {
     initiative: combatant.initiative,
     hp: combatant.currentHp,
     maxHp,
+    hitPointMaximumReduction: Hp(0),
     tempHp: combatant.tempHp,
     standaloneConditions: EMPTY_CONDITION_STATE,
     positiveHpUnconscious: null,

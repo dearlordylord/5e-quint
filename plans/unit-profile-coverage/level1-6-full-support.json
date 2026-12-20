@@ -4979,7 +4979,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "The object-target spell attack owner opens a damage roll hole but doesn't offer the modifier, and it rejects a fill that names one, until it offers it through the shared resolution helper.; Those owners reject a fill that names a spell damage roll ability modifier until each one offers it through the shared resolution helper.; Following the ruling that only the cast's damage rolls qualify, later-turn rolls such as Moonbeam's end-of-turn damage reject the modifier.; Reaction spell damage resolves through reaction owners that don't yet offer the modifier.",
+      "reason": "A Glyph of Warding is inscribed outside the battle and its completed-inscription witness names neither the spell procedure nor the class Spellcasting it was cast through, so the battle can't read the spell facts a feature's filter needs; the other owners roll damage for a casting on its casting turn or later and each needs to read and record the casting's one use. Until they do, their rolls offer no modifier and reject a fill that names one.",
       "selectedIdentity": {
         "owner": "unit-feature.spell-damage-roll-ability-modifier",
         "reason": "Elemental Affinity is a class feature acquisition choice whose option is retained on the build. Deterministic battle tests decode the authored SRD Unit record and admit its chosen option's Resistance and damage roll modifier through the generic passive Resistance and spell damage roll modifier owners; the feature has no activation or invocation of its own to replay.",
@@ -6431,13 +6431,13 @@
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 133,
-      "numerator": 121,
+      "denominator": 134,
+      "numerator": 122,
       "percent": "91%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 133,
-      "numerator": 133,
+      "denominator": 134,
+      "numerator": 134,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -11966,6 +11966,22 @@
             "qntOwners": [
               "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
               "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "A feature lets a character, once on each of its own turns and with no action, expend a Spell Slot to give itself one use of a feature that has no uses left"
+              }
+            ],
+            "profileId": "unit-feature.spell-slot-feature-use-exchange",
+            "profileKind": "resource",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
             ]
           }
         ],

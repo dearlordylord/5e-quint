@@ -580,6 +580,10 @@ function runtimeCommandSubjectKind(
       ),
       byCommand("changeWeaponGrip", () => "runtimeWeaponGrip" as const),
       byCommand(
+        "exchangeSpellSlotForFeatureUse",
+        () => "runtimeSpellSlotForFeatureUseExchange" as const,
+      ),
+      byCommand(
         "consumeHeldHealingPotion",
         () => "runtimeCommandConsumeHeldHealingPotion" as const,
       ),
