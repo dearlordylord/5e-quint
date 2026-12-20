@@ -138,6 +138,27 @@ describe("Conjure Woodland Beings sight goes through the shared decision", () =>
       /only locates this Emanation's save target with Tremorsense/,
     );
     expectRefused(tremorsense, NEAR, CANNOT_SEE);
+    // No spatial facts could let Tremorsense alone see: refused at once
+    // rather than asking the table for facts.
+    expectRefused(tremorsense, undefined, CANNOT_SEE);
+    expectRefused(
+      { targetInvisible: true, senses: [["tremorsense", 30]] },
+      undefined,
+      CANNOT_SEE,
+    );
+  });
+
+  test("a species trait's Darkvision reaches the decision", () => {
+    const dark = { ...NEAR, illumination: "darkness" } as const;
+    expectSaveOffered(
+      { senses: [["darkvision", 60]], sensesFromSpecies: true },
+      dark,
+    );
+    expectRefused(
+      { senses: [["darkvision", 60]], sensesFromSpecies: true },
+      { ...dark, distanceFeet: movementFeet(65) },
+      CANNOT_SEE,
+    );
   });
 
   test("See Invisibility and Faerie Fire keep working, per observer", () => {

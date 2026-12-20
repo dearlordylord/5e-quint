@@ -32,8 +32,14 @@ import {
   findCharacterClassLevel,
   type CharacterBattleClassLevel,
 } from "./character-class-level.ts";
-import type { BattleUnitSupportSource } from "./unit-feature-support.ts";
-import { combatantSkillModifier } from "./battle-reducer/druid-wild-shape.ts";
+import {
+  battleUnitPassiveGrants,
+  type BattleUnitSupportSource,
+} from "./unit-feature-support.ts";
+import {
+  activeDruidWildShapeForm,
+  combatantSkillModifier,
+} from "./battle-reducer/druid-wild-shape.ts";
 
 export type BattleCreatureSpecialSense = CreatureSense & {
   readonly qualifier?: "unimpeded_by_magical_darkness";
@@ -157,11 +163,17 @@ function combatantSpecialSenses(
     return stateSenses;
   }
   const classLevels = combatant.origin.classLevels;
+  // Wild Shape sets species traits aside and keeps class features (SRD
+  // 5.2.1 classes.md, Wild Shape, "Game Statistics").
+  const speciesTraitsSetAside =
+    activeDruidWildShapeForm(state, combatant) !== null;
   const featureSenses =
     context.characters
       .get(combatant.combatantId)
       ?.unitPresentationSources.flatMap(({ unit }) =>
-        passiveFeatureSenses(unit, classLevels),
+        speciesTraitsSetAside && unit.kind === "species_trait"
+          ? []
+          : passiveFeatureSenses(unit, classLevels),
       ) ?? [];
   return [...stateSenses, ...featureSenses];
 }
@@ -177,20 +189,33 @@ function classFeatureAcquired(
   return classLevel !== undefined && classLevel >= unit.acquiredAtLevel;
 }
 
+/** A passive Unit whose own condition or suppressor limits it grants no sense. */
+function passiveUnitIsLimited(
+  unit: Extract<
+    BattleUnitSupportSource,
+    { readonly kind: "class_feature" | "species_trait" }
+  >,
+): boolean {
+  return (
+    unit.mechanics.family === "passive" &&
+    (unit.mechanics.condition !== undefined ||
+      unit.mechanics.suppressedBy !== undefined)
+  );
+}
+
 function passiveFeatureSenses(
   unit: BattleUnitSupportSource,
   classLevels: readonly CharacterBattleClassLevel[],
 ): readonly BattleCreatureSpecialSense[] {
   if (
     (unit.kind !== "class_feature" && unit.kind !== "species_trait") ||
-    unit.mechanics.family !== "passive" ||
-    unit.mechanics.condition !== undefined ||
-    unit.mechanics.suppressedBy !== undefined ||
+    (unit.kind === "class_feature" && !("className" in unit)) ||
+    passiveUnitIsLimited(unit) ||
     !classFeatureAcquired(unit, classLevels)
   ) {
     return [];
   }
-  return unit.mechanics.grants.flatMap((grant) =>
+  return battleUnitPassiveGrants(unit).flatMap((grant) =>
     grant.kind === "grant_sense" && grant.rangeFeet > 0
       ? [{ kind: grant.sense, rangeFeet: grant.rangeFeet }]
       : [],

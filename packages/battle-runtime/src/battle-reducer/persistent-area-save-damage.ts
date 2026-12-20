@@ -79,6 +79,8 @@ import { combatantStateSenses } from "./observer-senses.ts";
 import {
   gatherObserverSightFacts,
   resolveObserverLocation,
+  resolveObserverSight,
+  type ObserverSightDecision,
   type ObserverLocationDecision,
   type ObserverSightSpatialFacts,
 } from "./observer-sight.ts";
@@ -844,9 +846,28 @@ function persistentAreaCasterSightOfTarget(
       (caster === undefined ? [] : combatantStateSenses(state, caster)),
     spatial: sightFacts,
   });
-  return facts === undefined
-    ? { tag: "notLocated" }
+  if (facts === undefined) return { tag: "notLocated" };
+  // Without spatial facts, ask for them only when they could let the caster
+  // see the target: Tremorsense alone never would.
+  return sightFacts === undefined
+    ? observerSightAsLocation(resolveObserverSight(facts))
     : resolveObserverLocation(facts);
+}
+
+function observerSightAsLocation(
+  sight: ObserverSightDecision,
+): ObserverLocationDecision {
+  return Match.value(sight).pipe(
+    Match.when({ tag: "sees" }, ({ means }) => ({
+      tag: "bySight" as const,
+      means,
+    })),
+    Match.when({ tag: "needsSpatialFacts" }, () => ({
+      tag: "needsSpatialFacts" as const,
+    })),
+    Match.when({ tag: "doesNotSee" }, () => ({ tag: "notLocated" as const })),
+    Match.exhaustive,
+  );
 }
 
 const CASTER_SIGHT_REFUSALS = {

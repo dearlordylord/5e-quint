@@ -65,6 +65,21 @@ function senseFeature(sense: Sense, rangeFeet: number): UnitRecord {
   } satisfies UnitRecord;
 }
 
+/** An Orc-like species trait granting the sense, for the species route. */
+function senseTrait(sense: Sense, rangeFeet: number): UnitRecord {
+  return {
+    kind: "species_trait",
+    id: unitId(`synthetic_species_${sense}`),
+    name: `Synthetic Species ${sense}`,
+    provenance: { kind: "synthetic-test", section: "Synthetic test fixture" },
+    species: "orc",
+    mechanics: {
+      family: "passive",
+      grants: [{ kind: "grant_sense", sense, rangeFeet }],
+    },
+  } satisfies UnitRecord;
+}
+
 function woodlandBeingsRecord(): SpellRecord {
   const unit = decodeUnitRecordSync(conjureWoodlandBeingsInput);
   if (unit.kind !== "spell") throw new Error("Expected a spell record.");
@@ -73,6 +88,8 @@ function woodlandBeingsRecord(): SpellRecord {
 
 export type CasterSightScenario = {
   readonly senses?: readonly (readonly [Sense, number])[];
+  /** Grant the senses as species traits instead of class features. */
+  readonly sensesFromSpecies?: boolean;
   readonly casterBlinded?: boolean;
   readonly targetInvisible?: boolean;
   readonly casterSeesInvisible?: boolean;
@@ -123,7 +140,10 @@ export function castSession(
     casterConditions: scenario.casterBlinded === true ? ["blinded"] : [],
     targetConditions: scenario.targetInvisible === true ? ["invisible"] : [],
     casterUnitRefs: (scenario.senses ?? []).map(([sense, range]) => ({
-      unit: senseFeature(sense, range),
+      unit:
+        scenario.sensesFromSpecies === true
+          ? senseTrait(sense, range)
+          : senseFeature(sense, range),
       supportProfiles: [],
     })),
   });
