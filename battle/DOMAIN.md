@@ -17,7 +17,12 @@ The following original acceptance remains unqualified:
   specific range/visibility prerequisites. Nesting, innermost completion,
   reaction ownership and the four timing relationships retain
   [R2–R10](REQUIREMENTS.md#r2-reactions--general-rules).
-- Spatial inputs retain reach, threat-set and visibility relationships.
+- Spatial inputs retain reach, threat sets and the facts needed to resolve the
+  [Visibility Relation](../UBIQUITOUS_LANGUAGE.md#vision-and-light). The caller
+  supplies relevant observations such as distance, cover, sight lines,
+  illumination and obscurement for the observer and target at the time of the
+  trigger. The battle rules use those facts and creature state without
+  inferring positions.
   Reach exits offer eligible Opportunity Attacks before movement completes;
   Help attack proximity is evaluated at the action. The Table decides whether
   verbal or physical assistance for a check is possible. See
