@@ -1,6 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ROLL_MODE_COLLECTOR
+// KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE BATTLE.ATTACK.PRONE_ATTACKER_ROLL_MODE BATTLE.ATTACK.CONDITION_ROLL_MODE BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.grappler
 import {
@@ -155,6 +156,10 @@ export type AttackRollModeContext = {
   readonly ranged: RangedAttackRollCircumstances;
   readonly attackerSeesWithBlindsight?: true;
   readonly targetSeesWithBlindsight?: true;
+  /** The attacker's Truesight reaches the target, so its Invisibility fails. */
+  readonly attackerSeesInvisibleWithTruesight?: true;
+  /** The target's Truesight reaches the attacker, so its Invisibility fails. */
+  readonly targetSeesInvisibleWithTruesight?: true;
 };
 
 type CollectorFacts = AttackRollModeContext & {
@@ -221,6 +226,7 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
           facts.state,
           facts.attacker,
           facts.target.kind === "creature" ? facts.target.creature : undefined,
+          facts.targetSeesInvisibleWithTruesight === true,
         ),
     ),
   hiddenTarget: (facts) =>
@@ -231,6 +237,7 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
             facts.state,
             target,
             facts.attacker,
+            facts.attackerSeesInvisibleWithTruesight === true,
           ),
       ),
     ),
@@ -529,12 +536,14 @@ function combatantHasHiddenOrInvisibleAttackRollBenefit(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
   observer: BattleCreatureState | undefined,
+  observerTruesightReaches: boolean,
 ): boolean {
   return (
     combatant !== undefined &&
     !combatantInvisibleBenefitDenied(combatant) &&
     (combatant.hidden !== null ||
       (hasCondition(combatantConditions(state, combatant), "invisible") &&
+        !observerTruesightReaches &&
         !combatantHasSeeInvisibleAndEtherealEffect(observer)))
   );
 }
@@ -635,11 +644,18 @@ function attackerCanSeeTarget(facts: CollectorFacts): boolean | undefined {
   return (
     facts.attacker !== undefined &&
     !attackerCannotSeeTarget(facts) &&
-    combatantCanSee(
+    (combatantCanSee(
       facts.state,
       facts.attacker.combatantId,
       facts.target.creature.combatantId,
-    )
+    ) ||
+      (facts.attackerSeesInvisibleWithTruesight === true &&
+        !combatantHasHiddenOrInvisibleAttackRollBenefit(
+          facts.state,
+          facts.target.creature,
+          facts.attacker,
+          true,
+        )))
   );
 }
 

@@ -1224,6 +1224,7 @@ what affected the creature's old body, the drain included.
 [Drain](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
 [Sheet maximum](packages/character-sheet-runtime/src/hit-points.ts) ·
 [Reincarnate](packages/character-sheet-runtime/src/restoration-death-spells.ts).
+
 ## A103: A character makes Wild Resurgence's Spell Slot exchange only while it can act
 
 **Assumption:** In battle, Wild Resurgence's exchange (a Spell Slot for one
@@ -1243,3 +1244,36 @@ needs no action. The model reads the exchange as a choice the character makes
 while active on its turn, the same reading as A65's change of grip.
 
 [Exchange](packages/battle-runtime/src/battle-reducer/spell-slot-feature-use-exchange.ts).
+
+## A106: Sight is one decision; the table gives the geometry it turns on
+
+**Assumption:** Whether a creature sees another is one shared decision. It reads
+the observer's conditions (Blinded), effects (See Invisibility), the target's
+Invisible condition and hiding (and what takes their benefit away, such as
+Faerie Fire), the observer's senses, and the table's spatial facts when it
+gives them: distance, cover, whether a sight line runs to the target, the light
+there and any magical Darkness or Heavily Obscured area. Blindsight sees
+within range short of Total Cover, Blinded or not. Truesight sees an Invisible
+target and through normal and magical Darkness within range, but only through
+working eyes, so a Blinded observer gains nothing from it. Darkvision raises
+the light one step within range. Tremorsense places a creature touching the
+same surface but never counts as seeing it. Truesight doesn't find a creature
+that is hidden, which stays a matter for the Hide rules. With no spatial facts
+the decision rests on conditions and effects alone, as before; where only a
+special sense could decide, the answer is that the facts are missing, never a
+sighting. Attack rolls keep their own contributions: Truesight within range
+takes away an Invisible creature's attack benefit against that observer, as
+See Invisibility and Blindsight already did.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
+"Blindsight", "Truesight", "Darkvision", "Tremorsense" ("isn't a form of
+sight" is the glossary's point: it pinpoints, it doesn't see), "Blinded",
+"Invisible" and "Heavily Obscured". `spells.md`, "Conjure Woodland Beings":
+"a creature you can see". The runtime owns no positions, so range, cover and
+light come from the table; the rules don't say how a table measures them.
+Whether Truesight reveals a hidden creature is not settled by the glossary,
+which speaks of Invisible creatures.
+
+[Decision](packages/battle-runtime/src/battle-reducer/observer-sight.ts) ·
+[Conjure Woodland Beings](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Attack rolls](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).

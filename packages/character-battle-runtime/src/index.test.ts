@@ -7906,7 +7906,11 @@ describe("Character Sheet battle handoff", () => {
             combatant,
             session.context,
           ).specialSenses,
-        ).toEqual(admitted ? [{ kind: "blindsight", rangeFeet: 30 }] : []);
+        ).toEqual([
+          ...(admitted ? [{ kind: "blindsight", rangeFeet: 30 }] : []),
+          // The Orc species trait grants Darkvision 120 at every level.
+          { kind: "darkvision", rangeFeet: 120 },
+        ]);
         expect(
           combatantCanSeeWithBlindsight({
             session,

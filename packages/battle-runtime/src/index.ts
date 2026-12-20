@@ -357,12 +357,24 @@ export {
 export {
   combatantCanSeeWithBlindsight,
   combatantPerceptionCommunicationProjection,
+  combatantSightOfTarget,
   type BattleCharacterSpeechProjection,
   type BattleCreatureCommunicationProjection,
   type BattleCreaturePerceptionCommunicationProjection,
   type BattleCreatureSpecialSense,
   type BattleStatBlockCommunicationText,
 } from "./creature-perception-communication.ts";
+export {
+  resolveObserverLocation,
+  resolveObserverSight,
+  type BattleObserverSense,
+  type BattleObserverSenses,
+  type ObserverLocationDecision,
+  type ObserverSightDecision,
+  type ObserverSightFacts,
+  type ObserverSightMeans,
+  type ObserverSightSpatialFacts,
+} from "./battle-reducer/observer-sight.ts";
 
 export {
   BATTLE_INTERRUPT_TRIGGERS,

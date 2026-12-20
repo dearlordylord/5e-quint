@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 229,
-    "covered": 213,
+    "total": 230,
+    "covered": 214,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 184,
+      "battle": 185,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 213,
+      "covered": 214,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8475,6 +8475,42 @@
         ".references/srd-5.2.1/classes.md#Level 5: Wild Resurgence"
       ],
       "title": "A feature lets a character, once on each of its own turns and with no action, expend a Spell Slot to give itself one use of a feature that has no uses left"
+    },
+    {
+      "id": "BATTLE.PERCEPTION.OBSERVER_SIGHT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/caster-sight.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/conjure-woodland-beings-caster-sight.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/observer-sight.qnt",
+        "packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/observer-sight.ts",
+        "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/rules-glossary.md#Blindsight",
+        ".references/srd-5.2.1/rules-glossary.md#Truesight",
+        ".references/srd-5.2.1/rules-glossary.md#Darkvision",
+        ".references/srd-5.2.1/rules-glossary.md#Tremorsense",
+        ".references/srd-5.2.1/spells.md#Conjure Woodland Beings"
+      ],
+      "title": "One observer-to-target sight decision: Blindsight within range short of Total Cover, Truesight against Invisibility and Darkness only through working eyes, Darkvision's light step, Tremorsense locating without sight, and missing table geometry never becoming a sighting; Conjure Woodland Beings' save trigger and attack rolls read it"
     }
   ],
   "battleHoleFrontier": [
@@ -16693,6 +16729,24 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models the shared observer sight decision: Blindsight, Truesight, Darkvision, Tremorsense as location only, conditions, See Invisibility, and the table's spatial facts.",
+      "obligationIds": ["BATTLE.PERCEPTION.OBSERVER_SIGHT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/observer-sight.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for state-only sight, missing geometry, Blindsight, Truesight, Darkness and Tremorsense.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/observer-sight-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Random Conjure Woodland Beings save triggers over senses, conditions, effects and spatial facts, checked against the shared sight model.",
+      "obligationIds": ["BATTLE.PERCEPTION.OBSERVER_SIGHT"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-caster-sight.mbt.qnt",
+      "role": "mbt-fixture"
     }
   ],
   "qntRegistry": [
@@ -18510,6 +18564,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/object-interaction-cost-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/observer-sight-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/observer-sight.qnt",
       "role": "semantic-core"
     },
     {
@@ -25936,6 +26000,29 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "let-binding",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.PERCEPTION.OBSERVER_SIGHT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/observer-sight-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/observer-sight.qnt"
       ],
       "status": "generation-subset-clean"
     }

@@ -68,8 +68,16 @@ import {
 
 import {
   damageAmount as toDamageAmount,
+  type CoverType,
+  type MovementFeet,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { combatantConditions } from "./combatant-conditions.ts";
+import {
+  blindsightPerceivesAt,
+  truesightSeesInvisibleAt,
+} from "./observer-sight.ts";
 
 import {
   attackActionOptionForSubject,
@@ -2395,6 +2403,16 @@ function resolveSelectedAttackBeforeDamage<
         input,
         target.combatantId,
         targetAdmission,
+      ),
+      attackerSeesInvisibleWithTruesight: attackObserverTruesightSeesInvisible(
+        input,
+        attackerId,
+        targetAdmission.distanceFeet,
+      ),
+      targetSeesInvisibleWithTruesight: attackObserverTruesightSeesInvisible(
+        input,
+        target.combatantId,
+        targetAdmission.distanceFeet,
       ),
     },
   );
@@ -7612,11 +7630,34 @@ function attackTargetUsesBlindsight(
 function attackObserverUsesBlindsight(
   input: AttackProcedureResolutionInput,
   observerId: CombatantId,
-  spatial: Parameters<
-    NonNullable<AttackProcedureResolutionInput["battleBlindsight"]>
-  >[2],
+  spatial: { readonly cover: CoverType; readonly distanceFeet: MovementFeet },
 ): boolean {
-  return input.battleBlindsight?.(input.state, observerId, spatial) ?? false;
+  return blindsightPerceivesAt(
+    input.battleObserverSenses?.(input.state, observerId) ?? [],
+    spatial,
+  );
+}
+
+/** Whether the observer's Truesight reaches an Invisible creature this far off. */
+function attackObserverTruesightSeesInvisible(
+  input: AttackProcedureResolutionInput,
+  observerId: CombatantId,
+  distanceFeet: MovementFeet,
+): boolean {
+  const observer = input.state.combatants.get(observerId);
+  return (
+    observer !== undefined &&
+    truesightSeesInvisibleAt(
+      {
+        observerBlinded: hasCondition(
+          combatantConditions(input.state, observer),
+          "blinded",
+        ),
+        senses: input.battleObserverSenses?.(input.state, observerId) ?? [],
+      },
+      distanceFeet,
+    )
+  );
 }
 
 function attackRollModeAfterBrutalStrike(

@@ -13,10 +13,16 @@ import type {
 import type { CreatureSense } from "@dnd/surface/surface/types";
 import type { StatBlockCommunication } from "@dnd/surface/surface/types";
 
-import type {
-  BattleBlindsight,
-  BattleCreatureState,
-} from "./battle-state-execution.ts";
+import type { BattleCreatureState } from "./battle-state-execution.ts";
+import { combatantStateSenses } from "./battle-reducer/observer-senses.ts";
+import {
+  blindsightPerceivesAt,
+  gatherObserverSightFacts,
+  resolveObserverLocation,
+  type BattleObserverSenses,
+  type ObserverLocationDecision,
+  type ObserverSightSpatialFacts,
+} from "./battle-reducer/observer-sight.ts";
 import type {
   BattleRuntimeContext,
   BattleRuntimeSession,
@@ -27,10 +33,7 @@ import {
   type CharacterBattleClassLevel,
 } from "./character-class-level.ts";
 import type { BattleUnitSupportSource } from "./unit-feature-support.ts";
-import {
-  activeDruidWildShapeForm,
-  combatantSkillModifier,
-} from "./battle-reducer/druid-wild-shape.ts";
+import { combatantSkillModifier } from "./battle-reducer/druid-wild-shape.ts";
 
 export type BattleCreatureSpecialSense = CreatureSense & {
   readonly qualifier?: "unimpeded_by_magical_darkness";
@@ -98,26 +101,49 @@ export function combatantCanSeeWithBlindsight(input: {
   readonly distanceFeet: MovementFeet;
   readonly cover: CoverType;
 }): boolean {
-  return battleBlindsightForContext(input.session.context)(
-    input.session.state,
-    input.observerId,
+  return blindsightPerceivesAt(
+    battleObserverSensesForContext(input.session.context)(
+      input.session.state,
+      input.observerId,
+    ),
     input,
   );
 }
 
-export function battleBlindsightForContext(
+/**
+ * Whether one combatant sees another in the session, from their conditions,
+ * effects and senses, and the table's spatial facts when it has them.
+ */
+export function combatantSightOfTarget(input: {
+  readonly session: BattleRuntimeSession;
+  readonly observerId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly spatial?: ObserverSightSpatialFacts;
+}): ObserverLocationDecision {
+  const { state } = input.session;
+  const facts = gatherObserverSightFacts({
+    state,
+    observer: state.combatants.get(input.observerId),
+    target: state.combatants.get(input.targetId),
+    senses: battleObserverSensesForContext(input.session.context)(
+      state,
+      input.observerId,
+    ),
+    spatial: input.spatial,
+  });
+  return facts === undefined
+    ? { tag: "notLocated" }
+    : resolveObserverLocation(facts);
+}
+
+export function battleObserverSensesForContext(
   context: BattleRuntimeContext,
-): BattleBlindsight {
-  return (state, observerId, { cover, distanceFeet }) => {
+): BattleObserverSenses {
+  return (state, observerId) => {
     const observer = state.combatants.get(observerId);
-    return (
-      observer !== undefined &&
-      cover !== "total" &&
-      combatantSpecialSenses(state, observer, context).some(
-        (sense) =>
-          sense.kind === "blindsight" && distanceFeet <= sense.rangeFeet,
-      )
-    );
+    return observer === undefined
+      ? []
+      : combatantSpecialSenses(state, observer, context);
   };
 }
 
@@ -126,35 +152,42 @@ function combatantSpecialSenses(
   combatant: BattleCreatureState,
   context: BattleRuntimeContext,
 ): readonly BattleCreatureSpecialSense[] {
+  const stateSenses = combatantStateSenses(state, combatant);
   if (combatant.origin.kind === "statBlock") {
-    return combatant.origin.mechanics.specialSenses;
+    return stateSenses;
   }
   const classLevels = combatant.origin.classLevels;
-  const classSenses =
+  const featureSenses =
     context.characters
       .get(combatant.combatantId)
       ?.unitPresentationSources.flatMap(({ unit }) =>
-        passiveClassFeatureSenses(unit, classLevels),
+        passiveFeatureSenses(unit, classLevels),
       ) ?? [];
-  const activeForm = activeDruidWildShapeForm(state, combatant);
-  return [...(activeForm?.statBlock.senses ?? []), ...classSenses];
+  return [...stateSenses, ...featureSenses];
 }
 
-function passiveClassFeatureSenses(
+/** A class feature counts once its class reaches the feature's level. */
+function classFeatureAcquired(
+  unit: BattleUnitSupportSource,
+  classLevels: readonly CharacterBattleClassLevel[],
+): boolean {
+  if (unit.kind !== "class_feature") return true;
+  if (!("className" in unit)) return false;
+  const classLevel = findCharacterClassLevel(classLevels, unit.className);
+  return classLevel !== undefined && classLevel >= unit.acquiredAtLevel;
+}
+
+function passiveFeatureSenses(
   unit: BattleUnitSupportSource,
   classLevels: readonly CharacterBattleClassLevel[],
 ): readonly BattleCreatureSpecialSense[] {
   if (
-    unit.kind !== "class_feature" ||
-    !("className" in unit) ||
+    (unit.kind !== "class_feature" && unit.kind !== "species_trait") ||
     unit.mechanics.family !== "passive" ||
     unit.mechanics.condition !== undefined ||
-    unit.mechanics.suppressedBy !== undefined
+    unit.mechanics.suppressedBy !== undefined ||
+    !classFeatureAcquired(unit, classLevels)
   ) {
-    return [];
-  }
-  const classLevel = findCharacterClassLevel(classLevels, unit.className);
-  if (classLevel === undefined || classLevel < unit.acquiredAtLevel) {
     return [];
   }
   return unit.mechanics.grants.flatMap((grant) =>

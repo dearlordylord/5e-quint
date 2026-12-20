@@ -1,4 +1,4 @@
-import { battleBlindsightForContext } from "./creature-perception-communication.ts";
+import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { acceptedSubjectReplayEvidence } from "./battle-reducer/subject-continuation-phase.ts";
 import { optionalProperty } from "./optional-property.ts";
@@ -114,7 +114,7 @@ export function resolveBattleInterruptForRuntimeSession(
   return resolveComposedBattleInterrupt({
     state: session.state,
     fill,
-    battleBlindsight: battleBlindsightForContext(session.context),
+    battleObserverSenses: battleObserverSensesForContext(session.context),
   });
 }
 

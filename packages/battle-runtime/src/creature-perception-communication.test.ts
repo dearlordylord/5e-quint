@@ -475,7 +475,7 @@ function expectShieldReplaysOrdinaryAttack(
   const stateOnlyRequest = {
     state: reopened.session.state,
     fill: decision,
-    battleBlindsight: () => true,
+    battleObserverSenses: () => true,
   };
   expect(resolveBattleInterrupt(stateOnlyRequest)).toMatchObject({
     tag: "invalid",

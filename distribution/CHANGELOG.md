@@ -2,6 +2,21 @@
 
 ## 0.2.0 — unreleased
 
+- Sight is one shared decision (`resolveObserverSight`,
+  `resolveObserverLocation`, `combatantSightOfTarget`). Conjure Woodland
+  Beings' save trigger goes through it: a Blinded caster with Blindsight, or a
+  caster whose Truesight reaches an Invisible target, now sees the target, and
+  Darkvision reads the light at the target. The `persistentAreaSaveDamageSave`
+  subject takes optional `casterSightFacts` (distance, cover, sight line,
+  light, magical Darkness or Heavy Obscurement, shared surface contact); when
+  only a special sense could decide and those facts are missing, the trigger
+  is refused with a request for them. Tremorsense alone never authorizes the
+  save. Attack rolls: Truesight within range now takes away an Invisible
+  creature's attack benefit against that observer. Breaking: the resolution
+  input's `battleBlindsight` callback is replaced by `battleObserverSenses`,
+  which returns the observer's senses. A character's passive species traits
+  now add their senses (such as Darkvision) to its perception projection.
+
 - Conjure Woodland Beings checks that its caster can see the target before
   offering a triggered save. Its authored save gates, admitted lifecycle and
   active effect carry `targetVisibility: "caster_can_see"`; Spirit Guardians

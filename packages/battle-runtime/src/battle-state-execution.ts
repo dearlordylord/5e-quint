@@ -9527,14 +9527,11 @@ export type BattleFill =
       readonly relationshipFacts?: ReadonlyNonEmptyArray<BattleSavingThrowRelationshipFact>;
     };
 
-export type BattleBlindsight = (
-  state: BattleState,
-  observerId: CombatantId,
-  spatial: { readonly distanceFeet: MovementFeet; readonly cover: CoverType },
-) => boolean;
+import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
+export type { BattleObserverSenses };
 
 export type BattleResolutionCandidateInput = {
-  readonly battleBlindsight?: BattleBlindsight;
+  readonly battleObserverSenses?: BattleObserverSenses;
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];
