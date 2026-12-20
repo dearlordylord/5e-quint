@@ -1299,8 +1299,10 @@ out of one area and into another on the same turn gives a save from each.
 The runtime owns no positions: the table says, for every other casting of the
 spell that could affect the creature, whether its area holds it, and a casting
 it doesn't speak to is never assumed empty. A moving Cloudkill skips a creature
-that another casting outranks it for, with no save, and the turn goes on; a
-save the table asks for directly is refused instead. Different spells still
+that another casting outranks it for, with no save, and the turn goes on; the
+question is asked when that creature's save comes up, so a casting that ended
+earlier in the same movement no longer counts. A save the table asks for
+directly is refused instead. Different spells still
 each apply.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell

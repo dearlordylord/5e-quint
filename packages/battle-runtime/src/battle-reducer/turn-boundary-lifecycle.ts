@@ -221,7 +221,6 @@ import {
   type TranslatingPersistentAreaMovementSaveDamageRequest,
   type TranslatingPersistentAreaMovementSaveDamageSequenceResult,
 } from "./persistent-area-save-damage.ts";
-import { sameSpellAreaOverlap } from "./same-spell-area-overlap.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-damage-binding.ts";
 import { isBattleContinuationComparableFill } from "./battle-fill-equality.ts";
 import {
@@ -668,30 +667,19 @@ function persistentAreaSourceTurnTranslationSaveSubject(
   };
 }
 
-// The saves the moving area makes, in the table's order. A creature that
-// another casting of the spell outranks this one for, or that already saved
-// against such a casting holding it this turn, makes no save against this
-// area ("Combining Spell Effects", ASSUMPTIONS.md A107), so it is skipped.
 function persistentAreaSourceTurnTranslationSaveDamageRequests(
-  state: BattleState,
   requests: readonly TranslatingPersistentAreaMovementBoundaryRequest[],
 ): readonly TranslatingPersistentAreaMovementSaveDamageRequest[] {
-  return requests.flatMap(({ effect, fill }) =>
-    fill.value.affectedCombatantIdsInResolutionOrder.flatMap((targetId) => {
-      const subject = persistentAreaSourceTurnTranslationSaveSubject(
+  return requests.flatMap(({ effect, fill }) => {
+    return fill.value.affectedCombatantIdsInResolutionOrder.map((targetId) => ({
+      effect,
+      subject: persistentAreaSourceTurnTranslationSaveSubject(
         targetId,
         effect,
         fill,
-      );
-      const overlap = sameSpellAreaOverlap({
-        state,
-        effectRef: effect.effectRef,
-        saverId: targetId,
-        membership: subject.sameSpellAreaMembership,
-      });
-      return overlap.tag === "setAside" ? [] : [{ effect, subject }];
-    }),
-  );
+      ),
+    }));
+  });
 }
 
 function persistentAreaSourceTurnTranslationCheckpointMatchesRequest(
@@ -1021,15 +1009,12 @@ function resolveTranslatingPersistentAreaMovementSequenceResume(input: {
       ),
     );
   }
-  const requests = persistentAreaSourceTurnTranslationSaveDamageRequests(
-    resolution.state,
-    [
-      {
-        ...checkpointBoundary,
-        fill: checkpointMovementFills[0]!,
-      },
-    ],
-  );
+  const requests = persistentAreaSourceTurnTranslationSaveDamageRequests([
+    {
+      ...checkpointBoundary,
+      fill: checkpointMovementFills[0]!,
+    },
+  ]);
   const pending = persistentAreaSourceTurnTranslationPendingResumeRequests({
     state: resolution.state,
     checkpoint,
@@ -4503,10 +4488,9 @@ function resolveOrderedTranslatingPersistentAreaMovementOccurrence(input: {
     {
       advancedState: input.state,
       parent: input.input.parent,
-      requests: persistentAreaSourceTurnTranslationSaveDamageRequests(
-        input.state,
-        [movement],
-      ),
+      requests: persistentAreaSourceTurnTranslationSaveDamageRequests([
+        movement,
+      ]),
       turnBoundaryRequest: {
         occurrence: input.occurrence,
       },
