@@ -40,8 +40,18 @@
   own), and a damage roll hole's `spellWeaponDamageRiders` entries gain
   `castOn`, null for Enlarge/Reduce's change to the weapon's damage; saved
   battles and Play Session continuations that hold one must be migrated by
-  hand. A spell attack's damage roll still offers the modifier only on the
-  spell's own roll, not on a Hex or Conjure Minor Elementals roll it carries.
+  hand.
+
+- Breaking: another spell's damage on a spell attack takes a spell damage
+  roll modifier. A spell attack's damage roll hole (a cast or released single
+  attack, each Scorching Ray ray, Ice Knife's attack) now offers
+  `spellDamageRollAbilityModifiers` on the Hex, Hunter's Mark or Conjure Minor
+  Elementals roll its hit carries, as that rider casting's one use, after the
+  attacking spell's own. Such an option, and the damage roll fill's choice of
+  it, carries `riderSourceProcedureRef`, the rider's casting; a choice without
+  it names the attacking spell's own roll. Chromatic Orb adds no riders to its
+  hits yet, so it offers none. Ice Knife's attack damage roll no longer fails
+  when its hit carries a rider.
 
 - Breaking: Conjure Minor Elementals. The spell is supported in battle as a
   15-foot Emanation the table reports creatures in, its caster only if it

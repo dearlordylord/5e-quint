@@ -10,6 +10,7 @@ import {
   spellDamageRollAbilityModifierOptions,
   spellDamageWithRollAbilityModifiers,
   type BattleSpellDamageRollAbilityModifierOption,
+  type SpellDamageRollAbilityModifierAddition,
 } from "./spell-damage-roll-ability-modifier.ts";
 import { spellDamageRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 
@@ -42,15 +43,19 @@ export function spellAttackDamageRollOptionsResolution(input: {
   readonly caster: BattleCreatureState | undefined;
   readonly invocation: RuntimeSpellProcedure;
   readonly damageRoll: BattleRolledDiceFill;
+  /** The modifiers the hit's rider rolls offer, as the hole offered them. */
+  readonly riderOptions?: readonly BattleSpellDamageRollAbilityModifierOption[];
 }): ReturnType<typeof selectedSpellDamageRollAbilityModifierAdditions> {
   if (input.empoweredRerollIssue !== null) {
     return { tag: "invalid", message: input.empoweredRerollIssue };
   }
-  const offered: readonly BattleSpellDamageRollAbilityModifierOption[] =
-    spellAttackDamageRollAbilityModifierOptions(
+  const offered: readonly BattleSpellDamageRollAbilityModifierOption[] = [
+    ...(spellAttackDamageRollAbilityModifierOptions(
       input.caster,
       input.invocation,
-    ) ?? [];
+    ) ?? []),
+    ...(input.riderOptions ?? []),
+  ];
   return selectedSpellDamageRollAbilityModifierAdditions(
     offered,
     input.damageRoll,
@@ -69,14 +74,21 @@ export function spellAttackDamageWithRollOptionsWithoutReroll<
   caster: BattleCreatureState | undefined,
   invocation: I,
   damageRoll: BattleRolledDiceFill,
+  riderOptions?: readonly BattleSpellDamageRollAbilityModifierOption[],
 ):
   | { readonly tag: "invalid"; readonly message: string }
-  | { readonly tag: "resolved"; readonly invocation: I } {
+  | {
+      readonly tag: "resolved";
+      readonly invocation: I;
+      /** Every amount by roll group, a rider's group's included. */
+      readonly additions: readonly SpellDamageRollAbilityModifierAddition[];
+    } {
   const additions = spellAttackDamageRollOptionsResolution({
     empoweredRerollIssue: spellDamageRerollUnsupportedIssue(damageRoll),
     caster,
     invocation,
     damageRoll,
+    ...(riderOptions === undefined ? {} : { riderOptions }),
   });
   return additions.tag === "invalid"
     ? additions
@@ -86,5 +98,6 @@ export function spellAttackDamageWithRollOptionsWithoutReroll<
           invocation,
           additions.additions,
         ),
+        additions: additions.additions,
       };
 }
