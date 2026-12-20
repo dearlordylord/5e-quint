@@ -387,13 +387,6 @@ export function selectedWeaponDamage(
   return weapon.damage.kind === "dice" ? weapon.damage : null;
 }
 
-/** The weapon's own damage type, whether its damage is dice or flat. */
-export function selectedWeaponDamageType(
-  weapon: CharacterWeaponAttackActionOption["weapon"],
-): DamageType {
-  return weapon.damage.damageType;
-}
-
 export function attackActionOptionName(
   attack: SupportedAttackActionOption,
 ): string {
@@ -869,7 +862,7 @@ function attackBaseDamageTypes(
   attack: SupportedAttackActionOption,
 ): readonly [DamageType, ...DamageType[]] {
   if (attack.kind === "weapon") {
-    return [selectedWeaponDamageType(attack.weapon)];
+    return [attack.weapon.damage.damageType];
   }
   if (attack.kind === "unarmedStrike") {
     return [attack.effect.damage.damageType];
@@ -1040,7 +1033,7 @@ function huntersPreyColossusSlayerRiders(input: {
           damage: {
             dice: huntersPrey.damage.dice.dice,
             dieSize: huntersPrey.damage.dice.dieSize,
-            damageType: selectedWeaponDamageType(attack.weapon),
+            damageType: attack.weapon.damage.damageType,
           },
         },
       ];
@@ -1192,7 +1185,7 @@ function optionalAttackDamageRiderOffer(
               profile,
               procedureRef,
               attackerId,
-              selectedWeaponDamageType(attack.weapon),
+              attack.weapon.damage.damageType,
               0,
             )
           : null,
@@ -1525,7 +1518,13 @@ export function eligibleWeaponDamageDiceRollChoiceProcedureRefs(
   grantedBy: AttackGrant,
 ): readonly BattleProcedureExecutionRef[] {
   const attacker = state.combatants.get(attackerId);
-  if (attacker?.origin.kind !== "character" || attack.kind !== "weapon") {
+  // Savage Attacker rolls "the weapon's damage dice" twice; a flat-damage
+  // weapon (the Blowgun's "1 Piercing") has none, so its hit offers no use.
+  if (
+    attacker?.origin.kind !== "character" ||
+    attack.kind !== "weapon" ||
+    attack.weapon.damage.kind !== "dice"
+  ) {
     return [];
   }
   const facts = attackOutcomeFactsForAttack(

@@ -22,10 +22,7 @@ import {
 import { selectedWeaponMasteryProperty } from "./attack-roll.ts";
 import { WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE } from "../unit-feature-execution-constants.ts";
 import type { DamageAmountByTypeEntry } from "./damage-helpers.ts";
-import {
-  CREATURE_ATTACK_TARGET,
-  selectedWeaponDamageType,
-} from "./statblock-attacks.ts";
+import { CREATURE_ATTACK_TARGET } from "./statblock-attacks.ts";
 
 /**
  * What Graze does after one attack roll against a creature.
@@ -150,7 +147,7 @@ function weaponMasteryGrazeUse(
     }),
     damageByType: [
       {
-        damageType: selectedWeaponDamageType(selection.attack.weapon),
+        damageType: selection.attack.weapon.damage.damageType,
         amount: Math.max(0, Number(selection.attack.abilityModifier)),
       },
     ],

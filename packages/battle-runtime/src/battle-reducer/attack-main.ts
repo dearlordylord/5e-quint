@@ -304,7 +304,6 @@ import {
   ADDITIONAL_WEAPON_ATTACK_GRANT,
   attackGrantForHostSubject,
   CREATURE_ATTACK_TARGET,
-  selectedWeaponDamageType,
 } from "./statblock-attacks.ts";
 import { spendAmmunitionForAcceptedAttackPendingContinuation } from "../battle-ammunition.ts";
 import {
@@ -640,7 +639,7 @@ function brutalStrikeDamageRider(
 
 function attackDamageTypeForBrutalStrike(attack: BrutalStrikeEligibleAttack) {
   return Match.value(attack).pipe(
-    byKind("weapon", ({ weapon }) => selectedWeaponDamageType(weapon)),
+    byKind("weapon", ({ weapon }) => weapon.damage.damageType),
     byKind("unarmedStrike", ({ effect }) => effect.damage.damageType),
     Match.exhaustive,
   );

@@ -134,14 +134,12 @@ export function fixedAttackDamageByTypeEntries(
         return null;
       }
       return [
-        {
-          damageType: unarmedStrike.effect.damage.damageType,
-          amount: Math.max(
-            0,
-            attackDamageModifier(attack) +
-              ongoingFeatureDamageModifier(state, attacker, attack),
-          ),
-        },
+        fixedAttackDamageEntry(
+          state,
+          attacker,
+          attack,
+          unarmedStrike.effect.damage.damageType,
+        ),
       ];
     }),
     // SRD 5.2.1 equipment.md, Weapons table: the Blowgun deals "1 Piercing".
@@ -153,14 +151,7 @@ export function fixedAttackDamageByTypeEntries(
         return null;
       }
       return [
-        {
-          damageType: damage.damageType,
-          amount: Math.max(
-            0,
-            attackDamageModifier(attack) +
-              ongoingFeatureDamageModifier(state, attacker, attack),
-          ),
-        },
+        fixedAttackDamageEntry(state, attacker, attack, damage.damageType),
       ];
     }),
     Match.when({ kind: "statBlockAttack" }, (statBlockAttack) => {
@@ -177,6 +168,27 @@ export function fixedAttackDamageByTypeEntries(
     }),
     Match.exhaustive,
   );
+}
+
+/**
+ * An attack's fixed damage of one type: its damage modifier (which carries an
+ * Unarmed Strike's base damage or a flat weapon's amount) plus the ongoing
+ * feature modifiers, never below 0.
+ */
+function fixedAttackDamageEntry(
+  state: BattleState,
+  attacker: BattleCreatureState | undefined,
+  attack: SupportedAttackActionOption,
+  damageType: DamageType,
+): DamageAmountByTypeEntry {
+  return {
+    damageType,
+    amount: Math.max(
+      0,
+      attackDamageModifier(attack) +
+        ongoingFeatureDamageModifier(state, attacker, attack),
+    ),
+  };
 }
 
 /**
