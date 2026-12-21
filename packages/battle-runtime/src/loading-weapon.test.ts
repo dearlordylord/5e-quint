@@ -9,15 +9,25 @@ import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
 import { RuntimeActionResourceSchema } from "./battle-reducer/battle-codecs.ts";
 import { attackActionOptionForSubject } from "./battle-reducer/attack-damage-apply.ts";
 import { spendAttackActionForSubject } from "./battle-reducer/attack-resolution.ts";
+import { attackDamageByType } from "./battle-reducer/damage-helpers.ts";
 import {
+  attackDamageComponents,
+  weaponDamageComponent,
+} from "./battle-reducer/statblock-attacks.ts";
+import {
+  attackRollFill,
+  battleProcedureExecutionRefForTest,
   damageRollFill,
   discoverBattleActCandidates,
   fighterId,
   requireHole,
   requireResolved,
+  goblinId,
   resolveBattleSubject,
+  rolledDiceGroups,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
+import type { AttackDamageRider } from "./battle-state-execution.ts";
 import {
   attackRollFills,
   attackSubjects,
@@ -212,6 +222,7 @@ test.each([
   publishedLoadingWeapon("weapon_hand_crossbow", "bolt", "one_handed"),
   publishedLoadingWeapon("weapon_musket", "bullet", "two_handed"),
   publishedLoadingWeapon("weapon_pistol", "bullet", "one_handed"),
+  publishedLoadingWeapon("weapon_blowgun", "needle", "one_handed"),
 ])(
   "the published $weapon.name fires one $ammunition per Attack action",
   (fixture) => {
@@ -226,3 +237,87 @@ test.each([
     );
   },
 );
+
+// SRD 5.2.1 equipment.md, Weapons table: the Blowgun deals "1 Piercing". It
+// rolls no damage dice; a hit deals 1 plus the attack's damage modifier, and a
+// Critical Hit doubles no dice, so it deals the same.
+test.each([
+  { naturalD20: 19, total: 23 },
+  { naturalD20: 20, total: 24 },
+])(
+  "the published Blowgun hits for 1 plus its damage modifier with no damage roll (d20 $naturalD20)",
+  ({ naturalD20, total }) => {
+    const state = crossbowBattle(
+      2,
+      false,
+      publishedLoadingWeapon("weapon_blowgun", "needle", "one_handed"),
+    );
+    const subject = crossbowSubject(state);
+    const goblinHp = Number(state.combatants.get(goblinId)?.hp);
+    const [targetChoice] = attackRollFills(state, subject, true);
+    if (targetChoice === undefined) throw new Error("Expected a target fill.");
+    const roll = requireHole(
+      resolveBattleSubject({ state, subject, fills: [targetChoice] }),
+      "attackRoll",
+    );
+    const hit = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [targetChoice, attackRollFill(roll, { total, naturalD20 })],
+      }),
+    ).state;
+    expect(Number(hit.combatants.get(goblinId)?.hp)).toBe(goblinHp - 4);
+    expect(boltStock(hit)).toEqual([battleAmmunitionStock("needle", 1)]);
+  },
+);
+
+// A damage rider on a Blowgun hit (Sneak Attack, Hunter's Mark) rolls only the
+// rider's own dice: the Blowgun's flat 1 and the damage modifier are added once
+// to the total and never to a rider's dice.
+test("a damage rider on a Blowgun hit rolls only its own dice on top of the flat 1", () => {
+  const state = crossbowBattle(
+    2,
+    false,
+    publishedLoadingWeapon("weapon_blowgun", "needle", "one_handed"),
+  );
+  const fighter = state.combatants.get(fighterId);
+  if (fighter?.origin.kind !== "character" || fighter.origin.attack === null)
+    throw new Error("Expected the fighter's Blowgun attack.");
+  const blowgun = fighter.origin.attack;
+  const subject = crossbowSubject(state);
+  const [targetChoice] = attackRollFills(state, subject, true);
+  if (targetChoice === undefined) throw new Error("Expected a target fill.");
+  const roll = requireHole(
+    resolveBattleSubject({ state, subject, fills: [targetChoice] }),
+    "attackRoll",
+  );
+  const procedureRef = battleProcedureExecutionRefForTest("blowgun-rider");
+  const rider: AttackDamageRider = {
+    attackerId: fighterId,
+    procedureRef,
+    optional: false,
+    damage: { dice: 2, dieSize: 6, damageType: "piercing" },
+  };
+  expect(weaponDamageComponent(blowgun, true)).toBeNull();
+  expect(attackDamageComponents(blowgun, false)).toEqual([]);
+  expect(attackDamageComponents(blowgun, true, undefined, [rider])).toEqual([
+    { expr: { dice: 4, dieSize: 6 }, damageType: "piercing" },
+  ]);
+  const totals = attackDamageByType(
+    state,
+    fighter,
+    blowgun,
+    procedureRef,
+    {
+      kind: "rolledDice",
+      holeId: roll.holeId,
+      value: rolledDiceGroups([[3, 4]]),
+    },
+    { tag: "notOffered" },
+    false,
+    undefined,
+    [rider],
+  );
+  expect(totals.get("piercing")).toBe(1 + 3 + 3 + 4);
+});

@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
 import {
   unitMechanicsPath,
@@ -19,6 +21,7 @@ import {
   type BattleWeaponMasterySupportProfile,
   WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
   WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
+  WEAPON_MASTERY_NICK_SUPPORT_PROFILE,
   WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
   WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
   WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
@@ -174,6 +177,13 @@ function weaponMasterySupportForUnit(
       WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE,
       battleWeaponMasteryGrazeSupportForUnit(unit),
     );
+  }
+  if (unit.mechanics.family === "light_property_extra_attack_timing") {
+    // Surface admits only Nick's exact shape: the Light property's extra
+    // attack moves from a Bonus Action into the Attack action, once per turn.
+    return inspectedMasterySupport(WEAPON_MASTERY_NICK_SUPPORT_PROFILE, {
+      kind: WEAPON_MASTERY_NICK_SUPPORT_PROFILE,
+    });
   }
   if (unit.mechanics.family !== "on_hit_trigger") {
     return unrecognizedMasterySupport();

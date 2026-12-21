@@ -42,6 +42,8 @@ type HordeBreakerWeaponAttackInput = {
   readonly primaryReplacement?: "slow";
   readonly reaction?: true;
   readonly push?: true;
+  /** Deal flat damage, like the SRD Blowgun's "1 Piercing", not dice. */
+  readonly flatDamage?: true;
   readonly characterIds?: {
     readonly ranger: CharacterId;
     readonly bard: CharacterId;
@@ -76,7 +78,7 @@ export function primaryWeaponAttackWithHordeBreaker(
           : [admittedWeaponMasteryUnitRef(input.masteryId)]),
       ],
       weaponMasteries: [{ weaponUnitId: weapon }],
-      attack: testCharacterWeaponAttackForUnit(weapon),
+      attack: hordeBreakerTestAttack(weapon, input.flatDamage === true),
     }),
     statBlockCreatureInit({ combatantId: goblinId, initiative: 10 }),
     statBlockCreatureInit({ combatantId: skeletonId, initiative: 9 }),
@@ -139,6 +141,26 @@ export function primaryWeaponAttackWithHordeBreaker(
     : primarySetup;
   const primaryRoll = requireHole(resolve(beforePrimary), "attackRoll");
   return { session, subject, selection, resolve, beforePrimary, primaryRoll };
+}
+
+function hordeBreakerTestAttack(
+  weapon: ReturnType<typeof unitId>,
+  flatDamage: boolean,
+): ReturnType<typeof testCharacterWeaponAttackForUnit> {
+  const attack = testCharacterWeaponAttackForUnit(weapon);
+  return flatDamage
+    ? {
+        ...attack,
+        weapon: {
+          ...attack.weapon,
+          damage: {
+            kind: "flat",
+            amount: 1,
+            damageType: attack.weapon.damage.damageType,
+          },
+        },
+      }
+    : attack;
 }
 
 export function hordeBreakerWeaponAttack(input: HordeBreakerWeaponAttackInput) {

@@ -175,6 +175,13 @@ export const WEAPON_MASTERY_PUSH_SUPPORT_PROFILE = "weaponMasteryPush";
 export const WEAPON_MASTERY_SLOW_SUPPORT_PROFILE = "weaponMasterySlow";
 export const WEAPON_MASTERY_VEX_SUPPORT_PROFILE = "weaponMasteryVex";
 export const WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE = "weaponMasteryGraze";
+/**
+ * Nick: "When you make the extra attack of the Light property, you can make it
+ * as part of the Attack action instead of as a Bonus Action. You can make this
+ * extra attack only once per turn" (SRD 5.2.1 equipment.md, Nick). It changes
+ * the extra attack's cost, so it has no attack outcome trigger.
+ */
+export const WEAPON_MASTERY_NICK_SUPPORT_PROFILE = "weaponMasteryNick";
 /** The Weapon Masteries whose admitted profile is their trigger alone. */
 export const TRIGGER_ONLY_WEAPON_MASTERY_SUPPORT_PROFILES = [
   WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
@@ -189,6 +196,7 @@ export type TriggerOnlyWeaponMasterySupportProfile =
 export const WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES = [
   ...TRIGGER_ONLY_WEAPON_MASTERY_SUPPORT_PROFILES,
   WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
+  WEAPON_MASTERY_NICK_SUPPORT_PROFILE,
 ] as const;
 export type WeaponMasteryPropertySupportProfile =
   (typeof WEAPON_MASTERY_PROPERTY_SUPPORT_PROFILES)[number];
@@ -200,6 +208,7 @@ export const WEAPON_MASTERY_EXECUTION_PROPERTY_BY_SUPPORT_PROFILE = {
   [WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE]: "cleave",
   [WEAPON_MASTERY_GRAZE_SUPPORT_PROFILE]: "graze",
   [WEAPON_MASTERY_VEX_SUPPORT_PROFILE]: "vex",
+  [WEAPON_MASTERY_NICK_SUPPORT_PROFILE]: "nick",
 } as const satisfies Readonly<
   Record<WeaponMasteryPropertySupportProfile, WeaponMasteryName>
 >;
@@ -251,6 +260,7 @@ export type BattleFollowUpAttack = {
 /**
  * An admitted Weapon Mastery: which mastery it is, and when it fires, from the
  * record's own trigger. Cleave, whose use is a follow-up attack, carries it.
+ * Nick has no trigger: it changes what the Light property's extra attack costs.
  */
 export type BattleWeaponMasterySupportProfile =
   | {
@@ -263,7 +273,8 @@ export type BattleWeaponMasterySupportProfile =
       readonly kind: typeof WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE;
       readonly trigger: AttackOutcomeTrigger;
       readonly followUpAttack: BattleFollowUpAttack;
-    };
+    }
+  | { readonly kind: typeof WEAPON_MASTERY_NICK_SUPPORT_PROFILE };
 export const TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE =
   "tacticalMasterReplacement";
 export const TACTICAL_MASTER_REPLACEMENT_MASTERY_PROPERTIES = [

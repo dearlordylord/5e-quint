@@ -1224,6 +1224,7 @@ what affected the creature's old body, the drain included.
 [Drain](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
 [Sheet maximum](packages/character-sheet-runtime/src/hit-points.ts) ·
 [Reincarnate](packages/character-sheet-runtime/src/restoration-death-spells.ts).
+
 ## A103: A character makes Wild Resurgence's Spell Slot exchange only while it can act
 
 **Assumption:** In battle, Wild Resurgence's exchange (a Spell Slot for one
@@ -1243,3 +1244,32 @@ needs no action. The model reads the exchange as a choice the character makes
 while active on its turn, the same reading as A65's change of grip.
 
 [Exchange](packages/battle-runtime/src/battle-reducer/spell-slot-feature-use-exchange.ts).
+
+## A105: Nick acts on the extra attack's own weapon, and the turn has one Light extra attack
+
+**Assumption:** Nick applies when the weapon that makes the Light property's
+extra attack (the off-hand weapon) has Nick as its mastery and the character
+can use it. That extra attack is then part of the Attack action already taken:
+it costs no Bonus Action and stays available for the rest of the turn, like
+the Attack action's remaining attacks. The turn has one Light extra attack,
+whichever route makes it: after it, neither the Nick route nor the Bonus Action
+route is offered, even after another Light attack. The extra attack keeps the
+Light property's damage rule (no positive ability modifier without
+Two-Weapon Fighting). Battle offers only the Nick route when Nick applies,
+since the Bonus Action route would only spend the Bonus Action.
+
+**Rules basis / gap:** `.references/srd-5.2.1/equipment.md`, "Nick": "When you
+make the extra attack of the Light property, you can make it as part of the
+Attack action instead of as a Bonus Action. You can make this extra attack
+only once per turn." "Light": "you can make one extra attack as a Bonus Action
+later on the same turn with a different Light weapon". "Mastery Properties":
+"Each Mastery property requires a feature like Weapon Mastery to use it." The
+text doesn't say which of the two Light weapons must have Nick; a mastery
+property is used by attacking with its weapon, so the model reads it as the
+weapon making the extra attack. "Only once per turn" with the Light
+property's "one extra attack" reads as one Light extra attack per turn by
+either route.
+
+[Off-hand attacks](packages/battle-runtime/src/battle-reducer/attack-offhand.ts) ·
+[Nick lookup](packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/weapon-mastery-nick-core.qnt).

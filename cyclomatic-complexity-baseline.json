@@ -17,9 +17,9 @@
     },
     "packages/battle-runtime/src/battle-act-composition.ts": {
       "module/binding:directSpellProcedurePresentationText": 13,
-      "module/binding:intrinsicActPresentation": 16,
+      "module/binding:intrinsicActPresentation": 11,
       "module/binding:intrinsicActPresentationText": 10,
-      "module/binding:intrinsicSubjectPresentation": 14,
+      "module/binding:intrinsicSubjectPresentation": 11,
       "module/binding:procedurePresentationJoin": 21
     },
     "packages/battle-runtime/src/battle-reducer/action-eligibility.ts": {
@@ -82,7 +82,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/battle-discovery.ts": {
       "module/binding:companionAttackActs": 9,
-      "module/binding:discoverBattleActsWithoutRouteEvents": 52
+      "module/binding:discoverBattleActsWithoutRouteEvents": 47
     },
     "packages/battle-runtime/src/battle-reducer/battle-movement.ts": {
       "module/binding:applyBattleMovement": 11
@@ -134,7 +134,7 @@
       "module/binding:damageRelationshipQuestions": 13
     },
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts": {
-      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 65
+      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 63
     },
     "packages/battle-runtime/src/battle-reducer/effect-lifecycle-routes.ts": {
       "module/binding:rollModifierRouteForResolution": 16,

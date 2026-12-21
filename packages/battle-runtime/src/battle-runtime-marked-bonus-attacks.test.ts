@@ -87,7 +87,7 @@ function restoredPaidAttack(
   Object.assign(state.currentTurnResources, { currentHasBonusAction: true });
   const rejection = restoreBattleRuntimeContinuation(refunded);
   expect(Result.isFailure(rejection) && rejection.failure).toBe(
-    "Saved damage checkpoint requires the owning paid Bonus Action attack.",
+    "Saved damage checkpoint requires the owning paid extra attack.",
   );
   if (phase !== "choice") {
     const substituted = structuredClone(saved.success);
@@ -119,7 +119,7 @@ function restoredPaidAttack(
     });
     const rejected = restoreBattleRuntimeContinuation(substituted);
     expect(Result.isFailure(rejected) && rejected.failure).toBe(
-      "Saved damage checkpoint requires the owning paid Bonus Action attack.",
+      "Saved damage checkpoint requires the owning paid extra attack.",
     );
     if (phase === "damageRoll" || phase === "secondaryReaction") {
       const foreignLayer = structuredClone(saved.success);
@@ -134,7 +134,7 @@ function restoredPaidAttack(
       });
       const mismatched = restoreBattleRuntimeContinuation(foreignLayer);
       expect(Result.isFailure(mismatched) && mismatched.failure).toBe(
-        "Saved paid Bonus Action checkpoint differs from its owning attack transaction.",
+        "Saved paid extra attack checkpoint differs from its owning attack transaction.",
       );
     }
   }
@@ -564,7 +564,7 @@ test.each([
         expect(substituted.pending?.subject).toEqual(subject);
         const rejected = restoreBattleRuntimeContinuation(substituted);
         expect(Result.isFailure(rejected) && rejected.failure).toBe(
-          "Saved paid Bonus Action checkpoint differs from its owning attack transaction.",
+          "Saved paid extra attack checkpoint differs from its owning attack transaction.",
         );
       }
       const offered = settleBattleRuntimeTransaction({

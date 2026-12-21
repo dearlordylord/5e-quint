@@ -2193,6 +2193,7 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         trigger: value.trigger,
       }),
+      weaponMasteryNick: (value) => ({ kind: value.kind }),
       weaponDamageDiceRollChoice: (value) => ({
         kind: value.kind,
         trigger: value.trigger,
