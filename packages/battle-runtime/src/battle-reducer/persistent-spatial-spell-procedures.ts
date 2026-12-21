@@ -1053,11 +1053,17 @@ function resolvePersistentAreaSaveDamageCommand(
     invalidResult(input.state, "staleSubject", message);
   const stationary = (
     areaMembershipTrigger: BattleStationaryPersistentAreaSaveDamageMembershipTrigger,
-  ): BattleResolutionResult =>
-    resolveStationaryPersistentAreaAreaSaveDamage({
-      ...input,
-      subject: { ...input.subject, areaMembershipTrigger },
-    });
+  ): BattleResolutionResult => {
+    const { casterSightFacts, ...subject } = input.subject;
+    return casterSightFacts === undefined
+      ? resolveStationaryPersistentAreaAreaSaveDamage({
+          ...input,
+          subject: { ...subject, areaMembershipTrigger },
+        })
+      : staleSubject(
+          "Caster sight facts apply only to an Emanation whose save targets the caster must see.",
+        );
+  };
   const translating = (
     areaMembershipTrigger: BattleTranslatingPersistentAreaSaveDamageMembershipTrigger,
   ): BattleResolutionResult =>

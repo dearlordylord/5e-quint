@@ -157,6 +157,7 @@ import {
   ReadyTriggerDescription,
   ReadiedAttackWeaponChangeSchema,
   SpellInvocationRefSchema,
+  TranslatingAreaMembershipSchema,
 } from "../battle-subjects.ts";
 import {
   BattleAreaId,
@@ -1018,7 +1019,8 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetId: CombatantId,
     sourceProcedureRef: BattleProcedureExecutionRef,
     distanceFeet: Schema.optionalKey(MovementFeet),
-    cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+    cover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
+    attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
   }),
   Schema.Struct({
     kind: Schema.Literal("rangedAttackEnemyProximity"),
@@ -2273,6 +2275,7 @@ const SpellDamageRollAbilityModifierHoleOptionsFields = (() => {
   const member = pairedBattleHoleNestedMember({
     procedureRef: BattleProcedureExecutionRef,
     groupIndex: DamageDieIndexSchema,
+    riderSourceProcedureRef: Schema.optionalKey(BattleProcedureExecutionRef),
     ability: AbilitySchema,
     abilityModifier: AbilityModifier,
   });
@@ -5608,6 +5611,13 @@ type BattleFillEncoded =
       readonly holeId: string;
       readonly value: {
         readonly affectedCombatantIdsInResolutionOrder: readonly string[];
+        readonly sameSpellAreaMembership?: readonly {
+          readonly combatantId: string;
+          readonly areas: readonly {
+            readonly effectRef: string;
+            readonly holdsSaver: boolean;
+          }[];
+        }[];
       };
     }
   | {
@@ -5659,7 +5669,8 @@ type BattleFillEncoded =
             readonly targetId: string;
             readonly sourceProcedureRef: string;
             readonly distanceFeet?: number;
-            readonly cover?: (typeof RULED_COVER_TYPES)[number];
+            readonly cover?: (typeof COVER_TYPES)[number];
+            readonly attackerCover?: (typeof COVER_TYPES)[number];
           }
         | {
             readonly kind: "damageSourceWithinReactionRange";
@@ -5684,7 +5695,8 @@ type BattleFillEncoded =
             readonly targetId: string;
             readonly sourceProcedureRef: string;
             readonly distanceFeet?: number;
-            readonly cover?: (typeof RULED_COVER_TYPES)[number];
+            readonly cover?: (typeof COVER_TYPES)[number];
+            readonly attackerCover?: (typeof COVER_TYPES)[number];
           }
         | {
             readonly kind: "spellTargetKnownWilling";
@@ -6746,7 +6758,8 @@ export const BattleFillSchema: Schema.Codec<
             targetId: CombatantId,
             sourceProcedureRef: BattleProcedureExecutionRef,
             distanceFeet: Schema.optionalKey(MovementFeet),
-            cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+            cover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
+            attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
           }),
           BattleDamageSourceWithinReactionRangeFactSchema,
         ]),
@@ -6766,7 +6779,8 @@ export const BattleFillSchema: Schema.Codec<
             targetId: CombatantId,
             sourceProcedureRef: BattleProcedureExecutionRef,
             distanceFeet: Schema.optionalKey(MovementFeet),
-            cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+            cover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
+            attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
           }),
           Schema.Struct({
             kind: Schema.Literal("spellTargetKnownWilling"),
@@ -7005,6 +7019,14 @@ export const BattleFillSchema: Schema.Codec<
       holeId: BattleHoleIdSchema,
       value: Schema.Struct({
         affectedCombatantIdsInResolutionOrder: Schema.Array(CombatantId),
+        sameSpellAreaMembership: Schema.optionalKey(
+          Schema.Array(
+            Schema.Struct({
+              combatantId: CombatantId,
+              areas: TranslatingAreaMembershipSchema,
+            }),
+          ),
+        ),
       }),
     }),
     Schema.Struct({
@@ -7230,6 +7252,9 @@ export const BattleFillSchema: Schema.Codec<
           Schema.Struct({
             procedureRef: BattleProcedureExecutionRef,
             groupIndex: DamageDieIndexSchema,
+            riderSourceProcedureRef: Schema.optionalKey(
+              BattleProcedureExecutionRef,
+            ),
             unitId: Schema.optionalKey(Schema.Never),
           }),
         ),
@@ -7645,7 +7670,10 @@ const BattleTurnSnapshotInferredSchema = Schema.Struct({
   ),
   grapplerPunchAndGrabUsedThisTurn: Schema.Array(CombatantId),
   lightWeaponAttackMade: Schema.optionalKey(
-    Schema.Struct({ weaponItemId: BattleObjectId }),
+    Schema.Struct({
+      weaponItemId: BattleObjectId,
+      extraAttackMade: Schema.optionalKey(Schema.Literal(true)),
+    }),
   ),
   jumpDistanceMultiplier: Schema.NullOr(
     Schema.Struct({ multiplier: Schema.Literal(2) }),
@@ -11406,6 +11434,7 @@ function serializedBattleSubjectOwnsBoundProcedure(
     Match.discriminatorsExhaustive("tag")({
       action: actorOwnsProcedureRefs,
       actionSpell: actorOwnsProcedureRefs,
+      attackActionOffHandAttack: actorOwnsProcedureRefs,
       bonusAction: actorOwnsProcedureRefs,
       bonusActionDashSpell: actorOwnsProcedureRefs,
       bonusActionSpell: actorOwnsProcedureRefs,

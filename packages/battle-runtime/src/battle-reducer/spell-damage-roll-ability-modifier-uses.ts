@@ -22,6 +22,7 @@ import { spellCastingOnCurrentTurn } from "./spell-casting-turn.ts";
 import {
   additionAmountForGroup,
   type BattleSpellDamageRollAbilityModifierOption,
+  isRiderSpellDamageRollAbilityModifier,
   selectedSpellDamageRollAbilityModifierAdditions,
   spellDamageRollAbilityModifierOptions,
   spellDamageRollAbilityModifierOptionsWithoutFeatures,
@@ -76,19 +77,35 @@ export function stateWithSpellDamageRollAbilityModifierUses(
   casting: BattleSpellCasting,
   damageRolls: readonly BattleFill[],
 ): BattleState {
+  return stateWithCastingFeatureUses(
+    state,
+    casterId,
+    casting,
+    damageRolls
+      .flatMap((fill) =>
+        fill.kind === "rolledDice"
+          ? (fill.spellDamageRollAbilityModifiers ?? [])
+          : [],
+      )
+      // A rider's modifier is its own casting's use, recorded where the
+      // rider's damage is dealt, not this casting's.
+      .filter((modifier) => !isRiderSpellDamageRollAbilityModifier(modifier))
+      .map((modifier) => modifier.procedureRef),
+  );
+}
+
+/** The state with the features' modifiers recorded as the casting's uses. */
+function stateWithCastingFeatureUses(
+  state: BattleState,
+  casterId: CombatantId,
+  casting: BattleSpellCasting,
+  featureProcedureRefs: readonly BattleProcedureExecutionRef[],
+): BattleState {
   const caster = state.combatants.get(casterId);
   if (caster?.origin.kind !== "character") return state;
   const recorded = caster.origin.spellDamageRollAbilityModifierUses;
-  const added = damageRolls
-    .flatMap((fill) =>
-      fill.kind === "rolledDice"
-        ? (fill.spellDamageRollAbilityModifiers ?? [])
-        : [],
-    )
-    .map((modifier) => ({
-      featureProcedureRef: modifier.procedureRef,
-      casting,
-    }))
+  const added = featureProcedureRefs
+    .map((featureProcedureRef) => ({ featureProcedureRef, casting }))
     .filter(
       (use) =>
         !recorded.some(
@@ -341,5 +358,23 @@ export function stateWithLaterSpellDamageRollAbilityModifierUses(
     source.sourceCombatantId,
     laterSpellDamageRollCasting(source),
     [roll],
+  );
+}
+
+/**
+ * The state with the features' modifiers recorded as a later damage roll's
+ * casting's uses: a roll whose modifiers its owner already sorted by casting
+ * (a rider's roll inside a spell attack's damage roll).
+ */
+export function stateWithLaterSpellDamageRollFeatureUses(
+  state: BattleState,
+  source: LaterSpellDamageRollSource,
+  featureProcedureRefs: readonly BattleProcedureExecutionRef[],
+): BattleState {
+  return stateWithCastingFeatureUses(
+    state,
+    source.sourceCombatantId,
+    laterSpellDamageRollCasting(source),
+    featureProcedureRefs,
   );
 }

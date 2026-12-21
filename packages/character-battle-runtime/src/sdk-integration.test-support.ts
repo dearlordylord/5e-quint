@@ -188,6 +188,33 @@ export const syntheticFinesseWeaponUnitLibrary: UnitCatalog = {
 };
 const statBlockCatalog = statBlockCatalogResult.catalog;
 
+/** The SRD's Nick mastery record, given a mechanics family Battle lacks. */
+const unsupportedNickMastery: UnitRecord = {
+  ...canonicalUnitLibrary.requireUnit("mastery_nick"),
+  ...{ mechanics: { family: "synthetic_mastery_family" } },
+} as UnitRecord;
+
+/**
+ * The canonical library with Nick's record replaced by one Battle cannot run,
+ * so tests can still reach the unsupported selected mastery path.
+ */
+export const unsupportedNickUnitLibrary: UnitCatalog = {
+  getUnit: (id) =>
+    id === unsupportedNickMastery.id
+      ? Option.some(unsupportedNickMastery)
+      : canonicalUnitLibrary.getUnit(id),
+  listUnits: () =>
+    canonicalUnitLibrary
+      .listUnits()
+      .map((unit) =>
+        unit.id === unsupportedNickMastery.id ? unsupportedNickMastery : unit,
+      ),
+  requireUnit: (id) =>
+    id === unsupportedNickMastery.id
+      ? unsupportedNickMastery
+      : canonicalUnitLibrary.requireUnit(id),
+};
+
 export function battleProcedureExecutionRefForTest(
   discriminator: string,
 ): BattleProcedureExecutionRef {

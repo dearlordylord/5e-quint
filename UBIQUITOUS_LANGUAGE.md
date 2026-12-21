@@ -133,24 +133,24 @@ Mechanics: [Resistance and Vulnerability](./.references/srd-5.2.1/playing-the-ga
 
 Mechanics: [local SRD](./.references/srd-5.2.1/rules-glossary.md#condition).
 
-| Term              | Definition                                                                               | Aliases to avoid                                                                                |
-| ----------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| **Condition**     | A named status effect with rules-defined consequences                                    | Status, debuff, buff                                                                            |
-| **Blinded**       | Loss of sight; see its specific condition consequences                                   | —                                                                                               |
-| **Charmed**       | A condition relative to a charmer                                                        | —                                                                                               |
-| **Deafened**      | Loss of hearing; see its specific condition consequences                                 | —                                                                                               |
-| **Frightened**    | A condition relative to a source of fear                                                 | Scared, feared                                                                                  |
-| **Grappled**      | The condition resulting from a grapple                                                   | Grabbed, held                                                                                   |
-| **Incapacitated** | The condition that prevents actions, Bonus Actions, and Reactions; distinct from Stunned | Disabled, stunned (Stunned is a separate, stronger condition)                                   |
-| **Invisible**     | A condition distinct from being Hidden                                                   | Hidden (different state)                                                                        |
-| **Paralyzed**     | [Paralyzed condition](./.references/srd-5.2.1/rules-glossary.md#paralyzed-condition)     | —                                                                                               |
-| **Petrified**     | Transformation into an inanimate substance; see its specific condition consequences      | —                                                                                               |
-| **Poisoned**      | [Poisoned condition](./.references/srd-5.2.1/rules-glossary.md#poisoned-condition)       | —                                                                                               |
-| **Prone**         | A posture condition, distinct from being unable to move                                  | Knocked down, lying down                                                                        |
-| **Restrained**    | [Restrained condition](./.references/srd-5.2.1/rules-glossary.md#restrained-condition)   | Immobilized (imprecise — Grappled also stops movement but differs mechanically)                 |
-| **Stunned**       | [Stunned condition](./.references/srd-5.2.1/rules-glossary.md#stunned-condition)         | Dazed                                                                                           |
-| **Unconscious**   | An inert, unaware condition; Knock Out is a specific way to acquire it                   | Knocked out (KO is a specific mechanic — melee attacker's choice to render Unconscious at 1 HP) |
-| **Exhaustion**    | A cumulative condition                                                                   | Fatigue                                                                                         |
+| Term              | Definition                                                                                                                                                             | Aliases to avoid                                                                                |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Condition**     | A named status effect with rules-defined consequences                                                                                                                  | Status, debuff, buff                                                                            |
+| **Blinded**       | A condition that prevents sight unless a specific rule allows it, such as Blindsight; its effects on attack rolls and ability checks apply separately                  | —                                                                                               |
+| **Charmed**       | A condition relative to a charmer                                                                                                                                      | —                                                                                               |
+| **Deafened**      | Loss of hearing; see its specific condition consequences                                                                                                               | —                                                                                               |
+| **Frightened**    | A condition relative to a source of fear                                                                                                                               | Scared, feared                                                                                  |
+| **Grappled**      | The condition resulting from a grapple                                                                                                                                 | Grabbed, held                                                                                   |
+| **Incapacitated** | The condition that prevents actions, Bonus Actions, and Reactions; distinct from Stunned                                                                               | Disabled, stunned (Stunned is a separate, stronger condition)                                   |
+| **Invisible**     | A condition that affects surprise, effects requiring sight and attacks; a creature that can see you ignores the condition's concealment and attack benefits against it | Hidden (different state)                                                                        |
+| **Paralyzed**     | [Paralyzed condition](./.references/srd-5.2.1/rules-glossary.md#paralyzed-condition)                                                                                   | —                                                                                               |
+| **Petrified**     | Transformation into an inanimate substance; see its specific condition consequences                                                                                    | —                                                                                               |
+| **Poisoned**      | [Poisoned condition](./.references/srd-5.2.1/rules-glossary.md#poisoned-condition)                                                                                     | —                                                                                               |
+| **Prone**         | A posture condition, distinct from being unable to move                                                                                                                | Knocked down, lying down                                                                        |
+| **Restrained**    | [Restrained condition](./.references/srd-5.2.1/rules-glossary.md#restrained-condition)                                                                                 | Immobilized (imprecise — Grappled also stops movement but differs mechanically)                 |
+| **Stunned**       | [Stunned condition](./.references/srd-5.2.1/rules-glossary.md#stunned-condition)                                                                                       | Dazed                                                                                           |
+| **Unconscious**   | An inert, unaware condition; Knock Out is a specific way to acquire it                                                                                                 | Knocked out (KO is a specific mechanic — melee attacker's choice to render Unconscious at 1 HP) |
+| **Exhaustion**    | A cumulative condition                                                                                                                                                 | Fatigue                                                                                         |
 
 ### Canonical Condition Consequences
 
@@ -317,15 +317,32 @@ Mechanics: [Short Rest](./.references/srd-5.2.1/rules-glossary.md#short-rest), [
 
 ## Vision and Light
 
-Mechanics: [Vision and Light](./.references/srd-5.2.1/playing-the-game.md#vision-and-light), [Truesight](./.references/srd-5.2.1/rules-glossary.md#truesight).
+Mechanics: [Vision and Light](./.references/srd-5.2.1/playing-the-game.md#vision-and-light), [Blinded](./.references/srd-5.2.1/rules-glossary.md#blinded-condition), [Invisible](./.references/srd-5.2.1/rules-glossary.md#invisible-condition), [Darkvision](./.references/srd-5.2.1/rules-glossary.md#darkvision), [Blindsight](./.references/srd-5.2.1/rules-glossary.md#blindsight), [Truesight](./.references/srd-5.2.1/rules-glossary.md#truesight), [Tremorsense](./.references/srd-5.2.1/rules-glossary.md#tremorsense), [Making an Attack: Unseen Attackers and Targets](./.references/srd-5.2.1/playing-the-game.md#making-an-attack), [Targets: A Clear Path to the Target](./.references/srd-5.2.1/spells.md#targets), [Area of Effect](./.references/srd-5.2.1/rules-glossary.md#area-of-effect).
 
-| Term             | Definition                                                                    | Aliases to avoid                                                     |
-| ---------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| **Illumination** | The light level of an area                                                    | Lighting                                                             |
-| **Obscurement**  | How much an area impairs vision                                               | Visibility (too vague)                                               |
-| **Darkvision**   | A special sense for seeing in Dim Light and Darkness                          | Night vision, low-light vision                                       |
-| **Blindsight**   | A special sense that does not rely on physical sight                          | Echolocation (one possible in-fiction explanation, not the mechanic) |
-| **Truesight**    | A special sense that pierces specified visual concealment and transformations | True seeing                                                          |
+**Visibility Relation** answers “Can this observer see this target at this
+moment?” It depends on the observer's ordinary vision and special senses, the
+conditions and effects affecting either creature, and the relevant spatial
+facts. Different observers can have different answers for the same target.
+If a missing fact could change the answer, visibility is unresolved.
+
+Knowing a target's location does not satisfy “a creature you can see.” A rule
+requires sight only when it says so. Check range, cover, a clear path and area
+membership separately as the rule requires. An observer might see a creature
+through a transparent barrier that gives it Total Cover.
+
+For an attack, consider who can see whom in each direction. Apply the separate
+Advantage and Disadvantage rules for conditions and other effects. Blindsight
+can let a Blinded attacker see the target while Blinded still imposes
+Disadvantage on the attack roll.
+
+| Term             | Definition                                                                                                                                                                    | Aliases to avoid                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Illumination** | The light level of an area                                                                                                                                                    | Lighting                                                             |
+| **Obscurement**  | How much an area impairs vision                                                                                                                                               | Visibility (too vague)                                               |
+| **Darkvision**   | Within range, seeing Dim Light as Bright Light and Darkness as Dim Light, discerning only shades of gray in that Darkness                                                     | Night vision, low-light vision                                       |
+| **Blindsight**   | Within range, seeing anything outside Total Cover without relying on physical sight, even while Blinded, in Darkness or facing an Invisible target                            | Echolocation (one possible in-fiction explanation, not the mechanic) |
+| **Truesight**    | Enhanced vision within range that pierces specified visual concealment and transformations; its description gives no explicit exception to Blinded                            | True seeing                                                          |
+| **Tremorsense**  | Within range, pinpointing creatures and moving objects in contact with the same surface or liquid as the observer; cannot detect airborne targets and does not count as sight | Sight, seeing the target                                             |
 
 ## Environmental Hazards
 

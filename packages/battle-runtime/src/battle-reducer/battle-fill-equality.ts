@@ -151,7 +151,9 @@ export function battleContinuationFillEquals(
         arrayValuesEqual(
           left.value.affectedCombatantIdsInResolutionOrder,
           b.value.affectedCombatantIdsInResolutionOrder,
-        ),
+        ) &&
+        sameSpellAreaMembershipKey(left.value.sameSpellAreaMembership) ===
+          sameSpellAreaMembershipKey(b.value.sameSpellAreaMembership),
       endTurnOccurrenceOrder: (left) =>
         b.kind === "endTurnOccurrenceOrder" &&
         left.holeId === b.holeId &&
@@ -654,6 +656,26 @@ function savingThrowOutcomesEqual(
   );
 }
 
+// The membership facts' key, independent of the order the table lists
+// creatures and castings in: neither order means anything.
+function sameSpellAreaMembershipKey(
+  membership: Extract<
+    BattleFill,
+    { readonly kind: "persistentAreaSourceTurnTranslation" }
+  >["value"]["sameSpellAreaMembership"],
+): string {
+  return canonicalStructuralKey(
+    (membership ?? [])
+      .map(({ combatantId, areas }) => ({
+        combatantId,
+        areas: [...areas].sort((left, right) =>
+          left.effectRef.localeCompare(right.effectRef),
+        ),
+      }))
+      .sort((left, right) => left.combatantId.localeCompare(right.combatantId)),
+  );
+}
+
 function movementFillValuesEqual(
   a: Extract<BattleFill, { readonly kind: "movement" }>["value"],
   b: Extract<BattleFill, { readonly kind: "movement" }>["value"],
@@ -780,7 +802,9 @@ function spellDamageRollAbilityModifiersEqual(
     b,
     (left, right) =>
       left.procedureRef === right.procedureRef &&
-      left.groupIndex === right.groupIndex,
+      left.groupIndex === right.groupIndex &&
+      // A rider casting's choice isn't the attacking spell's own.
+      left.riderSourceProcedureRef === right.riderSourceProcedureRef,
   );
 }
 

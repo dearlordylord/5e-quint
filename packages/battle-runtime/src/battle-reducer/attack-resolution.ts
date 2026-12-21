@@ -2732,7 +2732,9 @@ export function spendAttackAction(
     attack.kind === "weapon" && isLightMeleeWeapon(attack.weapon)
       ? {
           ...afterLoadingWeaponFire,
+          // A later Light attack keeps the turn's one extra attack spent.
           lightWeaponAttackMade: {
+            ...afterLoadingWeaponFire.lightWeaponAttackMade,
             weaponItemId: heldWeaponItemIdForAttack(state, actorId, attack),
           },
         }

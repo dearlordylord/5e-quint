@@ -47,6 +47,10 @@ import {
 } from "./unit-profile-admission.test-support.ts";
 import { battleWeaponDamageDiceRollChoiceSupportForUnit } from "./unit-feature-support.ts";
 import { WEAPON_DAMAGE_DICE_ROLL_CHOICE_SUPPORT_PROFILE } from "./unit-feature-execution-constants.ts";
+import {
+  ATTACK_ACTION_GRANT,
+  eligibleWeaponDamageDiceRollChoiceProcedureRefs,
+} from "./battle-reducer/statblock-attacks.ts";
 import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { BattleState } from "./unit-profile-admission.test-support.ts";
 
@@ -747,6 +751,43 @@ describe("QMBT31 deterministic Savage Attacker profile slice", () => {
         }),
       ],
     });
+  });
+
+  // SRD 5.2.1 Savage Attacker rolls "the weapon's damage dice" twice. The
+  // Blowgun deals a flat "1 Piercing", so its hit offers no use, even when a
+  // rider's dice make the hit roll damage.
+  test("savage attacker is not offered on a flat-damage Blowgun hit", () => {
+    const eligibleRefs = (weapon: "weapon_blowgun" | "weapon_longsword") => {
+      const session = savageAttackerBattle({
+        attack: zeroAbilityWeaponAttack(weapon),
+      });
+      const attacker = session.state.combatants.get(spellCasterId);
+      if (
+        attacker?.origin.kind !== "character" ||
+        attacker.origin.attack === null
+      ) {
+        throw new Error("Expected the character's weapon attack.");
+      }
+      return {
+        session,
+        refs: eligibleWeaponDamageDiceRollChoiceProcedureRefs(
+          session.state,
+          spellCasterId,
+          attacker.origin.attack,
+          "creature",
+          ATTACK_ACTION_GRANT,
+        ),
+      };
+    };
+    const longsword = eligibleRefs("weapon_longsword");
+    expect(longsword.refs).toEqual([
+      requireCharacterUnitProcedureRefForTest(
+        longsword.session,
+        spellCasterId,
+        savageAttackerUnitId,
+      ),
+    ]);
+    expect(eligibleRefs("weapon_blowgun").refs).toEqual([]);
   });
 
   test("savage attacker is unavailable after one use in the same turn", () => {

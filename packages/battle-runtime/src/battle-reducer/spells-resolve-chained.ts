@@ -520,6 +520,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
       input.invocation,
       step.target.spatialFacts,
       step.target.enemyProximity,
+      input.input.battleObserverSenses,
     );
     const rollInput = prepareAttackRollInput({
       errorState: input.input.state,
