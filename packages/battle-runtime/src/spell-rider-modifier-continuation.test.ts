@@ -34,8 +34,7 @@ test("restoring pending rider damage spends its original casting once", () => {
   });
   for (let step = 0; step < 8; step += 1) {
     if (
-      pending.resolution.tag !== "needsHoles" ||
-      pending.transaction === null ||
+      pending.tag !== "needsHoles" ||
       pending.resolution.envelope.frontier.kind !== "holes"
     )
       throw new Error("Expected pending spell input");

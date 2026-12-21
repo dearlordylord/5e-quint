@@ -1,3 +1,4 @@
+import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import conjureMinorElementalsInput from "../../surface/content/conjure_minor_elementals.json";
 import { decodeSpellRecordForTest } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
@@ -42,11 +43,11 @@ if (
   throw new Error("Expected prepared Sorcerer casting");
 // A test-only authored spell-list extension: this proves SDK transport, not
 // standard SRD acquisition of Conjure Minor Elementals by a Sorcerer.
-const extended = {
+const extended = decodeUnitRecordSync({
   ...sorcerer,
   name: "Synthetic Spell-Access Sorcerer",
   provenance: {
-    kind: "synthetic-test" as const,
+    kind: "synthetic-test",
     section: "Synthetic spell-list extension",
   },
   spellcasting: {
@@ -59,7 +60,7 @@ const extended = {
       ],
     },
   },
-};
+});
 const elementals = decodeSpellRecordForTest(conjureMinorElementalsInput);
 const unitLibrary: UnitCatalog = {
   getUnit: (id) =>

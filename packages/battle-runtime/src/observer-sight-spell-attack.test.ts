@@ -1,3 +1,7 @@
+import { coverArmorClassBonus } from "@dnd/shared-algebras/cover-algebra";
+import { Schema } from "effect";
+import { BattleFillSchema } from "./battle-reducer/battle-codecs.ts";
+import type { BattleTargetSpatialFact } from "./battle-state-execution.ts";
 import { movementFeet } from "@dnd/shared/types";
 import { expect, test } from "vitest";
 import { FIRE_BOLT_ID } from "./spell-attack-rider-modifier.test-support.ts";
@@ -25,7 +29,8 @@ test.each(["truesight", "blindsight"] as const)(
       casterUnitRefs: [{ unit: senseFeature(sense, 30), supportProfiles: [] }],
     });
     const target = session.state.combatants.get(spellTargetId);
-    if (target === undefined) throw new Error("Expected defender");
+    if (target === undefined || target.positiveHpUnconscious !== null)
+      throw new Error("Expected conscious defender");
     const combatants = new Map(session.state.combatants);
     combatants.set(spellTargetId, {
       ...target,
@@ -47,20 +52,24 @@ test.each(["truesight", "blindsight"] as const)(
         session: battleRuntimeSessionForTest({ ...session, state }),
         subject: act.subject,
         fills: [
-          {
-            ...fill,
-            spatialFacts: (fill.spatialFacts ?? []).map((f) => {
-              if (f.kind !== "spellTarget") return f;
-              const { distanceFeet: _distance, ...rest } = f;
-              return {
-                ...rest,
-                ...(distance === undefined
-                  ? {}
-                  : { distanceFeet: movementFeet(distance) }),
-                ...(cover === undefined ? {} : { cover }),
-              };
+          Schema.decodeUnknownSync(BattleFillSchema)(
+            Schema.encodeSync(BattleFillSchema)({
+              ...fill,
+              spatialFacts: (fill.spatialFacts ?? []).map(
+                (f): BattleTargetSpatialFact => {
+                  if (f.kind !== "spellTarget") return f;
+                  const { distanceFeet: _distance, ...rest } = f;
+                  return {
+                    ...rest,
+                    ...(distance === undefined
+                      ? {}
+                      : { distanceFeet: movementFeet(distance) }),
+                    ...(cover === undefined ? {} : { cover }),
+                  };
+                },
+              ),
             }),
-          },
+          ),
         ],
       });
     const near = run(5, "none");
@@ -86,3 +95,7 @@ test.each(["truesight", "blindsight"] as const)(
     });
   },
 );
+
+test("explicit no cover adds no Armor Class bonus", () => {
+  expect(coverArmorClassBonus("none")).toBe(0);
+});

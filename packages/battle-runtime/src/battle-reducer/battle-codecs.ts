@@ -1019,7 +1019,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetId: CombatantId,
     sourceProcedureRef: BattleProcedureExecutionRef,
     distanceFeet: Schema.optionalKey(MovementFeet),
-    cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+    cover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
     attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
   }),
   Schema.Struct({
@@ -5666,7 +5666,8 @@ type BattleFillEncoded =
             readonly targetId: string;
             readonly sourceProcedureRef: string;
             readonly distanceFeet?: number;
-            readonly cover?: (typeof RULED_COVER_TYPES)[number];
+            readonly cover?: (typeof COVER_TYPES)[number];
+            readonly attackerCover?: (typeof COVER_TYPES)[number];
           }
         | {
             readonly kind: "damageSourceWithinReactionRange";
@@ -5691,7 +5692,8 @@ type BattleFillEncoded =
             readonly targetId: string;
             readonly sourceProcedureRef: string;
             readonly distanceFeet?: number;
-            readonly cover?: (typeof RULED_COVER_TYPES)[number];
+            readonly cover?: (typeof COVER_TYPES)[number];
+            readonly attackerCover?: (typeof COVER_TYPES)[number];
           }
         | {
             readonly kind: "spellTargetKnownWilling";
@@ -6753,7 +6755,7 @@ export const BattleFillSchema: Schema.Codec<
             targetId: CombatantId,
             sourceProcedureRef: BattleProcedureExecutionRef,
             distanceFeet: Schema.optionalKey(MovementFeet),
-            cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+            cover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
             attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
           }),
           BattleDamageSourceWithinReactionRangeFactSchema,
@@ -6774,7 +6776,7 @@ export const BattleFillSchema: Schema.Codec<
             targetId: CombatantId,
             sourceProcedureRef: BattleProcedureExecutionRef,
             distanceFeet: Schema.optionalKey(MovementFeet),
-            cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+            cover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
             attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
           }),
           Schema.Struct({

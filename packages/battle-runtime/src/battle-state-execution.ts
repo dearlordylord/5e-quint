@@ -2296,9 +2296,9 @@ export type BattleTargetSpatialFact =
       readonly distanceFeet?: MovementFeet;
       /**
        * The degree of cover the table rules between the caster and the target.
-       * Without it, no cover applies.
+       * Ordinary spell attacks treat omission as no cover; Blindsight requires an explicit degree, including none.
        */
-      readonly cover?: RuledCoverType;
+      readonly cover?: CoverType;
       readonly attackerCover?: CoverType;
     }
   | {
