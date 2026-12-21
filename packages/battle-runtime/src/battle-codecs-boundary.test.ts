@@ -1273,7 +1273,29 @@ const savingThrowCases: readonly CodecCase[] = [
       grantedAreaSaveDamageAction: {
         sourceCombatantId: wizardId,
         sourceProcedureRef: fixture.sourceProcedureRef,
-        lengthFeet: 15,
+        area: { kind: "attachedCreatureCone", lengthFeet: 15 },
+      },
+      ability: "dex",
+      dc: { kind: "caster_spell_save_dc" },
+      areaChoices: [],
+      targetRollModes: [],
+      targetBonuses: [],
+      targetAutomaticFailures: [],
+    }),
+  ),
+  successCase(
+    "grantedAreaSaveDamageActionHostAreaSave",
+    hole("grantedAreaSaveDamageActionHostAreaSave", {
+      kind: "savingThrowOutcome",
+      areaInput: { kind: "areaMembership", originAnchorId: wizardId },
+      grantedAreaSaveDamageAction: {
+        sourceCombatantId: wizardId,
+        sourceProcedureRef: fixture.sourceProcedureRef,
+        area: {
+          kind: "pointSphereUnderHostArea",
+          radiusFeet: 5,
+          hostAreaId: "battle-codec-storm",
+        },
       },
       ability: "dex",
       dc: { kind: "caster_spell_save_dc" },
@@ -1442,6 +1464,17 @@ const rolledDiceCases: readonly CodecCase[] = [
         sourceProcedureRef: fixture.sourceProcedureRef,
         damageType: "fire",
         expr: { dice: 1, dieSize: 6 },
+      },
+    }),
+  ),
+  successCase(
+    "grantedAreaSaveDamageActionD10Damage",
+    rolled("grantedAreaSaveDamageActionD10Damage", {
+      grantedAreaSaveDamageAction: {
+        sourceCombatantId: wizardId,
+        sourceProcedureRef: fixture.sourceProcedureRef,
+        damageType: "lightning",
+        expr: { dice: 3, dieSize: 10 },
       },
     }),
   ),
