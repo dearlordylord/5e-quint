@@ -9013,6 +9013,7 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION",
+        "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
         "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
         "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
         "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP"
@@ -9020,7 +9021,7 @@
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleGrantedAreaSaveDamageActionDamageRollHole",
-      "reason": "Dragon's Breath exhale damage rolls determine slot-scaled retained-type breath damage after table-supplied Cone membership and Dexterity save outcomes; shared HP, by-type adjustment, and zero-Hit-Point disposition semantics are reused by the granted-action obligation.",
+      "reason": "Dragon's Breath exhale and Call Lightning bolt damage rolls determine slot-scaled retained-type breath damage after table-supplied Cone membership and Dexterity save outcomes; shared HP, by-type adjustment, and zero-Hit-Point disposition semantics are reused by the granted-action obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -9223,12 +9224,13 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION",
+        "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
         "BATTLE.TABLE.HOLE_FACT_BOUNDARIES"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole",
-      "reason": "Dragon's Breath exhale Saving Throw outcomes pair caller/table Cone membership facts with reducer-visible Dexterity save success or failure; table geometry stays boundary-owned while the granted-action obligation owns action spend and save-for-half damage resolution.",
+      "reason": "Dragon's Breath exhale and Call Lightning bolt Saving Throw outcomes pair caller/table Cone membership facts with reducer-visible Dexterity save success or failure; table geometry stays boundary-owned while the granted-action obligation owns action spend and save-for-half damage resolution.",
       "subject": "battle-hole-family"
     },
     {
