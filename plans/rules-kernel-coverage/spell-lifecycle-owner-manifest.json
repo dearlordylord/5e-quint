@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "d1db1d255dc84e46f761fcdc47ef84eaada3c76d",
+    "registryCommit": "1eadd616d4fc92d587d57ccb5273ed779406450c",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "d8c2dc57eac00bcab43150e8a3259c3ee142cc51c42ffaceec4fff4e6b04e00e"
+        "sha256": "41f33336cf166746250bd66acd3f04ffc70936d4809f6dc8abda466bd2f1a127"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "7ed046454be6f7d291078085d18f85d6a75b8d494c0e6a5599a9207bdfdfefc2"
+        "sha256": "df5fba7d5713bf6ab6da4bcab49494fe691e4b2ca2ed08518a4435945d2e85b2"
       }
     ]
   },
@@ -81,6 +81,7 @@
     "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING",
     "BATTLE.SPELL.DRAGONS_BREATH_INITIAL_EFFECT_STATE",
     "BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION",
+    "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
     "BATTLE.SPELL.ACID_ARROW_ATTACK_TIMING",
     "BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY",
     "BATTLE.COMPOSITION.TURN_BOUNDARY_EFFECT_LIFECYCLE_ORDERING",
@@ -139,6 +140,7 @@
       "BATTLE.SPELL.MARKED_DAMAGE_RIDER_TRANSFER",
       "BATTLE.SPELL.DRAGONS_BREATH_INITIAL_EFFECT_STATE",
       "BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION",
+      "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
       "BATTLE.SPELL.HASTE_POSITIVE_EFFECTS",
       "BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE",
       "BATTLE.PROTOCOL.CONCENTRATION_BREAK_TEARDOWN",
@@ -193,6 +195,7 @@
       "BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION",
       "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING",
       "BATTLE.SPELL.DRAGONS_BREATH_INITIAL_EFFECT_STATE",
+      "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
       "BATTLE.SPELL.ACID_ARROW_ATTACK_TIMING",
       "BATTLE.SPELL.HASTE_POSITIVE_EFFECTS",
       "BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE",
@@ -247,6 +250,7 @@
       "BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION",
       "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING",
       "BATTLE.SPELL.DRAGONS_BREATH_INITIAL_EFFECT_STATE",
+      "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
       "BATTLE.SPELL.ACID_ARROW_ATTACK_TIMING",
       "BATTLE.SPELL.HASTE_POSITIVE_EFFECTS",
       "BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE",
@@ -332,6 +336,7 @@
       "BATTLE.SPELL.MIRROR_IMAGE_HIT_INTERCEPTION",
       "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING",
       "BATTLE.SPELL.DRAGONS_BREATH_INITIAL_EFFECT_STATE",
+      "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
       "BATTLE.SPELL.ACID_ARROW_ATTACK_TIMING",
       "BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY",
       "BATTLE.COMPOSITION.TURN_BOUNDARY_EFFECT_LIFECYCLE_ORDERING",
@@ -352,6 +357,7 @@
     "packages/battle-runtime/battle-runtime-area-trigger-timing.qnt",
     "packages/battle-runtime/battle-runtime-attack-damage-concentration-reaction.qnt",
     "packages/battle-runtime/battle-runtime-blur-attack-roll-defense.qnt",
+    "packages/battle-runtime/battle-runtime-call-lightning.qnt",
     "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
     "packages/battle-runtime/battle-runtime-concentration.qnt",
     "packages/battle-runtime/battle-runtime-controlled-vertical-suspension.qnt",
@@ -549,6 +555,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-composite.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-armor-effect.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/repeatable-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/roll-modifier.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
@@ -719,6 +726,7 @@
     "packages/battle-runtime/src/weapon-hosted-attack-and-riders.mbt.test.ts",
     "packages/battle-runtime/src/web-restraint-hazard.mbt.test.ts",
     "packages/character-battle-runtime/src/aura-of-life-sdk-handoff.test.ts",
+    "packages/character-battle-runtime/src/druid-call-lightning-sdk.test.ts",
     "packages/character-battle-runtime/src/spirit-guardians-sdk-handoff.test.ts",
     "packages/shared-algebras/proofs/rule-core/spell-haste-positive-effects-core-examples.qnt"
   ],
@@ -775,13 +783,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 136,
+      "semanticCore": 137,
       "bridge": 4,
       "mbtFixture": 3,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 155
+      "totalResolvedOwnerPaths": 156
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -790,6 +798,7 @@
       "packages/battle-runtime/battle-runtime-area-trigger-timing.qnt",
       "packages/battle-runtime/battle-runtime-attack-damage-concentration-reaction.qnt",
       "packages/battle-runtime/battle-runtime-blur-attack-roll-defense.qnt",
+      "packages/battle-runtime/battle-runtime-call-lightning.qnt",
       "packages/battle-runtime/battle-runtime-composite-enhancement-aftermath.qnt",
       "packages/battle-runtime/battle-runtime-concentration.qnt",
       "packages/battle-runtime/battle-runtime-controlled-vertical-suspension.qnt",
@@ -994,9 +1003,9 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 61,
-    "sourceOrPure": 261,
-    "parityOrFixture": 112,
+    "obligationCount": 62,
+    "sourceOrPure": 263,
+    "parityOrFixture": 113,
     "qntFixtureSpec": 48,
     "deferredLaterIssue": 2
   },
