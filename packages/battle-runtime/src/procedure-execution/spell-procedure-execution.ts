@@ -312,6 +312,8 @@ export type SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution
       readonly expr: DiceExpr;
       readonly damageType: Extract<DamageType, "poison">;
     };
+    /** The spell, for "Combining Spell Effects" between overlapping castings. */
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly dc: DcSource;
     readonly durationTicks: ElapsedTimeTicks;
     readonly procedure: "persistentAreaSaveDamage";
@@ -848,6 +850,8 @@ export type StationaryPersistentAreaSaveDamageSpellProcedureExecution =
     readonly durationTicks: ElapsedTimeTicks;
     readonly procedure: "persistentAreaSaveDamage";
     readonly lifecycle: { readonly kind: "stationary" };
+    /** The spell, for "Combining Spell Effects" between overlapping castings. */
+    readonly spellCombiningKey: SpellCombiningKey;
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
     readonly targeting: {

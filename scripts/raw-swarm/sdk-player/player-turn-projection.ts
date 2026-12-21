@@ -119,6 +119,7 @@ const PLAYER_SUBJECT_TAGS = [
   "action",
   "companionAttack",
   "bonusAction",
+  "attackActionOffHandAttack",
   "bonusActionStandardAction",
   "monkFocusOption",
   "monkFocusFlurryOfBlowsStrike",
@@ -307,6 +308,7 @@ export type PlayerSubjectProjection =
     })
   | (PlayerSubjectProjectionCommon & {
       readonly tag:
+        | "attackActionOffHandAttack"
         | "monkFocusFlurryOfBlowsStrike"
         | "unitFeature"
         | "unitFeatureHeldWeaponActivation";
@@ -1231,6 +1233,7 @@ export function projectPlayerSubject(
         tag: value.tag,
         ...(mode === undefined ? {} : { mode }),
       };
+    case "attackActionOffHandAttack":
     case "monkFocusFlurryOfBlowsStrike":
     case "unitFeature":
     case "unitFeatureHeldWeaponActivation":

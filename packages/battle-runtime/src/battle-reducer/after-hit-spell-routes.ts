@@ -397,12 +397,14 @@ export function afterHitSpellUseRouteForResolution(
 
 /**
  * A subject whose weapon attack its actor makes with something other than a
- * Bonus Action (an Attack action's, or a spell's like True Strike), the
- * attacks a spell whose damage joins the attack's can be cast at.
+ * Bonus Action (an Attack action's, Nick's extra attack as part of it, or a
+ * spell's like True Strike), the attacks a spell whose damage joins the
+ * attack's can be cast at.
  */
 function subjectMakesOwnTurnWeaponAttack(subject: BattleSubject): boolean {
   return (
     (subject.tag === "action" && subject.action === "attack") ||
+    subject.tag === "attackActionOffHandAttack" ||
     subject.tag === "actionSpell"
   );
 }

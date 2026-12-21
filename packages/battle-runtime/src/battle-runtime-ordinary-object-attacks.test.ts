@@ -42,6 +42,7 @@ import {
   startBattleSessionRight,
   statBlockCreatureInit,
   supportedBattleUnitRef,
+  testLongswordAttack,
   unitLibrary,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
@@ -930,6 +931,114 @@ describe("battle runtime: ordinary object attacks", () => {
       ).toEqual(objectHit ? [] : [expect.objectContaining(frenzyUse)]);
     },
   );
+
+  // A flat-damage weapon (like the SRD Blowgun's "1 Piercing") rolls no dice
+  // of its own, but a rider still rolls its dice on top, on an object too.
+  test("Frenzy rolls its dice on a flat-damage weapon's object hit", () => {
+    const frenzy = unitLibrary.requireUnit("barbarian_frenzy");
+    const longsword = testLongswordAttack();
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-frenzy-flat-object-hit"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          classLevels: [{ className: "barbarian", level: 3 }],
+          unitFeatures: [
+            recklessAttackFeature(),
+            characterBattleFeatureInitForTest(frenzy, [
+              { className: "barbarian", level: classLevel(3) },
+            ]),
+          ],
+          characterUnitRefs: [supportedBattleUnitRef(frenzy)],
+          resources: [rageResource()],
+          attack: {
+            ...longsword,
+            weapon: {
+              ...longsword.weapon,
+              damage: { kind: "flat", amount: 1, damageType: "slashing" },
+            },
+          },
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const raging = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: {
+          tag: "unitFeature",
+          actorId: fighterId,
+          procedureRef: requireCharacterUnitProcedureRefForTest(
+            session,
+            fighterId,
+            "barbarian_rage",
+          ),
+        },
+        fills: [],
+      }),
+    ).state;
+    const subject = fighterAttackSubject(raging, "Longsword");
+    const targetHole = attackInitialTargetHole(raging, subject);
+    const objectId = battleObjectId("synthetic_frenzy_flat_target");
+    const target = {
+      kind: "objectTargetChoice",
+      holeId: targetHole.holeId,
+      value: objectId,
+      spatialFacts: [
+        {
+          kind: "attackObjectTarget",
+          actorId: fighterId,
+          objectId,
+          range: { kind: "meleeReach" },
+          attackerCanSeeObject: true,
+          cover: "none",
+          armorClass: armorClass(15),
+          damageDisposition: { kind: "hitPoints", hitPoints: Hp(30) },
+        },
+      ],
+    } as const satisfies BattleFill;
+    const roll = requireHole(
+      resolveBattleSubject({ state: raging, subject, fills: [target] }),
+      "attackRoll",
+    );
+    const rollFill = attackRollFill(roll, {
+      total: 18,
+      naturalD20: 13,
+      rollMode: "advantage",
+      activatedOngoingFeatureProcedureRef:
+        requireCharacterUnitProcedureRefForTest(
+          session,
+          fighterId,
+          "barbarian_reckless_attack",
+        ),
+    });
+    const pending = requireNeedsHoles(
+      resolveBattleSubject({
+        state: raging,
+        subject,
+        fills: [target, rollFill],
+      }),
+    );
+    const damage = requireHole(pending, "rolledDice");
+    expect(damage).toMatchObject({
+      attackDamageRiders: [
+        expect.objectContaining({
+          damage: { dice: 2, dieSize: 6, damageType: "slashing" },
+        }),
+      ],
+    });
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: pending.state,
+        subject: requireOrdinaryFrontier(pending).replaySubject,
+        fills: [target, rollFill, damageRollFillWithGroups(damage, [[1, 2]])],
+      }),
+    );
+    // 1 flat + the damage modifier (5 with Rage) + Frenzy's 3.
+    expect(resolved.objectDamages).toEqual([
+      expect.objectContaining({ objectId, nextHitPoints: Hp(21) }),
+    ]);
+  });
 
   test("object target holes and fills round-trip through strict public codecs", () => {
     const state = fighterVsGoblinBattle();

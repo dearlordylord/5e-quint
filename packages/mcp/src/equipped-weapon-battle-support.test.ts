@@ -450,7 +450,7 @@ test("creation finalization guidance discloses an already-selected weapon before
   );
 });
 
-test("synthetic off-hand flat-damage weapons disclose the same slot-specific rejection as Battle entry while main-hand behavior is preserved", () => {
+test("synthetic flat-damage weapons enter Battle in either hand with no equipped weapon blockers", () => {
   const { root, characterId, offFlatWeapon, mainFlatWeapon, equip } =
     fixture(true);
   const equipped = equip({ offHandWeapon: { itemId: offFlatWeapon } });
@@ -458,18 +458,19 @@ test("synthetic off-hand flat-damage weapons disclose the same slot-specific rej
     "isError",
     true,
   );
-  const detail = Schema.decodeUnknownSync(CharacterSessionDetailOutputSchema)(
-    jsonContentPayload(equipped),
-  );
-  assert(detail.detail.tag === "available");
-  const blockers = detail.detail.sheetProjection.equippedWeaponBattleBlockers;
-  expect(blockers).toMatchObject([
-    {
-      slot: "offHand",
-      itemId: offFlatWeapon,
-      messages: ["Off-hand weapon loadout must reference a Weapon Unit."],
-    },
-  ]);
+  expect(jsonContentPayload(equipped)).toMatchObject({
+    detail: { sheetProjection: { equippedWeaponBattleBlockers: [] } },
+  });
+  const main = equip({
+    weapon: { itemId: mainFlatWeapon, grip: "one_handed" },
+    offHandWeapon: null,
+  });
+  expect(main).not.toHaveProperty("isError", true);
+  expect(jsonContentPayload(main)).toMatchObject({
+    detail: { sheetProjection: { equippedWeaponBattleBlockers: [] } },
+  });
+  const offHandAgain = equip({ offHandWeapon: { itemId: offFlatWeapon } });
+  expect(offHandAgain).not.toHaveProperty("isError", true);
   const battleStart = handleToolCall(root, "start_battle", {
     battleId: "battle:off-hand-flat-weapon",
     initiativeMode: "direct",
@@ -484,18 +485,10 @@ test("synthetic off-hand flat-damage weapons disclose the same slot-specific rej
       },
     ],
   });
-  expect(battleStart).toHaveProperty("isError", true);
-  expect(JSON.stringify(jsonContentPayload(battleStart))).toContain(
-    blockers[0]?.messages[0],
+  expect(battleStart, JSON.stringify(battleStart)).not.toHaveProperty(
+    "isError",
+    true,
   );
-  const main = equip({
-    weapon: { itemId: mainFlatWeapon, grip: "one_handed" },
-    offHandWeapon: null,
-  });
-  expect(main).not.toHaveProperty("isError", true);
-  expect(jsonContentPayload(main)).toMatchObject({
-    detail: { sheetProjection: { equippedWeaponBattleBlockers: [] } },
-  });
 });
 
 test("a Versatile weapon can be equipped with the two-handed grip, which leaves no hand for an off-hand weapon", () => {

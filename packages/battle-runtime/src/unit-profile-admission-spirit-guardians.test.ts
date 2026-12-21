@@ -473,6 +473,30 @@ describe("Spirit Guardians moving Emanation", () => {
     },
   );
 
+  test("refuses caster sight facts: its save targets needn't be seen", () => {
+    const { state } = castSpiritGuardians();
+    expect(
+      resolveBattleSubject({
+        state,
+        subject: {
+          ...saveSubject(state, spellTargetId, "entersArea"),
+          casterSightFacts: {
+            distanceFeet: movementFeet(5),
+            cover: "none",
+            hasSightLine: true,
+            illumination: "brightLight",
+          },
+        },
+        fills: [],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: expect.stringContaining(
+        "Caster sight facts apply only to an Emanation whose save targets the caster must see.",
+      ),
+    });
+  });
+
   test("a creature makes the save only once per turn", () => {
     const { state } = castSpiritGuardians();
     const { result } = resolveSave({

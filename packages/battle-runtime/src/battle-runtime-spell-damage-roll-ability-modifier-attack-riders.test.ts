@@ -32,14 +32,7 @@ import {
   triggeredUseDecisionFill,
   unitFeatureDecisionFill,
 } from "./battle-runtime.test-support.ts";
-import type {
-  BattleFill,
-  BattleHole,
-  BattleState,
-} from "./battle-state-execution.ts";
-import type { BattleSpellDamageRollAbilityModifierOption } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
-import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
-import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import type { BattleFill, BattleState } from "./battle-state-execution.ts";
 import {
   ELEMENTAL_AFFINITY_CLASS_LEVELS,
   elementalAffinityUnitRef,
@@ -64,9 +57,21 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
-  bonusSpellAct,
-  spellAct,
-} from "./unit-profile-admission-spell-fill.test-support.ts";
+  castElementals,
+  castingsUsed,
+  castMark,
+  CHARISMA_MODIFIER,
+  elementalsRefOf,
+  HUNTERS_MARK_ID,
+  hpOf,
+  offeredModifiers,
+  type RolledDiceFill,
+  type RolledDiceHole,
+  turnOf,
+  withElementals,
+  withModifiers,
+} from "./spell-attack-rider-modifier.test-support.ts";
+import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   decodeSpellRecordForTest,
   spellRecord,
@@ -81,34 +86,7 @@ import {
 } from "./unit-profile-admission.test-support.ts";
 
 const TARGET_HP = 60;
-/** Charisma 16: the modifier is +3. */
-const CHARISMA_MODIFIER = 3;
-const CONJURE_MINOR_ELEMENTALS_ID = "conjure_minor_elementals";
-const HUNTERS_MARK_ID = "hunters_mark";
 const SECOND_TARGET_ID = combatantId("unit-profile-modifier-second-target");
-
-type RolledDiceHole = Extract<BattleHole, { readonly kind: "rolledDice" }>;
-type RolledDiceFill = Extract<BattleFill, { readonly kind: "rolledDice" }>;
-
-function offeredModifiers(
-  hole: RolledDiceHole,
-): readonly BattleSpellDamageRollAbilityModifierOption[] {
-  return "spellDamageRollAbilityModifiers" in hole
-    ? (hole.spellDamageRollAbilityModifiers ?? [])
-    : [];
-}
-
-function withModifiers(
-  roll: RolledDiceFill,
-  options: readonly BattleSpellDamageRollAbilityModifierOption[],
-): RolledDiceFill {
-  const [first, ...rest] = options.map((option) => ({
-    procedureRef: option.procedureRef,
-    groupIndex: option.groupIndex,
-  }));
-  if (first === undefined) throw new Error("Expected a modifier to choose.");
-  return { ...roll, spellDamageRollAbilityModifiers: [first, ...rest] };
-}
 
 type ResolveResult = ReturnType<typeof resolveBattleSubject>;
 
@@ -119,24 +97,6 @@ function damageTypeFill(result: ResolveResult, value: DamageType): BattleFill {
   );
   if (hole === undefined) throw new Error("Expected the Emanation's type.");
   return { kind: "damageTypeChoice", holeId: hole.holeId, value };
-}
-
-/** The castings the caster's modifier uses name. */
-function castingsUsed(state: BattleState) {
-  const caster = requireCombatant(state, spellCasterId);
-  return (
-    caster.origin.kind === "character"
-      ? caster.origin.spellDamageRollAbilityModifierUses
-      : []
-  ).map((use) => use.casting.spellProcedureRef);
-}
-
-function auraRefOf(state: BattleState) {
-  return snapshotBattle(state).emanationAuras[0]?.auraRef;
-}
-
-function hpOf(state: BattleState, id: CombatantId): number {
-  return Number(requireCombatant(state, id).hp);
 }
 
 /**
@@ -171,53 +131,6 @@ function affinityBattle(
     targetHp: TARGET_HP,
     targetMaxHp: TARGET_HP,
   });
-}
-
-/** Casts Conjure Minor Elementals, the table reports the members in it. */
-function withElementals(
-  session: BattleRuntimeSession,
-  memberIds: readonly CombatantId[] = [spellTargetId],
-): BattleState {
-  const act = spellAct({
-    session: battleRuntimeSessionForTest(session),
-    spellId: CONJURE_MINOR_ELEMENTALS_ID,
-    slotLevel: 4,
-  });
-  const cast = resolveBattleSubject({
-    state: session.state,
-    subject: act.subject,
-    fills: [],
-  });
-  if (cast.tag !== "resolved") throw new Error(JSON.stringify(cast));
-  const aura = snapshotBattle(cast.state).emanationAuras.find(
-    (candidate) => candidate.originId === spellCasterId,
-  );
-  if (aura === undefined) throw new Error("Expected the Emanation.");
-  const reported = resolveBattleSubject({
-    state: cast.state,
-    subject: {
-      tag: "runtimeCommand",
-      actorId: currentActorId(cast.state),
-      command: "reportEmanationAuraMembers",
-      originId: spellCasterId,
-      auraRef: aura.auraRef,
-      memberIds,
-    },
-    fills: [],
-  });
-  if (reported.tag !== "resolved") throw new Error(JSON.stringify(reported));
-  return reported.state;
-}
-
-/** Ends turns until the given creature is next to act. */
-function turnOf(state: BattleState, actorId: CombatantId): BattleState {
-  let turn = state;
-  do {
-    const ended = endTurn({ state: turn, actorId: currentActorId(turn) });
-    if (ended.tag !== "resolved") throw new Error(JSON.stringify(ended));
-    turn = ended.state;
-  } while (currentActorId(turn) !== actorId);
-  return turn;
 }
 
 /**
@@ -335,29 +248,6 @@ function weaponHit(
   return { subject, run, fills: [target, roll] as const };
 }
 
-/** Casts or moves Hunter's Mark onto the target with the caster's Bonus Action. */
-function markOn(
-  session: BattleRuntimeSession,
-  state: BattleState,
-  targetId: CombatantId,
-): BattleState {
-  const act = bonusSpellAct({
-    session: battleRuntimeSessionForTest({ ...session, state }),
-    spellId: HUNTERS_MARK_ID,
-  });
-  const hole = act.initialHoles.find(
-    (candidate) => candidate.kind === "targetChoice",
-  );
-  if (hole === undefined) throw new Error("Expected the mark's target.");
-  const marked = resolveBattleSubject({
-    state,
-    subject: act.subject,
-    fills: [targetFill(hole, targetId)],
-  });
-  if (marked.tag !== "resolved") throw new Error(JSON.stringify(marked));
-  return marked.state;
-}
-
 /**
  * Hunter's Mark's hit that drops the Cat, taking the modifier on the mark's
  * roll or not, then the mark moved to the second target on the caster's next
@@ -365,7 +255,7 @@ function markOn(
  */
 function movedMarkHit(takeModifier: boolean) {
   const session = markBattle();
-  const marked = markOn(session, session.state, spellTargetId);
+  const marked = castMark(session, session.state, spellTargetId).state;
   const hit = weaponHit(session, marked, spellTargetId);
   const damage = requireResultHole(hit.run(hit.fills), "rolledDice");
   const options = offeredModifiers(damage);
@@ -384,11 +274,11 @@ function movedMarkHit(takeModifier: boolean) {
   const dropped = hit.run([...damageFills, disposition]);
   if (dropped.tag !== "resolved") throw new Error(JSON.stringify(dropped));
   expect(hpOf(dropped.state, spellTargetId)).toBe(0);
-  const moved = markOn(
+  const moved = castMark(
     session,
     turnOf(dropped.state, spellCasterId),
     SECOND_TARGET_ID,
-  );
+  ).state;
   const next = weaponHit(session, moved, SECOND_TARGET_ID);
   return requireResultHole(next.run(next.fills), "rolledDice");
 }
@@ -508,7 +398,7 @@ describe("battle runtime: the modifier on a spell's damage added to a weapon att
 
   test("Searing Smite and Conjure Minor Elementals' Fire each take it on one hit", () => {
     const session = affinityBattle("fire", true);
-    const state = turnOf(withElementals(session), spellCasterId);
+    const state = withElementals(session);
     const hit = smiteHit(session, state, "fire");
     const options = offeredModifiers(hit.damage);
     // The Longsword's roll is group 0, the smite's group 1 and the
@@ -523,13 +413,13 @@ describe("battle runtime: the modifier on a spell's damage added to a weapon att
     // Each casting used it: the Emanation's later hits offer nothing for it.
     expect(castingsUsed(resolved.state)).toEqual([
       hit.smiteRef,
-      auraRefOf(state),
+      elementalsRefOf(state),
     ]);
   });
 
   test("a True Strike hit records the smite's and Emanation's uses for their own castings, not True Strike's", () => {
     const session = affinityBattle("fire", true);
-    const state = turnOf(withElementals(session), spellCasterId);
+    const state = withElementals(session);
     const act = spellAct({
       session: battleRuntimeSessionForTest({ ...session, state }),
       spellId: trueStrikeUnitId,
@@ -589,13 +479,13 @@ describe("battle runtime: the modifier on a spell's damage added to a weapon att
     if (resolved.tag !== "resolved") throw new Error(JSON.stringify(resolved));
     expect(castingsUsed(resolved.state)).toEqual([
       smiteOffer.useRef,
-      auraRefOf(state),
+      elementalsRefOf(state),
     ]);
   });
 
   test("an Opportunity Attack hit offers it on the Emanation's roll and records it", () => {
     const session = affinityBattle("fire", true);
-    const cast = withElementals(session);
+    const cast = castElementals(session);
     const targetTurn = turnOf(cast, spellTargetId);
     const move = {
       tag: "runtimeCommand",
@@ -667,7 +557,7 @@ describe("battle runtime: the modifier on a spell's damage added to a weapon att
     expect(hpOf(resolved.state, spellTargetId)).toBe(
       TARGET_HP - 5 - 6 - CHARISMA_MODIFIER,
     );
-    expect(castingsUsed(resolved.state)).toEqual([auraRefOf(cast)]);
+    expect(castingsUsed(resolved.state)).toEqual([elementalsRefOf(cast)]);
   });
 
   test("the hole carrying the smite and its offer passes the hole codec", () => {
@@ -719,7 +609,7 @@ describe("battle runtime: the modifier on a spell's damage added to a weapon att
       extraTargetMaxHp: TARGET_HP,
     });
     const state = turnOf(
-      withElementals(session, [spellTargetId, SECOND_TARGET_ID]),
+      castElementals(session, [spellTargetId, SECOND_TARGET_ID]),
       spellCasterId,
     );
     const hit = weaponHit(session, state, spellTargetId, "Greataxe");
@@ -785,7 +675,7 @@ describe("battle runtime: the modifier on a spell's damage added to a weapon att
     expect(hpOf(resolved.state, SECOND_TARGET_ID)).toBe(
       TARGET_HP - 6 - 6 - CHARISMA_MODIFIER,
     );
-    expect(castingsUsed(resolved.state)).toEqual([auraRefOf(state)]);
+    expect(castingsUsed(resolved.state)).toEqual([elementalsRefOf(state)]);
   });
 
   test("a smite's addition with a misnamed procedure doesn't decode as a kindless component", () => {

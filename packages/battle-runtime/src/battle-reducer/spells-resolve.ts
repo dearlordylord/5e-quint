@@ -1,3 +1,4 @@
+import type { BattleObserverSenses } from "./observer-sight.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier spell.invocation-conjure-minor-elementals-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SIPHONING_ATTACK_REPEAT
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-siphoning-attack-repeat
@@ -7,6 +8,13 @@ import {
   spellHitTargetDamageRiders,
 } from "./spell-emanation-target-damage.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
+import {
+  spellAttackRiderDamageRollAbilityModifierOptions,
+  spellOwnDamageGroupCount,
+  spellTargetDamageRidersWithAbilityModifiers,
+  stateWithSpellAttackRiderDamageRollAbilityModifierUses,
+  withSpellAttackRiderDamageRollAbilityModifierOptions,
+} from "./spell-attack-rider-damage-roll-ability-modifier.ts";
 import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import { spendSpellCastAction } from "./spellcasting-action-cost.ts";
@@ -516,6 +524,7 @@ function spellAttackRollHoleAskedAfterRoll(input: {
 }
 
 function resolveInitialSpellAttackRoll(input: {
+  readonly battleObserverSenses?: BattleObserverSenses;
   readonly replayingAcceptedOpeningRoll: boolean;
   readonly castingState: BattleState;
   readonly errorState: BattleState;
@@ -541,6 +550,7 @@ function resolveInitialSpellAttackRoll(input: {
       input.invocation,
       input.fillSet.targetSpatialFacts,
       input.fillSet.targetEnemyProximity,
+      input.battleObserverSenses,
     ),
     attackRoll: input.fillSet.attackRoll,
     requestRoll: (requiredRollMode) =>
@@ -1925,9 +1935,13 @@ function spellDamageHoleWithEmpoweredOption(
   castApplicationsAlreadyPaid = false,
 ): ReturnType<typeof spellDamageHole> {
   const actor = state.combatants.get(attackerId);
-  const modifiers = spellAttackDamageRollAbilityModifierOptions(
-    actor,
-    invocation,
+  const modifiers = withSpellAttackRiderDamageRollAbilityModifierOptions(
+    spellAttackDamageRollAbilityModifierOptions(actor, invocation),
+    spellAttackRiderDamageRollAbilityModifierOptions(
+      state,
+      spellOwnDamageGroupCount(invocation),
+      spellTargetDamageRiders,
+    ),
   );
   const hole = withSpellDamageRollAbilityModifierOptions(
     spellDamageHole(invocation, critical, spellTargetDamageRiders),
@@ -2924,6 +2938,7 @@ function resolveSpellActInternal(
       targetAdmission.cover,
     );
     const initialAttackRoll = resolveInitialSpellAttackRoll({
+      ...optionalProperty("battleObserverSenses", input.battleObserverSenses),
       replayingAcceptedOpeningRoll:
         input.handledInterruptTrigger === "attackHit",
       castingState: spellAttackCastingState,
@@ -3382,8 +3397,7 @@ function resolveSpellActInternal(
     attackOutcome.tag === "spellAttackHit" ? attackOutcome : null;
   const spellAttackHit = spellAttackHitOutcome !== null;
   const critical = spellAttackHitOutcome?.critical ?? false;
-  const spellTargetDamageRiders =
-    spellAttackHitOutcome?.targetDamageRiders ?? [];
+  const hitTargetDamageRiders = spellAttackHitOutcome?.targetDamageRiders ?? [];
 
   const damageInvocation = transmutedSpellDamageInvocation(
     invocationForResolution,
@@ -3432,7 +3446,7 @@ function resolveSpellActInternal(
     damageRoll,
     damageInvocation,
     spellAttackHit && critical,
-    spellTargetDamageRiders,
+    hitTargetDamageRiders,
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (originalDamageValidation !== null) {
@@ -3466,6 +3480,11 @@ function resolveSpellActInternal(
     caster: spellDamageCaster,
     invocation: damageInvocation,
     damageRoll,
+    riderOptions: spellAttackRiderDamageRollAbilityModifierOptions(
+      spellDamageBaseState,
+      spellOwnDamageGroupCount(damageInvocation),
+      hitTargetDamageRiders,
+    ),
   });
   if (abilityModifierAdditions.tag === "invalid") {
     return invalidResult(
@@ -3499,7 +3518,7 @@ function resolveSpellActInternal(
           effectiveDamageRoll,
           damageInvocation,
           spellAttackHit && critical,
-          spellTargetDamageRiders,
+          hitTargetDamageRiders,
         );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (effectiveDamageValidation !== null) {
@@ -3509,6 +3528,13 @@ function resolveSpellActInternal(
   /* v8 ignore stop -- @preserve */
   const modifiedDamageInvocation = spellDamageWithRollAbilityModifiers(
     damageInvocation,
+    abilityModifierAdditions.additions,
+  );
+  // The riders with their castings' modifiers added: their damage, where the
+  // hole's riders stay as discovered.
+  const spellTargetDamageRiders = spellTargetDamageRidersWithAbilityModifiers(
+    spellOwnDamageGroupCount(damageInvocation),
+    hitTargetDamageRiders,
     abilityModifierAdditions.additions,
   );
   const spellDamageByType = spellDamageByTypeForTarget(
@@ -3783,14 +3809,21 @@ function resolveSpellActInternal(
           casterId: subject.actorId,
           dealtDamage: linkedDamage.linked,
         });
+  const damagedWithRiderUses =
+    stateWithSpellAttackRiderDamageRollAbilityModifierUses(
+      damaged,
+      spellOwnDamageGroupCount(damageInvocation),
+      hitTargetDamageRiders,
+      damageRoll,
+    );
   const effected = spellAttackHit
     ? applyCreatureSpellAttackHitEffects(
-        damaged,
+        damagedWithRiderUses,
         subject.actorId,
         target.combatantId,
         invocationForResolution,
       )
-    : damaged;
+    : damagedWithRiderUses;
   const stateAfterDamageAndHurl = stateAfterResolvedHeldLightHurl(
     effected,
     subject.actorId,

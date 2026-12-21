@@ -90,7 +90,7 @@
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
                   "weapon_club",
-                  "weapon_greataxe"
+                  "weapon_dagger"
                 ]
               }
             ],
@@ -315,7 +315,7 @@
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
                   "weapon_club",
-                  "weapon_greataxe"
+                  "weapon_dagger"
                 ]
               }
             ],
@@ -514,7 +514,7 @@
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
                   "weapon_club",
-                  "weapon_greataxe"
+                  "weapon_dagger"
                 ]
               }
             ],
@@ -719,7 +719,7 @@
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
                   "weapon_club",
-                  "weapon_greataxe"
+                  "weapon_dagger"
                 ]
               }
             ],
@@ -921,7 +921,7 @@
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
                   "weapon_club",
-                  "weapon_greataxe"
+                  "weapon_dagger"
                 ]
               }
             ],
@@ -1140,7 +1140,7 @@
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
                   "weapon_club",
-                  "weapon_greataxe"
+                  "weapon_dagger"
                 ]
               }
             ],
@@ -1368,7 +1368,7 @@
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
                   "weapon_club",
-                  "weapon_greataxe"
+                  "weapon_dagger"
                 ]
               }
             ],
@@ -1605,7 +1605,7 @@
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
                   "weapon_club",
-                  "weapon_greataxe"
+                  "weapon_dagger"
                 ]
               }
             ],
@@ -1868,7 +1868,7 @@
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
                   "weapon_club",
-                  "weapon_greataxe"
+                  "weapon_dagger"
                 ]
               }
             ],
@@ -2112,7 +2112,7 @@
                 "holeId": "cc:unit-source:u:24:barbarian_weapon_mastery:c:weapon_mastery_options",
                 "optionIds": [
                   "weapon_club",
-                  "weapon_greataxe"
+                  "weapon_dagger"
                 ]
               }
             ],
@@ -8542,7 +8542,7 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_dagger"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -15460,7 +15460,7 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_dagger"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -22005,7 +22005,7 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_dagger"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -28722,7 +28722,7 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_dagger"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -35132,7 +35132,7 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_dagger"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -41773,7 +41773,7 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_dagger"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -48416,7 +48416,7 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_dagger"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -55131,7 +55131,7 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_dagger"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -61926,7 +61926,7 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_dagger"
               }
             ],
             "magicInitiateSpellAccesses": [
@@ -68710,7 +68710,7 @@
               {
                 "kind": "selectedClassChoice",
                 "selectedFromUnitId": "barbarian_weapon_mastery",
-                "unitId": "weapon_greataxe"
+                "unitId": "weapon_dagger"
               }
             ],
             "magicInitiateSpellAccesses": [

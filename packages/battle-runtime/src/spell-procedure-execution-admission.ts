@@ -304,7 +304,7 @@ export function spellProcedureExecution(
             lifecycle: stationary.lifecycle,
             procedure: stationary.procedure,
             rangeFeet: stationary.rangeFeet,
-
+            spellCombiningKey: stationary.spell.spellCombiningKey,
             targeting: stationary.targeting,
             ...projectCastingFacts(stationary),
           })),
@@ -335,7 +335,7 @@ export function spellProcedureExecution(
               lifecycle: translation.lifecycle,
               procedure: translation.procedure,
               rangeFeet: translation.rangeFeet,
-
+              spellCombiningKey: translation.spell.spellCombiningKey,
               targeting: translation.targeting,
               ...projectCastingFacts(translation),
             }),

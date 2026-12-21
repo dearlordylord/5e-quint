@@ -1337,6 +1337,7 @@ export type BattleAttackHostSubject =
       BattleSubject,
       { readonly tag: "bonusAction"; readonly action: "offHandAttack" }
     >
+  | Extract<BattleSubject, { readonly tag: "attackActionOffHandAttack" }>
   | Extract<
       BattleSubject,
       {
@@ -2296,9 +2297,10 @@ export type BattleTargetSpatialFact =
       readonly distanceFeet?: MovementFeet;
       /**
        * The degree of cover the table rules between the caster and the target.
-       * Without it, no cover applies.
+       * Ordinary spell attacks treat omission as no cover; Blindsight requires an explicit degree, including none.
        */
-      readonly cover?: RuledCoverType;
+      readonly cover?: CoverType;
+      readonly attackerCover?: CoverType;
     }
   | {
       /**
@@ -4968,6 +4970,11 @@ export type BattleTurnResources = ActionEconomyState & {
   readonly pendingAttackRollMissToHitReplacementSelection?: PendingAttackRollMissToHitReplacementSelection;
   readonly lightWeaponAttackMade?: {
     readonly weaponItemId: BattleObjectId;
+    /**
+     * The Light property's one extra attack this turn has been made, as a
+     * Bonus Action or, with Nick, as part of the Attack action.
+     */
+    readonly extraAttackMade?: true;
   };
   readonly dashMovementBonusFeet: MovementFeet;
   readonly disengaged: boolean;
@@ -9053,6 +9060,15 @@ export type BattlePersistentAreaSourceTurnTranslationFill = {
   readonly holeId: BattleHoleId;
   readonly value: {
     readonly affectedCombatantIdsInResolutionOrder: readonly CombatantId[];
+    /**
+     * For an affected creature, whether the area of each other casting of
+     * the spell also holds it as this area moves into it ("Combining Spell
+     * Effects"): needed when the battle has another casting of the spell.
+     */
+    readonly sameSpellAreaMembership?: readonly {
+      readonly combatantId: CombatantId;
+      readonly areas: import("./battle-subjects.ts").TranslatingAreaMembership;
+    }[];
   };
 };
 export type BattleSelfRestorationChoiceFill = {
@@ -9569,14 +9585,11 @@ export type BattleFill =
       readonly relationshipFacts?: ReadonlyNonEmptyArray<BattleSavingThrowRelationshipFact>;
     };
 
-export type BattleBlindsight = (
-  state: BattleState,
-  observerId: CombatantId,
-  spatial: { readonly distanceFeet: MovementFeet; readonly cover: CoverType },
-) => boolean;
+import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
+export type { BattleObserverSenses };
 
 export type BattleResolutionCandidateInput = {
-  readonly battleBlindsight?: BattleBlindsight;
+  readonly battleObserverSenses?: BattleObserverSenses;
   readonly state: BattleState;
   readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];
@@ -9821,6 +9834,11 @@ export type OffHandAttackBattleResolutionInput =
       BattleSubject,
       { readonly tag: "bonusAction"; readonly action: "offHandAttack" }
     >
+  > &
+    BattleInterruptConsumerOptions;
+export type AttackActionOffHandAttackBattleResolutionInput =
+  BattleResolutionInputForSubject<
+    Extract<BattleSubject, { readonly tag: "attackActionOffHandAttack" }>
   > &
     BattleInterruptConsumerOptions;
 export type MartialArtsBonusUnarmedStrikeBattleResolutionInput =
@@ -10293,6 +10311,11 @@ export type BattleTurnSnapshot = {
   readonly grapplerPunchAndGrabUsedThisTurn: readonly CombatantId[];
   readonly lightWeaponAttackMade?: {
     readonly weaponItemId: BattleObjectId;
+    /**
+     * The Light property's one extra attack this turn has been made, as a
+     * Bonus Action or, with Nick, as part of the Attack action.
+     */
+    readonly extraAttackMade?: true;
   };
   readonly dashMovementBonusFeet: MovementFeet;
   readonly disengaged: boolean;

@@ -719,6 +719,7 @@ describe("battle runtime: Weapon Mastery", () => {
 
   test("Weapon Mastery Sap fires only for the attacks its trigger names", () => {
     const sapProfile = admittedWeaponMasterySupportProfile("mastery_sap");
+    if (!("trigger" in sapProfile)) throw new Error("Expected Sap's trigger.");
     const rangedOnlySap = {
       ...sapProfile,
       trigger: {

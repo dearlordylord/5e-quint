@@ -1249,7 +1249,7 @@ describe("character creation hole discovery", () => {
       "weapon_sickle",
     ]) {
       expect(optionIds(weaponMasteryHole)).toContain(nickWeaponUnitId);
-      expect(supportedHoleOptionIds(weaponMasteryHole)).not.toContain(
+      expect(supportedHoleOptionIds(weaponMasteryHole)).toContain(
         nickWeaponUnitId,
       );
     }

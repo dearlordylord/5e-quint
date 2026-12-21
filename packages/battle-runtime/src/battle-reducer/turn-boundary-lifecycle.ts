@@ -595,10 +595,26 @@ type TranslatingPersistentAreaMovementBoundaryRequest =
     readonly fill: TranslatingPersistentAreaMovementFill;
   };
 
+// Whether a fill's same-spell facts name each affected creature at most once
+// and no other creature.
+function sameSpellAreaMembershipMatchesAffected(
+  fill: TranslatingPersistentAreaMovementFill,
+): boolean {
+  const named = (fill.value.sameSpellAreaMembership ?? []).map(
+    ({ combatantId }) => combatantId,
+  );
+  return (
+    new Set(named).size === named.length &&
+    named.every((combatantId) =>
+      fill.value.affectedCombatantIdsInResolutionOrder.includes(combatantId),
+    )
+  );
+}
+
 function persistentAreaSourceTurnTranslationAffectedCombatantIssue(
   state: BattleState,
   fills: readonly TranslatingPersistentAreaMovementFill[],
-): "duplicate" | "missing" | null {
+): "duplicate" | "missing" | "membership" | null {
   if (
     fills.some(
       (fill) =>
@@ -607,6 +623,9 @@ function persistentAreaSourceTurnTranslationAffectedCombatantIssue(
     )
   ) {
     return "duplicate";
+  }
+  if (!fills.every(sameSpellAreaMembershipMatchesAffected)) {
+    return "membership";
   }
   return fills.some((fill) =>
     fill.value.affectedCombatantIdsInResolutionOrder.some(
@@ -628,7 +647,11 @@ type TranslatingPersistentAreaMovementSaveSubject = Extract<
 function persistentAreaSourceTurnTranslationSaveSubject(
   targetId: CombatantId,
   effect: TranslatingPersistentAreaAreaHazardEffect,
+  fill: TranslatingPersistentAreaMovementFill,
 ): TranslatingPersistentAreaMovementSaveSubject {
+  const membership = fill.value.sameSpellAreaMembership?.find(
+    ({ combatantId }) => combatantId === targetId,
+  );
   return {
     tag: "runtimeCommand",
     actorId: targetId,
@@ -638,6 +661,9 @@ function persistentAreaSourceTurnTranslationSaveSubject(
       areaId: effect.areaId,
       effectRef: effect.effectRef,
     },
+    ...(membership === undefined
+      ? {}
+      : { sameSpellAreaMembership: membership.areas }),
   };
 }
 
@@ -647,7 +673,11 @@ function persistentAreaSourceTurnTranslationSaveDamageRequests(
   return requests.flatMap(({ effect, fill }) => {
     return fill.value.affectedCombatantIdsInResolutionOrder.map((targetId) => ({
       effect,
-      subject: persistentAreaSourceTurnTranslationSaveSubject(targetId, effect),
+      subject: persistentAreaSourceTurnTranslationSaveSubject(
+        targetId,
+        effect,
+        fill,
+      ),
     }));
   });
 }
@@ -1069,9 +1099,24 @@ function persistentAreaSourceTurnTranslationAffectedCombatantMessage(
     ReturnType<typeof persistentAreaSourceTurnTranslationAffectedCombatantIssue>
   >,
 ): string {
-  return issue === "duplicate"
-    ? "TranslatingPersistentArea movement affected combatants must be unique."
-    : "TranslatingPersistentArea movement affected combatants must exist in the battle.";
+  return Match.value(issue).pipe(
+    Match.when(
+      "duplicate",
+      () =>
+        "TranslatingPersistentArea movement affected combatants must be unique.",
+    ),
+    Match.when(
+      "membership",
+      () =>
+        "TranslatingPersistentArea movement same-spell area facts must name each affected combatant at most once, and only affected combatants.",
+    ),
+    Match.when(
+      "missing",
+      () =>
+        "TranslatingPersistentArea movement affected combatants must exist in the battle.",
+    ),
+    Match.exhaustive,
+  );
 }
 
 type TranslatingPersistentAreaMovementPendingResumeRequests =
