@@ -9021,7 +9021,7 @@
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleGrantedAreaSaveDamageActionDamageRollHole",
-      "reason": "Dragon's Breath exhale and Call Lightning bolt damage rolls determine slot-scaled retained-type breath damage after table-supplied Cone membership and Dexterity save outcomes; shared HP, by-type adjustment, and zero-Hit-Point disposition semantics are reused by the granted-action obligation.",
+      "reason": "Dragon's Breath exhale and Call Lightning bolt damage rolls determine slot-scaled retained-type damage after table-supplied area membership (Dragon's Breath's Cone or Call Lightning's 5-foot Sphere under the cloud) and Dexterity save outcomes; shared HP, by-type adjustment, and zero-Hit-Point disposition semantics are reused by the granted-action obligation.",
       "subject": "battle-hole-family"
     },
     {
@@ -9230,7 +9230,7 @@
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole",
-      "reason": "Dragon's Breath exhale and Call Lightning bolt Saving Throw outcomes pair caller/table Cone membership facts with reducer-visible Dexterity save success or failure; table geometry stays boundary-owned while the granted-action obligation owns action spend and save-for-half damage resolution.",
+      "reason": "Dragon's Breath exhale and Call Lightning bolt Saving Throw outcomes pair caller/table area membership facts (Dragon's Breath's Cone or Call Lightning's 5-foot Sphere under the cloud) with reducer-visible Dexterity save success or failure; table geometry stays boundary-owned while the granted-action obligation owns action spend and save-for-half damage resolution.",
       "subject": "battle-hole-family"
     },
     {
