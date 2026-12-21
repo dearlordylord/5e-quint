@@ -5,42 +5,53 @@
 // while the spell lasts, its caster can take a Magic action to call another
 // bolt under the cloud, without another Spell Slot.
 import { describe, expect, test } from "vitest";
-import { requireResolved } from "./battle-runtime.test-support.ts";
+import {
+  battleFrontierInterruptDecisionForState,
+  battleResolutionHolesForTest,
+  requireCharacterSpellProcedureRefForTest,
+  requireResolved,
+} from "./battle-runtime.test-support.ts";
+import {
+  CALL_LIGHTNING_TARGET_FAILS,
+  callLightningBoltAct,
+  callLightningCasterTurnAfter,
+  callLightningSaveFill,
+} from "./call-lightning.test-support.ts";
+import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import type {
   BattleFill,
-  BattleHole,
   BattleResolutionResult,
   BattleState,
 } from "./battle-state-execution.ts";
-import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
-import { battleAreaId, type CombatantId } from "./index.ts";
+import { battleAreaId } from "./index.ts";
 import {
   damageRollFillWithGroups,
+  interruptDecisionFill,
   requireCombatant,
   requireHole,
   requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
-import { spellCasterId } from "./unit-profile-admission-catalog.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   breakBattleConcentration,
-  discoverBattleActCandidates,
-  endTurn,
+  abilityModifier,
+  movementFeet,
+  proficiencyBonus,
+  resolveBattleInterrupt,
   resolveBattleSubject,
+  spellSlotInvocationRef,
 } from "./unit-profile-admission.test-support.ts";
-import { spellTargetId } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  spellCasterId,
+  spellCastInterruptionReactionUnitId,
+  spellTargetId,
+} from "./unit-profile-admission-catalog.test-support.ts";
 
 const CALL_LIGHTNING = "call_lightning";
 const STORM_AREA_ID = battleAreaId("call-lightning-storm-cloud");
 const TARGET_HP = 100;
-
-type SaveOutcome = {
-  readonly targetId: CombatantId;
-  readonly succeeded: boolean;
-  readonly withoutRoll: true;
-};
 
 function callLightningBattle(slotLevel: 3 | 4 = 3) {
   return spellBattle({
@@ -51,38 +62,6 @@ function callLightningBattle(slotLevel: 3 | 4 = 3) {
     targetHp: TARGET_HP,
     targetMaxHp: TARGET_HP,
   });
-}
-
-function saveFill(
-  hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
-  outcomes: readonly SaveOutcome[],
-): BattleFill {
-  return {
-    kind: "savingThrowOutcome",
-    holeId: hole.holeId,
-    value: {
-      area: {
-        originAnchorId: spellCasterId,
-        affectedTargetIds: outcomes.map((outcome) => outcome.targetId),
-      },
-      outcomes,
-    },
-  };
-}
-
-const TARGET_FAILS: readonly SaveOutcome[] = [
-  { targetId: spellTargetId, succeeded: false, withoutRoll: true },
-];
-
-function endedTurn(state: BattleState): BattleState {
-  return requireResolved(endTurn({ state, actorId: currentActorId(state) }))
-    .state;
-}
-
-function casterTurnAfter(state: BattleState): BattleState {
-  let next = endedTurn(state);
-  while (currentActorId(next) !== spellCasterId) next = endedTurn(next);
-  return next;
 }
 
 function targetHp(state: BattleState): number {
@@ -102,7 +81,7 @@ function castToDamageRoll(slotLevel: 3 | 4 = 3) {
     value: { kind: "unanchoredPointOriginCylinderArea", areaId: STORM_AREA_ID },
   };
   const saveHole = requireResultHole(resolve([areaFill]), "savingThrowOutcome");
-  const save = saveFill(saveHole, TARGET_FAILS);
+  const save = callLightningSaveFill(saveHole, CALL_LIGHTNING_TARGET_FAILS);
   const damageHole = requireResultHole(resolve([areaFill, save]), "rolledDice");
   return {
     session,
@@ -113,16 +92,6 @@ function castToDamageRoll(slotLevel: 3 | 4 = 3) {
     resolve: (fills: readonly BattleFill[]) =>
       resolve([areaFill, save, ...fills]),
   };
-}
-
-function strikeAct(state: BattleState) {
-  const act = discoverBattleActCandidates(state).find(
-    (candidate) =>
-      candidate.subject.tag === "runtimeCommand" &&
-      candidate.subject.command === "grantedAreaSaveDamageAction" &&
-      candidate.subject.actorId === spellCasterId,
-  );
-  return act;
 }
 
 describe("Call Lightning", () => {
@@ -168,15 +137,16 @@ describe("Call Lightning", () => {
     const after = requireResolved(
       cast.resolve([damageRollFillWithGroups(cast.damageHole, [[4, 4, 4]])]),
     ).state;
-    expect(strikeAct(after)).toBeUndefined();
-    const later = casterTurnAfter(after);
-    const act = strikeAct(later);
+    expect(callLightningBoltAct(after)).toBeUndefined();
+    const later = callLightningCasterTurnAfter(after);
+    const act = callLightningBoltAct(later);
     if (act === undefined) throw new Error("Expected the strike action.");
     const resolve = (fills: readonly BattleFill[]) =>
       resolveBattleSubject({ state: later, subject: act.subject, fills });
-    const save = saveFill(requireHole(act.initialHoles, "savingThrowOutcome"), [
-      { targetId: spellTargetId, succeeded: true, withoutRoll: true },
-    ]);
+    const save = callLightningSaveFill(
+      requireHole(act.initialHoles, "savingThrowOutcome"),
+      [{ targetId: spellTargetId, succeeded: true, withoutRoll: true }],
+    );
     const damageHole = requireResultHole(resolve([save]), "rolledDice");
     expect(damageHole).toMatchObject({
       grantedAreaSaveDamageAction: {
@@ -198,6 +168,104 @@ describe("Call Lightning", () => {
         expr: { dice: 4, dieSize: 10 },
       },
     });
+  });
+
+  test("a cast a Counterspell reactor declines still calls its first bolt", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(CALL_LIGHTNING)],
+      spellSlots: [{ spellLevel: 3, count: 1 }],
+      targetHp: TARGET_HP,
+      targetMaxHp: TARGET_HP,
+      targetSpellcasting: {
+        spellcastingSource: {
+          tag: "classSpellcasting",
+          className: "wizard",
+          abilityModifier: abilityModifier(3),
+        },
+        proficiencyBonus: proficiencyBonus(2),
+        canCastSpells: true,
+        cantrips: [],
+        preparedSpells: [spellRecord(spellCastInterruptionReactionUnitId)],
+        featurePreparedSpells: [],
+        spellAccesses: [],
+        spellbookRitualSpellAccesses: [],
+        invocationSpellAccesses: [],
+        spellSlots: [{ spellLevel: 3, count: 1 }],
+      },
+    });
+    const act = spellAct({ session, spellId: CALL_LIGHTNING, slotLevel: 3 });
+    const awaitingReaction = resolveBattleSubject({
+      state: session.state,
+      subject: act.subject,
+      fills: [
+        {
+          kind: "spellAreaChoice",
+          holeId: requireHole(act.initialHoles, "spellAreaChoice").holeId,
+          value: {
+            kind: "unanchoredPointOriginCylinderArea",
+            areaId: STORM_AREA_ID,
+          },
+        },
+        {
+          kind: "targetSpatialFacts",
+          holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
+          spatialFacts: [
+            {
+              kind: "spellCasterWithinReactionRange",
+              reactorId: spellTargetId,
+              casterId: spellCasterId,
+              sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
+                session,
+                spellTargetId,
+                spellSlotInvocationRef(
+                  spellCastInterruptionReactionUnitId,
+                  3,
+                  "spellCastInterruptionReaction",
+                ),
+              ),
+              rangeFeet: movementFeet(60),
+              reactorCanSeeCaster: true,
+            },
+          ],
+        },
+      ],
+    });
+    if (awaitingReaction.tag !== "needsHoles") {
+      throw new Error("Expected the Counterspell window.");
+    }
+    expect(
+      battleFrontierInterruptDecisionForState(awaitingReaction.state),
+    ).not.toBeNull();
+    // The cast replays with its Reaction facts; the bolt asks for its save.
+    const declined = resolveBattleInterrupt({
+      state: awaitingReaction.state,
+      fill: interruptDecisionFill(
+        requireHole(
+          battleResolutionHolesForTest(awaitingReaction),
+          "interruptDecision",
+        ),
+        { kind: "decline", responderId: spellTargetId },
+      ),
+    });
+    const saveHole = requireResultHole(declined, "savingThrowOutcome");
+    if (declined.tag !== "needsHoles") throw new Error("Expected the save.");
+    const save = callLightningSaveFill(saveHole, CALL_LIGHTNING_TARGET_FAILS);
+    const damageHole = requireResultHole(
+      resolveBattleSubject({
+        state: declined.state,
+        subject: act.subject,
+        fills: [save],
+      }),
+      "rolledDice",
+    );
+    const after = requireResolved(
+      resolveBattleSubject({
+        state: declined.state,
+        subject: act.subject,
+        fills: [save, damageRollFillWithGroups(damageHole, [[4, 4, 4]])],
+      }),
+    ).state;
+    expect(targetHp(after)).toBe(TARGET_HP - 12);
   });
 
   test("refuses a storm area anchored to a creature", () => {
@@ -232,9 +300,9 @@ describe("Call Lightning", () => {
     const after = requireResolved(
       cast.resolve([damageRollFillWithGroups(cast.damageHole, [[4, 4, 4]])]),
     ).state;
-    const later = casterTurnAfter(
+    const later = callLightningCasterTurnAfter(
       breakBattleConcentration(after, spellCasterId),
     );
-    expect(strikeAct(later)).toBeUndefined();
+    expect(callLightningBoltAct(later)).toBeUndefined();
   });
 });

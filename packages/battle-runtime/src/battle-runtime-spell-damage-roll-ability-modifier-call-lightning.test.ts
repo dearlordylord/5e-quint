@@ -20,7 +20,13 @@ import type {
 } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./index.ts";
 import type { BattleSpellDamageRollAbilityModifierOption } from "./battle-reducer/spell-damage-roll-ability-modifier.ts";
-import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
+import {
+  CALL_LIGHTNING_TARGET_FAILS,
+  callLightningBoltAct,
+  callLightningCasterTurnAfter,
+  callLightningSaveFill,
+  type CallLightningSaveOutcome,
+} from "./call-lightning.test-support.ts";
 import {
   ELEMENTAL_AFFINITY_CLASS_LEVELS,
   elementalAffinityUnitRef,
@@ -40,11 +46,7 @@ import {
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
-import {
-  discoverBattleActCandidates,
-  endTurn,
-  resolveBattleSubject,
-} from "./unit-profile-admission.test-support.ts";
+import { resolveBattleSubject } from "./unit-profile-admission.test-support.ts";
 
 const TARGET_HP = 100;
 const BYSTANDER_HP = 100;
@@ -56,16 +58,6 @@ const BOLT_ROLL = [[4, 4, 4]] as const;
 
 type RolledDiceHole = Extract<BattleHole, { kind: "rolledDice" }>;
 type RolledDiceFill = Extract<BattleFill, { kind: "rolledDice" }>;
-type SaveOutcome = {
-  readonly targetId: CombatantId;
-  readonly succeeded: boolean;
-  readonly withoutRoll: true;
-};
-
-const TARGET_FAILS: readonly SaveOutcome[] = [
-  { targetId: spellTargetId, succeeded: false, withoutRoll: true },
-];
-
 function offeredModifiers(hole: RolledDiceHole) {
   return "spellDamageRollAbilityModifiers" in hole
     ? hole.spellDamageRollAbilityModifiers
@@ -91,35 +83,6 @@ function withChosenModifier(
   };
 }
 
-function saveFill(
-  hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
-  outcomes: readonly SaveOutcome[],
-): BattleFill {
-  return {
-    kind: "savingThrowOutcome",
-    holeId: hole.holeId,
-    value: {
-      area: {
-        originAnchorId: spellCasterId,
-        affectedTargetIds: outcomes.map((outcome) => outcome.targetId),
-      },
-      outcomes,
-    },
-  };
-}
-
-function endedTurn(state: BattleState): BattleState {
-  return requireResolved(endTurn({ state, actorId: currentActorId(state) }))
-    .state;
-}
-
-/** Ends turns until the caster is next to act again. */
-function casterTurnAfter(state: BattleState): BattleState {
-  let next = endedTurn(state);
-  while (currentActorId(next) !== spellCasterId) next = endedTurn(next);
-  return next;
-}
-
 function hp(state: BattleState, id: CombatantId): number {
   return Number(requireCombatant(state, id).hp);
 }
@@ -139,9 +102,9 @@ function bolt(
   subject: BattleSubject,
   leadingFills: readonly BattleFill[],
   saveHole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
-  outcomes: readonly SaveOutcome[],
+  outcomes: readonly CallLightningSaveOutcome[],
 ): Bolt {
-  const save = saveFill(saveHole, outcomes);
+  const save = callLightningSaveFill(saveHole, outcomes);
   const resolve = (fills: readonly BattleFill[]) =>
     resolveBattleSubject({
       state,
@@ -166,7 +129,7 @@ function bolt(
  */
 function castBolt(
   affinity: DamageType,
-  outcomes: readonly SaveOutcome[] = TARGET_FAILS,
+  outcomes: readonly CallLightningSaveOutcome[] = CALL_LIGHTNING_TARGET_FAILS,
 ): Bolt {
   const session = spellBattle({
     preparedSpells: [spellRecord("call_lightning")],
@@ -201,15 +164,10 @@ function castBolt(
 /** On the caster's next turn, a bolt called with the granted Magic action. */
 function laterBolt(
   state: BattleState,
-  outcomes: readonly SaveOutcome[] = TARGET_FAILS,
+  outcomes: readonly CallLightningSaveOutcome[] = CALL_LIGHTNING_TARGET_FAILS,
 ): Bolt {
-  const turn = casterTurnAfter(state);
-  const act = discoverBattleActCandidates(turn).find(
-    (candidate) =>
-      candidate.subject.tag === "runtimeCommand" &&
-      candidate.subject.command === "grantedAreaSaveDamageAction" &&
-      candidate.subject.actorId === spellCasterId,
-  );
+  const turn = callLightningCasterTurnAfter(state);
+  const act = callLightningBoltAct(turn);
   if (act === undefined) throw new Error("Expected the bolt action.");
   return bolt(
     turn,

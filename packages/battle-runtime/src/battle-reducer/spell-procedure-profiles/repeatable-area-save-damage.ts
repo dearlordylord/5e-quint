@@ -44,8 +44,6 @@ import {
   type BattleProcedureExecutionRef,
 } from "../../identity.ts";
 import type {
-  BattleActDiscoveryCandidate,
-  BattleExecutableSpellInvocation,
   BattleResolutionResult,
   BattleState,
   BattleSpellExecutionSource,
@@ -53,6 +51,7 @@ import type {
 } from "../../battle-state-execution.ts";
 import { BattleEffectOccurrenceTemplateSchemaFields } from "../../active-effect/template-codec.ts";
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
+import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "../battle-runtime-protocol.ts";
 import { breakBattleConcentration } from "../damage-apply.ts";
 import { REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS } from "../domain-constants.ts";
 import { resolveGrantedAreaSaveDamageStrike } from "../granted-area-save-damage.ts";
@@ -517,14 +516,6 @@ function repeatableAreaSaveDamageInvocations(
   );
 }
 
-function discoverRepeatableAreaSaveDamageCastAct(
-  state: BattleState,
-  actorId: CombatantId,
-  invocation: BattleExecutableSpellInvocation<RepeatableAreaSaveDamageInvocation>,
-): readonly BattleActDiscoveryCandidate[] {
-  return discoverActionSpellAreaCastAct(state, actorId, invocation);
-}
-
 /** The granted strike effect a casting just attached to its caster. */
 function castGrantedStrikeEffect(
   state: BattleState,
@@ -610,8 +601,14 @@ function resolveRepeatableAreaSaveDamage(
     holdState: state,
     subject: input.input.subject,
     actorId: input.actorId,
-    // The cast took the area fill; the rest are the strike's.
-    fills: input.input.fills.filter((fill) => fill.kind !== "spellAreaChoice"),
+    // The cast took the area, Reaction facts and somatic failure fills; the
+    // rest are the strike's.
+    fills: input.input.fills.filter(
+      (fill) =>
+        fill.kind !== "spellAreaChoice" &&
+        fill.kind !== "turnConstraintSomaticSpellFailureOutcome" &&
+        fill.holeId !== SPELL_CAST_REACTION_FACTS_HOLE_ID,
+    ),
     effect,
     // The cast's Magic Action is the strike's action.
     takeAction: (struck) => struck,
@@ -678,6 +675,6 @@ export const repeatableAreaSaveDamageProfile: SpellProcedureDeclaration<
     spellSaveDc: "required",
   }),
   admitMechanics: admitRepeatableAreaSaveDamageMechanics,
-  discoverCastAct: discoverRepeatableAreaSaveDamageCastAct,
+  discoverCastAct: discoverActionSpellAreaCastAct,
   resolve: resolveRepeatableAreaSaveDamage,
 };

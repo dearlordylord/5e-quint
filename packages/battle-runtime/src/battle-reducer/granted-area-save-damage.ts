@@ -155,27 +155,11 @@ export type GrantedAreaSaveDamageStrike = {
   readonly takeAction: (state: BattleState) => BattleState;
 };
 
-/** The holes the strike asks for first: its Saving Throw outcomes. */
-export function grantedAreaSaveDamageStrikeSavingThrowHole(
-  strike: Pick<GrantedAreaSaveDamageStrike, "state" | "actorId" | "effect">,
-) {
-  return grantedAreaSaveDamageActionSavingThrowOutcomeHole(
-    strike.state,
-    strike.actorId,
-    strike.effect,
-  );
-}
-
+/** Resolves one strike of a granted area save-damage action. */
 export function resolveGrantedAreaSaveDamageStrike(
   input: GrantedAreaSaveDamageStrike,
 ): BattleResolutionResult {
-  return resolveGrantedAreaSaveDamageActionWithEffect(input, input.effect);
-}
-
-function resolveGrantedAreaSaveDamageActionWithEffect(
-  input: GrantedAreaSaveDamageStrike,
-  effect: GrantedAreaSaveDamageActionEffect,
-): BattleResolutionResult {
+  const { effect } = input;
   const saveHole = grantedAreaSaveDamageActionSavingThrowOutcomeHole(
     input.state,
     input.actorId,

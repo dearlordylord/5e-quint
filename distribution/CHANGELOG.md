@@ -12,7 +12,8 @@
   `hostAreaId`; its saving throw hole's `lengthFeet` becomes `area`, either
   `{ kind: "attachedCreatureCone", lengthFeet }` (Dragon's Breath) or
   `{ kind: "pointSphereUnderHostArea", radiusFeet, hostAreaId }`. Saved
-  frontiers holding that hole need it rewritten by hand. Casting outdoors in
+  battles and Play Session continuations paused on that hole fail to load
+  and must be migrated by hand. Casting outdoors in
   a storm (control of that storm, 1d10 more damage) is not run.
 
 - Conjure Woodland Beings checks that its caster can see the target before
