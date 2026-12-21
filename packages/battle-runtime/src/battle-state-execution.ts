@@ -2299,6 +2299,7 @@ export type BattleTargetSpatialFact =
        * Without it, no cover applies.
        */
       readonly cover?: RuledCoverType;
+      readonly attackerCover?: CoverType;
     }
   | {
       /**
@@ -9024,7 +9025,7 @@ export type BattlePersistentAreaSourceTurnTranslationFill = {
      */
     readonly sameSpellAreaMembership?: readonly {
       readonly combatantId: CombatantId;
-      readonly areas: import("./battle-subjects.ts").SameSpellAreaMembership;
+      readonly areas: import("./battle-subjects.ts").TranslatingAreaMembership;
     }[];
   };
 };

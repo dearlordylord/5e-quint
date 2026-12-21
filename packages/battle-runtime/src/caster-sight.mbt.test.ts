@@ -129,7 +129,9 @@ function triggerOutcome(picks: TriggerPicks): CasterSightOutcome {
     return "NeedsCasterSightFacts";
   }
   if (/with Tremorsense/.test(result.message)) return "TremorsenseOnly";
-  expect(result.message).toMatch(/cannot see this Emanation's save target/);
+  expect(result.message).toMatch(
+    /cannot see this Emanation's save target|outside this Emanation|Total Cover/,
+  );
   return "NotSeen";
 }
 
@@ -179,7 +181,7 @@ describe("Conjure Woodland Beings caster sight MBT parity", () => {
       darkvisionRange: 0,
       tremorsenseRange: 0,
       hasSpatialFacts: true,
-      distanceFeet: 30,
+      distanceFeet: 10,
       totalCover: false,
       hasSightLine: false,
       illumination: "darkness",

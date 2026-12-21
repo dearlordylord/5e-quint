@@ -32,7 +32,8 @@ module battleRuntimeCasterSightMbt {
   // Without spatial facts the gate asks for them only when they could let
   // the caster see the target; Tremorsense alone never would.
   pure def triggerOutcome(facts: ObserverSightFacts): CasterSightOutcome =
-    if (not(facts.hasSpatialFacts))
+    if (facts.hasSpatialFacts and (facts.spatial.distanceFeet > 10 or facts.spatial.totalCover)) NotSeen
+    else if (not(facts.hasSpatialFacts))
       match observerSight(facts) {
         | Sees(_) => SaveOffered
         | DoesNotSee => NotSeen

@@ -157,7 +157,7 @@ import {
   ReadyTriggerDescription,
   ReadiedAttackWeaponChangeSchema,
   SpellInvocationRefSchema,
-  SameSpellAreaMembershipSchema,
+  TranslatingAreaMembershipSchema,
 } from "../battle-subjects.ts";
 import {
   BattleAreaId,
@@ -1020,6 +1020,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     sourceProcedureRef: BattleProcedureExecutionRef,
     distanceFeet: Schema.optionalKey(MovementFeet),
     cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+    attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
   }),
   Schema.Struct({
     kind: Schema.Literal("rangedAttackEnemyProximity"),
@@ -6753,6 +6754,7 @@ export const BattleFillSchema: Schema.Codec<
             sourceProcedureRef: BattleProcedureExecutionRef,
             distanceFeet: Schema.optionalKey(MovementFeet),
             cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+            attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
           }),
           BattleDamageSourceWithinReactionRangeFactSchema,
         ]),
@@ -6773,6 +6775,7 @@ export const BattleFillSchema: Schema.Codec<
             sourceProcedureRef: BattleProcedureExecutionRef,
             distanceFeet: Schema.optionalKey(MovementFeet),
             cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+            attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
           }),
           Schema.Struct({
             kind: Schema.Literal("spellTargetKnownWilling"),
@@ -7015,7 +7018,7 @@ export const BattleFillSchema: Schema.Codec<
           Schema.Array(
             Schema.Struct({
               combatantId: CombatantId,
-              areas: SameSpellAreaMembershipSchema,
+              areas: TranslatingAreaMembershipSchema,
             }),
           ),
         ),

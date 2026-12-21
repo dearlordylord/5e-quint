@@ -297,10 +297,12 @@ function eyesightWithSpatialFacts(
 
 /** Sight through the observer's eyes: vision, Darkvision or Truesight. */
 function eyesight(facts: ObserverSightFacts): EyeSight {
-  if (facts.observerBlinded || facts.targetHidden) {
+  if (facts.observerBlinded) {
     return { tag: "blocked" };
   }
-  const invisibleUnseen = facts.targetInvisible && !facts.observerSeesInvisible;
+  const invisibleUnseen =
+    (facts.targetInvisible || facts.targetHidden) &&
+    !facts.observerSeesInvisible;
   return facts.spatial === undefined
     ? eyesightWithoutSpatialFacts(facts, invisibleUnseen)
     : eyesightWithSpatialFacts(facts, facts.spatial, invisibleUnseen);

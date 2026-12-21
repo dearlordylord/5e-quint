@@ -85,8 +85,8 @@ module observerSight {
   }
 
   pure def eyesight(facts: ObserverSightFacts): SightDecision = {
-    val invisibleUnseen = facts.targetInvisible and not(facts.observerSeesInvisible)
-    if (facts.observerBlinded or facts.targetHidden) DoesNotSee
+    val invisibleUnseen = (facts.targetInvisible or facts.targetHidden) and not(facts.observerSeesInvisible)
+    if (facts.observerBlinded) DoesNotSee
     else if (not(facts.hasSpatialFacts))
       if (not(invisibleUnseen)) Sees("vision")
       else if (facts.truesightRange > 0) NeedsSpatialFacts

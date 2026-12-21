@@ -31,6 +31,8 @@ module sameSpellAreaOverlap {
   type RivalFact =
     | NoFact
     | HoldsSaver
+    | HoldsUnseenSaver
+    | HoldsSaverSightUnknown
     | OutsideArea
 
   type OtherCasting = {
@@ -44,6 +46,7 @@ module sameSpellAreaOverlap {
     | OutrankedByRival
     | SavedAgainstRivalThisTurn
     | NeedsMembershipFacts
+    | NeedsRivalSightFacts
     | UnknownRivalFact
 
   pure def moreRecent(casting: AreaCasting, other: AreaCasting): bool =
@@ -58,22 +61,28 @@ module sameSpellAreaOverlap {
     match other.fact {
       | NoFact => false
       | HoldsSaver => true
+      | HoldsUnseenSaver => true
+      | HoldsSaverSightUnknown => true
       | OutsideArea => true
     }
 
   pure def holdsSaver(other: OtherCasting): bool =
     match other.fact {
       | HoldsSaver => true
+      | HoldsUnseenSaver => true
+      | HoldsSaverSightUnknown => true
       | NoFact => false
       | OutsideArea => false
     }
 
   pure def overlapDecision(casting: AreaCasting, others: List[OtherCasting]): OverlapDecision = {
     val holding = others.select(o => o.sameSpell and holdsSaver(o))
+    val stronger = holding.select(o => outranks(o.casting, casting))
     if (others.select(o => not(o.sameSpell) and hasFact(o)).length() > 0) UnknownRivalFact
     else if (others.select(o => o.sameSpell and not(hasFact(o))).length() > 0) NeedsMembershipFacts
     else if (holding.select(o => o.casting.savedSaverThisTurn).length() > 0) SavedAgainstRivalThisTurn
-    else if (holding.select(o => outranks(o.casting, casting)).length() > 0) OutrankedByRival
+    else if (stronger.select(o => o.fact == HoldsSaver).length() > 0) OutrankedByRival
+    else if (stronger.select(o => o.fact == HoldsSaverSightUnknown).length() > 0) NeedsRivalSightFacts
     else OverlapApplies
   }
 }

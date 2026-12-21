@@ -301,20 +301,6 @@ export const BattlePersistentAreaSaveCompositeTriggerSchema = Schema.Union([
 export type BattlePersistentAreaSaveCompositeTrigger =
   typeof BattlePersistentAreaSaveCompositeTriggerSchema.Type;
 
-/**
- * Whether the saver is also in the area of each other casting of the same
- * spell when this trigger happens, one entry per casting the battle has
- * (RAW: spells.md, "Combining Spell Effects"). The runtime owns no positions,
- * so the table says which areas hold the creature at that moment.
- */
-export const SameSpellAreaMembershipSchema = Schema.Array(
-  Schema.Struct({
-    effectRef: BattleEffectExecutionRef,
-    holdsSaver: Schema.Boolean,
-  }),
-);
-export type SameSpellAreaMembership = typeof SameSpellAreaMembershipSchema.Type;
-
 export const BattleStationaryPersistentAreaSaveDamageTriggerSchema =
   Schema.Union([
     Schema.Struct({
@@ -354,6 +340,34 @@ export const ObserverSightSpatialFactsSchema = Schema.Struct({
   ),
   sharedSurfaceContact: Schema.optionalKey(Schema.Boolean),
 });
+
+/**
+ * Whether the saver is also in the area of each other casting of the same
+ * spell when this trigger happens, one entry per casting the battle has
+ * (RAW: spells.md, "Combining Spell Effects"). The runtime owns no positions,
+ * so the table says which areas hold the creature at that moment.
+ */
+const AreaMembershipFields = {
+  effectRef: BattleEffectExecutionRef,
+  holdsSaver: Schema.Boolean,
+} as const;
+
+// A translating fog never requires its caster to see the saver.
+export const TranslatingAreaMembershipSchema = Schema.Array(
+  Schema.Struct(AreaMembershipFields),
+);
+export type TranslatingAreaMembership =
+  typeof TranslatingAreaMembershipSchema.Type;
+
+// For sight-dependent Emanations each entry describes its own caster's
+// view of the saver. Membership alone says nothing about that view.
+const SameSpellAreaMembershipSchema = Schema.Array(
+  Schema.Struct({
+    ...AreaMembershipFields,
+    casterSightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
+  }),
+);
+export type SameSpellAreaMembership = typeof SameSpellAreaMembershipSchema.Type;
 
 export const BattleTranslatingPersistentAreaSaveDamageTriggerSchema =
   Schema.Union([

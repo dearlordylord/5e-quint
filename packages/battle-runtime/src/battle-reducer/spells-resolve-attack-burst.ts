@@ -654,6 +654,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     input.invocation,
     input.fillSet.targetSpatialFacts,
     input.fillSet.targetEnemyProximity,
+    input.input.battleObserverSenses,
   );
   const rollInput = prepareAttackRollInput({
     errorState: input.input.state,

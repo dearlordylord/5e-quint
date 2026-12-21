@@ -1,3 +1,4 @@
+import type { BattleObserverSenses } from "./observer-sight.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier spell.invocation-conjure-minor-elementals-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SIPHONING_ATTACK_REPEAT
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-siphoning-attack-repeat
@@ -523,6 +524,7 @@ function spellAttackRollHoleAskedAfterRoll(input: {
 }
 
 function resolveInitialSpellAttackRoll(input: {
+  readonly battleObserverSenses?: BattleObserverSenses;
   readonly replayingAcceptedOpeningRoll: boolean;
   readonly castingState: BattleState;
   readonly errorState: BattleState;
@@ -548,6 +550,7 @@ function resolveInitialSpellAttackRoll(input: {
       input.invocation,
       input.fillSet.targetSpatialFacts,
       input.fillSet.targetEnemyProximity,
+      input.battleObserverSenses,
     ),
     attackRoll: input.fillSet.attackRoll,
     requestRoll: (requiredRollMode) =>
@@ -2923,6 +2926,7 @@ function resolveSpellActInternal(
       targetAdmission.cover,
     );
     const initialAttackRoll = resolveInitialSpellAttackRoll({
+      ...optionalProperty("battleObserverSenses", input.battleObserverSenses),
       replayingAcceptedOpeningRoll:
         input.handledInterruptTrigger === "attackHit",
       castingState: spellAttackCastingState,

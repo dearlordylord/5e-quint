@@ -75,8 +75,16 @@ const SLOTS = [
 ] as const;
 
 /** The two casters' battle, before anyone casts. */
-export function overlapBattle(): BattleRuntimeSession {
+type OverlapObservers = Pick<
+  Parameters<typeof spellBattle>[0],
+  "casterConditions" | "targetConditions" | "casterUnitRefs"
+>;
+
+export function overlapBattle(
+  observers: OverlapObservers = {},
+): BattleRuntimeSession {
   return spellBattle({
+    ...observers,
     preparedSpells: SPELLS,
     spellSlots: SLOTS,
     targetHp: TARGET_HP,
@@ -185,11 +193,12 @@ export function membership(
   }));
 }
 
-/** The saver's save against the caster's area, as it ends its turn there. */
+/** By default the saver ends its turn in this area. */
 export function saveSubject(
   state: BattleState,
   casterId: CombatantId,
   sameSpellAreaMembership?: SameSpellAreaMembership,
+  trigger: "turnEndInArea" | "firstEntryOnTurn" = "turnEndInArea",
 ) {
   const effect = areaOf(state, casterId);
   return {
@@ -197,7 +206,7 @@ export function saveSubject(
     actorId: spellTargetId,
     command: "persistentAreaSaveDamageSave" as const,
     areaMembershipTrigger: {
-      kind: "turnEndInArea" as const,
+      kind: trigger,
       areaId: effect.areaId,
       effectRef: effect.effectRef,
     },
@@ -267,8 +276,12 @@ export type Casting = readonly [OverlapSpell, OverlapSlotLevel];
 
 // The first caster's casting on its turn, then the second caster's on its own
 // turn, which is later; then the saver's next turn, which it ends in the areas.
-export function castings(first: Casting, second?: Casting) {
-  const session = overlapBattle();
+export function castings(
+  first: Casting,
+  second?: Casting,
+  observers: OverlapObservers = {},
+) {
+  const session = overlapBattle(observers);
   const [firstSpell, firstLevel] = first;
   const afterFirst = cast({
     session,

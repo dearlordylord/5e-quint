@@ -31,6 +31,13 @@ module sameSpellAreaOverlapExamples {
     assert(overlapDecision(later4, [rival(level5, HoldsSaver)]) == OutrankedByRival),
   }
 
+  run test_only_eligible_rivals_displace_a_casting = all {
+    assert(overlapDecision(level4, [rival(level5, HoldsUnseenSaver)]) == OverlapApplies),
+    assert(overlapDecision(level4, [rival(level5, HoldsSaverSightUnknown)]) == NeedsRivalSightFacts),
+    assert(overlapDecision(level5, [rival(level4, HoldsSaverSightUnknown)]) == OverlapApplies),
+    assert(overlapDecision(level4, [rival({ ...level5, savedSaverThisTurn: true }, HoldsUnseenSaver)]) == SavedAgainstRivalThisTurn),
+  }
+
   // Castings of one turn aren't ordered: neither outranks the other.
   run test_same_turn_ties = all {
     assert(overlapDecision(level4, [rival(sameTurn4, HoldsSaver)]) == OverlapApplies),

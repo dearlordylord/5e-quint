@@ -5,6 +5,15 @@
 // the creature saves against them once per turn (ASSUMPTIONS.md A107). RAW:
 // .references/srd-5.2.1/spells.md, "Combining Spell Effects".
 import { Result } from "effect";
+import { movementFeet } from "@dnd/shared/types";
+import { elapsedTimeTicksFromHours } from "@dnd/shared-algebras/elapsed-time-algebra";
+import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
+import {
+  NEAR,
+  senseFeature,
+  withEffect,
+} from "./conjure-woodland-beings-caster-sight.test-support.ts";
+import type { ObserverSightSpatialFacts } from "./battle-reducer/observer-sight.ts";
 import { describe, expect, test } from "vitest";
 import { breakBattleConcentration } from "./battle-reducer/damage-apply.ts";
 import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
@@ -45,6 +54,21 @@ function inBoth(state: BattleState, casterId: typeof firstCasterId) {
   const other = casterId === firstCasterId ? secondCasterId : firstCasterId;
   return saveSubject(state, casterId, membership(state, [[other, true]]));
 }
+
+function secondAgainstFirst(
+  state: BattleState,
+  casterSightFacts: ObserverSightSpatialFacts,
+) {
+  return saveSubject(state, secondCasterId, [
+    {
+      effectRef: areaOf(state, firstCasterId).effectRef,
+      holdsSaver: true,
+      casterSightFacts,
+    },
+  ]);
+}
+
+const FOG = { ...NEAR, obscuredBy: "heavyObscurement" } as const;
 
 function expectRefused(
   state: BattleState,
@@ -113,6 +137,95 @@ describe("castings of one damage-area spell holding a creature don't combine", (
     const after = afterFailedSave(state, inBoth(state, firstCasterId));
     expect(saverHp(after)).toBe(TARGET_HP - 6);
     expectRefused(after, inBoth(after, secondCasterId), SAVED_THIS_TURN);
+  });
+
+  test("a Blinded caster cannot displace a weaker Emanation whose caster sees the saver", () => {
+    const { state } = castings(CWB_5, CWB_4, { casterConditions: ["blinded"] });
+    expectRefused(state, inBoth(state, firstCasterId), /cannot see/);
+    const after = afterFailedSave(state, inBoth(state, secondCasterId));
+    expect(saverHp(after)).toBe(95);
+    expect(areaOf(after, firstCasterId).savedThisTurn).toEqual([]);
+    expect(areaOf(after, secondCasterId).savedThisTurn).toEqual([saverId]);
+  });
+
+  test("each caster has a separate sight line and membership must agree with the Emanation", () => {
+    const { state } = castings(CWB_5, CWB_4);
+    expectRefused(state, secondAgainstFirst(state, NEAR), OUTRANKED);
+    expectRefused(
+      state,
+      secondAgainstFirst(state, { ...NEAR, cover: "total" }),
+      /Total Cover/,
+    );
+    expectRefused(
+      state,
+      secondAgainstFirst(state, { ...NEAR, distanceFeet: movementFeet(15) }),
+      /radius/,
+    );
+    const subject = {
+      ...secondAgainstFirst(state, FOG),
+      casterSightFacts: NEAR,
+    };
+    expect(saverHp(afterFailedSave(state, subject))).toBe(95);
+  });
+
+  test("a rival's Truesight needs its own range against an Invisible saver", () => {
+    const { session, state: start } = castings(CWB_5, CWB_4, {
+      casterUnitRefs: [
+        { unit: senseFeature("truesight", 5), supportProfiles: [] },
+      ],
+      targetConditions: ["invisible"],
+    });
+    // Only the weaker caster has See Invisibility. The stronger one relies
+    // on the Truesight supplied by its own session feature.
+    const state = withEffect(start, secondCasterId, {
+      kind: "seeInvisibleAndEthereal",
+      sourceProcedureRef: areaOf(start, secondCasterId).sourceProcedureRef,
+      sourceCombatantId: secondCasterId,
+      expiresAt: {
+        kind: "duration",
+        durationTicks: Result.getOrThrow(elapsedTimeTicksFromHours(1)),
+      },
+    });
+    function request(subject: ReturnType<typeof saveSubject>) {
+      return resolveBattleRuntimeSubject({
+        session: battleRuntimeSessionForTest({ ...session, state }),
+        subject: { ...subject, casterSightFacts: NEAR },
+        fills: [],
+      });
+    }
+    expect(request(inBoth(state, secondCasterId))).toMatchObject({
+      tag: "invalid",
+      message: expect.stringMatching(
+        /casterSightFacts in sameSpellAreaMembership/,
+      ),
+    });
+    expect(request(secondAgainstFirst(state, NEAR))).toMatchObject({
+      tag: "invalid",
+      message: expect.stringMatching(OUTRANKED),
+    });
+    expect(
+      request(
+        secondAgainstFirst(state, { ...NEAR, distanceFeet: movementFeet(10) }),
+      ),
+    ).toMatchObject({ tag: "needsHoles" });
+    expect(request(inBoth(state, firstCasterId))).toMatchObject({
+      tag: "needsHoles",
+    });
+  });
+
+  test("Spirit Guardians needs no rival sight even for a Blinded caster", () => {
+    const { state } = castings(["spirit_guardians", 5], SG_4, {
+      casterConditions: ["blinded"],
+    });
+    expectRefused(state, inBoth(state, secondCasterId), OUTRANKED);
+    expectRefused(
+      state,
+      secondAgainstFirst(state, FOG),
+      /Rival caster sight facts/,
+    );
+    expect(saverHp(afterFailedSave(state, inBoth(state, firstCasterId)))).toBe(
+      95,
+    );
   });
 
   test("Spirit Guardians castings don't combine either", () => {
@@ -194,6 +307,30 @@ describe("castings of one damage-area spell holding a creature don't combine", (
     );
   });
 
+  test("entering the stronger area in the same turn shares a save only while still in the weaker one", () => {
+    const { state } = castings(CWB_5, CWB_4);
+    const after = afterFailedSave(
+      state,
+      saveSubject(
+        state,
+        secondCasterId,
+        membership(state, [[firstCasterId, false]]),
+        "firstEntryOnTurn",
+      ),
+    );
+    expect(saverHp(after)).toBe(95);
+    function enterStronger(stillInside: boolean) {
+      return saveSubject(
+        after,
+        firstCasterId,
+        membership(after, [[secondCasterId, stillInside]]),
+        "firstEntryOnTurn",
+      );
+    }
+    expectRefused(after, enterStronger(true), SAVED_THIS_TURN);
+    expect(saverHp(afterFailedSave(after, enterStronger(false)))).toBe(89);
+  });
+
   test("sequential, non-overlapping triggers each apply", () => {
     const { state } = castings(CWB_5, CWB_4);
     // Only the weaker, newer area holds the creature now.
@@ -254,8 +391,8 @@ describe("castings of one damage-area spell holding a creature don't combine", (
   });
 
   test("the membership facts survive a retained and restored save", () => {
-    const { session, state } = castings(CWB_4, CWB_4);
-    const subject = inBoth(state, secondCasterId);
+    const { session, state } = castings(CWB_5, CWB_4);
+    const subject = secondAgainstFirst(state, FOG);
     const asked = settleBattleRuntimeTransaction({
       session: battleRuntimeSessionForTest({ ...session, state }),
       transaction: null,

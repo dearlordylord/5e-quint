@@ -211,3 +211,23 @@ describe("shared observer sight decision", () => {
     });
   });
 });
+
+test("Hidden grants concealment per observer without blocking Truesight", () => {
+  const hidden = facts({
+    targetHidden: true,
+    targetInvisible: true,
+    senses: [truesight30],
+    spatial: NEAR,
+  });
+  expect(resolveObserverSight(hidden)).toEqual({
+    tag: "sees",
+    means: "truesight",
+  });
+  expect(resolveObserverSight({ ...hidden, senses: [] })).toEqual({
+    tag: "doesNotSee",
+  });
+  expect(resolveObserverSight({ ...hidden, spatial: undefined })).toEqual({
+    tag: "needsSpatialFacts",
+  });
+  expect(hidden.targetHidden).toBe(true);
+});

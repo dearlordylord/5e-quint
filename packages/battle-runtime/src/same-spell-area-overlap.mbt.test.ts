@@ -7,6 +7,7 @@
 // the saver ends its turn in, the table's fact about the other area, and
 // whether the other casting already made it save this turn. The driver casts
 // them through the runtime and triggers the save through the actual command.
+import { NEAR } from "./conjure-woodland-beings-caster-sight.test-support.ts";
 import { describe, expect, it } from "vitest";
 import {
   MBT_TEST_TIMEOUT_MS,
@@ -43,7 +44,7 @@ const OVERLAP_OUTCOMES = [
 type OverlapOutcome = (typeof OVERLAP_OUTCOMES)[number];
 type OverlapProjection = { readonly outcome: OverlapOutcome };
 
-const FACTS = ["none", "holds", "outside"] as const;
+const FACTS = ["none", "holds", "outside", "unseen"] as const;
 
 const driverSchema = {
   init: {},
@@ -98,7 +99,15 @@ function triggerOutcome(picks: TriggerPicks): OverlapOutcome {
   const facts =
     picks.fact === "none"
       ? undefined
-      : membership(state, [[other, picks.fact === "holds"]]);
+      : picks.fact === "unseen"
+        ? membership(state, [[other, true]]).map((entry) => ({
+            ...entry,
+            casterSightFacts: {
+              ...NEAR,
+              obscuredBy: "heavyObscurement" as const,
+            },
+          }))
+        : membership(state, [[other, picks.fact === "holds"]]);
   const result = failedSave(state, saveSubject(state, triggered, facts));
   if (result.tag === "resolved") return "SaveOffered";
   if (result.tag !== "invalid") throw new Error(result.tag);
@@ -160,6 +169,7 @@ describe("same-spell area overlap MBT parity", () => {
     expect(triggerOutcome({ ...picks, triggerSecond: false })).toBe(
       "SaveOffered",
     );
+    expect(triggerOutcome({ ...picks, fact: "unseen" })).toBe("SaveOffered");
     expect(triggerOutcome({ ...picks, fact: "outside" })).toBe("SaveOffered");
     expect(triggerOutcome({ ...picks, fact: "none" })).toBe("NeedsFacts");
     expect(

@@ -14,6 +14,13 @@
 // A107). Castings whose areas hold the creature at once act as one effect: the
 // most potent applies, and the creature saves against them once per turn.
 import { Match } from "effect";
+import type { MovementFeet } from "@dnd/shared/types";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import {
+  casterSightOfTarget,
+  casterSightSpatialIssue,
+} from "./caster-sight.ts";
+import { optionalProperty } from "../optional-property.ts";
 import { initiativeOrder } from "@dnd/shared-algebras/initiative-algebra";
 import type { BattleTurnAnchor } from "../active-effect/types.ts";
 import type { BattleState } from "../battle-state-execution.ts";
@@ -42,6 +49,10 @@ type AreaCasting = {
     readonly dice: number;
     readonly dieSize: number;
     readonly flat?: number;
+  };
+  readonly sightRequirement?: {
+    readonly casterId: CombatantId;
+    readonly radiusFeet: MovementFeet;
   };
   readonly savedThisTurn: readonly CombatantId[];
   /** Its origin and the creatures its caster left unaffected: it never affects them. */
@@ -77,6 +88,14 @@ function areaCastingOf(
         effectRef: effect.effectRef,
         spellCombiningKey: facts.spellCombiningKey,
         castOn: effect.castOn,
+        ...(effect.targetVisibility === "caster_can_see"
+          ? {
+              sightRequirement: {
+                casterId: effect.sourceCombatantId,
+                radiusFeet: facts.targeting.radiusFeet,
+              },
+            }
+          : {}),
         damage: facts.damage.expr,
         savedThisTurn: effect.savedThisTurn,
         unaffectedIds: [
@@ -148,13 +167,17 @@ function endedCastingRef(
   );
 }
 
-// Why the table's membership facts can't be used: they name a casting that
-// isn't another casting of this spell that reaches the saver, name one twice,
-// or leave one out.
-function membershipFactsIssue(
+type HoldingRival = {
+  readonly rival: AreaCasting;
+  readonly fact: RivalMembership;
+};
+
+// Match every observation to its own caster before applying either the
+// shared save limit or the caster's visibility requirement.
+function holdingRivals(
   rivals: readonly AreaCasting[],
   membership: SameSpellAreaMembership,
-): string | null {
+): readonly HoldingRival[] | string {
   const named = membership.map(({ effectRef }) => effectRef);
   if (named.some((ref) => !rivals.some(({ effectRef }) => effectRef === ref))) {
     return "Same-spell area facts name an area that isn't another casting of this spell that can affect this creature.";
@@ -162,9 +185,19 @@ function membershipFactsIssue(
   if (new Set(named).size !== named.length) {
     return "Same-spell area facts name a casting more than once.";
   }
-  return rivals.every(({ effectRef }) => named.includes(effectRef))
-    ? null
-    : "Another casting of this spell may hold this creature too: supply sameSpellAreaMembership for every other casting of it.";
+  const holding: HoldingRival[] = [];
+  for (const rival of rivals) {
+    const fact = membership.find(
+      (entry) => entry.effectRef === rival.effectRef,
+    );
+    if (fact === undefined) {
+      return "Another casting of this spell may hold this creature too: supply sameSpellAreaMembership for every other casting of it.";
+    }
+    const issue = rivalSightIssue(rival, fact);
+    if (issue !== null) return issue;
+    if (fact.holdsSaver) holding.push({ rival, fact });
+  }
+  return holding;
 }
 
 /**
@@ -181,12 +214,50 @@ export type SameSpellAreaOverlap =
   | { readonly tag: "factsMissing"; readonly message: string }
   | { readonly tag: "setAside"; readonly message: string };
 
-export function sameSpellAreaOverlap(input: {
+type OverlapInput = {
   readonly state: BattleState;
   readonly effectRef: BattleEffectExecutionRef;
   readonly saverId: CombatantId;
   readonly membership: SameSpellAreaMembership | undefined;
-}): SameSpellAreaOverlap {
+  readonly battleObserverSenses?: BattleObserverSenses;
+};
+
+type RivalMembership = SameSpellAreaMembership[number];
+
+function rivalSightIssue(
+  rival: AreaCasting,
+  fact: RivalMembership,
+): string | null {
+  if (fact.casterSightFacts === undefined) return null;
+  if (!fact.holdsSaver || rival.sightRequirement === undefined) {
+    return "Rival caster sight facts require an Emanation holding the saver whose caster must see it.";
+  }
+  return casterSightSpatialIssue(
+    fact.casterSightFacts,
+    rival.sightRequirement.radiusFeet,
+  );
+}
+
+function rivalEligibility(
+  input: OverlapInput,
+  rival: AreaCasting,
+  fact: RivalMembership,
+): "eligible" | "unseen" | "unknown" {
+  if (rival.sightRequirement === undefined) return "eligible";
+  const location = casterSightOfTarget({
+    state: input.state,
+    casterId: rival.sightRequirement.casterId,
+    saverId: input.saverId,
+    ...optionalProperty("battleObserverSenses", input.battleObserverSenses),
+    sightFacts: fact.casterSightFacts,
+  });
+  if (location.tag === "needsSpatialFacts") return "unknown";
+  return location.tag === "bySight" ? "eligible" : "unseen";
+}
+
+export function sameSpellAreaOverlap(
+  input: OverlapInput,
+): SameSpellAreaOverlap {
   const castings = areaCastings(input.state);
   const casting = castings.find(
     ({ effectRef }) => effectRef === input.effectRef,
@@ -205,13 +276,13 @@ export function sameSpellAreaOverlap(input: {
   const membership = (input.membership ?? []).filter(
     ({ effectRef }) => !endedCastingRef(input.state, effectRef),
   );
-  const factsIssue = membershipFactsIssue(rivals, membership);
-  if (factsIssue !== null) return { tag: "factsMissing", message: factsIssue };
-  const holding = rivals.filter(({ effectRef }) =>
-    membership.some((fact) => fact.effectRef === effectRef && fact.holdsSaver),
-  );
+  const holding = holdingRivals(rivals, membership);
+  if (typeof holding === "string")
+    return { tag: "factsMissing", message: holding };
+  // A107 counts a previous save while the creature remains in that area,
+  // even if its caster no longer sees the creature.
   if (
-    holding.some(({ savedThisTurn }) => savedThisTurn.includes(input.saverId))
+    holding.some(({ rival }) => rival.savedThisTurn.includes(input.saverId))
   ) {
     return {
       tag: "setAside",
@@ -219,16 +290,37 @@ export function sameSpellAreaOverlap(input: {
         "This creature already saved this turn against another casting of this spell whose area still holds it.",
     };
   }
-  return spellCastingEffectApplies(
-    casting,
-    holding,
-    areaCastingPotency,
-    areaCastingRecency(input.state),
-  )
-    ? { tag: "applies" }
-    : {
+  return compareEligibleRivals(input, casting, holding);
+}
+
+function compareEligibleRivals(
+  input: OverlapInput,
+  casting: AreaCasting,
+  holding: readonly HoldingRival[],
+): SameSpellAreaOverlap {
+  const recency = areaCastingRecency(input.state);
+  let missingSight = false;
+  for (const { rival, fact } of holding) {
+    // Missing sight can matter only if this rival could displace the casting.
+    if (
+      spellCastingEffectApplies(casting, [rival], areaCastingPotency, recency)
+    )
+      continue;
+    const eligibility = rivalEligibility(input, rival, fact);
+    if (eligibility === "eligible") {
+      return {
         tag: "setAside",
         message:
           "A more potent, or as potent and more recent, casting of this spell also holds this creature: only that casting makes it save.",
       };
+    }
+    if (eligibility === "unknown") missingSight = true;
+  }
+  return missingSight
+    ? {
+        tag: "factsMissing",
+        message:
+          "Supply casterSightFacts in sameSpellAreaMembership for the rival caster whose sight could decide this save.",
+      }
+    : { tag: "applies" };
 }

@@ -1289,8 +1289,10 @@ within range short of Total Cover, Blinded or not. Truesight sees an Invisible
 target and through normal and magical Darkness within range, but only through
 working eyes, so a Blinded observer gains nothing from it. Darkvision raises
 the light one step within range. Tremorsense places a creature touching the
-same surface but never counts as seeing it. Truesight doesn't find a creature
-that is hidden, which stays a matter for the Hide rules. With no spatial facts
+same surface but never counts as seeing it. Hide grants Invisible; Truesight
+can see that Invisible creature when the supplied geometry permits sight. This
+is observer-specific: it does not globally end hiding or reveal it to others.
+With no spatial facts
 the decision rests on conditions and effects alone, as before; where only a
 special sense could decide, the answer is that the facts are missing, never a
 sighting; where no facts could make a sighting (Tremorsense alone), the
@@ -1308,8 +1310,9 @@ sight" is the glossary's point: it pinpoints, it doesn't see), "Blinded",
 "Invisible" and "Heavily Obscured". `spells.md`, "Conjure Woodland Beings":
 "a creature you can see". The runtime owns no positions, so range, cover and
 light come from the table; the rules don't say how a table measures them.
-Whether Truesight reveals a hidden creature is not settled by the glossary,
-which speaks of Invisible creatures.
+Hide grants the Invisible condition, and Truesight can see Invisible creatures;
+the condition has no exception for the source that granted it. Visibility
+does not replace the independent range, path, cover or area-membership checks.
 
 [Decision](packages/battle-runtime/src/battle-reducer/observer-sight.ts) ·
 [Conjure Woodland Beings](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
@@ -1330,7 +1333,13 @@ whose area doesn't hold the creature at that moment doesn't matter, so moving
 out of one area and into another on the same turn gives a save from each.
 The runtime owns no positions: the table says, for every other casting of the
 spell that could affect the creature, whether its area holds it, and a casting
-it doesn't speak to is never assumed empty. A moving Cloudkill skips a creature
+it doesn't speak to is never assumed empty. Membership is distinct from
+applicability: a rival only displaces the requested casting if it can affect
+that creature. If sight is required, each caster uses its own conditions,
+senses and spatial facts; missing facts are requested when they can change
+which casting applies. A previous save still counts while its area holds the
+creature, even if that caster later loses sight of it.
+A moving Cloudkill skips a creature
 that another casting outranks it for, with no save, and the turn goes on; the
 question is asked when that creature's save comes up, so a casting that ended
 earlier in the same movement no longer counts, and what the table said about it

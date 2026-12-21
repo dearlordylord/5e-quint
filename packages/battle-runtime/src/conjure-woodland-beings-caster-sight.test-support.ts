@@ -50,7 +50,7 @@ export const NEAR: ObserverSightSpatialFacts = {
   illumination: "brightLight",
 };
 
-function senseFeature(sense: Sense, rangeFeet: number): UnitRecord {
+export function senseFeature(sense: Sense, rangeFeet: number): UnitRecord {
   return {
     kind: "class_feature",
     id: unitId(`synthetic_wizard_${sense}`),
@@ -108,7 +108,7 @@ export function emanationEffect(state: BattleState): WoodlandEmanationEffect {
   return effect;
 }
 
-function withEffect(
+export function withEffect(
   state: BattleState,
   combatantId: typeof spellCasterId,
   effect: BattleActiveEffectOccurrenceTemplate,

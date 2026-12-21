@@ -88,4 +88,13 @@ module observerSightExamples {
       assert(observerLocation(blind) == LocationNeedsSpatialFacts),
     }
   }
+  run test_hidden_is_observer_specific = {
+    val hidden = { ...plain, targetHidden: true, targetInvisible: true }
+    all {
+      assert(observerSight(at({ ...hidden, truesightRange: 30 }, near)) == Sees("truesight")),
+      assert(observerSight(at(hidden, near)) == DoesNotSee),
+      assert(observerSight({ ...hidden, truesightRange: 30 }) == NeedsSpatialFacts),
+    }
+  }
+
 }

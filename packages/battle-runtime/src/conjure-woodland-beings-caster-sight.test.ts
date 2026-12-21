@@ -78,17 +78,17 @@ describe("Conjure Woodland Beings sight goes through the shared decision", () =>
     expectSaveOffered(blindsight, NEAR);
     expectSaveOffered(blindsight, {
       ...NEAR,
-      distanceFeet: movementFeet(30),
+      distanceFeet: movementFeet(10),
       cover: "threeQuarters",
       hasSightLine: false,
       illumination: "darkness",
     });
     expectRefused(
       blindsight,
-      { ...NEAR, distanceFeet: movementFeet(35) },
-      CANNOT_SEE,
+      { ...NEAR, distanceFeet: movementFeet(11) },
+      /outside this Emanation/,
     );
-    expectRefused(blindsight, { ...NEAR, cover: "total" }, CANNOT_SEE);
+    expectRefused(blindsight, { ...NEAR, cover: "total" }, /Total Cover/);
     expectRefused(blindsight, undefined, NEEDS_FACTS);
   });
 
@@ -100,8 +100,8 @@ describe("Conjure Woodland Beings sight goes through the shared decision", () =>
     expectSaveOffered(truesight, NEAR);
     expectRefused(
       truesight,
-      { ...NEAR, distanceFeet: movementFeet(35) },
-      CANNOT_SEE,
+      { ...NEAR, distanceFeet: movementFeet(11) },
+      /outside this Emanation/,
     );
     expectRefused(truesight, undefined, NEEDS_FACTS);
     expectRefused(
@@ -155,8 +155,8 @@ describe("Conjure Woodland Beings sight goes through the shared decision", () =>
       dark,
     );
     expectRefused(
-      { senses: [["darkvision", 60]], sensesFromSpecies: true },
-      { ...dark, distanceFeet: movementFeet(65) },
+      { senses: [["darkvision", 3]], sensesFromSpecies: true },
+      dark,
       CANNOT_SEE,
     );
   });
@@ -214,4 +214,17 @@ describe("Conjure Woodland Beings sight goes through the shared decision", () =>
     });
     expect(result.tag).toBe("needsHoles");
   });
+});
+
+test("first entry cannot use sight to bypass the Emanation radius or Total Cover", () => {
+  expectRefused(
+    { senses: [["truesight", 120]] },
+    { ...NEAR, distanceFeet: movementFeet(100) },
+    /outside this Emanation/,
+  );
+  expectRefused(
+    { senses: [["truesight", 120]] },
+    { ...NEAR, cover: "total", hasSightLine: true },
+    /Total Cover/,
+  );
 });

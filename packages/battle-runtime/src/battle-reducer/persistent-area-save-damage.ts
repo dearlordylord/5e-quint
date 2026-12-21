@@ -75,12 +75,11 @@ import {
 } from "./attack-damage-apply.ts";
 import { damageAmountAfterTargetAdjustments } from "./damage-helpers.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
-import { combatantStateSenses } from "./observer-senses.ts";
 import {
-  gatherObserverSightFacts,
-  resolveObserverLocation,
-  resolveObserverSight,
-  type ObserverSightDecision,
+  casterSightOfTarget,
+  casterSightSpatialIssue,
+} from "./caster-sight.ts";
+import {
   type ObserverLocationDecision,
   type ObserverSightSpatialFacts,
 } from "./observer-sight.ts";
@@ -850,50 +849,6 @@ function persistentAreaCasterSightFacts(
   return "casterSightFacts" in subject ? subject.casterSightFacts : undefined;
 }
 
-/** Whether the caster of an Emanation needing sight sees its save target. */
-function persistentAreaCasterSightOfTarget(
-  candidate: Extract<
-    PersistentAreaSaveDamageProcedureCandidate,
-    { readonly kind: "originAttachedPersistentArea" }
-  >,
-  casterId: CombatantId,
-  sightFacts: ObserverSightSpatialFacts | undefined,
-): ObserverLocationDecision {
-  const { state } = candidate.resolution;
-  const caster = state.combatants.get(casterId);
-  const facts = gatherObserverSightFacts({
-    state,
-    observer: caster,
-    target: state.combatants.get(candidate.resolution.subject.actorId),
-    senses:
-      candidate.resolution.battleObserverSenses?.(state, casterId) ??
-      (caster === undefined ? [] : combatantStateSenses(state, caster)),
-    spatial: sightFacts,
-  });
-  if (facts === undefined) return { tag: "notLocated" };
-  // Without spatial facts, ask for them only when they could let the caster
-  // see the target: Tremorsense alone never would.
-  return sightFacts === undefined
-    ? observerSightAsLocation(resolveObserverSight(facts))
-    : resolveObserverLocation(facts);
-}
-
-function observerSightAsLocation(
-  sight: ObserverSightDecision,
-): ObserverLocationDecision {
-  return Match.value(sight).pipe(
-    Match.when({ tag: "sees" }, ({ means }) => ({
-      tag: "bySight" as const,
-      means,
-    })),
-    Match.when({ tag: "needsSpatialFacts" }, () => ({
-      tag: "needsSpatialFacts" as const,
-    })),
-    Match.when({ tag: "doesNotSee" }, () => ({ tag: "notLocated" as const })),
-    Match.exhaustive,
-  );
-}
-
 const CASTER_SIGHT_REFUSALS = {
   needsSpatialFacts:
     "Whether the caster sees this Emanation's save target depends on its senses' range and cover: supply casterSightFacts.",
@@ -922,14 +877,51 @@ function persistentAreaSaveTargetSightIssue(
       ? null
       : "Caster sight facts apply only to an Emanation whose save targets the caster must see.";
   }
-  const location = persistentAreaCasterSightOfTarget(
+  const geometryIssue = persistentAreaCasterGeometryIssue(
     candidate,
-    candidate.locatedEffect.effect.sourceCombatantId,
     sightFacts,
   );
+  if (geometryIssue !== null) return geometryIssue;
+  const location = casterSightOfTarget({
+    state: candidate.resolution.state,
+    casterId: candidate.locatedEffect.effect.sourceCombatantId,
+    saverId: candidate.resolution.subject.actorId,
+    ...optionalProperty(
+      "battleObserverSenses",
+      candidate.resolution.battleObserverSenses,
+    ),
+    sightFacts,
+  });
   return location.tag === "bySight"
     ? null
     : CASTER_SIGHT_REFUSALS[location.tag];
+}
+
+function persistentAreaCasterGeometryIssue(
+  candidate: Extract<
+    PersistentAreaSaveDamageProcedureCandidate,
+    { readonly kind: "originAttachedPersistentArea" }
+  >,
+  sightFacts: ObserverSightSpatialFacts | undefined,
+): string | null {
+  if (candidate.locatedEffect === undefined)
+    return "The Emanation is no longer available.";
+  const caster = candidate.resolution.state.combatants.get(
+    candidate.locatedEffect.effect.sourceCombatantId,
+  );
+  const bound =
+    caster === undefined
+      ? undefined
+      : boundPersistentAreaSaveDamageEffect(
+          caster,
+          candidate.locatedEffect.effect,
+        );
+  if (
+    bound?.kind !== "originAttached" ||
+    bound.facts.targeting.kind !== "selfOriginEmanation"
+  )
+    return "The Emanation caster is no longer available.";
+  return casterSightSpatialIssue(sightFacts, bound.facts.targeting.radiusFeet);
 }
 
 function parsePersistentAreaSaveDamageProcedure(
@@ -1000,6 +992,10 @@ function parsePersistentAreaSaveDamageProcedure(
     effectRef: candidate.locatedEffect.effect.effectRef,
     saverId: candidate.resolution.subject.actorId,
     membership: candidate.resolution.subject.sameSpellAreaMembership,
+    ...optionalProperty(
+      "battleObserverSenses",
+      candidate.resolution.battleObserverSenses,
+    ),
   });
   if (overlap.tag !== "applies") {
     return {

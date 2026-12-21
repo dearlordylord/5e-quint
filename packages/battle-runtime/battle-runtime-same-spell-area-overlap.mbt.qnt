@@ -29,8 +29,8 @@ module battleRuntimeSameSpellAreaOverlapMbt {
 
   var qState: OverlapWitnessState
 
-  // Twice the average of a Conjure Woodland Beings casting's damage: 4d8 at
-  // level 3, one more d8 per level above.
+  // Twice the average of a Conjure Woodland Beings casting's damage: 5d8 at
+  // level 4, one more d8 per level above.
   pure def woodlandPotency(level: int): int = (level + 1) * 9
 
   pure def outcomeOf(decision: OverlapDecision): OverlapOutcome =
@@ -39,11 +39,13 @@ module battleRuntimeSameSpellAreaOverlapMbt {
       | OutrankedByRival => Outranked
       | SavedAgainstRivalThisTurn => SavedAgainstRival
       | NeedsMembershipFacts => NeedsFacts
+      | NeedsRivalSightFacts => NeedsFacts
       | UnknownRivalFact => UnknownFact
     }
 
   pure def rivalFact(fact: str): RivalFact =
     if (fact == "holds") HoldsSaver
+    else if (fact == "unseen") HoldsUnseenSaver
     else if (fact == "outside") OutsideArea
     else NoFact
 
@@ -54,7 +56,7 @@ module battleRuntimeSameSpellAreaOverlapMbt {
     nondet secondLevel = Set(4, 5).oneOf()
     nondet sameSpell = Set(true, false).oneOf()
     nondet triggerSecond = Set(true, false).oneOf()
-    nondet fact = Set("none", "holds", "outside").oneOf()
+    nondet fact = Set("none", "holds", "outside", "unseen").oneOf()
     nondet priorOtherSave = Set(true, false).oneOf()
     val first: AreaCasting = {
       potency: woodlandPotency(firstLevel),

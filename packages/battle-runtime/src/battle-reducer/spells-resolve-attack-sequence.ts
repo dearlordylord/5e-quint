@@ -644,6 +644,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     input.invocation,
     input.target.spatialFacts,
     input.target.enemyProximity,
+    input.input.battleObserverSenses,
   );
   if (typeof requiredRollMode === "object")
     return invalidResult(
