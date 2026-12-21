@@ -229,6 +229,7 @@ function subjectKindFromDiscriminators(tag, discriminator, discriminatorValue) {
     case "companionAttack":
       return "companionAttack";
     case "monkFocusFlurryOfBlowsStrike":
+    case "attackActionOffHandAttack":
       return "featureAttack";
     case "actionSpell":
       return "actionMagic";

@@ -75,6 +75,7 @@ export function battleSubjectBeginsBonusAction(
     byTag("action", () => false),
     byTag("monkFocusOption", () => true),
     byTag("monkFocusFlurryOfBlowsStrike", () => false),
+    byTag("attackActionOffHandAttack", () => false),
     byTag("unitFeatureHeldWeaponActivation", () => false),
     byTag("companionAttack", () => false),
     byTag("actionSpell", () => false),
@@ -140,6 +141,12 @@ function actionEligibilityFacts(
     byTag("monkFocusOption", () => ({ tag: "actorEligibilityOnly" }) as const),
     byTag(
       "monkFocusFlurryOfBlowsStrike",
+      () => ({ tag: "actorEligibilityOnly" }) as const,
+    ),
+    // Nick's extra attack is part of the Attack action already taken: it
+    // spends no action resource of its own.
+    byTag(
+      "attackActionOffHandAttack",
       () => ({ tag: "actorEligibilityOnly" }) as const,
     ),
     byTag(

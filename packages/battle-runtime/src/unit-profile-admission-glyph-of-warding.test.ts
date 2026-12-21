@@ -166,6 +166,19 @@ import {
   statBlockWithCreatureType,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
+import {
+  answerHole,
+  castingsUsed,
+  CHARISMA_MODIFIER,
+  elementalsRefOf,
+  hpOf,
+  offeredModifiers,
+  RIDER_TARGET_HP,
+  riderBattle,
+  withElementals,
+  withModifiers,
+} from "./spell-attack-rider-modifier.test-support.ts";
+import { damageRollFillWithGroups } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   ReplayContinuationExecution,
@@ -5813,6 +5826,21 @@ function storedSpellInvocation(
     preparedSpells: [spellRecord(storedSpellId)],
     spellSlots: caster.spellSlots ?? [{ spellLevel: slotLevel, count: 1 }],
   });
+  return storedSpellInvocationIn(
+    session,
+    storedSpellId,
+    slotLevel,
+    expectedProcedure,
+  );
+}
+
+/** The caster's prepared spell-slot casting of the spell, to store. */
+function storedSpellInvocationIn(
+  session: BattleRuntimeSession,
+  storedSpellId: string,
+  slotLevel: TestSpellSlotLevel,
+  expectedProcedure?: GlyphStoredSpellInvocationCandidate["procedure"],
+): GlyphStoredSpellInvocationCandidate {
   const invocation = session.context.characters
     .get(spellCasterId)
     ?.spellPresentationSources.map((source) => source.invocation)
@@ -7026,3 +7054,99 @@ function glyphReplayProcedure(
     },
   };
 }
+
+describe("glyph stored spell attack: another spell's rider roll", () => {
+  test("offers and adds the Emanation's modifier as that casting's use", () => {
+    const session = riderBattle();
+    const state = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+        release: {
+          kind: "spellGlyph",
+          storedInvocation: storedSpellInvocationIn(
+            session,
+            guidingBoltUnitId,
+            1,
+          ),
+        },
+      }),
+      withElementals(session),
+    );
+    const elementalsRef = elementalsRefOf(state);
+    const needsContext = releaseGlyphStoredSpell({
+      executionRegistry,
+      state,
+      profile: requireGlyphStoredSpellProfile(),
+      witness: storedSingleCreatureReleaseWitness(
+        glyphEffectRef(state),
+        [],
+        spellTargetId,
+        [],
+      ),
+    });
+    if (needsContext.tag !== "needsTargetSpatialFacts") {
+      throw new Error("Expected the release to ask for spatial facts.");
+    }
+    const release = (fills: readonly BattleFill[]) =>
+      releaseGlyphStoredSpell({
+        executionRegistry,
+        state,
+        profile: requireGlyphStoredSpellProfile(),
+        witness: storedSingleCreatureReleaseWitness(
+          glyphEffectRef(state),
+          fills,
+          spellTargetId,
+          [
+            {
+              kind: "rangedAttackEnemyProximity",
+              attackerId: needsContext.request.casterId,
+              procedureRef: needsContext.request.sourceProcedureRef,
+              enemies: [
+                {
+                  enemyId: spellTargetId,
+                  distanceFeet: movementFeet(10),
+                  enemyCanSeeAttacker: true,
+                },
+              ],
+            },
+          ],
+        ),
+      });
+    // A hit, then the Emanation's Fire damage.
+    const fills: BattleFill[] = [];
+    let needs = release(fills);
+    while (needs.tag === "needsHoles") {
+      const [hole] = requireFrontierHoles(needs);
+      if (hole === undefined || hole.kind === "rolledDice") break;
+      fills.push(answerHole(hole, "fire"));
+      needs = release(fills);
+    }
+    const damage = requireReleaseHole(
+      expectNeedsReleaseHoles(needs),
+      "rolledDice",
+    );
+    // Guiding Bolt's Radiant roll offers nothing; the Emanation's Fire does.
+    const offered = offeredModifiers(damage);
+    expect(
+      offered.map(({ groupIndex, riderSourceProcedureRef }) => ({
+        groupIndex,
+        riderSourceProcedureRef,
+      })),
+    ).toEqual([{ groupIndex: 1, riderSourceProcedureRef: elementalsRef }]);
+    const released = release([
+      ...fills,
+      withModifiers(
+        damageRollFillWithGroups(damage, [
+          [3, 3, 3, 3],
+          [4, 4],
+        ]),
+        offered,
+      ),
+    ]);
+    if (released.tag !== "released") throw new Error(JSON.stringify(released));
+    expect(hpOf(released.state)).toBe(
+      RIDER_TARGET_HP - 12 - 8 - CHARISMA_MODIFIER,
+    );
+    expect(castingsUsed(released.state)).toEqual([elementalsRef]);
+  });
+});

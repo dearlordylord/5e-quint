@@ -1,3 +1,11 @@
+import type { MovementFeet } from "@dnd/shared/types";
+import { combatantStateSenses } from "./observer-senses.ts";
+import {
+  blindsightPerceivesAt,
+  truesightSeesInvisibleAt,
+  gatherObserverSightFacts,
+  type BattleObserverSenses,
+} from "./observer-sight.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_VEX
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
@@ -265,6 +273,8 @@ export function requiredAttackRollMode(
 type CreatureAttackBlindsight = {
   readonly attackerSeesWithBlindsight?: boolean;
   readonly targetSeesWithBlindsight?: boolean;
+  readonly attackerSeesInvisibleWithTruesight?: boolean;
+  readonly targetSeesInvisibleWithTruesight?: boolean;
 };
 
 function creatureTargetAttackRollModeContributions(
@@ -293,6 +303,12 @@ function creatureTargetAttackRollModeContributions(
       : {}),
     ...(input.targetSeesWithBlindsight === true
       ? { targetSeesWithBlindsight: true }
+      : {}),
+    ...(input.attackerSeesInvisibleWithTruesight === true
+      ? { attackerSeesInvisibleWithTruesight: true }
+      : {}),
+    ...(input.targetSeesInvisibleWithTruesight === true
+      ? { targetSeesInvisibleWithTruesight: true }
       : {}),
   });
 }
@@ -380,13 +396,24 @@ export function requiredSpellAttackRollMode(
   invocation: RuntimeSpellProcedure,
   targetSpatialFacts: readonly BattleTargetSpatialFact[],
   enemyProximity: RangedAttackEnemyProximityEvidence | null,
+  observerSenses?: BattleObserverSenses,
 ): AttackRollMode | undefined | SpatialQualificationIssue {
+  const sight = spellAttackObserverSenses(
+    state,
+    attackerId,
+    target.combatantId,
+    invocation,
+    targetSpatialFacts,
+    observerSenses,
+  );
+  if ("tag" in sight) return sight;
   const contributions = creatureTargetAttackRollModeContributions(state, {
     attackerId,
     target,
     means: { kind: "spell", invocation },
     targetSpatialFacts,
     enemyProximity,
+    ...sight,
   });
   return "tag" in contributions
     ? contributions
@@ -1990,4 +2017,125 @@ export function qualifiedAttackRollMode(
     facts,
     evidence,
   );
+}
+
+function spellAttackObserverSenses(
+  state: BattleState,
+  attackerId: CombatantId,
+  targetId: CombatantId,
+  invocation: RuntimeSpellProcedure,
+  facts: readonly BattleTargetSpatialFact[],
+  reader: BattleObserverSenses | undefined,
+): CreatureAttackBlindsight | SpatialQualificationIssue {
+  const spatial = facts.find(
+    (
+      f,
+    ): f is Extract<
+      BattleTargetSpatialFact,
+      { readonly kind: "spellTarget" }
+    > =>
+      f.kind === "spellTarget" &&
+      f.casterId === attackerId &&
+      f.targetId === targetId &&
+      "sourceProcedureRef" in invocation &&
+      f.sourceProcedureRef === invocation.sourceProcedureRef,
+  );
+
+  const senses = (id: CombatantId) => {
+    const creature = state.combatants.get(id);
+    return (
+      reader?.(state, id) ??
+      (creature === undefined ? [] : combatantStateSenses(state, creature))
+    );
+  };
+  const relevant = (id: CombatantId) =>
+    senses(id).some(
+      (sense) => sense.kind === "blindsight" || sense.kind === "truesight",
+    );
+  if (spatial === undefined || spatial.distanceFeet === undefined)
+    return relevant(attackerId) || relevant(targetId)
+      ? {
+          tag: "invalid",
+          message:
+            "Special senses on a spell attack require exact distanceFeet.",
+        }
+      : {};
+  const distanceFeet = spatial.distanceFeet;
+  const coverIssue = spellBlindsightCoverIssue(
+    senses(attackerId),
+    senses(targetId),
+    spatial,
+  );
+  if (coverIssue !== null) return coverIssue;
+  return {
+    targetSeesWithBlindsight:
+      spatial.attackerCover !== undefined &&
+      blindsightPerceivesAt(senses(targetId), {
+        distanceFeet,
+        cover: spatial.attackerCover,
+      }),
+    attackerSeesInvisibleWithTruesight: spellObserverSeesInvisible(
+      state,
+      attackerId,
+      targetId,
+      senses(attackerId),
+      distanceFeet,
+    ),
+    targetSeesInvisibleWithTruesight: spellObserverSeesInvisible(
+      state,
+      targetId,
+      attackerId,
+      senses(targetId),
+      distanceFeet,
+    ),
+    attackerSeesWithBlindsight:
+      spatial.cover !== undefined &&
+      blindsightPerceivesAt(senses(attackerId), {
+        distanceFeet,
+        cover: spatial.cover,
+      }),
+  };
+}
+
+function spellObserverSeesInvisible(
+  state: BattleState,
+  observerId: CombatantId,
+  targetId: CombatantId,
+  senses: ReturnType<BattleObserverSenses>,
+  distanceFeet: MovementFeet,
+): boolean {
+  const gathered = gatherObserverSightFacts({
+    state,
+    observer: state.combatants.get(observerId),
+    target: state.combatants.get(targetId),
+    senses,
+    spatial: undefined,
+  });
+  return (
+    gathered !== undefined && truesightSeesInvisibleAt(gathered, distanceFeet)
+  );
+}
+
+function spellBlindsightCoverIssue(
+  attackerSenses: ReturnType<BattleObserverSenses>,
+  targetSenses: ReturnType<BattleObserverSenses>,
+  spatial: Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
+): SpatialQualificationIssue | null {
+  if (
+    targetSenses.some((sense) => sense.kind === "blindsight") &&
+    spatial.attackerCover === undefined
+  )
+    return {
+      tag: "invalid",
+      message: "The spell target's Blindsight requires attackerCover.",
+    };
+  if (
+    attackerSenses.some((sense) => sense.kind === "blindsight") &&
+    spatial.cover === undefined
+  )
+    return {
+      tag: "invalid",
+      message: "The spell attacker's Blindsight requires cover.",
+    };
+  return null;
 }

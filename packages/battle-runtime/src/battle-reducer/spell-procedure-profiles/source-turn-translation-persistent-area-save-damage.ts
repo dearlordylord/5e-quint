@@ -74,6 +74,7 @@ import type {
   SpellProcedureDeclaration,
   SpellProcedureProfileResolveInput,
 } from "./profile.ts";
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import {
   SpellRuleExecutionFactsSchema,
   spellProcedureExecutionSchema,
@@ -1010,6 +1011,7 @@ const TranslatingPersistentAreaAreaHazardInvocationSchema =
         expr: DiceExprSchema,
         damageType: Schema.Literal("poison"),
       }),
+      spellCombiningKey: SpellCombiningKeySchema,
     }),
   );
 

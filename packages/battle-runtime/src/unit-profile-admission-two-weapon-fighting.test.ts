@@ -425,6 +425,90 @@ describe("L3-FOLLOWUP-TWO-WEAPON-FIGHTING-RUNTIME deterministic profile slice", 
     });
   });
 
+  // A flat-damage weapon (like the SRD Blowgun's "1 Piercing", here a
+  // synthetic Light one) rolls no damage, so no damage roll carries the
+  // Two-Weapon Fighting choice: the style adds the modifier, and without it
+  // only a negative modifier counts, as for any Light extra attack.
+  test.each([
+    {
+      style: "without Two-Weapon Fighting",
+      withStyle: false,
+      attackAbility: undefined,
+      hp: 9,
+    },
+    {
+      style: "with Two-Weapon Fighting",
+      withStyle: true,
+      attackAbility: undefined,
+      hp: 6,
+    },
+    {
+      style: "without Two-Weapon Fighting, attacking with Dexterity",
+      withStyle: false,
+      attackAbility: "dex",
+      hp: 9,
+    },
+    {
+      style: "with Two-Weapon Fighting, attacking with Dexterity",
+      withStyle: true,
+      attackAbility: "dex",
+      hp: 5,
+    },
+  ] as const)(
+    "a flat-damage off-hand weapon's Light extra attack deals its fixed damage with no damage roll, $style",
+    ({ withStyle, attackAbility, hp }) => {
+      const dagger = testDaggerAttackWithAlternateDexterity();
+      const session = afterQualifyingLightAttack(
+        lightAttackBattle({
+          offHandAttack: {
+            ...dagger,
+            weapon: {
+              ...dagger.weapon,
+              damage: { kind: "flat", amount: 1, damageType: "piercing" },
+            },
+          },
+          ...(withStyle
+            ? { characterUnitRefs: [twoWeaponFightingBattleUnitRef()] }
+            : {}),
+        }),
+      );
+      const subject: BattleSubject = characterBonusAttackSubjectForTest(
+        session.state,
+        fighterId,
+        "offHandAttack",
+        attackAbility,
+      );
+      const target = requireHole(
+        resolveBattleSubject({ state: session.state, subject, fills: [] }),
+        "targetChoice",
+      );
+      const targetChoice = attackTargetFill(target, fighterId, goblinId, {
+        procedureRef: subject.procedureRef,
+        attackAbility: subject.attackAbility,
+        attackDamageType: subject.attackDamageType,
+      });
+      const roll = requireHole(
+        resolveBattleSubject({
+          state: session.state,
+          subject,
+          fills: [targetChoice],
+        }),
+        "attackRoll",
+      );
+      const resolved = requireResolved(
+        resolveBattleSubject({
+          state: session.state,
+          subject,
+          fills: [
+            targetChoice,
+            attackRollFill(roll, { total: 15, naturalD20: 10 }),
+          ],
+        }),
+      );
+      expect(Number(resolved.state.combatants.get(goblinId)?.hp)).toBe(hp);
+    },
+  );
+
   test("selected Two-Weapon Fighting preserves a negative damage ability modifier", () => {
     const result = resolveOffHandHit({
       state: afterQualifyingLightAttack(

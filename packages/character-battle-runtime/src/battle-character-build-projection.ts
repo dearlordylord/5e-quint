@@ -1212,18 +1212,8 @@ function characterWeaponAttackAbilityChoice(
   };
 }
 
-type BattleAttackWeaponRecord = WeaponRecord & {
-  readonly damage: { readonly kind: "dice" };
-};
-
-function isDiceDamageWeapon(
-  unit: UnitRecord,
-): unit is BattleAttackWeaponRecord {
-  return unit.kind === "weapon" && unit.damage.kind === "dice";
-}
-
 type CharacterBattleWeaponDefinition = {
-  readonly weapon: BattleAttackWeaponRecord;
+  readonly weapon: WeaponRecord;
   readonly definition: AdmittedWeaponDefinition;
 };
 
@@ -1251,7 +1241,7 @@ function characterWeaponDefinitionForBattle(input: {
       battleCreatureInitIssueMessage(unit.failure),
     );
   }
-  if (!isDiceDamageWeapon(unit.success)) {
+  if (unit.success.kind !== "weapon") {
     return Match.value(input.request.slot).pipe(
       Match.when("offHand", () =>
         battleCreatureInitIssue(

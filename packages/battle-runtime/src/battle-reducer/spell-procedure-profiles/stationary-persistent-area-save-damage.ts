@@ -73,6 +73,7 @@ import type {
   SpellProcedureDeclaration,
   SpellProcedureProfileResolveInput,
 } from "./profile.ts";
+import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import {
   SpellRuleExecutionFactsSchema,
   spellProcedureExecutionSchema,
@@ -894,6 +895,7 @@ const StationaryPersistentAreaAreaHazardInvocationSchema =
         expr: DiceExprSchema,
         damageType: Schema.Literal("piercing"),
       }),
+      spellCombiningKey: SpellCombiningKeySchema,
     }),
   );
 

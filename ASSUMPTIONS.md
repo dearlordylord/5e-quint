@@ -1081,9 +1081,12 @@ Divine Favor's, Hex's, Conjure Minor Elementals' extra damage): one attack's
 damage roll may carry two castings' rolls, such as a smite's and Conjure Minor
 Elementals', each offering its own casting's modifier. A spell that makes the
 weapon attack (True Strike) doesn't take the modifier for the rolls of the
-other spells on it. A readied spell counts when it is released. Empowered Evocation's Intelligence modifier ("one damage roll of
-that spell") goes on the same rolls, its one use counted apart from Elemental
-Affinity's.
+other spells on it. The same holds for a spell attack's hit: Fire Bolt's roll
+carrying Conjure Minor Elementals' extra damage offers each casting's modifier
+on its own roll, and each ray of Scorching Ray offers the Emanation's until one
+ray's extra damage takes it. A readied spell counts when it is released.
+Empowered Evocation's Intelligence modifier ("one damage roll of that spell")
+goes on the same rolls, its one use counted apart from Elemental Affinity's.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 6: Elemental
 Affinity": "when you cast a spell that deals damage of that type, you can add
@@ -1097,7 +1100,8 @@ rolls, on its casting turn or later, with the damage type the spell then deals.
 
 [Offered modifiers and their resolution](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts);
 [each casting's use](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts);
-[a weapon attack's spell rolls](packages/battle-runtime/src/battle-reducer/attack-spell-damage-roll-ability-modifier.ts).
+[a weapon attack's spell rolls](packages/battle-runtime/src/battle-reducer/attack-spell-damage-roll-ability-modifier.ts);
+[a spell attack's spell rolls](packages/battle-runtime/src/battle-reducer/spell-attack-rider-damage-roll-ability-modifier.ts).
 
 ## A96: A turned creature moves as far as the table rules it can, then its turn ends
 
@@ -1224,6 +1228,7 @@ what affected the creature's old body, the drain included.
 [Drain](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
 [Sheet maximum](packages/character-sheet-runtime/src/hit-points.ts) ·
 [Reincarnate](packages/character-sheet-runtime/src/restoration-death-spells.ts).
+
 ## A103: A character makes Wild Resurgence's Spell Slot exchange only while it can act
 
 **Assumption:** In battle, Wild Resurgence's exchange (a Spell Slot for one
@@ -1243,3 +1248,113 @@ needs no action. The model reads the exchange as a choice the character makes
 while active on its turn, the same reading as A65's change of grip.
 
 [Exchange](packages/battle-runtime/src/battle-reducer/spell-slot-feature-use-exchange.ts).
+
+## A105: Nick acts on the extra attack's own weapon, and the turn has one Light extra attack
+
+**Assumption:** Nick applies when the weapon that makes the Light property's
+extra attack (the off-hand weapon) has Nick as its mastery and the character
+can use it. That extra attack is then part of the Attack action already taken:
+it costs no Bonus Action and stays available for the rest of the turn, like
+the Attack action's remaining attacks. The turn has one Light extra attack,
+whichever route makes it: after it, neither the Nick route nor the Bonus Action
+route is offered, even after another Light attack. The extra attack keeps the
+Light property's damage rule (no positive ability modifier without
+Two-Weapon Fighting). Battle offers only the Nick route when Nick applies,
+since the Bonus Action route would only spend the Bonus Action.
+
+**Rules basis / gap:** `.references/srd-5.2.1/equipment.md`, "Nick": "When you
+make the extra attack of the Light property, you can make it as part of the
+Attack action instead of as a Bonus Action. You can make this extra attack
+only once per turn." "Light": "you can make one extra attack as a Bonus Action
+later on the same turn with a different Light weapon". "Mastery Properties":
+"Each Mastery property requires a feature like Weapon Mastery to use it." The
+text doesn't say which of the two Light weapons must have Nick; a mastery
+property is used by attacking with its weapon, so the model reads it as the
+weapon making the extra attack. "Only once per turn" with the Light
+property's "one extra attack" reads as one Light extra attack per turn by
+either route.
+
+[Off-hand attacks](packages/battle-runtime/src/battle-reducer/attack-offhand.ts) ·
+[Nick lookup](packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/weapon-mastery-nick-core.qnt).
+## A106: Sight is one decision; the table gives the geometry it turns on
+
+**Assumption:** Whether a creature sees another is one shared decision. It reads
+the observer's conditions (Blinded), effects (See Invisibility), the target's
+Invisible condition and hiding (and what takes their benefit away, such as
+Faerie Fire), the observer's senses, and the table's spatial facts when it
+gives them: distance, cover, whether a sight line runs to the target, the light
+there and any magical Darkness or Heavily Obscured area. Blindsight sees
+within range short of Total Cover, Blinded or not. Truesight sees an Invisible
+target and through normal and magical Darkness within range, but only through
+working eyes, so a Blinded observer gains nothing from it. Darkvision raises
+the light one step within range. Tremorsense places a creature touching the
+same surface but never counts as seeing it. Hide grants Invisible; Truesight
+can see that Invisible creature when the supplied geometry permits sight. This
+is observer-specific: it does not globally end hiding or reveal it to others.
+With no spatial facts
+the decision rests on conditions and effects alone, as before; where only a
+special sense could decide, the answer is that the facts are missing, never a
+sighting; where no facts could make a sighting (Tremorsense alone), the
+answer is that the observer doesn't see. The observer's senses are its Stat
+Block's or Wild Shape form's, plus its class features' and species traits';
+in Wild Shape its species traits' senses are set aside. A species lineage's
+senses (an Elf's chosen lineage) don't reach the decision, since a battle
+doesn't keep the lineage choice. Attack rolls keep their own contributions: Truesight within range
+takes away an Invisible creature's attack benefit against that observer, as
+See Invisibility and Blindsight already did.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
+"Blindsight", "Truesight", "Darkvision", "Tremorsense" ("isn't a form of
+sight" is the glossary's point: it pinpoints, it doesn't see), "Blinded",
+"Invisible" and "Heavily Obscured". `spells.md`, "Conjure Woodland Beings":
+"a creature you can see". The runtime owns no positions, so range, cover and
+light come from the table; the rules don't say how a table measures them.
+Hide grants the Invisible condition, and Truesight can see Invisible creatures;
+the condition has no exception for the source that granted it. Visibility
+does not replace the independent range, path, cover or area-membership checks.
+
+[Decision](packages/battle-runtime/src/battle-reducer/observer-sight.ts) ·
+[Conjure Woodland Beings](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Attack rolls](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).
+
+## A107: Castings of one damage-area spell that hold a creature at once act as one
+
+**Assumption:** When the areas of two or more castings of the same spell hold
+a creature at the moment one of them would make it save (Conjure Woodland
+Beings, Spirit Guardians, Cloudkill, Insect Plague), only one casting applies:
+the most potent, which for a damage area is the one with more damage (more or
+bigger dice), or the most recent of equally potent castings. Recency is the
+round and turn order of the turns they were cast on; two castings of one turn
+aren't ordered, so neither outranks the other. Castings that hold the creature
+at once share one save per turn, so a creature that saved against one of them
+this turn and is still in its area doesn't save against another. A casting
+whose area doesn't hold the creature at that moment doesn't matter, so moving
+out of one area and into another on the same turn gives a save from each.
+The runtime owns no positions: the table says, for every other casting of the
+spell that could affect the creature, whether its area holds it, and a casting
+it doesn't speak to is never assumed empty. Membership is distinct from
+applicability: a rival only displaces the requested casting if it can affect
+that creature. If sight is required, each caster uses its own conditions,
+senses and spatial facts; missing facts are requested when they can change
+which casting applies. A previous save still counts while its area holds the
+creature, even if that caster later loses sight of it.
+A moving Cloudkill skips a creature
+that another casting outranks it for, with no save, and the turn goes on; the
+question is asked when that creature's save comes up, so a casting that ended
+earlier in the same movement no longer counts, and what the table said about it
+is set aside. A save the table asks for directly is refused instead. Different
+spells still each apply.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
+Effects": "the effects of the same spell cast multiple times don't combine.
+Instead, the most potent effect ... applies while their durations overlap. The
+most recent effect applies if the castings are equally potent". The rules
+don't say how potency compares for damage areas whose save DCs or damage
+types differ (Spirit Guardians' Radiant or Necrotic), or whether "once per
+turn" counts per casting; damage dice and the shared turn limit are this
+reading.
+
+[Selection](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
+[Save trigger](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Combining rule](packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts).

@@ -6,7 +6,7 @@ import { castResultWithSpellDamageRollAbilityModifierUses } from "./spell-damage
 import { answersWeaponAttackDamageRollHole } from "./attack-damage-apply.ts";
 import { resolveHeldHealingPotion } from "./held-healing-potion.ts";
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
-import type { BattleBlindsight } from "../battle-state-execution.ts";
+import type { BattleObserverSenses } from "../battle-state-execution.ts";
 export { interruptedProcedureSubject } from "./subject-continuation-phase.ts";
 import { resolveLongCastingCommand } from "./long-casting-lifecycle.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.retaliation-reaction-attack
@@ -84,7 +84,9 @@ export {
   unofferedEligibleResponders,
 } from "./battle-snapshot.ts";
 import {
+  isCharacterExtraAttackSubject,
   sameBattleSubject,
+  type CharacterExtraAttackSubjectShape,
   type BattleSubject,
   type BattleSubjectAction,
   type BattleInterruptSubject,
@@ -187,6 +189,7 @@ import {
   statBlockProcedureResourcesAvailable,
 } from "../stat-block-execution-state.ts";
 import {
+  resolveAttackActionOffHandAttack,
   resolveMartialArtsBonusUnarmedStrike,
   resolveOffHandAttack,
 } from "./attack-offhand.ts";
@@ -374,12 +377,12 @@ export function resolveAdmittedReplayContinuationSubject(
   admitted: AdmittedReplayContinuationSubject,
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
-  battleBlindsight?: BattleBlindsight,
+  battleObserverSenses?: BattleObserverSenses,
 ): BattleResolutionResult {
   return resolveBattleSubjectInternal(
     {
       ...admitted.input,
-      ...optionalProperty("battleBlindsight", battleBlindsight),
+      ...optionalProperty("battleObserverSenses", battleObserverSenses),
     },
     {
       executionRegistry,
@@ -399,12 +402,12 @@ function resolveAdmittedActiveInterruptSubject(
   admitted: AdmittedActiveInterruptProcedure,
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
-  battleBlindsight?: BattleBlindsight,
+  battleObserverSenses?: BattleObserverSenses,
 ): BattleResolutionResult {
   return resolveBattleSubjectInternal(
     {
       ...admitted.input,
-      ...optionalProperty("battleBlindsight", battleBlindsight),
+      ...optionalProperty("battleObserverSenses", battleObserverSenses),
     },
     {
       executionRegistry,
@@ -417,7 +420,7 @@ function resolveAdmittedActiveInterruptSubject(
 function interruptLifecycleExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
-  battleBlindsight?: BattleBlindsight,
+  battleObserverSenses?: BattleObserverSenses,
 ): InterruptLifecycleExecution {
   return InterruptLifecycleExecution.fromResolvers(
     (admitted) =>
@@ -425,7 +428,7 @@ function interruptLifecycleExecution(
         admitted,
         executionRegistry,
         attackResolvers,
-        battleBlindsight,
+        battleObserverSenses,
       ),
     ({ state, continuation, handledInterruptOccurrence }) =>
       resolveInterruptContinuation({
@@ -435,7 +438,7 @@ function interruptLifecycleExecution(
         execution: interruptContinuationExecution(
           executionRegistry,
           attackResolvers,
-          battleBlindsight,
+          battleObserverSenses,
         ),
       }),
   );
@@ -444,13 +447,13 @@ function interruptLifecycleExecution(
 function interruptContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
-  battleBlindsight?: BattleBlindsight,
+  battleObserverSenses?: BattleObserverSenses,
 ): InterruptContinuationExecution {
   return InterruptContinuationExecution.fromExecution(
     replayContinuationExecution(
       executionRegistry,
       attackResolvers,
-      battleBlindsight,
+      battleObserverSenses,
     ),
     attackResolvers,
   );
@@ -459,7 +462,7 @@ function interruptContinuationExecution(
 function replayContinuationExecution(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
-  battleBlindsight?: BattleBlindsight,
+  battleObserverSenses?: BattleObserverSenses,
 ): ReplayContinuationExecution {
   return ReplayContinuationExecution.fromExecutionRegistry(
     executionRegistry,
@@ -468,7 +471,7 @@ function replayContinuationExecution(
         admitted,
         boundExecutionRegistry,
         attackResolvers,
-        battleBlindsight,
+        battleObserverSenses,
       ),
   );
 }
@@ -664,7 +667,7 @@ function resolvePendingInterruptSubject(input: {
       execution: interruptContinuationExecution(
         input.options.executionRegistry,
         input.options.attackResolvers,
-        input.input.battleBlindsight,
+        input.input.battleObserverSenses,
       ),
     });
     if (activeContinuation.tag === "resolved") {
@@ -675,7 +678,7 @@ function resolvePendingInterruptSubject(input: {
             interruptLifecycleExecution(
               input.options.executionRegistry,
               input.options.attackResolvers,
-              input.input.battleBlindsight,
+              input.input.battleObserverSenses,
             ),
             activeFrame.continuation.subject,
           )
@@ -691,7 +694,7 @@ function resolvePendingInterruptSubject(input: {
         execution: interruptLifecycleExecution(
           input.options.executionRegistry,
           input.options.attackResolvers,
-          input.input.battleBlindsight,
+          input.input.battleObserverSenses,
         ),
       });
     }
@@ -777,6 +780,31 @@ function replayObjectOutcomesRouteOption(options: BattleInterruptRouteOptions) {
   return options.replayingInterruptedProcedure === true
     ? optionalProperty("replayObjectOutcomes", options.objectOutcomes)
     : {};
+}
+
+type CharacterExtraAttackSubject = Extract<
+  BattleSubject,
+  CharacterExtraAttackSubjectShape
+>;
+
+function resolveCharacterExtraAttackSubject(
+  input: AdmittedBattleResolutionInput,
+  subject: CharacterExtraAttackSubject,
+  interruptConsumerOptions: ReturnType<typeof interruptConsumerRouteOptions>,
+): BattleResolutionResult {
+  if (subject.tag === "attackActionOffHandAttack")
+    return resolveAttackActionOffHandAttack({
+      ...input,
+      subject,
+      ...interruptConsumerOptions,
+    });
+  return subject.action === "offHandAttack"
+    ? resolveOffHandAttack({ ...input, subject, ...interruptConsumerOptions })
+    : resolveMartialArtsBonusUnarmedStrike({
+        ...input,
+        subject,
+        ...interruptConsumerOptions,
+      });
 }
 
 function interruptConsumerRouteOptions(
@@ -1310,21 +1338,12 @@ function resolveBattleSubjectAfterD20TestRerolls(
         },
       );
     }
-    if (subject.tag === "bonusAction") {
-      if (subject.action === "offHandAttack") {
-        return resolveOffHandAttack({
-          ...input,
-          subject,
-          ...interruptConsumerOptions,
-        });
-      }
-      if (subject.action === "martialArtsUnarmedStrike") {
-        return resolveMartialArtsBonusUnarmedStrike({
-          ...input,
-          subject,
-          ...interruptConsumerOptions,
-        });
-      }
+    if (isCharacterExtraAttackSubject(subject)) {
+      return resolveCharacterExtraAttackSubject(
+        input,
+        subject,
+        interruptConsumerOptions,
+      );
     }
     if (subject.tag === "monkFocusOption") {
       return resolveMonkFocusOption({ ...input, subject });
@@ -1887,7 +1906,7 @@ function isReleaseGrappleSubject(
 export function resolveBattleInterrupt(
   input: {
     readonly state: BattleState;
-    readonly battleBlindsight?: BattleBlindsight;
+    readonly battleObserverSenses?: BattleObserverSenses;
     readonly fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>;
   },
   executionRegistry: SpellProcedureExecutionRegistry,
@@ -1898,7 +1917,7 @@ export function resolveBattleInterrupt(
     execution: interruptLifecycleExecution(
       executionRegistry,
       attackResolvers,
-      input.battleBlindsight,
+      input.battleObserverSenses,
     ),
   });
   return outcome.tag === "withoutInterruptRoute"

@@ -119,7 +119,8 @@ export function spellDamageComponents(
         dice: critical ? rider.damage.expr.dice * 2 : rider.damage.expr.dice,
       },
       damageType: rider.damage.damageType,
-      flat: 0,
+      // A rider's flat bonus is a modifier its casting's roll took.
+      flat: rider.damage.expr.flat ?? 0,
     })),
   ];
 }
