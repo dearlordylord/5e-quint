@@ -137,11 +137,20 @@ import type {
 } from "./spells-resolve-fill-set.ts";
 import { spellFillSet } from "./spells-resolve-fill-set.ts";
 import {
+  type BattleSpellDamageRollAbilityModifierOption,
   spellDamageRollAbilityModifierOptions,
   spellDamageRollAbilityModifierOptionsNotTaken,
   spellDamageRollAbilityModifierResolution,
+  type SpellDamageRollAbilityModifierAddition,
   withSpellDamageRollAbilityModifierOptions,
 } from "./spell-damage-roll-ability-modifier.ts";
+import {
+  spellAttackRiderDamageRollAbilityModifierOptions,
+  spellOwnDamageGroupCount,
+  spellTargetDamageRidersWithAbilityModifiers,
+  stateWithSpellAttackRiderDamageRollAbilityModifierUses,
+  withSpellAttackRiderDamageRollAbilityModifierOptions,
+} from "./spell-attack-rider-damage-roll-ability-modifier.ts";
 import { spellOutcomeHalfDamageApplies } from "./spell-outcome-half-damage.ts";
 import {
   spellCastingTimeResourceForSpellCast,
@@ -1027,24 +1036,27 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       usedExtraFillHoleIds: [],
     };
   }
+  const damageRollInput = {
+    ...input,
+    caster: postAttackHitUsesState.combatants.get(input.actorId),
+    critical,
+    spellTargetDamageRiders,
+    riderModifierOptions: spellAttackRiderDamageRollAbilityModifierOptions(
+      postAttackHitUsesState,
+      spellOwnDamageGroupCount(input.invocation),
+      spellTargetDamageRiders,
+    ),
+  };
   if (input.partFill.damageRoll === undefined) {
     return retainPendingAfterRoll(
       needsHolesResult(postAttackHitUsesState, input.input.subject, [
-        spellAttackSequencePartDamageHoleWithModifiers({
-          ...input,
-          caster: postAttackHitUsesState.combatants.get(input.actorId),
-          critical,
-          spellTargetDamageRiders,
-        }),
+        spellAttackSequencePartDamageHoleWithModifiers(damageRollInput),
       ]),
     );
   }
   const damageRollResolution = spellAttackSequencePartDamageRollResolution({
-    ...input,
-    caster: postAttackHitUsesState.combatants.get(input.actorId),
+    ...damageRollInput,
     damageRoll: input.partFill.damageRoll,
-    critical,
-    spellTargetDamageRiders,
   });
   if (damageRollResolution.tag === "invalid") {
     return invalidResult(
@@ -1053,12 +1065,19 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       damageRollResolution.message,
     );
   }
+  // The riders' damage with their castings' modifiers added.
+  const modifiedTargetDamageRiders =
+    spellTargetDamageRidersWithAbilityModifiers(
+      spellOwnDamageGroupCount(input.invocation),
+      spellTargetDamageRiders,
+      damageRollResolution.additions,
+    );
   const spellDamageByType = spellDamageByTypeForTarget(
     target,
     damageRollResolution.invocation,
     input.partFill.damageRoll,
     damageScale,
-    spellTargetDamageRiders,
+    modifiedTargetDamageRiders,
     critical,
   );
   const spellReductionRollHoleForPart = (reduction: SpellDamageReductionRoll) =>
@@ -1269,7 +1288,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         input.fillSet.concentrationSavingThrows,
       damageDisposition,
       saveDamageResult: damageScale,
-      spellTargetDamageRiders,
+      spellTargetDamageRiders: modifiedTargetDamageRiders,
       spellDamageReductionRoll: spellReductionRoll,
       spellDamageReductionRollHoleForReduction: spellReductionRollHoleForPart,
       sourceDamageRollPenaltyRoll,
@@ -1302,7 +1321,12 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   if (damage.tag === "invalid") {
     return invalidResult(input.input.state, "invalidFill", damage.message);
   }
-  const damaged = damage.state;
+  const damaged = stateWithSpellAttackRiderDamageRollAbilityModifierUses(
+    damage.state,
+    spellOwnDamageGroupCount(input.invocation),
+    spellTargetDamageRiders,
+    input.partFill.damageRoll,
+  );
   const usedExtraFillHoleIds = [
     ...damage.consumedFills.map((fill) => fill.holeId),
     ...(sourceDamageRollPenaltyRoll === undefined
@@ -1346,25 +1370,31 @@ type SpellAttackSequencePartDamageRollInput = {
   readonly partIndex: number;
   readonly critical: boolean;
   readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
+  /** What the hit's riders' rolls offer, as their castings' uses. */
+  readonly riderModifierOptions: readonly BattleSpellDamageRollAbilityModifierOption[];
 };
 
 /**
  * The ability modifiers the caster can add to this attack's damage roll: the
  * sequence is one spell, so a feature's modifier an earlier attack's damage
- * roll took ("one damage roll of that spell") isn't offered again.
+ * roll took ("one damage roll of that spell") isn't offered again. Its
+ * riders' rolls offer their own castings' modifiers after the spell's.
  */
 function spellAttackSequencePartDamageRollAbilityModifierOptions(
   input: SpellAttackSequencePartDamageRollInput,
 ): ReturnType<typeof spellDamageRollAbilityModifierOptions> {
-  return spellDamageRollAbilityModifierOptionsNotTaken(
-    spellDamageRollAbilityModifierOptions(
-      input.caster,
-      input.invocation.spellRuleFacts,
-      [input.invocation.damage.damageType],
+  return withSpellAttackRiderDamageRollAbilityModifierOptions(
+    spellDamageRollAbilityModifierOptionsNotTaken(
+      spellDamageRollAbilityModifierOptions(
+        input.caster,
+        input.invocation.spellRuleFacts,
+        [input.invocation.damage.damageType],
+      ),
+      input.fillSet.attackSequencePartFills
+        .slice(0, input.partIndex)
+        .map((partFill) => partFill.damageRoll),
     ),
-    input.fillSet.attackSequencePartFills
-      .slice(0, input.partIndex)
-      .map((partFill) => partFill.damageRoll),
+    input.riderModifierOptions,
   );
 }
 
@@ -1396,6 +1426,7 @@ function spellAttackSequencePartDamageRollResolution(
   | {
       readonly tag: "resolved";
       readonly invocation: SpellAttackSequencePartDamageRollInput["invocation"];
+      readonly additions: readonly SpellDamageRollAbilityModifierAddition[];
     } {
   return spellDamageRollAbilityModifierResolution({
     offered:

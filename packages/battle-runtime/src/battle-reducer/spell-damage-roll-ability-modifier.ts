@@ -36,6 +36,12 @@ import { spellDamageRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
 export type BattleSpellDamageRollAbilityModifierOption = {
   readonly procedureRef: BattleProcedureExecutionRef;
   readonly groupIndex: Index;
+  /**
+   * The casting whose damage roll the group is, when it isn't the hole's own
+   * spell: another spell's extra damage riding on this spell attack's hit
+   * (Hex, Conjure Minor Elementals). The modifier is that casting's use.
+   */
+  readonly riderSourceProcedureRef?: BattleProcedureExecutionRef;
   readonly label: string;
   readonly ability: Ability;
   readonly abilityModifier: AbilityModifier;
@@ -45,7 +51,16 @@ export type BattleSpellDamageRollAbilityModifierOption = {
 export type BattleSpellDamageRollAbilityModifierFill = {
   readonly procedureRef: BattleProcedureExecutionRef;
   readonly groupIndex: Index;
+  /** The rider casting the offered option names, echoed. */
+  readonly riderSourceProcedureRef?: BattleProcedureExecutionRef;
 };
+
+/** Whether the modifier goes on another casting's rider roll. */
+export function isRiderSpellDamageRollAbilityModifier(modifier: {
+  readonly riderSourceProcedureRef?: BattleProcedureExecutionRef;
+}): boolean {
+  return modifier.riderSourceProcedureRef !== undefined;
+}
 
 /** An amount the caster's modifiers add to one of the spell's damage rolls. */
 export type SpellDamageRollAbilityModifierAddition = {
@@ -164,9 +179,9 @@ export function spellDamageRollAbilityModifierOptionsNotTaken(
   return spellDamageRollAbilityModifierOptionsWithoutFeatures(
     options,
     earlierDamageRolls.flatMap((damageRoll) =>
-      (damageRoll?.spellDamageRollAbilityModifiers ?? []).map(
-        (modifier) => modifier.procedureRef,
-      ),
+      (damageRoll?.spellDamageRollAbilityModifiers ?? [])
+        .filter((modifier) => !isRiderSpellDamageRollAbilityModifier(modifier))
+        .map((modifier) => modifier.procedureRef),
     ),
   );
 }
@@ -204,8 +219,12 @@ export function selectedSpellDamageRollAbilityModifierAdditions(
       readonly message: string;
     } {
   const selected = damageRoll.spellDamageRollAbilityModifiers ?? [];
-  const procedureRefs = selected.map((fill) => fill.procedureRef);
-  if (new Set(procedureRefs).size !== procedureRefs.length) {
+  // Each casting takes a feature's modifier once: the hole's own spell, and
+  // each rider casting on its own.
+  const uses = selected.map(
+    (fill) => `${fill.procedureRef}\u0000${fill.riderSourceProcedureRef ?? ""}`,
+  );
+  if (new Set(uses).size !== uses.length) {
     return {
       tag: "invalid",
       message:
@@ -217,7 +236,8 @@ export function selectedSpellDamageRollAbilityModifierAdditions(
     const option = offered.find(
       (candidate) =>
         candidate.procedureRef === fill.procedureRef &&
-        candidate.groupIndex === fill.groupIndex,
+        candidate.groupIndex === fill.groupIndex &&
+        candidate.riderSourceProcedureRef === fill.riderSourceProcedureRef,
     );
     if (option === undefined) {
       return {
@@ -362,7 +382,12 @@ export function spellDamageRollAbilityModifierResolution<
   ) => I;
 }):
   | { readonly tag: "invalid"; readonly message: string }
-  | { readonly tag: "resolved"; readonly invocation: I } {
+  | {
+      readonly tag: "resolved";
+      readonly invocation: I;
+      /** Every amount by roll group, a rider's group's included. */
+      readonly additions: readonly SpellDamageRollAbilityModifierAddition[];
+    } {
   const additions = spellDamageRollAbilityModifierAdditionsResolution(input);
   if (additions.tag === "invalid") return additions;
   return {
@@ -371,6 +396,7 @@ export function spellDamageRollAbilityModifierResolution<
       input.invocation,
       additions.additions,
     ),
+    additions: additions.additions,
   };
 }
 

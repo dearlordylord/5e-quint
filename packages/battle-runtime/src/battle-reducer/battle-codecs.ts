@@ -2274,6 +2274,7 @@ const SpellDamageRollAbilityModifierHoleOptionsFields = (() => {
   const member = pairedBattleHoleNestedMember({
     procedureRef: BattleProcedureExecutionRef,
     groupIndex: DamageDieIndexSchema,
+    riderSourceProcedureRef: Schema.optionalKey(BattleProcedureExecutionRef),
     ability: AbilitySchema,
     abilityModifier: AbilityModifier,
   });
@@ -7243,6 +7244,9 @@ export const BattleFillSchema: Schema.Codec<
           Schema.Struct({
             procedureRef: BattleProcedureExecutionRef,
             groupIndex: DamageDieIndexSchema,
+            riderSourceProcedureRef: Schema.optionalKey(
+              BattleProcedureExecutionRef,
+            ),
             unitId: Schema.optionalKey(Schema.Never),
           }),
         ),

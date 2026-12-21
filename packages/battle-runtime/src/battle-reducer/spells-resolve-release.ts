@@ -45,7 +45,17 @@ import {
   spellAttackDamageRollAbilityModifierOptions,
   spellAttackDamageWithRollOptionsWithoutReroll,
 } from "./spell-attack-damage-roll-options.ts";
-import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
+import {
+  type BattleSpellDamageRollAbilityModifierOption,
+  withSpellDamageRollAbilityModifierOptions,
+} from "./spell-damage-roll-ability-modifier.ts";
+import {
+  spellAttackRiderDamageRollAbilityModifierOptions,
+  spellOwnDamageGroupCount,
+  spellTargetDamageRidersWithAbilityModifiers,
+  stateWithSpellAttackRiderDamageRollAbilityModifierUses,
+  withSpellAttackRiderDamageRollAbilityModifierOptions,
+} from "./spell-attack-rider-damage-roll-ability-modifier.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import { battleMovableLightId, type CombatantId } from "../identity.ts";
 import {
@@ -1468,9 +1478,12 @@ function resolveTargetedSpellAttackHitDamageOutcome(
     input.spellTargetDamageRiders,
   );
   // A readied or stored spell attack was cast; its release makes the roll.
-  const modifiers = spellAttackDamageRollAbilityModifierOptions(
-    input.input.state.combatants.get(input.input.subject.actorId),
-    input.invocation,
+  const modifiers = withSpellAttackRiderDamageRollAbilityModifierOptions(
+    spellAttackDamageRollAbilityModifierOptions(
+      input.input.state.combatants.get(input.input.subject.actorId),
+      input.invocation,
+    ),
+    releaseRiderDamageRollAbilityModifierOptions(input),
   );
   return {
     tag: "result",
@@ -1512,6 +1525,19 @@ function resolveTargetedSpellAttackMissDamageOutcome(
   };
 }
 
+/** What the hit's riders' rolls offer, read before the release's damage. */
+function releaseRiderDamageRollAbilityModifierOptions(input: {
+  readonly input: TargetedSpellReleaseAfterTargetInput["input"];
+  readonly invocation: TargetedSpellReleaseInvocation;
+  readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
+}): readonly BattleSpellDamageRollAbilityModifierOption[] {
+  return spellAttackRiderDamageRollAbilityModifierOptions(
+    input.input.state,
+    spellOwnDamageGroupCount(input.invocation),
+    input.spellTargetDamageRiders,
+  );
+}
+
 type TargetedSpellDamageInput = Pick<
   TargetedSpellReleaseAfterTargetInput,
   "input" | "invocation" | "fillSet" | "target"
@@ -1530,6 +1556,8 @@ type TargetedSpellDamagePreparation =
       readonly tag: "ready";
       /** The spell with the caster's chosen damage roll modifiers added. */
       readonly invocation: TargetedSpellDamageInput["invocation"];
+      /** The riders with their castings' chosen modifiers added. */
+      readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
       readonly damageRoll: TargetedSpellDamageRoll;
       readonly releaseDamageBaseState: BattleState;
       readonly critical: boolean;
@@ -1651,6 +1679,7 @@ function prepareTargetedSpellDamageWithRoll(
     input.input.state.combatants.get(input.input.subject.actorId),
     input.invocation,
     input.damageRoll,
+    releaseRiderDamageRollAbilityModifierOptions(input),
   );
   if (withRollOptions.tag === "invalid") {
     return {
@@ -1663,12 +1692,17 @@ function prepareTargetedSpellDamageWithRoll(
     };
   }
   const invocation = withRollOptions.invocation;
+  const spellTargetDamageRiders = spellTargetDamageRidersWithAbilityModifiers(
+    spellOwnDamageGroupCount(input.invocation),
+    input.spellTargetDamageRiders,
+    withRollOptions.additions,
+  );
   const spellDamageByType = spellDamageByTypeForTarget(
     input.target,
     invocation,
     input.damageRoll,
     "full",
-    input.spellTargetDamageRiders,
+    spellTargetDamageRiders,
     critical,
   );
   const sourcePreparation = resolveTargetedSpellSourceDamagePreparation({
@@ -1681,6 +1715,7 @@ function prepareTargetedSpellDamageWithRoll(
   return {
     tag: "ready",
     invocation,
+    spellTargetDamageRiders,
     damageRoll: input.damageRoll,
     releaseDamageBaseState,
     critical,
@@ -2060,7 +2095,12 @@ function applyTargetedSpellDamageLifecycle(
     );
   if (damage?.tag === "invalid")
     return invalidResult(input.input.state, "invalidFill", damage.message);
-  const damaged = damage?.state ?? input.releaseDamageBaseState;
+  const damaged = stateWithSpellAttackRiderDamageRollAbilityModifierUses(
+    damage?.state ?? input.releaseDamageBaseState,
+    spellOwnDamageGroupCount(input.invocation),
+    input.spellTargetDamageRiders,
+    input.damageRoll,
+  );
   const effected = applyCreatureSpellAttackHitEffects(
     damaged,
     input.input.subject.actorId,
