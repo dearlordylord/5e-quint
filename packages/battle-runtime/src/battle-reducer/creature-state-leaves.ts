@@ -7,10 +7,7 @@ import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
-import {
-  hasCondition,
-  isIncapacitated,
-} from "@dnd/shared-algebras/conditions-algebra";
+import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 export { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
@@ -43,39 +40,38 @@ import type { CharacterBattleLoadoutRef } from "../character-creature-execution-
 import type { BattleObjectId, CombatantId } from "../identity.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
 export {
+  combatantHasSeeInvisibleAndEtherealEffect,
+  combatantInvisibleBenefitDenied,
+} from "./observer-sight.ts";
+import {
+  combatantHasSeeInvisibleAndEtherealEffect,
+  gatherObserverSightFacts,
+  resolveObserverSight,
+} from "./observer-sight.ts";
+export {
   combatantActiveDruidWildShape,
   combatantHasUnendedDruidWildShapeEffect,
 } from "./druid-wild-shape-form-state.ts";
 
+/**
+ * Whether the viewer sees the creature from the battle state alone: its
+ * conditions and effects, with no senses or spatial facts. A sighting that
+ * would need range, cover or light (a special sense) counts as unseen here;
+ * a caller with the table's spatial facts asks `resolveObserverSight`.
+ */
 export function combatantCanSee(
   state: BattleState,
   viewerId: CombatantId,
   seenId: CombatantId,
 ): boolean {
-  const viewer = state.combatants.get(viewerId);
-  if (viewer === undefined) {
-    return false;
-  }
-  const seen = state.combatants.get(seenId);
-  const invisibleBenefitDenied = combatantInvisibleBenefitDenied(seen);
-  return (
-    seen !== undefined &&
-    !hasCondition(combatantConditions(state, viewer), "blinded") &&
-    (seen.hidden === null || invisibleBenefitDenied) &&
-    (!hasCondition(combatantConditions(state, seen), "invisible") ||
-      invisibleBenefitDenied ||
-      combatantHasSeeInvisibleAndEtherealEffect(viewer))
-  );
-}
-
-export function combatantHasSeeInvisibleAndEtherealEffect(
-  combatant: BattleCreatureState | undefined,
-): boolean {
-  return (
-    combatant?.activeEffects.some(
-      (effect) => effect.kind === "seeInvisibleAndEthereal",
-    ) === true
-  );
+  const facts = gatherObserverSightFacts({
+    state,
+    observer: state.combatants.get(viewerId),
+    target: state.combatants.get(seenId),
+    senses: [],
+    spatial: undefined,
+  });
+  return facts !== undefined && resolveObserverSight(facts).tag === "sees";
 }
 
 export function seeInvisibleRevealsInvisibleObject(
@@ -103,19 +99,6 @@ export function seeInvisibleRevealsEtherealWitness(
     witness.targetPlane === "ethereal" &&
     witness.hasSightLine &&
     !witness.blockedByOpaqueCover
-  );
-}
-
-export function combatantInvisibleBenefitDenied(
-  combatant: BattleCreatureState | undefined,
-): boolean {
-  return (
-    combatant?.activeEffects.some(
-      (effect) =>
-        effect.kind === "saveGatedTargetProjection" ||
-        effect.kind === "afterHitDamageAndIllumination" ||
-        effect.kind === "invisibleBenefitDenied",
-    ) === true
   );
 }
 

@@ -27,6 +27,7 @@ import { semanticRefinement } from "@dnd/shared/semantic-refinement";
 import { STANDARD_ACTION_KINDS } from "@dnd/shared/game-facts";
 import { WeaponGripSchema, type HandUse } from "@dnd/shared/types";
 import {
+  COVER_TYPES,
   RULED_COVER_TYPES,
   MovementFeet,
   SpellSlotLevel,
@@ -300,6 +301,20 @@ export const BattlePersistentAreaSaveCompositeTriggerSchema = Schema.Union([
 export type BattlePersistentAreaSaveCompositeTrigger =
   typeof BattlePersistentAreaSaveCompositeTriggerSchema.Type;
 
+/**
+ * Whether the saver is also in the area of each other casting of the same
+ * spell when this trigger happens, one entry per casting the battle has
+ * (RAW: spells.md, "Combining Spell Effects"). The runtime owns no positions,
+ * so the table says which areas hold the creature at that moment.
+ */
+export const SameSpellAreaMembershipSchema = Schema.Array(
+  Schema.Struct({
+    effectRef: BattleEffectExecutionRef,
+    holdsSaver: Schema.Boolean,
+  }),
+);
+export type SameSpellAreaMembership = typeof SameSpellAreaMembershipSchema.Type;
+
 export const BattleStationaryPersistentAreaSaveDamageTriggerSchema =
   Schema.Union([
     Schema.Struct({
@@ -323,6 +338,22 @@ export const BattleStationaryPersistentAreaSaveDamageTriggerSchema =
   ]);
 export type BattleStationaryPersistentAreaSaveDamageTrigger =
   typeof BattleStationaryPersistentAreaSaveDamageTriggerSchema.Type;
+
+/**
+ * The table's spatial facts between an observer and a target that sight turns
+ * on: range, cover, the sight line, the light at the target (before the
+ * observer's Darkvision), and anything else there that stops sight.
+ */
+export const ObserverSightSpatialFactsSchema = Schema.Struct({
+  distanceFeet: MovementFeet,
+  cover: Schema.Literals(COVER_TYPES),
+  hasSightLine: Schema.Boolean,
+  illumination: Schema.Literals(["brightLight", "dimLight", "darkness"]),
+  obscuredBy: Schema.optionalKey(
+    Schema.Literals(["magicalDarkness", "heavyObscurement"]),
+  ),
+  sharedSurfaceContact: Schema.optionalKey(Schema.Boolean),
+});
 
 export const BattleTranslatingPersistentAreaSaveDamageTriggerSchema =
   Schema.Union([
@@ -1377,6 +1408,8 @@ export const BattleSubjectSchema = Schema.Union([
     command: Schema.Literal("persistentAreaSaveDamageSave"),
     areaMembershipTrigger:
       BattleStationaryPersistentAreaSaveDamageTriggerSchema,
+    casterSightFacts: Schema.optionalKey(Schema.Never),
+    sameSpellAreaMembership: Schema.optionalKey(SameSpellAreaMembershipSchema),
   }),
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
@@ -1384,6 +1417,12 @@ export const BattleSubjectSchema = Schema.Union([
     command: Schema.Literal("persistentAreaSaveDamageSave"),
     areaMembershipTrigger:
       BattleTranslatingPersistentAreaSaveDamageTriggerSchema,
+    /**
+     * The caster's spatial facts toward the saver, for an Emanation whose
+     * save targets the caster must see.
+     */
+    casterSightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
+    sameSpellAreaMembership: Schema.optionalKey(SameSpellAreaMembershipSchema),
   }),
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),

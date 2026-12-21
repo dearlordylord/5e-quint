@@ -68,8 +68,17 @@ import {
 
 import {
   damageAmount as toDamageAmount,
+  type CoverType,
+  type MovementFeet,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
+import { combatantStateSenses } from "./observer-senses.ts";
+import {
+  blindsightPerceivesAt,
+  gatherObserverSightFacts,
+  truesightSeesInvisibleAt,
+  type BattleObserverSense,
+} from "./observer-sight.ts";
 
 import {
   attackActionOptionForSubject,
@@ -2402,6 +2411,16 @@ function resolveSelectedAttackBeforeDamage<
         input,
         target.combatantId,
         targetAdmission,
+      ),
+      attackerSeesInvisibleWithTruesight: attackObserverTruesightSeesInvisible(
+        input,
+        { observerId: attackerId, targetId: target.combatantId },
+        targetAdmission.distanceFeet,
+      ),
+      targetSeesInvisibleWithTruesight: attackObserverTruesightSeesInvisible(
+        input,
+        { observerId: target.combatantId, targetId: attackerId },
+        targetAdmission.distanceFeet,
       ),
     },
   );
@@ -7676,11 +7695,42 @@ function attackTargetUsesBlindsight(
 function attackObserverUsesBlindsight(
   input: AttackProcedureResolutionInput,
   observerId: CombatantId,
-  spatial: Parameters<
-    NonNullable<AttackProcedureResolutionInput["battleBlindsight"]>
-  >[2],
+  spatial: { readonly cover: CoverType; readonly distanceFeet: MovementFeet },
 ): boolean {
-  return input.battleBlindsight?.(input.state, observerId, spatial) ?? false;
+  return blindsightPerceivesAt(
+    attackObserverSenses(input, observerId),
+    spatial,
+  );
+}
+
+// The observer's senses: the session's, or without a session the ones the
+// battle state records (a Stat Block's, a Wild Shape form's), as the shared
+// sight decision reads them everywhere else.
+function attackObserverSenses(
+  input: AttackProcedureResolutionInput,
+  observerId: CombatantId,
+): readonly BattleObserverSense[] {
+  const observer = input.state.combatants.get(observerId);
+  return (
+    input.battleObserverSenses?.(input.state, observerId) ??
+    (observer === undefined ? [] : combatantStateSenses(input.state, observer))
+  );
+}
+
+/** Whether the observer's Truesight reaches an Invisible creature this far off. */
+function attackObserverTruesightSeesInvisible(
+  input: AttackProcedureResolutionInput,
+  pair: { readonly observerId: CombatantId; readonly targetId: CombatantId },
+  distanceFeet: MovementFeet,
+): boolean {
+  const facts = gatherObserverSightFacts({
+    state: input.state,
+    observer: input.state.combatants.get(pair.observerId),
+    target: input.state.combatants.get(pair.targetId),
+    senses: attackObserverSenses(input, pair.observerId),
+    spatial: undefined,
+  });
+  return facts !== undefined && truesightSeesInvisibleAt(facts, distanceFeet);
 }
 
 function attackRollModeAfterBrutalStrike(

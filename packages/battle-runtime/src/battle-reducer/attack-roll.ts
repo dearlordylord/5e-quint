@@ -265,6 +265,8 @@ export function requiredAttackRollMode(
 type CreatureAttackBlindsight = {
   readonly attackerSeesWithBlindsight?: boolean;
   readonly targetSeesWithBlindsight?: boolean;
+  readonly attackerSeesInvisibleWithTruesight?: boolean;
+  readonly targetSeesInvisibleWithTruesight?: boolean;
 };
 
 function creatureTargetAttackRollModeContributions(
@@ -293,6 +295,12 @@ function creatureTargetAttackRollModeContributions(
       : {}),
     ...(input.targetSeesWithBlindsight === true
       ? { targetSeesWithBlindsight: true }
+      : {}),
+    ...(input.attackerSeesInvisibleWithTruesight === true
+      ? { attackerSeesInvisibleWithTruesight: true }
+      : {}),
+    ...(input.targetSeesInvisibleWithTruesight === true
+      ? { targetSeesInvisibleWithTruesight: true }
       : {}),
   });
 }

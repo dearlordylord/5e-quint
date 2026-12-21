@@ -2,6 +2,35 @@
 
 ## 0.2.0 — unreleased
 
+- Castings of one damage-area spell no longer add up on a creature that is
+  in more than one of their areas at once ("Combining Spell Effects",
+  ASSUMPTIONS A107): of Conjure Woodland Beings, Spirit Guardians, Cloudkill
+  or Insect Plague castings holding the saver, only the one with the most
+  damage dice applies, or the most recent of equally potent ones, and the
+  creature saves against them once per turn. Breaking: when the battle has
+  another casting of the same spell that could affect the saver, the
+  `persistentAreaSaveDamageSave` subject must carry `sameSpellAreaMembership`
+  (whether each other casting's area holds the saver), and a Cloudkill
+  movement fill carries it per affected creature; without it the save is
+  refused. A fact about a casting that has since ended is set aside. Cloudkill and Insect Plague executions now carry the spell's
+  `spellCombiningKey`, so retained executions saved before this change no
+  longer decode.
+
+- Sight is one shared decision (`resolveObserverSight`,
+  `resolveObserverLocation`, `combatantSightOfTarget`). Conjure Woodland
+  Beings' save trigger goes through it: a Blinded caster with Blindsight, or a
+  caster whose Truesight reaches an Invisible target, now sees the target, and
+  Darkvision reads the light at the target. The `persistentAreaSaveDamageSave`
+  subject takes optional `casterSightFacts` (distance, cover, sight line,
+  light, magical Darkness or Heavy Obscurement, shared surface contact); when
+  only a special sense could decide and those facts are missing, the trigger
+  is refused with a request for them. Tremorsense alone never authorizes the
+  save. Attack rolls: Truesight within range now takes away an Invisible
+  creature's attack benefit against that observer. Breaking: the resolution
+  input's `battleBlindsight` callback is replaced by `battleObserverSenses`,
+  which returns the observer's senses. A character's passive species traits
+  now add their senses (such as Darkvision) to its perception projection.
+
 - Conjure Woodland Beings checks that its caster can see the target before
   offering a triggered save. Its authored save gates, admitted lifecycle and
   active effect carry `targetVisibility: "caster_can_see"`; Spirit Guardians

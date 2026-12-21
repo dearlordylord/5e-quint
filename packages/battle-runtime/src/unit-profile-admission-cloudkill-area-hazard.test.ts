@@ -540,6 +540,10 @@ describe("L19E deterministic Cloudkill area-hazard admission", () => {
         areaId: relocatedEffect.areaId,
         effectRef: relocatedEffect.effectRef,
       },
+      // The original stays in the battle as another casting of Cloudkill.
+      sameSpellAreaMembership: [
+        { effectRef: effect.effectRef, holdsSaver: false },
+      ],
     };
     const saveFrontier = resolveBattleSubject({
       state: relocatedState,

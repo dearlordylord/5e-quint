@@ -1,6 +1,8 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
+// KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP
 import { optionalProperty } from "../optional-property.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
@@ -72,7 +74,16 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import { damageAmountAfterTargetAdjustments } from "./damage-helpers.ts";
-import { combatantCanSee, currentActorId } from "./creature-state-leaves.ts";
+import { currentActorId } from "./creature-state-leaves.ts";
+import { combatantStateSenses } from "./observer-senses.ts";
+import {
+  gatherObserverSightFacts,
+  resolveObserverLocation,
+  resolveObserverSight,
+  type ObserverSightDecision,
+  type ObserverLocationDecision,
+  type ObserverSightSpatialFacts,
+} from "./observer-sight.ts";
 import {
   rolledDiceFillForHole,
   savingThrowOutcomeFillForHole,
@@ -100,6 +111,7 @@ import {
   applySaveDamageResult,
 } from "./spells-damage-fills.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
+import { sameSpellAreaOverlap } from "./same-spell-area-overlap.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 
 type PersistentAreaSaveDamageOccurrence = Extract<
@@ -275,6 +287,7 @@ const byTranslatingPersistentAreaMovementReplayPlanKind =
 
 type TranslatingPersistentAreaMovementRequestStep =
   | { readonly tag: "stopped" }
+  | { readonly tag: "skipped" }
   | { readonly tag: "result"; readonly result: BattleResolutionResult }
   | Extract<PersistentAreaSaveDamageStep, { readonly tag: "resolved" }>;
 
@@ -565,6 +578,7 @@ export function resolveTranslatingPersistentAreaMovementSaveDamageSequence(input
       isFirstRequest: requestIndex === 0,
     });
     if (step.tag === "stopped") break;
+    if (step.tag === "skipped") continue;
     if (step.tag === "result") return step;
     state = step.state;
     addPersistentAreaResolvedHoleIds(
@@ -594,6 +608,25 @@ export function resolveTranslatingPersistentAreaMovementSaveDamageSequence(input
     dispositionHoleIds,
     damageRepeatSaveHoleIds,
   };
+}
+
+// A creature that another casting of the spell outranks the moving one for,
+// or that already saved this turn against such a casting holding it, makes no
+// save against the moving area ("Combining Spell Effects", ASSUMPTIONS.md
+// A107). Asked when its turn in the sequence comes, so a casting that ended
+// earlier in the sequence no longer counts.
+function translatingPersistentAreaRequestSetAside(
+  state: BattleState,
+  request: TranslatingPersistentAreaMovementSaveDamageRequest,
+): boolean {
+  return (
+    sameSpellAreaOverlap({
+      state,
+      effectRef: request.effect.effectRef,
+      saverId: request.subject.actorId,
+      membership: request.subject.sameSpellAreaMembership,
+    }).tag === "setAside"
+  );
 }
 
 function resolveTranslatingPersistentAreaMovementSaveDamageRequest(input: {
@@ -634,6 +667,9 @@ function resolveTranslatingPersistentAreaMovementSaveDamageRequest(input: {
   );
   if (!input.isFirstRequest && locatedActiveEffect === undefined) {
     return { tag: "stopped" };
+  }
+  if (translatingPersistentAreaRequestSetAside(input.state, input.request)) {
+    return { tag: "skipped" };
   }
   const parsed = parsePersistentAreaSaveDamageProcedure({
     kind: "translatingPersistentArea",
@@ -806,19 +842,94 @@ function persistentAreaAllowedFillIssue(
     : null;
 }
 
-function persistentAreaSaveTargetIsVisible(
+/** The caster's sight facts a save subject carries, if any. */
+function persistentAreaCasterSightFacts(
   candidate: PersistentAreaSaveDamageProcedureCandidate,
-): boolean {
-  return (
-    candidate.kind !== "originAttachedPersistentArea" ||
-    candidate.locatedEffect === undefined ||
-    candidate.locatedEffect.effect.targetVisibility !== "caster_can_see" ||
-    combatantCanSee(
-      candidate.resolution.state,
-      candidate.locatedEffect.effect.sourceCombatantId,
-      candidate.resolution.subject.actorId,
-    )
+): ObserverSightSpatialFacts | undefined {
+  const subject = candidate.resolution.subject;
+  return "casterSightFacts" in subject ? subject.casterSightFacts : undefined;
+}
+
+/** Whether the caster of an Emanation needing sight sees its save target. */
+function persistentAreaCasterSightOfTarget(
+  candidate: Extract<
+    PersistentAreaSaveDamageProcedureCandidate,
+    { readonly kind: "originAttachedPersistentArea" }
+  >,
+  casterId: CombatantId,
+  sightFacts: ObserverSightSpatialFacts | undefined,
+): ObserverLocationDecision {
+  const { state } = candidate.resolution;
+  const caster = state.combatants.get(casterId);
+  const facts = gatherObserverSightFacts({
+    state,
+    observer: caster,
+    target: state.combatants.get(candidate.resolution.subject.actorId),
+    senses:
+      candidate.resolution.battleObserverSenses?.(state, casterId) ??
+      (caster === undefined ? [] : combatantStateSenses(state, caster)),
+    spatial: sightFacts,
+  });
+  if (facts === undefined) return { tag: "notLocated" };
+  // Without spatial facts, ask for them only when they could let the caster
+  // see the target: Tremorsense alone never would.
+  return sightFacts === undefined
+    ? observerSightAsLocation(resolveObserverSight(facts))
+    : resolveObserverLocation(facts);
+}
+
+function observerSightAsLocation(
+  sight: ObserverSightDecision,
+): ObserverLocationDecision {
+  return Match.value(sight).pipe(
+    Match.when({ tag: "sees" }, ({ means }) => ({
+      tag: "bySight" as const,
+      means,
+    })),
+    Match.when({ tag: "needsSpatialFacts" }, () => ({
+      tag: "needsSpatialFacts" as const,
+    })),
+    Match.when({ tag: "doesNotSee" }, () => ({ tag: "notLocated" as const })),
+    Match.exhaustive,
   );
+}
+
+const CASTER_SIGHT_REFUSALS = {
+  needsSpatialFacts:
+    "Whether the caster sees this Emanation's save target depends on its senses' range and cover: supply casterSightFacts.",
+  byTremorsense:
+    "The caster only locates this Emanation's save target with Tremorsense, which isn't sight.",
+  notLocated: "The caster cannot see this Emanation's save target.",
+} as const satisfies Record<
+  Exclude<ObserverLocationDecision["tag"], "bySight">,
+  string
+>;
+
+/**
+ * Why the caster's sight refuses this save target, if it does. Only an
+ * Emanation authored for targets the caster can see asks; its caster's senses
+ * and the table's spatial facts go through the shared sight decision.
+ */
+function persistentAreaSaveTargetSightIssue(
+  candidate: PersistentAreaSaveDamageProcedureCandidate,
+): string | null {
+  const sightFacts = persistentAreaCasterSightFacts(candidate);
+  if (
+    candidate.kind !== "originAttachedPersistentArea" ||
+    candidate.locatedEffect?.effect.targetVisibility !== "caster_can_see"
+  ) {
+    return sightFacts === undefined
+      ? null
+      : "Caster sight facts apply only to an Emanation whose save targets the caster must see.";
+  }
+  const location = persistentAreaCasterSightOfTarget(
+    candidate,
+    candidate.locatedEffect.effect.sourceCombatantId,
+    sightFacts,
+  );
+  return location.tag === "bySight"
+    ? null
+    : CASTER_SIGHT_REFUSALS[location.tag];
 }
 
 function parsePersistentAreaSaveDamageProcedure(
@@ -838,13 +949,14 @@ function parsePersistentAreaSaveDamageProcedure(
       ),
     };
   }
-  if (!persistentAreaSaveTargetIsVisible(candidate)) {
+  const sightIssue = persistentAreaSaveTargetSightIssue(candidate);
+  if (sightIssue !== null) {
     return {
       tag: "invalid",
       result: invalidResult(
         candidate.resolution.state,
         "staleSubject",
-        "The caster cannot see this Emanation's save target.",
+        sightIssue,
       ),
     };
   }
@@ -880,6 +992,22 @@ function parsePersistentAreaSaveDamageProcedure(
         candidate.resolution.state,
         "staleSubject",
         `${persistentAreaProcedureName(candidate.kind)} save was already resolved for this target this turn.`,
+      ),
+    };
+  }
+  const overlap = sameSpellAreaOverlap({
+    state: candidate.resolution.state,
+    effectRef: candidate.locatedEffect.effect.effectRef,
+    saverId: candidate.resolution.subject.actorId,
+    membership: candidate.resolution.subject.sameSpellAreaMembership,
+  });
+  if (overlap.tag !== "applies") {
+    return {
+      tag: "invalid",
+      result: invalidResult(
+        candidate.resolution.state,
+        "staleSubject",
+        overlap.message,
       ),
     };
   }

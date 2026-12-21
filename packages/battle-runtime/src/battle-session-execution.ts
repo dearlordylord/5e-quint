@@ -1,7 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
-import { battleBlindsightForContext } from "./creature-perception-communication.ts";
+import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
@@ -261,8 +261,8 @@ function battleCurrentFrontierEnvelope(
       subject: continuation.subject,
       fills: continuation.fills,
       ...optionalProperty(
-        "battleBlindsight",
-        session && battleBlindsightForContext(session.context),
+        "battleObserverSenses",
+        session && battleObserverSensesForContext(session.context),
       ),
     });
     if (pending.tag === "needsHoles" && pending.frontier.kind === "holes") {
@@ -496,7 +496,9 @@ function resolveBattleRuntimeSubjectWithInterruptRoute(
         state: input.session.state,
         subject: input.subject,
         fills: input.fills,
-        battleBlindsight: battleBlindsightForContext(input.session.context),
+        battleObserverSenses: battleObserverSensesForContext(
+          input.session.context,
+        ),
       },
       input.handledInterruptOccurrence,
     ),
@@ -885,7 +887,10 @@ export function resolveBattleSubject({
   state,
   subject,
   fills,
-}: Omit<BattleResolutionInput, "battleBlindsight">): BattleResolutionResult {
+}: Omit<
+  BattleResolutionInput,
+  "battleObserverSenses"
+>): BattleResolutionResult {
   const issue = heldChargeActivationSubmissionIssue(subject, fills);
   if (issue !== null)
     return {

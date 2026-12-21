@@ -157,6 +157,7 @@ import {
   ReadyTriggerDescription,
   ReadiedAttackWeaponChangeSchema,
   SpellInvocationRefSchema,
+  SameSpellAreaMembershipSchema,
 } from "../battle-subjects.ts";
 import {
   BattleAreaId,
@@ -5605,6 +5606,13 @@ type BattleFillEncoded =
       readonly holeId: string;
       readonly value: {
         readonly affectedCombatantIdsInResolutionOrder: readonly string[];
+        readonly sameSpellAreaMembership?: readonly {
+          readonly combatantId: string;
+          readonly areas: readonly {
+            readonly effectRef: string;
+            readonly holdsSaver: boolean;
+          }[];
+        }[];
       };
     }
   | {
@@ -7002,6 +7010,14 @@ export const BattleFillSchema: Schema.Codec<
       holeId: BattleHoleIdSchema,
       value: Schema.Struct({
         affectedCombatantIdsInResolutionOrder: Schema.Array(CombatantId),
+        sameSpellAreaMembership: Schema.optionalKey(
+          Schema.Array(
+            Schema.Struct({
+              combatantId: CombatantId,
+              areas: SameSpellAreaMembershipSchema,
+            }),
+          ),
+        ),
       }),
     }),
     Schema.Struct({

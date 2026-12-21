@@ -151,7 +151,9 @@ export function battleContinuationFillEquals(
         arrayValuesEqual(
           left.value.affectedCombatantIdsInResolutionOrder,
           b.value.affectedCombatantIdsInResolutionOrder,
-        ),
+        ) &&
+        sameSpellAreaMembershipKey(left.value.sameSpellAreaMembership) ===
+          sameSpellAreaMembershipKey(b.value.sameSpellAreaMembership),
       endTurnOccurrenceOrder: (left) =>
         b.kind === "endTurnOccurrenceOrder" &&
         left.holeId === b.holeId &&
@@ -651,6 +653,26 @@ function savingThrowOutcomesEqual(
       b.d20TestAddedDice,
       d20TestAddedDieDecisionsEqual,
     )
+  );
+}
+
+// The membership facts' key, independent of the order the table lists
+// creatures and castings in: neither order means anything.
+function sameSpellAreaMembershipKey(
+  membership: Extract<
+    BattleFill,
+    { readonly kind: "persistentAreaSourceTurnTranslation" }
+  >["value"]["sameSpellAreaMembership"],
+): string {
+  return canonicalStructuralKey(
+    (membership ?? [])
+      .map(({ combatantId, areas }) => ({
+        combatantId,
+        areas: [...areas].sort((left, right) =>
+          left.effectRef.localeCompare(right.effectRef),
+        ),
+      }))
+      .sort((left, right) => left.combatantId.localeCompare(right.combatantId)),
   );
 }
 
