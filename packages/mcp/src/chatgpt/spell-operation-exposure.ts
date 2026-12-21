@@ -108,6 +108,10 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "spellOperations",
     "grantedAreaSaveDamageAction",
   ),
+  repeatableAreaSaveDamage: refineOperations(
+    "spellOperations",
+    "repeatableAreaSaveDamage",
+  ),
   heldLight: refineOperations("spellOperations", "heldLight"),
   heldLightHurl: refineOperations("spellOperations", "heldLightHurl"),
   linkedDefenseResistanceDamageShare: refineOperations(
@@ -299,6 +303,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   fixedCostMovementReplacement: tool("cast_spell"),
   grantedAlternateActionCost: tool("cast_spell"),
   grantedAreaSaveDamageAction: tool("cast_spell"),
+  repeatableAreaSaveDamage: tool("cast_spell"),
   heldLight: tool("cast_spell"),
   heldLightHurl: tool("hurl_spell_light"),
   linkedDefenseResistanceDamageShare: tool("cast_spell"),

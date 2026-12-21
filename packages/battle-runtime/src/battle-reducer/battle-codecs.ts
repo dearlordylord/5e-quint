@@ -209,6 +209,7 @@ import {
   GRANTED_AREA_SAVE_DAMAGE_CONE_LENGTH_FEET,
   GRANTED_AREA_SAVE_DAMAGE_DIE_SIZE,
   GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS,
+  REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS,
   OPEN_HAND_TECHNIQUE_DECISION_CHOICES,
   SAVE_GATED_TURN_CONSTRAINT_SOMATIC_FAILURE_PERCENT,
   SELF_TRANSFORMATION_MODE_KINDS,
@@ -349,9 +350,23 @@ const SaveGatedTurnConstraintSomaticFailurePercentSchema = Schema.Literal(
 const GrantedAreaSaveDamageConeLengthFeetSchema = Schema.Literal(
   GRANTED_AREA_SAVE_DAMAGE_CONE_LENGTH_FEET,
 ).pipe(Schema.brand("MovementFeet"));
-const GrantedAreaSaveDamageDieSizeSchema = Schema.Literal(
+const GrantedAreaSaveDamageDieSizeSchema = Schema.Literals([
   GRANTED_AREA_SAVE_DAMAGE_DIE_SIZE,
-);
+  REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS.damage.dieSize,
+]);
+const GrantedAreaSaveDamageActionAreaSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("attachedCreatureCone"),
+    lengthFeet: GrantedAreaSaveDamageConeLengthFeetSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("pointSphereUnderHostArea"),
+    radiusFeet: Schema.Literal(
+      REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS.strike.radiusFeet,
+    ).pipe(Schema.brand("MovementFeet")),
+    hostAreaId: BattleAreaId,
+  }),
+]);
 const PositiveIntegerSchema = Schema.Number.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
   Schema.brand("PositiveInteger"),
@@ -4146,7 +4161,7 @@ const BattleHolePayloadMembers = [
       grantedAreaSaveDamageAction: Schema.Struct({
         sourceCombatantId: CombatantId,
         sourceProcedureRef: BattleProcedureExecutionRef,
-        lengthFeet: GrantedAreaSaveDamageConeLengthFeetSchema,
+        area: GrantedAreaSaveDamageActionAreaSchema,
       }),
       ability: Schema.Literal(GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS.ability),
       dc: DcSourceSchema,

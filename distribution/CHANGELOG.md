@@ -2,6 +2,19 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: Call Lightning is supported in battle. Its cast takes the table's
+  storm Cylinder (`unanchoredPointOriginCylinderArea`) and resolves the first
+  bolt; while the caster concentrates, each Magic action calls another bolt
+  through the `grantedAreaSaveDamageAction` command, with no Spell Slot. The
+  table reports who is within 5 feet of each bolt's point. Every bolt is a
+  damage roll of the casting, so Elemental Affinity's modifier joins one of
+  them. The `grantedAreaSaveDamageAction` effect gains an optional
+  `hostAreaId`; its saving throw hole's `lengthFeet` becomes `area`, either
+  `{ kind: "attachedCreatureCone", lengthFeet }` (Dragon's Breath) or
+  `{ kind: "pointSphereUnderHostArea", radiusFeet, hostAreaId }`. Saved
+  frontiers holding that hole need it rewritten by hand. Casting outdoors in
+  a storm (control of that storm, 1d10 more damage) is not run.
+
 - Conjure Woodland Beings checks that its caster can see the target before
   offering a triggered save. Its authored save gates, admitted lifecycle and
   active effect carry `targetVisibility: "caster_can_see"`; Spirit Guardians

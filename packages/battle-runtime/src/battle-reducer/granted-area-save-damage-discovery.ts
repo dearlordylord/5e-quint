@@ -79,12 +79,15 @@ export function grantedAreaSaveDamageActionSavingThrowOutcomeHole(
     kind: "savingThrowOutcome",
     holeId: holeId(key),
     holeInstanceKey: holeInstanceKey(key),
-    label: "Granted area-save-damage Cone Saving Throw outcomes",
+    label:
+      effect.area.kind === "attachedCreatureCone"
+        ? "Granted area-save-damage Cone Saving Throw outcomes"
+        : "Granted area-save-damage Sphere Saving Throw outcomes",
     areaInput: { kind: "areaMembership", originAnchorId: actorId },
     grantedAreaSaveDamageAction: {
       sourceCombatantId: effect.sourceCombatantId,
       sourceProcedureRef: effect.sourceProcedureRef,
-      lengthFeet: effect.coneLengthFeet,
+      area: effect.area,
     },
     ability: effect.save.ability,
     dc: effect.save.dc,

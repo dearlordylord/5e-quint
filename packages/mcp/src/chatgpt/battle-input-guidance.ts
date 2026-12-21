@@ -251,7 +251,9 @@ function savingThrowSpatialInstructions(
     ];
   if ("grantedAreaSaveDamageAction" in hole)
     return [
-      "Use the acting creature as originAnchorId. The table computes the Cone with grantedAreaSaveDamageAction.lengthFeet and reports every affectedTargetId.",
+      hole.grantedAreaSaveDamageAction.area.kind === "attachedCreatureCone"
+        ? "Use the acting creature as originAnchorId. The table computes the Cone with grantedAreaSaveDamageAction.area.lengthFeet and reports every affectedTargetId."
+        : "Use the acting creature as originAnchorId. The table picks a point under the area grantedAreaSaveDamageAction.area.hostAreaId, computes the Sphere of grantedAreaSaveDamageAction.area.radiusFeet around it, and reports every affectedTargetId.",
     ];
   return [];
 }

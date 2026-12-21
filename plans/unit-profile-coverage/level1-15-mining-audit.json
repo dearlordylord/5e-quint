@@ -29,8 +29,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 22,
-      "catalog-installed-owner-evidence-present": 57,
-      "catalog-only/dead-for-now": 66,
+      "catalog-installed-owner-evidence-present": 58,
+      "catalog-only/dead-for-now": 65,
       "missing-authored-record": 29,
       "missing-authored-runtime-closed": 8
     },
@@ -49,15 +49,15 @@
       "spell-level": 833
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 677,
-      "accepted-no-battle-effect": 517,
+      "accepted": 678,
+      "accepted-no-battle-effect": 516,
       "battle-runtime-required": 60,
       "owner-evidence-required": 93,
       "partial-battle-runtime": 4
     },
     "rowsByCatalogAdmission": {
-      "installed": 1111,
-      "not-installed": 240
+      "installed": 1112,
+      "not-installed": 239
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 268,
@@ -72,9 +72,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 51,
-      "catalog-installed-owner-evidence-present": 681,
+      "catalog-installed-owner-evidence-present": 682,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 326,
+      "catalog-only/dead-for-now": 325,
       "class-progression-follow-up-required": 39,
       "missing-authored-record": 60,
       "missing-authored-runtime-closed": 11,
@@ -122,9 +122,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 161,
-      "profile-subset-supported": 152,
+      "profile-subset-supported": 153,
       "supported-profile": 402,
-      "unsupported-profile": 636
+      "unsupported-profile": 635
     }
   },
   "rows": [
@@ -47620,22 +47620,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active storm Spell Effect and table/spatial weather owner",
-          "reason": "Call Lightning's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active storm Spell Effect owner must carry the cloud occurrence, Concentration expiry, retained slot level and Spell Save DC, later Magic Action repeats, selected points under the cloud, and repeated Dexterity Saving Throw Lightning damage without authored-identity dispatch. Table/spatial weather ownership must supply visibility, under-cloud area membership, outdoor-in-a-storm state, existing storm control, and the storm damage bonus rather than duplicating map or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table/spatial weather owner",
+          "reason": "The runtime consumes the table's area identity and member reports; it doesn't measure the Cylinder or check that a bolt's point is under it.; Whether the caster is outdoors in a storm is a weather fact the battle doesn't hold; the Surface record doesn't author the extra die as a mechanic.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "call_lightning"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -70803,22 +70803,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active storm Spell Effect and table/spatial weather owner",
-          "reason": "Call Lightning's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active storm Spell Effect owner must carry the cloud occurrence, Concentration expiry, retained slot level and Spell Save DC, later Magic Action repeats, selected points under the cloud, and repeated Dexterity Saving Throw Lightning damage without authored-identity dispatch. Table/spatial weather ownership must supply visibility, under-cloud area membership, outdoor-in-a-storm state, existing storm control, and the storm damage bonus rather than duplicating map or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table/spatial weather owner",
+          "reason": "The runtime consumes the table's area identity and member reports; it doesn't measure the Cylinder or check that a bolt's point is under it.; Whether the caster is outdoors in a storm is a weather fact the battle doesn't hold; the Surface record doesn't author the extra die as a mechanic.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "call_lightning"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

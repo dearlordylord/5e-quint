@@ -1,8 +1,11 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
-// Granted area Save damage target-granted Magic action.
+// Granted area Save damage: the Magic action a spell grants the creature it is
+// attached to, and the strike a casting makes at once.
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-dragons-breath-granted-action
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DRAGONS_BREATH_GRANTED_ACTION
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-call-lightning-strikes
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CALL_LIGHTNING_STRIKES
 import {
   canSpendAction,
   spendAction,
@@ -15,6 +18,7 @@ import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import * as Result from "effect/Result";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import type { CombatantId } from "../identity.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import {
   applyBattleHitPointDamage,
@@ -115,16 +119,66 @@ export function resolveGrantedAreaSaveDamageActionCommand(
       "Granted area Save damage requires an active target-attached effect.",
     );
   }
-  return resolveGrantedAreaSaveDamageActionWithEffect(input, effect);
+  return resolveGrantedAreaSaveDamageStrike({
+    state: input.state,
+    holdState: input.state,
+    subject: input.subject,
+    actorId: input.subject.actorId,
+    fills: input.fills,
+    effect,
+    // The resolver proves Magic-action availability before processing fills,
+    // and fill processing does not modify turn resources.
+    takeAction: (state) => ({
+      ...state,
+      currentTurnResources: Result.getOrThrow(
+        spendAction(state.currentTurnResources, "magic"),
+      ),
+    }),
+  });
+}
+
+/**
+ * One strike of a granted area save-damage action: the Magic Action an effect
+ * grants (Dragon's Breath's exhalation, Call Lightning's later bolts), or the
+ * strike a casting makes at once (Call Lightning's first bolt).
+ */
+export type GrantedAreaSaveDamageStrike = {
+  /** The state the strike resolves in. */
+  readonly state: BattleState;
+  /** The state the battle stays in while the strike needs holes or is refused. */
+  readonly holdState: BattleState;
+  readonly subject: BattleSubject;
+  readonly actorId: CombatantId;
+  readonly fills: readonly BattleFill[];
+  readonly effect: GrantedAreaSaveDamageActionEffect;
+  /** The state once the strike's action is taken. */
+  readonly takeAction: (state: BattleState) => BattleState;
+};
+
+/** The holes the strike asks for first: its Saving Throw outcomes. */
+export function grantedAreaSaveDamageStrikeSavingThrowHole(
+  strike: Pick<GrantedAreaSaveDamageStrike, "state" | "actorId" | "effect">,
+) {
+  return grantedAreaSaveDamageActionSavingThrowOutcomeHole(
+    strike.state,
+    strike.actorId,
+    strike.effect,
+  );
+}
+
+export function resolveGrantedAreaSaveDamageStrike(
+  input: GrantedAreaSaveDamageStrike,
+): BattleResolutionResult {
+  return resolveGrantedAreaSaveDamageActionWithEffect(input, input.effect);
 }
 
 function resolveGrantedAreaSaveDamageActionWithEffect(
-  input: BattleResolutionInputForSubject<GrantedAreaSaveDamageActionSubject>,
+  input: GrantedAreaSaveDamageStrike,
   effect: GrantedAreaSaveDamageActionEffect,
 ): BattleResolutionResult {
   const saveHole = grantedAreaSaveDamageActionSavingThrowOutcomeHole(
     input.state,
-    input.subject.actorId,
+    input.actorId,
     effect,
   );
   const saveFill = savingThrowFillFor(input.fills, saveHole.holeId);
@@ -135,37 +189,37 @@ function resolveGrantedAreaSaveDamageActionWithEffect(
     );
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (fillsValidation !== null) {
-      return invalidResult(input.state, "invalidFill", fillsValidation);
+      return invalidResult(input.holdState, "invalidFill", fillsValidation);
     }
     /* v8 ignore stop -- @preserve */
-    return needsHolesResult(input.state, input.subject, [saveHole]);
+    return needsHolesResult(input.holdState, input.subject, [saveHole]);
   }
   const saveValidation = validateGrantedAreaSaveDamageActionSavingThrowFill(
     input.state,
-    input.subject.actorId,
+    input.actorId,
     saveFill,
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (saveValidation !== null) {
-    return invalidResult(input.state, "invalidFill", saveValidation);
+    return invalidResult(input.holdState, "invalidFill", saveValidation);
   }
   /* v8 ignore stop -- @preserve */
   const outcomes = savingThrowOutcomesThatStand(saveFill.value).outcomes;
   const savingThrowTargetIds = outcomes.map((outcome) => outcome.targetId);
   const relationshipFacts = parseSavingThrowRelationshipFacts(
     saveFill.relationshipFacts ?? [],
-    input.subject.actorId,
+    input.actorId,
     savingThrowTargetIds,
     ongoingFeatureEnemyRelationshipDecisionRequired(
       input.state,
-      input.subject.actorId,
+      input.actorId,
       "enemySavingThrow",
     ),
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (relationshipFacts === null) {
     return invalidResult(
-      input.state,
+      input.holdState,
       "invalidFill",
       "Granted area Save damage relationship facts must answer the saving-throw hole request.",
     );
@@ -178,15 +232,14 @@ function resolveGrantedAreaSaveDamageActionWithEffect(
     );
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (fillsValidation !== null) {
-      return invalidResult(input.state, "invalidFill", fillsValidation);
+      return invalidResult(input.holdState, "invalidFill", fillsValidation);
     }
     /* v8 ignore stop -- @preserve */
-    const resolvedState =
-      battleStateAfterSpendingGrantedAreaSaveDamageActionMagicAction(
-        input,
-        savingThrowTargetIds,
-        relationshipFacts,
-      );
+    const resolvedState = battleStateAfterGrantedAreaSaveDamageAction(
+      input,
+      savingThrowTargetIds,
+      relationshipFacts,
+    );
     return {
       tag: "resolved",
       state: resolvedState,
@@ -205,7 +258,7 @@ function resolveGrantedAreaSaveDamageActionWithEffect(
 }
 
 function resolveGrantedAreaSaveDamageActionDamage(stage: {
-  readonly input: BattleResolutionInputForSubject<GrantedAreaSaveDamageActionSubject>;
+  readonly input: GrantedAreaSaveDamageStrike;
   readonly effect: GrantedAreaSaveDamageActionEffect;
   readonly saveHole: ReturnType<
     typeof grantedAreaSaveDamageActionSavingThrowOutcomeHole
@@ -237,10 +290,14 @@ function resolveGrantedAreaSaveDamageActionDamage(stage: {
     );
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (damageFillsValidation !== null) {
-      return invalidResult(input.state, "invalidFill", damageFillsValidation);
+      return invalidResult(
+        input.holdState,
+        "invalidFill",
+        damageFillsValidation,
+      );
     }
     /* v8 ignore stop -- @preserve */
-    return needsHolesResult(input.state, input.subject, [damageHole]);
+    return needsHolesResult(input.holdState, input.subject, [damageHole]);
   }
   const damageValidation = validateLaterSpellDamageRollFill(
     input.state,
@@ -249,7 +306,7 @@ function resolveGrantedAreaSaveDamageActionDamage(stage: {
     damageFill,
   );
   if (damageValidation !== null) {
-    return invalidResult(input.state, "invalidFill", damageValidation);
+    return invalidResult(input.holdState, "invalidFill", damageValidation);
   }
 
   const preparation = prepareGrantedAreaSaveDamageEntries({
@@ -288,7 +345,7 @@ type GrantedAreaSaveDamageEntryPreparation =
   | { readonly tag: "resolution"; readonly result: BattleResolutionResult };
 
 function prepareGrantedAreaSaveDamageEntries(stage: {
-  readonly input: BattleResolutionInputForSubject<GrantedAreaSaveDamageActionSubject>;
+  readonly input: GrantedAreaSaveDamageStrike;
   readonly effect: GrantedAreaSaveDamageActionEffect;
   readonly outcomes: GrantedAreaSaveDamageActionOutcomes;
   readonly damageHole: BattleGrantedAreaSaveDamageActionDamageRollHole;
@@ -334,7 +391,7 @@ function prepareGrantedAreaSaveDamageEntries(stage: {
       return {
         tag: "resolution",
         result: invalidResult(
-          input.state,
+          input.holdState,
           "invalidFill",
           "Spell damage reduction roll does not match an unused matching damage-reduction spell effect.",
         ),
@@ -344,7 +401,7 @@ function prepareGrantedAreaSaveDamageEntries(stage: {
     if (spellReduction.tag === "needsHoles") {
       return {
         tag: "resolution",
-        result: needsHolesResult(input.state, input.subject, [
+        result: needsHolesResult(input.holdState, input.subject, [
           ...spellReduction.holes,
         ]),
       };
@@ -378,7 +435,7 @@ function prepareGrantedAreaSaveDamageEntries(stage: {
 }
 
 function resolveGrantedAreaDamageRepeatSaveEntries(
-  input: BattleResolutionInputForSubject<GrantedAreaSaveDamageActionSubject>,
+  input: GrantedAreaSaveDamageStrike,
   damageHole: BattleGrantedAreaSaveDamageActionDamageRollHole,
   damageEntriesByTarget: readonly GrantedAreaSaveDamageActionDamageEntry[],
 ): GrantedAreaSaveDamageEntryPreparation {
@@ -406,7 +463,7 @@ function resolveGrantedAreaDamageRepeatSaveEntries(
       return {
         tag: "resolution",
         result: invalidResult(
-          input.state,
+          input.holdState,
           "invalidFill",
           damageRepeatSave.message,
         ),
@@ -416,7 +473,7 @@ function resolveGrantedAreaDamageRepeatSaveEntries(
       return {
         tag: "resolution",
         result: needsHolesResult(
-          input.state,
+          input.holdState,
           input.subject,
           damageRepeatSave.missingHoles,
         ),
@@ -428,7 +485,7 @@ function resolveGrantedAreaDamageRepeatSaveEntries(
 }
 
 function resolveGrantedAreaSaveDamageLifecycle(stage: {
-  readonly input: BattleResolutionInputForSubject<GrantedAreaSaveDamageActionSubject>;
+  readonly input: GrantedAreaSaveDamageStrike;
   readonly saveHole: ReturnType<
     typeof grantedAreaSaveDamageActionSavingThrowOutcomeHole
   >;
@@ -476,7 +533,7 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
   );
   if (isReadonlyArrayNonEmpty(missingConcentrationHoles)) {
     return needsHolesResult(
-      input.state,
+      input.holdState,
       input.subject,
       missingConcentrationHoles,
     );
@@ -486,7 +543,7 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
     concentrationFills.some((fill) => !concentrationHoleIds.has(fill.holeId))
   ) {
     return invalidResult(
-      input.state,
+      input.holdState,
       "invalidFill",
       "Concentration Saving Throw fill is only valid for a concentrating Granted area Save damage damage target.",
     );
@@ -498,7 +555,7 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
         ? null
         : zeroHitPointReplacementDispositionHole({
             state: input.state,
-            damageSourceId: input.subject.actorId,
+            damageSourceId: input.actorId,
             target: entry.targetForHoles,
             damageAmount: entry.damageAmount,
           });
@@ -518,7 +575,7 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (dispositionValidation !== null) {
-    return invalidResult(input.state, "invalidFill", dispositionValidation);
+    return invalidResult(input.holdState, "invalidFill", dispositionValidation);
   }
   /* v8 ignore stop -- @preserve */
   const missingDispositionHoles = damageDispositionHoles.filter(
@@ -526,7 +583,7 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
   );
   if (isReadonlyArrayNonEmpty(missingDispositionHoles)) {
     return needsHolesResult(
-      input.state,
+      input.holdState,
       input.subject,
       missingDispositionHoles,
     );
@@ -557,7 +614,7 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (fillsValidation !== null) {
-    return invalidResult(input.state, "invalidFill", fillsValidation);
+    return invalidResult(input.holdState, "invalidFill", fillsValidation);
   }
   /* v8 ignore stop -- @preserve */
 
@@ -574,7 +631,7 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
 }
 
 function applyGrantedAreaSaveDamageEntries(stage: {
-  readonly input: BattleResolutionInputForSubject<GrantedAreaSaveDamageActionSubject>;
+  readonly input: GrantedAreaSaveDamageStrike;
   readonly effect: GrantedAreaSaveDamageActionEffect;
   readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
   readonly savingThrowTargetIds: readonly CombatantId[];
@@ -602,7 +659,7 @@ function applyGrantedAreaSaveDamageEntries(stage: {
     damageDispositions,
   } = stage;
   let damaged = stateWithLaterSpellDamageRollAbilityModifierUses(
-    battleStateAfterSpendingGrantedAreaSaveDamageActionMagicAction(
+    battleStateAfterGrantedAreaSaveDamageAction(
       input,
       savingThrowTargetIds,
       relationshipFacts,
@@ -622,7 +679,7 @@ function applyGrantedAreaSaveDamageEntries(stage: {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (spellReduction.tag !== "ok") {
       return invalidResult(
-        input.state,
+        input.holdState,
         "invalidFill",
         "Spell damage reduction state changed before Granted area Save damage damage could resolve.",
       );
@@ -638,7 +695,7 @@ function applyGrantedAreaSaveDamageEntries(stage: {
     }
     const dispositionHole = zeroHitPointReplacementDispositionHole({
       state: damaged,
-      damageSourceId: input.subject.actorId,
+      damageSourceId: input.actorId,
       target: spellReduction.target,
       damageAmount,
     });
@@ -659,7 +716,7 @@ function applyGrantedAreaSaveDamageEntries(stage: {
       target: spellReduction.target,
       damageAmount,
       deathFailuresAtZeroHp: 1,
-      damageSourceId: input.subject.actorId,
+      damageSourceId: input.actorId,
       concentrationSavingThrow:
         targetConcentrationHole === null
           ? undefined
@@ -682,30 +739,25 @@ function applyGrantedAreaSaveDamageEntries(stage: {
   };
 }
 
-function battleStateAfterSpendingGrantedAreaSaveDamageActionMagicAction(
-  input: BattleResolutionInputForSubject<GrantedAreaSaveDamageActionSubject>,
+function battleStateAfterGrantedAreaSaveDamageAction(
+  input: GrantedAreaSaveDamageStrike,
   targetIds: readonly CombatantId[],
   relationshipFacts: Parameters<typeof extendSavingThrowOngoingFeatures>[3],
 ): BattleState {
-  // The resolver proves Magic-action availability before processing fills, and
-  // fill processing does not modify turn resources.
-  const spentResources = Result.getOrThrow(
-    spendAction(input.state.currentTurnResources, "magic"),
-  );
   return battleStateAfterTargetActionEarlyEndForActor(
     extendSavingThrowOngoingFeatures(
-      { ...input.state, currentTurnResources: spentResources },
-      input.subject.actorId,
+      input.takeAction(input.state),
+      input.actorId,
       targetIds,
       relationshipFacts,
     ),
-    input.subject.actorId,
+    input.actorId,
   );
 }
 
 /**
- * The exhalation's damage roll hole. Each exhalation's roll is a damage roll
- * of the casting that granted it, so it offers the caster's modifiers until
+ * The strike's damage roll hole. Each strike's roll (an exhalation, a bolt) is
+ * a damage roll of the casting that granted it, so it offers the caster's modifiers until
  * one of the casting's rolls takes one (ASSUMPTIONS.md A95).
  */
 function grantedAreaSaveDamageActionDamageRollHole(
@@ -762,18 +814,18 @@ function activeGrantedAreaSaveDamageActionEffect(
     : undefined;
 }
 
-/* v8 ignore start -- @preserve -- Malformed saving-throw validator: Granted area Save damage discovery supplies the exhaler-owned Cone, unique affected targets, and matching outcomes; admitted damage execution remains measured. */
+/* v8 ignore start -- @preserve -- Malformed saving-throw validator: Granted area Save damage discovery supplies the actor-owned area, unique affected targets, and matching outcomes; admitted damage execution remains measured. */
 function validateGrantedAreaSaveDamageActionSavingThrowFill(
   state: BattleState,
   actorId: CombatantId,
   fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
 ): string | null {
   if (!("area" in fill.value)) {
-    return "Granted area Save damage requires 15-foot Cone area facts.";
+    return "Granted area Save damage requires area facts.";
   }
   const area = fill.value.area;
   if (!combatantAnchoredAreaOriginIs(area, actorId)) {
-    return "Granted area Save damage Cone must originate from the exhaling creature.";
+    return "Granted area Save damage area must originate from the acting creature.";
   }
   const areaValidation = validateGrantedAreaSaveDamageActionArea(state, area);
   if (areaValidation !== null) {
@@ -783,7 +835,7 @@ function validateGrantedAreaSaveDamageActionSavingThrowFill(
   const seenTargets = new Set<CombatantId>();
   for (const outcome of fill.value.outcomes) {
     if (!affectedTargets.has(outcome.targetId)) {
-      return "Granted area Save damage Saving Throw outcomes must match the table-supplied Cone affected targets.";
+      return "Granted area Save damage Saving Throw outcomes must match the table-supplied area affected targets.";
     }
     if (seenTargets.has(outcome.targetId)) {
       return "Granted area Save damage Saving Throw outcomes must not duplicate targets.";
@@ -792,11 +844,11 @@ function validateGrantedAreaSaveDamageActionSavingThrowFill(
   }
   return seenTargets.size === affectedTargets.size
     ? null
-    : "Granted area Save damage Saving Throw outcomes must cover every table-supplied Cone affected target.";
+    : "Granted area Save damage Saving Throw outcomes must cover every table-supplied area affected target.";
 }
 /* v8 ignore stop -- @preserve */
 
-/* v8 ignore start -- @preserve -- Malformed area-witness validator: the Granted area Save damage Cone hole fixes its geometry, origin, battle membership, and unique affected targets before resolution. */
+/* v8 ignore start -- @preserve -- Malformed area-witness validator: the Granted area Save damage area hole fixes its geometry, origin, battle membership, and unique affected targets before resolution. */
 function validateGrantedAreaSaveDamageActionArea(
   state: BattleState,
   area: Extract<
@@ -805,18 +857,18 @@ function validateGrantedAreaSaveDamageActionArea(
   >,
 ): string | null {
   if (!state.combatants.has(area.originAnchorId)) {
-    return "Granted area Save damage Cone origin must be a combatant in this battle.";
+    return "Granted area Save damage area origin must be a combatant in this battle.";
   }
   if ("kind" in area || "sleepNonSleeperFacts" in area) {
-    return "Granted area Save damage uses plain Cone area facts.";
+    return "Granted area Save damage uses plain area facts.";
   }
   const affectedTargets = new Set(area.affectedTargetIds);
   if (affectedTargets.size !== area.affectedTargetIds.length) {
-    return "Granted area Save damage Cone affected targets must not duplicate targets.";
+    return "Granted area Save damage area affected targets must not duplicate targets.";
   }
   for (const targetId of affectedTargets) {
     if (!state.combatants.has(targetId)) {
-      return "Granted area Save damage Cone affected target must be a combatant in this battle.";
+      return "Granted area Save damage area affected target must be a combatant in this battle.";
     }
   }
   return null;

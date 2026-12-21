@@ -1058,6 +1058,12 @@ export type BattleActiveEffect = (
       BattleReplayAddressableEffect & {
         readonly kind: "grantedAreaSaveDamageAction";
         readonly damageType: DamageType;
+        /**
+         * The area the spell set up at casting, under which each strike's
+         * point falls (Call Lightning's storm cloud). A spell whose area
+         * moves with the creature it is attached to has none.
+         */
+        readonly hostAreaId?: BattleAreaId;
         /** The turn the spell was cast on: with its procedure, its casting. */
         readonly castOn: BattleTurnAnchor;
         readonly expiresAt: Extract<

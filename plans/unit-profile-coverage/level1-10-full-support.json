@@ -1005,32 +1005,29 @@
       "unitId": "blink"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
-      "claimTag": "unsupported-profile",
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "outside-battle-runtime"
+        "outside-battle-runtime",
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Call Lightning's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active storm Spell Effect owner must carry the cloud occurrence, Concentration expiry, retained slot level and Spell Save DC, later Magic Action repeats, selected points under the cloud, and repeated Dexterity Saving Throw Lightning damage without authored-identity dispatch. Table/spatial weather ownership must supply visibility, under-cloud area membership, outdoor-in-a-storm state, existing storm control, and the storm damage bonus rather than duplicating map or weather state inside generic Spell Invocation reducers.",
+      "reason": "The runtime consumes the table's area identity and member reports; it doesn't measure the Cylinder or check that a bolt's point is under it.; Whether the caster is outdoors in a storm is a weather fact the battle doesn't hold; the Surface record doesn't author the extra die as a mechanic.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Call Lightning admission owner",
+        "reason": "Call Lightning support is a spell-slot battle procedure with table-supplied area and membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/call_lightning.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Call Lightning",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_call_lightning",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -1039,7 +1036,7 @@
             "lineStart": 3947,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -10607,8 +10604,8 @@
       "numerator": 1089,
       "percent": "99.5%",
       "rowsByStatus": {
-        "accepted": 674,
-        "accepted-no-battle-effect": 415,
+        "accepted": 675,
+        "accepted-no-battle-effect": 414,
         "owner-evidence-required": 2,
         "partial-battle-runtime": 4
       }
@@ -22126,17 +22123,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 295,
-      "numerator": 295,
+      "denominator": 296,
+      "numerator": 296,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 49,
+      "not-applicable": 50,
       "witness-present": 246
     },
     "rowsByStatus": {
-      "not-applicable": 49,
-      "not-required": 87,
+      "not-applicable": 50,
+      "not-required": 86,
       "witness-present": 246
     }
   },
@@ -24096,9 +24093,9 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
-      "profile-subset-supported": 68,
+      "profile-subset-supported": 69,
       "supported-profile": 227,
-      "unsupported-profile": 87
+      "unsupported-profile": 86
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,

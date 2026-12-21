@@ -397,7 +397,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.ts": {
       "module/binding:spellAttackSequencePartIndexForHole": 12,
-      "module/binding:spellFillSet": 225,
+      "module/binding:spellFillSet": 220,
       "module/binding:spellFillSetSavingThrowTargeting": 19
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts": {

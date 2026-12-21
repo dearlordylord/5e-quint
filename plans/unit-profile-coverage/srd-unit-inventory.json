@@ -343,7 +343,7 @@
     "levelTwelveClassRows": 24,
     "spellPressureRows": 370,
     "levelThreeSpellPressureRows": 128,
-    "levelThreeInstalledSpellPressureRows": 120,
+    "levelThreeInstalledSpellPressureRows": 121,
     "levelFourSpellPressureRows": 90,
     "levelFourInstalledSpellPressureRows": 37,
     "levelFiveSpellPressureRows": 95,
@@ -412,8 +412,8 @@
       "numerator": 128,
       "percent": "100%",
       "rowsByStatus": {
-        "accepted-no-battle-effect": 84,
-        "accepted": 44
+        "accepted-no-battle-effect": 83,
+        "accepted": 45
       }
     },
     "levelFourSpellBattleReadiness": {
@@ -550,11 +550,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 692,
+      "catalog-installed-owner-evidence-present": 693,
       "non-runtime": 240,
       "class-progression-follow-up-required": 79,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 340,
+      "catalog-only/dead-for-now": 339,
       "missing-authored-runtime-closed": 11,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
@@ -564,12 +564,12 @@
       "catalog-only/dead-for-now": 121
     },
     "levelThreeSpellPressureRowsByDisposition": {
-      "catalog-only/dead-for-now": 84,
-      "catalog-installed-owner-evidence-present": 44
+      "catalog-only/dead-for-now": 83,
+      "catalog-installed-owner-evidence-present": 45
     },
     "levelThreeInstalledSpellPressureRowsByDisposition": {
       "catalog-only/dead-for-now": 76,
-      "catalog-installed-owner-evidence-present": 44
+      "catalog-installed-owner-evidence-present": 45
     },
     "levelFourSpellPressureRowsByDisposition": {
       "catalog-only/dead-for-now": 75,
@@ -56323,7 +56323,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -56331,19 +56331,30 @@
         "sourceRecordPath": "packages/surface/content/call_lightning.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "call_lightning"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future active storm Spell Effect and table/spatial weather owner",
-        "reason": "Call Lightning's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active storm Spell Effect owner must carry the cloud occurrence, Concentration expiry, retained slot level and Spell Save DC, later Magic Action repeats, selected points under the cloud, and repeated Dexterity Saving Throw Lightning damage without authored-identity dispatch. Table/spatial weather ownership must supply visibility, under-cloud area membership, outdoor-in-a-storm state, existing storm control, and the storm damage bonus rather than duplicating map or weather state inside generic Spell Invocation reducers."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "shared table/spatial area geometry owner; table/spatial weather owner",
+        "reason": "The runtime consumes the table's area identity and member reports; it doesn't measure the Cylinder or check that a bolt's point is under it.; Whether the caster is outdoors in a storm is a weather fact the battle doesn't hold; the Surface record doesn't author the extra die as a mechanic."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit call_lightning is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH1002-CALL-LIGHTNING at packages/battle-runtime/src/unit-profile-admission-call-lightning.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_conjure_animals",

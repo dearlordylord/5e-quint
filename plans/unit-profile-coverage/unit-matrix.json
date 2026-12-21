@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 577,
-      "numerator": 437,
-      "percent": "75.7%"
+      "numerator": 438,
+      "percent": "75.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 523,
-      "percent": "78.6%"
+      "numerator": 524,
+      "percent": "78.8%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 524
+      "value": 525
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 273,
@@ -143,28 +143,28 @@
       "percent": "95.6%"
     },
     "profileClassificationCoverage": {
-      "denominator": 524,
-      "numerator": 524,
+      "denominator": 525,
+      "numerator": 525,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 202,
-      "numerator": 197,
+      "denominator": 203,
+      "numerator": 198,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 202,
-      "numerator": 191,
+      "denominator": 203,
+      "numerator": 192,
       "percent": "94.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 248,
-      "numerator": 223,
-      "percent": "89.9%"
+      "denominator": 249,
+      "numerator": 224,
+      "percent": "90%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 248,
-      "numerator": 246,
+      "denominator": 249,
+      "numerator": 247,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 202,
-      "numerator": 197,
+      "denominator": 203,
+      "numerator": 198,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 202,
-      "numerator": 197,
+      "denominator": 203,
+      "numerator": 198,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "92.2%"
     },
     "supportedProfileCoverage": {
-      "denominator": 438,
+      "denominator": 439,
       "numerator": 273,
-      "percent": "62.3%"
+      "percent": "62.2%"
     }
   },
   "profiles": [
@@ -5342,6 +5342,37 @@
       ]
     },
     {
+      "id": "spell.invocation-call-lightning-strikes",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/battle-runtime/battle-runtime-call-lightning.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/repeatable-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/granted-area-save-damage.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-3 Action Concentration Spell Slot casting at a point within 120 feet whose 60-foot-radius, 10-foot-tall Cylinder hosts a Dexterity save-for-half 3d10 Lightning strike in a 5-foot Sphere at casting and again on each of the caster's Magic actions, 1d10 more per slot level above 3. The table supplies the Cylinder's area identity, each bolt's point under it and the creatures within 5 feet of the point; battle doesn't measure either area. The outdoor-storm substitution and its extra 1d10 are not run.",
+      "taskRefs": [
+        "GH1002-CALL-LIGHTNING-QNT",
+        "GH1002-CALL-LIGHTNING"
+      ],
+      "title": "Spell invocation places a Call Lightning storm and calls save-for-half Lightning bolts at casting and with later Magic actions",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/battle-runtime/battle-runtime-call-lightning-tests.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-call-lightning.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/druid-call-lightning-sdk.test.ts"
+        }
+      ]
+    },
+    {
       "id": "character-sheet.class-feature-prepared-spell-access",
       "profileKind": "character-sheet",
       "qntOwners": [],
@@ -9489,13 +9520,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 248,
-        "numerator": 223,
-        "percent": "89.9%"
+        "denominator": 249,
+        "numerator": 224,
+        "percent": "90%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 248,
-        "numerator": 246,
+        "denominator": 249,
+        "numerator": 247,
         "percent": "99.2%"
       }
     },
@@ -12266,6 +12297,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/battle-runtime/battle-runtime-dragons-breath.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.CALL_LIGHTNING_STRIKES",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Call Lightning places its storm Cylinder, calls a Dexterity save-for-half Lightning bolt at casting and again with each later Magic action while Concentration lasts, without another Spell Slot"
+          }
+        ],
+        "profileId": "spell.invocation-call-lightning-strikes",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/battle-runtime/battle-runtime-call-lightning.qnt"
         ]
       },
       {
@@ -24361,6 +24408,22 @@
       "taskId": "L12G-FOLLOWUP-DRAGONS-BREATH-GRANTED-ACTION"
     },
     {
+      "claimKind": "qnt-proof",
+      "note": "The focused Quint run-block examples scale the bolt dice by slot, spend the Spell Slot on the cast's bolt and none on later bolts, allow a later bolt only while Concentration lasts and the caster has a Magic action, halve a successful save's damage, and add the spell damage roll modifier to one bolt of the casting, before halving.",
+      "profileIds": [
+        "spell.invocation-call-lightning-strikes"
+      ],
+      "taskId": "GH1002-CALL-LIGHTNING-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Call Lightning from its Surface record (and report mutated facts at their paths), cast it with the table's storm area, resolve the first bolt with the cast, call later bolts with a Magic action without a Spell Slot, scale the dice by slot, end the bolts with Concentration, offer a spell damage roll modifier on one bolt of the casting, and keep the storm through a battle save and restore from a Druid's Character Sheet.",
+      "profileIds": [
+        "spell.invocation-call-lightning-strikes"
+      ],
+      "taskId": "GH1002-CALL-LIGHTNING"
+    },
+    {
       "claimKind": "closed-outside-battle-runtime-boundary",
       "note": "Task 13 closes the remaining Wild Shape object/Utilize remainder to the generic object/Utilize and table-placement owner. Promoted Wild Shape runtime already owns selected-loadout equipment disposition, fallen-equipment droppedObjects, practical worn armor/Shield and weapon consumers, and active form-limb witness storage. Generic non-weapon held objects, downstream dropped-object table use, generic object interaction/Utilize procedures, and durable non-resizing/non-reshaping loose-object lifecycle require canonical table/object state outside the current battle runtime.",
       "profileIds": [],
@@ -27055,12 +27118,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 235,
-        "installedUnitDenominator": 235,
+        "executableUnitDenominator": 236,
+        "installedUnitDenominator": 236,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 218,
-        "profileSubsetSupportedUnits": 57,
+        "profileFactDenominator": 219,
+        "profileSubsetSupportedUnits": 58,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 151,
         "selectedIdentityReplayGapUnits": 1,
@@ -61975,6 +62038,106 @@
       "unitId": "holy_aura"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime repeatable area save-damage owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the storm's granted strike, later Magic action bolts without a Spell Slot, save-for-half damage, slot scaling and Concentration cleanup. The Cylinder's placement, each bolt's point under it and who is within 5 feet of that point remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's area identity and member reports; it doesn't measure the Cylinder or check that a bolt's point is under it."
+            },
+            "mechanic": "automatic Cylinder and bolt Sphere geometry and membership derivation"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table/spatial weather owner",
+              "reason": "Whether the caster is outdoors in a storm is a weather fact the battle doesn't hold; the Surface record doesn't author the extra die as a mechanic."
+            },
+            "mechanic": "casting outdoors in a storm: control of the existing storm and 1d10 extra damage"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-call-lightning-strikes"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Call Lightning admission owner",
+          "reason": "Call Lightning support is a spell-slot battle procedure with table-supplied area and membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Action prepared spell cast with a level-3-or-higher Spell Slot at a point within 120 feet",
+          "caller/table-owned 60-foot-radius, 10-foot-tall storm Cylinder area identity at cast time",
+          "caster-owned Concentration for up to 10 minutes",
+          "first bolt at casting: Dexterity save-for-half Lightning damage to the table-reported creatures within 5 feet of a point under the Cylinder, using the caster's Spell Save DC",
+          "caster-attached granted strike effect retaining the casting's slot-scaled dice, Spell Save DC and Cylinder area identity",
+          "later bolts with the caster's Magic action while the spell lasts, without another Spell Slot",
+          "3d10 damage plus 1d10 per slot level above 3 on every bolt",
+          "one spell damage roll ability modifier per casting, on whichever bolt takes it (A95)",
+          "the granted strike ends when the caster's Concentration ends or the duration expires"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-call-lightning.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH1002-CALL-LIGHTNING"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-call-lightning-strikes",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-call-lightning.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/repeatable-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/granted-area-save-damage.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-3 Action Concentration Spell Slot casting at a point within 120 feet whose 60-foot-radius, 10-foot-tall Cylinder hosts a Dexterity save-for-half 3d10 Lightning strike in a 5-foot Sphere at casting and again on each of the caster's Magic actions, 1d10 more per slot level above 3. The table supplies the Cylinder's area identity, each bolt's point under it and the creatures within 5 feet of the point; battle doesn't measure either area. The outdoor-storm substitution and its extra 1d10 are not run.",
+          "taskRefs": [
+            "GH1002-CALL-LIGHTNING-QNT",
+            "GH1002-CALL-LIGHTNING"
+          ],
+          "title": "Spell invocation places a Call Lightning storm and calls save-for-half Lightning bolts at casting and with later Magic actions",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/battle-runtime/battle-runtime-call-lightning-tests.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-call-lightning.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-call-lightning-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/call_lightning.json",
+      "unitId": "call_lightning"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -62364,34 +62527,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/blight.json",
       "unitId": "blight"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active storm Spell Effect and table/spatial weather owner",
-          "reason": "Call Lightning's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active storm Spell Effect owner must carry the cloud occurrence, Concentration expiry, retained slot level and Spell Save DC, later Magic Action repeats, selected points under the cloud, and repeated Dexterity Saving Throw Lightning damage without authored-identity dispatch. Table/spatial weather ownership must supply visibility, under-cloud area membership, outdoor-in-a-storm state, existing storm control, and the storm damage bonus rather than duplicating map or weather state inside generic Spell Invocation reducers."
-        },
-        "reason": "Call Lightning is an SRD level-3 Spell Definition whose Surface record models Action Spell Slot casting, 120-foot range, V/S components, Concentration up to 10 minutes, a visible point above the caster, a 10-foot-tall 60-foot-radius storm-cloud Cylinder, initial Dexterity Saving Throw Lightning damage within 5 feet of a chosen point under the cloud, repeated Magic Action Lightning calls while the spell lasts, and +1d10 damage per Spell Slot level above 3. No promoted battle-runtime profile is claimed because the current Spell Invocation reducers do not own an active storm Spell Effect that stores the cloud occurrence, retains cast-time spell facts for later Magic Actions, validates later target points under the cloud, executes repeated save-gated damage without another Spell Slot spend, or consumes outdoor existing-storm substitution and storm-damage facts.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/call_lightning.json",
-      "unitId": "call_lightning"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

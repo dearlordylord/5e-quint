@@ -259,7 +259,9 @@ describe("Dragon's Breath initial cast admission", () => {
     expect(saveHole).toMatchObject({
       kind: "savingThrowOutcome",
       areaInput: { kind: "areaMembership" },
-      grantedAreaSaveDamageAction: { lengthFeet: 15 },
+      grantedAreaSaveDamageAction: {
+        area: { kind: "attachedCreatureCone", lengthFeet: 15 },
+      },
       ability: "dex",
       dc: { kind: "caster_spell_save_dc" },
     });
@@ -1159,7 +1161,7 @@ describe("Dragon's Breath initial cast admission", () => {
     ).toMatchObject({
       tag: "invalid",
       message:
-        "Granted area Save damage Cone must originate from the exhaling creature.",
+        "Granted area Save damage area must originate from the acting creature.",
     });
 
     const emptyCone = resolveBattleSubject({

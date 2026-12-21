@@ -433,6 +433,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "grantedAlternateActionCost",
   "fixedCostMovementReplacement",
   "grantedAreaSaveDamageAction",
+  "repeatableAreaSaveDamage",
   "selfTeleport",
   "targetingSaveInterdiction",
   "directCondition",

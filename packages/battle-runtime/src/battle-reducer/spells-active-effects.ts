@@ -3687,12 +3687,17 @@ export function applyGrantedAreaSaveDamageActionSpellEffect(
   damageType: DamageType,
   invocation: Extract<
     BattleExecutableSpellInvocation,
-    { readonly procedure: "grantedAreaSaveDamageAction" }
+    {
+      readonly procedure:
+        | "grantedAreaSaveDamageAction"
+        | "repeatableAreaSaveDamage";
+    }
   >,
   procedureRef: BattleProcedureExecutionRef,
+  hostAreaId?: BattleAreaId,
 ): BattleState {
   const target = state.combatants.get(targetId);
-  /* v8 ignore start -- @preserve -- Defensive internal guard: Dragon's Breath initial targeting is validated against the current combatant map before its granted effect is applied. */
+  /* v8 ignore start -- @preserve -- Defensive internal guard: the casting validates the creature it attaches the granted effect to against the current combatant map before the effect is applied. */
   if (target === undefined) {
     return state;
   }
@@ -3705,6 +3710,7 @@ export function applyGrantedAreaSaveDamageActionSpellEffect(
       sourceCombatantId: actorId,
       damageType,
       castOn: currentTurnAnchor(state),
+      ...optionalProperty("hostAreaId", hostAreaId),
       expiresAt: invocation.activeEffect.expiresAt,
     },
   });

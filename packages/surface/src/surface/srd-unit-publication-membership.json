@@ -523,6 +523,7 @@
     "potion_of_healing",
     "death_ward",
     "aura_of_life",
-    "holy_aura"
+    "holy_aura",
+    "call_lightning"
   ]
 }

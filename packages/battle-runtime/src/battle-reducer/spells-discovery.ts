@@ -171,6 +171,8 @@ function discoverRegisteredSpellProcedureCastAct(
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       grantedAreaSaveDamageAction: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
+      repeatableAreaSaveDamage: (value) =>
+        executionFor(value.procedure).discoverCastAct(state, actorId, value),
       targetingSaveInterdiction: (value) =>
         executionFor(value.procedure).discoverCastAct(state, actorId, value),
       markedDamageRider: (value) =>

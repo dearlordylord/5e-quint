@@ -96,6 +96,7 @@ import {
   GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS,
   GRANTED_AREA_SAVE_DAMAGE_CONE_LENGTH_FEET,
   GRANTED_AREA_SAVE_DAMAGE_DIE_SIZE,
+  REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS,
   SAVE_GATED_CONDITION_WITH_REPEAT_EXECUTION_FACTS,
   SAVE_GATED_TURN_CONSTRAINT_ARMOR_CLASS_DELTA,
   SAVE_GATED_TURN_CONSTRAINT_DEX_SAVE_DELTA,
@@ -582,6 +583,40 @@ export type GrantedAreaSaveDamageActionSpellProcedureExecution =
       readonly minTargets: typeof GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS.targeting.minTargets;
       readonly maxTargets: typeof GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS.targeting.maxTargets;
     };
+  };
+
+/**
+ * An Action spell that sets an area up at casting, strikes a smaller area
+ * under it, and grants its caster the area save-damage Magic Action to strike
+ * again while it lasts (Call Lightning).
+ */
+export type RepeatableAreaSaveDamageSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction";
+    readonly ability: typeof REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS.strike.ability;
+    /** The effect's facts; the casting's turn and area are bound when it is cast. */
+    readonly activeEffect: Omit<
+      SpellActiveEffectTemplate<"grantedAreaSaveDamageAction">,
+      "damageType" | "castOn" | "hostAreaId"
+    >;
+    readonly dc: DcSource;
+    /** The area the spell sets up at casting (the storm cloud). */
+    readonly targeting: {
+      readonly kind: "pointOriginCylinder";
+      readonly radiusFeet: MovementFeet;
+      readonly heightFeet: MovementFeet;
+    };
+    /** The radius of the Sphere each strike affects, around a point under the area. */
+    readonly strikeRadiusFeet: MovementFeet &
+      typeof REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS.strike.radiusFeet;
+    readonly damageType: DamageType;
+    readonly damageDice: PositiveInteger;
+    readonly damageDieSize: DamageDieSize &
+      typeof REPEATABLE_AREA_SAVE_DAMAGE_AUTHORED_FACTS.damage.dieSize;
+    readonly procedure: "repeatableAreaSaveDamage";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
   };
 
 export type GrantedAlternateActionCostSpellProcedureExecution =
@@ -1858,6 +1893,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly directConditionRemoval: DirectConditionRemovalSpellProcedureExecution;
   readonly directHitPointRestoration: DirectHitPointRestorationSpellProcedureExecution;
   readonly grantedAreaSaveDamageAction: GrantedAreaSaveDamageActionSpellProcedureExecution;
+  readonly repeatableAreaSaveDamage: RepeatableAreaSaveDamageSpellProcedureExecution;
   readonly grantedAlternateActionCost: GrantedAlternateActionCostSpellProcedureExecution;
   readonly fallingCreatureMitigationReaction: FallingCreatureMitigationReactionSpellProcedureExecution;
   readonly persistentAreaTrait: PersistentAreaTraitSpellProcedureExecution;

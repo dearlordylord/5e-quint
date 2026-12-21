@@ -1442,6 +1442,17 @@ function commonSpellProcedureResolveDispatchInput(
           ),
           metamagicApplications: resolutionOptions.metamagicApplications,
         }),
+      repeatableAreaSaveDamage: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       persistentAreaSaveDamage: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -2068,6 +2079,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "spellCreatedHeldObjectReEvoke",
   "targetingSaveInterdiction",
   "grantedAreaSaveDamageAction",
+  "repeatableAreaSaveDamage",
   "compositeTargetBuffWithAftermath",
   "directConditionRemoval",
   "directCondition",
@@ -4106,6 +4118,7 @@ function spendSpellActResolutionResources(
       selfTeleport: spendSpellCast,
       selfTransformationMode: spendSpellCast,
       grantedAreaSaveDamageAction: spendSpellCast,
+      repeatableAreaSaveDamage: spendSpellCast,
       targetingSaveInterdiction: spendSpellCast,
       markedDamageRider: spendSpellCast,
       weaponDamageRider: spendSpellCast,

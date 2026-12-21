@@ -358,6 +358,7 @@ import type {
   CreateSpatialMeleeSpellAttackProxySpellProcedureExecution,
   DirectConditionSpellProcedureExecution,
   GrantedAreaSaveDamageActionSpellProcedureExecution,
+  RepeatableAreaSaveDamageSpellProcedureExecution,
   SaveGatedConditionWithRepeatSpellProcedureExecution,
   SpellRuleExecutionFactsOwner,
   SaveGatedTurnConstraintFacts,
@@ -3550,6 +3551,24 @@ type GrantedAreaSaveDamageActionSpellInvocationShape = {
 };
 export type GrantedAreaSaveDamageActionSpellInvocation =
   CanonicalAuthoredSpellInvocation<GrantedAreaSaveDamageActionSpellInvocationShape>;
+type RepeatableAreaSaveDamageSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "repeatableAreaSaveDamage";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: RepeatableAreaSaveDamageSpellProcedureExecution["actionCost"];
+  readonly ability: RepeatableAreaSaveDamageSpellProcedureExecution["ability"];
+  readonly activeEffect: RepeatableAreaSaveDamageSpellProcedureExecution["activeEffect"];
+  readonly dc: DcSource;
+  readonly targeting: RepeatableAreaSaveDamageSpellProcedureExecution["targeting"];
+  readonly strikeRadiusFeet: RepeatableAreaSaveDamageSpellProcedureExecution["strikeRadiusFeet"];
+  readonly damageType: DamageType;
+  readonly damageDice: RepeatableAreaSaveDamageSpellProcedureExecution["damageDice"];
+  readonly damageDieSize: RepeatableAreaSaveDamageSpellProcedureExecution["damageDieSize"];
+  readonly rangeFeet: MovementFeet;
+};
+export type RepeatableAreaSaveDamageSpellInvocation =
+  CanonicalAuthoredSpellInvocation<RepeatableAreaSaveDamageSpellInvocationShape>;
 type CompositeTargetBuffWithAftermathSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4077,6 +4096,7 @@ type SupportedSpellInvocationShape =
   | TemporaryAbilityCheckRollModeSpellInvocation
   | SeeInvisibleObserverSightSpellInvocation
   | GrantedAreaSaveDamageActionSpellInvocation
+  | RepeatableAreaSaveDamageSpellInvocation
   | CompositeTargetBuffWithAftermathSpellInvocation
   | SpawnedCompanionLifecycleSpellInvocation
   | {
@@ -4791,6 +4811,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "grantedAlternateActionCost"
       | "fixedCostMovementReplacement"
       | "grantedAreaSaveDamageAction"
+      | "repeatableAreaSaveDamage"
       | "compositeTargetBuffWithAftermath"
       | "selfTeleport"
       | "targetingSaveInterdiction"
@@ -6881,7 +6902,9 @@ export type BattleGrantedAreaSaveDamageActionDamageRollHole = Extract<
     readonly damageType: DamageType;
     readonly expr: {
       readonly dice: GrantedAreaSaveDamageActionSpellInvocation["damageDice"];
-      readonly dieSize: GrantedAreaSaveDamageActionSpellInvocation["damageDieSize"];
+      readonly dieSize:
+        | GrantedAreaSaveDamageActionSpellInvocation["damageDieSize"]
+        | RepeatableAreaSaveDamageSpellInvocation["damageDieSize"];
     };
   };
   /** The modifiers the caster's features can add to this later roll. */
@@ -7931,6 +7954,25 @@ export type BattleSpellSavingThrowOutcomeHole = {
       readonly areaInput: BattleSpellAreaInputRequest;
     }
 );
+/**
+ * Where a granted area save-damage action's area falls; the table places it
+ * and names the creatures in it:
+ * - attachedCreatureCone: a Cone from the creature the spell is attached to
+ *   (Dragon's Breath);
+ * - pointSphereUnderHostArea: a Sphere around a point the actor picks under
+ *   the area the spell set up at casting (Call Lightning's bolt, under its
+ *   storm cloud).
+ */
+export type BattleGrantedAreaSaveDamageActionArea =
+  | {
+      readonly kind: "attachedCreatureCone";
+      readonly lengthFeet: GrantedAreaSaveDamageActionSpellInvocation["coneLengthFeet"];
+    }
+  | {
+      readonly kind: "pointSphereUnderHostArea";
+      readonly radiusFeet: RepeatableAreaSaveDamageSpellInvocation["strikeRadiusFeet"];
+      readonly hostAreaId: BattleAreaId;
+    };
 export type BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole = {
   readonly areaInput: {
     readonly kind: "areaMembership";
@@ -7943,7 +7985,7 @@ export type BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole = {
   readonly grantedAreaSaveDamageAction: {
     readonly sourceCombatantId: CombatantId;
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
-    readonly lengthFeet: GrantedAreaSaveDamageActionSpellInvocation["coneLengthFeet"];
+    readonly area: BattleGrantedAreaSaveDamageActionArea;
   };
   readonly ability: Extract<Ability, "dex">;
   readonly dc: DcSource;

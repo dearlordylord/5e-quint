@@ -163,6 +163,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     resolution: QUICKENED_ACTION_COST_REWRITE_RESOLUTION,
   },
   grantedAreaSaveDamageAction: { executionClass: "bonusActionCast" },
+  repeatableAreaSaveDamage: { executionClass: "actionCast" },
   grantedAlternateActionCost: { executionClass: "bonusActionDash" },
   fallingCreatureMitigationReaction: {
     executionClass: "triggeredReactionOrActionCast",

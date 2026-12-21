@@ -2739,6 +2739,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    repeatableAreaSaveDamage: account(
+      "dispatch",
+      "repeatableAreaSaveDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     heldLight: account(
       "dispatch",
       "heldLight",
@@ -3419,6 +3428,15 @@ export const OPERATION_ACCOUNTING = {
     grantedAreaSaveDamageAction: account(
       "operation",
       "cast:grantedAreaSaveDamageAction",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    repeatableAreaSaveDamage: account(
+      "operation",
+      "cast:repeatableAreaSaveDamage",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
