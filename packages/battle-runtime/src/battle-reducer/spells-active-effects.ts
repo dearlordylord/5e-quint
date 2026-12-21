@@ -1,4 +1,6 @@
 import { optionalProperty } from "../optional-property.ts";
+import { battleSightObscurement } from "./observer-sight.ts";
+export { battleSightObscurement } from "./observer-sight.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation spell.invocation-conjure-woodland-beings-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // Spell active-effect application extracted from spells-holes-fills.ts.
@@ -624,15 +626,6 @@ export function battleIlluminationFromLightEmitters(
     : "darkness";
 }
 
-export function battleSightObscurement(
-  illumination: BattleIllumination,
-  observer: BattleSightObserver = { kind: "ordinarySight" },
-): BattleSightObscurement {
-  return obscurementFromIllumination(
-    battleIlluminationForObserver(illumination, observer),
-  );
-}
-
 export function battleMagicalDarknessSightObscurement(
   zone: BattleMagicalDarknessZone,
   fact: BattleMagicalDarknessSightProjectionFact,
@@ -986,35 +979,6 @@ function illuminationFromEmissionAtDistance(
           ? "dimLight"
           : "darkness",
     ),
-    Match.exhaustive,
-  );
-}
-
-function battleIlluminationForObserver(
-  illumination: BattleIllumination,
-  observer: BattleSightObserver,
-): BattleIllumination {
-  if (
-    observer.kind !== "darkvision" ||
-    observer.distanceFeet > observer.rangeFeet
-  ) {
-    return illumination;
-  }
-  return Match.value(illumination).pipe(
-    Match.when("brightLight", () => "brightLight" as const),
-    Match.when("dimLight", () => "brightLight" as const),
-    Match.when("darkness", () => "dimLight" as const),
-    Match.exhaustive,
-  );
-}
-
-function obscurementFromIllumination(
-  illumination: BattleIllumination,
-): BattleSightObscurement {
-  return Match.value(illumination).pipe(
-    Match.when("brightLight", () => "unobscured" as const),
-    Match.when("dimLight", () => "lightlyObscured" as const),
-    Match.when("darkness", () => "heavilyObscured" as const),
     Match.exhaustive,
   );
 }

@@ -926,7 +926,25 @@ function spellDamageHoleId(
     critical,
     spellTargetDamageRiders,
   );
-  return holeId(`battle:spell:damage-result:${invocation.procedure}:${expr}`);
+  return holeId(`${spellDamageHoleIdPrefix(invocation)}${expr}`);
+}
+
+function spellDamageHoleIdPrefix(
+  invocation: Pick<RuntimeDamageSpellProcedure, "procedure">,
+): string {
+  return `battle:spell:damage-result:${invocation.procedure}:`;
+}
+
+/**
+ * Whether the hole is one of the spell's damage roll holes, normal or
+ * critical, whatever extra damage riders on its hit add: their dice are in
+ * the id, and the roll's owner checks the exact hole once it knows them.
+ */
+export function isSpellDamageHoleIdFor(
+  invocation: Pick<RuntimeDamageSpellProcedure, "procedure">,
+  id: BattleHoleId,
+): boolean {
+  return id.startsWith(spellDamageHoleIdPrefix(invocation));
 }
 
 export function spellAttackSequencePartDamageHole(

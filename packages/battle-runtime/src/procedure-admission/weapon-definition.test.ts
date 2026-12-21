@@ -8,7 +8,10 @@ import type { UnitRecord, WeaponRecord } from "@dnd/surface/surface/types";
 import { Option } from "effect";
 import { describe, expect, test } from "vitest";
 
-import { unitLibrary } from "../unit-profile-admission-catalog.test-support.ts";
+import {
+  unitLibrary,
+  unitMechanicsVariant,
+} from "../unit-profile-admission-catalog.test-support.ts";
 import {
   admitWeaponDefinition,
   isWeaponDefinitionUnit,
@@ -200,6 +203,11 @@ const canonicalWeaponMasteries = [
     masteryUnitId: "mastery_vex",
     masteryProperty: "vex",
   },
+  {
+    weaponUnitId: "weapon_blowgun",
+    masteryUnitId: "mastery_vex",
+    masteryProperty: "vex",
+  },
 ] as const;
 
 const weaponMasteryReferencePath = {
@@ -220,7 +228,7 @@ describe("weapon definition admission", () => {
     );
   });
 
-  test("admits every published weapon root and reports Nick as the only unsupported mastery", () => {
+  test("admits every published weapon root with Battle support for every mastery", () => {
     const weaponRoots = unitLibrary.listUnits().filter(isWeaponDefinitionUnit);
     const surfaceGraph = inspectWeaponMasteryReferenceGraph({
       weaponRoots,
@@ -297,9 +305,16 @@ describe("weapon definition admission", () => {
     expect(supported.sort(byWeapon)).toEqual(
       [...canonicalWeaponMasteries]
         .filter(({ masteryProperty }) =>
-          ["cleave", "graze", "push", "sap", "slow", "topple", "vex"].includes(
-            masteryProperty,
-          ),
+          [
+            "cleave",
+            "graze",
+            "nick",
+            "push",
+            "sap",
+            "slow",
+            "topple",
+            "vex",
+          ].includes(masteryProperty),
         )
         .map(({ weaponUnitId, masteryProperty }) => ({
           weaponUnitId,
@@ -307,22 +322,7 @@ describe("weapon definition admission", () => {
         }))
         .sort(byWeapon),
     );
-    expect(unsupported.sort(byWeapon)).toEqual(
-      [
-        { weaponUnitId: "weapon_dagger", masteryUnitId: "mastery_nick" },
-        { weaponUnitId: "weapon_light_hammer", masteryUnitId: "mastery_nick" },
-        { weaponUnitId: "weapon_scimitar", masteryUnitId: "mastery_nick" },
-        { weaponUnitId: "weapon_sickle", masteryUnitId: "mastery_nick" },
-      ]
-        .map((expected) => ({
-          ...expected,
-          issueCount: 1,
-          reason: "unsupported_mechanics",
-          mechanicsPath: weaponMasteryReferencePath,
-          hasMasteryProperty: false,
-        }))
-        .sort(byWeapon),
-    );
+    expect(unsupported).toEqual([]);
     for (const { admission } of admitted) {
       expect(admission.facts).not.toHaveProperty("weaponUnitId");
       expect(admission.facts).not.toHaveProperty("masteryUnitId");
@@ -403,6 +403,20 @@ describe("weapon definition admission", () => {
           kind: "ammunition",
           ammunition: "bullet",
           range: { normal: 30, long: 90 },
+        },
+        { kind: "loading" },
+      ],
+      masteryProperty: "vex",
+    },
+    {
+      weaponUnitId: "weapon_blowgun",
+      usage: "ranged",
+      damage: { kind: "flat", amount: 1, damageType: "piercing" },
+      properties: [
+        {
+          kind: "ammunition",
+          ammunition: "needle",
+          range: { normal: 25, long: 100 },
         },
         { kind: "loading" },
       ],
@@ -506,9 +520,18 @@ describe("weapon definition admission", () => {
   });
 
   test("admits a weapon for ordinary use when Battle doesn't support its mastery", () => {
+    const weapon = requireWeapon("weapon_dagger");
+    // Nick's record with a mechanics family Battle doesn't recognize.
+    const unsupportedMastery = unitMechanicsVariant(
+      unitLibrary.requireUnit("mastery_nick"),
+      {
+        id: "mastery_nick",
+        mechanics: { family: "synthetic_mastery_family" },
+      },
+    );
     const admission = admitWeaponDefinition({
-      weapon: requireWeapon("weapon_dagger"),
-      unitCatalog: unitLibrary,
+      weapon,
+      unitCatalog: catalogFor([weapon, unsupportedMastery]),
     });
     if (
       admission.tag !== "admitted" ||
@@ -520,12 +543,10 @@ describe("weapon definition admission", () => {
     }
     expect(admission.facts).not.toHaveProperty("masteryProperty");
     expect(admission.resolvedMastery.issues).toEqual([
-      {
+      expect.objectContaining({
         reason: "unsupported_mechanics",
         mechanicsPath: weaponMasteryReferencePath,
-        message:
-          "The referenced Weapon Mastery procedure is unsupported by Battle: The represented atomic Weapon Mastery procedure is not completely supported by Battle.",
-      },
+      }),
     ]);
   });
 

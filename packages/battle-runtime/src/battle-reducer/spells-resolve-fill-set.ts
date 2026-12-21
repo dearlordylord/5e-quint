@@ -86,7 +86,7 @@ import {
   spellAttackSequencePartObjectTargetHoleId,
   spellAttackSequencePartTargetHoleId,
   compelledBehaviorOptionChoiceHoleId,
-  spellDamageHole,
+  isSpellDamageHoleIdFor,
   offersSpellDamageTypeChoice,
   spellDamageTypeChoiceHole,
   spellConditionChoices,
@@ -2031,16 +2031,9 @@ export function spellFillSet(
       }
       if (invocation.procedure === "attackBurstSaveDamage") {
         const executionInvocation = { ...invocation, sourceProcedureRef };
-        const attackDamageHole = spellDamageHole(executionInvocation, false);
-        const criticalAttackDamageHole = spellDamageHole(
-          executionInvocation,
-          true,
-        );
         const burstDamageHole = spellBurstDamageHole(executionInvocation);
-        if (
-          fill.holeId === attackDamageHole.holeId ||
-          fill.holeId === criticalAttackDamageHole.holeId
-        ) {
+        // The attack's roll carries its hit's riders, which its owner checks.
+        if (isSpellDamageHoleIdFor(invocation, fill.holeId)) {
           /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
           if (attackBurstDamageRoll !== undefined) {
             /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */

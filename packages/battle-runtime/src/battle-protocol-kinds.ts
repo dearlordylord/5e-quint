@@ -281,6 +281,10 @@ export function battleSubjectKind(subject: BattleSubject) {
         "monkFocusFlurryOfBlowsStrike",
         () => "featureAttack" as const,
       ),
+      byBattleSubjectTag(
+        "attackActionOffHandAttack",
+        () => "featureAttack" as const,
+      ),
       byBattleSubjectTag("actionSpell", () => "actionMagic" as const),
       byBattleSubjectTag("bonusActionSpell", () => "bonusActionMagic" as const),
       byBattleSubjectTag(

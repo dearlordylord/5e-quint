@@ -719,6 +719,18 @@ describe("player current-turn projection", () => {
     ).toBeUndefined();
   });
 
+  test("projects Nick's extra attack made as part of the Attack action", () => {
+    expect(
+      projectPlayerSubject({
+        tag: "attackActionOffHandAttack",
+        actorId: "fighter",
+        procedureRef: attackProcedureRef,
+        attackAbility: "dex",
+        attackDamageType: "piercing",
+      }),
+    ).toMatchObject({ tag: "attackActionOffHandAttack", actorId: "fighter" });
+  });
+
   test("projects actionable holes with stable occurrences and material changes", () => {
     const afterSession = mutableClone(beforeSession);
     const fighter = afterSession.battle.state.combatants.$map[0][1];

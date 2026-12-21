@@ -137,17 +137,26 @@ export function fixedAttackDamageByTypeEntries(
         return null;
       }
       return [
-        {
-          damageType: unarmedStrike.effect.damage.damageType,
-          amount: Math.max(
-            0,
-            attackDamageModifier(attack) +
-              ongoingFeatureDamageModifier(state, attacker, attack),
-          ),
-        },
+        fixedAttackDamageEntry(
+          state,
+          attacker,
+          attack,
+          unarmedStrike.effect.damage.damageType,
+        ),
       ];
     }),
-    Match.when({ kind: "weapon" }, () => null),
+    // SRD 5.2.1 equipment.md, Weapons table: the Blowgun deals "1 Piercing".
+    // A flat weapon rolls no damage dice of its own; its damage is that
+    // amount plus the attack's damage modifiers, like an Unarmed Strike's.
+    Match.when({ kind: "weapon" }, (weaponAttack) => {
+      const damage = weaponAttack.weapon.damage;
+      if (damage.kind !== "flat") {
+        return null;
+      }
+      return [
+        fixedAttackDamageEntry(state, attacker, attack, damage.damageType),
+      ];
+    }),
     Match.when({ kind: "statBlockAttack" }, (statBlockAttack) => {
       const damage = statBlockAttackDamage(statBlockAttack);
       if (
@@ -162,6 +171,27 @@ export function fixedAttackDamageByTypeEntries(
     }),
     Match.exhaustive,
   );
+}
+
+/**
+ * An attack's fixed damage of one type: its damage modifier (which carries an
+ * Unarmed Strike's base damage or a flat weapon's amount) plus the ongoing
+ * feature modifiers, never below 0.
+ */
+function fixedAttackDamageEntry(
+  state: BattleState,
+  attacker: BattleCreatureState | undefined,
+  attack: SupportedAttackActionOption,
+  damageType: DamageType,
+): DamageAmountByTypeEntry {
+  return {
+    damageType,
+    amount: Math.max(
+      0,
+      attackDamageModifier(attack) +
+        ongoingFeatureDamageModifier(state, attacker, attack),
+    ),
+  };
 }
 
 /**

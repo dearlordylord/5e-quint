@@ -1325,7 +1325,8 @@ export function subjectName(subject: BattleSubject) {
   }
   if (
     subject.tag === "monkFocusOption" ||
-    subject.tag === "monkFocusFlurryOfBlowsStrike"
+    subject.tag === "monkFocusFlurryOfBlowsStrike" ||
+    subject.tag === "attackActionOffHandAttack"
   ) {
     return subject.tag;
   }

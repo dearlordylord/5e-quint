@@ -37202,6 +37202,39 @@
             "rulesExcerpt": "<tr>\n      <td>Pistol</td>\n      <td>1d10 Piercing</td>\n      <td>Ammunition (Range 30/90; Bullet), Loading</td>\n      <td>Vex</td>\n      <td>3 lb.</td>\n      <td>250 GP</td>\n    </tr>"
           },
           {
+            "id": "weapon_blowgun",
+            "name": "Blowgun",
+            "kind": "weapon",
+            "category": "martial",
+            "usage": "ranged",
+            "damage": {
+              "kind": "flat",
+              "amount": 1,
+              "damageType": "piercing"
+            },
+            "properties": [
+              {
+                "kind": "ammunition",
+                "range": {
+                  "normal": 25,
+                  "long": 100
+                },
+                "ammunition": "needle"
+              },
+              {
+                "kind": "loading"
+              }
+            ],
+            "masteryUnitId": "mastery_vex",
+            "weightPounds": 1,
+            "costGp": 10,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "equipment.md:396-403"
+            },
+            "rulesExcerpt": "<tr>\n      <td>Blowgun</td>\n      <td>1 Piercing</td>\n      <td>Ammunition (Range 25/100; Needle), Loading</td>\n      <td>Vex</td>\n      <td>1 lb.</td>\n      <td>10 GP</td>\n    </tr>"
+          },
+          {
             "id": "potion_of_healing",
             "name": "Potion of Healing",
             "kind": "magic_item",
