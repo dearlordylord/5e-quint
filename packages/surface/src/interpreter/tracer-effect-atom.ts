@@ -24,6 +24,7 @@ import {
   traceLocationSenseEffectAtom,
 } from "./tracer-effect-composite-countermagic.ts";
 import { isIlluminationEffectAtom } from "./tracer-effect-illumination.ts";
+import { traceUnhinderedMovementEffectAtom } from "./tracer-effect-unhindered-movement.ts";
 
 const byKind = Match.discriminator("kind");
 const protectionByKind = Match.discriminator("kind");
@@ -64,6 +65,13 @@ export function traceEffectAtom(
       });
       return id;
     }),
+    byKind(
+      "ignore_difficult_terrain",
+      "block_magical_speed_reduction",
+      "block_magical_condition",
+      "escape_nonmagical_restraints",
+      (e) => traceUnhinderedMovementEffectAtom(e, nodes, ids),
+    ),
     byKind("shape_stone", (e) => traceStoneShapingEffectAtom(e, nodes, ids)),
     byKind("half_initial_damage_only", () => {
       const id = ids("eff");

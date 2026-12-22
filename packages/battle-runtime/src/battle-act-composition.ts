@@ -813,6 +813,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   move: "Move",
   standFromProne: "Stand",
   dropProne: "Drop Prone",
+  escapeGrappleWithMovement: "Escape Grapple with Movement",
   interactWithObject: "Interact with an Object",
   pickUpHeldWeapon: "Pick Up Weapon",
   pickUpWeaponToCarry: "Pick Up Weapon to Carry",

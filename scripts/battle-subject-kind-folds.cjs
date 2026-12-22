@@ -63,6 +63,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "move":
     case "standFromProne":
     case "dropProne":
+    case "escapeGrappleWithMovement":
     case "fixedCostMovementReplacement":
     case "creatureFalls":
       return "runtimeMovement";

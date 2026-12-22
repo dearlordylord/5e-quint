@@ -44,6 +44,7 @@ import spiritualWeaponInput from "../../content/spiritual_weapon.json";
 import spikeGrowthInput from "../../content/spike_growth.json";
 import stoneShapeInput from "../../content/stone_shape.json";
 import summonDragonInput from "../../content/summon_dragon.json";
+import freedomOfMovementInput from "../../content/freedom_of_movement.json";
 import goblinWarriorInput from "../../content/stat_block_goblin_warrior.json";
 import webInput from "../../content/web.json";
 import zoneOfTruthInput from "../../content/zone_of_truth.json";
@@ -188,6 +189,23 @@ describe("Surface trace interpreter", () => {
     expect(
       trace.nodes.filter((node) => node.atomKind === "end_current_spell"),
     ).toHaveLength(2);
+  });
+
+  test("traces what Freedom of Movement stops and what an escape costs", () => {
+    const labels = traceUnit(
+      decodeUnitRecordSync(freedomOfMovementInput),
+    ).nodes.flatMap(({ category, label }) =>
+      category === "effect" ? [label] : [],
+    );
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        "ignore_difficult_terrain",
+        "block_magical_speed_reduction",
+        "block_magical_condition\nparalyzed",
+        "block_magical_condition\nrestrained",
+        "escape_nonmagical_restraints\nfor 5 ft of movement",
+      ]),
+    );
   });
 
   test("rejects invalid protection and special-function states", () => {

@@ -83,32 +83,33 @@ function landDruidBattleSpellIds(
 
 // These circle spells had no installed Unit, so the Druid couldn't enter
 // battle. They are installed without a battle procedure: the Druid enters,
-// can cast its other circle spells, and isn't offered these.
+// can cast its other circle spells, and isn't offered these. Freedom of
+// Movement has a battle procedure since, so the temperate Druid can cast it.
 test.each([
   {
     land: "tropical",
     level: 5,
-    castable: "web",
+    castable: ["web"],
     withoutProcedure: ["stinking_cloud"],
   },
   {
     land: "temperate",
     level: 7,
-    castable: "lightning_bolt",
-    withoutProcedure: ["freedom_of_movement"],
+    castable: ["lightning_bolt", "freedom_of_movement"],
+    withoutProcedure: [],
   },
   {
     land: "tropical",
     level: 7,
-    castable: "web",
+    castable: ["web"],
     withoutProcedure: ["stinking_cloud", "polymorph"],
   },
 ] as const)(
-  "a $land Circle of the Land Druid $level enters battle without an act for $withoutProcedure",
+  "a $land Circle of the Land Druid $level enters battle offered $castable, not $withoutProcedure",
   ({ land, level, castable, withoutProcedure }) => {
     const { prepared, offered } = landDruidBattleSpellIds(land, level);
 
-    expect(offered).toContain(castable);
+    for (const spellId of castable) expect(offered).toContain(spellId);
     for (const spellId of withoutProcedure) {
       expect(prepared).toContain(spellId);
       expect(offered).not.toContain(spellId);

@@ -1108,6 +1108,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.escapeGrappleWithMovement": account(
+      "operation",
+      "runtimeCommand.escapeGrappleWithMovement",
+      at(
+        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "resolveMovementProcedure",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.dropProne": account(
       "operation",
       "runtimeCommand.dropProne",
@@ -2613,6 +2622,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    unhinderedMovement: account(
+      "dispatch",
+      "unhinderedMovement",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     spellDamageZeroHitPointProtection: account(
       "dispatch",
       "spellDamageZeroHitPointProtection",
@@ -3293,6 +3311,15 @@ export const OPERATION_ACCOUNTING = {
     conditionRemovalProtection: account(
       "operation",
       "cast:conditionRemovalProtection",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    unhinderedMovement: account(
+      "operation",
+      "cast:unhinderedMovement",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

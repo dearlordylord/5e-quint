@@ -19,6 +19,7 @@ import type {
   MarkedDamageRiderFindingAdvantage,
   SpellConditionEscape,
   SpellTurnStartDamage,
+  UnhinderedMovementEffect,
 } from "../active-effect/types.ts";
 import type {
   SpellAttackKind,
@@ -264,6 +265,23 @@ export type SpellTargetListTargeting = {
   readonly kind: "targetList";
   readonly minTargets: 1;
   readonly maxTargets: number;
+};
+
+/** What each target of a spell that frees its movement gets. */
+export type UnhinderedMovementEffectTemplates = {
+  readonly unhinderedMovement: BattleSpellActiveEffectTemplate<UnhinderedMovementEffect>;
+  readonly swimSpeed: BattleSpellActiveEffectTemplate<
+    Extract<
+      BattleActiveEffect,
+      {
+        readonly kind: "specialSpeedGrant";
+        readonly speed: { readonly kind: "equalToSpeed" };
+      }
+    > & {
+      readonly speedKind: "swim";
+      readonly expiresAt: UnhinderedMovementEffect["expiresAt"];
+    }
+  >;
 };
 
 export type CreatureTypeProtectionSpellTargeting =

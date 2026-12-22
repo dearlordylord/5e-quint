@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 203,
-      "numerator": 192,
+      "denominator": 204,
+      "numerator": 193,
       "percent": "94.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 249,
-      "numerator": 224,
+      "denominator": 250,
+      "numerator": 225,
       "percent": "90%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 249,
-      "numerator": 247,
+      "denominator": 250,
+      "numerator": 248,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
@@ -9513,18 +9513,46 @@
           "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-unhindered-movement",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.ts",
+        "packages/battle-runtime/src/active-effect/unhindered-movement.ts",
+        "packages/battle-runtime/src/battle-reducer/grapple-movement-escape.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a timed touch spell without Concentration on willing creatures, whose effects ignore Difficult Terrain, block magical Speed reductions, Paralyzed and Restrained, grant a Swim Speed equal to Speed, and let the target spend movement to escape nonmagical restraints. The movement cost comes from the record. The condition ledger, the Speed collector and the movement path prices read the active effect; an escape removes the grapple and spends the feet from the movement the creature has without it (ASSUMPTIONS A113).",
+      "taskRefs": [
+        "SPELLS-L4-FREEDOM-OF-MOVEMENT-QNT",
+        "SPELLS-L4-FREEDOM-OF-MOVEMENT"
+      ],
+      "title": "Spell invocation keeps willing creatures' movement free of Difficult Terrain, of spells' Speed reductions, Paralyzed and Restrained, and of grapples they spend movement to escape, and gives them a Swim Speed",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 249,
-        "numerator": 224,
+        "denominator": 250,
+        "numerator": 225,
         "percent": "90%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 249,
-        "numerator": 247,
+        "denominator": 250,
+        "numerator": 248,
         "percent": "99.2%"
       }
     },
@@ -13878,6 +13906,22 @@
         "profileKind": "resource",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.UNHINDERED_MOVEMENT",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell keeps willing creatures' movement free: Difficult Terrain costs them nothing extra, spells neither reduce their Speed nor give them the Paralyzed or Restrained condition, they swim at their Speed, and they can spend movement to escape a grapple"
+          }
+        ],
+        "profileId": "spell.invocation-unhindered-movement",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt"
         ]
       }
     ],
@@ -27121,6 +27165,22 @@
         "unit-feature.spell-slot-feature-use-exchange"
       ],
       "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The unhindered movement model stops a spell's Speed reductions before castings combine, stops magical Paralyzed and Restrained but not nonmagical ones, prices Difficult Terrain and a spell's halved Speed at nothing extra, and lets 5 feet of movement end a grapple when the creature would have them without it.",
+      "profileIds": [
+        "spell.invocation-unhindered-movement"
+      ],
+      "taskId": "SPELLS-L4-FREEDOM-OF-MOVEMENT-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Freedom of Movement from its Surface record, cast it on one or two willing creatures, replace it on a recast and end it after an hour. Under it, Hold Person, Web, Entangle, Ensnaring Strike, Slow, Haste's end, Spirit Guardians and Difficult Terrain don't hinder the target, while Weapon Mastery Slow, nonmagical conditions and Spike Growth's damage still do, and it spends 5 feet to escape a grapple, also between a Multiattack's attacks.",
+      "profileIds": [
+        "spell.invocation-unhindered-movement"
+      ],
+      "taskId": "SPELLS-L4-FREEDOM-OF-MOVEMENT"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -27171,14 +27231,14 @@
         "installedUnitDenominator": 238,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 218,
-        "profileSubsetSupportedUnits": 57,
+        "profileFactDenominator": 219,
+        "profileSubsetSupportedUnits": 58,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 151,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 150,
         "supportedProfileUnits": 101,
-        "unsupportedOrOtherUnits": 80
+        "unsupportedOrOtherUnits": 79
       },
       {
         "executableUnitDenominator": 150,
@@ -62164,18 +62224,90 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
-          "reason": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime unhindered movement owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the active effect and everything it changes. Whether the target is within touch and which feet of a path lie in Difficult Terrain remain table-reported facts."
         },
-        "reason": "Freedom of Movement is an SRD level-4 Spell Definition whose local SRD text protects a willing target from Difficult Terrain, magical Speed reduction, magically caused Paralyzed/Restrained, grants Swim Speed equal to Speed, and permits 5 feet of movement to escape nonmagical restraints including Grappled. No promoted profile is claimed until a movement-impairment immunity owner exists.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future restraining object owner",
+              "reason": "Battle holds no manacles or other restraining objects, so there is nothing for the escape to end. The table settles them and spends the movement."
+            },
+            "mechanic": "Escaping manacles and other nonmagical restraints that aren't a grapple"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future magic item and Stat Block magical effect owners",
+              "reason": "The condition effect records whether it is magical, and only spells set it today. No magic item or magical Stat Block effect that a battle runs gives either condition or reduces Speed yet."
+            },
+            "mechanic": "Speed reductions, Paralyzed and Restrained from magic items and other magical effects that aren't spells"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-unhindered-movement"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Freedom of Movement admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Freedom of Movement Unit on a willing creature within touch, and on one more creature for each slot level above 4",
+          "Difficult Terrain costs the target no extra movement; what else an area does to it still applies",
+          "spells don't reduce the target's Speed (a Speed modifier, Slow, Hypnotic Pattern, Haste's end, Spirit Guardians); increases and nonmagical reductions still apply (ASSUMPTIONS A113)",
+          "spells don't give the target the Paralyzed or Restrained condition while the spell lasts, also when they gave it before the cast",
+          "a Swim Speed equal to the target's Speed",
+          "the target can spend 5 feet of movement to escape a grapple, paid from the movement it has without the grapple",
+          "the spell ends after 1 hour without Concentration, and a new casting by the same caster replaces it"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-FREEDOM-OF-MOVEMENT"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-unhindered-movement",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.ts",
+            "packages/battle-runtime/src/active-effect/unhindered-movement.ts",
+            "packages/battle-runtime/src/battle-reducer/grapple-movement-escape.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a timed touch spell without Concentration on willing creatures, whose effects ignore Difficult Terrain, block magical Speed reductions, Paralyzed and Restrained, grant a Swim Speed equal to Speed, and let the target spend movement to escape nonmagical restraints. The movement cost comes from the record. The condition ledger, the Speed collector and the movement path prices read the active effect; an escape removes the grapple and spends the feet from the movement the creature has without it (ASSUMPTIONS A113).",
+          "taskRefs": [
+            "SPELLS-L4-FREEDOM-OF-MOVEMENT-QNT",
+            "SPELLS-L4-FREEDOM-OF-MOVEMENT"
+          ],
+          "title": "Spell invocation keeps willing creatures' movement free of Difficult Terrain, of spells' Speed reductions, Paralyzed and Restrained, and of grapples they spend movement to escape, and gives them a Swim Speed",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/freedom_of_movement.json",
       "unitId": "freedom_of_movement"
     },

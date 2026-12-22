@@ -124,6 +124,21 @@ export type BattleEffectOccurrenceTemplate<E> = E extends unknown
     }
   : never;
 export type BattleSpellEffectBase = BattleActiveEffectSource;
+/**
+ * What a spell does to keep its creature's movement free (Freedom of
+ * Movement): Difficult Terrain costs it nothing extra, and spells and other
+ * magical effects can't reduce its Speed or give it the Paralyzed or
+ * Restrained condition. Spending `restraintEscapeCostFeet` of movement ends a
+ * nonmagical restraint, such as a grapple.
+ */
+export type UnhinderedMovementEffect = BattleSpellEffectBase & {
+  readonly kind: "unhinderedMovement";
+  readonly restraintEscapeCostFeet: MovementFeet;
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "duration" }
+  >;
+};
 export type SpellDamageZeroHitPointProtectionEffect = BattleSpellEffectBase & {
   readonly kind: "spellDamageZeroHitPointProtection";
   readonly expiresAt: Extract<
@@ -500,6 +515,11 @@ export type ConditionEffectEnd =
 type ConditionActiveEffectFields = BattleActiveEffectSource &
   BattleReplayAddressableEffect & {
     readonly kind: "condition";
+    /**
+     * Present when a spell gives the conditions: they are a magical effect's.
+     * A feature's or a monster's nonmagical condition leaves it out.
+     */
+    readonly magical?: true;
     /** Damage the creature takes at the start of each of its turns. */
     readonly turnStartDamage: SpellConditionTurnStartDamage | null;
     /** Limits what the creature can do on its turns. */
@@ -868,6 +888,7 @@ export type BattleActiveEffect = (
       >;
     })
   | SpellDamageZeroHitPointProtectionEffect
+  | UnhinderedMovementEffect
   | (BattleSpellEffectBase & {
       readonly kind: "duplicateHitInterception";
       readonly remainingDuplicates: DuplicateHitInterceptionDuplicateCount;
@@ -1170,6 +1191,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "magicalDarknessPointOrigin",
   "duplicateHitInterception",
   "spellDamageZeroHitPointProtection",
+  "unhinderedMovement",
   "spellEmanationAura",
   "nextAttackRollAgainstSelf",
   "nextAttackRollBySelf",

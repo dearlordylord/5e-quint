@@ -421,8 +421,8 @@
       "numerator": 86,
       "percent": "95.6%",
       "rowsByStatus": {
-        "accepted-no-battle-effect": 82,
-        "accepted": 4,
+        "accepted-no-battle-effect": 78,
+        "accepted": 8,
         "partial-battle-runtime": 4
       }
     },
@@ -550,11 +550,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 692,
+      "catalog-installed-owner-evidence-present": 696,
       "non-runtime": 240,
       "class-progression-follow-up-required": 79,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 340,
+      "catalog-only/dead-for-now": 336,
       "missing-authored-runtime-closed": 11,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
@@ -572,13 +572,13 @@
       "catalog-installed-owner-evidence-present": 44
     },
     "levelFourSpellPressureRowsByDisposition": {
-      "catalog-only/dead-for-now": 75,
-      "missing-authored-runtime-closed": 11,
-      "catalog-installed-owner-evidence-present": 4
+      "catalog-only/dead-for-now": 71,
+      "catalog-installed-owner-evidence-present": 8,
+      "missing-authored-runtime-closed": 11
     },
     "levelFourInstalledSpellPressureRowsByDisposition": {
-      "catalog-only/dead-for-now": 41,
-      "catalog-installed-owner-evidence-present": 4
+      "catalog-only/dead-for-now": 37,
+      "catalog-installed-owner-evidence-present": 8
     },
     "levelFiveSpellPressureRowsByDisposition": {
       "catalog-installed-owner-evidence-present": 95
@@ -61590,7 +61590,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -61601,13 +61601,13 @@
         "state": "installed",
         "unitId": "freedom_of_movement"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
-        "reason": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future restraining object owner; future magic item and Stat Block magical effect owners",
+        "reason": "Battle holds no manacles or other restraining objects, so there is nothing for the escape to end. The table settles them and spends the movement.; The condition effect records whether it is magical, and only spells set it today. No magic item or magical Stat Block effect that a battle runs gives either condition or reduces Speed yet."
       },
       "ownerEvidence": [
         {
@@ -61616,12 +61616,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
-          "evidence": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-FREEDOM-OF-MOVEMENT at packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:bard_spell_list_greater_invisibility",
@@ -62171,7 +62171,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -62182,13 +62182,13 @@
         "state": "installed",
         "unitId": "freedom_of_movement"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
-        "reason": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future restraining object owner; future magic item and Stat Block magical effect owners",
+        "reason": "Battle holds no manacles or other restraining objects, so there is nothing for the escape to end. The table settles them and spends the movement.; The condition effect records whether it is magical, and only spells set it today. No magic item or magical Stat Block effect that a battle runs gives either condition or reduces Speed yet."
       },
       "ownerEvidence": [
         {
@@ -62197,12 +62197,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
-          "evidence": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-FREEDOM-OF-MOVEMENT at packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_guardian_of_faith",
@@ -62820,7 +62820,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -62831,13 +62831,13 @@
         "state": "installed",
         "unitId": "freedom_of_movement"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
-        "reason": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future restraining object owner; future magic item and Stat Block magical effect owners",
+        "reason": "Battle holds no manacles or other restraining objects, so there is nothing for the escape to end. The table settles them and spends the movement.; The condition effect records whether it is magical, and only spells set it today. No magic item or magical Stat Block effect that a battle runs gives either condition or reduces Speed yet."
       },
       "ownerEvidence": [
         {
@@ -62846,12 +62846,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
-          "evidence": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-FREEDOM-OF-MOVEMENT at packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_giant_insect",
@@ -63590,7 +63590,7 @@
         }
       },
       "surface": {
-        "state": "outside-surface-runtime-mechanics"
+        "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
         "state": "authored-record-present",
@@ -63601,13 +63601,13 @@
         "state": "installed",
         "unitId": "freedom_of_movement"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "profile-subset-supported",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
-        "reason": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future restraining object owner; future magic item and Stat Block magical effect owners",
+        "reason": "Battle holds no manacles or other restraining objects, so there is nothing for the escape to end. The table settles them and spends the movement.; The condition effect records whether it is magical, and only spells set it today. No magic item or magical Stat Block effect that a battle runs gives either condition or reduces Speed yet."
       },
       "ownerEvidence": [
         {
@@ -63616,12 +63616,12 @@
           "status": "catalog evidence"
         },
         {
-          "owner": "future movement-impairment immunity active-effect owner plus movement and condition owners",
-          "evidence": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state.",
-          "status": "catalog-only/dead-for-now closure"
+          "owner": "battle-runtime spell invocation/projection",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; SPELLS-L4-FREEDOM-OF-MOVEMENT at packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts",
+          "status": "owner evidence present"
         }
       ],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:spell-level-4:spell-unit-pressure:ranger_spell_list_locate_creature",

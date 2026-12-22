@@ -3538,26 +3538,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
         "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "A future owner must carry the touched target effect, ignore Difficult Terrain costs, block magical Speed reduction, block magical Paralyzed/Restrained application, derive Swim Speed from current Speed, and offer 5-foot-movement automatic escape from nonmagical restraints. It must consume existing terrain, Speed, condition-source, Grappled/restraint, and movement-budget owners without adding a parallel mobility state.",
+      "reason": "Battle holds no manacles or other restraining objects, so there is nothing for the escape to end. The table settles them and spends the movement.; The condition effect records whether it is magical, and only spells set it today. No magic item or magical Stat Block effect that a battle runs gives either condition or reduces Speed yet.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Freedom of Movement admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/freedom_of_movement.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Freedom of Movement",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:bard_spell_list_freedom_of_movement",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3566,14 +3567,14 @@
             "lineStart": 1385,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Freedom of Movement",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:cleric_spell_list_freedom_of_movement",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3582,14 +3583,14 @@
             "lineStart": 2653,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Freedom of Movement",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:druid_spell_list_freedom_of_movement",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3598,14 +3599,14 @@
             "lineStart": 4071,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Ranger spell list Freedom of Movement",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-4:spell-unit-pressure:ranger_spell_list_freedom_of_movement",
           "levelBand": "spell-level-4",
           "rowKind": "spell-unit-pressure",
@@ -3614,7 +3615,7 @@
             "lineStart": 6760,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -8367,8 +8368,8 @@
       "numerator": 924,
       "percent": "99.4%",
       "rowsByStatus": {
-        "accepted": 545,
-        "accepted-no-battle-effect": 379,
+        "accepted": 549,
+        "accepted-no-battle-effect": 375,
         "owner-evidence-required": 2,
         "partial-battle-runtime": 4
       }
@@ -18937,17 +18938,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 236,
-      "numerator": 236,
+      "denominator": 237,
+      "numerator": 237,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 33,
+      "not-applicable": 34,
       "witness-present": 203
     },
     "rowsByStatus": {
-      "not-applicable": 33,
-      "not-required": 87,
+      "not-applicable": 34,
+      "not-required": 86,
       "witness-present": 203
     }
   },
@@ -20664,9 +20665,9 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 353,
     "groupsByClaimTag": {
-      "profile-subset-supported": 32,
+      "profile-subset-supported": 33,
       "supported-profile": 204,
-      "unsupported-profile": 87
+      "unsupported-profile": 86
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,

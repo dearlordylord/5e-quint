@@ -137,6 +137,13 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      unhinderedMovement: (value) => ({
+        activeEffects: value.activeEffects,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       conditionRemovalProtection: (value) => ({
         procedure: value.procedure,
         protection: value.protection,

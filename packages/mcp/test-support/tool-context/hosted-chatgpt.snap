@@ -1,4 +1,4 @@
-{"toolCount":142,"totalBytes":237628,"definitionCount":148,"responseBytes":237662}
+{"toolCount":142,"totalBytes":237679,"definitionCount":148,"responseBytes":237713}
 {"name":"activate_held_magic_item","totalBytes":1295,"inputBytes":651,"outputBytes":0,"descriptionBytes":353,"definitionCount":0,"sha256":"cde5fd0044a75089cd97e376720bb7cecfb4292a543095dab3953be74a957709"}
 {"name":"add_combatant","totalBytes":3018,"inputBytes":2635,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"a22f4013a3a226e20c5580f4e3b92194eb7ea59dee13ecf7ba21bd46c7ce2ed2"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -44,7 +44,7 @@
 {"name":"end_ongoing_spell","totalBytes":1264,"inputBytes":651,"outputBytes":0,"descriptionBytes":336,"definitionCount":0,"sha256":"e94065ef390404fb0858e5d5fa6d86b53f8cd2f6bc253a501995e6ac68cceed1"}
 {"name":"end_turn","totalBytes":1332,"inputBytes":651,"outputBytes":0,"descriptionBytes":368,"definitionCount":0,"sha256":"ed5bcae487327d1e5300d4513b990e1b97825a9177792f7c29a0f1218866c290"}
 {"name":"equip_or_unequip_weapon","totalBytes":1370,"inputBytes":651,"outputBytes":0,"descriptionBytes":430,"definitionCount":0,"sha256":"7cd97da4890c778a421b6fe584f4da988c4139ba677196dcd18015f0e2f59a42"}
-{"name":"escape_grapple","totalBytes":1971,"inputBytes":1457,"outputBytes":0,"descriptionBytes":243,"definitionCount":2,"sha256":"746eac861296c5abf46974d935d93aa109402697bce304a75eff21c498b00b77"}
+{"name":"escape_grapple","totalBytes":2022,"inputBytes":1457,"outputBytes":0,"descriptionBytes":294,"definitionCount":2,"sha256":"cb3b3efb6aaf49d84c281d11acbbd7eccd537cbfc635ba4ce108dc59b16f01ff"}
 {"name":"escape_spell_restraint","totalBytes":1995,"inputBytes":1457,"outputBytes":0,"descriptionBytes":251,"definitionCount":2,"sha256":"56d6fb80b47b8090936c647cb57175890cecf33c67b3cb92847b47f1e1e66feb"}
 {"name":"finalize_character","totalBytes":1589,"inputBytes":1079,"outputBytes":0,"descriptionBytes":178,"definitionCount":0,"sha256":"a3d852be3d45a9a40dd65d8e58b028a0898b704ccdf17456ebb96fb49181cb35"}
 {"name":"finalize_initial_initiative_setup","totalBytes":953,"inputBytes":524,"outputBytes":0,"descriptionBytes":120,"definitionCount":0,"sha256":"c7d470bb2d157f49089d1f4b3ea252fc368cd20cbb3b5f66a6424995c7679e68"}

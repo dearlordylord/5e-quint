@@ -37653,7 +37653,11 @@
                           "base": 1,
                           "perSlotAboveBase": 1,
                           "baseLevel": 4
-                        }
+                        },
+                        "targetKinds": [
+                          "creature"
+                        ],
+                        "disposition": "willing"
                       }
                     },
                     "label": "target"
@@ -37663,11 +37667,17 @@
                       "kind": "composite",
                       "effects": [
                         {
-                          "kind": "grant_condition_immunity",
+                          "kind": "ignore_difficult_terrain"
+                        },
+                        {
+                          "kind": "block_magical_speed_reduction"
+                        },
+                        {
+                          "kind": "block_magical_condition",
                           "condition": "paralyzed"
                         },
                         {
-                          "kind": "grant_condition_immunity",
+                          "kind": "block_magical_condition",
                           "condition": "restrained"
                         },
                         {
@@ -37676,6 +37686,10 @@
                           "feet": {
                             "kind": "walk_speed"
                           }
+                        },
+                        {
+                          "kind": "escape_nonmagical_restraints",
+                          "movementCostFeet": 5
                         }
                       ]
                     }

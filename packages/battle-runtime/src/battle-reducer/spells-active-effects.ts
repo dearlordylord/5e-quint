@@ -1781,6 +1781,7 @@ export function applyFailedSaveSpellConditionEffects(
     const selectedEffectTemplate = (() => {
       const base = {
         kind: "condition" as const,
+        magical: true as const,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
         conditions: [appliedEffect.condition] as const,
@@ -1943,6 +1944,7 @@ export function applyStagedSaveConditionPendingRepeatEffects(
       owner: target,
       effect: {
         kind: "condition" as const,
+        magical: true as const,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
         conditions: [
@@ -2011,6 +2013,7 @@ export function applySaveGatedConditionWithRepeatEffects(
       owner: target,
       effect: {
         kind: "condition" as const,
+        magical: true as const,
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
         conditions: [
@@ -3104,6 +3107,7 @@ export function applyPersistentAreaSaveConditionEscapeRestrainedCondition(
     owner: target,
     effect: {
       kind: "condition",
+      magical: true,
       sourceProcedureRef: effect.sourceProcedureRef,
       sourceCombatantId: effect.sourceCombatantId,
       conditions: ["restrained"],
@@ -3488,6 +3492,7 @@ function spellPostDamageRiderActiveEffect(input: {
     })),
     Match.when({ kind: "condition" }, (rider) => ({
       kind: "condition" as const,
+      magical: true as const,
       sourceProcedureRef: input.sourceProcedureRef,
       sourceCombatantId: input.actorId,
       conditions: [rider.condition] as const,

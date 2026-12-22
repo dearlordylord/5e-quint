@@ -188,6 +188,7 @@ import {
   moveAwayConditionEffectsForActor,
 } from "./compelled-behavior-discovery.ts";
 import { dropProneAvailable } from "./drop-prone-policy.ts";
+import { grappleMovementEscape } from "./grapple-movement-escape.ts";
 import { weaponGripChangeActs } from "./weapon-grip.ts";
 import { spellSlotFeatureUseExchangeActs } from "./spell-slot-feature-use-exchange.ts";
 import {
@@ -719,6 +720,25 @@ function escapeGrappleActs(
   }));
 }
 
+/** The escape a spell lets a grappled creature buy with its movement. */
+function escapeGrappleWithMovementActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return grappleMovementEscape(state, actorId) === null
+    ? []
+    : [
+        {
+          subject: {
+            tag: "runtimeCommand",
+            actorId,
+            command: "escapeGrappleWithMovement",
+          },
+          initialHoles: [],
+        },
+      ];
+}
+
 function discoverBattleActsWithoutRouteEvents(
   state: BattleState,
   executionRegistry: SpellProcedureExecutionRegistry | null,
@@ -773,6 +793,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...companionAttackActs(state, actorId));
   if (hasOpenStatBlockMultiattackDispatch) {
     acts.push(...movementActs(state, actorId));
+    acts.push(...escapeGrappleWithMovementActs(state, actorId));
     acts.push(...proneTransitionActs(state, actor));
     acts.push(...objectInteractionActs(state, actor));
     acts.push(...changeWeaponAfterAttackActs(state, actor));
@@ -950,6 +971,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...persistentAreaSaveConditionEscapeDepartureActs(state, actorId));
   acts.push(...movablePersistentAreaExitActs(state, actorId));
   acts.push(...protectionRelevantEffectSaveActs(state, actorId));
+  acts.push(...escapeGrappleWithMovementActs(state, actorId));
   acts.push(...proneTransitionActs(state, actor));
   acts.push(...objectInteractionActs(state, actor));
   acts.push(...changeWeaponAfterAttackActs(state, actor));
@@ -2444,6 +2466,7 @@ const STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS = [
   "move",
   "standFromProne",
   "dropProne",
+  "escapeGrappleWithMovement",
   ...OBJECT_INTERACTION_COMMANDS,
 ] as const satisfies readonly BattleRuntimeCommand[];
 

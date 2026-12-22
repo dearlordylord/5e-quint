@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 232,
-    "covered": 216,
+    "total": 233,
+    "covered": 217,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 187,
+      "battle": 188,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 216,
+      "covered": 217,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8575,6 +8575,34 @@
         ".references/srd-5.2.1/spells.md#Insect Plague"
       ],
       "title": "Of the castings of one damage-area spell whose areas hold a creature at the same moment, only the most potent makes it save, or the most recent of equally potent castings, once per turn; the table's membership facts for every other casting are required, and different spells still each apply"
+    },
+    {
+      "id": "BATTLE.SPELL.UNHINDERED_MOVEMENT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-freedom-of-movement.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-unhindered-movement"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.ts",
+        "packages/battle-runtime/src/active-effect/unhindered-movement.ts",
+        "packages/battle-runtime/src/battle-reducer/grapple-movement-escape.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Freedom of Movement",
+        ".references/srd-5.2.1/rules-glossary.md#Magical Effect",
+        ".references/srd-5.2.1/rules-glossary.md#Difficult Terrain",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell keeps willing creatures' movement free: Difficult Terrain costs them nothing extra, spells neither reduce their Speed nor give them the Paralyzed or Restrained condition, they swim at their Speed, and they can spend movement to escape a grapple"
     }
   ],
   "battleHoleFrontier": [
@@ -12267,6 +12295,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"],
       "profileId": "unit-feature.spell-slot-feature-use-exchange"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.UNHINDERED_MOVEMENT"],
+      "profileId": "spell.invocation-unhindered-movement"
     }
   ],
   "qntOwnerRoles": [
@@ -16854,6 +16886,18 @@
       "obligationIds": ["BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP"],
       "ownerPath": "packages/battle-runtime/battle-runtime-same-spell-area-overlap.mbt.qnt",
       "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Models which Speed changes and conditions a spell that keeps movement free stops (a spell's reductions, magical Paralyzed and Restrained), what each foot of movement costs under it, and spending movement to escape a grapple that holds Speed at 0.",
+      "obligationIds": ["BATTLE.SPELL.UNHINDERED_MOVEMENT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for a spell's reductions being stopped while its increases and nonmagical reductions stay, a stopped reduction not hiding another casting's increase, magical and nonmagical Paralyzed and Restrained, foot costs in Difficult Terrain, crawling and a spell's halved Speed, and when movement can buy an escape from a grapple.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -19062,6 +19106,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
       "role": "semantic-core"
     },
     {
@@ -26209,6 +26263,36 @@
         "packages/shared-algebras/proofs/rule-core/same-spell-area-overlap.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "filter",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "list",
+        "map",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "set",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.UNHINDERED_MOVEMENT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26534,6 +26618,7 @@
     "spell.invocation-spike-growth-movement-hazard",
     "spell.invocation-spirit-guardians-moving-emanation",
     "spell.invocation-spiritual-weapon-attack-proxy",
+    "spell.invocation-unhindered-movement",
     "spell.invocation-warding-bond-linked-effect",
     "spell.invocation-weapon-attack-override",
     "spell.invocation-weapon-damage-rider",

@@ -1374,3 +1374,50 @@ reading.
 [Selection](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
 [Save trigger](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Combining rule](packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts).
+
+## A113: Freedom of Movement stops what spells do to Speed, not what they do otherwise
+
+**Assumption:** What Freedom of Movement stops, and how its escape is paid:
+
+- "Unaffected by Difficult Terrain" is about the extra movement: each foot in
+  Difficult Terrain costs what it does elsewhere, whatever made the terrain
+  difficult. An area's other effects still apply, so Spike Growth still deals
+  its damage. Crawling still costs its extra foot.
+- "Magical" follows the glossary: a spell's effect is; a class feature, a
+  Weapon Mastery property, armor, Exhaustion, a grapple or a Stat Block action
+  isn't unless its text says so. So a creature under the spell is still slowed
+  by Weapon Mastery's Slow, Hamstring Blow, Stunning Strike and heavy armor.
+- A spell "reduces" Speed when it takes feet off it, halves it or sets it to 0
+  (Ray of Frost, Slow, the end of Haste, Hypnotic Pattern, Spirit Guardians).
+  Its other effects stay: Slow's Armor Class and action limits, Hypnotic
+  Pattern's Incapacitated. A Speed of 0 that comes with a condition the spell
+  doesn't name (Unconscious from Sleep, Petrified) also stays, since that
+  condition isn't stopped. A stopped reduction takes no part in combining
+  castings of one spell, and increases still apply.
+- "Nor cause the target to have" the Paralyzed or Restrained condition covers
+  one a spell already gave: it is stopped while Freedom of Movement lasts, and
+  comes back if that spell outlasts it, as with Immunity to a condition. A
+  condition the table sets without a source isn't taken to be magical.
+- The 5 feet that end a grapple come from the movement the target would have
+  without the grapple, because Grappled makes its Speed 0 and the escape could
+  otherwise never be paid. It needs the 5 feet left, so it can't escape on a
+  turn it has used up its Speed, or while something else also holds its Speed
+  at 0. It takes no action. The spell doesn't stop a creature from grappling
+  the target.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Freedom of
+Movement": "the target's movement is unaffected by Difficult Terrain, and
+spells and other magical effects can neither reduce the target's Speed nor
+cause the target to have the Paralyzed or Restrained conditions ... the target
+can spend 5 feet of movement to automatically escape from nonmagical
+restraints, such as manacles or a creature imposing the Grappled condition on
+it." `rules-glossary.md`, "Magical Effect": "An effect is magical if it is
+created by a spell, a magic item, or a phenomenon that a rule labels as
+magical"; "Grappled": "Your Speed is 0 and can't increase." The rules don't
+say whether a condition from before the cast ends, or where a creature with
+Speed 0 finds the 5 feet.
+
+[Conditions](packages/battle-runtime/src/active-effect/condition-ledger.ts) ·
+[Speed](packages/battle-runtime/src/battle-reducer/speed-collector.ts) ·
+[Movement costs](packages/battle-runtime/src/battle-reducer/movement-path.ts) ·
+[Escape](packages/battle-runtime/src/battle-reducer/grapple-movement-escape.ts).

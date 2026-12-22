@@ -245,3 +245,4 @@
 {"profileId":"spell.invocation-conjure-minor-elementals-emanation-aura","obligationIds":["BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS"]}
 {"profileId":"spell.invocation-failed-save-hit-point-maximum-decrease","obligationIds":["BATTLE.HIT_POINTS.MAXIMUM_DECREASE"]}
 {"profileId":"unit-feature.spell-slot-feature-use-exchange","obligationIds":["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"]}
+{"profileId":"spell.invocation-unhindered-movement","obligationIds":["BATTLE.SPELL.UNHINDERED_MOVEMENT"]}

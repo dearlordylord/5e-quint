@@ -1612,6 +1612,18 @@ type EffectAtom =
       readonly damageType: Schema.Schema.Type<typeof DamageTypeSchema>;
     }
   | { readonly kind: "block_max_hp_reduction" }
+  | { readonly kind: "ignore_difficult_terrain" }
+  // "Spells and other magical effects" is the source these two block;
+  // nonmagical Speed reductions and conditions stay.
+  | { readonly kind: "block_magical_speed_reduction" }
+  | {
+      readonly kind: "block_magical_condition";
+      readonly condition: Condition;
+    }
+  | {
+      readonly kind: "escape_nonmagical_restraints";
+      readonly movementCostFeet: number;
+    }
   | {
       readonly kind: "set_ability_score";
       readonly ability: Ability;
@@ -4441,6 +4453,18 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           damageType: DamageTypeSchema,
         }),
         Schema.Struct({ kind: Schema.Literal("block_max_hp_reduction") }),
+        Schema.Struct({ kind: Schema.Literal("ignore_difficult_terrain") }),
+        Schema.Struct({
+          kind: Schema.Literal("block_magical_speed_reduction"),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("block_magical_condition"),
+          condition: ConditionSchema,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("escape_nonmagical_restraints"),
+          movementCostFeet: PositiveIntegerSchema,
+        }),
         Schema.Struct({
           kind: Schema.Literal("set_ability_score"),
           ability: AbilitySchema,

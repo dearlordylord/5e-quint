@@ -82,7 +82,8 @@ export const CHATGPT_BATTLE_TOOLS = {
   },
   escape_grapple: {
     family: "battleActions",
-    description: "Attempt to escape an existing grapple.",
+    description:
+      "Escape an existing grapple, by an attempt or by spending movement when a spell allows it.",
   },
   escape_spell_restraint: {
     family: "battleActions",
