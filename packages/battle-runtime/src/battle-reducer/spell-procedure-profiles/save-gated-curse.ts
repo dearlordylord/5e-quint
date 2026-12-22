@@ -10,11 +10,7 @@
 
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
-import {
-  PositiveInteger,
-  type ReadonlyNonEmptyArray,
-  type SpellSlotLevel,
-} from "@dnd/shared/types";
+import { PositiveInteger, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { AbilitySchema } from "@dnd/surface/surface/schema";
 import {
   spellActivationAttachmentPath,
