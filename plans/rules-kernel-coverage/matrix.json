@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 234,
-    "covered": 218,
+    "total": 235,
+    "covered": 219,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
       "battle": 189,
       "character-creation": 20,
-      "character-sheet": 20,
+      "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 218,
+      "covered": 219,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8666,6 +8666,41 @@
         ".references/srd-5.2.1/rules-glossary.md#Armor Training"
       ],
       "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+    },
+    {
+      "id": "SHEET.ITEM.ATTUNEMENT",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-creation-runtime/src/character-build-attunement.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-sheet-runtime/src/attunement.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/attunement-sdk.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/attunement-core.qnt"
+      ],
+      "reason": "The QNT owner keeps an item's magical property apart from the benefit in effect, and models who can attune (prerequisites, three items, one copy of each), what a completed or interrupted Short Rest does, and what ends Attunement for one item or, on death, for all. The runtime keeps the attuned items beside the owned ones; the Character Sheet's Armor Class and Battle read them to give an unattuned item's nonmagical benefits only. Physical contact, the 100-foot and 24-hour limit and another creature's Attunement are the table's to report; curses are not modelled.",
+      "runtime": "character-sheet",
+      "runtimeOwners": [
+        "packages/character-creation-runtime/src/character-build-attunement.ts",
+        "packages/character-sheet-runtime/src/attunement.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/equipment.md#Attunement",
+        ".references/srd-5.2.1/magic-items.md#Attunement Prerequisites",
+        ".references/srd-5.2.1/rules-glossary.md#Dead"
+      ],
+      "title": "Attunement: a Short Rest focused on one owned magic item attunes a character who meets its prerequisites, to three items at most and one copy of each; an unattuned item gives only its nonmagical benefits"
     }
   ],
   "battleHoleFrontier": [
@@ -16992,6 +17027,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Owns who can be attuned to which magic items at once, what a focused Short Rest, an ending and death do to Attunement, and which of an item's benefits are in effect, independently of battle or authored identity.",
+      "obligationIds": ["SHEET.ITEM.ATTUNEMENT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/attunement-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable closed examples cover an unattuned item's nonmagical benefit, completed and interrupted Short Rests, the three-item limit, a second copy, class and spellcaster prerequisites, ending one Attunement and death ending all.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/attunement-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18497,6 +18544,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/attack-weapon-change-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/attunement-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/attunement-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -26408,6 +26465,36 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/armor-magic-template-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "record-update",
+        "constant-val",
+        "pure-def",
+        "int",
+        "arithmetic",
+        "comparison",
+        "bool",
+        "boolean-connective",
+        "if-expression",
+        "variant",
+        "pattern-match",
+        "set",
+        "set-operators",
+        "membership",
+        "exists",
+        "size"
+      ],
+      "obligationId": "SHEET.ITEM.ATTUNEMENT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/attunement-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/attunement-core.qnt"
       ],
       "status": "generation-subset-clean"
     }

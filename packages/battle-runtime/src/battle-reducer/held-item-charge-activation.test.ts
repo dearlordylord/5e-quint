@@ -83,6 +83,35 @@ test("the selected held activation settles its charge cost, die and Magic action
   expect(activations(settled)).toEqual([]);
 });
 
+test("a holder who lacks the item's Attunement holds it but can't use its charges", () => {
+  const { session, actorId, instanceId } = fixture(4, 20, undefined, true);
+  expect(activations(session)).toEqual([]);
+  const actor = actorState(session, actorId);
+  expect(actor.origin.heldItemChargePool).toMatchObject({ unattuned: true });
+  expect(effectiveHeldOwnedItem(session.state, actor)?.instanceId).toBe(
+    instanceId,
+  );
+  // An attuned holder's activation, played against this battle.
+  const [small] = activations(fixture(4).session);
+  if (small === undefined) throw new Error("Expected an activation.");
+  expect(
+    settleBattleRuntimeTransaction({
+      session,
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject: small, fills: [] },
+    }).tag,
+  ).toBe("invalid");
+
+  const saved = retainBattleRuntimeContinuation(session, null);
+  if (Result.isFailure(saved)) throw new Error(saved.failure);
+  const restored = restoreBattleRuntimeContinuation(
+    structuredClone(saved.success),
+  );
+  if (Result.isFailure(restored)) throw new Error(restored.failure);
+  expect(activations(restored.success.session)).toEqual([]);
+  expect(livePool(restored.success.session, actorId).remaining).toBe(4);
+});
+
 test("ordinary terminal expenditure retains the exhausted physical copy in hand", () => {
   const { session, actorId, instanceId } = fixture(1);
   const [small, ...others] = activations(session);

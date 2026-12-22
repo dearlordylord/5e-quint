@@ -134,7 +134,7 @@ import {
 import type { SupportedCreatureAttackRollMechanics } from "../battle-action-options.ts";
 import { carriedAmmunitionStockIssues } from "../ammunition-stock.ts";
 import {
-  CharacterWeaponMagicSchema,
+  WeaponBonusTemplateMagicSchema,
   WeaponMagicBonusSchema,
 } from "../character-weapon-execution-schema.ts";
 import type { BattlePendingProcedure } from "../battle-pending-procedure.ts";
@@ -8566,7 +8566,7 @@ const CharacterBattleCreatureOriginSnapshotSchema = Schema.Struct({
 const BattleAmmunitionStocksSchema = Schema.Array(
   Schema.Struct({
     ammunition: AmmunitionKindSchema,
-    magic: Schema.optionalKey(CharacterWeaponMagicSchema),
+    magic: Schema.optionalKey(WeaponBonusTemplateMagicSchema),
     remaining: ResourceCount,
   }),
 );

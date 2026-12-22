@@ -89,6 +89,7 @@ import {
 } from "@dnd/surface/surface/types";
 import { Brand, Result, Option, Schema } from "effect";
 
+import type { CharacterSheetAttunementFocus } from "./attunement.ts";
 import type { CharacterSheetSpellSource } from "./character-spell-projection.ts";
 
 export const WEAPON_PROFICIENCY_CATEGORY_VALUES = [
@@ -1119,6 +1120,8 @@ export type CharacterSheetShortRestInput<
   };
   readonly fiendishResilienceDamageType?: DamageType;
   readonly attackRollDefenseReplacement?: CharacterSheetAttackRollDefenseReplacement;
+  /** The one magic item this Short Rest is focused on, to attune or end it. */
+  readonly attunementFocus?: CharacterSheetAttunementFocus;
 };
 
 export type CharacterSheetShortRestInterruptionInput<

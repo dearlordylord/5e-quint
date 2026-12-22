@@ -8,6 +8,8 @@ import {
   characterBuildFeatureUnitIds,
   characterCreationIssueMessage,
   characterEquipmentItemSourceFromId,
+  loadoutItemIsAttuned,
+  unattunedTemplateMagic,
   type CharacterBuildProjection,
   type CharacterEquipmentItemId,
   type UnitCatalog,
@@ -26,7 +28,8 @@ import {
 } from "@dnd/shared-algebras/armor-class-algebra";
 import type {
   ArmorMagic,
-  ArmorClassBonusTemplateMagic,
+  ArmorClassMagic,
+  UnattunedTemplateMagic,
 } from "@dnd/shared-algebras/armor-magic-algebra";
 import { abilityScoreToMod } from "@dnd/shared-algebras/ability-score-algebra";
 import type {
@@ -132,7 +135,7 @@ type SelectedShield = {
   readonly unitId: UnitRecord["id"];
   readonly facts: CharacterSheetShieldDefinitionFacts;
   /** Undefined for a nonmagical Shield. */
-  readonly magic: ArmorClassBonusTemplateMagic | undefined;
+  readonly magic: ArmorClassMagic | undefined;
 };
 
 type SelectedLoadoutEquipment = {
@@ -151,16 +154,32 @@ function selectedLoadoutEquipment({
   return Result.gen(function* () {
     return {
       armor:
-        armor == null ? undefined : yield* selectedArmor(armor, unitLibrary),
+        armor == null
+          ? undefined
+          : yield* selectedArmor(armor, {
+              unitLibrary,
+              attuned: loadoutItemIsAttuned(build.equipment, "armor"),
+            }),
       shield:
-        shield == null ? undefined : yield* selectedShield(shield, unitLibrary),
+        shield == null
+          ? undefined
+          : yield* selectedShield(shield, {
+              unitLibrary,
+              attuned: loadoutItemIsAttuned(build.equipment, "shield"),
+            }),
     };
   });
 }
 
+type SelectedItemContext = {
+  readonly unitLibrary: UnitCatalog;
+  /** Whether the character is attuned to the selected item. */
+  readonly attuned: boolean;
+};
+
 function selectedArmor(
   itemId: CharacterEquipmentItemId,
-  unitLibrary: UnitCatalog,
+  { unitLibrary, attuned }: SelectedItemContext,
 ): Result.Result<SelectedArmor, CharacterSheetIssue> {
   return Result.gen(function* () {
     const { unit, definition, magicVariantId } = yield* selectedEquipmentItem(
@@ -177,6 +196,7 @@ function selectedArmor(
         item: unit,
         variantId: magicVariantId,
         unitCatalog: unitLibrary,
+        attuned,
         admit: admitArmorMagicTemplateVariant,
       }),
     };
@@ -185,7 +205,7 @@ function selectedArmor(
 
 function selectedShield(
   itemId: CharacterEquipmentItemId,
-  unitLibrary: UnitCatalog,
+  { unitLibrary, attuned }: SelectedItemContext,
 ): Result.Result<SelectedShield, CharacterSheetIssue> {
   return Result.gen(function* () {
     const { unit, definition, magicVariantId } = yield* selectedEquipmentItem(
@@ -203,6 +223,7 @@ function selectedShield(
         item: unit,
         variantId: magicVariantId,
         unitCatalog: unitLibrary,
+        attuned,
         admit: admitShieldMagicTemplateVariant,
       }),
     };
@@ -228,28 +249,37 @@ function selectedEquipmentItem(
   });
 }
 
-/** The item's magic, or undefined for an item that names no magic variant. */
+/**
+ * The item's magic, or undefined for an item that names no magic variant.
+ * Magic that waits for Attunement does nothing, so its mechanics aren't read.
+ */
 function selectedItemMagic<Magic extends ArmorMagic>(input: {
   readonly item: MagicTemplateBaseItemRecord;
   readonly variantId: string | undefined;
   readonly unitCatalog: UnitCatalog;
+  readonly attuned: boolean;
   readonly admit: (
     variant: MagicTemplateVariantResolution,
   ) => Result.Result<Magic, string>;
-}): Result.Result<Magic | undefined, CharacterSheetIssue> {
-  const { item, variantId, unitCatalog, admit } = input;
+}): Result.Result<
+  Magic | UnattunedTemplateMagic | undefined,
+  CharacterSheetIssue
+> {
+  const { item, variantId, unitCatalog, attuned, admit } = input;
   if (variantId === undefined) return Result.succeed(undefined);
   const resolved = resolveMagicTemplateVariant({
     item,
     variantId,
     unitCatalog,
   });
-  return orCharacterSheetIssue(
-    Result.isFailure(resolved)
-      ? Result.fail(magicTemplateVariantIssueMessage(resolved.failure))
-      : admit(resolved.success),
-    (message) => message,
-  );
+  if (Result.isFailure(resolved))
+    return characterSheetIssue(
+      magicTemplateVariantIssueMessage(resolved.failure),
+    );
+  const unattuned = unattunedTemplateMagic(resolved.success, attuned);
+  return unattuned === undefined
+    ? orCharacterSheetIssue(admit(resolved.success), (message) => message)
+    : Result.succeed(unattuned);
 }
 
 function selectedArmorClassBase(
@@ -296,7 +326,7 @@ function selectedShieldBonuses(
   const base = { kind: "shield", handUse, trainingRequired } as const;
   return [
     { ...base, bonus: armorClassDelta(bonus), sourceUnitId: shield.unitId },
-    ...(shield.magic === undefined
+    ...(shield.magic?.kind !== "bonusTemplate"
       ? []
       : [
           {
@@ -349,7 +379,7 @@ export type CharacterSheetSelectedEquipmentFacts = {
   };
   readonly shield?: {
     /** Omission means a nonmagical Shield. */
-    readonly magic?: ArmorClassBonusTemplateMagic;
+    readonly magic?: ArmorClassMagic;
   };
 };
 

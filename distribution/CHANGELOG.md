@@ -2,6 +2,30 @@
 
 ## 0.2.0 — unreleased
 
+- Characters can be attuned to magic items. `build.equipment.attunements` names
+  the attuned items: `{ kind: "itemInstance", instanceId }` for one with
+  charges, or `{ kind: "catalogItem", itemId }` for a magic weapon, armor or
+  Shield. A Short Rest attunes a character to one item, or ends an Attunement:
+  `completeShortRest` takes `attunementFocus: { kind: "attune", item }` or
+  `{ kind: "endAttunement", item }`. It refuses a fourth item, a second copy
+  of one (ASSUMPTIONS A112), an item that needs no Attunement and a class or
+  spellcaster prerequisite the character doesn't meet; a saved build with such
+  an Attunement is refused too. `endCharacterSheetAttunement` ends one the
+  table says is lost (the item too far away for a day, or attuned to another
+  creature). Death ends them all, and a destroyed item's Attunement ends with
+  it.
+- An item that requires Attunement its holder lacks now works as its
+  nonmagical self instead of being refused: a Defender Longsword fights as a
+  Longsword and a magic Shield gives its normal +2. The item keeps its magic
+  as a property (`magic: { kind: "unattunedTemplate", ... }`), so Magic Weapon
+  still refuses it. A held item with charges stays in hand and offers no
+  activation (`heldItemChargePool.unattuned`). Attuned, a variant that Battle
+  or the Character Sheet can't run, such as Defender's, is still refused.
+- Breaking: `CharacterWeaponMagic`, `ArmorMagic` and a loadout Shield's `magic`
+  have the new kind `unattunedTemplate`, which has no `bonus`. Raise Dead's and
+  Reincarnate's `deferredMechanics` name
+  `dead_glossary_exhaustion_return_cleanup`, since death itself now ends
+  Attunement.
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in

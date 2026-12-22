@@ -28,14 +28,24 @@ const criticalHitSuppression: ArmorMagic = {
   ...variant("synthetic_adamantine"),
 };
 
+const unattuned: ArmorMagic = {
+  kind: "unattunedTemplate",
+  ...variant("synthetic_unattuned_armor"),
+};
+
 test("only burden relief lifts the armor's burdens", () => {
   expect(armorBurdensApply(burdenRelief)).toBe(false);
-  for (const magic of [undefined, ...bonuses, criticalHitSuppression])
+  for (const magic of [
+    undefined,
+    ...bonuses,
+    criticalHitSuppression,
+    unattuned,
+  ])
     expect(armorBurdensApply(magic)).toBe(true);
 });
 
 test("only Critical Hit suppression stops a Critical Hit on the wearer", () => {
   expect(criticalHitsOnWearerApply(criticalHitSuppression)).toBe(false);
-  for (const magic of [undefined, ...bonuses, burdenRelief])
+  for (const magic of [undefined, ...bonuses, burdenRelief, unattuned])
     expect(criticalHitsOnWearerApply(magic)).toBe(true);
 });

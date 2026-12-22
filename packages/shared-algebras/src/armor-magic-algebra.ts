@@ -8,7 +8,8 @@ import type { UnitId } from "@dnd/shared/game-facts";
  * The magic a worn suit of armor or a held Shield carries: the item's own
  * property, kept apart from what it does now. Each function below says what
  * magic in effect does; the caller passes undefined for an item that isn't
- * magic, isn't worn, or whose magic is suppressed.
+ * magic, isn't worn, or whose magic is suppressed. An item that requires
+ * Attunement its holder lacks is magic that does nothing.
  */
 export const MAGIC_ARMOR_CLASS_BONUSES = [1, 2, 3] as const;
 
@@ -44,10 +45,24 @@ export type CriticalHitSuppressionTemplateMagic = MagicTemplateVariantRef & {
   readonly kind: "criticalHitSuppressionTemplate";
 };
 
+/**
+ * SRD 5.2.1 equipment.md "Attunement": "Without becoming attuned to an item
+ * that requires Attunement, you gain only its nonmagical benefits". The item is
+ * still magic, so it keeps its variant, but none of its magic has an effect.
+ */
+export type UnattunedTemplateMagic = MagicTemplateVariantRef & {
+  readonly kind: "unattunedTemplate";
+};
+
 export type ArmorMagic =
   | ArmorClassBonusTemplateMagic
   | ArmorBurdenReliefTemplateMagic
-  | CriticalHitSuppressionTemplateMagic;
+  | CriticalHitSuppressionTemplateMagic
+  | UnattunedTemplateMagic;
+
+export type ArmorClassMagic =
+  | ArmorClassBonusTemplateMagic
+  | UnattunedTemplateMagic;
 
 /** Whether the armor's Strength requirement and Stealth Disadvantage apply. */
 export function armorBurdensApply(

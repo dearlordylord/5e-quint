@@ -6945,7 +6945,7 @@
       "runtimeOwners": [
         "packages/character-sheet-runtime/src/restoration-death-spells.ts"
       ],
-      "sourceBoundary": "Character Sheet/session runtime consumes installed Surface level-5 touch Spell records by typed shape: Greater Restoration's direct remove-condition profile for Charmed/Petrified, Raise Dead's direct dead-creature revive profile, and Reincarnate's direct dead-Humanoid target profile with deferred new-body species replacement. The runtime requires a living caster, a level-5-or-higher ordinary or created Spell Slot spend through the shared Character Sheet Spell Slot owner, a caller-witnessed consumed material component meeting the Surface GP floor, and explicit target/session facts. It mutates only existing sheet state where RAW states the result: condition list, Spell Slot expenditure, and Raise Dead dead-to-1-HP Hit Points. Raise Dead returns explicit deferred mechanics for the unmodeled recovery penalty plus dead-glossary exhaustion/attunement cleanup. Reincarnate spends the slot and consumed 1,000 GP rare oils, admits dead Humanoid or piece-of-one eligibility no more than 10 days after death, requires soul consent, and returns a table-facing species replacement/current Hit Point contract because random species determination, species trait replacement, species choices, and Reincarnate's omitted current Hit Point value remain table/session and character-creation owners.",
+      "sourceBoundary": "Character Sheet/session runtime consumes installed Surface level-5 touch Spell records by typed shape: Greater Restoration's direct remove-condition profile for Charmed/Petrified, Raise Dead's direct dead-creature revive profile, and Reincarnate's direct dead-Humanoid target profile with deferred new-body species replacement. The runtime requires a living caster, a level-5-or-higher ordinary or created Spell Slot spend through the shared Character Sheet Spell Slot owner, a caller-witnessed consumed material component meeting the Surface GP floor, and explicit target/session facts. It mutates only existing sheet state where RAW states the result: condition list, Spell Slot expenditure, and Raise Dead dead-to-1-HP Hit Points. Raise Dead returns explicit deferred mechanics for the unmodeled recovery penalty plus dead-glossary exhaustion cleanup. Reincarnate spends the slot and consumed 1,000 GP rare oils, admits dead Humanoid or piece-of-one eligibility no more than 10 days after death, requires soul consent, and returns a table-facing species replacement/current Hit Point contract because random species determination, species trait replacement, species choices, and Reincarnate's omitted current Hit Point value remain table/session and character-creation owners.",
       "taskRefs": [
         "L19E-06-L5-RESTORATION-DEATH"
       ],
@@ -8733,7 +8733,7 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
       ],
-      "sourceBoundary": "Battle admits an owned held magic item with shared_charge_pool mechanics, no attunement requirement and destruction kind none. The fixed-cap Pool funds a positive fixed charge cost for an activation bound to that Pool. Settlement spends an available Magic action and the authored charge cost after a valid roll for exactly one immediate self-targeted Hit Point healing effect. Settlement caps healing and preserves the held copy at zero charges.",
+      "sourceBoundary": "Battle admits an owned held magic item with shared_charge_pool mechanics and destruction kind none. An item that requires Attunement its holder lacks offers no activation. The fixed-cap Pool funds a positive fixed charge cost for an activation bound to that Pool. Settlement spends an available Magic action and the authored charge cost after a valid roll for exactly one immediate self-targeted Hit Point healing effect. Settlement caps healing and preserves the held copy at zero charges.",
       "taskRefs": [
         "WAVE51-HELD-CHARGE-ACTIVATION"
       ],
@@ -8754,7 +8754,7 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
       ],
-      "sourceBoundary": "Battle owns the d20-on-1 policy for a held non-attuned physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty.",
+      "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty.",
       "taskRefs": [
         "WAVE53-HELD-LAST-CHARGE-DESTRUCTION"
       ],
@@ -9525,7 +9525,7 @@
         "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-attack-enhancement.ts"
       ],
-      "sourceBoundary": "An owned weapon item names a Weapon, +1, +2, or +3 variant on its base weapon. Character Battle projection admits the variant's nonattuned passive bonus and binds it to that weapon item's attack facts. Every attack made with the item adds the bonus to its attack roll and damage roll, and Magic Weapon refuses the item because it is already a magic weapon. Suppression by Antimagic Field is not modelled.",
+      "sourceBoundary": "An owned weapon item names a Weapon, +1, +2, or +3 variant on its base weapon. Character Battle projection admits the variant's passive bonus and binds it to that weapon item's attack facts; a variant that requires Attunement the wielder lacks is carried as magic that adds nothing. Every attack made with the item adds the bonus to its attack roll and damage roll, and Magic Weapon refuses the item because it is already a magic weapon. Suppression by Antimagic Field is not modelled.",
       "taskRefs": [
         "GH648-WEAPON-BONUS-TEMPLATE"
       ],
@@ -9588,7 +9588,7 @@
         "packages/character-sheet-runtime/src/armor-magic-template.ts",
         "packages/character-sheet-runtime/src/armor-class.ts"
       ],
-      "sourceBoundary": "An owned suit of armor or Shield names an Armor, +1, +2, or +3 or Shield, +1, +2, or +3 variant on its base item. The Character Sheet admits the variant's nonattuned passive bonus and adds it to the Armor Class state while the armor is worn or the trained character holds the Shield; Battle also carries it as the item's magic property. Suppression by Antimagic Field is not modelled.",
+      "sourceBoundary": "An owned suit of armor or Shield names an Armor, +1, +2, or +3 or Shield, +1, +2, or +3 variant on its base item. The Character Sheet admits the variant's passive bonus, unless it requires Attunement the character lacks, and adds it to the Armor Class state while the armor is worn or the trained character holds the Shield; Battle also carries it as the item's magic property. Suppression by Antimagic Field is not modelled.",
       "taskRefs": [
         "GH648-ARMOR-MAGIC-TEMPLATE"
       ],
@@ -51882,7 +51882,7 @@
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/restoration-death-spells.ts"
           ],
-          "sourceBoundary": "Character Sheet/session runtime consumes installed Surface level-5 touch Spell records by typed shape: Greater Restoration's direct remove-condition profile for Charmed/Petrified, Raise Dead's direct dead-creature revive profile, and Reincarnate's direct dead-Humanoid target profile with deferred new-body species replacement. The runtime requires a living caster, a level-5-or-higher ordinary or created Spell Slot spend through the shared Character Sheet Spell Slot owner, a caller-witnessed consumed material component meeting the Surface GP floor, and explicit target/session facts. It mutates only existing sheet state where RAW states the result: condition list, Spell Slot expenditure, and Raise Dead dead-to-1-HP Hit Points. Raise Dead returns explicit deferred mechanics for the unmodeled recovery penalty plus dead-glossary exhaustion/attunement cleanup. Reincarnate spends the slot and consumed 1,000 GP rare oils, admits dead Humanoid or piece-of-one eligibility no more than 10 days after death, requires soul consent, and returns a table-facing species replacement/current Hit Point contract because random species determination, species trait replacement, species choices, and Reincarnate's omitted current Hit Point value remain table/session and character-creation owners.",
+          "sourceBoundary": "Character Sheet/session runtime consumes installed Surface level-5 touch Spell records by typed shape: Greater Restoration's direct remove-condition profile for Charmed/Petrified, Raise Dead's direct dead-creature revive profile, and Reincarnate's direct dead-Humanoid target profile with deferred new-body species replacement. The runtime requires a living caster, a level-5-or-higher ordinary or created Spell Slot spend through the shared Character Sheet Spell Slot owner, a caller-witnessed consumed material component meeting the Surface GP floor, and explicit target/session facts. It mutates only existing sheet state where RAW states the result: condition list, Spell Slot expenditure, and Raise Dead dead-to-1-HP Hit Points. Raise Dead returns explicit deferred mechanics for the unmodeled recovery penalty plus dead-glossary exhaustion cleanup. Reincarnate spends the slot and consumed 1,000 GP rare oils, admits dead Humanoid or piece-of-one eligibility no more than 10 days after death, requires soul consent, and returns a table-facing species replacement/current Hit Point contract because random species determination, species trait replacement, species choices, and Reincarnate's omitted current Hit Point value remain table/session and character-creation owners.",
           "taskRefs": [
             "L19E-06-L5-RESTORATION-DEATH"
           ],
@@ -55650,7 +55650,7 @@
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/restoration-death-spells.ts"
           ],
-          "sourceBoundary": "Character Sheet/session runtime consumes installed Surface level-5 touch Spell records by typed shape: Greater Restoration's direct remove-condition profile for Charmed/Petrified, Raise Dead's direct dead-creature revive profile, and Reincarnate's direct dead-Humanoid target profile with deferred new-body species replacement. The runtime requires a living caster, a level-5-or-higher ordinary or created Spell Slot spend through the shared Character Sheet Spell Slot owner, a caller-witnessed consumed material component meeting the Surface GP floor, and explicit target/session facts. It mutates only existing sheet state where RAW states the result: condition list, Spell Slot expenditure, and Raise Dead dead-to-1-HP Hit Points. Raise Dead returns explicit deferred mechanics for the unmodeled recovery penalty plus dead-glossary exhaustion/attunement cleanup. Reincarnate spends the slot and consumed 1,000 GP rare oils, admits dead Humanoid or piece-of-one eligibility no more than 10 days after death, requires soul consent, and returns a table-facing species replacement/current Hit Point contract because random species determination, species trait replacement, species choices, and Reincarnate's omitted current Hit Point value remain table/session and character-creation owners.",
+          "sourceBoundary": "Character Sheet/session runtime consumes installed Surface level-5 touch Spell records by typed shape: Greater Restoration's direct remove-condition profile for Charmed/Petrified, Raise Dead's direct dead-creature revive profile, and Reincarnate's direct dead-Humanoid target profile with deferred new-body species replacement. The runtime requires a living caster, a level-5-or-higher ordinary or created Spell Slot spend through the shared Character Sheet Spell Slot owner, a caller-witnessed consumed material component meeting the Surface GP floor, and explicit target/session facts. It mutates only existing sheet state where RAW states the result: condition list, Spell Slot expenditure, and Raise Dead dead-to-1-HP Hit Points. Raise Dead returns explicit deferred mechanics for the unmodeled recovery penalty plus dead-glossary exhaustion cleanup. Reincarnate spends the slot and consumed 1,000 GP rare oils, admits dead Humanoid or piece-of-one eligibility no more than 10 days after death, requires soul consent, and returns a table-facing species replacement/current Hit Point contract because random species determination, species trait replacement, species choices, and Reincarnate's omitted current Hit Point value remain table/session and character-creation owners.",
           "taskRefs": [
             "L19E-06-L5-RESTORATION-DEATH"
           ],
@@ -55749,7 +55749,7 @@
           "runtimeOwners": [
             "packages/character-sheet-runtime/src/restoration-death-spells.ts"
           ],
-          "sourceBoundary": "Character Sheet/session runtime consumes installed Surface level-5 touch Spell records by typed shape: Greater Restoration's direct remove-condition profile for Charmed/Petrified, Raise Dead's direct dead-creature revive profile, and Reincarnate's direct dead-Humanoid target profile with deferred new-body species replacement. The runtime requires a living caster, a level-5-or-higher ordinary or created Spell Slot spend through the shared Character Sheet Spell Slot owner, a caller-witnessed consumed material component meeting the Surface GP floor, and explicit target/session facts. It mutates only existing sheet state where RAW states the result: condition list, Spell Slot expenditure, and Raise Dead dead-to-1-HP Hit Points. Raise Dead returns explicit deferred mechanics for the unmodeled recovery penalty plus dead-glossary exhaustion/attunement cleanup. Reincarnate spends the slot and consumed 1,000 GP rare oils, admits dead Humanoid or piece-of-one eligibility no more than 10 days after death, requires soul consent, and returns a table-facing species replacement/current Hit Point contract because random species determination, species trait replacement, species choices, and Reincarnate's omitted current Hit Point value remain table/session and character-creation owners.",
+          "sourceBoundary": "Character Sheet/session runtime consumes installed Surface level-5 touch Spell records by typed shape: Greater Restoration's direct remove-condition profile for Charmed/Petrified, Raise Dead's direct dead-creature revive profile, and Reincarnate's direct dead-Humanoid target profile with deferred new-body species replacement. The runtime requires a living caster, a level-5-or-higher ordinary or created Spell Slot spend through the shared Character Sheet Spell Slot owner, a caller-witnessed consumed material component meeting the Surface GP floor, and explicit target/session facts. It mutates only existing sheet state where RAW states the result: condition list, Spell Slot expenditure, and Raise Dead dead-to-1-HP Hit Points. Raise Dead returns explicit deferred mechanics for the unmodeled recovery penalty plus dead-glossary exhaustion cleanup. Reincarnate spends the slot and consumed 1,000 GP rare oils, admits dead Humanoid or piece-of-one eligibility no more than 10 days after death, requires soul consent, and returns a table-facing species replacement/current Hit Point contract because random species determination, species trait replacement, species choices, and Reincarnate's omitted current Hit Point value remain table/session and character-creation owners.",
           "taskRefs": [
             "L19E-06-L5-RESTORATION-DEATH"
           ],
@@ -62428,7 +62428,7 @@
             "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-attack-enhancement.ts"
           ],
-          "sourceBoundary": "An owned weapon item names a Weapon, +1, +2, or +3 variant on its base weapon. Character Battle projection admits the variant's nonattuned passive bonus and binds it to that weapon item's attack facts. Every attack made with the item adds the bonus to its attack roll and damage roll, and Magic Weapon refuses the item because it is already a magic weapon. Suppression by Antimagic Field is not modelled.",
+          "sourceBoundary": "An owned weapon item names a Weapon, +1, +2, or +3 variant on its base weapon. Character Battle projection admits the variant's passive bonus and binds it to that weapon item's attack facts; a variant that requires Attunement the wielder lacks is carried as magic that adds nothing. Every attack made with the item adds the bonus to its attack roll and damage roll, and Magic Weapon refuses the item because it is already a magic weapon. Suppression by Antimagic Field is not modelled.",
           "taskRefs": [
             "GH648-WEAPON-BONUS-TEMPLATE"
           ],
@@ -62539,7 +62539,7 @@
             "packages/character-sheet-runtime/src/armor-magic-template.ts",
             "packages/character-sheet-runtime/src/armor-class.ts"
           ],
-          "sourceBoundary": "An owned suit of armor or Shield names an Armor, +1, +2, or +3 or Shield, +1, +2, or +3 variant on its base item. The Character Sheet admits the variant's nonattuned passive bonus and adds it to the Armor Class state while the armor is worn or the trained character holds the Shield; Battle also carries it as the item's magic property. Suppression by Antimagic Field is not modelled.",
+          "sourceBoundary": "An owned suit of armor or Shield names an Armor, +1, +2, or +3 or Shield, +1, +2, or +3 variant on its base item. The Character Sheet admits the variant's passive bonus, unless it requires Attunement the character lacks, and adds it to the Armor Class state while the armor is worn or the trained character holds the Shield; Battle also carries it as the item's magic property. Suppression by Antimagic Field is not modelled.",
           "taskRefs": [
             "GH648-ARMOR-MAGIC-TEMPLATE"
           ],
@@ -62594,7 +62594,7 @@
             "packages/character-sheet-runtime/src/armor-magic-template.ts",
             "packages/character-sheet-runtime/src/armor-class.ts"
           ],
-          "sourceBoundary": "An owned suit of armor or Shield names an Armor, +1, +2, or +3 or Shield, +1, +2, or +3 variant on its base item. The Character Sheet admits the variant's nonattuned passive bonus and adds it to the Armor Class state while the armor is worn or the trained character holds the Shield; Battle also carries it as the item's magic property. Suppression by Antimagic Field is not modelled.",
+          "sourceBoundary": "An owned suit of armor or Shield names an Armor, +1, +2, or +3 or Shield, +1, +2, or +3 variant on its base item. The Character Sheet admits the variant's passive bonus, unless it requires Attunement the character lacks, and adds it to the Armor Class state while the armor is worn or the trained character holds the Shield; Battle also carries it as the item's magic property. Suppression by Antimagic Field is not modelled.",
           "taskRefs": [
             "GH648-ARMOR-MAGIC-TEMPLATE"
           ],

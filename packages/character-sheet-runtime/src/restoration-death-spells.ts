@@ -35,7 +35,7 @@ const GREATER_RESTORATION_CONDITIONS = [
 const REINCARNATE_DEFERRED_MECHANICS = [
   "reincarnate_species_replacement_owner",
   "reincarnate_current_hit_points_owner",
-  "dead_glossary_exhaustion_and_attunement_return_cleanup",
+  "dead_glossary_exhaustion_return_cleanup",
 ] as const;
 
 export type CharacterSheetRestorationDeathMaterialComponentSpend = {
@@ -297,7 +297,7 @@ export function castRaiseDeadOnSheet<History extends SheetBuildHistory>(
     castLevel: prepared.success.castLevel,
     deferredMechanics: [
       "raise_dead_d20_test_penalty",
-      "dead_glossary_exhaustion_and_attunement_return_cleanup",
+      "dead_glossary_exhaustion_return_cleanup",
     ],
   });
 }

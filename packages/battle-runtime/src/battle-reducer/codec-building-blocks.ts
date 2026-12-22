@@ -56,7 +56,7 @@ import { StatBlockAttackDamageComponentRef } from "../stat-block-attack-damage-s
 import { selectedStatBlockAttackDamageHasCanonicalComponentRefs } from "../statblock-attack-damage-support.ts";
 import { ammunitionMagicBelongsToWeapon } from "../ammunition-stock.ts";
 import {
-  CharacterWeaponMagicSchema,
+  WeaponBonusTemplateMagicSchema,
   WeaponExecutionFactsSchema,
   CharacterWeaponAttackExecutionWeaponSchema,
 } from "../character-weapon-execution-schema.ts";
@@ -277,7 +277,7 @@ const MechanicalAttackDamageAbilityModifierChoiceSchema = Schema.Struct(
 const WeaponAttackAdmissionFields = {
   weaponDelivery: Schema.optionalKey(AdmittedThrownWeaponDeliverySchema),
   meleeGripDamage: Schema.optionalKey(AdmittedVersatileMeleeDamageSchema),
-  ammunitionMagic: Schema.optionalKey(CharacterWeaponMagicSchema),
+  ammunitionMagic: Schema.optionalKey(WeaponBonusTemplateMagicSchema),
 };
 const WeaponAttackAdmissionFilter = Schema.makeFilter(
   (

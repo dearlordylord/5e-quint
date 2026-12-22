@@ -21,6 +21,11 @@ import {
   DawnOccurrenceIdSchema,
   type DawnOccurrenceId,
 } from "./character-build-value-schemas.ts";
+import {
+  characterBuildAttunementIssueMessage,
+  equipmentIsAttunedToItem,
+  type CharacterBuildAttunementIssue,
+} from "./character-build-attunement.ts";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import {
   characterBuildArmorTraining,
@@ -147,7 +152,8 @@ type OwnedItemInstanceIssue =
 
 export type CharacterBuildEquipmentIssue =
   | CharacterBuildEquipmentLoadoutIssue
-  | OwnedItemInstanceIssue;
+  | OwnedItemInstanceIssue
+  | CharacterBuildAttunementIssue;
 
 export function ownedItemInstanceIssues(
   owned: RetainedCharacterEquipment["owned"],
@@ -268,6 +274,10 @@ export function ownedConsumableHealingDefinition(unit: UnitRecord):
   return { definitionId: unit.id, mechanics: unit.mechanics };
 }
 
+/**
+ * The charge pool Battle and the Character Sheet run. An item that requires
+ * Attunement has one too; only an attuned holder can use its activations.
+ */
 export function ownedItemChargePoolDefinition(unit: UnitRecord):
   | {
       readonly definitionId: UnitRecord["id"];
@@ -281,7 +291,6 @@ export function ownedItemChargePoolDefinition(unit: UnitRecord):
   if (
     unit.kind !== "magic_item" ||
     !("mechanics" in unit) ||
-    unit.requiresAttunement ||
     unit.mechanics.family !== "shared_charge_pool"
   )
     return undefined;
@@ -299,6 +308,30 @@ export function ownedItemChargePoolDefinition(unit: UnitRecord):
     ...definition,
     lastChargeDestruction: HELD_ITEM_LAST_CHARGE_DESTRUCTION,
   };
+}
+
+/**
+ * The charge pool an owned item brings into its holder's hand, marked when the
+ * item requires Attunement the holder lacks.
+ */
+export function ownedItemChargePoolInHand(input: {
+  readonly unit: UnitRecord;
+  readonly instanceId: OwnedItemInstanceId;
+  readonly equipment: Pick<RetainedCharacterEquipment, "attunements">;
+}) {
+  const { unit, instanceId, equipment } = input;
+  const definition = ownedItemChargePoolDefinition(unit);
+  if (definition === undefined) return undefined;
+  const attuned = equipmentIsAttunedToItem(equipment, {
+    kind: "itemInstance",
+    instanceId,
+  });
+  return unit.kind === "magic_item" &&
+    "requiresAttunement" in unit &&
+    unit.requiresAttunement &&
+    !attuned
+    ? { ...definition, unattuned: true as const }
+    : definition;
 }
 
 const DAWN_OCCURRENCE_ORIGINS = ["localDawn", "gmSubstitute"] as const;
@@ -652,7 +685,11 @@ export function characterBuildEquipmentIssueMessage(
       { tag: "armorTrainingUnavailable" },
       (matched) => matched.message,
     ),
-    Match.orElse(equipmentMagicVariantIssueMessage),
+    Match.orElse((matched) =>
+      "itemId" in matched
+        ? equipmentMagicVariantIssueMessage(matched)
+        : characterBuildAttunementIssueMessage(matched),
+    ),
   );
 }
 

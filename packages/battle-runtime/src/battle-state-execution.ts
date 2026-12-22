@@ -3,7 +3,7 @@ import type { HeldConsumableHealing } from "./held-consumable-healing.ts";
 import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
 import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
 import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
-import type { CharacterWeaponMagic } from "./character-weapon-execution-schema.ts";
+import type { WeaponBonusTemplateMagic } from "./character-weapon-execution-schema.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 import type { AttackPresentationJoinIssue } from "./attack-presentation-contract.ts";
@@ -5268,7 +5268,7 @@ export type BattleAmmunitionKind =
 export type BattleAmmunitionStock = {
   readonly ammunition: BattleAmmunitionKind;
   /** Omission means nonmagical ammunition. */
-  readonly magic?: CharacterWeaponMagic;
+  readonly magic?: WeaponBonusTemplateMagic;
   readonly remaining: ResourceCount;
 };
 

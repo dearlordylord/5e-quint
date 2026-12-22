@@ -115,6 +115,17 @@ export const OwnedItemInstanceSchema = Schema.Struct({
   ),
 });
 
+export const CharacterItemAttunementSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("itemInstance"),
+    instanceId: OwnedItemInstanceIdSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("catalogItem"),
+    itemId: anyEquipmentItemId,
+  }),
+]);
+
 export const RetainedCharacterEquipmentSchema = Schema.Struct({
   owned: Schema.Array(
     Schema.Union([
@@ -161,4 +172,8 @@ export const RetainedCharacterEquipmentSchema = Schema.Struct({
       Schema.Struct({ itemId: characterEquipmentItemIdSchema("off") }),
     ),
   }),
+  /** The owned items the character is attuned to. Omission means none. */
+  attunements: Schema.optionalKey(
+    Schema.NonEmptyArray(CharacterItemAttunementSchema),
+  ),
 });

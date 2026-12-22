@@ -76,7 +76,10 @@ import type {
   RolledHitDieResultAboveHitDie,
 } from "./character-progression-types.ts";
 
-import type { CharacterDevelopment } from "./character-development-types.ts";
+import type {
+  CharacterDevelopment,
+  RetainedCharacterEquipment,
+} from "./character-development-types.ts";
 
 export { SUPPORTED_ABILITY_SCORE_METHODS, abilityScoreAssignment };
 export type { SupportedAbilityScoreMethod };
@@ -1777,6 +1780,8 @@ export type CharacterBuildEquipment = {
   readonly startingEquipmentCurrencyRemainderCp: CopperPieceAmount;
   readonly owned: readonly CharacterBuildOwnedEquipmentItem[];
   readonly loadout: CharacterBuildLoadout;
+  /** The owned magic items the character is attuned to. Omission means none. */
+  readonly attunements?: NonNullable<RetainedCharacterEquipment["attunements"]>;
 };
 
 export type CharacterBuildClassFeatureLanguage =

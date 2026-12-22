@@ -1396,3 +1396,24 @@ don't say whether they add up or the higher one counts. `equipment.md`,
 [Attack options](packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts) ·
 [Ammunition](packages/battle-runtime/src/battle-ammunition.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/weapon-bonus-template-core.qnt).
+
+## A112: One magic item on two kinds of base item counts as two copies of it
+
+**Assumption:** A character attuned to a magic item can't also be attuned to
+the same item on another base item: a Defender Longsword and a Defender
+Greatsword are two copies of Defender. The variants of one magic item that the
+rules list separately (Weapon, +1 and Weapon, +2) are different items here,
+though none of those requires Attunement. When a character holds two copies
+and is attuned to one, the attuned copy is the one in the main hand, then the
+one in the off hand, then a spare.
+
+**Rules basis / gap:** `.references/srd-5.2.1/equipment.md`, "No More Than
+Three Items": "you can't attune to more than one copy of an item. For
+example, you can't attune to more than one _Ring of Protection_ at a time."
+The rules don't say whether a different base weapon makes a different item;
+the magic item is one entry in `magic-items.md`, so its copies share its name.
+Which of two equal copies is attuned has no rule: the character owns them as a
+quantity, and the attuned one is the one in use.
+
+[Attunement](packages/character-creation-runtime/src/character-build-attunement.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/attunement-core.qnt).

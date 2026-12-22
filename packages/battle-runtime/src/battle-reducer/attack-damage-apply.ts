@@ -1566,13 +1566,14 @@ function weaponBonusInEffect(
 /**
  * The bonus a magic weapon's template adds to its attack and damage rolls
  * now. SRD 5.2.1 magic-items.md "Weapon, +1, +2, or +3": "You have a bonus to
- * attack rolls and damage rolls made with this magic weapon." Nothing
- * suppresses it yet; Antimagic Field's suppression of magic items would.
+ * attack rolls and damage rolls made with this magic weapon." A weapon whose
+ * wielder lacks the Attunement it requires adds nothing. Nothing suppresses
+ * the bonus yet; Antimagic Field's suppression of magic items would.
  */
 export function weaponMagicBonusInEffect(
   weapon: CharacterWeaponAttackExecutionWeapon,
 ): WeaponAttackDamageEnhancementBonus | null {
-  return weapon.magic?.bonus ?? null;
+  return weapon.magic?.kind === "bonusTemplate" ? weapon.magic.bonus : null;
 }
 
 function enhancedWeaponAlternateAbilityChoices(

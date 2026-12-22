@@ -42,7 +42,7 @@ import {
   characterBuildFeatureUnitIds,
   characterBuildHitPoints,
   characterBuildProficiencies,
-  ownedItemChargePoolDefinition,
+  ownedItemChargePoolInHand,
   ownedConsumableHealingDefinition,
   ownedConsumableIsIntact,
   characterBuildSorcererFontOfMagicFacts,
@@ -396,7 +396,11 @@ function heldItemExecutionInitFromBuild(
       );
     return Result.succeed({ heldConsumableHealing: consumable });
   }
-  const admitted = ownedItemChargePoolDefinition(definition.value);
+  const admitted = ownedItemChargePoolInHand({
+    unit: definition.value,
+    instanceId: held.instanceId,
+    equipment: input.build.equipment,
+  });
   if (
     admitted === undefined ||
     owned.remaining > admitted.mechanics.pool.cap.uses

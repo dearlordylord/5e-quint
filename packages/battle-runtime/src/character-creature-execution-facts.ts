@@ -7,7 +7,7 @@ import type {
 import type { UnitId } from "@dnd/shared/game-facts";
 import type {
   ArmorMagic,
-  ArmorClassBonusTemplateMagic,
+  ArmorClassMagic,
 } from "@dnd/shared-algebras/armor-magic-algebra";
 import type {
   Ability,
@@ -46,7 +46,7 @@ export type CharacterBattleLoadoutRef = {
     readonly itemId: BattleObjectId;
     readonly unitId: UnitId;
     /** The Shield's magic. Omission means a nonmagical Shield. */
-    readonly magic?: ArmorClassBonusTemplateMagic;
+    readonly magic?: ArmorClassMagic;
   };
   readonly weapon?: {
     readonly itemId: BattleObjectId;

@@ -1,6 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 import {
-  ownedItemChargePoolDefinition,
+  equipmentWithoutAttunement,
+  ownedItemChargePoolInHand,
   ownedConsumableHealingDefinition,
   ownedConsumableIsIntact,
   validateRetainedCharacterEquipment,
@@ -47,6 +48,7 @@ import {
   characterSheetSpellSlotSourceState,
   characterSheetSpellSlots,
   characterSheetHitPoints,
+  characterSheetWithoutAttunementsIfDead,
   isCharacterSheetPointPoolResourceUnitId,
   isCharacterSheetUseCountResourceUnitId,
   replaceCharacterSheetSpellSlotSourceState,
@@ -374,7 +376,7 @@ export function settleCharacterSheetFromBattle<
   });
   if (Result.isFailure(settledHolding)) return settledHolding;
   return settleCompanionFromBattle({
-    sheet: settledHolding.success,
+    sheet: characterSheetWithoutAttunementsIfDead(settledHolding.success),
     state,
     ownerCombatantId: combatant.combatantId,
     unitLibrary: input.unitLibrary,
@@ -435,8 +437,7 @@ function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
     removed || battleObjectIsOnGround(state, combatant.combatantId, objectId);
   const { heldItem: _held, ...withoutHeld } = equipment.loadout;
   const updated = {
-    ...equipment,
-    owned: settledOwnedItems(equipment.owned, copy, disposition),
+    ...settledOwnedEquipment(equipment, copy, disposition),
     loadout: clearHand ? withoutHeld : equipment.loadout,
   };
   const checked = validateRetainedCharacterEquipment({
@@ -489,19 +490,28 @@ function heldItemLeavesInventory({
   return kind === "destroyed" || kind === "consumed";
 }
 
-function settledOwnedItems(
-  owned: CharacterBuildEquipment["owned"],
+/** The owned items after the battle; an item that is gone takes its Attunement along. */
+function settledOwnedEquipment(
+  equipment: CharacterBuildEquipment,
   copy: HeldItemSettlement["copy"],
   disposition: HeldItemSettlement["disposition"],
-): CharacterBuildEquipment["owned"] {
+): CharacterBuildEquipment {
+  const { owned } = equipment;
   return Match.value(disposition).pipe(
-    Match.whenOr({ kind: "destroyed" }, { kind: "consumed" }, () =>
-      owned.filter((item) => item !== copy),
-    ),
-    Match.when({ kind: "intact" }, () => owned),
-    Match.when({ kind: "live" }, ({ remaining }) =>
-      owned.map((item) => (item === copy ? { ...copy, remaining } : item)),
-    ),
+    Match.whenOr({ kind: "destroyed" }, { kind: "consumed" }, () => ({
+      ...equipmentWithoutAttunement(equipment, {
+        kind: "itemInstance",
+        instanceId: copy.instanceId,
+      }),
+      owned: owned.filter((item) => item !== copy),
+    })),
+    Match.when({ kind: "intact" }, () => equipment),
+    Match.when({ kind: "live" }, ({ remaining }) => ({
+      ...equipment,
+      owned: owned.map((item) =>
+        item === copy ? { ...copy, remaining } : item,
+      ),
+    })),
     Match.exhaustive,
   );
 }
@@ -551,6 +561,7 @@ export function validateCharacterBattleHeldItem(input: {
   const disposition = heldItemDispositionFromOpeningCopy(
     copy,
     origin,
+    equipment,
     unitLibrary,
   );
   return disposition === undefined
@@ -561,6 +572,7 @@ export function validateCharacterBattleHeldItem(input: {
 function heldItemDispositionFromOpeningCopy(
   copy: HeldItemSettlement["copy"],
   origin: CharacterBattleCreatureState["origin"],
+  equipment: CharacterBuildEquipment,
   unitLibrary: UnitCatalog,
 ): HeldItemSettlement["disposition"] | undefined {
   const { heldItemChargePool, heldConsumableHealing } = origin;
@@ -569,6 +581,7 @@ function heldItemDispositionFromOpeningCopy(
       heldChargePoolSettlesFromOpeningCopy(
         copy,
         heldItemChargePool,
+        equipment,
         unitLibrary,
       )
       ? heldItemChargePool.disposition
@@ -593,12 +606,16 @@ function heldChargePoolSettlesFromOpeningCopy(
   pool: NonNullable<
     CharacterBattleCreatureState["origin"]["heldItemChargePool"]
   >,
+  equipment: CharacterBuildEquipment,
   unitLibrary: UnitCatalog,
 ): boolean {
   const admitted = Option.getOrUndefined(
-    Option.map(
-      unitLibrary.getUnit(copy.definitionId),
-      ownedItemChargePoolDefinition,
+    Option.map(unitLibrary.getUnit(copy.definitionId), (unit) =>
+      ownedItemChargePoolInHand({
+        unit,
+        instanceId: copy.instanceId,
+        equipment,
+      }),
     ),
   );
   const { disposition, ...binding } = pool;

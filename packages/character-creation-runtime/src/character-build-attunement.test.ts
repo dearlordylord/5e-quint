@@ -1,0 +1,395 @@
+// KERNEL-COVERAGE: parity-witness SHEET.ITEM.ATTUNEMENT
+import { unitId } from "@dnd/shared/game-facts";
+import { OwnedItemInstanceIdSchema } from "@dnd/shared/types";
+import { Result, Schema } from "effect";
+import { describe, expect, test } from "vitest";
+
+import {
+  attunedWeapon,
+  offHandWeaponItemId,
+  ownedWeapon,
+  plusOneWeaponTemplate,
+  unitCatalogWith,
+  weaponItemId,
+} from "./attunement-items.test-support.ts";
+import {
+  characterBuildAttunementIssueMessage,
+  characterBuildAttunementIssues,
+  characterBuildCastsSpells,
+  equipmentIsAttunedToItem,
+  equipmentWithAttunements,
+  equipmentWithoutAttunement,
+  loadoutItemIsAttuned,
+  spareWeaponIsAttuned,
+  type CharacterItemAttunement,
+} from "./character-build-attunement.ts";
+import { ownedItemChargePoolInHand } from "./character-build-equipment.ts";
+import type { RetainedCharacterEquipment } from "./character-development-types.ts";
+import {
+  decodeStoredCharacterBuild,
+  restoreCharacterBuild,
+  retainCharacterBuild,
+} from "./index.ts";
+import { ownedChargedItemFixture } from "./owned-charged-item.test-support.ts";
+import { buildFor, unitLibrary } from "./repeated-feat-grants.test-support.ts";
+
+const requiresAttunement = { requiresAttunement: true } as const;
+const {
+  unitCatalog: chargedCatalog,
+  first,
+  second,
+} = ownedChargedItemFixture(unitLibrary, { attunement: requiresAttunement });
+const catalog = unitCatalogWith(chargedCatalog, [
+  plusOneWeaponTemplate("synthetic_attuned_blade", requiresAttunement),
+  plusOneWeaponTemplate("synthetic_other_blade", requiresAttunement),
+  plusOneWeaponTemplate("synthetic_third_blade", requiresAttunement),
+  plusOneWeaponTemplate("synthetic_wizard_blade", {
+    ...requiresAttunement,
+    attunementRestriction: { kind: "class_list", classes: ["wizard"] },
+  }),
+  plusOneWeaponTemplate("synthetic_caster_blade", {
+    ...requiresAttunement,
+    attunementRestriction: { kind: "spellcaster" },
+  }),
+]);
+
+const copyId = Schema.decodeUnknownSync(OwnedItemInstanceIdSchema);
+const instance = (
+  instanceId: string,
+): Extract<CharacterItemAttunement, { kind: "itemInstance" }> => ({
+  kind: "itemInstance",
+  instanceId: copyId(instanceId),
+});
+const blade = (variantId: string, baseUnitId = "weapon_longsword") =>
+  weaponItemId(baseUnitId, variantId);
+
+/** The fighter's or wizard's build with these items owned and attuned. */
+function attunedStored(
+  name: "fighter" | "wizard",
+  owned: readonly unknown[],
+  attunements: readonly CharacterItemAttunement[],
+) {
+  const stored = Result.getOrThrow(
+    retainCharacterBuild({ build: buildFor(name, 1), unitLibrary }),
+  );
+  return {
+    ...stored,
+    equipment: {
+      ...stored.equipment,
+      owned: [...stored.equipment.owned, ...owned],
+      attunements,
+    },
+  };
+}
+
+function restored(...input: Parameters<typeof attunedStored>) {
+  return restoreCharacterBuild({
+    retained: Result.getOrThrow(
+      decodeStoredCharacterBuild(attunedStored(...input)),
+    ),
+    unitLibrary: catalog,
+  });
+}
+
+function causesOf(...input: Parameters<typeof attunedStored>) {
+  const result = restored(...input);
+  if (
+    Result.isSuccess(result) ||
+    result.failure.tag !== "invalidRetainedEquipment"
+  )
+    throw new Error("Expected refused equipment.");
+  return result.failure.causes;
+}
+
+describe("which items a character can be attuned to", () => {
+  test("three different items that require Attunement, kept through a save", () => {
+    const owned = [
+      first,
+      ownedWeapon(blade("synthetic_attuned_blade")),
+      ownedWeapon(blade("synthetic_other_blade")),
+    ];
+    const attunements = [
+      instance(first.instanceId),
+      attunedWeapon(blade("synthetic_attuned_blade")),
+      attunedWeapon(blade("synthetic_other_blade")),
+    ];
+    const build = Result.getOrThrow(restored("fighter", owned, attunements));
+    expect(build.equipment.attunements).toEqual(attunements);
+    expect(
+      Result.getOrThrow(retainCharacterBuild({ build, unitLibrary: catalog })),
+    ).toEqual(attunedStored("fighter", owned, attunements));
+  });
+
+  test("a fourth item is one too many", () => {
+    const blades = [
+      "synthetic_attuned_blade",
+      "synthetic_other_blade",
+      "synthetic_third_blade",
+    ].map((variantId) => blade(variantId));
+    expect(
+      causesOf(
+        "fighter",
+        [first, ...blades.map((itemId) => ownedWeapon(itemId))],
+        [instance(first.instanceId), ...blades.map(attunedWeapon)],
+      ),
+    ).toEqual([{ tag: "attunedItemLimitExceeded", attuned: 4 }]);
+  });
+
+  test("a second copy of one item is refused, whichever way it is owned", () => {
+    expect(
+      causesOf(
+        "fighter",
+        [first, second],
+        [instance(first.instanceId), instance(second.instanceId)],
+      ),
+    ).toEqual([
+      { tag: "attunedItemCopyRepeated", item: instance(second.instanceId) },
+    ]);
+    const longsword = attunedWeapon(blade("synthetic_attuned_blade"));
+    expect(
+      causesOf(
+        "fighter",
+        [ownedWeapon(longsword.itemId, 2)],
+        [longsword, longsword],
+      ),
+    ).toEqual([{ tag: "attunedItemCopyRepeated", item: longsword }]);
+  });
+
+  test("one magic item on two base weapons counts as two copies of it", () => {
+    const longsword = blade("synthetic_attuned_blade");
+    const dagger = blade("synthetic_attuned_blade", "weapon_dagger");
+    expect(
+      causesOf(
+        "fighter",
+        [ownedWeapon(longsword), ownedWeapon(dagger)],
+        [attunedWeapon(longsword), attunedWeapon(dagger)],
+      ),
+    ).toEqual([
+      { tag: "attunedItemCopyRepeated", item: attunedWeapon(dagger) },
+    ]);
+  });
+
+  test("an item must be owned and ask for Attunement", () => {
+    const unowned = blade("synthetic_attuned_blade");
+    const plain = blade("magic_item_weapon_plus_1");
+    const mundane = weaponItemId("weapon_dagger");
+    const potion = {
+      kind: "itemInstance",
+      instanceId: "potion:one",
+      definitionId: "potion_of_healing",
+      remaining: 1,
+    };
+    expect(
+      causesOf(
+        "fighter",
+        [ownedWeapon(plain), ownedWeapon(mundane), potion],
+        [instance("copy:absent"), attunedWeapon(unowned)],
+      ),
+    ).toEqual([
+      { tag: "attunedItemNotOwned", item: instance("copy:absent") },
+      { tag: "attunedItemNotOwned", item: attunedWeapon(unowned) },
+    ]);
+    const attuned = [
+      attunedWeapon(plain),
+      attunedWeapon(mundane),
+      instance(potion.instanceId),
+    ];
+    expect(
+      causesOf(
+        "fighter",
+        [ownedWeapon(plain), ownedWeapon(mundane), potion],
+        attuned,
+      ),
+    ).toEqual(
+      attuned.map((item) => ({ tag: "attunedItemRequiresNoAttunement", item })),
+    );
+  });
+
+  test("a class or spellcaster prerequisite must be met", () => {
+    const owned = [
+      ownedWeapon(blade("synthetic_wizard_blade")),
+      ownedWeapon(blade("synthetic_caster_blade")),
+    ];
+    const attuned = [
+      attunedWeapon(blade("synthetic_wizard_blade")),
+      attunedWeapon(blade("synthetic_caster_blade")),
+    ];
+    expect(Result.isSuccess(restored("wizard", owned, attuned))).toBe(true);
+    expect(
+      causesOf("fighter", owned, attuned).map((cause) =>
+        "restriction" in cause ? [cause.tag, cause.restriction] : cause,
+      ),
+    ).toEqual([
+      [
+        "attunementPrerequisiteUnmet",
+        { kind: "class_list", classes: ["wizard"] },
+      ],
+      ["attunementPrerequisiteUnmet", { kind: "spellcaster" }],
+    ]);
+  });
+
+  test("a species trait's spells make a character a spellcaster", () => {
+    const fighter = buildFor("fighter", 1);
+    const casts = (build: typeof fighter) =>
+      Result.getOrThrow(characterBuildCastsSpells({ build, unitLibrary }));
+    expect(casts(fighter)).toBe(false);
+    expect(
+      casts({
+        ...fighter,
+        species: unitId("species_gnome"),
+        speciesChoiceFacts: {
+          speciesLineage: {
+            kind: "speciesLineage",
+            lineageId: "forest_gnome",
+            spellcastingAbility: "int",
+          },
+        },
+      }),
+    ).toBe(true);
+  });
+
+  test("each refusal has a message", () => {
+    const item = instance("copy:one");
+    expect(
+      (
+        [
+          { tag: "attunedItemNotOwned", item },
+          { tag: "attunedItemRequiresNoAttunement", item },
+          { tag: "attunedItemCopyRepeated", item },
+          {
+            tag: "attunementPrerequisiteUnmet",
+            item,
+            restriction: { kind: "spellcaster" },
+          },
+          {
+            tag: "attunementPrerequisiteUnmet",
+            item: attunedWeapon(weaponItemId("weapon_dagger")),
+            restriction: { kind: "class_list", classes: ["bard", "wizard"] },
+          },
+          { tag: "attunedItemLimitExceeded", attuned: 4 },
+        ] as const
+      ).map(characterBuildAttunementIssueMessage),
+    ).toEqual([
+      "Attuned item copy:one is not owned.",
+      "Item copy:one doesn't require Attunement.",
+      "Item copy:one is another copy of an item the character is attuned to.",
+      "Attunement to copy:one requires a spellcaster.",
+      "Attunement to main:weapon_dagger requires one of these classes: bard, wizard.",
+      "A character can be attuned to 3 magic items at most, not 4.",
+    ]);
+  });
+});
+
+describe("which copy of an item is the attuned one", () => {
+  const itemId = blade("synthetic_attuned_blade");
+  const offHand = offHandWeaponItemId(
+    "weapon_longsword",
+    "synthetic_attuned_blade",
+  );
+  const plain = weaponItemId("weapon_dagger");
+  const equipment = (
+    loadout: RetainedCharacterEquipment["loadout"],
+    attunements: RetainedCharacterEquipment["attunements"] = [
+      attunedWeapon(itemId),
+    ],
+  ) => ({ loadout, attunements });
+  const weapon = { itemId, grip: "one_handed" } as const;
+
+  test("the main hand's, then the off hand's, then the first spare", () => {
+    const both = equipment({ weapon, offHandWeapon: { itemId: offHand } });
+    expect(loadoutItemIsAttuned(both, "weapon")).toBe(true);
+    expect(loadoutItemIsAttuned(both, "offHandWeapon")).toBe(false);
+    expect(spareWeaponIsAttuned(both, itemId)).toBe(false);
+
+    const offHandOnly = equipment({
+      weapon: { itemId: plain, grip: "one_handed" },
+      offHandWeapon: { itemId: offHand },
+    });
+    expect(loadoutItemIsAttuned(offHandOnly, "weapon")).toBe(false);
+    expect(loadoutItemIsAttuned(offHandOnly, "offHandWeapon")).toBe(true);
+    expect(spareWeaponIsAttuned(offHandOnly, itemId)).toBe(false);
+
+    const unheld = equipment({});
+    expect(loadoutItemIsAttuned(unheld, "weapon")).toBe(false);
+    expect(loadoutItemIsAttuned(unheld, "offHandWeapon")).toBe(false);
+    expect(loadoutItemIsAttuned(unheld, "armor")).toBe(false);
+    expect(loadoutItemIsAttuned(unheld, "shield")).toBe(false);
+    expect(spareWeaponIsAttuned(unheld, itemId)).toBe(true);
+    expect(spareWeaponIsAttuned(unheld, plain)).toBe(false);
+  });
+
+  test("ending one Attunement leaves the others", () => {
+    const equipped = {
+      owned: [],
+      loadout: {},
+      attunements: [attunedWeapon(itemId), instance("copy:one")],
+    } as const;
+    // The same stock, named for the other hand.
+    const ended = equipmentWithoutAttunement(equipped, attunedWeapon(offHand));
+    expect(ended).toEqual({
+      owned: [],
+      loadout: {},
+      attunements: [instance("copy:one")],
+    });
+    expect(equipmentIsAttunedToItem(ended, attunedWeapon(itemId))).toBe(false);
+    expect(equipmentWithoutAttunement(ended, instance("copy:one"))).toEqual({
+      owned: [],
+      loadout: {},
+    });
+    expect(equipmentWithAttunements(equipped, [])).toEqual({
+      owned: [],
+      loadout: {},
+    });
+  });
+});
+
+describe("the charge pool an owned item brings into its holder's hand", () => {
+  const { instanceId } = instance(first.instanceId);
+  const definition = catalog.requireUnit(first.definitionId);
+
+  test("is marked while the holder lacks the Attunement it requires", () => {
+    expect(
+      ownedItemChargePoolInHand({
+        unit: definition,
+        instanceId,
+        equipment: { attunements: [instance(second.instanceId)] },
+      }),
+    ).toMatchObject({ definitionId: definition.id, unattuned: true });
+    expect(
+      ownedItemChargePoolInHand({
+        unit: definition,
+        instanceId,
+        equipment: { attunements: [instance(first.instanceId)] },
+      }),
+    ).not.toHaveProperty("unattuned");
+  });
+
+  test("needs no Attunement when the item asks for none", () => {
+    const { unitCatalog } = ownedChargedItemFixture(unitLibrary);
+    expect(
+      ownedItemChargePoolInHand({
+        unit: unitCatalog.requireUnit(first.definitionId),
+        instanceId,
+        equipment: {},
+      }),
+    ).not.toHaveProperty("unattuned");
+    expect(
+      ownedItemChargePoolInHand({
+        unit: unitLibrary.requireUnit("weapon_dagger"),
+        instanceId,
+        equipment: {},
+      }),
+    ).toBeUndefined();
+  });
+});
+
+test("a build with nothing attuned has no Attunement issue", () => {
+  const build = buildFor("fighter", 1);
+  expect(
+    characterBuildAttunementIssues({
+      build,
+      equipment: build.equipment,
+      unitLibrary,
+    }),
+  ).toEqual([]);
+});

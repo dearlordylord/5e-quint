@@ -9,6 +9,19 @@ import {
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { Result } from "effect";
 
+import type { CharacterSheet, SheetBuildHistory } from "./sheet-types.ts";
+import { isCharacterSheetWithSpellSlots } from "./spell-slots.ts";
+
+/** The sheet with this equipment; its build and spell state stay paired. */
+export function characterSheetWithEquipment<History extends SheetBuildHistory>(
+  sheet: CharacterSheet<History>,
+  equipment: CharacterBuildProjection["equipment"],
+): CharacterSheet<History> {
+  return isCharacterSheetWithSpellSlots(sheet)
+    ? { ...sheet, build: { ...sheet.build, equipment } }
+    : { ...sheet, build: { ...sheet.build, equipment } };
+}
+
 export type CharacterSheetEquipmentLoadoutPatch = {
   readonly heldItem?: NonNullable<CharacterBuildLoadout["heldItem"]> | null;
   readonly armor?: CharacterEquipmentItemId<"armor"> | null;

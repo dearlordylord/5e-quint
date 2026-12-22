@@ -7,17 +7,21 @@ import {
   type ArmorMagic,
   type ArmorClassBonusTemplateMagic,
 } from "@dnd/shared-algebras/armor-magic-algebra";
+import { MagicItemAttunementSchema } from "@dnd/surface/surface/schema";
 import type { MagicTemplateVariantResolution } from "@dnd/surface/surface/unit-catalog-core";
 import { Match, Result, Schema } from "effect";
 
-/** A nonattuned passive variant that works while its item is worn or held. */
+/**
+ * A passive variant that works while its item is worn or held. A variant that
+ * requires Attunement is only admitted for an attuned character.
+ */
 function passiveVariantMagicSchema<
   const Condition extends "wearing_item" | "holding_item",
   Grants extends Schema.Constraint,
 >(condition: Condition, grants: Grants) {
   return Schema.Struct({
     rarity: Schema.String,
-    attunement: Schema.Struct({ requiresAttunement: Schema.Literal(false) }),
+    attunement: MagicItemAttunementSchema,
     mechanics: Schema.Struct({
       family: Schema.Literal("passive"),
       condition: Schema.Struct({ kind: Schema.Literal(condition) }),

@@ -339,6 +339,12 @@ export {
 } from "./font-of-magic-exchanges.ts";
 
 export {
+  characterSheetWithoutAttunementsIfDead,
+  endCharacterSheetAttunement,
+  type CharacterSheetAttunementFocus,
+} from "./attunement.ts";
+
+export {
   applyCharacterSheetOwnedItemDawnRecharge,
   discoverCharacterSheetOwnedItemDawnRecharge,
   type CharacterSheetOwnedItemDawnRechargeHole,
