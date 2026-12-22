@@ -4,13 +4,15 @@
 
 - A Stat Block attack whose printed bonus fits more than one ability now
   uses Strength in melee and Dexterity at range, or the spellcasting ability
-  for a ranged attack Dexterity doesn't fit (ASSUMPTIONS A108). 36 such SRD
-  attacks that were text-only now run, among them the Harpy's Claw, the
-  Hobgoblins' weapons, the Priest's Mace and Radiant Flame and the Spy's
-  Shortsword and Hand Crossbow, and so do 9 Multiattacks built from them
-  (Black and Green Dragon Wyrmlings, Hobgoblin Captain, Knight, Manticore,
-  Priest, Sahuagin Warrior, Sphinx of Lore, Spirit Naga). The Djinni's Storm
-  Bolt now uses Charisma instead of Strength.
+  for a ranged attack Dexterity doesn't fit (ASSUMPTIONS A108). 37 such SRD
+  attacks that were text-only become executable, among them the Harpy's
+  Claw, the Hobgoblins' weapons and the Priest's Mace and Radiant Flame, and
+  so do 9 Multiattacks built from them. Harpy, Hobgoblin Captain, Knight,
+  Manticore, Priest, Sahuagin Warrior and Spirit Naga now run them in
+  battles; the Black and Green Dragon Wyrmlings, Spy and Sphinx of Lore still
+  can't start a battle (breath weapons, Cunning Action, lair-dependent
+  Legendary Actions). The Djinni's Storm Bolt now uses Charisma instead of
+  Strength.
 
 - Stat Block Multiattacks can offer a choice between named attacks ("makes
   N attacks, using X or Y in any combination"). 13 SRD

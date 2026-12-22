@@ -1372,19 +1372,22 @@ melee attack uses Strength, or Dexterity if Strength doesn't fit, and a ranged
 attack uses Dexterity. A ranged attack that Dexterity doesn't fit uses the one
 other ability besides Strength that fits, which for every such SRD attack
 (Djinni's Storm Bolt, Drider's Poison Burst, Mummy Lord's Channel Negative
-Energy, the Priest's Radiant Flame) is the creature's spellcasting ability.
+Energy, the Priest's and Priest Acolyte's Radiant Flame) is the creature's
+spellcasting ability.
 Where this picks none (no Strength or Dexterity in melee, or two such
 abilities at range), any ability that fits may be authored.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters.md`, "Attack
 Notation," gives only the attack's bonus, not its ability.
-`.references/srd-5.2.1/playing-the-game.md`, "Attack Roll Abilities," uses
-Strength for a melee weapon attack or Unarmed Strike, Dexterity for a ranged
-weapon attack and the spellcasting ability for a spell attack, and Finesse
-allows either Strength or Dexterity. A Stat Block attack is none of these by
-name. The ability matters only to rules that name it, such as a
-Strength-based D20 Test; this reading follows the table, treating a melee
-attack that Strength doesn't fit as Finesse-like and a ranged attack that
-Dexterity doesn't fit as magic.
+`.references/srd-5.2.1/playing-the-game.md`, "Attack Roll Abilities," is the
+default mapping when nothing names the ability: Strength for a melee attack
+with a weapon or an Unarmed Strike, Dexterity for a ranged weapon attack, and
+the spellcasting ability for a spell attack. "Some features let you use
+different ability modifiers," such as Finesse (Strength or Dexterity), so the
+printed bonus overrides the default only when the default doesn't fit it: a
+melee attack Strength doesn't fit is taken as Finesse-like, and a ranged
+attack Dexterity doesn't fit as magic. The ability matters only to rules that
+name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
+Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).

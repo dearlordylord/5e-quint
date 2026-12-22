@@ -134,13 +134,13 @@ describe("E–G independent RAW fidelity", () => {
         withAttackAbilities("Ghast", { Bite: "dex" }),
         EQUIPMENT_SOURCE,
       ),
-    ).toThrow(/unsupported-evidence.*dex.*supported.*str/);
+    ).toThrow(/"evidence":"dex","supported":"str"}/);
     expect(() =>
       projectAuthoredStatBlocks(
         withAttackAbilities("Ghast", { Bite: "int" }),
         EQUIPMENT_SOURCE,
       ),
-    ).toThrow(/unsupported-evidence.*int.*supported.*str/);
+    ).toThrow(/"evidence":"int","supported":"str"}/);
   });
 
   test("accepts any tied candidate where the ruling picks none", () => {
@@ -167,13 +167,23 @@ describe("E–G independent RAW fidelity", () => {
     expect(() =>
       projectAuthoredStatBlocks(
         withAttackAbilities(
+          "Ghast",
+          { Bite: "str" },
+          { str: 10, dex: 10, int: 16, wis: 16 },
+        ),
+        EQUIPMENT_SOURCE,
+      ),
+    ).toThrow(/"evidence":"str","supported":"int, wis"}/);
+    expect(() =>
+      projectAuthoredStatBlocks(
+        withAttackAbilities(
           "Spy",
           { Shortsword: "str", "Hand Crossbow": "cha" },
           { str: 14, dex: 10, int: 14, wis: 14 },
         ),
         EQUIPMENT_SOURCE,
       ),
-    ).toThrow(/unsupported-evidence.*cha.*supported.*str, int, wis/);
+    ).toThrow(/"evidence":"cha","supported":"str, int, wis"}/);
   });
 
   test("rejects executable demotion and declared-resource mutations", () => {

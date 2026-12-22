@@ -14,6 +14,8 @@ import {
   discoverBattleActCandidates,
   initiativeScore,
   snapshotBattle,
+  type BattleState,
+  type CombatantId,
 } from "./index.ts";
 
 const statBlockNamed = (name: string) => {
@@ -46,7 +48,7 @@ const battleWith = (name: string) => {
         combatantId: actorId,
         statBlock,
         unitCatalog: unitLibrary,
-        // The Knight, Priest and Spy are "Medium or Small": the table picks.
+        // The Knight and Priest are "Medium or Small": the table picks.
         ...(typeof statBlock.statBlock.size === "string"
           ? {}
           : { size: "medium" as const }),
@@ -59,44 +61,96 @@ const battleWith = (name: string) => {
       characterSeed({ initiative: 10 }),
     ],
   });
-  return { actorId, state };
+  return { actorId, state, statBlock };
+};
+
+const attackBindings = ({
+  state,
+  actorId,
+  statBlock,
+}: ReturnType<typeof battleWith>) => {
+  const combatant = state.combatants.get(actorId);
+  if (combatant?.origin.kind !== "statBlock") {
+    throw new Error("Expected a Stat Block combatant.");
+  }
+  const names = new Map(
+    (statBlock.statBlock.actions ?? []).flatMap((entry) =>
+      entry.kind === "executable"
+        ? [[entry.procedureOrdinal, entry.procedure.name] as const]
+        : [],
+    ),
+  );
+  return new Map(
+    combatant.origin.execution.procedureBindings.flatMap((binding) =>
+      binding.procedure.kind === "attack" &&
+      binding.procedure.section === "actions"
+        ? [
+            [
+              names.get(binding.procedure.procedureOrdinal),
+              {
+                ref: binding.procedureRef,
+                ability: binding.procedure.attack.attackAbility,
+              },
+            ] as const,
+          ]
+        : [],
+    ),
+  );
+};
+
+const unarmedStrikeRef = (state: BattleState, actorId: CombatantId) => {
+  const combatant = state.combatants.get(actorId);
+  if (combatant?.origin.kind !== "statBlock") {
+    throw new Error("Expected a Stat Block combatant.");
+  }
+  return combatant.origin.execution.procedureBindings.find(
+    (binding) => binding.procedure.kind === "unarmedStrike",
+  )?.procedureRef;
 };
 
 describe("Stat Block attacks whose bonus fits several abilities", () => {
   test.each([
-    ["Harpy", 1],
-    ["Hobgoblin Captain", 2],
-    ["Knight", 2],
-    ["Manticore", 2],
-    ["Priest", 2],
-    ["Sahuagin Warrior", 1],
-    ["Spirit Naga", 2],
+    ["Harpy", { Claw: "str" }],
+    ["Hobgoblin Captain", { Greatsword: "str", Longbow: "dex" }],
+    ["Knight", { Greatsword: "str", "Heavy Crossbow": "dex" }],
+    ["Manticore", { Rend: "str", "Tail Spike": "dex" }],
+    ["Priest", { Mace: "str", "Radiant Flame": "wis" }],
+    ["Sahuagin Warrior", { Claw: "str" }],
+    ["Spirit Naga", { Bite: "str", "Necrotic Ray": "dex" }],
   ] as const)(
-    "%s offers its %i attacks and an Unarmed Strike",
-    (name, attacks) => {
-      const { actorId, state } = battleWith(name);
-      const offered = discoverBattleActCandidates(state).filter(
+    "%s offers its attacks with the ruled abilities",
+    (name, abilities) => {
+      const battle = battleWith(name);
+      const { actorId, state } = battle;
+      const bindings = attackBindings(battle);
+      const offered = discoverBattleActCandidates(state).flatMap(
         ({ subject }) =>
           subject.tag === "action" &&
           subject.action === "attack" &&
           subject.actorId === actorId &&
-          subject.procedureRef !== undefined,
+          subject.procedureRef !== undefined
+            ? [subject.procedureRef]
+            : [],
       );
 
       expect(
-        new Set(
-          offered.map(({ subject }) =>
-            subject.tag === "action" && subject.action === "attack"
-              ? subject.procedureRef
-              : undefined,
-          ),
-        ).size,
-      ).toBe(attacks + 1);
+        Object.fromEntries(
+          [...bindings].map(([attack, { ability }]) => [attack, ability]),
+        ),
+      ).toEqual(abilities);
+      expect(new Set(offered)).toEqual(
+        new Set([
+          ...[...bindings.values()].map(({ ref }) => ref),
+          unarmedStrikeRef(state, actorId),
+        ]),
+      );
     },
   );
 
   test("the Priest's Multiattack pays two attacks, each Mace or Radiant Flame", () => {
-    const { actorId, state } = battleWith("Priest");
+    const battle = battleWith("Priest");
+    const { actorId, state } = battle;
+    const bindings = attackBindings(battle);
     const subject = discoverBattleActCandidates(state).find(
       (act) =>
         act.subject.tag === "action" &&
@@ -109,18 +163,19 @@ describe("Stat Block attacks whose bonus fits several abilities", () => {
     if (activated.tag !== "resolved") {
       throw new Error("Expected Multiattack activation.");
     }
-    const dispatches = snapshotBattle(
-      activated.state,
-    ).turn.actionResources.flatMap((resource) =>
-      resource.source === "statBlockMultiattack" ? [resource.dispatch] : [],
-    );
+    const choice = {
+      kind: "listedChoice",
+      attackProcedureRefs: [
+        bindings.get("Mace")?.ref,
+        bindings.get("Radiant Flame")?.ref,
+      ],
+    };
 
-    expect(dispatches).toHaveLength(2);
-    for (const dispatch of dispatches) {
-      expect(dispatch).toMatchObject({ kind: "listedChoice" });
-      expect(
-        dispatch.kind === "listedChoice" ? dispatch.attackProcedureRefs : [],
-      ).toHaveLength(2);
-    }
+    expect(
+      snapshotBattle(activated.state).turn.actionResources.flatMap(
+        (resource) =>
+          resource.source === "statBlockMultiattack" ? [resource.dispatch] : [],
+      ),
+    ).toEqual([choice, choice]);
   });
 });

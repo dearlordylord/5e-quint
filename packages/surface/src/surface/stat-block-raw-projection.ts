@@ -817,9 +817,9 @@ const rawAttackAbilityCandidates = (
 
 /**
  * The ability a Stat Block attack uses when its printed bonus fits two or more
- * abilities (ASSUMPTIONS.md, "Tied Stat Block attack abilities"): a melee attack uses
- * Strength, else Dexterity; a ranged attack uses Dexterity, else the one ability other
- * than Strength that fits, which is the monster's spellcasting ability.
+ * abilities (ASSUMPTIONS.md A108): a melee attack uses Strength, else Dexterity; a
+ * ranged attack uses Dexterity, else the one fitting ability other than Strength (in
+ * the SRD, always the spellcasting ability). Undefined when that picks none.
  */
 const tiedAttackAbility = (
   attackType: "melee" | "ranged",
