@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "697f79a80cf4985ab73a87be9b6490863f17f45293eac21b8533452319640a3b",
+      "inputSha256": "7dc69b03797c113b163fbd62584aba549d59c257b0c53b710bb928ce3a64cf75",
       "expected": {
         "tag": "accepted"
       }
@@ -2396,7 +2396,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.creature.normalForms[].statBlockId",
-      "inputSha256": "42f12259335818b1e19f9f195e98a9cfbe9ecadeddcd60b95263e6595d39ed3c",
+      "inputSha256": "517f91adebcb1cb520c47a0d8cd4b7edf096dcca65606ba8bff0ab8cd57a7bc1",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2482,7 +2482,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.deathAftermath[].statBlockId",
-      "inputSha256": "8391b4bd7753b429a07ee8a8b57eec19f8cc094b6dc5c8bde022cbf345b67aa8",
+      "inputSha256": "2c520971dd731f376210333b7a1ccea8fb729c024f3e183fbfe75b526c4e516f",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2599,7 +2599,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.menu[].options[].monsterId",
-      "inputSha256": "271a8c641a50245037395e9e97357c02c0ba5c253fd8a8cdd3ebddccacd49351",
+      "inputSha256": "5dd1099d9d546f0fac765abaa4dcc327b87cea292dc6dcfd38a6f909be3dd768",
       "expected": {
         "tag": "rejected",
         "issues": [

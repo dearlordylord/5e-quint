@@ -1362,3 +1362,29 @@ reading.
 [Selection](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
 [Save trigger](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Combining rule](packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts).
+
+## A108: A Stat Block attack whose bonus fits several abilities uses Strength in melee and Dexterity at range
+
+**Assumption:** A Stat Block attack roll's ability is the one whose modifier
+plus the creature's Proficiency Bonus equals the printed bonus. When two or
+more abilities fit (the Harpy's Claw fits Strength, Dexterity and Charisma), a
+melee attack uses Strength, or Dexterity if Strength doesn't fit, and a ranged
+attack uses Dexterity. A ranged attack that Dexterity doesn't fit uses the one
+other ability besides Strength that fits, which for every such SRD attack
+(Djinni's Storm Bolt, Drider's Poison Burst, Mummy Lord's Channel Negative
+Energy, the Priest's Radiant Flame) is the creature's spellcasting ability.
+Where this picks none (no Strength or Dexterity in melee, or two such
+abilities at range), any ability that fits may be authored.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters.md`, "Attack
+Notation," gives only the attack's bonus, not its ability.
+`.references/srd-5.2.1/playing-the-game.md`, "Attack Roll Abilities," uses
+Strength for a melee weapon attack or Unarmed Strike, Dexterity for a ranged
+weapon attack and the spellcasting ability for a spell attack, and Finesse
+allows either Strength or Dexterity. A Stat Block attack is none of these by
+name. The ability matters only to rules that name it, such as a
+Strength-based D20 Test; this reading follows the table, treating a melee
+attack that Strength doesn't fit as Finesse-like and a ranged attack that
+Dexterity doesn't fit as magic.
+
+[Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).

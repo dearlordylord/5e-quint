@@ -815,6 +815,25 @@ const rawAttackAbilityCandidates = (
       attackBonus,
   );
 
+/**
+ * The ability a Stat Block attack uses when its printed bonus fits two or more
+ * abilities (ASSUMPTIONS.md, "Tied Stat Block attack abilities"): a melee attack uses
+ * Strength, else Dexterity; a ranged attack uses Dexterity, else the one ability other
+ * than Strength that fits, which is the monster's spellcasting ability.
+ */
+const tiedAttackAbility = (
+  attackType: "melee" | "ranged",
+  candidates: readonly AttackAbility[],
+): AttackAbility | undefined => {
+  const fits = (ability: AttackAbility) => candidates.includes(ability);
+  if (attackType === "melee") {
+    return fits("str") ? "str" : fits("dex") ? "dex" : undefined;
+  }
+  if (fits("dex")) return "dex";
+  const [magic, ...others] = candidates.filter((ability) => ability !== "str");
+  return others.length === 0 ? magic : undefined;
+};
+
 const attackAbilityEvidence = (
   candidates: readonly AttackAbility[],
 ): AttackAbilityEvidence | undefined => {
@@ -5193,15 +5212,20 @@ const projectExecutableProcedure = (
             undefined,
           );
         }
+        const ruled =
+          evidence.kind === "unresolved"
+            ? tiedAttackAbility(attack.attackType, candidates)
+            : undefined;
+        const allowed = ruled === undefined ? candidates : [ruled];
         if (
           !isAttackAbility(attack.attackAbility) ||
-          !candidates.includes(attack.attackAbility)
+          !allowed.includes(attack.attackAbility)
         ) {
           return unsupportedEvidence(
             issueContext,
             `procedures.${attack.name}.attackAbility`,
             attack.attackAbility,
-            candidates.join(", "),
+            allowed.join(", "),
             undefined,
           );
         }
