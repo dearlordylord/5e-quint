@@ -2,6 +2,17 @@
 
 ## 0.2.0 — unreleased
 
+- An Elf's chosen lineage and a Warlock's Devil's Sight reach the shared sight
+  decision. A Drow's Darkvision reaches 120 feet instead of the Elf's 60, and a
+  Warlock with Devil's Sight sees normally in Dim Light and Darkness of both
+  kinds within 120 feet. Characters built through the Character Sheet route
+  need no change. A caller that builds a combatant itself passes
+  `speciesLineageId`, and a `normalSightInTheDark` entry with its range in
+  `invocationFeatures`. Battle sessions saved before this change keep the
+  senses they had. Breaking: a perception projection's `specialSenses` can list
+  the `normalSightInTheDark` kind, and names each sense once, with its longest
+  range, when two sources give it.
+
 - The shared sight decision answers each question a rule asks.
   `resolveObserverSightBy` says whether the observer sees the target by
   certain means (Blur asks about Blindsight and Truesight), and
@@ -10,8 +21,8 @@
   Unconscious observer perceives nothing, by any sense;
   `combatantCanSeeWithBlindsight` agrees. The decision also covers sight
   that is normal in Darkness of both kinds (a `normalSightInTheDark` sense)
-  and a target on the Ethereal Plane, for callers that build the facts
-  themselves; no battle route supplies either yet. Breaking: a sighting's
+  and a target on the Ethereal Plane, which only callers that build the facts
+  themselves can supply. Breaking: a sighting's
   `means` is a list of every means that succeeds instead of the first one,
   in `ObserverSightDecision`, `ObserverLocationDecision` and so
   `combatantSightOfTarget`; and `ObserverSightFacts` requires

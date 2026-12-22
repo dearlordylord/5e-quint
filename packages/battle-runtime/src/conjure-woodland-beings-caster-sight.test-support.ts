@@ -1,5 +1,6 @@
 // A Conjure Woodland Beings battle for the caster-sight tests: the caster's
-// senses come through the supported character `grant_sense` route; See
+// senses come through the supported character `grant_sense` route and, for
+// normal sight in Darkness, the Eldritch Invocation route; See
 // Invisibility and Faerie Fire are constructed effect-state controls.
 import { unitId } from "@dnd/shared/game-facts";
 import { elapsedTimeTicksFromHours } from "@dnd/shared-algebras/elapsed-time-algebra";
@@ -90,6 +91,8 @@ export type CasterSightScenario = {
   readonly senses?: readonly (readonly [Sense, number])[];
   /** Grant the senses as species traits instead of class features. */
   readonly sensesFromSpecies?: boolean;
+  /** An Eldritch Invocation's normal sight in Darkness, with its range. */
+  readonly normalSightInTheDarkFeet?: number;
   readonly casterBlinded?: boolean;
   readonly targetInvisible?: boolean;
   readonly targetUnconscious?: boolean;
@@ -152,6 +155,15 @@ export function castSession(
           : senseFeature(sense, range),
       supportProfiles: [],
     })),
+    casterInvocationFeatures:
+      scenario.normalSightInTheDarkFeet === undefined
+        ? []
+        : [
+            {
+              tag: "normalSightInTheDark",
+              rangeFeet: PositiveInteger(scenario.normalSightInTheDarkFeet),
+            },
+          ],
   });
   const act = spellAct({
     session,

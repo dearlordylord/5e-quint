@@ -8524,6 +8524,10 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/conjure-woodland-beings-caster-sight.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/observer-senses-sdk-handoff.test.ts"
         }
       ],
       "profiles": [],
@@ -8546,6 +8550,7 @@
         ".references/srd-5.2.1/rules-glossary.md#Tremorsense",
         ".references/srd-5.2.1/rules-glossary.md#Unconscious [Condition]",
         ".references/srd-5.2.1/classes.md#Devil's Sight",
+        ".references/srd-5.2.1/character-origins.md#Elf",
         ".references/srd-5.2.1/playing-the-game.md#Vision and Light",
         ".references/srd-5.2.1/spells.md#Blur",
         ".references/srd-5.2.1/spells.md#Conjure Woodland Beings"

@@ -135,6 +135,7 @@ export {
 } from "./weapon-mastery.ts";
 export {
   ARMOR_OF_SHADOWS_INVOCATION_OPTION,
+  DEVILS_SIGHT_INVOCATION_OPTION,
   eldritchInvocationOptionForInvocationId,
   eldritchInvocationRepeatableChoiceSatisfiesRule,
 } from "./eldritch-invocations.ts";

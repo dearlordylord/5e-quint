@@ -42157,14 +42157,6 @@
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
-              "kind": "table-perception-exploration",
-              "owner": "table sight observer owner",
-              "reason": "Battle sight observers are supplied by the table, including Darkvision range, so the Drow's longer Darkvision is a table perception fact rather than battle state."
-            },
-            "mechanic": "Drow Darkvision range of 120 feet"
-          },
-          {
-            "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "future rest-time spell replacement owner",
               "reason": "The replacement happens when a Long Rest ends, outside battle; the projection surfaces it as an unowned lineage fact."
@@ -42182,6 +42174,7 @@
           "Character Creation discovers one lineage option hole and one spellcasting ability hole from the selected Elven Lineage trait Unit and retains the selection on CharacterBuild.speciesChoiceFacts",
           "Character Sheet-facing projection derives the selected lineage's level 1 cantrip and the spells of each tier at or below the character's level, prepared with one free cast per Long Rest, cast with the chosen spellcasting ability",
           "Battle initialization takes a lineage option's set_speed grant as the character's walk Speed, so a Wood Elf moves 35 feet, without dispatching on Elf or lineage identity",
+          "Battle keeps the chosen lineage option and counts its sense grants among the observer's senses, so a Drow's Darkvision reaches 120 feet in the shared sight decision and the perception projection; a Wild Shape form sets it aside with the other species traits",
           "Battle Spell Access casts the selected lineage's cantrip and each derived tier spell with the chosen spellcasting ability, spending the spell's free cast or a Spell Slot of its level or higher"
         ],
         "tag": "profile-subset-supported"

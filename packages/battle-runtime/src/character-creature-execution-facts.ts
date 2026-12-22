@@ -2,6 +2,7 @@ import type {
   AbilityScore,
   HeldOwnedItem,
   MovementFeet,
+  PositiveInteger,
   WeaponGrip,
 } from "@dnd/shared/types";
 import type { UnitId } from "@dnd/shared/game-facts";
@@ -18,9 +19,13 @@ export const HELD_WEAPON_LOADOUT_SLOTS = [
 ] as const;
 export type HeldWeaponLoadoutSlot = (typeof HELD_WEAPON_LOADOUT_SLOTS)[number];
 
-export type CharacterBattleInvocationFeature = {
-  readonly tag: "eldritchMind";
-};
+export type CharacterBattleInvocationFeature =
+  | { readonly tag: "eldritchMind" }
+  /** Sees normally in Dim Light and Darkness of any kind within range. */
+  | {
+      readonly tag: "normalSightInTheDark";
+      readonly rangeFeet: PositiveInteger;
+    };
 
 export type CharacterBattleLoadoutRef = {
   readonly heldItem?: HeldOwnedItem;

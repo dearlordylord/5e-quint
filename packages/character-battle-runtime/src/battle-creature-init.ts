@@ -630,6 +630,7 @@ export function battleCreatureInitFromCharacterBuild(
         ...heldItemExecutionInit,
         weaponMasteries: weaponMasteries.success,
         invocationFeatures: characterInvocationFeatures(input.build),
+        ...speciesLineageInit(input.build),
         attack: weaponAttackOptions.attack,
         unarmedStrike,
         ...(weaponAttackOptions.offHandAttack === undefined
@@ -686,6 +687,13 @@ function characterBattleWeaponAttackOptions(input: {
       input.weaponProficiencies,
     );
   });
+}
+
+function speciesLineageInit(
+  build: Pick<CharacterBuildProjection, "speciesChoiceFacts">,
+): Pick<CharacterBattleCreatureInit, "speciesLineageId"> {
+  const lineage = build.speciesChoiceFacts?.speciesLineage;
+  return lineage === undefined ? {} : { speciesLineageId: lineage.lineageId };
 }
 
 function characterBattleKnownLanguages(

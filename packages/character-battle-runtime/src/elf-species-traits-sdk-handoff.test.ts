@@ -352,8 +352,6 @@ describe("Elf species traits real-catalog SDK handoff", () => {
   });
 
   test("a Wild Shape form sets the Orc's species Darkvision aside", () => {
-    // An Elf's Darkvision comes from its Elven Lineage choice, which a battle
-    // doesn't keep; the Orc's is a plain species trait.
     const started = battleSessionFromSheets({
       battleIdText: "battle:orc-wild-shape-senses",
       characters: [

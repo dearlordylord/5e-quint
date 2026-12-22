@@ -1348,10 +1348,11 @@ Where the rules are silent, these readings apply:
 - A hidden creature that steps into open view stays hidden until an event the
   rules list ends it, or the table ends it.
 
-The observer's senses are its Stat Block's or Wild Shape form's, plus its class
-features' and species traits'; in Wild Shape its species traits' senses are set
-aside. A species lineage's senses (an Elf's chosen lineage) and the Devil's Sight
-invocation don't reach the decision yet, and no effect puts a combatant on the
+The observer's senses are its Stat Block's or Wild Shape form's, plus those of
+its class features, Eldritch Invocations (Devil's Sight) and species traits,
+including the lineage it chose (a Drow's Darkvision). In Wild Shape its species
+traits' senses, the lineage's among them, are set aside. Where two sources give
+the same sense, the longer range counts. No effect puts a combatant on the
 Ethereal Plane yet. Attack rolls keep their own contributions: Truesight within
 range takes away an Invisible creature's attack benefit against that observer, as
 See Invisibility and Blindsight already did. Mirror Image and Blur's Truesight
@@ -1362,7 +1363,8 @@ Frightened's line-of-sight Disadvantage itself.
 "Blindsight", "Truesight", "Darkvision", "Tremorsense" ("it
 doesn't count as a form of sight"), "Blinded",
 "Invisible", "Unconscious" and "Heavily Obscured". `classes.md`, "Devil's
-Sight". `playing-the-game.md`, "Vision and Light": a Heavily Obscured area "is
+Sight". `character-origins.md`, "Elven Lineage": "The range of your Darkvision
+increases to 120 feet". `playing-the-game.md`, "Vision and Light": a Heavily Obscured area "is
 opaque". `spells.md`, "Conjure Woodland Beings": "a creature you can see";
 "Blur": "perceives you with Blindsight or Truesight". The runtime owns no
 positions, so range, cover and light come from the table; the rules don't say
