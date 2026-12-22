@@ -16,6 +16,7 @@ import {
   INITIATIVE_PROFICIENCY_AND_SWAP_SUPPORT_PROFILE,
   scoreModifier,
   initiativeScore,
+  type BattleUnitSupportProfileSourceFacts,
   type CharacterBattleFeatureInit,
   type CharacterBattleMetamagicInit,
   type CharacterBattleResourceInit,
@@ -630,7 +631,7 @@ export function battleCreatureInitFromCharacterBuild(
         ...heldItemExecutionInit,
         weaponMasteries: weaponMasteries.success,
         invocationFeatures: characterInvocationFeatures(input.build),
-        ...speciesLineageInit(input.build),
+        ...speciesLineageInit(supportProjection.sourceFacts),
         attack: weaponAttackOptions.attack,
         unarmedStrike,
         ...(weaponAttackOptions.offHandAttack === undefined
@@ -690,10 +691,10 @@ function characterBattleWeaponAttackOptions(input: {
 }
 
 function speciesLineageInit(
-  build: Pick<CharacterBuildProjection, "speciesChoiceFacts">,
+  sourceFacts: BattleUnitSupportProfileSourceFacts | undefined,
 ): Pick<CharacterBattleCreatureInit, "speciesLineageId"> {
-  const lineage = build.speciesChoiceFacts?.speciesLineage;
-  return lineage === undefined ? {} : { speciesLineageId: lineage.lineageId };
+  const speciesLineageId = sourceFacts?.speciesLineageId;
+  return speciesLineageId === undefined ? {} : { speciesLineageId };
 }
 
 function characterBattleKnownLanguages(
