@@ -429,6 +429,13 @@ describe("combined sight cases", () => {
       doesNotSee,
     );
     expect(by({ spatial: NEAR })).toEqual(doesNotSee);
+    // A means asked about twice is one means.
+    expect(
+      resolveObserverSightBy(
+        facts({ senses: [truesight60], spatial: away(40) }),
+        ["truesight", "truesight"],
+      ),
+    ).toEqual(sees("truesight"));
     // Vision needs no facts here, but this question does.
     expect(by({ senses: [truesight60] })).toEqual({ tag: "needsSpatialFacts" });
   });

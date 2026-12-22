@@ -161,15 +161,16 @@ function withinSense(
 
 /**
  * Blindsight's own rule: within its range and not behind Total Cover. It needs
- * no light, no sight line and no working eyes.
+ * no light, no sight line and no working eyes, but not an Unconscious observer.
  */
 export function blindsightPerceivesAt(
-  senses: readonly BattleObserverSense[],
+  observer: Pick<ObserverSightFacts, "observerUnconscious" | "senses">,
   spatial: Pick<ObserverSightSpatialFacts, "distanceFeet" | "cover">,
 ): boolean {
   return (
+    !observer.observerUnconscious &&
     spatial.cover !== "total" &&
-    withinSense(senses, "blindsight", spatial.distanceFeet)
+    withinSense(observer.senses, "blindsight", spatial.distanceFeet)
   );
 }
 
@@ -317,7 +318,7 @@ function truesightVerdict(facts: ObserverSightFacts): MeansVerdict {
   if (spatial === undefined) return "undecided";
   return verdict(
     eyesightLineOpen(spatial) &&
-      truesightSeesInvisibleAt(facts, spatial.distanceFeet),
+      withinSense(facts.senses, "truesight", spatial.distanceFeet),
   );
 }
 
@@ -332,7 +333,7 @@ function blindsightVerdict(facts: ObserverSightFacts): MeansVerdict {
     return "fails";
   }
   if (spatial === undefined) return "undecided";
-  return verdict(blindsightPerceivesAt(facts.senses, spatial));
+  return verdict(blindsightPerceivesAt(facts, spatial));
 }
 
 function meansVerdict(
@@ -365,8 +366,10 @@ export function resolveObserverSightBy(
   facts: ObserverSightFacts,
   means: readonly ObserverSightMeans[],
 ): ObserverSightDecision {
-  const [first, ...others] = means.filter(
-    (candidate) => meansVerdict(facts, candidate) === "succeeds",
+  const [first, ...others] = OBSERVER_SIGHT_MEANS.filter(
+    (candidate) =>
+      means.includes(candidate) &&
+      meansVerdict(facts, candidate) === "succeeds",
   );
   if (first !== undefined) return { tag: "sees", means: [first, ...others] };
   return means.some(
@@ -467,6 +470,28 @@ export function combatantHasSeeInvisibleAndEtherealEffect(
   );
 }
 
+/** The battle state's facts about an observer, whatever it looks at. */
+export function gatherObserverFacts(
+  state: CombatantConditionsBattle,
+  observer: BattleCreatureState,
+  senses: readonly BattleObserverSense[],
+): Pick<
+  ObserverSightFacts,
+  | "observerBlinded"
+  | "observerUnconscious"
+  | "observerSeesInvisibleAndEthereal"
+  | "senses"
+> {
+  const conditions = combatantConditions(state, observer);
+  return {
+    observerBlinded: hasCondition(conditions, "blinded"),
+    observerUnconscious: hasCondition(conditions, "unconscious"),
+    observerSeesInvisibleAndEthereal:
+      combatantHasSeeInvisibleAndEtherealEffect(observer),
+    senses,
+  };
+}
+
 /**
  * The battle state's sight facts for one observer and target, with the senses
  * and spatial facts the caller has. An observer or target not in the battle
@@ -482,19 +507,14 @@ export function gatherObserverSightFacts(input: {
   const { observer, target } = input;
   if (observer === undefined || target === undefined) return undefined;
   const benefitDenied = combatantInvisibleBenefitDenied(target);
-  const observerConditions = combatantConditions(input.state, observer);
   return {
-    observerBlinded: hasCondition(observerConditions, "blinded"),
-    observerUnconscious: hasCondition(observerConditions, "unconscious"),
+    ...gatherObserverFacts(input.state, observer, input.senses),
     targetHidden: target.hidden !== null && !benefitDenied,
     targetInvisible:
       hasCondition(combatantConditions(input.state, target), "invisible") &&
       !benefitDenied,
     // No effect puts a combatant on the Ethereal Plane yet.
     targetEthereal: false,
-    observerSeesInvisibleAndEthereal:
-      combatantHasSeeInvisibleAndEtherealEffect(observer),
-    senses: input.senses,
     spatial: input.spatial,
   };
 }

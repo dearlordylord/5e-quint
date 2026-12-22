@@ -7,15 +7,16 @@
   certain means (Blur asks about Blindsight and Truesight), and
   `resolveObserverLineOfSight` whether the target is within the observer's
   line of sight, which Blinded and an Invisible target don't break. An
-  Unconscious observer perceives nothing, by any sense. The decision also
-  covers sight that is normal in Darkness of both kinds (a
-  `normalSightInTheDark` sense) and a target on the Ethereal Plane, for
-  callers that build the facts themselves; no battle route supplies either
-  yet. Breaking: a sighting's `means` is a list of every means that succeeds
-  instead of the first one, in `ObserverSightDecision`,
-  `ObserverLocationDecision` and so `combatantSightOfTarget`; and
-  `ObserverSightFacts` requires `observerUnconscious` and `targetEthereal`,
-  with `observerSeesInvisible` renamed `observerSeesInvisibleAndEthereal`.
+  Unconscious observer perceives nothing, by any sense;
+  `combatantCanSeeWithBlindsight` agrees. The decision also covers sight
+  that is normal in Darkness of both kinds (a `normalSightInTheDark` sense)
+  and a target on the Ethereal Plane, for callers that build the facts
+  themselves; no battle route supplies either yet. Breaking: a sighting's
+  `means` is a list of every means that succeeds instead of the first one,
+  in `ObserverSightDecision`, `ObserverLocationDecision` and so
+  `combatantSightOfTarget`; and `ObserverSightFacts` requires
+  `observerUnconscious` and `targetEthereal`, with `observerSeesInvisible`
+  renamed `observerSeesInvisibleAndEthereal`.
 
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers

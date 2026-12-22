@@ -1,8 +1,9 @@
-import type { MovementFeet } from "@dnd/shared/types";
+import type { CoverType, MovementFeet } from "@dnd/shared/types";
 import { combatantStateSenses } from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
   truesightSeesInvisibleAt,
+  gatherObserverFacts,
   gatherObserverSightFacts,
   type BattleObserverSenses,
 } from "./observer-sight.ts";
@@ -2067,13 +2068,25 @@ function spellAttackObserverSenses(
     spatial,
   );
   if (coverIssue !== null) return coverIssue;
-  return {
-    targetSeesWithBlindsight:
-      spatial.attackerCover !== undefined &&
-      blindsightPerceivesAt(senses(targetId), {
+  const seesWithBlindsight = (
+    id: CombatantId,
+    cover: CoverType | undefined,
+  ) => {
+    const observer = state.combatants.get(id);
+    return (
+      observer !== undefined &&
+      cover !== undefined &&
+      blindsightPerceivesAt(gatherObserverFacts(state, observer, senses(id)), {
         distanceFeet,
-        cover: spatial.attackerCover,
-      }),
+        cover,
+      })
+    );
+  };
+  return {
+    targetSeesWithBlindsight: seesWithBlindsight(
+      targetId,
+      spatial.attackerCover,
+    ),
     attackerSeesInvisibleWithTruesight: spellObserverSeesInvisible(
       state,
       attackerId,
@@ -2088,12 +2101,7 @@ function spellAttackObserverSenses(
       senses(targetId),
       distanceFeet,
     ),
-    attackerSeesWithBlindsight:
-      spatial.cover !== undefined &&
-      blindsightPerceivesAt(senses(attackerId), {
-        distanceFeet,
-        cover: spatial.cover,
-      }),
+    attackerSeesWithBlindsight: seesWithBlindsight(attackerId, spatial.cover),
   };
 }
 

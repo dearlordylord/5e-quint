@@ -75,6 +75,7 @@ import {
 import { combatantStateSenses } from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
+  gatherObserverFacts,
   gatherObserverSightFacts,
   truesightSeesInvisibleAt,
   type BattleObserverSense,
@@ -7697,9 +7698,17 @@ function attackObserverUsesBlindsight(
   observerId: CombatantId,
   spatial: { readonly cover: CoverType; readonly distanceFeet: MovementFeet },
 ): boolean {
-  return blindsightPerceivesAt(
-    attackObserverSenses(input, observerId),
-    spatial,
+  const observer = input.state.combatants.get(observerId);
+  return (
+    observer !== undefined &&
+    blindsightPerceivesAt(
+      gatherObserverFacts(
+        input.state,
+        observer,
+        attackObserverSenses(input, observerId),
+      ),
+      spatial,
+    )
   );
 }
 
