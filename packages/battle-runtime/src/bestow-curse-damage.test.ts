@@ -89,6 +89,7 @@ import {
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import {
   discoverBattleActCandidates,
+  discoverBattleActs,
   endTurn,
   movementFeet,
   resolveBattleSubject,
@@ -467,6 +468,49 @@ const acidArrowTurnEnd: Scene = {
   },
 };
 
+/** Fire Shield's damage back to the target, whose Longsword hit the caster. */
+const fireShield: Scene = {
+  battle: { preparedSpells: [spellRecord("fire_shield")] },
+  play: (session) => {
+    const shielded = playScene(
+      session.state,
+      spellAct({ session, spellId: "fire_shield", slotLevel: 4 }).subject,
+      {
+        ownDice: [],
+        answer: (hole) =>
+          hole.kind === "damageTypeChoice"
+            ? damageTypeChoiceFill(hole, "fire")
+            : undefined,
+      },
+    );
+    const targetTurn = endedTurn(shielded.state);
+    const attack = discoverBattleActs(at(session, targetTurn)).find(
+      ({ subject, presentation }) =>
+        subject.tag === "action" &&
+        subject.action === "attack" &&
+        presentation.kind === "attack" &&
+        presentation.name === "Longsword",
+    );
+    if (attack === undefined) throw new Error("Expected the target's attack.");
+    const hit = playScene(targetTurn, attack.subject, {
+      actorId: spellTargetId,
+      targetId: spellCasterId,
+      ownDice: [[[1]]],
+    });
+    return playScene(
+      hit.state,
+      {
+        tag: "runtimeCommand",
+        actorId: spellTargetId,
+        command: "resolveMeleeHitRetaliatoryDamage",
+        targetId: spellTargetId,
+        retaliatorId: spellCasterId,
+      },
+      { ownDice: [[[3, 3]]] },
+    );
+  },
+};
+
 /** The burning that a smite left, as the target's turn starts. */
 const smiteTurnStart: Scene = {
   battle: { preparedSpells: [spellRecord(acidArrowUnitId)] },
@@ -793,6 +837,11 @@ describe("Bestow Curse's extra damage", () => {
       dice: 2,
     },
     {
+      name: "Fire Shield's damage back to a creature that hits its caster",
+      scene: fireShield,
+      rolls: [1],
+    },
+    {
       name: "the caster's spell that another creature breathes out",
       scene: dragonsBreath(SAVED),
       rolls: [1],
@@ -966,6 +1015,7 @@ describe("Bestow Curse's extra damage", () => {
     { name: "movement in an area", scene: spikeGrowth },
     { name: "the turn's start", scene: smiteTurnStart },
     { name: "the turn's end", scene: acidArrowTurnEnd },
+    { name: "damage back for a melee hit", scene: fireShield },
     { name: "an exhalation", scene: dragonsBreath(FAILED) },
   ])("refuses dice that aren't the curse's 1d8 on $name", ({ scene }) => {
     const { fills, resolve } = scene.play(cursedBattle("damage", scene.battle));

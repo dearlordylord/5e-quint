@@ -434,6 +434,7 @@ const SPELL_DAMAGE_TYPE_CHOICE_PROCEDURES = [
   "chosenDamageResistance",
   "damageReduction",
   "grantedAreaSaveDamageAction",
+  "meleeHitRetaliatoryDamage",
   "selfTransformationMode",
   "spellAttackDamage",
   "spellHostedWeaponAttack",
@@ -509,7 +510,10 @@ export function spellDamageTypeChoiceHole(
     kind: "damageTypeChoice",
     holeId: holeId(protocolId),
     holeInstanceKey: holeInstanceKey(protocolId),
-    label: `Spell damage type`,
+    label:
+      invocation.procedure === "meleeHitRetaliatoryDamage"
+        ? "Damage type dealt back to a creature that hits you"
+        : "Spell damage type",
     sourceProcedureRef: invocation.sourceProcedureRef,
     choices: spellDamageTypeChoices(invocation),
   };
@@ -521,6 +525,8 @@ function spellDamageTypeChoices(
 ): readonly DamageType[] {
   if (invocation.procedure === "persistentAreaSaveDamage")
     return invocation.damage.damageTypeChoices;
+  if (invocation.procedure === "meleeHitRetaliatoryDamage")
+    return invocation.modes.map(({ damageType }) => damageType);
   return invocation.procedure === "selfTransformationMode"
     ? invocation.naturalWeaponFacts.damage.damageTypeChoices
     : invocation.procedure === "spellAttackDamage"
@@ -1509,6 +1515,7 @@ function spellSavingThrowAreaInput(
                 areaObjectIgnition: () => ({
                   kind: "pointOriginSphereSaveDamageArea" as const,
                 }),
+                areaDifficultTerrain: areaMembership,
                 areaObjectDamage: () => ({
                   kind: "pointOriginSphereObjectDamageArea" as const,
                 }),
