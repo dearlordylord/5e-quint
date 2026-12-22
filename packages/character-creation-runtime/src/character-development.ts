@@ -444,8 +444,10 @@ export function validateRetainedCharacterEquipment(input: {
   const causes = nonEmptyReadonlyArray([
     ...ownedItemInstanceIssues(input.equipment.owned, input.unitLibrary),
     ...characterBuildAttunementIssues(input),
+    // The owned item's own issue already says that it needs a damage type.
     ...loadoutIssues.filter(
       (issue) =>
+        issue.tag !== "wornItemDamageTypeUnsettled" &&
         !(
           issue.tag === "armorTrainingRequired" &&
           issue.itemId === starting.armor

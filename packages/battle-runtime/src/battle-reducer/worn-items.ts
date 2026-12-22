@@ -38,11 +38,7 @@ function wornItemsInEffect(
   creature: BattleCreatureState,
 ): readonly WornItem[] {
   const { origin } = creature;
-  if (
-    origin.kind !== "character" ||
-    origin.selectedLoadout.wornItems === undefined
-  )
-    return [];
+  if (origin.kind !== "character") return [];
   const { wornItems = [] } = characterEffectiveLoadoutFromOrigin(
     state,
     creature.combatantId,
@@ -65,6 +61,24 @@ function wornItemsInEffect(
       );
 }
 
+/**
+ * What `read` finds in the magic items the creature still wears. Conditions,
+ * damage and saves ask this for every creature, so when no item in its loadout
+ * gives such a benefit, which ones it still wears isn't worked out.
+ */
+function wornItemBenefitsInEffect<Benefit>(
+  state: CombatantConditionsBattle,
+  creature: BattleCreatureState,
+  read: (item: WornItem) => readonly Benefit[],
+): readonly Benefit[] {
+  const { origin } = creature;
+  const gives = (item: WornItem) => read(item).length > 0;
+  return origin.kind === "character" &&
+    origin.selectedLoadout.wornItems?.some(gives) === true
+    ? wornItemsInEffect(state, creature).flatMap(read)
+    : [];
+}
+
 /** The creature's own Armor Class bonuses that come from items it still wears. */
 export function wornItemArmorClassBonusesInEffect(
   state: CombatantConditionsBattle,
@@ -83,7 +97,7 @@ export function wornItemSavingThrowTerms(
   state: CombatantConditionsBattle,
   creature: BattleCreatureState,
 ): readonly BattleD20RollModifierWornItemTerm[] {
-  return wornItemsInEffect(state, creature).flatMap((item) =>
+  return wornItemBenefitsInEffect(state, creature, (item) =>
     wornItemSavingThrowBonuses(item).map((amount) => ({
       source: "wornItem",
       sourceUnitId: item.unitId,
@@ -98,9 +112,11 @@ export function wornItemsResistDamageType(
   creature: BattleCreatureState,
   damageType: DamageType,
 ): boolean {
-  return wornItemsInEffect(state, creature).some((item) =>
-    wornItemDamageResistances(item).includes(damageType),
-  );
+  return wornItemBenefitsInEffect(
+    state,
+    creature,
+    wornItemDamageResistances,
+  ).includes(damageType);
 }
 
 /** Whether a magic item the creature wears gives it Immunity to the damage. */
@@ -109,9 +125,11 @@ export function wornItemsPreventDamageType(
   creature: BattleCreatureState,
   damageType: DamageType,
 ): boolean {
-  return wornItemsInEffect(state, creature).some((item) =>
-    wornItemDamageImmunities(item).includes(damageType),
-  );
+  return wornItemBenefitsInEffect(
+    state,
+    creature,
+    wornItemDamageImmunities,
+  ).includes(damageType);
 }
 
 /** The conditions the magic items the creature wears make it immune to. */
@@ -119,9 +137,7 @@ export function wornItemConditionImmunitiesInEffect(
   state: CombatantConditionsBattle,
   creature: BattleCreatureState,
 ): readonly WornItemImmuneCondition[] {
-  return wornItemsInEffect(state, creature).flatMap(
-    wornItemConditionImmunities,
-  );
+  return wornItemBenefitsInEffect(state, creature, wornItemConditionImmunities);
 }
 
 /** Whether a worn magic item negates the damage of an allocated damage spell. */

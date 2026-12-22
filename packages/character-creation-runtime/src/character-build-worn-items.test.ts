@@ -291,6 +291,20 @@ describe("which magic items a character wears", () => {
       `Owned item instance ring:slashing needs one of these damage types: ${types}.`,
       "Owned item instance cloak:one takes no damage type.",
       `Owned item instance ${chargedItem.instanceId} takes no damage type.`,
+    ]);
+  });
+
+  test("an unsettled ring in a build that wasn't validated can't be worn", () => {
+    const open = ownedWornItem("ring:open", resistanceRingId);
+    const result = characterBuildWornItems({
+      equipment: {
+        owned: [open],
+        loadout: { wornItems: [open.instanceId] },
+      },
+      unitLibrary: catalog,
+    });
+    if (Result.isSuccess(result)) throw new Error("Expected an open type.");
+    expect(result.failure.map(characterBuildEquipmentIssueMessage)).toEqual([
       "Worn item instance ring:open needs one of its damage types chosen.",
     ]);
   });

@@ -387,7 +387,7 @@ describe("Character Sheet runtime / passive defenses", () => {
     });
 
     // A sheet built outside the loadout operation can list any item.
-    test("an item the character doesn't own has no defenses", () => {
+    test("a worn item the character doesn't own fails the projection", () => {
       expect(defensesWearing([ring, periapt])).toMatchObject({
         failure: { message: "Worn item instance brooch:one is not owned." },
       });
