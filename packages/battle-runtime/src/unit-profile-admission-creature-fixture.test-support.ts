@@ -528,12 +528,12 @@ export function requireCombatant(
 
 type WeaponAttackRollInput = {
   readonly session: BattleRuntimeSession;
-  readonly attackName: "Longsword" | "Shortbow";
+  readonly attackName: "Longbow" | "Longsword" | "Shortbow";
   readonly actorId: CombatantId;
   readonly targetId: CombatantId;
 };
 
-function weaponAttackRollFacts(input: WeaponAttackRollInput) {
+export function weaponAttackRollFacts(input: WeaponAttackRollInput) {
   const subject = discoverBattleActs(input.session).find(
     (act) =>
       act.subject.tag === "action" &&
