@@ -765,6 +765,19 @@ export const ForcedReactionMovementSchema = Schema.Struct({
   route: Schema.Literal("safest_available"),
 });
 
+/**
+ * While it has the condition, the target takes the Dash action and moves away
+ * from the caster on each of its turns, unless there is nowhere to move.
+ */
+export const CompelledDashAwayEachTurnSchema = Schema.Struct({
+  kind: Schema.Literal("compelled_dash_away_each_turn"),
+  whileCondition: Schema.Literal("frightened"),
+  action: Schema.Literal("dash"),
+  direction: Schema.Literal("away_from_caster"),
+  route: Schema.Literal("safest_available"),
+  unavailable: Schema.Literal("nowhere_to_move"),
+});
+
 export const JumpMovementReplacementSchema = Schema.Struct({
   kind: Schema.Literal("jump_movement_replacement"),
   frequency: Schema.Literal("once_on_each_target_turn"),
@@ -991,6 +1004,9 @@ type CommandTargetNextTurnOptions = Schema.Schema.Type<
 >;
 type ForcedReactionMovement = Schema.Schema.Type<
   typeof ForcedReactionMovementSchema
+>;
+type CompelledDashAwayEachTurn = Schema.Schema.Type<
+  typeof CompelledDashAwayEachTurnSchema
 >;
 type JumpMovementReplacement = Schema.Schema.Type<
   typeof JumpMovementReplacementSchema
@@ -1263,6 +1279,7 @@ type EffectAtom =
       readonly options: CommandTargetNextTurnOptions;
     }
   | ForcedReactionMovement
+  | CompelledDashAwayEachTurn
   | JumpMovementReplacement
   | FeatherFallMitigation
   | AudibleEffect
@@ -3770,6 +3787,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           options: CommandTargetNextTurnOptionsSchema,
         }),
         ForcedReactionMovementSchema,
+        CompelledDashAwayEachTurnSchema,
         JumpMovementReplacementSchema,
         FeatherFallMitigationSchema,
         AudibleEffectSchema,
@@ -4909,6 +4927,10 @@ export const SaveSuccessOutcomeSchema: Schema.Codec<
 
 export const RepeatSaveSpecSchema = Schema.Struct({
   cadence: Schema.Literals(["end_of_target_turn", "on_target_takes_damage"]),
+  /** The save is only made when this holds at the cadence. */
+  onlyWhen: optionalExact(
+    Schema.Literal("target_lacks_line_of_sight_to_caster"),
+  ),
   rollMode: optionalExact(Schema.Literal("advantage")),
   onSuccess: Schema.Literal("ends_on_target"),
   onFailAgain: optionalExact(EffectAtomSchema),

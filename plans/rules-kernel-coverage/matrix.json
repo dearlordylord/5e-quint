@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 232,
-    "covered": 216,
+    "total": 233,
+    "covered": 217,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 187,
+      "battle": 188,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 216,
+      "covered": 217,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8575,6 +8575,36 @@
         ".references/srd-5.2.1/spells.md#Insect Plague"
       ],
       "title": "Of the castings of one damage-area spell whose areas hold a creature at the same moment, only the most potent makes it save, or the most recent of equally potent castings, once per turn; the table's membership facts for every other casting are required, and different spells still each apply"
+    },
+    {
+      "id": "BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fear.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-drop-held-and-dash-away"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-forced-drop.ts",
+        "packages/battle-runtime/src/battle-reducer/dash-away-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Fear",
+        ".references/srd-5.2.1/rules-glossary.md#Frightened [Condition]",
+        ".references/srd-5.2.1/rules-glossary.md#Dash [Action]",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's failed save makes a creature drop what it holds and gives it the Frightened condition, under which it must Dash and move away from the caster on each of its turns unless it has nowhere to move, with a save at the end of a turn it ends out of the caster's line of sight"
     }
   ],
   "battleHoleFrontier": [
@@ -12267,6 +12297,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"],
       "profileId": "unit-feature.spell-slot-feature-use-exchange"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY"],
+      "profileId": "spell.invocation-drop-held-and-dash-away"
     }
   ],
   "qntOwnerRoles": [
@@ -16854,6 +16888,18 @@
       "obligationIds": ["BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP"],
       "ownerPath": "packages/battle-runtime/battle-runtime-same-spell-area-overlap.mbt.qnt",
       "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Models one casting on one creature: the drop and condition of a failed save, the once-per-turn flight with its Dash or with nowhere to move, and the end-of-turn save made only out of line of sight.",
+      "obligationIds": ["BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for both outcomes of the cast's save, an immune creature, when a flight is pending, which routes fit, when the Dash is taken, and the end-of-turn save in and out of line of sight.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18877,6 +18923,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-direct-damage-projection-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt",
       "role": "semantic-core"
     },
     {
@@ -26209,6 +26265,30 @@
         "packages/shared-algebras/proofs/rule-core/same-spell-area-overlap.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "arithmetic",
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "int",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "record-update",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26480,6 +26560,7 @@
     "spell.invocation-direct-condition-removal",
     "spell.invocation-dragons-breath-granted-action",
     "spell.invocation-dragons-breath-initial",
+    "spell.invocation-drop-held-and-dash-away",
     "spell.invocation-expeditious-retreat-dash",
     "spell.invocation-failed-save-hit-point-maximum-decrease",
     "spell.invocation-feather-fall-mitigation",

@@ -64,6 +64,22 @@ export function traceEffectAtom(
       });
       return id;
     }),
+    byKind("compelled_dash_away_each_turn", (e) => {
+      const id = ids("eff");
+      nodes.push({
+        id,
+        category: "effect",
+        atomKind: "compelled_dash_away_each_turn",
+        label: [
+          "compelled_dash_away_each_turn",
+          `while: ${e.whileCondition}`,
+          `${e.action} ${e.direction}`,
+          `route: ${e.route}`,
+          `unavailable: ${e.unavailable}`,
+        ].join("\n"),
+      });
+      return id;
+    }),
     byKind("shape_stone", (e) => traceStoneShapingEffectAtom(e, nodes, ids)),
     byKind("half_initial_damage_only", () => {
       const id = ids("eff");

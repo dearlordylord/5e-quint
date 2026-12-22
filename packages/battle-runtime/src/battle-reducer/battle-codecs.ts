@@ -2568,6 +2568,7 @@ const GenericSavingThrowHoleBaseMembers = [
       ...BattleProcedureSourceSchema,
       conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
       save: SpellConditionRepeatSaveSchema,
+      onlyWithoutLineOfSightToSource: Schema.optionalKey(Schema.Literal(true)),
     }),
     ability: AbilitySchema,
     dc: DcSourceSchema,
@@ -3969,6 +3970,9 @@ const BattleHolePayloadMembers = [
         ...BattleProcedureSourceSchema,
         conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
         save: SpellConditionRepeatSaveSchema,
+        onlyWithoutLineOfSightToSource: Schema.optionalKey(
+          Schema.Literal(true),
+        ),
       }),
       ability: AbilitySchema,
       dc: DcSourceSchema,
@@ -7079,6 +7083,15 @@ export const BattleFillSchema: Schema.Codec<
           openHandTechniquePush: Schema.optionalKey(
             BattleShovePushOutcomeSchema,
           ),
+          lineOfSightToSource: Schema.optionalKey(Schema.Never),
+        }),
+        Schema.Struct({
+          area: Schema.optionalKey(Schema.Never),
+          outcomes: Schema.Array(BattleSavingThrowOutcomeSchema),
+          lineOfSightToSource: Schema.Literals([
+            "withinLineOfSight",
+            "outOfLineOfSight",
+          ]),
         }),
       ]),
       spatialFacts: Schema.optionalKey(BattleTargetSpatialFactsSchema),

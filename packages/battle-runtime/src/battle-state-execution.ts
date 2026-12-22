@@ -28,6 +28,7 @@ import type {
   SpellAttackDamageTargeting,
   SpellAttackMissDamage,
   SpellComponent,
+  SaveGatedConditionSpellEffect,
   SpellFailedSaveConditionEffect,
   SpellFailedSaveConditionEffectBase,
   SpellFailedSaveConditionEndTurnSaveLifecycle,
@@ -67,6 +68,7 @@ export type {
   SpellComponent,
   SpellConditionCountedRepeatSave,
   SpellFailedSaveConditionChoiceEffect,
+  SaveGatedConditionSpellEffect,
   SpellFailedSaveConditionEffect,
   SpellFailedSaveConditionEffectBase,
   SpellFailedSaveConditionEndTurnSaveLifecycle,
@@ -2152,7 +2154,7 @@ export type BattleCompelledApproachMovementFact = {
 /**
  * The table's ruling that the route moves the creature away from the source
  * compelling it: by the fastest available means (Command's Flee), or as far
- * from the source as it can get (a move-away condition such as Turn Undead's).
+ * from the source as it can get (Turn Undead), or by the safest route (Fear).
  */
 export type BattleCompelledFleeMovementFact = {
   readonly kind: "compelledFleeFastestAvailableRouteAwayFromSource";
@@ -3099,6 +3101,8 @@ export type SpellSelectedFailedSaveConditionEffect =
       | SpellFailedSaveConditionEndTurnSaveLifecycle
     ) & {
       readonly condition: Condition;
+      /** The creature Dashes away from the caster on each of its turns (Fear). */
+      readonly dashesAway?: true;
     };
 export type SpellFailedSaveAttackRollEffect = BattleSpellActiveEffectTemplate<
   Extract<BattleActiveEffect, { readonly kind: "saveGatedTargetProjection" }>
@@ -4222,7 +4226,7 @@ type SupportedSpellInvocationShape =
       readonly dc: DcSource;
       readonly targeting: SaveGatedConditionSpellTargeting;
       readonly targetCreatureTypes: readonly CreatureType[] | null;
-      readonly effect: SpellFailedSaveConditionEffect;
+      readonly effect: SaveGatedConditionSpellEffect;
       readonly saveRollModeRule: SpellSavingThrowRollModeRule | null;
       readonly rangeFeet: MovementFeet;
     }
@@ -7341,6 +7345,11 @@ export type BattleConditionEndTurnSavingThrowOutcomeHole = {
     readonly sourceCombatantId: CombatantId;
     readonly conditions: ReadonlyNonEmptyArray<Condition>;
     readonly save: SpellConditionRepeatSave;
+    /**
+     * The table says whether the creature has line of sight to the source: it
+     * makes the save only without it (Fear).
+     */
+    readonly onlyWithoutLineOfSightToSource?: true;
   };
   readonly ability: Ability;
   readonly dc: DcSource;
@@ -7717,9 +7726,22 @@ export type BattleUnitFeatureSavingThrowOutcomeValue = {
   readonly outcomes: readonly BattleSavingThrowOutcome[];
   readonly openHandTechniquePush?: BattleShovePushOutcome;
 };
+/**
+ * The table's ruling on whether the creature ending its turn has line of sight
+ * to the effect's source. Within it the creature makes no save, so there are no
+ * outcomes.
+ */
+export type BattleLineOfSightToSourceFact =
+  | "withinLineOfSight"
+  | "outOfLineOfSight";
+export type BattleLineOfSightGatedSavingThrowOutcomeValue = {
+  readonly outcomes: readonly BattleSavingThrowOutcome[];
+  readonly lineOfSightToSource: BattleLineOfSightToSourceFact;
+};
 export type BattleSavingThrowOutcomeValue =
   | BattleSpellSavingThrowOutcomeValue
-  | BattleUnitFeatureSavingThrowOutcomeValue;
+  | BattleUnitFeatureSavingThrowOutcomeValue
+  | BattleLineOfSightGatedSavingThrowOutcomeValue;
 export type SaveDamageResult = "none" | "half" | "full";
 export type BattleSpellAreaChoice = {
   readonly affectedTargetIds: readonly CombatantId[];

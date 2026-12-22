@@ -416,6 +416,14 @@ describe("Surface trace interpreter", () => {
       { kind: "lock_object", password: "synthetic password" },
       { kind: "force_drop_item" },
       {
+        kind: "compelled_dash_away_each_turn",
+        whileCondition: "frightened",
+        action: "dash",
+        direction: "away_from_caster",
+        route: "safest_available",
+        unavailable: "nowhere_to_move",
+      },
+      {
         kind: "delayed_save",
         ability: "wis",
         dc: { kind: "innate_dc", base: 8, ability: "wis" },

@@ -3976,12 +3976,12 @@
     "procedureReference": 71
   },
   "dispositionCounts": {
-    "executable": 1401,
+    "executable": 1403,
     "textOnly": 888,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
-    "missingOwner": 281,
+    "missingOwner": 279,
     "malformed": 0
   },
   "occurrences": [
@@ -14912,12 +14912,9 @@
       "kind": "spellReference",
       "structuralShape": "{}",
       "disposition": {
-        "kind": "missingOwner",
-        "surfaceShape": {
-          "kind": "spellReference",
-          "restrictionPresence": "absent"
-        },
-        "failedFacts": ["unsupportedProfile"]
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block spell invocation",
+        "runtimeShape": "spellInvocation"
       },
       "witness": {
         "recordOrdinal": 117,
@@ -15498,12 +15495,9 @@
       "kind": "spellReference",
       "structuralShape": "{}",
       "disposition": {
-        "kind": "missingOwner",
-        "surfaceShape": {
-          "kind": "spellReference",
-          "restrictionPresence": "absent"
-        },
-        "failedFacts": ["unsupportedProfile"]
+        "kind": "executable",
+        "owner": "battle-runtime Stat Block spell invocation",
+        "runtimeShape": "spellInvocation"
       },
       "witness": {
         "recordOrdinal": 118,
@@ -69393,15 +69387,13 @@
         },
         "failedFacts": ["unsupportedProfile"]
       },
-      "occurrenceCount": 174,
+      "occurrenceCount": 172,
       "statBlockCount": 44,
       "memberRowIds": [
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
-        "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":3}",
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
         "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
-        "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":3}",
         "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
         "stat-block-123:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":1}",
@@ -79307,9 +79299,11 @@
         "owner": "battle-runtime Stat Block spell invocation",
         "runtimeShape": "spellInvocation"
       },
-      "occurrenceCount": 73,
-      "statBlockCount": 36,
+      "occurrenceCount": 75,
+      "statBlockCount": 38,
       "memberRowIds": [
+        "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":3}",
+        "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":3}",
         "stat-block-123:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
         "stat-block-123:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":4}",
         "stat-block-124:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
@@ -79386,6 +79380,42 @@
       ],
       "exampleWitnesses": [
         {
+          "recordOrdinal": 117,
+          "statBlockId": "stat_block_adult_black_dragon",
+          "statBlockName": "Adult Black Dragon",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 1657,
+            "lastLine": 1752
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 4,
+            "groupOrdinal": 1,
+            "spellOrdinal": 3
+          }
+        },
+        {
+          "recordOrdinal": 118,
+          "statBlockId": "stat_block_ancient_black_dragon",
+          "statBlockName": "Ancient Black Dragon",
+          "source": {
+            "kind": "linked",
+            "path": ".references/srd-5.2.1/monsters-A-Z.md",
+            "firstLine": 1754,
+            "lastLine": 1849
+          },
+          "location": {
+            "kind": "spellReference",
+            "section": "actions",
+            "procedureOrdinal": 4,
+            "groupOrdinal": 1,
+            "spellOrdinal": 3
+          }
+        },
+        {
           "recordOrdinal": 123,
           "statBlockId": "stat_block_adult_blue_dragon",
           "statBlockName": "Adult Blue Dragon",
@@ -79401,42 +79431,6 @@
             "procedureOrdinal": 4,
             "groupOrdinal": 1,
             "spellOrdinal": 2
-          }
-        },
-        {
-          "recordOrdinal": 124,
-          "statBlockId": "stat_block_ancient_blue_dragon",
-          "statBlockName": "Ancient Blue Dragon",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 2257,
-            "lastLine": 2350
-          },
-          "location": {
-            "kind": "spellReference",
-            "section": "actions",
-            "procedureOrdinal": 4,
-            "groupOrdinal": 1,
-            "spellOrdinal": 2
-          }
-        },
-        {
-          "recordOrdinal": 132,
-          "statBlockId": "stat_block_adult_bronze_dragon",
-          "statBlockName": "Adult Bronze Dragon",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 2944,
-            "lastLine": 3042
-          },
-          "location": {
-            "kind": "spellReference",
-            "section": "actions",
-            "procedureOrdinal": 5,
-            "groupOrdinal": 1,
-            "spellOrdinal": 5
           }
         }
       ]
@@ -80810,16 +80804,14 @@
         "restrictionPresence": "absent"
       },
       "failedFacts": ["unsupportedProfile"],
-      "occurrenceCount": 178,
+      "occurrenceCount": 176,
       "statBlockCount": 44,
-      "pressureScore": 222,
+      "pressureScore": 220,
       "memberRowIds": [
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
-        "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":3}",
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
         "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":2}",
-        "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":3}",
         "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":1}",
         "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":2}",
         "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":2,\"spellOrdinal\":3}",
@@ -81698,7 +81690,7 @@
     {
       "rowId": "stat-block-117:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":3}",
       "definitionStatus": "shipped",
-      "profileStatus": "unprofiled",
+      "profileStatus": "profiled",
       "groupKind": "at_will",
       "section": "actions",
       "hasCastAtLevel": false,
@@ -81748,7 +81740,7 @@
     {
       "rowId": "stat-block-118:{\"kind\":\"spellReference\",\"section\":\"actions\",\"procedureOrdinal\":4,\"groupOrdinal\":1,\"spellOrdinal\":3}",
       "definitionStatus": "shipped",
-      "profileStatus": "unprofiled",
+      "profileStatus": "profiled",
       "groupKind": "at_will",
       "section": "actions",
       "hasCastAtLevel": false,
@@ -87404,10 +87396,10 @@
       "distinctDefinitionCount": 101,
       "unresolvedDefinitionCount": 0,
       "definitionStatus": { "shipped": 286, "unresolved": 0 },
-      "profileStatus": { "profiled": 106, "unprofiled": 180 },
+      "profileStatus": { "profiled": 108, "unprofiled": 178 },
       "primaryPartition": {
-        "shippedProfiled": 106,
-        "shippedUnprofiled": 180,
+        "shippedProfiled": 108,
+        "shippedUnprofiled": 178,
         "unresolved": 0
       },
       "facets": { "longCasting": 36, "shippedConcentration": 126 }

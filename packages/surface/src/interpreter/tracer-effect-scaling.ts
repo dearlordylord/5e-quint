@@ -120,6 +120,7 @@ export function traceEffectAtomScaling(
         "choose_action_or_bonus_action_each_turn",
         "compelled_target_next_turn",
         "forced_reaction_movement",
+        "compelled_dash_away_each_turn",
         "jump_movement_replacement",
         "feather_fall_mitigation",
         "audible",

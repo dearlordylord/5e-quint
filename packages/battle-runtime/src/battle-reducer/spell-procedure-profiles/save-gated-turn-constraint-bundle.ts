@@ -560,11 +560,14 @@ function turnConstraintBundlePhaseWitnesses(
       (effect) =>
         turnConstraintBundleFailedEffectAdmission(effect) !== undefined,
     );
+  // A repeat save made only at some turn ends (Fear's, out of the caster's
+  // sight) isn't this bundle's: Slow's comes at the end of each turn.
   const repeatSaveWitness =
     phase.repeatSaves?.some(
       (repeatSave) =>
         repeatSave.cadence === "end_of_target_turn" &&
-        repeatSave.onSuccess === "ends_on_target",
+        repeatSave.onSuccess === "ends_on_target" &&
+        repeatSave.onlyWhen === undefined,
     ) === true;
   return {
     cubeMultiTargetAttachment: turnConstraintBundleAttachmentSupported(

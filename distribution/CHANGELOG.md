@@ -2,6 +2,25 @@
 
 ## 0.2.0 — unreleased
 
+- Fear runs in battle, through `saveGatedCondition` with the new failed-save
+  effect `dropHeldAndDashAway`. Each creature in the Cone that fails its Wisdom
+  save drops what it is holding: a `compelledDropPosition` hole for each object
+  a character holds, a `heldObjectFacts` hole for any other creature, and the
+  result's `droppedObjects`. While Frightened, it must flee on each of its
+  turns with `executeCompelledFlee`, whose movement hole includes the Dash the
+  flight takes; without a movement fill it has nowhere to move and keeps its
+  action. The rest of the turn is its own (ASSUMPTIONS A116). Its end-of-turn
+  save's hole carries `conditionEndTurnSave.onlyWithoutLineOfSightToSource`,
+  and the `savingThrowOutcome` fill then needs `lineOfSightToSource`: with
+  `"withinLineOfSight"` it has no outcomes, with `"outOfLineOfSight"` the
+  creature's save. The condition effect's `turnRestriction` can now be
+  `dashAwayFromSource`. The Surface has the effect
+  `compelled_dash_away_each_turn` and a repeat save's `onlyWhen`.
+
+- A spell's failed save no longer gives a condition to a creature whose Stat
+  Block, or an effect on it, makes it immune to that condition (Hold Person on
+  a creature immune to Paralyzed, for example).
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental

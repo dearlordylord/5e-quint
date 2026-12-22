@@ -61,6 +61,14 @@ export function tracePhases(
   });
 }
 
+function repeatSaveOnlyWhenLabel({
+  onlyWhen,
+}: {
+  readonly onlyWhen?: string;
+}): string {
+  return onlyWhen === undefined ? "" : `\nonly when: ${onlyWhen}`;
+}
+
 export function tracePhase(
   phase: ActivationPhase,
   phaseNumber: number,
@@ -196,7 +204,7 @@ export function tracePhase(
           id: repId,
           category: "resolution",
           atomKind: "repeat_save",
-          label: `repeat_save\ncadence: ${repeatSave.cadence}${rollMode}\non success: ${repeatSave.onSuccess}`,
+          label: `repeat_save\ncadence: ${repeatSave.cadence}${repeatSaveOnlyWhenLabel(repeatSave)}${rollMode}\non success: ${repeatSave.onSuccess}`,
         });
         edges.push({ from: resId, to: repId, relation: "repeats_as" });
         edges.push({ from: repId, to: attId, relation: "attaches_to" });

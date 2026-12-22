@@ -249,6 +249,25 @@ export type SpellFailedSaveConditionEffect =
   | SpellFailedSaveFixedConditionEffect
   | SpellFailedSaveConditionChoiceEffect;
 
+/**
+ * A failed save makes the creature drop whatever it is holding, and gives it a
+ * condition under which it Dashes away from the caster on each of its turns.
+ * Its save at the end of its turn is only made out of the caster's line of
+ * sight (Fear).
+ */
+export type SpellFailedSaveDropAndDashAwayEffect =
+  SpellFailedSaveConditionEffectBase & {
+    readonly kind: "dropHeldAndDashAway";
+    readonly condition: Condition;
+    readonly escape: null;
+    readonly turnStartDamage: null;
+    readonly repeatSave: SpellConditionRepeatSave;
+  };
+
+export type SaveGatedConditionSpellEffect =
+  | SpellFailedSaveConditionEffect
+  | SpellFailedSaveDropAndDashAwayEffect;
+
 export type SpellSavingThrowRollModeRule =
   | {
       readonly kind: "hostileTarget";

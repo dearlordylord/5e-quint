@@ -66,6 +66,7 @@ import type {
   SpellAttackDamageTargeting,
   SpellAttackMissDamage,
   SpellComponent,
+  SaveGatedConditionSpellEffect,
   SpellFailedSaveConditionEffect,
   SpellFailedSavePostDamageRider,
   SpellHostedWeaponAttackBonusDamageApplicability,
@@ -1207,7 +1208,7 @@ export type SaveGatedConditionSpellProcedureExecution =
     readonly ability: Ability;
     readonly access: LeveledSpellAccess;
     readonly dc: DcSource;
-    readonly effect: SpellFailedSaveConditionEffect;
+    readonly effect: SaveGatedConditionSpellEffect;
     readonly procedure: "saveGatedCondition";
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;

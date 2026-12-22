@@ -86,8 +86,8 @@ import type {
 import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
+  conditionApplicationPreventedByConditionImmunity,
   conditionApplicationPreventedByCreatureTypeProtection,
-  conditionApplicationPreventedByFeatureImmunity,
   removeConditionEffect,
 } from "./spell-condition-effects-helpers.ts";
 import {
@@ -129,7 +129,9 @@ import {
   type SelfTransformationModeEffectPayload,
   type SpellActiveEffectPostDamageRider,
   type SpellConditionCountedRepeatSave,
+  type SpellConditionRepeatSave,
   type SpellFailedSaveConditionChoiceEffect,
+  type SaveGatedConditionSpellEffect,
   type SpellFailedSaveConditionEffect,
   type SpellFailedSavePostDamageRider,
   type SpellSelectedFailedSaveConditionEffect,
@@ -190,13 +192,22 @@ export type SelectFailedSaveConditionEffectResult =
   | { readonly tag: "invalidConditionChoice"; readonly message: string };
 
 export function selectFailedSaveConditionEffect(
-  effect: SpellFailedSaveConditionEffect,
+  effect: SaveGatedConditionSpellEffect,
   conditionChoice: SpellSelectedFailedSaveConditionEffect["condition"] | null,
 ): SelectFailedSaveConditionEffectResult {
   if (effect.kind === "fixed") {
     return {
       tag: "selected",
       effect: selectedConditionEffect(effect, effect.condition),
+    };
+  }
+  if (effect.kind === "dropHeldAndDashAway") {
+    return {
+      tag: "selected",
+      effect: {
+        ...selectedEndTurnSaveConditionEffect(effect, effect.condition),
+        dashesAway: true,
+      },
     };
   }
   if (conditionChoice === null) {
@@ -225,13 +236,24 @@ function selectedConditionEffect(
         turnStartDamage: effect.turnStartDamage,
         repeatSave: null,
       }
-    : {
-        condition,
-        expiresAt: effect.expiresAt,
-        escape: null,
-        turnStartDamage: null,
-        repeatSave: effect.repeatSave,
-      };
+    : selectedEndTurnSaveConditionEffect(effect, condition);
+}
+
+function selectedEndTurnSaveConditionEffect(
+  effect: Pick<SpellFailedSaveConditionEffect, "expiresAt"> & {
+    readonly repeatSave:
+      | SpellConditionRepeatSave
+      | SpellConditionCountedRepeatSave;
+  },
+  condition: SpellSelectedFailedSaveConditionEffect["condition"],
+): SpellSelectedFailedSaveConditionEffect {
+  return {
+    condition,
+    expiresAt: effect.expiresAt,
+    escape: null,
+    turnStartDamage: null,
+    repeatSave: effect.repeatSave,
+  };
 }
 export const MOVABLE_LIGHT_DIM_LIGHT_RADIUS_FEET = movementFeet(10);
 export const PERCEPTION_LIGHTLY_OBSCURED_ROLL_MODE = "disadvantage" as const;
@@ -1752,7 +1774,7 @@ export function applyFailedSaveSpellConditionEffects(
     }
     /* v8 ignore stop -- @preserve */
     if (
-      conditionApplicationPreventedByFeatureImmunity(
+      conditionApplicationPreventedByConditionImmunity(
         nextState,
         target,
         appliedEffect.condition,
@@ -1784,7 +1806,10 @@ export function applyFailedSaveSpellConditionEffects(
         sourceProcedureRef: invocation.sourceProcedureRef,
         sourceCombatantId: actorId,
         conditions: [appliedEffect.condition] as const,
-        turnRestriction: null,
+        turnRestriction:
+          appliedEffect.dashesAway === true
+            ? { kind: "dashAwayFromSource" as const, lastFlight: null }
+            : null,
         speed: null,
         expiresAt,
       };
@@ -1829,6 +1854,9 @@ export function applyFailedSaveSpellConditionEffects(
                 ),
               save: appliedEffect.repeatSave,
               damageSave: null,
+              ...(appliedEffect.dashesAway === true
+                ? { onlyWithoutLineOfSightToSource: true as const }
+                : {}),
             },
       };
     })();

@@ -61,6 +61,7 @@ import {
   type SaveGateFailureEffect,
   type SpellActivationPhase,
   type SpellFailedSaveAttackRollEffect,
+  type SaveGatedConditionSpellEffect,
   type SpellFailedSaveConditionEffect,
   type SpellFailedSavePostDamageRider,
   type SpellPostSaveAreaEffect,
@@ -174,6 +175,10 @@ type SaveGatedConditionEffectFacts =
       >["turnStartDamage"];
       readonly expiration: SaveGatedConditionEffectExpirationFact;
       readonly repeatSave: SaveGatedConditionEffectRepeatFact;
+    }
+  | {
+      readonly kind: "dropHeldAndDashAway";
+      readonly condition: Condition;
     };
 
 export type SaveGatedConditionMechanicsFacts = {
@@ -279,7 +284,22 @@ function saveGatedConditionEffectFromFacts(
   duration: SpellDefinitionRuleFacts["duration"],
   ability: SaveGateConditionSpell["phase"]["ability"],
   dc: SaveGateConditionSpell["phase"]["dc"],
-): SpellFailedSaveConditionEffect | null {
+): SaveGatedConditionSpellEffect | null {
+  if (effectFacts.kind === "dropHeldAndDashAway") {
+    const expiresAt = saveGatedConditionExpirationFromFacts(
+      "spellDuration",
+      duration,
+    );
+    return expiresAt === null
+      ? null
+      : {
+          ...effectFacts,
+          expiresAt,
+          escape: null,
+          turnStartDamage: null,
+          repeatSave: { ability, dc },
+        };
+  }
   const { expiration, repeatSave: repeatFact, ...effect } = effectFacts;
   const expiresAt = saveGatedConditionExpirationFromFacts(expiration, duration);
   if (expiresAt === null) return null;
@@ -1112,6 +1132,9 @@ const SAVE_GATED_CONDITION_ROOT_CONDITIONS = [
   "paralyzed",
   "restrained",
 ] as const satisfies readonly [Condition, ...Condition[]];
+const DASH_AWAY_BASE_SPELL_LEVEL = 3;
+const DASH_AWAY_CONE_LENGTH_FEET = movementFeet(30);
+const DASH_AWAY_FAILED_SAVE_CONDITION = "frightened" as const;
 const HUMANOID_PARALYSIS_BASE_SPELL_LEVEL = 2;
 const HUMANOID_PARALYSIS_RANGE_FEET = 60;
 const PARALYSIS_FAILED_SAVE_CONDITION =
@@ -1504,9 +1527,10 @@ function isSaveGatedConditionRootShape(
     phase.onFail.kind === "composite" ? phase.onFail.effects : [phase.onFail];
   return effects.some(
     (effect) =>
-      effect.kind === "apply_condition" &&
-      (isSaveGatedConditionRoot(effect.condition) ||
-        isSensoryConditionChoiceRoot(effect.condition)),
+      effect.kind === "compelled_dash_away_each_turn" ||
+      (effect.kind === "apply_condition" &&
+        (isSaveGatedConditionRoot(effect.condition) ||
+          isSensoryConditionChoiceRoot(effect.condition))),
   );
 }
 
@@ -1561,6 +1585,7 @@ const SAVE_GATED_CONDITION_VARIANTS = [
   "sensory",
   "blinded",
   "restrained",
+  "dashAway",
 ] as const;
 type SaveGatedConditionVariant = (typeof SAVE_GATED_CONDITION_VARIANTS)[number];
 
@@ -1870,6 +1895,13 @@ function saveGatedConditionEffectFacts(
         repeatSave: null,
       }),
     ),
+    Match.when(
+      "dashAway",
+      (): SaveGatedConditionEffectFacts => ({
+        kind: "dropHeldAndDashAway" as const,
+        condition: DASH_AWAY_FAILED_SAVE_CONDITION,
+      }),
+    ),
     Match.exhaustive,
   );
 }
@@ -1880,8 +1912,8 @@ function saveGatedConditionAttachmentParse(
   spellLevel: number,
 ): SaveGatedConditionAttachmentParse {
   return Match.value(expected.target).pipe(
-    Match.when({ kind: "selfCone" }, () =>
-      saveGatedConditionSelfConeAttachmentParse(phase),
+    Match.when({ kind: "selfCone" }, ({ lengthFeet }) =>
+      saveGatedConditionSelfConeAttachmentParse(phase, lengthFeet),
     ),
     Match.when({ kind: "pointCube" }, () =>
       saveGatedConditionPointCubeAttachmentParse(phase),
@@ -1911,6 +1943,7 @@ function invalidSaveGatedConditionAttachment(): SaveGatedConditionAttachmentPars
 
 function saveGatedConditionSelfConeAttachmentParse(
   phase: SaveGatePhase,
+  expectedLengthFeet: MovementFeet,
 ): SaveGatedConditionAttachmentParse {
   const attachment = phase.attachment;
   const value = attachment.kind === "hole" ? attachment.value : attachment;
@@ -1918,9 +1951,7 @@ function saveGatedConditionSelfConeAttachmentParse(
   if (value.origin.kind !== "self")
     return invalidSaveGatedConditionAttachment();
   if (value.shape.kind !== "cone") return invalidSaveGatedConditionAttachment();
-  if (
-    value.shape.lengthFeet !== Number(SUPPORTED_SELF_CONE_SAVE_GATE_LENGTH_FEET)
-  ) {
+  if (value.shape.lengthFeet !== Number(expectedLengthFeet)) {
     return invalidSaveGatedConditionAttachment();
   }
   return {
@@ -2012,6 +2043,9 @@ function saveGatedConditionVariant(
   spell: ActivationSpellMechanicsSource,
   phase: SaveGatedConditionRootPhase,
 ): SaveGatedConditionVariant {
+  if (saveGateFailedEffects(phase).some(isCompelledDashAwayEffect)) {
+    return "dashAway";
+  }
   const failedCondition = saveGatedConditionFailedCondition(phase);
   return Match.value(phase.onFail).pipe(
     Match.when({ kind: "apply_condition" }, (effect) =>
@@ -2022,6 +2056,16 @@ function saveGatedConditionVariant(
     ),
     Match.exhaustive,
   );
+}
+
+function saveGateFailedEffects(phase: SaveGatePhase): readonly EffectAtom[] {
+  return phase.onFail.kind === "composite"
+    ? phase.onFail.effects
+    : [phase.onFail];
+}
+
+function isCompelledDashAwayEffect(effect: EffectAtom): boolean {
+  return effect.kind === "compelled_dash_away_each_turn";
 }
 
 function saveGatedConditionVariantFromCondition(
@@ -2123,7 +2167,7 @@ type SaveGatedConditionVariantFacts = {
       };
   readonly target:
     | { readonly kind: "target"; readonly creatureType: CreatureType | null }
-    | { readonly kind: "selfCone" }
+    | { readonly kind: "selfCone"; readonly lengthFeet: MovementFeet }
     | { readonly kind: "pointCube" };
   readonly repeatCount: 0 | 1;
 };
@@ -2163,8 +2207,22 @@ function saveGatedConditionVariantFacts(
         rangeFeet: 0,
         ability: "con",
         duration: { kind: "timed", unit: "round", amount: 1 },
-        target: { kind: "selfCone" },
+        target: {
+          kind: "selfCone",
+          lengthFeet: SUPPORTED_SELF_CONE_SAVE_GATE_LENGTH_FEET,
+        },
         repeatCount: 0,
+      }),
+    ),
+    Match.when(
+      "dashAway",
+      (): SaveGatedConditionVariantFacts => ({
+        level: DASH_AWAY_BASE_SPELL_LEVEL,
+        rangeFeet: 0,
+        ability: "wis",
+        duration: { kind: "concentration", amount: 1 },
+        target: { kind: "selfCone", lengthFeet: DASH_AWAY_CONE_LENGTH_FEET },
+        repeatCount: 1,
       }),
     ),
     Match.when(
@@ -2242,7 +2300,7 @@ function saveGatedConditionRangeMatches(
   variant: SaveGatedConditionVariant,
   expectedRangeFeet: number,
 ): boolean {
-  return variant === "blinded"
+  return variant === "blinded" || variant === "dashAway"
     ? spell.mechanics.range.kind === "self"
     : hasPointRangeFeet(spell, expectedRangeFeet);
 }
@@ -2302,8 +2360,8 @@ function saveGatedConditionFailureEffectFailures(
   phase: SaveGatePhase,
   variant: SaveGatedConditionVariant,
 ): readonly SaveGatedConditionFailure[] {
-  const effects =
-    phase.onFail.kind === "composite" ? phase.onFail.effects : [phase.onFail];
+  const effects = saveGateFailedEffects(phase);
+  if (variant === "dashAway") return dashAwayFailureEffectFailures(effects);
   if (effects.length !== 1 || effects[0]?.kind !== "apply_condition") {
     return effects.map((_, index) => ({
       failedFact: "failedSaveEffect" as const,
@@ -2326,9 +2384,48 @@ function saveGatedConditionFailureEffectFailures(
       ];
 }
 
+const DASH_AWAY_FAILED_SAVE_EFFECT_MATCHERS: readonly ((
+  effect: EffectAtom,
+) => boolean)[] = [
+  (effect) => effect.kind === "force_drop_item",
+  (effect) =>
+    effect.kind === "apply_condition" &&
+    effect.condition === DASH_AWAY_FAILED_SAVE_CONDITION,
+  (effect) =>
+    effect.kind === "compelled_dash_away_each_turn" &&
+    effect.whileCondition === DASH_AWAY_FAILED_SAVE_CONDITION,
+];
+
+/** The failed save drops held items, frightens, and compels the Dash away. */
+function dashAwayFailureEffectFailures(
+  effects: readonly EffectAtom[],
+): readonly SaveGatedConditionFailure[] {
+  const checked = Math.max(
+    effects.length,
+    DASH_AWAY_FAILED_SAVE_EFFECT_MATCHERS.length,
+  );
+  return Array.from({ length: checked }, (_, index) => index).flatMap(
+    (index) => {
+      const effect = effects[index];
+      return effect !== undefined &&
+        DASH_AWAY_FAILED_SAVE_EFFECT_MATCHERS[index]?.(effect) === true
+        ? []
+        : [
+            {
+              failedFact: "failedSaveEffect" as const,
+              mechanicsPath: spellActivationEffectPath(
+                PositiveInteger(1),
+                PositiveInteger(index + 1),
+              ),
+            },
+          ];
+    },
+  );
+}
+
 function saveGatedConditionMatchesVariant(
   condition: ApplyCondition,
-  variant: SaveGatedConditionVariant,
+  variant: Exclude<SaveGatedConditionVariant, "dashAway">,
 ): boolean {
   if (variant === "sensory") return isSensoryConditionChoiceRoot(condition);
   const expectedCondition = Match.value(variant).pipe(
@@ -2341,14 +2438,15 @@ function saveGatedConditionMatchesVariant(
   return condition === expectedCondition;
 }
 
+const SAVE_GATED_CONDITION_REPEAT_VARIANTS: readonly SaveGatedConditionVariant[] =
+  ["paralysis", "sensory", "dashAway"];
+
 function saveGatedConditionRepeatFailures(
   phase: SaveGatePhase,
   variant: SaveGatedConditionVariant,
 ): readonly SaveGatedConditionFailure[] {
   const repeats = phase.repeatSaves ?? [];
-  const expectedCount =
-    variant === "paralysis" || variant === "sensory" ? 1 : 0;
-  if (expectedCount === 0) {
+  if (!SAVE_GATED_CONDITION_REPEAT_VARIANTS.includes(variant)) {
     return saveGatedConditionExtraRepeatFailures(repeats, 0);
   }
   const firstRepeat = repeats[0];
@@ -2364,7 +2462,8 @@ function saveGatedConditionRepeatFailures(
     ];
   }
   return [
-    ...(isSimpleEndOfTargetTurnRepeatSave(firstRepeat)
+    ...(isEndOfTargetTurnRepeatSave(firstRepeat) &&
+    firstRepeat.onlyWhen === saveGatedConditionRepeatGate(variant)
       ? []
       : [
           {
@@ -2392,9 +2491,23 @@ function saveGatedConditionExtraRepeatFailures(
   }));
 }
 
+function saveGatedConditionRepeatGate(
+  variant: SaveGatedConditionVariant,
+): SaveGateRepeatSave["onlyWhen"] {
+  return variant === "dashAway"
+    ? "target_lacks_line_of_sight_to_caster"
+    : undefined;
+}
+
 function isSimpleEndOfTargetTurnRepeatSave(
   repeatSave: SaveGateRepeatSave,
 ): boolean {
+  return (
+    repeatSave.onlyWhen === undefined && isEndOfTargetTurnRepeatSave(repeatSave)
+  );
+}
+
+function isEndOfTargetTurnRepeatSave(repeatSave: SaveGateRepeatSave): boolean {
   return allAdmissionFactsHold(
     repeatSave.cadence === "end_of_target_turn",
     repeatSave.rollMode === undefined,
@@ -3736,6 +3849,7 @@ function isWeaponDamageReductionRepeatSave(
   if (repeatSave === undefined) return false;
   return allAdmissionFactsHold(
     repeatSave.cadence === "end_of_target_turn",
+    repeatSave.onlyWhen === undefined,
     repeatSave.onSuccess === "ends_on_target",
     repeatSave.rollMode === undefined,
     repeatSave.onFailAgain === undefined,
@@ -4436,6 +4550,7 @@ function isUncountedEndOfTargetTurnRepeatSave(
   if (repeatSave === undefined) return false;
   return allAdmissionFactsHold(
     repeatSave.cadence === "end_of_target_turn",
+    repeatSave.onlyWhen === undefined,
     repeatSave.rollMode === undefined,
     repeatSave.onSuccess === "ends_on_target",
     repeatSave.onFailAgain === undefined,
@@ -5889,6 +6004,7 @@ function isCountedEndOfTargetTurnRepeatSave(
   return allAdmissionFactsHold(
     repeatSaves?.length === 1,
     repeatSave.cadence === "end_of_target_turn",
+    repeatSave.onlyWhen === undefined,
     repeatSave.onSuccess === "ends_on_target",
     repeatSave.successesRequired === 3,
     repeatSave.failuresRequired === 3,

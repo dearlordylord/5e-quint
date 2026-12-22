@@ -1,4 +1,5 @@
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
+import { withoutSpellForcedDropFills } from "./spell-forced-drop.ts";
 import { withoutSpellEmanationTargetDamageTypeFills } from "./spell-emanation-target-damage.ts";
 import type { SpellSaveTargetSelection } from "./saving-throw-cover.ts";
 import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
@@ -583,7 +584,10 @@ export function spellFillSet(
     | undefined;
   const { ordinaryFills: castFills, cantripDamageTemporaryHitPoints } =
     partitionCantripDamageTemporaryHitPointsFills(
-      withoutSpellEmanationTargetDamageTypeFills(fills),
+      withoutSpellForcedDropFills(
+        withoutSpellEmanationTargetDamageTypeFills(fills),
+        invocation,
+      ),
       {
         state,
         casterId: actorId,

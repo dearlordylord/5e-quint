@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 203,
-      "numerator": 192,
+      "denominator": 204,
+      "numerator": 193,
       "percent": "94.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 249,
-      "numerator": 224,
+      "denominator": 250,
+      "numerator": 225,
       "percent": "90%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 249,
-      "numerator": 247,
+      "denominator": 250,
+      "numerator": 248,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
@@ -9513,18 +9513,48 @@
           "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-drop-held-and-dash-away",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-forced-drop.ts",
+        "packages/battle-runtime/src/battle-reducer/dash-away-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits a save-gated condition spell with Concentration by shape: a level-3 self-origin 30-foot Cone whose failed-save composite drops held items, applies Frightened and compels a Dash away from the caster each turn, with one repeat save made only out of the caster's line of sight. The runtime owns the save, what a character holds, the flight's Dash and movement, and when the end-of-turn save is due. The table supplies the creatures in the Cone, where dropped objects land, what other creatures hold, the safest route or that there is none, and the line of sight (ASSUMPTIONS A116).",
+      "taskRefs": [
+        "SPELLS-L3-FEAR-QNT",
+        "SPELLS-L3-FEAR"
+      ],
+      "title": "Spell invocation's failed save makes a creature drop what it holds and have the Frightened condition, Dash away from the caster on each of its turns, and save at the end of a turn out of the caster's line of sight",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fear.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 249,
-        "numerator": 224,
+        "denominator": 250,
+        "numerator": 225,
         "percent": "90%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 249,
-        "numerator": 247,
+        "denominator": 250,
+        "numerator": 248,
         "percent": "99.2%"
       }
     },
@@ -13878,6 +13908,22 @@
         "profileKind": "resource",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's failed save makes a creature drop what it holds and gives it the Frightened condition, under which it must Dash and move away from the caster on each of its turns unless it has nowhere to move, with a save at the end of a turn it ends out of the caster's line of sight"
+          }
+        ],
+        "profileId": "spell.invocation-drop-held-and-dash-away",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt"
         ]
       }
     ],
@@ -27121,6 +27167,22 @@
         "unit-feature.spell-slot-feature-use-exchange"
       ],
       "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model drops held things on every failed save, frightens only a creature that can be, asks for one flight each turn within the movement a Dash gives, takes the Dash only with a route, leaves a creature that can't move its turn, and saves only out of line of sight.",
+      "profileIds": [
+        "spell.invocation-drop-held-and-dash-away"
+      ],
+      "taskId": "SPELLS-L3-FEAR-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Fear from its Surface record, drop a character's and a monster's held objects, run the flight with its Dash, with nowhere to move, after standing up and through an Opportunity Attack, run it beside a second casting and Command's Flee, make the end-of-turn save in and out of line of sight and in a Monk's order with Self-Restoration, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-drop-held-and-dash-away"
+      ],
+      "taskId": "SPELLS-L3-FEAR"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -27171,14 +27233,14 @@
         "installedUnitDenominator": 235,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 218,
-        "profileSubsetSupportedUnits": 57,
+        "profileFactDenominator": 219,
+        "profileSubsetSupportedUnits": 58,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 151,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 150,
         "supportedProfileUnits": 101,
-        "unsupportedOrOtherUnits": 77
+        "unsupportedOrOtherUnits": 76
       },
       {
         "executableUnitDenominator": 150,
@@ -44467,18 +44529,106 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active Frightened-compulsion Spell Effect, held-object release, and compelled-movement owner",
-          "reason": "Fear's represented battle behavior is closed outside the current promoted battle-runtime boundary: a future active Spell Effect owner must admit the 30-foot Cone affected target set and Wisdom Saving Throw, carry per-target Frightened state under Concentration, release held objects on failed saves, force affected targets to Dash and move away by the safest route when movement is possible, gate repeat Wisdom Saving Throws on ending a turn without line of sight to the caster, and consume table/spatial pathing, line-of-sight, no-route, and held-object witnesses rather than duplicating map or inventory state inside generic Spell Invocation reducers."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime drop and dash away owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the forced drop, the active effect, the flight and the saves. The creatures in the Cone, where objects land, the safest route and the line of sight to the caster remain table-reported facts."
         },
-        "reason": "Fear is an SRD level-3 Spell Definition whose authored Surface record captures Action Spell Slot casting, Self range, V/S/M white-feather components, Concentration up to 1 minute, a 30-foot Cone, and an initial Wisdom Saving Throw to apply Frightened; the RAW prose also requires failed-save held-object drop, mandatory Dash action and movement away from the caster by the safest route on each affected target's turns unless there is nowhere to move, and an end-of-turn Wisdom Saving Throw only when the target ends where it lacks line of sight to the caster. No promoted battle-runtime profile is claimed because full support needs an active Frightened-compulsion Spell Effect owner that stores affected targets, caster-target line-of-sight relation, held-object release, compelled Dash action use, safest-route movement/pathing, no-move exception, per-target repeat-save timing, and Concentration cleanup without authored-identity dispatch.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime observer sight owner",
+              "reason": "No Frightened condition has it in battle yet: it needs the line of sight between the creature and its source at each roll, which that owner decides. The table applies it."
+            },
+            "mechanic": "The Frightened condition's Disadvantage on ability checks and attack rolls while the source of fear is within line of sight"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime Glyph of Warding stored spell owner",
+              "reason": "That owner stores a Concentration save-or-condition spell only when it targets one creature, so the spell's Cone isn't stored."
+            },
+            "mechanic": "Glyph of Warding storing the spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime spell-created held object owner and Stat Block attack owner",
+              "reason": "The drop covers a character's equipment and records what the table says another creature drops. It doesn't end a spell-created object or take away a Stat Block's attacks, so the table rules on both."
+            },
+            "mechanic": "A spell-created object the creature holds (such as Flame Blade) and a monster's weapon attacks after its weapon falls"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+              "reason": "Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both."
+            },
+            "mechanic": "Dispel Magic ending the spell and Antimagic Field suppressing it"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-drop-held-and-dash-away"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Fear admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Fear Unit with Concentration up to 1 minute, on the creatures the table reports in a 30-foot Cone from the caster",
+          "Wisdom save against the cast: a creature that fails drops everything it is holding and has the Frightened condition, and one that can't be Frightened still drops its things",
+          "on each of its turns a Frightened creature takes the Dash action and moves away by the table's safest route before anything else, or keeps its action when it has nowhere to move, and the rest of the turn is its own (ASSUMPTIONS A116)",
+          "a Wisdom save at the end of a turn the creature ends out of the caster's line of sight, ending the spell on that creature on a success",
+          "the spell ends with the caster's Concentration, or after 1 minute"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fear.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-FEAR"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-drop-held-and-dash-away",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-forced-drop.ts",
+            "packages/battle-runtime/src/battle-reducer/dash-away-condition.ts",
+            "packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits a save-gated condition spell with Concentration by shape: a level-3 self-origin 30-foot Cone whose failed-save composite drops held items, applies Frightened and compels a Dash away from the caster each turn, with one repeat save made only out of the caster's line of sight. The runtime owns the save, what a character holds, the flight's Dash and movement, and when the end-of-turn save is due. The table supplies the creatures in the Cone, where dropped objects land, what other creatures hold, the safest route or that there is none, and the line of sight (ASSUMPTIONS A116).",
+          "taskRefs": [
+            "SPELLS-L3-FEAR-QNT",
+            "SPELLS-L3-FEAR"
+          ],
+          "title": "Spell invocation's failed save makes a creature drop what it holds and have the Frightened condition, Dash away from the caster on each of its turns, and save at the end of a turn out of the caster's line of sight",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fear.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/fear.json",
       "unitId": "fear"
     },

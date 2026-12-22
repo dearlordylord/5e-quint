@@ -470,6 +470,11 @@ export type ConditionEffectEndTurnSaveEnd = {
   readonly heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider;
   /** Whether taking damage also offers the save, and with what roll mode. */
   readonly damageSave: null | { readonly rollMode: "advantage" };
+  /**
+   * The save is only made when the creature ends its turn where it has no line
+   * of sight to the effect's source (Fear). The table says whether it has.
+   */
+  readonly onlyWithoutLineOfSightToSource?: true;
 };
 /**
  * A condition effect whose end-of-turn saves are counted: enough successes
@@ -497,6 +502,23 @@ export type ConditionEffectEnd =
   | ConditionEffectEndTurnSaveEnd
   | ConditionEffectCountedEndTurnSaveEnd;
 
+/**
+ * On each of its turns, while it has the Frightened condition, the creature
+ * takes the Dash action and moves away from the effect's source, unless it has
+ * nowhere to move (Fear). The rest of its turn is its own.
+ */
+export type DashAwayFromSourceTurnRestriction = {
+  readonly kind: "dashAwayFromSource";
+  /**
+   * The last turn the creature dealt with the restriction on: it has taken the
+   * Dash and still has to move, or it is done for that turn.
+   */
+  readonly lastFlight: null | {
+    readonly turn: BattleTurnAnchor;
+    readonly stage: "dashed" | "done";
+  };
+};
+
 type ConditionActiveEffectFields = BattleActiveEffectSource &
   BattleReplayAddressableEffect & {
     readonly kind: "condition";
@@ -511,7 +533,8 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
        * On each of its turns the creature moves as far from the effect's
        * source as it can, and then its turn ends (Turn Undead).
        */
-      | { readonly kind: "moveAwayFromSource" };
+      | { readonly kind: "moveAwayFromSource" }
+      | DashAwayFromSourceTurnRestriction;
     /** The linked Incapacitated and Speed 0 consequences of Charmed. */
     readonly speed: null | { readonly kind: "zeroWhileCharmed" };
   };

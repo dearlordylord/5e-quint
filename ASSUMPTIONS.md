@@ -1374,3 +1374,38 @@ reading.
 [Selection](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
 [Save trigger](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Combining rule](packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts).
+
+## A116: Fear's flight comes first in the turn, takes the Dash only with somewhere to go, and leaves the rest of the turn
+
+**Assumption:** A creature Frightened by Fear flees at the start of each of its
+turns: it takes the Dash action and moves away from the caster along the safest
+route the table supplies, before anything else but standing up from Prone. The
+route may be shorter than its movement with the Dash. When the table rules that
+it has nowhere to move, or it can't move, it doesn't take the Dash action. A
+creature that can't take the Dash action flees with the movement it has. After
+the flight the turn goes on: it may still use a Bonus Action, or the movement
+the route left. It flees once a turn, however many castings of Fear it is
+under. An order of Command for that turn comes first (A96).
+
+Every creature that fails the save against the cast drops whatever it is
+holding, including one that can't have the Frightened condition; such a
+creature doesn't flee, since only "a Frightened creature" does. The save at the
+end of its turns is made only when the table says that it has no line of sight
+to the caster.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Fear": "Each
+creature in a 30-foot Cone must succeed on a Wisdom saving throw or drop
+whatever it is holding and have the Frightened condition for the duration. A
+Frightened creature takes the Dash action and moves away from you by the safest
+route on each of its turns unless there is nowhere to move. If the creature
+ends its turn in a space where it doesn't have line of sight to you, the
+creature makes a Wisdom saving throw. On a successful save, the spell ends on
+that creature." The rules don't say when in the turn it flees, how far, what
+else it may do that turn, or whether "unless there is nowhere to move" spares
+it the Dash action. Fleeing first keeps the creature from acting beside the
+caster before it runs, and standing up is part of getting away.
+
+[Flight](packages/battle-runtime/src/battle-reducer/dash-away-condition.ts) ·
+[Movement](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts) ·
+[Drop](packages/battle-runtime/src/battle-reducer/spell-forced-drop.ts) ·
+[End-of-turn save](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts).

@@ -1,6 +1,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
 import {
+  dashAwayMovementHole,
+  isDashAwayConditionEffect,
+} from "./dash-away-condition.ts";
+import {
   battleEmanationAuras,
   reportedEmanationAuraMemberIds,
 } from "./emanation-aura-membership.ts";
@@ -185,7 +189,7 @@ import {
   compelledDropPositionHole,
   executeCompelledDropHeldObjectFactsHole,
   compelledNextTurnBehaviorEffectsForActor,
-  moveAwayConditionEffectsForActor,
+  pendingMoveAwayConditionEffectsForActor,
 } from "./compelled-behavior-discovery.ts";
 import { dropProneAvailable } from "./drop-prone-policy.ts";
 import { weaponGripChangeActs } from "./weapon-grip.ts";
@@ -389,17 +393,44 @@ function compelledBehaviorPendingActs(input: {
   if (approachEffects.length > 0) {
     return compelledMovementActs(input, approachEffects, "approach");
   }
-  // Command's Flee comes before a move-away condition (Turn Undead): a
+  // Command's Flee comes before a move-away condition (Turn Undead, Fear): a
   // creature under both follows Command's order that turn, as far as its
-  // Frightened condition lets it (ASSUMPTIONS.md A96).
+  // Frightened condition lets it (ASSUMPTIONS.md A96, A116).
   const nextTurnFleeEffects = compelledBehaviorEffects("flee");
-  const fleeEffects =
-    nextTurnFleeEffects.length > 0
-      ? nextTurnFleeEffects
-      : moveAwayConditionEffectsForActor(input.state, input.actorId);
-  return fleeEffects.length > 0
-    ? compelledMovementActs(input, fleeEffects, "flee")
+  if (nextTurnFleeEffects.length > 0) {
+    return compelledMovementActs(input, nextTurnFleeEffects, "flee");
+  }
+  const moveAwayEffects = pendingMoveAwayConditionEffectsForActor(
+    input.state,
+    input.actorId,
+  );
+  return moveAwayEffects.length > 0
+    ? [
+        ...compelledMovementActs(input, moveAwayEffects, "flee"),
+        ...standBeforeDashAwayActs(input.state, input.actorId, moveAwayEffects),
+      ]
     : null;
+}
+
+/** A creature that only has to flee with a Dash may stand up first. */
+function standBeforeDashAwayActs(
+  state: BattleState,
+  actorId: CombatantId,
+  moveAwayEffects: readonly BattleActiveEffect[],
+): readonly BattleActDiscoveryCandidate[] {
+  return moveAwayEffects.every(isDashAwayConditionEffect) &&
+    standFromProneCostFeet(state, actorId) !== null
+    ? [
+        {
+          subject: {
+            tag: "runtimeCommand",
+            actorId,
+            command: "standFromProne",
+          },
+          initialHoles: [],
+        },
+      ]
+    : [];
 }
 
 function compelledMovementActs(
@@ -409,7 +440,7 @@ function compelledMovementActs(
     readonly tableEventActs: readonly BattleActDiscoveryCandidate[];
     readonly startTurnAreaControlActs: readonly BattleActDiscoveryCandidate[];
   },
-  effects: readonly ReplayAddressableActiveEffect[],
+  effects: readonly (BattleActiveEffect & ReplayAddressableActiveEffect)[],
   option: "approach" | "flee",
 ): readonly BattleActDiscoveryCandidate[] {
   return [
@@ -425,11 +456,22 @@ function compelledMovementActs(
             : ("executeCompelledFlee" as const),
         effectRef: spellActiveEffectExecutionRef(effect),
       },
-      initialHoles: combatantCanMoveInState(input.state, input.actorId)
-        ? [movementHole(input.state, input.actorId)]
-        : [],
+      initialHoles: compelledMovementHoles(input, effect),
     })),
   ];
+}
+
+function compelledMovementHoles(
+  input: { readonly state: BattleState; readonly actorId: CombatantId },
+  effect: BattleActiveEffect,
+): BattleActDiscoveryCandidate["initialHoles"] {
+  if (isDashAwayConditionEffect(effect)) {
+    const hole = dashAwayMovementHole(input.state, input.actorId);
+    return hole === null ? [] : [hole];
+  }
+  return combatantCanMoveInState(input.state, input.actorId)
+    ? [movementHole(input.state, input.actorId)]
+    : [];
 }
 
 function compelledHaltActs(input: {
