@@ -38,6 +38,7 @@ import type {
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
   SpellSavingThrowRollModeRule,
+  SpellRevival,
   SpellTargetListTargeting,
 } from "./procedure-execution/spell-execution-vocabulary.ts";
 export type {
@@ -79,6 +80,7 @@ export type {
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
   SpellSavingThrowRollModeRule,
+  SpellRevival,
   SpellTargetListTargeting,
 } from "./procedure-execution/spell-execution-vocabulary.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.retaliation-reaction-attack
@@ -2371,6 +2373,18 @@ export type BattleTargetSpatialFact =
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
     }
   | {
+      /**
+       * What a dead creature's spirit answers the caster calling it back:
+       * "the spirit knows who is casting it and can refuse" (SRD 5.2.1
+       * rules-glossary.md, "Dead").
+       */
+      readonly kind: "spellTargetSpiritDecision";
+      readonly casterId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly decision: BattleSpiritDecision;
+    }
+  | {
       readonly kind: "heightenedStepOfTheWindCarryEligible";
       readonly carrierId: CombatantId;
       readonly carriedCreatureId: CombatantId;
@@ -3349,6 +3363,17 @@ type SpellDamageZeroHitPointProtectionInvocationShape = {
 };
 export type SpellDamageZeroHitPointProtectionInvocation =
   CanonicalAuthoredSpellInvocation<SpellDamageZeroHitPointProtectionInvocationShape>;
+type ReviveDeadCreatureSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "reviveDeadCreature";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly revival: SpellRevival;
+  readonly rangeFeet: MovementFeet;
+};
+export type ReviveDeadCreatureSpellInvocation =
+  CanonicalAuthoredSpellInvocation<ReviveDeadCreatureSpellInvocationShape>;
 type ConditionRemovalProtectionSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4089,6 +4114,7 @@ type SupportedSpellInvocationShape =
       readonly actionCost: "magicAction";
       readonly rangeFeet: MovementFeet;
     }
+  | ReviveDeadCreatureSpellInvocation
   | FixedCostMovementReplacementSpellInvocation
   | SelfTeleportSpellInvocation
   | {
@@ -4762,6 +4788,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "persistentArmorEffect"
       | "directHitPointRestoration"
       | "makeStable"
+      | "reviveDeadCreature"
       | "damageReduction"
       | "linkedDefenseResistanceDamageShare"
       | "spawnedCompanionLifecycle"
@@ -5182,6 +5209,16 @@ export type BattleSpellDamageRollAbilityModifierUse = {
   readonly featureProcedureRef: BattleProcedureExecutionRef;
   readonly casting: BattleSpellCasting;
 };
+/** Whether a dead creature's spirit agrees to return to life. */
+export const BATTLE_SPIRIT_DECISIONS = ["returns", "refuses"] as const;
+export type BattleSpiritDecision = (typeof BATTLE_SPIRIT_DECISIONS)[number];
+/**
+ * When a dead creature died: on a turn of this battle, or before it entered
+ * the battle, at a time the battle doesn't know.
+ */
+export type BattleCreatureDeathTime =
+  | { readonly kind: "beforeBattle" }
+  | { readonly kind: "onTurn"; readonly turn: BattleTurnAnchor };
 type BattleCreatureStateCommon = {
   readonly combatantId: CombatantId;
   readonly initiative: InitiativeScore;
@@ -5207,7 +5244,9 @@ type BattleCreatureStateCommon = {
   readonly armorClass: ArmorClassState;
   readonly size: Size;
   readonly zeroHpLifecycle: ZeroHpLifecycle;
-  /** The creature's Exhaustion level, which no battle procedure changes. */
+  /** When the creature died, or null while it lives. */
+  readonly deathTime: BattleCreatureDeathTime | null;
+  /** The creature's Exhaustion level, which only returning to life changes. */
   readonly exhaustionLevel: BattleExhaustionLevel;
   readonly reactionAvailable: boolean;
   readonly movementSpentFeet: MovementFeet;
@@ -5770,6 +5809,8 @@ export type BattleSpellTargetSpatialFactRequest = {
   readonly rangeFeet: MovementFeet;
   readonly visibility: "requiresSight" | "notSpecifiedByProcedure";
   readonly requiresKnownWillingTarget?: true;
+  /** The spell returns a dead creature to life if its spirit agrees. */
+  readonly requiresSpiritDecision?: true;
   /** Ranged spell attacks must carry the exact caster-to-target distance. */
   readonly requiresExactDistance?: true;
   readonly requiresEnemyProximityQualification?: true;

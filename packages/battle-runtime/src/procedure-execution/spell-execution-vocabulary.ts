@@ -11,6 +11,7 @@ import type {
   Condition,
   MovementDeltaFeet,
   MovementFeet,
+  PositiveInteger,
 } from "@dnd/shared/types";
 import type { Ability, DamageType, DiceExpr } from "@dnd/surface/surface/types";
 import type {
@@ -264,6 +265,14 @@ export type SpellTargetListTargeting = {
   readonly kind: "targetList";
   readonly minTargets: 1;
   readonly maxTargets: number;
+};
+
+/** What a spell that returns a dead creature to life requires and does. */
+export type SpellRevival = {
+  /** How long ago the creature can have died. */
+  readonly deathWindowTicks: ElapsedTimeTicks;
+  readonly hitPoints: PositiveInteger;
+  readonly exhaustionReduction: PositiveInteger;
 };
 
 export type CreatureTypeProtectionSpellTargeting =

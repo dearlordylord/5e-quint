@@ -123,6 +123,7 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "magicalDarknessPointOrigin",
   ),
   makeStable: refineOperations("spellOperations", "makeStable"),
+  reviveDeadCreature: refineOperations("spellOperations", "reviveDeadCreature"),
   markedDamageRider: refineOperations(
     "spellOperations",
     "markedDamageRider.cast",
@@ -305,6 +306,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   magicSuppressionEmanation: tool("cast_spell"),
   magicalDarknessPointOrigin: tool("cast_spell"),
   makeStable: tool("cast_spell"),
+  reviveDeadCreature: tool("cast_spell"),
   "markedDamageRider.cast": tool("cast_spell"),
   "markedDamageRider.transfer": tool("transfer_spell_mark"),
   "movableLightManifestation.create": tool("cast_spell"),

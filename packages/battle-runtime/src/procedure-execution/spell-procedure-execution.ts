@@ -73,6 +73,7 @@ import type {
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
   SpellSavingThrowRollModeRule,
+  SpellRevival,
   SpellTargetListTargeting,
 } from "./spell-execution-vocabulary.ts";
 import type { SpellRuleExecutionFacts } from "./spell-rule-facts.ts";
@@ -972,6 +973,16 @@ export type MakeStableSpellProcedureExecution = SpellRuleExecutionFactsOwner & {
   readonly rangeFeet: MovementFeet;
   readonly resource: CantripSpellInvocationResource;
 };
+
+export type ReviveDeadCreatureSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly procedure: "reviveDeadCreature";
+    readonly rangeFeet: MovementFeet;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly revival: SpellRevival;
+  };
 
 export type MarkedDamageRiderCastSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
@@ -1877,6 +1888,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly magicalDarknessPointOrigin: MagicalDarknessPointOriginSpellProcedureExecution;
   readonly weaponAttackDamageEnhancement: WeaponAttackDamageEnhancementSpellProcedureExecution;
   readonly makeStable: MakeStableSpellProcedureExecution;
+  readonly reviveDeadCreature: ReviveDeadCreatureSpellProcedureExecution;
   readonly markedDamageRider:
     | MarkedDamageRiderCastSpellProcedureExecution
     | MarkedDamageRiderTransferSpellProcedureExecution;

@@ -6095,26 +6095,27 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
         "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Revivify supplies death-window and return-to-life source facts, but promoted battle runtime does not own dead creature target eligibility, spirit refusal, corpse or missing-body-part state, generic revival transitions, Dead-glossary ongoing effect persistence, Exhaustion adjustment, or magic-item Attunement cleanup.",
+      "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot.; A battle holds no age or body parts, and no battle procedure kills by old age.; Attunement is the character's between battles; the battle doesn't change it.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Revivify admission owner",
+        "reason": "Revivify support is a spell-slot revival with table-supplied target facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/revivify.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Revivify",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_revivify",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -6123,14 +6124,14 @@
             "lineStart": 2584,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Revivify",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_revivify",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -6139,14 +6140,14 @@
             "lineStart": 3982,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Paladin spell list Revivify",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:paladin_spell_list_revivify",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -6155,14 +6156,14 @@
             "lineStart": 5916,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Ranger spell list Revivify",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:ranger_spell_list_revivify",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -6171,7 +6172,7 @@
             "lineStart": 6711,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -8383,8 +8384,8 @@
       "numerator": 948,
       "percent": "99.4%",
       "rowsByStatus": {
-        "accepted": 557,
-        "accepted-no-battle-effect": 391,
+        "accepted": 561,
+        "accepted-no-battle-effect": 387,
         "owner-evidence-required": 2,
         "partial-battle-runtime": 4
       }
@@ -19166,17 +19167,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 237,
-      "numerator": 237,
+      "denominator": 238,
+      "numerator": 238,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 33,
+      "not-applicable": 34,
       "witness-present": 204
     },
     "rowsByStatus": {
-      "not-applicable": 33,
-      "not-required": 87,
+      "not-applicable": 34,
+      "not-required": 86,
       "witness-present": 204
     }
   },
@@ -21001,9 +21002,9 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 354,
     "groupsByClaimTag": {
-      "profile-subset-supported": 32,
+      "profile-subset-supported": 33,
       "supported-profile": 205,
-      "unsupported-profile": 87
+      "unsupported-profile": 86
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,

@@ -483,6 +483,12 @@ export function spellProcedureExecution(
         rangeFeet: value.rangeFeet,
         ...projectCastingFacts(value),
       }),
+      reviveDeadCreature: (value) => ({
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        revival: value.revival,
+        ...projectCastingFacts(value),
+      }),
       markedDamageRider: (value) =>
         Match.value(value).pipe(
           Match.when({ action: "cast" }, (cast) => {

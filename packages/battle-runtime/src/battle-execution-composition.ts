@@ -64,6 +64,7 @@ import { withThrownWeaponDropsReported } from "./battle-reducer/thrown-weapon-re
 import { resolveMonkFocusFlurryOfBlowsStrike } from "./battle-reducer/monk-flurry-attack.ts";
 import { resolvePactOfTheChainFamiliarReactionAttack } from "./companion-reaction-attack.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
+import { battleStateWithRecordedDeaths } from "./battle-reducer/creature-death.ts";
 import { participantIsDead } from "./battle-reducer/turn-order-advance.ts";
 import { advanceAfterCurrentActorDeath } from "./battle-reducer/turn-boundary-lifecycle.ts";
 
@@ -512,7 +513,11 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
   ) {
     return state;
   }
-  return advanceAfterCurrentActorDeath(state);
+  // The deaths first, since passing a dead actor's turn moves the turn on; then
+  // any death from what ended with the passed turns.
+  return battleStateWithRecordedDeaths(
+    advanceAfterCurrentActorDeath(battleStateWithRecordedDeaths(state)),
+  );
 }
 
 function pendingSubjectForResolution(

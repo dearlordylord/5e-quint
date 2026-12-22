@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 203,
-      "numerator": 192,
+      "denominator": 204,
+      "numerator": 193,
       "percent": "94.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 249,
-      "numerator": 224,
+      "denominator": 250,
+      "numerator": 225,
       "percent": "90%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 249,
-      "numerator": 247,
+      "denominator": 250,
+      "numerator": 248,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
@@ -9513,18 +9513,45 @@
           "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-revive-dead-creature",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/revive-dead-creature.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-death.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, touch, instantaneous spell whose one phase revives one dead creature. The battle dates each death to its turn, offers creatures that died within the window, and applies the return to life. The table answers for the creature's spirit; its age, missing body parts, the consumed material and ended Attunements stay with the table (ASSUMPTIONS A112). A longer casting (Raise Dead) isn't admitted.",
+      "taskRefs": [
+        "SPELLS-L3-REVIVIFY-QNT",
+        "SPELLS-L3-REVIVIFY"
+      ],
+      "title": "Spell invocation returns a touched creature that died within its time window to life",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-revivify.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 249,
-        "numerator": 224,
+        "denominator": 250,
+        "numerator": 225,
         "percent": "90%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 249,
-        "numerator": 247,
+        "denominator": 250,
+        "numerator": 248,
         "percent": "99.2%"
       }
     },
@@ -13878,6 +13905,22 @@
         "profileKind": "resource",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.REVIVE_DEAD_CREATURE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell returns a creature that died within its time window to life with its Hit Points, Death Saving Throws reset and fewer Exhaustion levels, unless the creature's spirit refuses"
+          }
+        ],
+        "profileId": "spell.invocation-revive-dead-creature",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature.qnt"
         ]
       }
     ],
@@ -27121,6 +27164,22 @@
         "unit-feature.spell-slot-feature-use-exchange"
       ],
       "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The revival model gives a creature that died within the window its Hit Points, reset Death Saving Throws and fewer Exhaustion levels, leaves it unchanged when its spirit refuses, and bounds the window by round and place in the Initiative order.",
+      "profileIds": [
+        "spell.invocation-revive-dead-creature"
+      ],
+      "taskId": "SPELLS-L3-REVIVIFY-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Revivify from its Surface record and revive a dead character and a dead monster with 1 Hit Point and 1 fewer Exhaustion level, keep the effects still on it, spend the casting when the spirit refuses, reject a fill without the spirit's decision, and offer no living creature, no creature dead before the battle, none with a Hit Point maximum of 0 and none after the ten rounds. Deaths are dated from damage, a third failed Death Saving Throw and an ended Hit Point maximum increase.",
+      "profileIds": [
+        "spell.invocation-revive-dead-creature"
+      ],
+      "taskId": "SPELLS-L3-REVIVIFY"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -27171,14 +27230,14 @@
         "installedUnitDenominator": 235,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 218,
-        "profileSubsetSupportedUnits": 57,
+        "profileFactDenominator": 219,
+        "profileSubsetSupportedUnits": 58,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 151,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 150,
         "supportedProfileUnits": 101,
-        "unsupportedOrOtherUnits": 77
+        "unsupportedOrOtherUnits": 76
       },
       {
         "executableUnitDenominator": 150,
@@ -55310,18 +55369,94 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future rest/revival workflow owner",
-          "reason": "Revivify supplies death-window and return-to-life source facts, but promoted battle runtime does not own dead creature target eligibility, spirit refusal, corpse or missing-body-part state, generic revival transitions, Dead-glossary ongoing effect persistence, Exhaustion adjustment, or magic-item Attunement cleanup."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime dead creature revival owner plus table target-fact owner",
+          "reason": "The runtime owns spell admission, resource spend, the time of each death and the return to life. Touch range and the spirit's decision remain caller-supplied target facts."
         },
-        "reason": "Revivify is authored and installed as an SRD Surface Spell Definition with Magic Action Spell Slot casting, Touch range, V/S/M components with a consumed 300+ GP diamond, Instantaneous duration, a dead creature target, a one-minute death-window revival effect with return to 1 Hit Point, old-age and missing-body-part exclusions, spirit-refusal facts, and Dead-glossary return-state facts for preserving ongoing conditions, magical contagions, and curses, reducing Exhaustion by 1, and ending magic-item Attunement. Task 3 claims no promoted battle-runtime profile because generic dead-creature target eligibility, spirit consent, corpse/body-part state, revival state transition, condition/contagion/curse persistence, Exhaustion adjustment, and Attunement cleanup belong to the future rest/revival workflow owner rather than this catalog admission task.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "character inventory/equipment spell-component legality owner",
+              "reason": "Inventory stock and the spend of a costly consumed Material component aren't battle state; the battle spends the Magic Action and Spell Slot."
+            },
+            "mechanic": "having a diamond worth 300+ GP and consuming it on cast"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "table corpse-state owner",
+              "reason": "A battle holds no age or body parts, and no battle procedure kills by old age."
+            },
+            "mechanic": "a creature that died of old age can't be revived, and missing body parts aren't restored"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "character inventory magic-item Attunement owner",
+              "reason": "Attunement is the character's between battles; the battle doesn't change it."
+            },
+            "mechanic": "the revived creature is no longer attuned to magic items"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-revive-dead-creature"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Revivify admission owner",
+          "reason": "Revivify support is a spell-slot revival with table-supplied target facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Revivify Unit",
+          "one touched creature that died in the battle within the last ten rounds (ASSUMPTIONS A112), through caller-supplied target facts",
+          "the creature's spirit returning or refusing, as the table answers, with the casting spent either way",
+          "return to life with 1 Hit Point, Death Saving Throws reset, 1 fewer Exhaustion level and the effects still on the creature"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-revivify.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-REVIVIFY"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-revive-dead-creature",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/revive-dead-creature.ts",
+            "packages/battle-runtime/src/battle-reducer/creature-death.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored activation Surface record by shape: a Magic action, touch, instantaneous spell whose one phase revives one dead creature. The battle dates each death to its turn, offers creatures that died within the window, and applies the return to life. The table answers for the creature's spirit; its age, missing body parts, the consumed material and ended Attunements stay with the table (ASSUMPTIONS A112). A longer casting (Raise Dead) isn't admitted.",
+          "taskRefs": [
+            "SPELLS-L3-REVIVIFY-QNT",
+            "SPELLS-L3-REVIVIFY"
+          ],
+          "title": "Spell invocation returns a touched creature that died within its time window to life",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-revivify.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/revivify.json",
       "unitId": "revivify"
     },

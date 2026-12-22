@@ -467,6 +467,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "spellEmanationAura",
   "compositeTargetBuffWithAftermath",
   "directConditionRemoval",
+  "reviveDeadCreature",
   "weaponDamageRider",
   "weaponAttackDamageEnhancement",
   "afterHitDamage",

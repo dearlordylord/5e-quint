@@ -727,6 +727,9 @@ function ordinarySpellTargetSpatialFactRequest(
             : spellAttackHasSiphoningRepeat(invocation)
               ? { requiresExactDistance: true as const }
               : {}),
+          ...(invocation.procedure === "reviveDeadCreature"
+            ? { requiresSpiritDecision: true as const }
+            : {}),
         },
       };
 }

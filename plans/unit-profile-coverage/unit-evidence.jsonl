@@ -721,3 +721,4 @@
 {"unitId":"conjure_minor_elementals","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-CONJURE-MINOR-ELEMENTALS","ownerPath":"packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts"}}
 {"unitId":"harm","evidence":{"tag":"deterministic-admission-projection","taskId":"GH695-HIT-POINT-MAXIMUM-DECREASE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-harm.test.ts"}}
 {"unitId":"druid_wild_resurgence","evidence":{"tag":"deterministic-admission-projection","taskId":"GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE","ownerPath":"packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"}}
+{"unitId":"revivify","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-REVIVIFY","ownerPath":"packages/battle-runtime/src/unit-profile-admission-revivify.test.ts"}}

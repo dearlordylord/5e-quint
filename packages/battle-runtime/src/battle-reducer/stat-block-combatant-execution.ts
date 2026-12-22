@@ -36,6 +36,7 @@ import {
   missingRequiredAmmunitionKinds,
 } from "../battle-ammunition.ts";
 import type { BattleAmmunitionStock } from "../battle-state-execution.ts";
+import { deathTimeOnEntry } from "./creature-death.ts";
 import { NO_EXHAUSTION_LEVEL } from "./exhaustion.ts";
 
 export function addBattleStatBlockCombatant(input: {
@@ -81,6 +82,7 @@ export function addBattleStatBlockCombatant(input: {
     ammunitionStocks,
   );
   if (ammunitionIssue !== null) return battleStateInitIssue(ammunitionIssue);
+  const zeroHpLifecycle = { policy: "diesAtZeroHp" } as const;
   const creature: StatBlockBattleCreatureState = {
     combatantId: combatant.combatantId,
     initiative: combatant.initiative,
@@ -97,7 +99,8 @@ export function addBattleStatBlockCombatant(input: {
     concentration: null,
     dodging: false,
     hidden: null,
-    zeroHpLifecycle: { policy: "diesAtZeroHp" },
+    zeroHpLifecycle,
+    deathTime: deathTimeOnEntry({ hp: combatant.currentHp, zeroHpLifecycle }),
     exhaustionLevel: NO_EXHAUSTION_LEVEL,
     reactionAvailable: combatant.reactionAvailable,
     movementSpentFeet: movementFeet(0),

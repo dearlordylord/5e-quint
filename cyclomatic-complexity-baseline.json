@@ -349,7 +349,7 @@
       "module/binding:resolveTemporaryAbilityCheckRollMode": 9
     },
     "packages/battle-runtime/src/battle-reducer/spell-target-prerequisites.ts": {
-      "module/binding:spellTargetHasNonSpatialPrerequisites": 17
+      "module/binding:spellTargetHasNonSpatialPrerequisites": 16
     },
     "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts": {
       "module/binding:saveDamageReplacementForInvocation": 11,

@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 232,
-    "covered": 216,
+    "total": 233,
+    "covered": 217,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 187,
+      "battle": 188,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 216,
+      "covered": 217,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8575,6 +8575,32 @@
         ".references/srd-5.2.1/spells.md#Insect Plague"
       ],
       "title": "Of the castings of one damage-area spell whose areas hold a creature at the same moment, only the most potent makes it save, or the most recent of equally potent castings, once per turn; the table's membership facts for every other casting are required, and different spells still each apply"
+    },
+    {
+      "id": "BATTLE.SPELL.REVIVE_DEAD_CREATURE",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-revivify.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-revive-dead-creature"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/revive-dead-creature.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-death.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Revivify",
+        ".references/srd-5.2.1/rules-glossary.md#Dead",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell returns a creature that died within its time window to life with its Hit Points, Death Saving Throws reset and fewer Exhaustion levels, unless the creature's spirit refuses"
     }
   ],
   "battleHoleFrontier": [
@@ -12267,6 +12293,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.SPELL_SLOT_FOR_FEATURE_USE_EXCHANGE"],
       "profileId": "unit-feature.spell-slot-feature-use-exchange"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.REVIVE_DEAD_CREATURE"],
+      "profileId": "spell.invocation-revive-dead-creature"
     }
   ],
   "qntOwnerRoles": [
@@ -16854,6 +16884,18 @@
       "obligationIds": ["BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP"],
       "ownerPath": "packages/battle-runtime/battle-runtime-same-spell-area-overlap.mbt.qnt",
       "role": "mbt-fixture"
+    },
+    {
+      "evidence": "Models which dead creatures a revival can reach (died in this battle within the window, with a Hit Point maximum above 0), and what returning to life sets: the revival's Hit Points, reset Death Saving Throws, fewer Exhaustion levels, or nothing when the spirit refuses.",
+      "obligationIds": ["BATTLE.SPELL.REVIVE_DEAD_CREATURE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for a revived character and monster, a refusing spirit, both ends of the ten-round window, a living creature or one with a Hit Point maximum of 0, and a creature dead before the battle.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -18967,6 +19009,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-rest-benefit-application.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature.qnt",
       "role": "semantic-core"
     },
     {
@@ -26209,6 +26261,33 @@
         "packages/shared-algebras/proofs/rule-core/same-spell-area-overlap.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "if-expression",
+        "import",
+        "int",
+        "arithmetic",
+        "record-update",
+        "all-block",
+        "let-binding",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.REVIVE_DEAD_CREATURE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-revive-dead-creature.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26517,6 +26596,7 @@
     "spell.invocation-persistent-armor-effect",
     "spell.invocation-ray-of-enfeeblement-d20-lifecycle",
     "spell.invocation-ray-of-enfeeblement-damage-penalty",
+    "spell.invocation-revive-dead-creature",
     "spell.invocation-roll-modifier",
     "spell.invocation-sanctuary-targeting-interdiction",
     "spell.invocation-save-gated-condition-immunity",

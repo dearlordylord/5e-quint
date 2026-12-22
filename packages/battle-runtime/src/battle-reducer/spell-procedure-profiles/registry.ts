@@ -43,6 +43,7 @@ import { saveGatedAreaControlProfile } from "./area-control-condition.ts";
 import { fixedCostMovementReplacementProfile } from "./fixed-cost-movement-replacement.ts";
 import { controlledVerticalSuspensionProfile } from "./levitated-creature.ts";
 import { makeStableProfile } from "./make-stable.ts";
+import { reviveDeadCreatureProfile } from "./revive-dead-creature.ts";
 import { weaponAttackDamageEnhancementProfile } from "./weapon-attack-enhancement.ts";
 import { magicalDarknessPointOriginProfile } from "./magical-darkness-point-origin.ts";
 import { markedDamageRiderProfile } from "./marked-damage-rider.ts";
@@ -370,6 +371,14 @@ type MakeStableRegistration = RegisteredProfileDeclaration<
 const makeStableRegistration: MakeStableRegistration =
   registeredSpellProcedureDeclaration<typeof makeStableProfile>(
     makeStableProfile,
+  );
+
+type ReviveDeadCreatureRegistration = RegisteredProfileDeclaration<
+  typeof reviveDeadCreatureProfile
+>;
+const reviveDeadCreatureRegistration: ReviveDeadCreatureRegistration =
+  registeredSpellProcedureDeclaration<typeof reviveDeadCreatureProfile>(
+    reviveDeadCreatureProfile,
   );
 
 type HeldLightRegistration = RegisteredProfileDeclaration<
@@ -949,6 +958,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   damageReduction: damageReductionRegistration,
   rollModifier: rollModifierRegistration,
   makeStable: makeStableRegistration,
+  reviveDeadCreature: reviveDeadCreatureRegistration,
   heldLight: heldLightRegistration,
   heldLightHurl: heldLightHurlRegistration,
   objectLight: objectLightRegistration,

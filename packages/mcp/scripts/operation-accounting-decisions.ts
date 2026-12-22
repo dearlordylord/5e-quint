@@ -2802,6 +2802,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    reviveDeadCreature: account(
+      "dispatch",
+      "reviveDeadCreature",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     markedDamageRider: account(
       "dispatch",
       "markedDamageRider",
@@ -3482,6 +3491,15 @@ export const OPERATION_ACCOUNTING = {
     makeStable: account(
       "operation",
       "cast:makeStable",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    reviveDeadCreature: account(
+      "operation",
+      "cast:reviveDeadCreature",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",
