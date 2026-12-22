@@ -4,6 +4,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bonus-action-healing-movement-rider
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FACTORY-549 fighter_tactical_shift
+import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
@@ -782,6 +783,13 @@ describe("battle runtime: class action features", () => {
     const shortMove = movementFill(movement, {
       distanceFeet: 5,
       provokedOpportunityAttacks: [],
+    });
+    expectRouteKeepsFromFrightenedSource({
+      state: session.state,
+      subject: act.subject,
+      fills: [healingRoll, use, order, shortMove],
+      moverId: fighterId,
+      sourceId: goblinId,
     });
     for (const { fills, message } of [
       {

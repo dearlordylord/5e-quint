@@ -2,6 +2,26 @@
 
 ## 0.2.0 — unreleased
 
+- Frightened applies in full. A creature Frightened by another in the battle has
+  Disadvantage on attack rolls and ability checks while that source is within its
+  line of sight, and can't move closer to it. The battle asks the table for what
+  each needs, and refuses an answer without it as `invalidFill`, so a host has to
+  answer three new requests:
+  - An attack's target request carries `frightenedSourceSightRequest` with the
+    `observerId` and `sourceIds`. Add a `frightenedSourceSight` fact with `sightFacts`
+    for each source to the target's `spatialFacts`. The fact can be left out when
+    another source is within line of sight, or when the source is the target and
+    the attack's own fact gives its distance.
+  - Hide, Search, Escape Grapple and escaping a spell's Restraint first ask a
+    `targetSpatialFacts` request that carries the same `frightenedSourceSightRequest`,
+    then for the check.
+  - A `movement` request carries `frightenedSourceIds`. Add a `frightenedSourceApproaches`
+    entry, `{ sourceId, movesCloser }`, for each.
+
+  A Frightened reactor's Opportunity Attack asks for its target facts when they
+  were not in the choice. A battle without a Frightened creature needs no change,
+  and a Frightened condition with no source in the battle stays with the table.
+
 - An attack roll counts every means by which the attacker sees its target, its
   own senses included. The `attackTargetDistance` and `spellTarget` facts take
   optional `targetSightFacts` (the sight line, the light at the target and any

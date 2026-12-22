@@ -7,6 +7,7 @@ import {
   battleCreatureWithActiveEffects,
   givesCondition,
 } from "../active-effect/condition-ledger.ts";
+import { frightenedSourceIdsField } from "./frightened-approach.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
@@ -739,7 +740,9 @@ function resolveCunningStrikePostDamageMovement(
   if (fills.movement === undefined) {
     return {
       tag: "needsHoles",
-      holes: [cunningStrikeMovementHole(context.attackerId, movementBudget)],
+      holes: [
+        cunningStrikeMovementHole(state, context.attackerId, movementBudget),
+      ],
     };
   }
   const speedKindBudget = movementBudget.speedKinds.find(
@@ -909,6 +912,7 @@ function cunningStrikeToolPossessionHole(
 }
 
 function cunningStrikeMovementHole(
+  state: BattleState,
   actorId: CombatantId,
   movementBudget: CunningStrikeMovementBudget,
 ): BattleMovementHole {
@@ -920,6 +924,7 @@ function cunningStrikeMovementHole(
     actorId,
     movementBudgetFeet: movementBudget.movementBudgetFeet,
     speedKinds: movementBudget.speedKinds,
+    ...frightenedSourceIdsField(state, actorId),
   };
 }
 

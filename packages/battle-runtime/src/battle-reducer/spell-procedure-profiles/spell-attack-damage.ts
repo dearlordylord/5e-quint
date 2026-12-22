@@ -186,7 +186,7 @@ function discoverSpellAttackDamageCastAct(
         ? [spellDamageTypeChoiceHole(invocation)]
         : []),
       ...(targetHole.choices.length === 0 ? [] : [targetHole]),
-      spellObjectTargetHole(actorId, invocation),
+      spellObjectTargetHole(state, actorId, invocation),
     ];
     const castActs = [
       {

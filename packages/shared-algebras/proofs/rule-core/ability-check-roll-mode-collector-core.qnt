@@ -5,6 +5,9 @@
 // RAW trace:
 // - .references/srd-5.2.1/rules-glossary.md#Poisoned: "You have Disadvantage
 //   on attack rolls and ability checks."
+// - .references/srd-5.2.1/rules-glossary.md#Frightened: "You have Disadvantage
+//   on ability checks and attack rolls while the source of fear is within line
+//   of sight." The Frightened core owns when it is.
 // - .references/srd-5.2.1/rules-glossary.md#Help [Action]: the ally "has
 //   Advantage on the next ability check they make with the chosen skill or
 //   tool".
@@ -29,6 +32,7 @@ module abilityCheckRollModeCollectorCore {
 
   type AbilityCheckCircumstances = {
     poisoned: bool,
+    frightenedSourceWithinLineOfSight: bool,
     // A Help benefit for the check's skill: none for a check without a skill.
     helpBenefit: bool,
     otherAdvantageSources: int,
@@ -39,7 +43,7 @@ module abilityCheckRollModeCollectorCore {
     c: AbilityCheckCircumstances,
   ): D20TestRollModeSources = {
     advantage: c.helpBenefit or c.otherAdvantageSources > 0,
-    disadvantage: c.poisoned or c.otherDisadvantageSources > 0,
+    disadvantage: c.poisoned or c.frightenedSourceWithinLineOfSight or c.otherDisadvantageSources > 0,
   }
 
   // What the table rolls.

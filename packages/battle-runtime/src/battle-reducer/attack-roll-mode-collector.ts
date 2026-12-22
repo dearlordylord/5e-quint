@@ -89,6 +89,7 @@ type RuntimeSpellProcedure =
  */
 const ATTACK_ROLL_MODE_SOURCES = [
   "attackerCondition",
+  "frightenedAttacker",
   "grappledAttacker",
   "attackerCannotSeeTarget",
   "targetCannotSeeAttacker",
@@ -179,6 +180,8 @@ export type AttackRollModeContext = {
   readonly ranged: RangedAttackRollCircumstances;
   /** Without it, the attacker's conditions and effects alone decide. */
   readonly attackerSight?: AttackerSight;
+  /** A source of the attacker's fear is within its line of sight. */
+  readonly frightenedSourceWithinLineOfSight?: boolean;
   readonly targetSeesWithBlindsight?: true;
   /** The target's Truesight reaches the attacker, so its Invisibility fails. */
   readonly targetSeesInvisibleWithTruesight?: true;
@@ -224,6 +227,10 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
         ? undefined
         : combatantConditions(facts.state, facts.attacker),
     ),
+  // SRD Frightened: "You have Disadvantage on ability checks and attack rolls
+  // while the source of fear is within line of sight."
+  frightenedAttacker: (facts) =>
+    disadvantageIf(facts.frightenedSourceWithinLineOfSight === true),
   grappledAttacker: (facts) => disadvantageIf(attackerGrappledByOther(facts)),
   attackerCannotSeeTarget: (facts) =>
     disadvantageIf(attackerCannotSeeTarget(facts)),
@@ -520,7 +527,7 @@ function attackerCannotSeeTarget(facts: CollectorFacts): boolean {
 }
 
 function tableDeniesAttackerSight(
-  facts: CollectorFacts,
+  facts: Pick<AttackRollModeContext, "attackerId" | "targetSpatialFacts">,
   target: BattleCreatureState,
 ): boolean {
   return hasAttackSightFact(
@@ -532,29 +539,40 @@ function tableDeniesAttackerSight(
 }
 
 /**
- * The shared sight facts for the attacker and a creature target. Where the
- * table says that the attacker can't see the target, the line is closed.
+ * Where the attack's own facts put a creature target for the attacker's sight:
+ * an open line in good light, unless they say otherwise. Where the table says
+ * that the attacker can't see the target, the line is closed.
  */
+export function attackTargetSightSpatial(
+  facts: Pick<
+    AttackRollModeContext,
+    "attackerId" | "targetSpatialFacts" | "attackerSight"
+  >,
+  target: BattleCreatureState,
+): ObserverSightSpatialFacts | undefined {
+  const { place, line } = facts.attackerSight ?? {};
+  return place === undefined
+    ? undefined
+    : {
+        ...(line ?? UNOBSTRUCTED_VIEW),
+        ...(tableDeniesAttackerSight(facts, target)
+          ? { hasSightLine: false }
+          : {}),
+        ...place,
+      };
+}
+
+/** The shared sight facts for the attacker and a creature target. */
 function attackerSightFacts(
   facts: CollectorFacts,
   target: BattleCreatureState,
 ): ObserverSightFacts | undefined {
-  const { senses = [], place, line } = facts.attackerSight ?? {};
   return gatherObserverSightFacts({
     state: facts.state,
     observer: facts.attacker,
     target,
-    senses,
-    spatial:
-      place === undefined
-        ? undefined
-        : {
-            ...(line ?? UNOBSTRUCTED_VIEW),
-            ...(tableDeniesAttackerSight(facts, target)
-              ? { hasSightLine: false }
-              : {}),
-            ...place,
-          },
+    senses: facts.attackerSight?.senses ?? [],
+    spatial: attackTargetSightSpatial(facts, target),
   });
 }
 

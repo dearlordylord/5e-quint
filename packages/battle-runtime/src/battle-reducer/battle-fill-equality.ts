@@ -7,6 +7,7 @@ import type {
   BattleD20TestOutcomeRerollDecision,
   BattleD20TestRollRerollDecision,
   BattleFill,
+  BattleMovementFillValueCommon,
   BattleOpportunityAttackThreat,
   BattleRolledDiceFill,
   BattleRolledOutcomeAddedDieDecision,
@@ -684,10 +685,27 @@ function movementFillValuesEqual(
     a.speedKind === b.speedKind &&
     movementPathsEqual(a.path, b.path) &&
     acrobaticMovementFactsEqual(a.acrobaticMovement, b.acrobaticMovement) &&
+    frightenedSourceApproachesEqual(
+      a.frightenedSourceApproaches,
+      b.frightenedSourceApproaches,
+    ) &&
     opportunityAttackThreatListsEqual(
       a.provokedOpportunityAttacks,
       b.provokedOpportunityAttacks,
     )
+  );
+}
+
+function frightenedSourceApproachesEqual(
+  a: BattleMovementFillValueCommon["frightenedSourceApproaches"] = [],
+  b: BattleMovementFillValueCommon["frightenedSourceApproaches"] = [],
+): boolean {
+  return sameMultisetBy(
+    a,
+    b,
+    (left, right) =>
+      left.sourceId === right.sourceId &&
+      left.movesCloser === right.movesCloser,
   );
 }
 

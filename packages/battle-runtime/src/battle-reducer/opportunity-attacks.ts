@@ -441,9 +441,8 @@ function prepareReactionAttackRoll(
   if (typeof requiredRollMode === "object")
     return {
       tag: "result",
-      result: invalidResult(
-        input.input.state,
-        "invalidFill",
+      result: reactionAttackUnsettledRollModeResult(
+        input,
         requiredRollMode.message,
       ),
     };
@@ -508,6 +507,23 @@ function prepareReactionAttackRoll(
       null,
     attackRollRelationshipFacts,
   };
+}
+
+/**
+ * The trigger gives an Opportunity Attack its distance, so its target hole is
+ * asked only when the roll turns on something more: where the source of a
+ * Frightened reactor's fear is.
+ */
+function reactionAttackUnsettledRollModeResult(
+  context: ReactionAttackCommandContext,
+  message: string,
+): BattleResolutionResult {
+  const { input, fillSet, attack } = context;
+  return fillSet.targetId === undefined && fillSet.attackRoll === undefined
+    ? needsHolesResult(input.state, input.subject, [
+        fixedReactionAttackTargetHole(input.state, input.subject, attack),
+      ])
+    : invalidResult(input.state, "invalidFill", message);
 }
 
 function resolveReactionAttackCommand(

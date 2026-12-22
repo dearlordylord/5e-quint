@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-vex
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_VEX
+import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import { Result } from "effect";
 import { battleAmmunitionStock } from "./battle-ammunition.ts";
 import {
@@ -1396,21 +1397,29 @@ describe("battle runtime: Cunning Strike", () => {
       message: "Cunning Strike movement does not provoke Opportunity Attacks.",
     });
 
+    const fills = [
+      ...window.damageAppliedFills,
+      movementFill(move, {
+        distanceFeet: 15,
+        provokedOpportunityAttacks: [],
+      }),
+    ];
     const resolved = requireResolved(
       resolveBattleSubject({
         state: window.state,
         subject: window.subject,
-        fills: [
-          ...window.damageAppliedFills,
-          movementFill(move, {
-            distanceFeet: 15,
-            provokedOpportunityAttacks: [],
-          }),
-        ],
+        fills,
       }),
     );
     expect(resolved.state.combatants.get(fighterId)).toMatchObject({
       movementSpentFeet: movementFeet(0),
+    });
+    expectRouteKeepsFromFrightenedSource({
+      state: window.state,
+      subject: window.subject,
+      fills,
+      moverId: fighterId,
+      sourceId: goblinId,
     });
   });
 });

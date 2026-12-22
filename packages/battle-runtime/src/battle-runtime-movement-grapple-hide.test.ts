@@ -1,3 +1,9 @@
+import {
+  frightenedState,
+  MOVES_CLOSER,
+  NEEDS_APPROACH_FACTS,
+  withApproaches,
+} from "./frightened.test-support.ts";
 import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { optionalCombatantConditions } from "./condition-ledger.test-support.ts";
@@ -2155,6 +2161,30 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
       reason: "staleSubject",
       message: "No readied movement is currently being held.",
     });
+
+    const frightenedRelease = (fill: typeof readiedMove) =>
+      resolveBattleInterrupt({
+        state: frightenedState(awaitingReaction.state, fighterId, goblinId),
+        fill: interruptDecisionFill(decision, {
+          kind: "resolve",
+          responderId: fighterId,
+          choice: { kind: "releaseReadiedMovement", fills: [fill] },
+        }),
+      });
+    expect(frightenedRelease(readiedMove)).toMatchObject({
+      tag: "invalid",
+      message: NEEDS_APPROACH_FACTS,
+    });
+    expect(
+      frightenedRelease(
+        withApproaches(readiedMove, { sourceId: goblinId, movesCloser: true }),
+      ),
+    ).toMatchObject({ tag: "invalid", message: MOVES_CLOSER });
+    expect(
+      frightenedRelease(
+        withApproaches(readiedMove, { sourceId: goblinId, movesCloser: false }),
+      ).tag,
+    ).toBe("resolved");
 
     const goblinThreat = {
       reactorId: goblinId,

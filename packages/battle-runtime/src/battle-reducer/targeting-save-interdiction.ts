@@ -20,6 +20,7 @@ import type {
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { battleCreatureWithSpellActiveEffects } from "../active-effect/lifecycle.ts";
 import { battleStateAfterDirectConditionTargetActionEarlyEndForActor } from "./direct-condition-lifecycle.ts";
+import { frightenedSourceSightRequestField } from "./frightened-line-of-sight.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
 import { withThrownWeaponLandingFrom } from "./thrown-weapon-attack.ts";
 import { parseAttackRollRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
@@ -379,6 +380,10 @@ function targetingSaveInterdictionOutcomeHole(
     ? {
         ...base,
         replacementTargetKind: "attackRoll",
+        ...frightenedSourceSightRequestField(
+          input.state,
+          input.triggeringCombatantId,
+        ),
         ...(input.attack === undefined ? {} : { attack: input.attack }),
         ...(input.spellTargetSpatialFactRequest === undefined
           ? {}

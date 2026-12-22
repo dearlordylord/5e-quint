@@ -124,11 +124,12 @@ import {
   escapeSpellRestraintSkillCheck,
   unarmedStrikeOptionTargetHole,
   hiddenSearchTargetChoices,
-  hideSkillCheck,
+  hideInitialHole,
   saveGatedAreaControlShakeAwakeTargetHole,
   searchTargetHole,
   hitPointBudgetConditionShakeAwakeTargetHole,
 } from "./hole-helpers.ts";
+import { abilityCheckInitialHole } from "./frightened-line-of-sight.ts";
 import {
   combatantCanMoveInState,
   movementHoleHasRemainingBudget,
@@ -441,7 +442,15 @@ function compelledMovementActs(
         effectRef: spellActiveEffectExecutionRef(effect),
       },
       initialHoles: combatantCanMoveInState(input.state, input.actorId)
-        ? [movementHole(input.state, input.actorId)]
+        ? [
+            movementHole(
+              input.state,
+              input.actorId,
+              option === "flee"
+                ? { fleesFromId: effect.sourceCombatantId }
+                : {},
+            ),
+          ]
         : [],
     })),
   ];
@@ -730,7 +739,13 @@ function escapeGrappleActs(
   }
   return ESCAPE_GRAPPLE_SKILLS.map((skill) => ({
     subject: { tag: "action", actorId, action: "escapeGrapple", skill },
-    initialHoles: [escapeGrappleCheck(state, grapple, actorId, skill).hole],
+    initialHoles: [
+      abilityCheckInitialHole(
+        state,
+        actorId,
+        escapeGrappleCheck(state, grapple, actorId, skill, false).hole,
+      ),
+    ],
   }));
 }
 
@@ -875,7 +890,7 @@ function discoverBattleActsWithoutRouteEvents(
   ) {
     acts.push({
       subject: { tag: "action", actorId, action: "hide" },
-      initialHoles: [hideSkillCheck(state, actorId).hole],
+      initialHoles: [hideInitialHole(state, actorId)],
     });
   }
   const hiddenTargets = hiddenSearchTargetChoices(state, actorId);
@@ -913,10 +928,16 @@ function discoverBattleActsWithoutRouteEvents(
           effectRef: spellActiveEffectExecutionRef(effect),
         },
         initialHoles: [
-          escapeSpellRestraintSkillCheck(state, effect, {
+          abilityCheckInitialHole(
+            state,
             actorId,
-            targetId,
-          }).hole,
+            escapeSpellRestraintSkillCheck(
+              state,
+              effect,
+              { actorId, targetId },
+              false,
+            ).hole,
+          ),
         ],
       });
     }
@@ -2414,7 +2435,7 @@ export function statBlockBonusActionOptionActs(
             },
             initialHoles:
               standardAction === "hide"
-                ? [hideSkillCheck(state, actorId).hole]
+                ? [hideInitialHole(state, actorId)]
                 : [],
           },
         ];

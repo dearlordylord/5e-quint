@@ -2638,7 +2638,13 @@ function resolveSpellActInternal(
       ...((invocationForResolution.procedure === "heldLightHurl" ||
         invocationForResolution.procedure === "spellAttackDamage") &&
       invocationForResolution.targeting.kind === "singleCreatureOrObject"
-        ? [spellObjectTargetHole(subject.actorId, invocationForResolution)]
+        ? [
+            spellObjectTargetHole(
+              castingState,
+              subject.actorId,
+              invocationForResolution,
+            ),
+          ]
         : []),
     ]);
   }

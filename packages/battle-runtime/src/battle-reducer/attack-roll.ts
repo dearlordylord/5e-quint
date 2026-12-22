@@ -1,4 +1,8 @@
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
+import {
+  frightenedSourceSightRequestField,
+  frightenedSourceWithinLineOfSight,
+} from "./frightened-line-of-sight.ts";
 import { combatantSenses } from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
@@ -214,6 +218,7 @@ import {
 import {
   attackAbilityMatchesModifier,
   attackRollModeContributions,
+  attackTargetSightSpatial,
   attackRollModeFromContributions,
   collectedAttackRollMode,
   objectAttackRangedCircumstances,
@@ -264,12 +269,13 @@ export function requiredAttackRollMode(
   opportunityAttack: boolean,
   observerSenses: BattleObserverSenses | undefined,
 ): AttackRollMode | undefined | SpatialQualificationIssue {
-  const contributions = creatureTargetAttackRollModeContributions(state, {
+  return creatureTargetAttackRollMode(state, {
     attackerId,
     target,
     means: { kind: "attack", attack, opportunityAttack },
     targetSpatialFacts,
     enemyProximity,
+    observerSenses,
     ...weaponAttackObserverSenses(
       state,
       attackerId,
@@ -279,9 +285,6 @@ export function requiredAttackRollMode(
       observerSenses,
     ),
   });
-  return "tag" in contributions
-    ? contributions
-    : attackRollModeFromContributions(contributions);
 }
 
 type CreatureAttackSight = {
@@ -290,15 +293,52 @@ type CreatureAttackSight = {
   readonly targetSeesInvisibleWithTruesight?: boolean;
 };
 
+type CreatureTargetAttackRoll = {
+  readonly attackerId: CombatantId;
+  readonly target: BattleCreatureState;
+  readonly means: AttackRollModeMeans;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+  readonly enemyProximity: RangedAttackEnemyProximityEvidence | null;
+} & CreatureAttackSight;
+
+/** An attack roll's mode against a creature, with the attacker's fear read. */
+function creatureTargetAttackRollMode(
+  state: BattleState,
+  input: CreatureTargetAttackRoll & {
+    readonly observerSenses: BattleObserverSenses | undefined;
+  },
+): AttackRollMode | undefined | SpatialQualificationIssue {
+  const { attackerId, target } = input;
+  const targetSpatial = attackTargetSightSpatial(input, target);
+  const frightenedSight = frightenedSourceWithinLineOfSight({
+    state,
+    observerId: attackerId,
+    facts: input.targetSpatialFacts,
+    battleObserverSenses: input.observerSenses,
+    ...(targetSpatial === undefined
+      ? {}
+      : {
+          placedSource: {
+            sourceId: target.combatantId,
+            spatial: targetSpatial,
+          },
+        }),
+  });
+  if (typeof frightenedSight !== "boolean") return frightenedSight;
+  const contributions = creatureTargetAttackRollModeContributions(state, {
+    ...input,
+    frightenedSourceWithinLineOfSight: frightenedSight,
+  });
+  return "tag" in contributions
+    ? contributions
+    : attackRollModeFromContributions(contributions);
+}
+
 function creatureTargetAttackRollModeContributions(
   state: BattleState,
-  input: {
-    readonly attackerId: CombatantId;
-    readonly target: BattleCreatureState;
-    readonly means: AttackRollModeMeans;
-    readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-    readonly enemyProximity: RangedAttackEnemyProximityEvidence | null;
-  } & CreatureAttackSight,
+  input: CreatureTargetAttackRoll & {
+    readonly frightenedSourceWithinLineOfSight?: boolean;
+  },
 ): readonly AttackRollModeContribution[] | SpatialQualificationIssue {
   const ranged = rangedAttackRollCircumstances(state, {
     ...input,
@@ -312,6 +352,10 @@ function creatureTargetAttackRollModeContributions(
     targetSpatialFacts: input.targetSpatialFacts,
     ranged,
     ...optionalProperty("attackerSight", input.attackerSight),
+    ...optionalProperty(
+      "frightenedSourceWithinLineOfSight",
+      input.frightenedSourceWithinLineOfSight,
+    ),
     ...(input.targetSeesWithBlindsight === true
       ? { targetSeesWithBlindsight: true }
       : {}),
@@ -328,10 +372,19 @@ export function requiredSpellObjectTargetAttackRollMode(
   target: {
     readonly fact: AdmittedSpellObjectTargetFact;
     readonly attackerCanSeeObject: boolean;
+    /** The target fill's facts, for the sight of the caster's fear. */
+    readonly spatialFacts: readonly BattleTargetSpatialFact[];
   },
   enemyProximity: RangedAttackEnemyProximityEvidence | null,
   observerSenses: BattleObserverSenses | undefined,
 ): AttackRollMode | undefined | SpatialQualificationIssue {
+  const frightenedSight = frightenedSourceWithinLineOfSight({
+    state,
+    observerId: attackerId,
+    facts: target.spatialFacts,
+    battleObserverSenses: observerSenses,
+  });
+  if (typeof frightenedSight !== "boolean") return frightenedSight;
   const means = { kind: "spell" as const, invocation };
   const ranged = rangedAttackRollCircumstances(state, {
     attackerId,
@@ -351,6 +404,7 @@ export function requiredSpellObjectTargetAttackRollMode(
     means,
     targetSpatialFacts: [],
     ranged,
+    frightenedSourceWithinLineOfSight: frightenedSight,
     attackerSight: {
       senses: combatantSenses(state, attackerId, observerSenses),
       place: {
@@ -369,8 +423,16 @@ export function requiredOrdinaryObjectAttackRollMode(
     BattleTargetSpatialFact,
     { readonly kind: "attackObjectTarget" }
   >,
+  frightenedSightFacts: readonly BattleTargetSpatialFact[],
   observerSenses: BattleObserverSenses | undefined,
-): AttackRollMode | undefined {
+): AttackRollMode | undefined | SpatialQualificationIssue {
+  const frightenedSight = frightenedSourceWithinLineOfSight({
+    state,
+    observerId: attackerId,
+    facts: frightenedSightFacts,
+    battleObserverSenses: observerSenses,
+  });
+  if (typeof frightenedSight !== "boolean") return frightenedSight;
   return collectedAttackRollMode(state, {
     attackerId,
     target: {
@@ -381,6 +443,7 @@ export function requiredOrdinaryObjectAttackRollMode(
     means: { kind: "attack", attack, opportunityAttack: false },
     targetSpatialFacts: [],
     ranged: objectAttackRangedCircumstances(fact.range),
+    frightenedSourceWithinLineOfSight: frightenedSight,
     attackerSight: {
       senses: combatantSenses(state, attackerId, observerSenses),
     },
@@ -429,17 +492,15 @@ export function requiredSpellAttackRollMode(
     observerSenses,
   );
   if ("tag" in sight) return sight;
-  const contributions = creatureTargetAttackRollModeContributions(state, {
+  return creatureTargetAttackRollMode(state, {
     attackerId,
     target,
     means: { kind: "spell", invocation },
     targetSpatialFacts,
     enemyProximity,
+    observerSenses,
     ...sight,
   });
-  return "tag" in contributions
-    ? contributions
-    : attackRollModeFromContributions(contributions);
 }
 
 export function attackRollHasAdvantageSource(
@@ -1067,6 +1128,7 @@ export function weaponMasteryCleaveTargetHole(
     holeInstanceKey: WEAPON_MASTERY_CLEAVE_TARGET_HOLE_INSTANCE,
     label: "Cleave second target",
     requiresTableSpatialFact: true,
+    ...frightenedSourceSightRequestField(state, attackerId),
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
       attackerId,
@@ -1171,6 +1233,7 @@ export function huntersPreyHordeBreakerTargetHole(
     holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_TARGET_HOLE_INSTANCE,
     label: "Horde Breaker second target",
     requiresTableSpatialFact: true,
+    ...frightenedSourceSightRequestField(state, attackerId),
     attack: {
       actorId: attackerId,
       selection: attackExecutionSelectionForOption(attack),

@@ -2032,6 +2032,14 @@ export type BattleMovementPathSegment = {
 };
 export type BattleMovementPath =
   ReadonlyNonEmptyArray<BattleMovementPathSegment>;
+/**
+ * Whether a Frightened creature's move brings it closer to a source of its
+ * fear, as the table measures the route. One that does is refused.
+ */
+export type BattleFrightenedSourceApproachFact = {
+  readonly sourceId: CombatantId;
+  readonly movesCloser: boolean;
+};
 export type BattleMovementFillValueCommon = {
   readonly speedKind: BattleMovementSpeedKind;
   readonly path: BattleMovementPath;
@@ -2040,6 +2048,8 @@ export type BattleMovementFillValueCommon = {
   readonly areaDifficultTerrain?: BattleAreaDifficultTerrainMovementFact;
   readonly directionalPersistentAreaMovement?: BattleDirectionalPersistentAreaMovementFact;
   readonly creatureSpaceTraversal?: BattleCreatureSpaceTraversalMovementFact;
+  /** Required for each of the movement hole's `frightenedSourceIds`. */
+  readonly frightenedSourceApproaches?: readonly BattleFrightenedSourceApproachFact[];
 };
 export type BattleCarriedCreaturePlacement = {
   readonly combatantId: CombatantId;
@@ -2305,6 +2315,16 @@ export type BattleTargetSpatialFact =
       readonly kind: "attackTargetCannotSeeAttacker";
       readonly attackerId: CombatantId;
       readonly targetId: CombatantId;
+    }
+  | {
+      /**
+       * What a Frightened creature's line of sight to a source of its fear
+       * turns on (ASSUMPTIONS.md A106).
+       */
+      readonly kind: "frightenedSourceSight";
+      readonly observerId: CombatantId;
+      readonly sourceId: CombatantId;
+      readonly sightFacts: ObserverSightSpatialFacts;
     }
   | {
       readonly kind: "spellTarget";
@@ -5809,6 +5829,7 @@ export const RANGED_SPELL_ATTACK_TARGET_SPATIAL_FACT_KINDS = [
   "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
   "attackAttackerCannotSeeTarget",
   "attackTargetCannotSeeAttacker",
+  "frightenedSourceSight",
 ] as const satisfies readonly BattleTargetSpatialFact["kind"][];
 
 export type BattleSpellTargetSpatialFactRequest = {
@@ -5863,6 +5884,16 @@ export type BattleTargetSightRequest = {
    */
   readonly sightFactsRequiredFor: readonly CombatantId[];
 };
+/**
+ * The sources of a Frightened creature's fear. Its attack rolls and ability
+ * checks have Disadvantage while one is within its line of sight, so the table
+ * answers with one `frightenedSourceSight` fact for each. On an attack roll, a source
+ * that is the target is already placed by the attack's own facts.
+ */
+export type BattleFrightenedSourceSightRequest = {
+  readonly observerId: CombatantId;
+  readonly sourceIds: ReadonlyNonEmptyArray<CombatantId>;
+};
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "targetChoice" }
@@ -5874,6 +5905,7 @@ export type BattleTargetChoiceHole = Extract<
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
   readonly targetSightRequest?: BattleTargetSightRequest;
+  readonly frightenedSourceSightRequest?: BattleFrightenedSourceSightRequest;
   readonly visibleSecondaryDamageTargetRequest?: {
     readonly observerId: CombatantId;
     readonly originalTargetId: CombatantId;
@@ -5919,6 +5951,7 @@ export type BattleObjectTargetChoiceHole = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly requiresTableSpatialFact: true;
   readonly spellObjectTargetSpatialFactRequest?: BattleSpellObjectTargetSpatialFactRequest;
+  readonly frightenedSourceSightRequest?: BattleFrightenedSourceSightRequest;
 };
 export type BattleObjectContactTargetSpatialFact = Extract<
   BattleTargetSpatialFact,
@@ -6096,6 +6129,18 @@ export type BattleOngoingFeatureSizeChangeSpaceFactsHole = {
     >,
     "bigEnough"
   >;
+};
+/**
+ * Asks the table where the sources of a Frightened creature's fear are, before
+ * an ability check it makes.
+ */
+export type BattleFrightenedSourceSightFactsHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "targetSpatialFacts";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  readonly frightenedSourceSightRequest: BattleFrightenedSourceSightRequest;
 };
 export type BattleLinkedEffectSeparationFactsHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -8592,6 +8637,11 @@ type BattleMovementHoleCommon = {
     readonly kind: BattleMovementSpeedKind;
     readonly movementBudgetFeet: MovementFeet;
   }[];
+  /**
+   * The sources of a Frightened mover's fear, which it can't willingly move
+   * closer to: the movement needs a `frightenedSourceApproaches` fact for each.
+   */
+  readonly frightenedSourceIds?: ReadonlyNonEmptyArray<CombatantId>;
 };
 export type BattleMovementHole = BattleMovementHoleCommon &
   (
@@ -8809,6 +8859,7 @@ export type BattleTargetingSaveInterdictionOutcomeHole =
           >;
           readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
           readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+          readonly frightenedSourceSightRequest?: BattleFrightenedSourceSightRequest;
         }
       | { readonly replacementTargetKind: "nonAttack" }
     );
@@ -8884,6 +8935,7 @@ export type BattleHole =
   | BattleLinkedEffectSeparationFactsHole
   | BattleUnitFeatureSphereFactsHole
   | BattleOngoingFeatureSizeChangeSpaceFactsHole
+  | BattleFrightenedSourceSightFactsHole
   | BattleAreaWindStrengthHole
   | BattleObjectTargetChoiceHole
   | BattleObjectContactTargetsHole
@@ -9443,7 +9495,8 @@ export type BattleFill =
             | "spellObjectTargetSight"
             | "rangedAttackEnemyProximity"
             | "thrownWeaponLanding"
-            | "attackObjectTarget";
+            | "attackObjectTarget"
+            | "frightenedSourceSight";
         }
       >[];
     }

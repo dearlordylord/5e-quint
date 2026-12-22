@@ -68,6 +68,7 @@ import {
   type BattleTablePositionId,
   type CombatantId,
 } from "../identity.ts";
+import { frightenedSourceSightRequestField } from "./frightened-line-of-sight.ts";
 import { spellTargetHasNonSpatialPrerequisites } from "./spell-target-prerequisites.ts";
 import {
   singleTargetSpellRangeFeet,
@@ -187,6 +188,9 @@ export function spellTargetHole(
     invocation.procedure === "fallingCreatureMitigationReaction"
       ? {}
       : ordinarySpellTargetSpatialFactRequest(actorId, invocation)),
+    ...(spellTargetRequiresAttackRollRelationshipFact(invocation)
+      ? frightenedSourceSightRequestField(state, actorId)
+      : {}),
     ...(spellTargetRequiresAttackRollRelationshipFact(invocation) &&
     ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
@@ -332,6 +336,7 @@ export function spellAttackSequencePartTargetHole(
     label: `Spell ${partName} ${partIndex + 1} target`,
     procedureRef: invocation.sourceProcedureRef,
     requiresTableSpatialFact: true,
+    ...frightenedSourceSightRequestField(state, actorId),
     spellTargetSpatialFactRequest: {
       casterId: actorId,
       sourceProcedureRef: invocation.sourceProcedureRef,
@@ -379,6 +384,7 @@ function spellAttackSequencePartTargetHoleKey(
 }
 
 export function spellObjectTargetHole(
+  state: BattleState,
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation<SingleObjectSpellInvocation>,
 ): BattleObjectTargetChoiceHole {
@@ -394,6 +400,7 @@ export function spellObjectTargetHole(
       ? {
           spellObjectTargetSpatialFactRequest:
             spellObjectAttackSpatialFactRequest(actorId, invocation),
+          ...frightenedSourceSightRequestField(state, actorId),
         }
       : {}),
   };
@@ -428,6 +435,7 @@ function spellObjectAttackSpatialFactRequest(
 }
 
 export function spellAttackSequencePartObjectTargetHole(
+  state: BattleState,
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation<SpellAttackSequenceObjectTargetHoleInvocation>,
   partIndex: number,
@@ -448,6 +456,7 @@ export function spellAttackSequencePartObjectTargetHole(
       actorId,
       invocation,
     ),
+    ...frightenedSourceSightRequestField(state, actorId),
   };
 }
 

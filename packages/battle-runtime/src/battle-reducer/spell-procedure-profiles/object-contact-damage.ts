@@ -1889,7 +1889,7 @@ function objectContactDamageRepeatIsDiscoverable(
 }
 
 function discoverObjectContactDamageCastAct(
-  _state: BattleState,
+  state: BattleState,
   actorId: CombatantId,
   invocation: import("../../battle-state-execution.ts").BattleExecutableSpellInvocation<ObjectContactDamageInvocation>,
 ): readonly BattleActDiscoveryCandidate[] {
@@ -1901,7 +1901,7 @@ function discoverObjectContactDamageCastAct(
         procedureRef: invocation.sourceProcedureRef,
         mode: { tag: "cast" as const },
       },
-      initialHoles: [spellObjectTargetHole(actorId, invocation)],
+      initialHoles: [spellObjectTargetHole(state, actorId, invocation)],
     },
   ];
 }

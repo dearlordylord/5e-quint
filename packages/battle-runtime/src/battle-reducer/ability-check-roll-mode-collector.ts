@@ -54,6 +54,7 @@ import { activeOngoingFeatureAbilityCheckRollModes } from "./creature-state-quer
 /** Where an ability check's Advantage or Disadvantage comes from. */
 export const ABILITY_CHECK_ROLL_MODE_SOURCES = [
   "rollerCondition",
+  "frightenedRoller",
   "sizeChangeEffect",
   "ongoingFeature",
   "activeEffect",
@@ -77,6 +78,8 @@ type AbilityCheckContextBase = {
   readonly ability: Ability;
   /** The condition the check is made to end, when it is made to end one. */
   readonly endingCondition?: Condition;
+  /** A source of the roller's fear is within its line of sight. */
+  readonly frightenedSourceWithinLineOfSight?: boolean;
 };
 
 /** A check of an ability alone, with no skill and nothing it looks for. */
@@ -326,6 +329,13 @@ export function abilityCheckRollModeContributions(
   if (roller === undefined) return [];
   return [
     ...rollerConditionContributions(state, roller),
+    // Frightened: "You have Disadvantage on ability checks and attack rolls
+    // while the source of fear is within line of sight."
+    ...contributionsWhen(
+      context.frightenedSourceWithinLineOfSight === true,
+      "frightenedRoller",
+      "disadvantage",
+    ),
     ...sizeChangeContributions(roller, context.ability),
     ...ongoingFeatureContributions(state, roller, context.ability),
     ...activeEffectContributions(state, roller, context.ability),

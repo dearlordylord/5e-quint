@@ -512,6 +512,7 @@ const BattleMovementHoleCommonSchema = {
       movementBudgetFeet: MovementFeet,
     }),
   ),
+  frightenedSourceIds: Schema.optionalKey(Schema.NonEmptyArray(CombatantId)),
 } as const;
 
 // Effect Schema infers branded ids as their encoded string representation;
@@ -902,6 +903,16 @@ const UnitFeatureTargetWithinRangeFactRequestFields = {
   ...UnitFeatureVisibleTargetFactRequestFields,
   kind: Schema.Literal("unitFeatureTargetWithinRange"),
 };
+const FrightenedSourceSightFactSchema = Schema.Struct({
+  kind: Schema.Literal("frightenedSourceSight"),
+  observerId: CombatantId,
+  sourceId: CombatantId,
+  sightFacts: ObserverSightSpatialFactsSchema,
+});
+const BattleFrightenedSourceSightRequestSchema = Schema.Struct({
+  observerId: CombatantId,
+  sourceIds: Schema.NonEmptyArray(CombatantId),
+});
 const BattleTargetSightRequestSchema = Schema.Struct({
   kind: Schema.Literals(["actorSeesTarget", "targetSeesOrHearsActor"]),
   actorId: CombatantId,
@@ -1007,6 +1018,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     attackerId: CombatantId,
     targetId: CombatantId,
   }),
+  FrightenedSourceSightFactSchema,
   Schema.Struct({
     kind: Schema.Literal("spellTarget"),
     casterId: CombatantId,
@@ -3126,6 +3138,9 @@ const BattleHolePayloadMembers = [
       }),
     ),
     targetSightRequest: Schema.optionalKey(BattleTargetSightRequestSchema),
+    frightenedSourceSightRequest: Schema.optionalKey(
+      BattleFrightenedSourceSightRequestSchema,
+    ),
     visibleSecondaryDamageTargetRequest: Schema.optionalKey(
       VisibleSecondaryDamageTargetRequest,
     ),
@@ -3158,6 +3173,12 @@ const BattleHolePayloadMembers = [
       sourceProcedureRef: BattleProcedureExecutionRef,
       size: Schema.Literals(SIZES),
     }),
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("targetSpatialFacts"),
+    frightenedSourceSightRequest: BattleFrightenedSourceSightRequestSchema,
     requiresTableSpatialFact: Schema.Literal(true),
   }),
   pairedBattleHoleMember({
@@ -3219,6 +3240,9 @@ const BattleHolePayloadMembers = [
           requiresEnemyProximityQualification: Schema.Literal(true),
         }),
       ]),
+    ),
+    frightenedSourceSightRequest: Schema.optionalKey(
+      BattleFrightenedSourceSightRequestSchema,
     ),
   }),
   pairedBattleHoleMember({
@@ -4497,6 +4521,9 @@ const BattleHolePayloadMembers = [
         rangeFeet: MovementFeet,
       }),
     ),
+    frightenedSourceSightRequest: Schema.optionalKey(
+      BattleFrightenedSourceSightRequestSchema,
+    ),
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -5153,6 +5180,7 @@ type BattleFillEncoded =
       readonly value: string;
       readonly spatialFacts: readonly (
         | BattleAttackObjectTargetSpatialFactEncoded
+        | Schema.Codec.Encoded<typeof FrightenedSourceSightFactSchema>
         | {
             readonly kind: "spellObjectTarget";
             readonly casterId: string;
@@ -6289,6 +6317,11 @@ const BattleMovementFillValueCommonSchemaFields = {
       ]),
     }),
   ),
+  frightenedSourceApproaches: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({ sourceId: CombatantId, movesCloser: Schema.Boolean }),
+    ),
+  ),
 } as const;
 const BattleMovementFillValueCommonSchema = Schema.Struct(
   BattleMovementFillValueCommonSchemaFields,
@@ -6542,6 +6575,7 @@ export const BattleFillSchema: Schema.Codec<
       spatialFacts: Schema.Array(
         Schema.Union([
           BattleAttackObjectTargetSpatialFactSchema,
+          FrightenedSourceSightFactSchema,
           Schema.Struct({
             kind: Schema.Literal("spellObjectTarget"),
             casterId: CombatantId,
@@ -10083,6 +10117,7 @@ function serializedBattleHoleExecutionReferences(
               hole.sizeChangeSpaceRequest.actorId,
             ),
           ]),
+          Match.when({ frightenedSourceSightRequest: Match.any }, () => []),
           Match.when({ linkedEffectSeparation: Match.any }, (hole) => [
             source(
               hole.linkedEffectSeparation.sourceProcedureRef,

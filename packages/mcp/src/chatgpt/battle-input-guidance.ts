@@ -13,6 +13,10 @@ import {
   jsonSchemaHasKind as hasKind,
   resolveLocalSchemaReference,
 } from "../json-schema-sharing.ts";
+import {
+  frightenedSourceInputInstructions,
+  isFrightenedSourceSightFactsHole,
+} from "./frightened-source-input-instructions.ts";
 import { targetInputSchemas } from "./battle-target-input-schema.ts";
 import {
   mcpOutputJsonSchema,
@@ -173,9 +177,14 @@ function requestedSpatialFacts(
       ? hole.sphereFactRequest
       : "sizeChangeSpaceRequest" in hole
         ? hole.sizeChangeSpaceRequest
-        : "targetSpatialFactRequest" in hole
-          ? hole.targetSpatialFactRequest
-          : undefined;
+        : isFrightenedSourceSightFactsHole(hole)
+          ? {
+              kind: "frightenedSourceSight" as const,
+              observerId: hole.frightenedSourceSightRequest.observerId,
+            }
+          : "targetSpatialFactRequest" in hole
+            ? hole.targetSpatialFactRequest
+            : undefined;
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);
   const facts = alternatives(record(array.items), definitions).filter((fact) =>
@@ -187,10 +196,7 @@ function requestedSpatialFacts(
     );
   return {
     ...array,
-    minItems: 1,
-    ...("sphereFactRequest" in hole || "sizeChangeSpaceRequest" in hole
-      ? { maxItems: 1 }
-      : {}),
+    ...requestedSpatialFactCount(hole),
     items: {
       anyOf: facts.map((fact) => ({
         ...fact,
@@ -206,6 +212,16 @@ function requestedSpatialFacts(
       })),
     },
   };
+}
+
+function requestedSpatialFactCount(hole: BattleHole): McpOutputSchema {
+  if (isFrightenedSourceSightFactsHole(hole)) {
+    const count = hole.frightenedSourceSightRequest.sourceIds.length;
+    return { minItems: count, maxItems: count };
+  }
+  return "sphereFactRequest" in hole || "sizeChangeSpaceRequest" in hole
+    ? { minItems: 1, maxItems: 1 }
+    : { minItems: 1 };
 }
 
 function spatialFactInstructions(hole: BattleHole): readonly string[] {
@@ -400,6 +416,7 @@ export function battleInputGuidance(hole: BattleHole) {
         ...battleAreaInputInstructions(hole),
         ...spatialFactInstructions(hole),
         ...targetSightInstructions(hole),
+        ...frightenedSourceInputInstructions(hole),
         ...savingThrowInputInstructions(hole),
       ],
     },

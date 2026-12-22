@@ -217,6 +217,7 @@ export function resolveSpellAttackSequenceAct(input: {
         missingTargetIndex,
       ),
       spellAttackSequencePartObjectTargetHole(
+        input.input.state,
         input.actorId,
         input.invocation,
         missingTargetIndex,
@@ -1563,6 +1564,7 @@ function resolveSpellAttackSequenceObjectPart(input: {
     {
       fact: objectFact,
       attackerCanSeeObject: sight.success.attackerCanSeeObject,
+      spatialFacts: input.target.spatialFacts,
     },
     input.target.enemyProximity,
     input.input.battleObserverSenses,

@@ -279,6 +279,7 @@ function resolveObjectTargetSpellAttackCore(
     {
       fact: objectFact,
       attackerCanSeeObject: sightFact.attackerCanSeeObject,
+      spatialFacts: input.fillSet.objectTarget.spatialFacts,
     },
     input.fillSet.targetEnemyProximity,
     input.input.battleObserverSenses,

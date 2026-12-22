@@ -1,3 +1,4 @@
+import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -899,6 +900,13 @@ describe("SRDINV52 deterministic Dissonant Whispers Spell Unit admission", () =>
       state: state.state,
       subject: act.subject,
       fills,
+    });
+    expectRouteKeepsFromFrightenedSource({
+      state: state.state,
+      subject: act.subject,
+      fills,
+      moverId: spellTargetId,
+      sourceId: spellCasterId,
     });
     expectRouteReadsReactorSenses(
       state.state,

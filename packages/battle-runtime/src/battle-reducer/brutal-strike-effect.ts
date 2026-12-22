@@ -26,6 +26,7 @@ import { BRUTAL_STRIKE_EFFECT_DECISION_CHOICES } from "../unit-feature-execution
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import { endGrapplesAfterStraightAwayPush } from "./creature-state-leaves.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
+import { frightenedSourceIdsField } from "./frightened-approach.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
 import {
   effectiveMovementSpeed,
@@ -325,6 +326,7 @@ function resolveForcefulBlowMovement(input: {
       tag: "needsHoles",
       holes: [
         forcefulBlowMovementHole(
+          input.state,
           input.followUps.move,
           input.attackerId,
           input.targetId,
@@ -492,6 +494,7 @@ function forcefulBlowMovementDecisionHole(
 }
 
 function forcefulBlowMovementHole(
+  state: BattleState,
   followUp: TriggeredUseFollowUp<"movement">,
   actorId: CombatantId,
   targetId: CombatantId,
@@ -509,5 +512,6 @@ function forcefulBlowMovementHole(
     },
     movementBudgetFeet: budget.movementBudgetFeet,
     speedKinds: budget.speedKinds,
+    ...frightenedSourceIdsField(state, actorId),
   };
 }

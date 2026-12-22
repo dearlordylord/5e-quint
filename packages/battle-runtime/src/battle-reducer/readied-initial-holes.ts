@@ -55,7 +55,7 @@ export function readiedSpellInitialHoles(
   ) {
     return [
       spellTargetHole(state, casterId, invocation),
-      spellObjectTargetHole(casterId, invocation),
+      spellObjectTargetHole(state, casterId, invocation),
     ];
   }
   return [spellTargetHole(state, casterId, invocation)];

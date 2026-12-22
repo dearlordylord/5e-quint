@@ -24,6 +24,7 @@ import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
 
 import { combatantConditions } from "./combatant-conditions.ts";
+import { frightenedSourceSightRequestField } from "./frightened-line-of-sight.ts";
 import { stagedSaveConditionTargetAutomaticallySucceeds } from "./staged-save-condition-target-facts.ts";
 import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 import {
@@ -621,6 +622,7 @@ export function chainedSpellTargetHole(input: {
         ? `Spell target`
         : `Spell leap target ${input.stepIndex}`,
     requiresTableSpatialFact: true,
+    ...frightenedSourceSightRequestField(input.state, input.actorId),
     spellTargetSpatialFactRequest: {
       casterId: input.actorId,
       sourceProcedureRef: input.invocation.sourceProcedureRef,

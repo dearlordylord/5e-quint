@@ -7,6 +7,10 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
+import {
+  abilityCheckInitialHole,
+  frightenedSourceSightRequestField,
+} from "./frightened-line-of-sight.ts";
 import type { EscapableConditionEffect } from "./spell-condition-effects-helpers.ts";
 import type { SpellBonusActionStandardAction } from "../active-effect/types.ts";
 import {
@@ -74,6 +78,7 @@ import {
 import {
   type BattleActDiscoveryCandidate,
   type BattleAbilityCheckHole,
+  type BattleFrightenedSourceSightFactsHole,
   type BattleFill,
   type BattleHoleId,
   type BattleCreatureState,
@@ -239,17 +244,33 @@ function skillCheck(
 export function hideSkillCheck(
   state: BattleState,
   actorId: CombatantId,
+  frightenedSourceWithinLineOfSight: boolean,
 ): BattleSkillCheck {
   return skillCheck(
     state,
     actorId,
-    { ability: "dex", skill: "stealth" },
+    { ability: "dex", skill: "stealth", frightenedSourceWithinLineOfSight },
     {
       holeInstanceKey: HIDE_ABILITY_CHECK_HOLE_INSTANCE,
       holeId: HIDE_ABILITY_CHECK_HOLE_ID,
       label: `Hide Dexterity (Stealth) check (DC ${HIDE_DC})`,
       dc: HIDE_DC,
     },
+  );
+}
+
+/**
+ * The hole a Hide starts with: its check, unless the actor is Frightened and
+ * the check's roll mode first needs the sight of what it fears.
+ */
+export function hideInitialHole(
+  state: BattleState,
+  actorId: CombatantId,
+): BattleAbilityCheckHole | BattleFrightenedSourceSightFactsHole {
+  return abilityCheckInitialHole(
+    state,
+    actorId,
+    hideSkillCheck(state, actorId, false).hole,
   );
 }
 
@@ -268,20 +289,27 @@ export function searchSkillCheck(
   dc: DifficultyClass,
   state: BattleState,
   actorId: CombatantId,
-  targetId?: CombatantId,
+  targetId: CombatantId,
+  frightenedSourceWithinLineOfSight: boolean,
 ): BattleSkillCheck {
-  return skillCheck(state, actorId, searchAbilityCheck(targetId), {
-    holeInstanceKey: SEARCH_ABILITY_CHECK_HOLE_INSTANCE,
-    holeId: SEARCH_ABILITY_CHECK_HOLE_ID,
-    label: `Search Wisdom (Perception) check (DC ${dc})`,
-    dc,
-  });
+  return skillCheck(
+    state,
+    actorId,
+    { ...searchAbilityCheck(targetId), frightenedSourceWithinLineOfSight },
+    {
+      holeInstanceKey: SEARCH_ABILITY_CHECK_HOLE_INSTANCE,
+      holeId: SEARCH_ABILITY_CHECK_HOLE_ID,
+      label: `Search Wisdom (Perception) check (DC ${dc})`,
+      dc,
+    },
+  );
 }
 
 export function escapeSpellRestraintSkillCheck(
   state: BattleState,
   effect: EscapableConditionEffect,
   input: { readonly actorId: CombatantId; readonly targetId: CombatantId },
+  frightenedSourceWithinLineOfSight: boolean,
 ): BattleSkillCheck {
   const dc = spellSaveDcForCaster(
     state,
@@ -294,7 +322,7 @@ export function escapeSpellRestraintSkillCheck(
   return skillCheck(
     state,
     input.actorId,
-    { ability: "str", skill: "athletics" },
+    { ability: "str", skill: "athletics", frightenedSourceWithinLineOfSight },
     {
       holeInstanceKey: holeInstanceKey(key),
       holeId: holeId(key),
@@ -387,6 +415,7 @@ export function attackTargetHole(
     holeInstanceKey: ATTACK_TARGET_HOLE_INSTANCE,
     label: "Attack target",
     requiresTableSpatialFact: true,
+    ...frightenedSourceSightRequestField(state, actorId),
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
       actorId,
@@ -662,6 +691,7 @@ export function escapeGrappleCheck(
   link: BattleGrappleLink,
   actorId: CombatantId,
   skill: EscapeGrappleSkill,
+  frightenedSourceWithinLineOfSight: boolean,
 ): {
   readonly hole: BattleGrappleOutcomeHole;
   readonly stateAfterCheck: BattleState;
@@ -671,6 +701,7 @@ export function escapeGrappleCheck(
     ability,
     skill,
     endingCondition: "grappled",
+    frightenedSourceWithinLineOfSight,
   });
   return {
     hole: {
@@ -760,7 +791,7 @@ export function bonusActionStandardActionActs(
         return speedKinds.map((speedKind): BattleActDiscoveryCandidate => {
           const execution = {
             initialHoles:
-              action === "hide" ? [hideSkillCheck(state, actorId).hole] : [],
+              action === "hide" ? [hideInitialHole(state, actorId)] : [],
           };
           if (entry.source.kind === "spellEffect") {
             return {

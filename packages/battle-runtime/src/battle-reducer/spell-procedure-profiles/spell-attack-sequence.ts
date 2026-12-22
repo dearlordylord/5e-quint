@@ -1323,7 +1323,12 @@ function discoverSpellAttackSequenceCastAct(
     { length: invocation.targeting.attackCount },
     (_, partIndex) => [
       spellAttackSequencePartTargetHole(state, actorId, invocation, partIndex),
-      spellAttackSequencePartObjectTargetHole(actorId, invocation, partIndex),
+      spellAttackSequencePartObjectTargetHole(
+        state,
+        actorId,
+        invocation,
+        partIndex,
+      ),
     ],
   ).flat();
   return [

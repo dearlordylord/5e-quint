@@ -110,6 +110,7 @@ import {
 } from "./creature-state-leaves.ts";
 
 import {
+  battleSubjectActorId,
   battleCreatureStateWithKnockOutPreservedConditions,
   combatantCanTakeActions,
 } from "./creature-state-execution.ts";
@@ -136,8 +137,13 @@ import {
   searchTargetHole,
   shoveOutcomeHole,
   shoveTargetHole,
+  type BattleSkillCheck,
   hitPointBudgetConditionShakeAwakeTargetHole,
 } from "./hole-helpers.ts";
+import {
+  abilityCheckFrightenedSight,
+  type AbilityCheckFrightenedSight,
+} from "./frightened-line-of-sight.ts";
 import { admitStrengthOrDexteritySaveOutcome } from "./saving-throw-outcome-check.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY } from "../battle-state-execution.ts";
@@ -244,9 +250,7 @@ import {
   GRAPPLE_TARGET_HOLE_ID,
   HELP_ATTACK_ALLY_HOLE_ID,
   HELP_ATTACK_TARGET_HOLE_ID,
-  HIDE_ABILITY_CHECK_HOLE_ID,
   HIDE_DC,
-  SEARCH_ABILITY_CHECK_HOLE_ID,
   SEARCH_TARGET_HOLE_ID,
   SHOVE_OUTCOME_HOLE_ID,
   SHOVE_TARGET_HOLE_ID,
@@ -978,6 +982,86 @@ export function resolveShakeAwakeFromSaveGatedAreaControl(
   };
 }
 
+/**
+ * Whether what a Frightened creature fears is within its line of sight, for an
+ * ability check it is about to make; or the result that asks the table.
+ */
+function settledAbilityCheckFrightenedSight(
+  input: BattleResolutionInput,
+  rollerId: CombatantId,
+):
+  | Extract<AbilityCheckFrightenedSight, { readonly tag: "settled" }>
+  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
+  const frightenedSight = abilityCheckFrightenedSight(input, rollerId);
+  return Match.value(frightenedSight).pipe(
+    Match.discriminatorsExhaustive("tag")({
+      settled: (settled) => settled,
+      needsTableFacts: ({ holes }) => ({
+        tag: "result" as const,
+        result: needsHolesResult(input.state, input.subject, holes),
+      }),
+      invalid: ({ message }) => ({
+        tag: "result" as const,
+        result: invalidResult(input.state, "invalidFill", message),
+      }),
+    }),
+  );
+}
+
+/**
+ * A skill check the actor of an action makes: what the table rolled, or the
+ * result that asks for the roll and, first, for the sight of what a Frightened
+ * actor fears.
+ */
+function rolledSkillCheck(
+  input: BattleResolutionInput,
+  request: {
+    readonly label: string;
+    /** The fills that answer the check, out of those not about its fear. */
+    readonly checkFills: (
+      fills: readonly BattleFill[],
+    ) => readonly BattleFill[];
+    readonly skillCheck: (
+      frightenedSourceWithinLineOfSight: boolean,
+    ) => BattleSkillCheck;
+  },
+):
+  | {
+      readonly tag: "rolled";
+      readonly value: Extract<BattleFill, { readonly kind: "abilityCheck" }>;
+      readonly stateAfterCheck: BattleState;
+    }
+  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
+  const frightenedSight = settledAbilityCheckFrightenedSight(
+    input,
+    battleSubjectActorId(input.subject),
+  );
+  if (frightenedSight.tag === "result") return frightenedSight;
+  const { hole, stateAfterCheck } = request.skillCheck(
+    frightenedSight.frightenedSourceWithinLineOfSight,
+  );
+  const check = abilityCheckFill(
+    input,
+    request.checkFills(frightenedSight.otherFills),
+    hole.holeId,
+    request.label,
+  );
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (check.tag === "invalid") {
+    return {
+      tag: "result",
+      result: invalidResult(input.state, "invalidFill", check.message),
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  return check.value === undefined
+    ? {
+        tag: "result",
+        result: needsHolesResult(input.state, input.subject, [hole]),
+      }
+    : { tag: "rolled", value: check.value, stateAfterCheck };
+}
+
 export function resolveHide(
   input:
     | BattleResolutionInputForSubject<ActionHideSubject>
@@ -1003,23 +1087,17 @@ export function resolveHide(
       "Hide requires Heavily Obscured, sufficient cover, or an admitted creature-obscurement permission while out of enemy line of sight.",
     );
   }
-  const { hole: checkHole, stateAfterCheck: stateAfterSkillCheck } =
-    hideSkillCheck(input.state, input.subject.actorId);
-  const check = abilityCheckFill(
-    input,
-    input.fills,
-    HIDE_ABILITY_CHECK_HOLE_ID,
-    "Hide",
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (check.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", check.message);
-  }
-  /* v8 ignore stop -- @preserve */
-  if (check.value === undefined) {
-    return needsHolesResult(input.state, input.subject, [checkHole]);
-  }
+  const check = rolledSkillCheck(input, {
+    label: "Hide",
+    checkFills: (fills) => fills,
+    skillCheck: (frightenedSourceWithinLineOfSight) =>
+      hideSkillCheck(
+        input.state,
+        input.subject.actorId,
+        frightenedSourceWithinLineOfSight,
+      ),
+  });
+  if (check.tag === "result") return check.result;
 
   const spent =
     input.subject.tag === "bonusActionStandardAction"
@@ -1042,7 +1120,7 @@ export function resolveHide(
       : null;
   const nextActor = { ...actor, hidden };
   const nextState = normalizeBattleGrapples({
-    ...stateAfterSkillCheck,
+    ...check.stateAfterCheck,
     combatants: new Map(input.state.combatants).set(
       input.subject.actorId,
       nextActor,
@@ -1211,28 +1289,20 @@ export function resolveSearch(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const { hole: checkHole, stateAfterCheck: stateAfterSkillCheck } =
-    searchSkillCheck(
-      target.hidden.discoveryDc,
-      input.state,
-      input.subject.actorId,
-      target.combatantId,
-    );
-  const check = abilityCheckFill(
-    input,
-    input.fills.filter((fill) => fill.kind !== "targetChoice"),
-    SEARCH_ABILITY_CHECK_HOLE_ID,
-    "Search",
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (check.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", check.message);
-  }
-  /* v8 ignore stop -- @preserve */
-  if (check.value === undefined) {
-    return needsHolesResult(input.state, input.subject, [checkHole]);
-  }
+  const { discoveryDc } = target.hidden;
+  const check = rolledSkillCheck(input, {
+    label: "Search",
+    checkFills: (fills) => fills.filter((fill) => fill.kind !== "targetChoice"),
+    skillCheck: (frightenedSourceWithinLineOfSight) =>
+      searchSkillCheck(
+        discoveryDc,
+        input.state,
+        input.subject.actorId,
+        target.combatantId,
+        frightenedSourceWithinLineOfSight,
+      ),
+  });
+  if (check.tag === "result") return check.result;
   const spent = spendAction(input.state.currentTurnResources, "search");
   /* v8 ignore start -- @preserve -- Defensive internal guard: dispatcher standard-action resource admission rejects an exhausted Action before routing Search here. */
   if (Result.isFailure(spent)) {
@@ -1243,10 +1313,10 @@ export function resolveSearch(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const found = check.value.value.total >= target.hidden.discoveryDc;
+  const found = check.value.value.total >= discoveryDc;
   const nextTarget = found ? { ...target, hidden: null } : target;
   const nextState = normalizeBattleGrapples({
-    ...stateAfterSkillCheck,
+    ...check.stateAfterCheck,
     combatants: new Map(input.state.combatants).set(
       target.combatantId,
       nextTarget,
@@ -1340,23 +1410,17 @@ export function resolveStatBlockBonusActionHide(
       "Hide requires Heavily Obscured, sufficient cover, or an admitted creature-obscurement permission while out of enemy line of sight.",
     );
   }
-  const { hole: checkHole, stateAfterCheck: stateAfterSkillCheck } =
-    hideSkillCheck(input.state, input.subject.actorId);
-  const check = abilityCheckFill(
-    input,
-    input.fills,
-    HIDE_ABILITY_CHECK_HOLE_ID,
-    "Hide",
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (check.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", check.message);
-  }
-  /* v8 ignore stop -- @preserve */
-  if (check.value === undefined) {
-    return needsHolesResult(input.state, input.subject, [checkHole]);
-  }
+  const check = rolledSkillCheck(input, {
+    label: "Hide",
+    checkFills: (fills) => fills,
+    skillCheck: (frightenedSourceWithinLineOfSight) =>
+      hideSkillCheck(
+        input.state,
+        input.subject.actorId,
+        frightenedSourceWithinLineOfSight,
+      ),
+  });
+  if (check.tag === "result") return check.result;
   const spent = spendActivationResource(input.state.currentTurnResources, {
     kind: "bonusAction",
   });
@@ -1375,7 +1439,7 @@ export function resolveStatBlockBonusActionHide(
       : null;
   const nextState = updateStatBlockActorResources(
     normalizeBattleGrapples({
-      ...stateAfterSkillCheck,
+      ...check.stateAfterCheck,
       currentTurnResources: spent.success,
       combatants: new Map(input.state.combatants).set(actor.combatantId, {
         ...actor,
@@ -1652,6 +1716,20 @@ function resolveShove(
   };
 }
 
+/** The fills of an Escape Grapple, which names no target. */
+function escapeGrappleFillSet(fills: readonly BattleFill[]): GrappleFillSet {
+  const fillSet = grappleFillSet(fills);
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (fillSet.tag === "ok" && fillSet.targetId !== undefined) {
+    return {
+      tag: "invalid",
+      message: "Escape Grapple does not use a target fill.",
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  return fillSet;
+}
+
 export function resolveEscapeGrapple(
   input: EscapeGrappleBattleResolutionInput,
 ): BattleResolutionResult {
@@ -1663,21 +1741,16 @@ export function resolveEscapeGrapple(
       "No Grapple is available to escape.",
     );
   }
-  const fillSet = grappleFillSet(input.fills);
+  const frightenedSight = settledAbilityCheckFrightenedSight(
+    input,
+    input.subject.actorId,
+  );
+  if (frightenedSight.tag === "result") return frightenedSight.result;
+  const fillSet = escapeGrappleFillSet(frightenedSight.otherFills);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (fillSet.tag === "invalid") {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(input.state, "invalidFill", fillSet.message);
-  }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (fillSet.targetId !== undefined) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Escape Grapple does not use a target fill.",
-    );
   }
   /* v8 ignore stop -- @preserve */
   const check = escapeGrappleCheck(
@@ -1685,6 +1758,7 @@ export function resolveEscapeGrapple(
     grapple,
     input.subject.actorId,
     input.subject.skill,
+    frightenedSight.frightenedSourceWithinLineOfSight,
   );
   if (fillSet.outcome === undefined) {
     return needsHolesResult(input.state, input.subject, [check.hole]);
@@ -1778,26 +1852,18 @@ export function resolveEscapeSpellRestraint(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const { hole: checkHole, stateAfterCheck: stateAfterSkillCheck } =
-    escapeSpellRestraintSkillCheck(input.state, effect, {
-      actorId: input.subject.actorId,
-      targetId: input.subject.targetId,
-    });
-  const check = abilityCheckFill(
-    input,
-    input.fills,
-    checkHole.holeId,
-    "Escape spell Restraint",
-  );
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (check.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(input.state, "invalidFill", check.message);
-  }
-  /* v8 ignore stop -- @preserve */
-  if (check.value === undefined) {
-    return needsHolesResult(input.state, input.subject, [checkHole]);
-  }
+  const check = rolledSkillCheck(input, {
+    label: "Escape spell Restraint",
+    checkFills: (fills) => fills,
+    skillCheck: (frightenedSourceWithinLineOfSight) =>
+      escapeSpellRestraintSkillCheck(
+        input.state,
+        effect,
+        { actorId: input.subject.actorId, targetId: input.subject.targetId },
+        frightenedSourceWithinLineOfSight,
+      ),
+  });
+  if (check.tag === "result") return check.result;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     input.subject.actorId !== input.subject.targetId &&
@@ -1827,7 +1893,7 @@ export function resolveEscapeSpellRestraint(
   }
   /* v8 ignore stop -- @preserve */
   const stateAfterCheck = {
-    ...stateAfterSkillCheck,
+    ...check.stateAfterCheck,
     currentTurnResources: spent.success,
   };
   const nextState =

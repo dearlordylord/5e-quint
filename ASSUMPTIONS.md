@@ -1133,7 +1133,9 @@ closer to the Cleric, who may not be Command's caster. So the table's route for
 Command's Approach or Flee may be shorter than the order asks, or no route at
 all; once an Approach that didn't end its turn is done, it moves away from the
 Cleric with the movement it has left. Grovel, Drop and Halt are followed as
-written. It moves away again on its next turn.
+written. It moves away again on its next turn. Any other Frightened creature
+follows Approach and Flee the same way, as far as it can without moving closer to
+what it fears.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 2: Channel
 Divinity", Turn Undead: "Each Undead of your choice within 30 feet of you must
@@ -1392,8 +1394,26 @@ creature out of the user's sight or beyond the feature's own range from the user
 refuse it, as does Total Cover for a redirected ranged attack. A user that sees
 itself is at its own place and takes no facts. Bardic Inspiration asks the same
 question the other way round, whether its target sees the Bard, and a target
-that hears the Bard within 60 feet doesn't need to. The runtime doesn't apply
-Frightened's line-of-sight Disadvantage itself.
+that hears the Bard within 60 feet doesn't need to.
+
+A Frightened creature has Disadvantage on its attack rolls and ability checks
+while a source of its fear is within its line of sight. The source is the
+creature whose spell, feature or other effect frightens it. The table places each
+source for the roll: an attack's facts come with its target, and an ability check
+asks for them first. An attack on the source itself needs no more facts when it
+already gives the distance. One source within line of sight settles it, and
+otherwise a source the table hasn't placed is unknown, so the roll is refused
+until it does. The table still rules on a Frightened condition with no source in
+the battle, and on the rolls whose Advantage and Disadvantage it settles itself:
+Initiative, Dispel Magic's check and Booming Voice's Influence check.
+
+A Frightened creature's own movement can't bring it closer to a source of its
+fear, in sight or not. The table says for each source whether any part of the
+route comes closer, and a route that does is refused. This covers movement by its
+Speed, a Reaction or a feature, and Jump. It doesn't cover being pushed, dragged
+or carried, or teleporting, which the table still rules on. Fleeing from a source
+already keeps away from it, so that route needs no other fact (A96 covers Command
+and Turn Undead).
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
 "Blindsight", "Truesight", "Darkvision", "Tremorsense" ("it
@@ -1416,7 +1436,11 @@ positions, so range, cover and light come from the table; the rules don't say
 how a table measures them. Hide grants the Invisible condition, and Truesight
 can see Invisible creatures; the condition has no exception for the source that
 granted it. Hide lists Total Cover and "out of any enemy's line of sight" as
-separate requirements, so cover alone doesn't close the line. Visibility does
+separate requirements, so cover alone doesn't close the line. "Frightened": "You have
+Disadvantage on ability checks and attack rolls while the source of fear is
+within line of sight" and "You can't willingly move closer to the source of
+fear"; it doesn't say how closer is measured, or whether moving under a spell's
+order is willing. Visibility does
 not replace the independent range, path, cover or area-membership checks.
 
 [Decision](packages/battle-runtime/src/battle-reducer/observer-sight.ts) ·
@@ -1425,7 +1449,9 @@ not replace the independent range, path, cover or area-membership checks.
 [Opportunity Attacks](packages/battle-runtime/src/battle-reducer/opportunity-attack-sight.ts) ·
 [Reaction reductions](packages/battle-runtime/src/battle-reducer/reaction-reduction-sight.ts) ·
 [Chosen creatures](packages/battle-runtime/src/battle-reducer/visible-creature-choice.ts) ·
-[Attack rolls](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).
+[Attack rolls](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts) ·
+[Frightened rolls](packages/battle-runtime/src/battle-reducer/frightened-line-of-sight.ts) ·
+[Frightened movement](packages/battle-runtime/src/battle-reducer/frightened-approach.ts).
 
 ## A107: Castings of one damage-area spell that hold a creature at once act as one
 

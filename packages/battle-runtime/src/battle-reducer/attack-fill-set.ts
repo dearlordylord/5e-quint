@@ -35,6 +35,10 @@ import {
 } from "./battle-runtime-protocol.ts";
 import type { CombatantId } from "../identity.ts";
 import {
+  isFrightenedSourceSightFact,
+  type FrightenedSourceSightFact,
+} from "./frightened-line-of-sight.ts";
+import {
   parseAttackTargetChoiceFill,
   type BattleAttackTargetChoiceFill,
 } from "./roll-trigger-relationship-facts.ts";
@@ -278,6 +282,7 @@ type SelectedAttackObjectTarget = {
     BattleTargetSpatialFact,
     { readonly kind: "attackObjectTarget" }
   >[];
+  readonly frightenedSightFacts: readonly FrightenedSourceSightFact[];
 };
 
 type MutableFields<Value> = {
@@ -934,12 +939,22 @@ function processObjectTargetChoiceFill(
       { readonly kind: "attackObjectTarget" }
     > => fact.kind === "attackObjectTarget",
   );
-  if (spatialFacts.length !== fill.spatialFacts.length) {
+  const frightenedSightFacts = fill.spatialFacts.filter(
+    isFrightenedSourceSightFact,
+  );
+  if (
+    spatialFacts.length + frightenedSightFacts.length !==
+    fill.spatialFacts.length
+  ) {
     return selectedAttackFillError(
       "Ordinary object attacks require object attack table facts.",
     );
   }
-  context.objectTarget = { objectId: fill.value, spatialFacts };
+  context.objectTarget = {
+    objectId: fill.value,
+    spatialFacts,
+    frightenedSightFacts,
+  };
   return null;
 }
 

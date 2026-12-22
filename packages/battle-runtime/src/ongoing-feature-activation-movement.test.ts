@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.passive-initiative-roll-mode unit-feature.ongoing-feature-activation-movement-rider
+import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
@@ -103,18 +104,23 @@ describe("ongoing feature activation movement commands", () => {
       "advantage",
     );
     expect(fixture.movement.movementBudgetFeet).toBe(20);
-    const resolved = requireResolved(
-      resolveBattleSubject({
-        ...fixture,
-        fills: [
-          fixture.decision,
-          movementFill(fixture.movement, {
-            distanceFeet: 20,
-            provokedOpportunityAttacks: [],
-          }),
-        ],
+    const fills = [
+      fixture.decision,
+      movementFill(fixture.movement, {
+        distanceFeet: 20,
+        provokedOpportunityAttacks: [],
       }),
+    ];
+    const resolved = requireResolved(
+      resolveBattleSubject({ ...fixture, fills }),
     );
+    expectRouteKeepsFromFrightenedSource({
+      state: fixture.state,
+      subject: fixture.subject,
+      fills,
+      moverId: actorId,
+      sourceId: skeletonId,
+    });
     expect(resolved.movements).toMatchObject([
       { movementCostFeet: 20, spendsTurnMovement: false },
     ]);

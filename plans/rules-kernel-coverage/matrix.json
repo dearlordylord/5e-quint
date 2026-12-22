@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 232,
-    "covered": 216,
+    "total": 233,
+    "covered": 217,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 187,
+      "battle": 188,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 216,
+      "covered": 217,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 236,
+    "total": 237,
     "bySubject": {
-      "battle-hole-family": 117,
+      "battle-hole-family": 118,
       "battle-fill-kind": 73,
       "battle-subject-kind": 46
     },
     "byClassification": {
       "semantic-frontier": 175,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 61,
+      "table-owned-fact": 62,
       "unsupported-dead-branch": 0
     }
   },
@@ -5664,13 +5664,17 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/unconscious-target-attack-roll.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/frightened-line-of-sight.test.ts"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/attack-roll-mode-collector-core.qnt"
       ],
-      "reason": "The QNT owner models which general sources reach an attack roll by its target kind: the attacker's own conditions, Grappled, not seeing the target, the hidden or Invisible attacker's Advantage and the Ranged Attacks rules reach a creature or an object, while sources whose RAW names a creature on the other side (the target's conditions, Prone and Unconscious, its sight of the attacker, a hidden target, Dodge and Help) reach only a creature. The Heavy property reaches either target kind when the weapon is Heavy and Strength for a Melee weapon or Dexterity for a Ranged weapon is below 13. Other modeled sources depend on circumstances shared by weapon and spell attacks. The runtime collector writes each source once, names it in each contribution, and is called by the creature and object routes for weapon, Unarmed Strike, Stat Block, spell and Opportunity Attack rolls. The parity tests check the Melee Heavy threshold against a creature and an object, the Ranged Heavy threshold and cancellation against an Unconscious creature, a Grappled attacker's Disadvantage against an object by weapon and by spell, none against its grappler, named contributions cancelling, an unseen object's Disadvantage, an outlined object's Advantage and Disadvantage for a spell attack, the attacker's ongoing feature on a spell attack against an object, a hidden attacker's Advantage against an object, Help reaching no object, and the Blinded attack modifiers surviving sight with no same-direction stacking.",
+      "reason": "The QNT owner models which general sources reach an attack roll by its target kind: the attacker's own conditions, a source of its fear within line of sight, Grappled, not seeing the target, the hidden or Invisible attacker's Advantage and the Ranged Attacks rules reach a creature or an object, while sources whose RAW names a creature on the other side (the target's conditions, Prone and Unconscious, its sight of the attacker, a hidden target, Dodge and Help) reach only a creature. The Heavy property reaches either target kind when the weapon is Heavy and Strength for a Melee weapon or Dexterity for a Ranged weapon is below 13. Other modeled sources depend on circumstances shared by weapon and spell attacks. The runtime collector writes each source once, names it in each contribution, and is called by the creature and object routes for weapon, Unarmed Strike, Stat Block, spell and Opportunity Attack rolls. The parity tests check the Melee Heavy threshold against a creature and an object, the Ranged Heavy threshold and cancellation against an Unconscious creature, a Grappled attacker's Disadvantage against an object by weapon and by spell, none against its grappler, named contributions cancelling, an unseen object's Disadvantage, an outlined object's Advantage and Disadvantage for a spell attack, the attacker's ongoing feature on a spell attack against an object, a hidden attacker's Advantage against an object, Help reaching no object, and the Blinded attack modifiers surviving sight with no same-direction stacking.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts"
@@ -5688,6 +5692,7 @@
         ".references/srd-5.2.1/rules-glossary.md#Help [Action]",
         ".references/srd-5.2.1/rules-glossary.md#Invisible [Condition]",
         ".references/srd-5.2.1/rules-glossary.md#Unconscious [Condition]",
+        ".references/srd-5.2.1/rules-glossary.md#Frightened [Condition]",
         "UBIQUITOUS_LANGUAGE.md#Advantage-and-Disadvantage"
       ],
       "title": "Every attack-roll route asks one collector for its Advantage and Disadvantage sources, each named, so a source reaches every attack roll its RAW text covers whatever the target or means"
@@ -7351,13 +7356,17 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/frightened-line-of-sight.test.ts"
         }
       ],
       "profiles": [],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/ability-check-roll-mode-collector-core.qnt"
       ],
-      "reason": "The QNT owner models how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, a Help benefit for the check's skill, and the other counted Advantage and Disadvantage sources, with one of each cancelling; when Help is used up stays with the Help core. The runtime collector names each source as a contribution (the roller's condition, a size change, an ongoing feature, an active effect, a creature's mark on the roller, the roller's mark on the creature it looks for, a temporary roll mode, a skill feature, a feature on checks to end a condition, a feature's Advantage on Initiative, and Help). Every skill check hole, the escape check, the marked-damage Search route and Initiative ask it; Dispel Magic's spellcasting ability check doesn't yet, since its hole doesn't carry the ability. The contract tests pin Poisoned on Hide, escape and influence checks and on Initiative, Help cancelling it and being used up, Help for another skill staying, an escape check's Help and Poisoned, and the marked-damage Search route following the rolled check.",
+      "reason": "The QNT owner models how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, Frightened's while its source is within line of sight, a Help benefit for the check's skill, and the other counted Advantage and Disadvantage sources, with one of each cancelling; when Help is used up stays with the Help core. The runtime collector names each source as a contribution (the roller's condition, a source of the roller's fear within line of sight, a size change, an ongoing feature, an active effect, a creature's mark on the roller, the roller's mark on the creature it looks for, a temporary roll mode, a skill feature, a feature on checks to end a condition, a feature's Advantage on Initiative, and Help). Every skill check hole, the escape check, the marked-damage Search route and Initiative ask it; Dispel Magic's spellcasting ability check doesn't yet, since its hole doesn't carry the ability. The contract tests pin Poisoned on Hide, escape and influence checks and on Initiative, Help cancelling it and being used up, Help for another skill staying, an escape check's Help and Poisoned, and the marked-damage Search route following the rolled check.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
@@ -7365,6 +7374,7 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/rules-glossary.md#Poisoned [Condition]",
+        ".references/srd-5.2.1/rules-glossary.md#Frightened [Condition]",
         ".references/srd-5.2.1/rules-glossary.md#Help [Action]",
         ".references/srd-5.2.1/rules-glossary.md#Advantage",
         ".references/srd-5.2.1/rules-glossary.md#Disadvantage",
@@ -8533,6 +8543,10 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/character-battle-runtime/src/observer-senses-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/frightened-line-of-sight.test.ts"
         }
       ],
       "profiles": [],
@@ -8548,7 +8562,8 @@
         "packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts",
         "packages/battle-runtime/src/battle-reducer/opportunity-attack-sight.ts",
         "packages/battle-runtime/src/battle-reducer/reaction-reduction-sight.ts",
-        "packages/battle-runtime/src/battle-reducer/visible-creature-choice.ts"
+        "packages/battle-runtime/src/battle-reducer/visible-creature-choice.ts",
+        "packages/battle-runtime/src/battle-reducer/frightened-line-of-sight.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
@@ -8557,6 +8572,7 @@
         ".references/srd-5.2.1/rules-glossary.md#Darkvision",
         ".references/srd-5.2.1/rules-glossary.md#Tremorsense",
         ".references/srd-5.2.1/rules-glossary.md#Unconscious [Condition]",
+        ".references/srd-5.2.1/rules-glossary.md#Frightened [Condition]",
         ".references/srd-5.2.1/classes.md#Devil's Sight",
         ".references/srd-5.2.1/classes.md#Level 3: Cutting Words",
         ".references/srd-5.2.1/classes.md#Level 5: Uncanny Dodge",
@@ -8571,7 +8587,37 @@
         ".references/srd-5.2.1/spells.md#Conjure Woodland Beings",
         ".references/srd-5.2.1/spells.md#Faerie Fire"
       ],
-      "title": "One observer-to-target sight decision naming every means that succeeds: Blindsight within range short of Total Cover, Truesight against concealment and Darkness only through working eyes, Darkvision and normal sight in Darkness, an Unconscious observer, an Ethereal target, sight by chosen means, line of sight, Tremorsense locating without sight, and missing table geometry never becoming a sighting; Conjure Woodland Beings' save trigger, attack rolls, Opportunity Attacks, the Reactions that reduce a visible creature's roll or damage and the features that choose a creature by sight read it"
+      "title": "One observer-to-target sight decision naming every means that succeeds: Blindsight within range short of Total Cover, Truesight against concealment and Darkness only through working eyes, Darkvision and normal sight in Darkness, an Unconscious observer, an Ethereal target, sight by chosen means, line of sight, Tremorsense locating without sight, and missing table geometry never becoming a sighting; Conjure Woodland Beings' save trigger, attack rolls, Opportunity Attacks, the Reactions that reduce a visible creature's roll or damage, the features that choose a creature by sight and a Frightened creature's rolls read it"
+    },
+    {
+      "id": "BATTLE.CONDITION.FRIGHTENED_SOURCE",
+      "kind": "boundary-protocol",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/frightened-line-of-sight.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/frightened-approach.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/frightened-core.qnt"
+      ],
+      "reason": "The QNT owner decides from every source of a creature's fear: one within line of sight gives Disadvantage whatever is unknown of the others, a source not yet placed asks for the table's facts, and a route that comes closer to any source is refused, with no sight condition. The observer-sight core owns line of sight, and the roll-mode collectors own how the Disadvantage combines. The runtime reads the sources from the creature's active effects, names them in the target, ability check and movement holes, and refuses an answer that leaves one out. The contract tests cover weapon, spell, object and Opportunity Attack rolls, Hide, Search, Escape Grapple, Move, Command's Approach and Flee, two sources, a source that left the battle, and through a shared check beside each feature's own tests Jump, Ready, Dissonant Whispers, Forceful Blow, Withdraw, Remarkable Athlete, Tactical Shift and Instinctive Pounce movement.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/frightened-line-of-sight.ts",
+        "packages/battle-runtime/src/battle-reducer/frightened-approach.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/rules-glossary.md#Frightened [Condition]",
+        "UBIQUITOUS_LANGUAGE.md#Conditions"
+      ],
+      "title": "A Frightened creature has Disadvantage on attack rolls and ability checks while a source of its fear is within its line of sight, and its own movement can't bring it closer to one"
     },
     {
       "id": "BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP",
@@ -8918,6 +8964,18 @@
       "holeKind": "targetSpatialFacts",
       "id": "BattleOngoingFeatureSizeChangeSpaceFactsHole",
       "reason": "Whether a creature's space is big enough for the size an ongoing feature sets is table spatial evidence. The reducer consumes the answer to admit or refuse the activation, but space measurement remains outside rules-kernel state; the size change itself is covered by the Unit feature procedure profile obligation.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.CONDITION.FRIGHTENED_SOURCE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
+      "id": "BattleFrightenedSourceSightFactsHole",
+      "reason": "Where the sources of a Frightened creature's fear are, and the light and obscurement between, is table spatial evidence asked for before its ability check. The reducer derives line of sight and the check's Disadvantage from it; geometry stays outside rules-kernel state.",
       "subject": "battle-hole-family"
     },
     {
@@ -9556,12 +9614,13 @@
       "coveredByObligationIds": [
         "BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND",
         "BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING",
-        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES"
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.CONDITION.FRIGHTENED_SOURCE"
       ],
       "followUpTaskIds": [],
       "holeKind": "movement",
       "id": "BattleMovementHole",
-      "reason": "Reducer-owned movement budget spend, Stand/Drop Prone, Grapple movement constraints, and Opportunity Attack frontier facts are covered by the movement obligation. The protocol ordering obligation owns Command Approach/Flee Movement fill admission after failed-save pending effects reach the target turn. Grease terrain distance, Command route witnesses, forced-movement geometry, and Jump route/landing witnesses are table facts covered by the boundary obligation rather than stored path or map state. Jump failed-landing Prone stays coupled to the route/landing witness, and profile joins are recorded in profile-obligations.jsonl.",
+      "reason": "Reducer-owned movement budget spend, Stand/Drop Prone, Grapple movement constraints, and Opportunity Attack frontier facts are covered by the movement obligation. The protocol ordering obligation owns Command Approach/Flee Movement fill admission after failed-save pending effects reach the target turn. Grease terrain distance, Command route witnesses, forced-movement geometry, Jump route/landing witnesses, and whether a route comes closer to what a Frightened mover fears are table facts covered by the boundary obligation rather than stored path or map state. Jump failed-landing Prone stays coupled to the route/landing witness, and profile joins are recorded in profile-obligations.jsonl.",
       "subject": "battle-hole-family"
     },
     {
@@ -16372,7 +16431,7 @@
       "role": "proof-only"
     },
     {
-      "evidence": "Owns how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, a Help benefit for the check's skill, and counted Advantage and Disadvantage with one of each cancelling, over the D20 Test circumstance core's combination. When Help is used up is owned by the Help core.",
+      "evidence": "Owns how the sources that reach one ability check combine: Poisoned's Disadvantage on every check, Frightened's while its source is within line of sight, a Help benefit for the check's skill, and counted Advantage and Disadvantage with one of each cancelling, over the D20 Test circumstance core's combination. When Help is used up is owned by the Help core.",
       "obligationIds": ["BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ability-check-roll-mode-collector-core.qnt",
       "role": "semantic-core"
@@ -16867,6 +16926,18 @@
       "evidence": "Run-block evidence for state-only sight, missing geometry, Blindsight, Truesight, Darkness and Tremorsense.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/observer-sight-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns what a Frightened creature's sources of fear do to its rolls and its own movement: one within line of sight gives Disadvantage, a route closer to any is refused, and a fact the table hasn't given is unknown. Line of sight is the observer-sight core's.",
+      "obligationIds": ["BATTLE.CONDITION.FRIGHTENED_SOURCE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/frightened-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable closed examples cover no source, a source in the open, behind a wall, in fog and in Darkness, Blinded, Invisible and Blindsight, several sources with one unplaced, the Disadvantage joining an ability check's sources, and routes toward and away from each source.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/frightened-core-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -18550,6 +18621,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/font-of-magic-resource.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/frightened-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/frightened-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -26231,6 +26312,24 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/observer-sight.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "import",
+        "variant",
+        "pure-def",
+        "if-expression",
+        "set"
+      ],
+      "obligationId": "BATTLE.CONDITION.FRIGHTENED_SOURCE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/frightened-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/frightened-core.qnt"
       ],
       "status": "generation-subset-clean"
     },

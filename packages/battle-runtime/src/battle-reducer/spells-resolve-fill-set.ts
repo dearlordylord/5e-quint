@@ -163,7 +163,8 @@ export type SpellAttackSequencePartTargetFill =
           readonly kind:
             | "spellObjectTarget"
             | "spellObjectTargetSight"
-            | "rangedAttackEnemyProximity";
+            | "rangedAttackEnemyProximity"
+            | "frightenedSourceSight";
         }
       >[];
     };
@@ -190,7 +191,8 @@ type SpellObjectTargetFact = Extract<
       | "spellManufacturedMetalObjectTarget"
       | "spellObjectTarget"
       | "spellObjectTargetSight"
-      | "rangedAttackEnemyProximity";
+      | "rangedAttackEnemyProximity"
+      | "frightenedSourceSight";
   }
 >;
 const SPELL_OBJECT_TARGET_FACT_KINDS = new Set<SpellObjectTargetFact["kind"]>([
@@ -203,6 +205,7 @@ const SPELL_OBJECT_TARGET_FACT_KINDS = new Set<SpellObjectTargetFact["kind"]>([
   "spellObjectTarget",
   "spellObjectTargetSight",
   "rangedAttackEnemyProximity",
+  "frightenedSourceSight",
 ]);
 
 function isSpellObjectTargetFact(
@@ -219,7 +222,8 @@ type SpellAttackSequenceObjectTargetSpatialFact = Extract<
     readonly kind:
       | "spellObjectTarget"
       | "spellObjectTargetSight"
-      | "rangedAttackEnemyProximity";
+      | "rangedAttackEnemyProximity"
+      | "frightenedSourceSight";
   }
 >;
 const SPELL_ATTACK_SEQUENCE_OBJECT_TARGET_SPATIAL_FACT_KINDS = new Set<
@@ -228,6 +232,7 @@ const SPELL_ATTACK_SEQUENCE_OBJECT_TARGET_SPATIAL_FACT_KINDS = new Set<
   "spellObjectTarget",
   "spellObjectTargetSight",
   "rangedAttackEnemyProximity",
+  "frightenedSourceSight",
 ]);
 
 function isSpellAttackSequenceObjectTargetSpatialFact(

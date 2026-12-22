@@ -1,3 +1,4 @@
+import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -459,22 +460,30 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
     const selectedAct = fixedCostMovementReplacementAct(state);
     const movement = requireHole(selectedAct.initialHoles, "movement");
 
+    const fills = [
+      movementFill(movement, {
+        distanceFeet: 30,
+        provokedOpportunityAttacks: [],
+        fixedCostMovementReplacement: {
+          kind: "fixedCostMovementReplacement",
+          landing: {
+            kind: "legalLanding",
+            difficultTerrainAcrobatics: "notRequired",
+          },
+        },
+      }),
+    ];
+    expectRouteKeepsFromFrightenedSource({
+      state,
+      subject: selectedAct.subject,
+      fills,
+      moverId: spellCasterId,
+      sourceId: spellTargetId,
+    });
     const resolved = resolveBattleSubject({
       state,
       subject: selectedAct.subject,
-      fills: [
-        movementFill(movement, {
-          distanceFeet: 30,
-          provokedOpportunityAttacks: [],
-          fixedCostMovementReplacement: {
-            kind: "fixedCostMovementReplacement",
-            landing: {
-              kind: "legalLanding",
-              difficultTerrainAcrobatics: "notRequired",
-            },
-          },
-        }),
-      ],
+      fills,
     });
     expect(resolved).toMatchObject({ tag: "resolved" });
     if (resolved.tag !== "resolved") {

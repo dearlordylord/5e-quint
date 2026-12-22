@@ -857,7 +857,7 @@ function discoverObjectLightCastAct(
       procedureRef: invocation.sourceProcedureRef,
       mode: { tag: "cast" as const },
     },
-    initialHoles: [spellObjectTargetHole(actorId, invocation)],
+    initialHoles: [spellObjectTargetHole(state, actorId, invocation)],
   };
   const metamagicCastActs = discoverDistantSpellMetamagicSelections({
     actor: state.combatants.get(actorId),
@@ -871,7 +871,7 @@ function discoverObjectLightCastAct(
         mode: { tag: "cast" as const },
         metamagic,
       },
-      initialHoles: [spellObjectTargetHole(actorId, invocation)],
+      initialHoles: [spellObjectTargetHole(state, actorId, invocation)],
     };
   });
   return [baseCastAct, ...metamagicCastActs];
@@ -964,7 +964,7 @@ function resolveObjectLight(
   /* v8 ignore stop -- @preserve */
   if (input.fillSet.objectTarget === undefined) {
     return needsHolesResult(input.input.state, input.input.subject, [
-      spellObjectTargetHole(input.actorId, input.invocation),
+      spellObjectTargetHole(input.input.state, input.actorId, input.invocation),
     ]);
   }
   const objectTarget = input.fillSet.objectTarget;

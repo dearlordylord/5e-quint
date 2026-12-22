@@ -1003,7 +1003,13 @@ function resolveNonSpiritualSelectedInvocation(input: {
               invocation,
             ),
             ...(invocation.targeting.kind === "singleCreatureOrObject"
-              ? [spellObjectTargetHole(input.input.subject.actorId, invocation)]
+              ? [
+                  spellObjectTargetHole(
+                    input.input.state,
+                    input.input.subject.actorId,
+                    invocation,
+                  ),
+                ]
               : []),
           ]),
         creature: (selection) =>

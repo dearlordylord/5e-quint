@@ -34,6 +34,7 @@ import type {
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleObjectId, CombatantId } from "../identity.ts";
+import type { FrightenedSourceSightFact } from "./frightened-line-of-sight.ts";
 import type { DamageRelationshipDecisionsByHole } from "./damage-relationship-decisions.ts";
 
 export const INITIAL_ROUND: RoundType = Round(1);
@@ -217,6 +218,7 @@ export type OrdinaryObjectAttackFillSet = {
       BattleTargetSpatialFact,
       { readonly kind: "attackObjectTarget" }
     >[];
+    readonly frightenedSightFacts: readonly FrightenedSourceSightFact[];
   };
   readonly frenzyDamageTypeChoice:
     | Extract<BattleFill, { readonly kind: "damageTypeChoice" }>

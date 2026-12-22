@@ -855,7 +855,7 @@ function ordinaryObjectAttackRollHits<
 
 function ordinaryObjectAttackRollHole(
   input: OrdinaryObjectAttackRollContext<BoundSupportedAttackActionOption>,
-  rollMode: ReturnType<typeof requiredOrdinaryObjectAttackRollMode>,
+  rollMode: AttackRollMode | undefined,
 ) {
   const { state } = input.input;
   return attackRollHole(
@@ -864,6 +864,23 @@ function ordinaryObjectAttackRollHole(
     rollMode,
     attackRollOngoingFeatureActivations(state, input.attackerId, input.attack),
   );
+}
+
+/** Asks for the roll of an attack on an object, which no later fill precedes. */
+function unrolledOrdinaryObjectAttackResult(
+  input: OrdinaryObjectAttackRollContext<BoundSupportedAttackActionOption>,
+  rollMode: AttackRollMode | undefined,
+): BattleResolutionResult {
+  return input.fillSet.damageRoll !== undefined ||
+    input.fillSet.frenzyDamageTypeChoice !== undefined
+    ? invalidResult(
+        input.input.state,
+        "invalidFill",
+        ATTACK_ROLL_REQUIRED_BEFORE_DAMAGE_MESSAGE,
+      )
+    : needsHolesResult(input.input.state, input.input.subject, [
+        ordinaryObjectAttackRollHole(input, rollMode),
+      ]);
 }
 
 function prepareOrdinaryObjectAttackRoll<
@@ -879,25 +896,24 @@ function prepareOrdinaryObjectAttackRoll<
     input.attackerId,
     input.attack,
     input.objectFact,
+    input.fillSet.target.frightenedSightFacts,
     input.input.battleObserverSenses,
   );
+  if (typeof baselineRollMode === "object") {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.input.state,
+        "invalidFill",
+        baselineRollMode.message,
+      ),
+    };
+  }
   if (attackRoll === undefined) {
-    return input.fillSet.damageRoll !== undefined ||
-      input.fillSet.frenzyDamageTypeChoice !== undefined
-      ? {
-          tag: "result",
-          result: invalidResult(
-            input.input.state,
-            "invalidFill",
-            ATTACK_ROLL_REQUIRED_BEFORE_DAMAGE_MESSAGE,
-          ),
-        }
-      : {
-          tag: "result",
-          result: needsHolesResult(input.input.state, input.input.subject, [
-            ordinaryObjectAttackRollHole(input, baselineRollMode),
-          ]),
-        };
+    return {
+      tag: "result",
+      result: unrolledOrdinaryObjectAttackResult(input, baselineRollMode),
+    };
   }
   const activation = attackRollOngoingFeatureActivationProfile(
     input.input.state,
@@ -993,9 +1009,7 @@ function ordinaryObjectAttackRollIssue(input: {
   readonly activation: ReturnType<
     typeof attackRollOngoingFeatureActivationProfile
   >;
-  readonly requiredRollMode: ReturnType<
-    typeof requiredOrdinaryObjectAttackRollMode
-  >;
+  readonly requiredRollMode: AttackRollMode | undefined;
 }): string | null {
   if (
     !attackRollResultIsValid(input.attackRoll) ||
