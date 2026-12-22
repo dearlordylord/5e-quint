@@ -1,9 +1,8 @@
 import type { BattleState } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { Match } from "effect";
-import { combatantSenses } from "./observer-senses.ts";
+import { combatantSightFacts } from "./observer-senses.ts";
 import {
-  gatherObserverSightFacts,
   resolveObserverSight,
   resolveObserverLocation,
   type BattleObserverSenses,
@@ -30,11 +29,11 @@ export function casterSightOfTarget(input: {
   readonly sightFacts: ObserverSightSpatialFacts | undefined;
 }): ObserverLocationDecision {
   const { state, casterId, saverId, sightFacts } = input;
-  const facts = gatherObserverSightFacts({
+  const facts = combatantSightFacts({
     state,
-    observer: state.combatants.get(casterId),
-    target: state.combatants.get(saverId),
-    senses: combatantSenses(state, casterId, input.battleObserverSenses),
+    observerId: casterId,
+    targetId: saverId,
+    battleObserverSenses: input.battleObserverSenses,
     spatial: sightFacts,
   });
   if (facts === undefined) return { tag: "notLocated" };

@@ -37,6 +37,7 @@ import {
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSightReactionWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import {
@@ -543,7 +544,7 @@ function openSpellAttackSequencePartHitWindow(input: {
     return null;
 
   const continuation = spellReplayContinuation(part.input);
-  return maybeOpenInterruptWindow(
+  return maybeOpenSightReactionWindow(
     attackRolledState,
     {
       trigger: "attackHit",
@@ -587,6 +588,7 @@ function openSpellAttackSequencePartHitWindow(input: {
       ),
     },
     undefined,
+    part.input.battleObserverSenses,
   );
 }
 

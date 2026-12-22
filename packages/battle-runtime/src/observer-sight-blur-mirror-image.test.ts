@@ -4,6 +4,7 @@
 import { movementFeet } from "@dnd/shared/types";
 import { expect, test } from "vitest";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { battleTable } from "./battle-table.test-support.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
   attackInitialTargetHole,
@@ -20,7 +21,6 @@ import {
   elapsedTimeTicks,
   fighterAttackSubject,
   fighterId,
-  findHole,
   goblinId,
   greataxeWeaponMasterySelections,
   huntersPreyUnitRef,
@@ -35,11 +35,9 @@ import {
   testGreataxeAttack,
   unitFeatureDecisionFill,
 } from "./battle-runtime.test-support.ts";
-import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
 import { senseFeature } from "./conjure-woodland-beings-caster-sight.test-support.ts";
 import type {
   BattleFill,
-  BattleHole,
   BattleRuntimeSession,
   BattleState,
   BattleSubject,
@@ -91,44 +89,6 @@ function withDefense(
             remainingDuplicates: 3,
           },
   });
-}
-
-/** Plays one transaction at a time, the way a host does. */
-function battleTable(initial: BattleRuntimeSession) {
-  let session = initial;
-  let transaction: Parameters<
-    typeof settleBattleRuntimeTransaction
-  >[0]["transaction"] = null;
-  const settle = (
-    operation: Parameters<
-      typeof settleBattleRuntimeTransaction
-    >[0]["operation"],
-  ) => {
-    const result = settleBattleRuntimeTransaction({
-      session,
-      transaction,
-      operation,
-    });
-    if (result.tag !== "needsHoles")
-      throw new Error(`Expected more holes, got ${JSON.stringify(result)}`);
-    session = result.resolution.session;
-    transaction = result.transaction;
-    return result.resolution.envelope.frontier;
-  };
-  type Frontier = ReturnType<typeof settle>;
-  return {
-    state: () => session.state,
-    answer: (subject: BattleSubject, ...fills: readonly BattleFill[]) =>
-      settle({ kind: "ordinarySubject", subject, fills }),
-    decide: (
-      fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>,
-    ) => settle({ kind: "interruptDecision", fill }),
-    hole: <Kind extends BattleHole["kind"]>(frontier: Frontier, kind: Kind) => {
-      if (frontier.kind !== "holes")
-        throw new Error(`Expected holes, got ${frontier.kind}.`);
-      return findHole(frontier.holes, kind);
-    },
-  };
 }
 
 function fighterBattle(input: {

@@ -203,6 +203,7 @@ import {
 } from "./attack-resolvers.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSightReactionWindow,
   maybeOpenSaveFailedAtPrimaryAttackDamageWindow,
   type SaveFailedAtDamage,
   openPrimaryAttackAfterDamageSequenceInterruptWindow,
@@ -2678,7 +2679,7 @@ function resolveSelectedAttackBeforeDamage<
     input.attackHitOrderProgress === undefined &&
     input.handledInterruptTrigger !== "attackHit"
   ) {
-    const reactionWindow = maybeOpenInterruptWindow(
+    const reactionWindow = maybeOpenSightReactionWindow(
       stateWithThrownWeaponReleasedPendingContinuation({
         state: attackRolledState,
         attackerId,
@@ -2718,6 +2719,7 @@ function resolveSelectedAttackBeforeDamage<
         },
       },
       input.handledInterruptTrigger,
+      input.battleObserverSenses,
     );
     if (reactionWindow !== null) {
       return reactionWindow;
@@ -3458,7 +3460,7 @@ function resolveSelectedAttackBeforeDamage<
     }
     const primaryConcentrationSavingThrows =
       primaryAttackConcentrationSavingThrows(input.fills);
-    const attackDamageReactionWindow = maybeOpenInterruptWindow(
+    const attackDamageReactionWindow = maybeOpenSightReactionWindow(
       sapRedirectState,
       {
         trigger: "attackDamage",
@@ -3501,6 +3503,7 @@ function resolveSelectedAttackBeforeDamage<
         }),
       },
       input.handledInterruptTrigger,
+      input.battleObserverSenses,
     );
     if (attackDamageReactionWindow !== null) {
       const spent = spendAttackProcedure(
@@ -6134,10 +6137,11 @@ function resolveAdditionalWeaponAttackDamage(
       damageRelationships: input.damageRelationships,
     },
   });
-  const attackDamageReactionWindow = maybeOpenInterruptWindow(
+  const attackDamageReactionWindow = maybeOpenSightReactionWindow(
     usedState,
     { trigger: "attackDamage", continuation },
     input.handledInterruptTrigger,
+    input.battleObserverSenses,
   );
   return (
     attackDamageReactionWindow ??
@@ -6463,7 +6467,7 @@ function followUpAttackHitReactionWindow(
   if (!rolled.hit || input.handledInterruptTrigger === "attackHit") {
     return null;
   }
-  return maybeOpenInterruptWindow(
+  return maybeOpenSightReactionWindow(
     rolled.state,
     {
       trigger: "attackHit",
@@ -6507,6 +6511,7 @@ function followUpAttackHitReactionWindow(
       },
     },
     input.handledInterruptTrigger,
+    input.battleObserverSenses,
   );
 }
 

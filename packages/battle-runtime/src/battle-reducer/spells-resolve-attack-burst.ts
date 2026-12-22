@@ -43,6 +43,7 @@ import {
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSightReactionWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -861,7 +862,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   const spellTargetDamageRiders = targetDamage.riders;
 
   if (hitTarget && input.input.handledInterruptTrigger !== "attackHit") {
-    const reactionWindow = maybeOpenInterruptWindow(
+    const reactionWindow = maybeOpenSightReactionWindow(
       attackResolvedState,
       {
         trigger: "attackHit",
@@ -891,6 +892,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
         continuation: spellReplayContinuation(input.input),
       },
       input.input.handledInterruptTrigger,
+      input.input.battleObserverSenses,
     );
     if (reactionWindow !== null) {
       return reactionWindow;

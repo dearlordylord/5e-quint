@@ -1519,8 +1519,26 @@ export type BattleInterruptProcedureChoice =
       readonly kind: "reactionModifier";
       readonly responderId: CombatantId;
       readonly modifier: BattleReactionModifierChoice;
+      /** Present when the reduction needs the responder to see another creature. */
+      readonly sightRequirement?: BattleReactionSightRequirement;
       readonly initialHoles: readonly BattleHole[];
     };
+
+/**
+ * The creature a Reaction's responder must see. The engine has no positions,
+ * so the table answers with the selection's `sightFacts`.
+ */
+export type BattleReactionSightRequirement = {
+  readonly targetId: CombatantId;
+  /** The Reaction's own range, where its rule gives one. */
+  readonly withinFeet?: MovementFeet;
+  /**
+   * `required` when only the table's facts can settle whether the responder
+   * sees the creature. When `optional`, eyesight assumes an open line in good
+   * light without them.
+   */
+  readonly sightFacts: "required" | "optional";
+};
 
 type BattleInterruptChoiceResponderInput =
   | {
@@ -1594,6 +1612,8 @@ export type BattleInterruptProcedureSelection = {
       readonly kind: "reactionRollOrDamageReduction";
       readonly procedureRef: BattleProcedureExecutionRef;
       readonly modifierKind: BattleReactionModifierChoice["kind"];
+      /** The table's answer to the choice's `sightRequirement`. */
+      readonly sightFacts?: ObserverSightSpatialFacts;
     }
 );
 type BattleActiveInterruptProcedure = {
@@ -9538,6 +9558,7 @@ export type BattleFill =
 import type {
   BattleObserverSenses,
   ObserverSightLineFacts,
+  ObserverSightSpatialFacts,
 } from "./battle-reducer/observer-sight.ts";
 export type { BattleObserverSenses };
 

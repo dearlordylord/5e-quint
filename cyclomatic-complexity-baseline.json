@@ -170,7 +170,7 @@
       "module/binding:stateForOpeningInterruptCheckpoint": 9
     },
     "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts": {
-      "module/binding:resolveInterruptLifecycleDecision": 13
+      "module/binding:resolveInterruptLifecycleDecision": 12
     },
     "packages/battle-runtime/src/battle-reducer/interrupt-stack-routes.ts": {
       "module/binding:interruptStackResumeDiscoveryRouteForResolution": 9
@@ -241,7 +241,7 @@
     "packages/battle-runtime/src/battle-reducer/reaction-modifiers.ts": {
       "module/binding:reactionModifierReductionRoll": 10,
       "module/binding:reactionModifierResourceAvailable": 10,
-      "module/binding:reactionRollOrDamageReductionChoiceForProfile": 17
+      "module/binding:reactionRollOrDamageReductionChoiceForProfile": 12
     },
     "packages/battle-runtime/src/battle-reducer/reaction-spell-routes.ts": {
       "module/binding:reactionInterruptPayloadRouteForInterrupt": 9,

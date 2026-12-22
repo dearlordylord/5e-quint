@@ -79,8 +79,7 @@ import {
 } from "./battle-reducer/reaction-triggered-spells.ts";
 import {
   currentInterruptCheckpoint,
-  interruptWindowProgress,
-  maybeOpenInterruptWindow,
+  maybeOpenSightReactionWindow,
   maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices,
   opportunityAttackReactionChoices,
   retaliationReactionAttackChoices,
@@ -1692,10 +1691,14 @@ describe("battle boundary admission owners", () => {
     if (frame === null)
       throw new Error("Expected reaction interrupt checkpoint.");
     expect(
-      reactionRollOrDamageReductionChoices(setup.result.state, {
-        ...frame,
-        trigger: "spellCast",
-      } as never),
+      reactionRollOrDamageReductionChoices(
+        setup.result.state,
+        {
+          ...frame,
+          trigger: "spellCast",
+        } as never,
+        undefined,
+      ),
     ).toEqual([]);
     const source = reactionModifierProcedureSource(
       setup.result.state,
@@ -1715,7 +1718,11 @@ describe("battle boundary admission owners", () => {
       ),
     ).toBe(true);
     expect(
-      reactionRollOrDamageReductionChoices(setup.result.state, frame),
+      reactionRollOrDamageReductionChoices(
+        setup.result.state,
+        frame,
+        undefined,
+      ),
     ).toEqual(expect.arrayContaining([choice]));
     expect(
       reactionRollOrDamageReductionChoiceForProfile(
@@ -1726,6 +1733,7 @@ describe("battle boundary admission owners", () => {
         source.source,
         source.execution,
         modifier,
+        undefined,
       ),
     ).toEqual(expect.arrayContaining([choice]));
     expect(
@@ -1763,6 +1771,7 @@ describe("battle boundary admission owners", () => {
         source.source,
         { ...source.execution, classLevel: 5 } as never,
         fallModifier,
+        undefined,
       ),
     ).toHaveLength(1);
     expect(
@@ -1774,6 +1783,7 @@ describe("battle boundary admission owners", () => {
         source.source,
         { ...source.execution, classLevel: 5 } as never,
         fallModifier,
+        undefined,
       ),
     ).toEqual([]);
   });
@@ -2181,20 +2191,27 @@ describe("battle boundary admission owners", () => {
     if (setup.result.tag !== "needsHoles")
       throw new Error("Expected attack-hit checkpoint.");
     const frame = currentInterruptCheckpoint(setup.result.state);
-    if (frame === null) throw new Error("Expected current interrupt frame.");
+    if (frame?.trigger !== "attackHit") {
+      throw new Error("Expected the current attack-hit frame.");
+    }
     expect(
-      interruptWindowProgress(setup.result.state, frame, frame.trigger),
-    ).toEqual({
-      tag: "interruptionsCleared",
+      maybeOpenSightReactionWindow(
+        setup.result.state,
+        frame,
+        undefined,
+        undefined,
+      ),
+    ).toMatchObject({
+      tag: "needsHoles",
+      frontier: { kind: "interruptDecision" },
     });
-    const progressed = interruptWindowProgress(
-      setup.result.state,
-      frame,
-      undefined,
-    );
-    expect(["interruptionsCleared", "windowOpened"]).toContain(progressed.tag);
     expect(
-      maybeOpenInterruptWindow(setup.result.state, frame, frame.trigger),
+      maybeOpenSightReactionWindow(
+        setup.result.state,
+        frame,
+        frame.trigger,
+        undefined,
+      ),
     ).toBeNull();
     expect(
       maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices(

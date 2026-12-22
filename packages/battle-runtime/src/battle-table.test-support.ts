@@ -1,0 +1,58 @@
+import { findHole } from "./battle-runtime.test-support.ts";
+import { settleBattleRuntimeTransaction } from "./battle-runtime-transaction.ts";
+import type {
+  BattleFill,
+  BattleHole,
+  BattleRuntimeSession,
+  BattleSubject,
+} from "./index.ts";
+
+/** Plays one transaction at a time, the way a host does. */
+export function battleTable(initial: BattleRuntimeSession) {
+  let session = initial;
+  let transaction: Parameters<
+    typeof settleBattleRuntimeTransaction
+  >[0]["transaction"] = null;
+  type Operation = Parameters<
+    typeof settleBattleRuntimeTransaction
+  >[0]["operation"];
+  const settle = (operation: Operation) => {
+    const result = settleBattleRuntimeTransaction({
+      session,
+      transaction,
+      operation,
+    });
+    if (result.tag !== "needsHoles")
+      throw new Error(`Expected more holes, got ${JSON.stringify(result)}`);
+    session = result.resolution.session;
+    transaction = result.transaction;
+    return result.resolution.envelope.frontier;
+  };
+  type Frontier = ReturnType<typeof settle>;
+  return {
+    state: () => session.state,
+    answer: (subject: BattleSubject, ...fills: readonly BattleFill[]) =>
+      settle({ kind: "ordinarySubject", subject, fills }),
+    decide: (
+      fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>,
+    ) => settle({ kind: "interruptDecision", fill }),
+    /** Why the table refuses a decision, which leaves the battle where it was. */
+    refusal: (
+      fill: Extract<BattleFill, { readonly kind: "interruptDecision" }>,
+    ) => {
+      const result = settleBattleRuntimeTransaction({
+        session,
+        transaction,
+        operation: { kind: "interruptDecision", fill },
+      });
+      if (result.tag !== "invalid")
+        throw new Error(`Expected a refusal, got ${result.tag}.`);
+      return result.resolution.message;
+    },
+    hole: <Kind extends BattleHole["kind"]>(frontier: Frontier, kind: Kind) => {
+      if (frontier.kind !== "holes")
+        throw new Error(`Expected holes, got ${frontier.kind}.`);
+      return findHole(frontier.holes, kind);
+    },
+  };
+}

@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Cutting Words and Uncanny Dodge count every means by which their user sees the
+  creature, its own senses included. A Blinded Rogue whose Blindsight reaches the
+  attacker can now use Uncanny Dodge. A `reactionModifier` choice that needs its
+  responder to see a creature carries a `sightRequirement`: the creature, the
+  range where the rule gives one, and whether the table's `sightFacts` are
+  `required` or `optional`. Answer it with `sightFacts` (distance, cover, sight
+  line, light and obscurement) on the `reactionRollOrDamageReduction` selection.
+  A selection without required facts is refused as `invalidFill`, as is one whose
+  facts show that the responder can't see the creature or that it is out of
+  range. Without optional facts eyesight assumes an open line in good light, so
+  an ordinary selection needs no change.
+
 - An Opportunity Attack opens when its reactor sees the mover by any means, its
   own senses included. A Blinded reactor whose Blindsight reaches the mover now
   gets the Reaction, and a threat in `provokedOpportunityAttacks` takes optional

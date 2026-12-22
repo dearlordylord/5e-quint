@@ -5,9 +5,12 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { activeDruidWildShapeForm } from "./druid-wild-shape.ts";
-import type {
-  BattleObserverSense,
-  BattleObserverSenses,
+import {
+  gatherObserverSightFacts,
+  type BattleObserverSense,
+  type BattleObserverSenses,
+  type ObserverSightFacts,
+  type ObserverSightSpatialFacts,
 } from "./observer-sight.ts";
 
 /**
@@ -45,4 +48,26 @@ export function combatantSenses(
   if (sessionSenses !== undefined) return sessionSenses(state, combatantId);
   const combatant = state.combatants.get(combatantId);
   return combatant === undefined ? [] : combatantStateSenses(state, combatant);
+}
+
+/**
+ * What one combatant's sight of another turns on: the battle state's facts,
+ * the observer's own senses and the spatial facts the table gave. A combatant
+ * not in the battle yields `undefined`.
+ */
+export function combatantSightFacts(input: {
+  readonly state: BattleState;
+  readonly observerId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+  readonly spatial: ObserverSightSpatialFacts | undefined;
+}): ObserverSightFacts | undefined {
+  const { state, observerId } = input;
+  return gatherObserverSightFacts({
+    state,
+    observer: state.combatants.get(observerId),
+    target: state.combatants.get(input.targetId),
+    senses: combatantSenses(state, observerId, input.battleObserverSenses),
+    spatial: input.spatial,
+  });
 }

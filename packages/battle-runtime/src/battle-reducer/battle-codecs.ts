@@ -155,6 +155,7 @@ import {
   BattleInterruptSubjectSchema,
   battleInterruptAttackExecutionSelectionWithFields,
   ObserverSightLineFactsSchema,
+  ObserverSightSpatialFactsSchema,
   ReadyTriggerDescription,
   ReadiedAttackWeaponChangeSchema,
   SpellInvocationRefSchema,
@@ -6081,6 +6082,7 @@ type BattleFillEncoded =
                     | "damageRollReduction"
                     | "attackDamageReduction"
                     | "fallDamageReduction";
+                  readonly sightFacts?: typeof ObserverSightSpatialFactsSchema.Encoded;
                   readonly fills: readonly BattleFillEncoded[];
                 };
           };
@@ -6424,6 +6426,7 @@ export function battleInterruptDecisionFillSchema() {
               "attackDamageReduction",
               "fallDamageReduction",
             ]),
+            sightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
             fills: Schema.Array(BattleFillSchema),
           }),
         ]),
@@ -9101,6 +9104,12 @@ function pairedBattleInterruptProcedureChoiceMember<
   };
 }
 
+const BattleReactionSightRequirementSchema = Schema.Struct({
+  targetId: CombatantId,
+  withinFeet: Schema.optionalKey(MovementFeet),
+  sightFacts: Schema.Literals(["required", "optional"]),
+});
+
 const BattleInterruptProcedureChoiceMembers = [
   pairedBattleInterruptProcedureChoiceMember({
     kind: Schema.Literal("nestedProcedure"),
@@ -9110,6 +9119,7 @@ const BattleInterruptProcedureChoiceMembers = [
     kind: Schema.Literal("reactionModifier"),
     responderId: CombatantId,
     modifier: BattleReactionModifierChoiceSchema,
+    sightRequirement: Schema.optionalKey(BattleReactionSightRequirementSchema),
   }),
 ] as const;
 const FirstBattleInterruptProcedureChoiceMember =

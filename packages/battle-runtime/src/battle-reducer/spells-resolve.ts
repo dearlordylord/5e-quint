@@ -122,7 +122,10 @@ import {
   spellAttackMeleeHitCreatureId,
 } from "./attack-hit-uses.ts";
 import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import {
+  maybeOpenInterruptWindow,
+  maybeOpenSightReactionWindow,
+} from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
@@ -3220,7 +3223,7 @@ function resolveSpellActInternal(
             ),
           )
         : spellDamageTypes(invocationForResolution);
-      const reactionWindow = maybeOpenInterruptWindow(
+      const reactionWindow = maybeOpenSightReactionWindow(
         attackRolledStateBeforeHitContinuations,
         {
           trigger: "attackHit",
@@ -3259,6 +3262,7 @@ function resolveSpellActInternal(
           ),
         },
         input.handledInterruptTrigger,
+        input.battleObserverSenses,
       );
       if (reactionWindow !== null) {
         return reactionWindow;

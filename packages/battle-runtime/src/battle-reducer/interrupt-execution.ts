@@ -49,6 +49,7 @@ import {
 } from "./movement-speed.ts";
 import { reactionRollOrDamageReductionChoices } from "./reaction-modifiers.ts";
 import { triggeredReactionSpellChoices } from "./reaction-triggered-spells.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { claimPendingSpellSlotUseThisTurn } from "./spell-turn-resources.ts";
@@ -646,10 +647,39 @@ export type BattleInterruptWindowProgress =
       readonly result: BattleOpenedInterruptWindowResult;
     };
 
+/**
+ * The checkpoints whose Reactions can turn on whether the responder sees the
+ * creature that set them off, so opening one takes the session's senses.
+ */
+type BattleSightReactionCheckpointInput = Extract<
+  BattleInterruptCheckpointInput,
+  {
+    readonly trigger: "attackHit" | "attackDamage" | "abilityCheckSucceeded";
+  }
+>;
+type BattleCheckpointInputWithoutSight = Exclude<
+  BattleInterruptCheckpointInput,
+  BattleSightReactionCheckpointInput
+>;
+
 export function interruptWindowProgress(
+  state: BattleState,
+  frame: BattleCheckpointInputWithoutSight,
+  handledInterruptTrigger: BattleInterruptTrigger | undefined,
+): BattleInterruptWindowProgress {
+  return checkpointWindowProgress(
+    state,
+    frame,
+    handledInterruptTrigger,
+    undefined,
+  );
+}
+
+function checkpointWindowProgress(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
   handledInterruptTrigger: BattleInterruptTrigger | undefined,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): BattleInterruptWindowProgress {
   if (frame.trigger === handledInterruptTrigger) {
     return { tag: "interruptionsCleared" };
@@ -666,7 +696,7 @@ export function interruptWindowProgress(
     };
   }
   const choices = nonEmptyInterruptChoices(
-    interruptChoices(checkpointState, frame),
+    interruptChoices(checkpointState, frame, battleObserverSenses),
   );
   return choices === null
     ? { tag: "interruptionsCleared" }
@@ -680,9 +710,28 @@ export function interruptWindowProgress(
       };
 }
 
+/**
+ * Opens the Reaction window of a hit, an attack's damage or a successful
+ * ability check.
+ */
+export function maybeOpenSightReactionWindow(
+  state: BattleState,
+  frame: BattleSightReactionCheckpointInput,
+  handledInterruptTrigger: BattleInterruptTrigger | undefined,
+  battleObserverSenses: BattleObserverSenses | undefined,
+): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
+  const progress = checkpointWindowProgress(
+    state,
+    frame,
+    handledInterruptTrigger,
+    battleObserverSenses,
+  );
+  return progress.tag === "windowOpened" ? progress.result : null;
+}
+
 export function maybeOpenInterruptWindow(
   state: BattleState,
-  frame: BattleInterruptCheckpointInput,
+  frame: BattleCheckpointInputWithoutSight,
   handledInterruptTrigger: BattleInterruptTrigger | undefined,
 ): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
   // The final required Magic action already opened this casting checkpoint.
@@ -1069,6 +1118,7 @@ function readiedAttackReleaseChoice(
 export function interruptChoices(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleInterruptProcedureChoice[] {
   const readiedChoices = [
     ...readiedSpellReactionChoices(state, frame.trigger),
@@ -1077,7 +1127,11 @@ export function interruptChoices(
     ...readiedAttackReactionChoices(state, frame),
   ];
   const triggeredSpellChoices = triggeredReactionSpellChoices(state, frame);
-  const modifierChoices = reactionRollOrDamageReductionChoices(state, frame);
+  const modifierChoices = reactionRollOrDamageReductionChoices(
+    state,
+    frame,
+    battleObserverSenses,
+  );
   const retaliationChoices = retaliationReactionAttackChoices(state, frame);
   return frame.trigger === "opportunityAttack"
     ? [

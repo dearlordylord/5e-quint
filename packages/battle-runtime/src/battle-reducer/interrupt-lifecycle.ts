@@ -57,6 +57,8 @@ import {
   spendReactionModifierResource,
 } from "./reaction-modifiers.ts";
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import { reactionSightIssue } from "./reaction-reduction-sight.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { releasePendingSpellSlotUseThisTurn } from "./spell-turn-resources.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
@@ -91,15 +93,19 @@ export class InterruptLifecycleExecution {
   private constructor(
     private readonly subjectResolver: ResolveActiveInterruptSubject,
     private readonly continuationResumer: ResumeInterruptContinuation,
+    /** The session's senses, for the Reactions that need to see a creature. */
+    readonly battleObserverSenses: BattleObserverSenses | undefined,
   ) {}
 
   static fromResolvers(
     subjectResolver: ResolveActiveInterruptSubject,
     continuationResumer: ResumeInterruptContinuation,
+    battleObserverSenses: BattleObserverSenses | undefined,
   ): InterruptLifecycleExecution {
     return new InterruptLifecycleExecution(
       subjectResolver,
       continuationResumer,
+      battleObserverSenses,
     );
   }
 
@@ -256,35 +262,7 @@ export function resolveInterruptLifecycleDecision(input: {
     );
   }
   if (admittedChoice.tag === "modifier") {
-    const currentChoice = reactionRollOrDamageReductionChoices(
-      input.state,
-      frame,
-    ).find(
-      (candidate): candidate is BattleInterruptProcedureModifierChoice =>
-        candidate.kind === "reactionModifier" &&
-        candidate.responderId === admittedChoice.choice.responderId &&
-        candidate.modifier.procedureRef ===
-          admittedChoice.choice.modifier.procedureRef &&
-        candidate.modifier.kind === admittedChoice.choice.modifier.kind,
-    );
-    if (currentChoice === undefined) {
-      return withoutInterruptRoute(
-        invalidResult(
-          input.state,
-          "staleSubject",
-          "The selected Reaction modifier is no longer bound to this responder.",
-        ),
-      );
-    }
-    return withInterruptRoute(
-      resolveReactionRollOrDamageReduction({
-        state: input.state,
-        frame,
-        choice: currentChoice,
-        selection: admittedChoice.selection,
-        execution: input.execution,
-      }),
-    );
+    return resolveSelectedReactionModifier({ ...input, frame, admittedChoice });
   }
 
   const choice = admittedChoice.choice;
@@ -348,6 +326,58 @@ export function resolveInterruptLifecycleDecision(input: {
   );
 }
 
+/** A selected reduction, once it is still bound and its sight rule is met. */
+function resolveSelectedReactionModifier(input: {
+  readonly state: BattleState;
+  readonly frame: BattleInterruptCheckpoint;
+  readonly admittedChoice: Extract<
+    AdmittedInterruptChoice,
+    { readonly tag: "modifier" }
+  >;
+  readonly execution: InterruptLifecycleExecution;
+}): InterruptLifecycleDecisionOutcome {
+  const { state, frame, execution } = input;
+  const { choice: offered, selection } = input.admittedChoice;
+  const { battleObserverSenses } = execution;
+  const choice = reactionRollOrDamageReductionChoices(
+    state,
+    frame,
+    battleObserverSenses,
+  ).find(
+    (candidate): candidate is BattleInterruptProcedureModifierChoice =>
+      candidate.kind === "reactionModifier" &&
+      candidate.responderId === offered.responderId &&
+      candidate.modifier.procedureRef === offered.modifier.procedureRef &&
+      candidate.modifier.kind === offered.modifier.kind,
+  );
+  if (choice === undefined) {
+    return withoutInterruptRoute(
+      invalidResult(
+        state,
+        "staleSubject",
+        "The selected Reaction modifier is no longer bound to this responder.",
+      ),
+    );
+  }
+  const sightIssue = reactionSightIssue({
+    state,
+    choice,
+    sightFacts: selection.sightFacts,
+    battleObserverSenses,
+  });
+  return sightIssue === null
+    ? withInterruptRoute(
+        resolveReactionRollOrDamageReduction({
+          state,
+          frame,
+          choice,
+          selection,
+          execution,
+        }),
+      )
+    : withoutInterruptRoute(invalidResult(state, "invalidFill", sightIssue));
+}
+
 function interruptChoiceReactionIsUnavailable(
   state: BattleState,
   resource: ReturnType<typeof interruptChoiceTurnResource>,
@@ -396,7 +426,11 @@ export function reconcileInterruptCheckpointAfterStateChange(input: {
   }
 
   const offeredResponders = new Set(input.frame.offeredResponders);
-  const choices = interruptChoices(input.state, input.frame).filter(
+  const choices = interruptChoices(
+    input.state,
+    input.frame,
+    input.execution.battleObserverSenses,
+  ).filter(
     (choice) => !offeredResponders.has(interruptChoiceResponderId(choice)),
   );
   const eligibleResponders = [

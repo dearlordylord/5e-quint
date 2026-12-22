@@ -21,6 +21,7 @@ import {
 import { ATTACK_RESOLVERS } from "./battle-reducer/attack-main.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSightReactionWindow,
   interruptCheckpointFrame,
   openPrimaryAttackAfterDamageSequenceInterruptWindow,
   spendReaction,
@@ -156,6 +157,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
           snapshot: snapshotBattle(resumedState),
         };
       },
+      undefined,
     );
 
     const reconciliation = reconcileInterruptCheckpointAfterStateChange({
@@ -241,6 +243,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
           state: resumedState,
           snapshot: snapshotBattle(resumedState),
         }),
+        undefined,
       ),
     });
 
@@ -325,6 +328,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         state: resumedState,
         snapshot: snapshotBattle(resumedState),
       }),
+      undefined,
     );
 
     const afterSpent = reconcileInterruptCheckpointAfterStateChange({
@@ -468,6 +472,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         state: resumedState,
         snapshot: snapshotBattle(resumedState),
       }),
+      undefined,
     );
     const objectOutcomes = resolveInterruptLifecycleDecision({
       state: result.state,
@@ -615,7 +620,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
       actorId: goblinId,
       command: "endTurn" as const,
     };
-    const opened = maybeOpenInterruptWindow(
+    const opened = maybeOpenSightReactionWindow(
       state,
       {
         trigger: "attackHit",
@@ -632,6 +637,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         damageTypes: ["slashing"],
         continuation: { kind: "resolved", subject: interruptedSubject },
       },
+      undefined,
       undefined,
     );
     if (opened === null) {
@@ -683,7 +689,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         value: { succeeded: true, withoutRoll: true as const },
       },
     ] as const;
-    const opened = maybeOpenInterruptWindow(
+    const opened = maybeOpenSightReactionWindow(
       state,
       {
         trigger: "attackHit",
@@ -703,6 +709,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         damageTypes: ["slashing"],
         continuation: { kind: "replay", subject, fills: replayFills },
       },
+      undefined,
       undefined,
     );
     if (opened === null) {
@@ -734,6 +741,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
           snapshot: snapshotBattle(resumedState),
         };
       },
+      undefined,
     );
     const outcome = resolveInterruptLifecycleDecision({
       state: opened.state,

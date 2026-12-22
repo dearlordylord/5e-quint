@@ -43,6 +43,7 @@ import {
 import { attackRollIsCriticalHit } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSightReactionWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -722,7 +723,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
       });
     }
 
-    const attackHitReactionWindow = maybeOpenInterruptWindow(
+    const attackHitReactionWindow = maybeOpenSightReactionWindow(
       replayState,
       {
         trigger: "attackHit",
@@ -766,6 +767,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
         continuation: spellReplayContinuation(input.input),
       },
       input.input.handledInterruptTrigger,
+      input.input.battleObserverSenses,
     );
     if (attackHitReactionWindow !== null) {
       return attackHitReactionWindow;

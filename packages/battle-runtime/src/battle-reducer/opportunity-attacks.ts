@@ -88,6 +88,7 @@ import {
 } from "./attack-damage-events.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenSightReactionWindow,
   primaryAttackAfterDamageWork,
 } from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -907,7 +908,7 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
     spellTargetDamageRiders,
   } = hitFacts;
   if (hit && input.handledInterruptTrigger !== "attackHit") {
-    const reactionWindow = maybeOpenInterruptWindow(
+    const reactionWindow = maybeOpenSightReactionWindow(
       attackRolledState,
       {
         trigger: "attackHit",
@@ -941,6 +942,7 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
         },
       },
       input.handledInterruptTrigger,
+      input.battleObserverSenses,
     );
     if (reactionWindow !== null) {
       return reactionWindow;
@@ -1719,7 +1721,7 @@ function resolveReactionAttackDamageTransaction(input: {
   // attack there, its uses after the damage included, never returning here.
   // The accepted roll already threw a thrown weapon; the public result
   // reports it once the attack is over.
-  const attackDamageReactionWindow = maybeOpenInterruptWindow(
+  const attackDamageReactionWindow = maybeOpenSightReactionWindow(
     spellReducedState,
     {
       trigger: "attackDamage",
@@ -1734,6 +1736,7 @@ function resolveReactionAttackDamageTransaction(input: {
       }),
     },
     resolutionInput.handledInterruptTrigger,
+    resolutionInput.battleObserverSenses,
   );
   if (attackDamageReactionWindow !== null) {
     return attackDamageReactionWindow;

@@ -441,6 +441,7 @@ function interruptLifecycleExecution(
           battleObserverSenses,
         ),
       }),
+    battleObserverSenses,
   );
 }
 

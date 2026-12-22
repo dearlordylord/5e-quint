@@ -54,7 +54,7 @@ export const NEAR: ObserverSightSpatialFacts = {
 export function senseFeature(
   sense: Sense,
   rangeFeet: number,
-  className: "wizard" | "fighter" = "wizard",
+  className: "wizard" | "fighter" | "bard" | "rogue" = "wizard",
 ): UnitRecord {
   return {
     kind: "class_feature",

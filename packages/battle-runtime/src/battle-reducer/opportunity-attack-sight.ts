@@ -6,30 +6,13 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { combatantSenses } from "./observer-senses.ts";
+import { combatantSightFacts } from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
-  gatherObserverSightFacts,
   resolveObserverSight,
   type BattleObserverSenses,
   type ObserverSightDecision,
-  type ObserverSightFacts,
 } from "./observer-sight.ts";
-
-function reactorSightFacts(
-  state: BattleState,
-  reactorId: CombatantId,
-  moverId: CombatantId,
-  battleObserverSenses: BattleObserverSenses | undefined,
-): ObserverSightFacts | undefined {
-  return gatherObserverSightFacts({
-    state,
-    observer: state.combatants.get(reactorId),
-    target: state.combatants.get(moverId),
-    senses: combatantSenses(state, reactorId, battleObserverSenses),
-    spatial: undefined,
-  });
-}
 
 /**
  * Whether the reactor sees the mover at the threat's distance and cover. Those
@@ -43,12 +26,13 @@ export function opportunityAttackReactorSight(input: {
   readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): ObserverSightDecision {
   const { threat } = input;
-  const facts = reactorSightFacts(
-    input.state,
-    threat.reactorId,
-    input.moverId,
-    input.battleObserverSenses,
-  );
+  const facts = combatantSightFacts({
+    state: input.state,
+    observerId: threat.reactorId,
+    targetId: input.moverId,
+    battleObserverSenses: input.battleObserverSenses,
+    spatial: undefined,
+  });
   if (facts === undefined) return { tag: "doesNotSee" };
   const place = {
     distanceFeet: threat.distanceFeet,
@@ -79,12 +63,13 @@ export function opportunityAttackReactorMaySee(
   moverId: CombatantId,
   battleObserverSenses: BattleObserverSenses | undefined,
 ): boolean {
-  const facts = reactorSightFacts(
+  const facts = combatantSightFacts({
     state,
-    reactorId,
-    moverId,
+    observerId: reactorId,
+    targetId: moverId,
     battleObserverSenses,
-  );
+    spatial: undefined,
+  });
   return (
     facts !== undefined && resolveObserverSight(facts).tag !== "doesNotSee"
   );

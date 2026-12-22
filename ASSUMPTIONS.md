@@ -1365,8 +1365,16 @@ An Opportunity Attack opens only when its reactor sees the mover by any of these
 means. The threat already gives the distance and cover, which settle Blindsight;
 the line, light and obscurement are optional facts on the threat. Without them a
 Truesight that the answer rests on is unknown, and the movement is refused until
-the table gives them. The runtime doesn't apply Frightened's line-of-sight
-Disadvantage itself.
+the table gives them.
+
+A Reaction that needs a visible creature (Cutting Words, Uncanny Dodge) is
+offered to a responder that could see it from some place, and the choice names
+that creature. The table's facts come with the choice: optional while eyesight
+could show it, required where only a special sense could. Facts that show the
+responder can't see the creature, or that it is beyond Cutting Words' 60 feet,
+refuse the choice, and the responder can still decline. The Bard answering their
+own check is at their own place, with nothing between. The runtime doesn't apply
+Frightened's line-of-sight Disadvantage itself.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
 "Blindsight", "Truesight", "Darkvision", "Tremorsense" ("it
@@ -1374,7 +1382,9 @@ doesn't count as a form of sight"), "Blinded",
 "Invisible", "Unconscious" and "Heavily Obscured". `classes.md`, "Devil's
 Sight". `character-origins.md`, "Elven Lineage": "The range of your Darkvision
 increases to 120 feet". `playing-the-game.md`, "Vision and Light": a Heavily Obscured area "is
-opaque"; "Opportunity Attacks": "a creature that you can see". `spells.md`,
+opaque"; "Opportunity Attacks": "a creature that you can see". `classes.md`, "Cutting
+Words": "a creature that you can see within 60 feet of yourself"; "Uncanny
+Dodge": "an attacker that you can see". `spells.md`,
 "Conjure Woodland Beings": "a creature you can see";
 "Blur": "perceives you with Blindsight or Truesight"; "Mirror Image": "has the
 Blinded condition, Blindsight, or Truesight". The runtime owns no
@@ -1389,6 +1399,7 @@ not replace the independent range, path, cover or area-membership checks.
 [Rule core](packages/shared-algebras/proofs/rule-core/observer-sight.qnt) ·
 [Conjure Woodland Beings](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Opportunity Attacks](packages/battle-runtime/src/battle-reducer/opportunity-attack-sight.ts) ·
+[Reaction reductions](packages/battle-runtime/src/battle-reducer/reaction-reduction-sight.ts) ·
 [Attack rolls](packages/battle-runtime/src/battle-reducer/attack-roll-mode-collector.ts).
 
 ## A107: Castings of one damage-area spell that hold a creature at once act as one
