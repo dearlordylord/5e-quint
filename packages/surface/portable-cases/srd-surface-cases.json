@@ -52687,11 +52687,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The bandit makes two attacks, using Scimitar and Pistol in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -59660,11 +59673,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The centaur makes two attacks, using Pike or Longbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -64186,11 +64212,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The djinni makes three attacks, using Storm Blade or Storm Bolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -65092,11 +65131,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The drider makes three attacks, using Foreleg or Poison Burst in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -65366,11 +65418,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The druid makes two attacks, using Vine Staff or Verdant Wisp in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -65941,11 +66006,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The elemental makes two attacks, using Slam or Rock Launch in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -66155,11 +66233,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The efreeti makes three attacks, using Heated Blade or Hurl Flame in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -69899,11 +69990,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The goblin makes two attacks, using Scimitar or Shortbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -88003,11 +88107,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The scout makes two attacks, using Shortsword and Longbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -92533,11 +92650,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Stone Club or Boulder in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -94663,11 +94793,28 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The unicorn makes one Hooves attack and one Radiant Horn attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -95903,11 +96050,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The warrior makes two Greatsword or Heavy Crossbow attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -99575,11 +99735,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The xorn makes one Bite attack and three Claw attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -136106,11 +136283,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The bandit makes two attacks, using Scimitar and Pistol in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -143079,11 +143269,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The centaur makes two attacks, using Pike or Longbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -147605,11 +147808,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The djinni makes three attacks, using Storm Blade or Storm Bolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -148511,11 +148727,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The drider makes three attacks, using Foreleg or Poison Burst in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -148785,11 +149014,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The druid makes two attacks, using Vine Staff or Verdant Wisp in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -149360,11 +149602,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The elemental makes two attacks, using Slam or Rock Launch in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -149574,11 +149829,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The efreeti makes three attacks, using Heated Blade or Hurl Flame in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -153318,11 +153586,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The goblin makes two attacks, using Scimitar or Shortbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -171422,11 +171703,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The scout makes two attacks, using Shortsword and Longbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -175952,11 +176246,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Stone Club or Boulder in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -178082,11 +178389,28 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The unicorn makes one Hooves attack and one Radiant Horn attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -179322,11 +179646,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The warrior makes two Greatsword or Heavy Crossbow attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -182994,11 +183331,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The xorn makes one Bite attack and three Claw attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -198647,11 +199001,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The bandit makes two attacks, using Scimitar and Pistol in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -205620,11 +205987,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The centaur makes two attacks, using Pike or Longbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -210146,11 +210526,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The djinni makes three attacks, using Storm Blade or Storm Bolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -211052,11 +211445,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The drider makes three attacks, using Foreleg or Poison Burst in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -211326,11 +211732,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The druid makes two attacks, using Vine Staff or Verdant Wisp in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -211901,11 +212320,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The elemental makes two attacks, using Slam or Rock Launch in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -212115,11 +212547,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The efreeti makes three attacks, using Heated Blade or Hurl Flame in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -215859,11 +216304,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The goblin makes two attacks, using Scimitar or Shortbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -233963,11 +234421,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The scout makes two attacks, using Shortsword and Longbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -238493,11 +238964,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Stone Club or Boulder in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -240623,11 +241107,28 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The unicorn makes one Hooves attack and one Radiant Horn attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -241863,11 +242364,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The warrior makes two Greatsword or Heavy Crossbow attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -245535,11 +246049,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The xorn makes one Bite attack and three Claw attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -262046,11 +262577,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The bandit makes two attacks, using Scimitar and Pistol in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -269019,11 +269563,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The centaur makes two attacks, using Pike or Longbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -273545,11 +274102,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The djinni makes three attacks, using Storm Blade or Storm Bolt in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -274451,11 +275021,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The drider makes three attacks, using Foreleg or Poison Burst in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -274725,11 +275308,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The druid makes two attacks, using Vine Staff or Verdant Wisp in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -275300,11 +275896,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The elemental makes two attacks, using Slam or Rock Launch in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -275514,11 +276123,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The efreeti makes three attacks, using Heated Blade or Hurl Flame in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -279258,11 +279880,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The goblin makes two attacks, using Scimitar or Shortbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -297362,11 +297997,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The scout makes two attacks, using Shortsword and Longbow in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -301704,11 +302352,24 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The giant makes two attacks, using Stone Club or Boulder in any combination.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -303834,11 +304495,28 @@
               ],
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The unicorn makes one Hooves attack and one Radiant Horn attack.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -305074,11 +305752,24 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The warrior makes two Greatsword or Heavy Crossbow attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinals": [
+                          2,
+                          3
+                        ],
+                        "count": {
+                          "kind": "literal",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -308746,11 +309437,28 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The xorn makes one Bite attack and three Claw attacks.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      },
+                      {
+                        "procedureOrdinal": 3,
+                        "count": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      }
+                    ]
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }

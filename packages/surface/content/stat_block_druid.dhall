@@ -8,7 +8,7 @@ in  { challengeRating = 2
         { abilityScores = { str = 10, dex = 12, con = 13, int = 12, wis = 16, cha = 11 }
         , ac = { value = { kind = "literal", value = 13 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The druid makes two attacks, using Vine Staff or Verdant Wisp in any combination.", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.multiattackWithChoices { name = "Multiattack", dispatches = { first = T.DispatchChoice.Choice { procedureOrdinals = { first = 2, second = 3, rest = [] : List Natural }, count = { kind = "literal", value = +2 } }, rest = [] : List T.DispatchChoice } } }
             , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Vine Staff", attackAbility = "wis", attackBonus = +5, reachFeet = 5, onHit = { first = T.damage { damageType = "bludgeoning", dice = 1, dieSize = 8, flat = (Some +3), static = 7 }, rest = [ T.damage { damageType = "poison", dice = 1, dieSize = 4, flat = (None Integer), static = 2 } ] } } }
             , T.executable { procedureOrdinal = 3, procedure = T.rangedAttack { name = "Verdant Wisp", attackAbility = "wis", attackBonus = +5, rangeFeet = { normal = 90, long = 90 }, ammunition = (None Text), onHit = { first = T.damage { damageType = "radiant", dice = 3, dieSize = 6, flat = (None Integer), static = 10 }, rest = [] : List T.Effect } } }
             , T.executable { procedureOrdinal = 4, procedure = T.spellcasting { name = "Spellcasting", ability = "wis", spellSaveDc = (Some { kind = "fixed", dc = 13 }), spellAttackBonus = (None { kind : Text, value : Integer }), components = T.spellDefinitionComponents, groups = { first = T.atWill { spells =
