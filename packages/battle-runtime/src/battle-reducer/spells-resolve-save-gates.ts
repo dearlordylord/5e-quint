@@ -208,7 +208,7 @@ type PersistentAreaSaveConditionSavingThrowOutcomeValue =
     >;
   };
 
-function maybeOpenSpellSaveFailedInterruptWindow(
+export function maybeOpenSpellSaveFailedInterruptWindow(
   input: SaveGatedSpellResolutionInput,
   sourceProcedureRef: BattleProcedureExecutionRef,
   failedTargetIds: readonly CombatantId[],

@@ -255,6 +255,14 @@ function catalogFrontierFills(input: {
       fills.push(spellConditionChoiceFill(hole, hole.choices[0]));
       continue;
     }
+    if (hole.kind === "spellCurseChoice") {
+      fills.push({
+        kind: "spellCurseChoice",
+        holeId: hole.holeId,
+        value: hole.choices[0],
+      });
+      continue;
+    }
     if (hole.kind === "abilityChoice") {
       const ability = hole.choices[0];
       if (ability === undefined) return undefined;
@@ -677,6 +685,7 @@ describe("spell cast hole frontier catalog", () => {
         "saveGatedCondition: [spellTargetList, conditionChoice] -> [spellTargetList]",
         "saveGatedCondition: [spellTargetList] -> [spellTargetList]",
         "saveGatedConditionWithRepeat: [spellTargetList] -> [spellTargetList]",
+        "saveGatedCurse: [targetChoice] -> [targetChoice]",
         "saveGatedDamage: [savingThrowOutcome] -> [savingThrowOutcome]",
         "saveGatedDamage: [targetChoice] -> [targetChoice]",
         "saveGatedTurnConstraintBundle: [savingThrowOutcome] -> [savingThrowOutcome]",
@@ -760,6 +769,7 @@ describe("spell cast hole frontier catalog", () => {
         "saveGatedCondition: [spellTargetList, conditionChoice] => [spellTargetList] -> [conditionChoice] -> [savingThrowOutcome] -> resolved",
         "saveGatedCondition: [spellTargetList] => [spellTargetList] -> [savingThrowOutcome] -> resolved",
         "saveGatedConditionWithRepeat: [spellTargetList] => [spellTargetList] -> [savingThrowOutcome] -> resolved",
+        "saveGatedCurse: [targetChoice] => [targetChoice] -> [savingThrowOutcome] -> [spellCurseChoice] -> resolved",
         "saveGatedDamage: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",
         "saveGatedDamage: [targetChoice] => [targetChoice] -> [savingThrowOutcome] -> [rolledDice] -> unsupported",
         "saveGatedTurnConstraintBundle: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",

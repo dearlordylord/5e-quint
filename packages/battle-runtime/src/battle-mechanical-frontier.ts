@@ -204,6 +204,7 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
         projectHoleWithoutPresentationLabel(value),
       compelledBehaviorOptionChoice: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      spellCurseChoice: (value) => projectHoleWithoutPresentationLabel(value),
       concentrationSavingThrow: (value) => projectMechanicalD20Hole(value),
       conditionChoice: (value) => projectHoleWithoutPresentationLabel(value),
       controlledVerticalSuspensionAltitudeChange: (value) =>

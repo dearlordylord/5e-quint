@@ -19,6 +19,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-haste-positive
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
+import { battleStateAfterDodgeAction } from "./dodge-action.ts";
 import { recordLoadingWeaponFireInAttackAction } from "./loading-weapon.ts";
 import {
   combatantConditions,
@@ -607,9 +608,9 @@ export function resolveDodge(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const spent = spendAction(input.state.currentTurnResources, "dodge");
+  const dodged = battleStateAfterDodgeAction(input.state, actor);
   /* v8 ignore start -- @preserve -- Defensive internal guard: dispatcher standard-action resource admission rejects an exhausted Action before routing Dodge here. */
-  if (Result.isFailure(spent)) {
+  if (Result.isFailure(dodged)) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -617,19 +618,10 @@ export function resolveDodge(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const combatants = new Map(input.state.combatants).set(actor.combatantId, {
-    ...actor,
-    dodging: true,
-  });
-  const nextState = {
-    ...input.state,
-    combatants,
-    currentTurnResources: spent.success,
-  };
   return {
     tag: "resolved",
-    state: nextState,
-    snapshot: snapshotBattle(nextState),
+    state: dodged.success,
+    snapshot: snapshotBattle(dodged.success),
   };
 }
 

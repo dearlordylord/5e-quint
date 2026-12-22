@@ -24,6 +24,7 @@ import {
   type BattleAttackRollResult,
   type BattleAttackRollRelationshipFact,
   type BattleCompelledBehaviorOption,
+  type SpellCurse,
   type BattleFill,
   type BattleHoleId,
   type BattleSpellAreaIdentityChoice,
@@ -86,6 +87,7 @@ import {
   spellAttackSequencePartObjectTargetHoleId,
   spellAttackSequencePartTargetHoleId,
   compelledBehaviorOptionChoiceHoleId,
+  spellCurseChoiceHoleId,
   isSpellDamageHoleIdFor,
   offersSpellDamageTypeChoice,
   spellDamageTypeChoiceHole,
@@ -323,6 +325,7 @@ export type SpellFillSet =
       readonly compelledBehaviorOptionChoice:
         | BattleCompelledBehaviorOption
         | undefined;
+      readonly spellCurseChoice: SpellCurse | undefined;
       readonly selfTransformationModeChoice:
         | SelfTransformationModeKind
         | undefined;
@@ -426,6 +429,44 @@ function partitionSpellTemporaryHitPointChoices(
     else ordinaryFills.push(fill);
   }
   return { ordinaryFills, temporaryHitPointChoices };
+}
+
+/** Why this fill can't be the compelled-behavior option the spell act asks for. */
+function compelledBehaviorOptionChoiceFillIssue(
+  invocation: RuntimeSpellProcedure,
+  holeId: BattleHoleId,
+  earlierChoice: BattleCompelledBehaviorOption | undefined,
+): string | undefined {
+  /* v8 ignore start -- @preserve -- Malformed fill set: discovery is the canonical hole contract; these reject a duplicate, wrong-kind or wrong-hole fill. */
+  if (invocation.procedure !== "compelledNextTurnBehavior") {
+    return "Compelled-behavior option choice does not match this spell act.";
+  }
+  if (holeId !== compelledBehaviorOptionChoiceHoleId(invocation)) {
+    return "Compelled-behavior option choice must use the selected spell act option hole.";
+  }
+  return earlierChoice === undefined
+    ? undefined
+    : "Compelled-behavior option choice was filled twice.";
+  /* v8 ignore stop -- @preserve */
+}
+
+/** Why this fill can't be the curse the spell act asks for. */
+function spellCurseChoiceFillIssue(
+  invocation: RuntimeSpellProcedure,
+  holeId: BattleHoleId,
+  earlierChoice: SpellCurse | undefined,
+): string | undefined {
+  /* v8 ignore start -- @preserve -- Malformed fill set: discovery is the canonical hole contract; these reject a wrong-kind or wrong-hole fill. */
+  if (invocation.procedure !== "saveGatedCurse") {
+    return "Curse choice does not match this spell act.";
+  }
+  if (holeId !== spellCurseChoiceHoleId(invocation)) {
+    return "Curse choice must use the selected spell act's curse hole.";
+  }
+  /* v8 ignore stop -- @preserve */
+  return earlierChoice === undefined
+    ? undefined
+    : "Curse choice was filled twice.";
 }
 
 export function spellFillSet(
@@ -532,6 +573,7 @@ export function spellFillSet(
       >
     | undefined;
   let compelledBehaviorOptionChoice: BattleCompelledBehaviorOption | undefined;
+  let spellCurseChoice: SpellCurse | undefined;
   let selfTransformationModeChoice: SelfTransformationModeKind | undefined;
   let conditionChoice: Condition | undefined;
   let controlledVerticalSuspensionInitialRiseFeet: MovementFeet | undefined;
@@ -1376,36 +1418,25 @@ export function spellFillSet(
     }
 
     if (fill.kind === "compelledBehaviorOptionChoice") {
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (invocation.procedure !== "compelledNextTurnBehavior") {
-        /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-        return {
-          tag: "invalid",
-          message:
-            "Compelled-behavior option choice does not match this spell act.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (fill.holeId !== compelledBehaviorOptionChoiceHoleId(invocation)) {
-        /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-        return {
-          tag: "invalid",
-          message:
-            "Compelled-behavior option choice must use the selected spell act option hole.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
-      /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-      if (compelledBehaviorOptionChoice !== undefined) {
-        /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract; this return rejects a duplicate, wrong-kind, wrong-hole, or contradictory spell fill. */
-        return {
-          tag: "invalid",
-          message: "Compelled-behavior option choice was filled twice.",
-        };
-      }
-      /* v8 ignore stop -- @preserve */
+      const issue = compelledBehaviorOptionChoiceFillIssue(
+        invocation,
+        fill.holeId,
+        compelledBehaviorOptionChoice,
+      );
+      /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract. */
+      if (issue !== undefined) return { tag: "invalid", message: issue };
       compelledBehaviorOptionChoice = fill.value;
+      continue;
+    }
+
+    if (fill.kind === "spellCurseChoice") {
+      const issue = spellCurseChoiceFillIssue(
+        invocation,
+        fill.holeId,
+        spellCurseChoice,
+      );
+      if (issue !== undefined) return { tag: "invalid", message: issue };
+      spellCurseChoice = fill.value;
       continue;
     }
 
@@ -2216,6 +2247,7 @@ export function spellFillSet(
     targetAbilityChoices,
     temporaryAbilityCheckRollModeActiveEffectCount,
     compelledBehaviorOptionChoice,
+    spellCurseChoice,
     selfTransformationModeChoice,
     conditionChoice,
     controlledVerticalSuspensionInitialRiseFeet,

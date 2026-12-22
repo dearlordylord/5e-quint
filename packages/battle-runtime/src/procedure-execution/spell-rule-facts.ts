@@ -10,6 +10,7 @@ import {
   AbilityModifier,
   AttackBonus,
   DifficultyClass,
+  type SpellSlotLevel,
 } from "@dnd/shared/types";
 import type {
   Duration,
@@ -61,6 +62,40 @@ export type SpellDefinitionRuleFacts = {
     readonly baseLevel: number;
   } | null;
 };
+
+/**
+ * What a casting at this level gets from a value that changes with the slot:
+ * the value of the highest tier it reaches, or the base below every tier.
+ */
+export function slotTieredDurationAt<D>(
+  tiered: {
+    readonly base: D;
+    readonly tiers: readonly {
+      readonly atSlot: SpellSlotLevel;
+      readonly duration: D;
+    }[];
+  },
+  slotLevel: SpellSlotLevel,
+): D {
+  return tiered.tiers.reduce<{
+    readonly atSlot: number;
+    readonly duration: D;
+  }>(
+    (reached, tier) =>
+      tier.atSlot <= slotLevel && tier.atSlot > reached.atSlot ? tier : reached,
+    { atSlot: 0, duration: tiered.base },
+  ).duration;
+}
+
+/** The rule facts of a casting at this level, whose duration it settles. */
+export function spellDefinitionRuleFactsAtSlotLevel(
+  facts: SpellDefinitionRuleFacts,
+  slotLevel: SpellSlotLevel,
+): SpellDefinitionRuleFacts {
+  return facts.duration.kind === "slot_tiered"
+    ? { ...facts, duration: slotTieredDurationAt(facts.duration, slotLevel) }
+    : facts;
+}
 
 /** Static Definition facts plus the cast's dynamic caster/access source. */
 export type SpellRuleExecutionFacts = SpellDefinitionRuleFacts & {

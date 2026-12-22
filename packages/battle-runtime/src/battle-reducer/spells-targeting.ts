@@ -42,6 +42,7 @@ import {
   type BattleSpellObjectTargetSpatialFactRequest,
   type BattleTargetChoiceHole,
   type BattleTargetSpatialFact,
+  type BattleSpellCurseChoiceHole,
   type TargetListSpellInvocation,
 } from "../battle-state-execution.ts";
 import {
@@ -801,6 +802,32 @@ export function compelledBehaviorOptionChoiceHoleId(
   return holeId(
     `battle:spell:compelled-behavior-option:${invocation.procedure}`,
   );
+}
+
+export function spellCurseChoiceHole(
+  invocation: BattleExecutableSpellInvocation<
+    Extract<RuntimeSpellProcedure, { readonly procedure: "saveGatedCurse" }>
+  >,
+): BattleSpellCurseChoiceHole {
+  return {
+    kind: "spellCurseChoice",
+    holeId: spellCurseChoiceHoleId(invocation),
+    holeInstanceKey: holeInstanceKey(
+      `battle:spell:curse-choice:${invocation.procedure}`,
+    ),
+    label: "Curse",
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    choices: invocation.curses,
+  };
+}
+
+export function spellCurseChoiceHoleId(
+  invocation: Extract<
+    RuntimeSpellProcedure,
+    { readonly procedure: "saveGatedCurse" }
+  >,
+): BattleHoleId {
+  return holeId(`battle:spell:curse-choice:${invocation.procedure}`);
 }
 
 export function selfTransformationModeChoiceHole(

@@ -621,6 +621,17 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      saveGatedCurse: (value) => ({
+        ability: value.ability,
+        curses: value.curses,
+        dc: value.dc,
+        expiresAt: value.expiresAt,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        spellCombiningKey: value.spell.spellCombiningKey,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
       saveGatedConditionImmunity: (value) => ({
         ability: value.ability,
         activeEffects: value.activeEffects,

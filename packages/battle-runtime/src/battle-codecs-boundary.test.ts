@@ -1,3 +1,4 @@
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import { Schema } from "effect";
 import { Result } from "effect";
@@ -509,6 +510,18 @@ function codecFixture() {
         kind: "activeEffect",
         ownerId: skeletonId,
         effect: {
+          kind: "spellCurse",
+          sourceProcedureRef: source.procedureRef,
+          sourceCombatantId: wizardId,
+          spellCombiningKey: SpellCombiningKeySchema.make("codec_curse"),
+          curse: { kind: "attacksAgainstCasterDisadvantage" },
+          expiresAt: { kind: "untilDispelled" },
+        },
+      },
+      {
+        kind: "activeEffect",
+        ownerId: skeletonId,
+        effect: {
           kind: "condition",
           sourceProcedureRef: source.procedureRef,
           sourceCombatantId: wizardId,
@@ -936,6 +949,7 @@ function codecFixture() {
     ),
     markedDamageRiderEffectRef: activeEffectRef("spellMarkedDamageRider"),
     spellTurnStartEffectRef: activeEffectRef("spellTurnStartDamageAndSave"),
+    spellCurseEffectRef: activeEffectRef("spellCurse"),
     saveGatedConditionWithRepeatEffectRef: activeEffectRef("condition"),
     protectionRelevantEffectRef: activeEffectRef("possession"),
     greaseEffectRef: activeEffectRef("persistentAreaSaveCondition"),
@@ -1121,6 +1135,14 @@ const savingThrowCases: readonly CodecCase[] = [
       ...source,
       effectRef: fixture.spellTurnStartEffectRef,
       save: { ...save("wis"), successEnds: "spell" },
+    }),
+  ),
+  successCase(
+    "spellCurseTurnStartSave",
+    saving("spellCurseTurnStartSave", "spellTurnStartSave", "wis", {
+      ...source,
+      effectRef: fixture.spellCurseEffectRef,
+      save: { ...save("wis"), failureForces: "dodge" },
     }),
   ),
   successCase(
@@ -1466,6 +1488,11 @@ const sourceOwningHoleCases: readonly EncodedHole[] = [
     kind: "compelledBehaviorOptionChoice",
     sourceProcedureRef: invalidSource,
     choices: ["approach"],
+  }),
+  hole("spellCurseChoice", {
+    kind: "spellCurseChoice",
+    sourceProcedureRef: invalidSource,
+    choices: [{ kind: "attacksAgainstCasterDisadvantage" }],
   }),
   hole("spatialMeleeSpellAttackProxyPosition", {
     kind: "spatialMeleeSpellAttackProxyPosition",

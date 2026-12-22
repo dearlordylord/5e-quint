@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 203,
-      "numerator": 192,
+      "denominator": 204,
+      "numerator": 193,
       "percent": "94.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 249,
-      "numerator": 224,
+      "denominator": 250,
+      "numerator": 225,
       "percent": "90%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 249,
-      "numerator": 247,
+      "denominator": 250,
+      "numerator": 248,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
@@ -9513,18 +9513,48 @@
           "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-bestow-curse",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-curse-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-curse.ts"
+      ],
+      "sourceBoundary": "The runtime consumes an Action spell with Touch range on one creature, a Wisdom save, a curse occurrence whose options give Disadvantage on one ability's checks and saves, Disadvantage on attack rolls against the caster, or a save at the start of each turn to avoid the Dodge action, and a duration that changes with the slot. It owns the target, the save, the curse choice, the Magic action and Spell Slot, the slot's duration and whether it needs Concentration, the rolls each curse reaches, the turn-start save and the forced Dodge. Of one spell's castings on a creature only the most recent curse applies (ASSUMPTIONS A121). The curse that adds damage to the caster's own damage isn't offered, and nothing in battle ends curses early other than lost Concentration. The table says who is within reach.",
+      "taskRefs": [
+        "SPELLS-L3-BESTOW-CURSE"
+      ],
+      "title": "Spell invocation curses one creature that fails its save with a curse the caster picks",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-core-examples.qnt"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/spell-curse.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-bestow-curse.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 249,
-        "numerator": 224,
+        "denominator": 250,
+        "numerator": 225,
         "percent": "90%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 249,
-        "numerator": 247,
+        "denominator": 250,
+        "numerator": 248,
         "percent": "99.2%"
       }
     },
@@ -13878,6 +13908,22 @@
         "profileKind": "resource",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.CURSE_EFFECTS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Spell curses a creature that fails its save with the one curse the caster picks, for as long as the slot's level gives, and only the most recent casting's curse applies"
+          }
+        ],
+        "profileId": "spell.invocation-bestow-curse",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-curse-core.qnt"
         ]
       }
     ],
@@ -27121,6 +27167,22 @@
         "unit-feature.spell-slot-feature-use-exchange"
       ],
       "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The core gives each curse its own rolls and turns, asks the turn-start save only of a creature that can take the action, applies the most recent of one spell's castings, and drops Concentration from level 5 slots up.",
+      "profileIds": [
+        "spell.invocation-bestow-curse"
+      ],
+      "taskId": "SPELLS-L3-BESTOW-CURSE"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "The focused replay casts Bestow Curse from its Surface record with slots of each duration tier, and compares save and attack roll modes, the forced Dodge, Concentration and duration with the core.",
+      "profileIds": [
+        "spell.invocation-bestow-curse"
+      ],
+      "taskId": "SPELLS-L3-BESTOW-CURSE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -27171,14 +27233,14 @@
         "installedUnitDenominator": 235,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 218,
-        "profileSubsetSupportedUnits": 57,
+        "profileFactDenominator": 219,
+        "profileSubsetSupportedUnits": 58,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 151,
+        "selectedIdentityReplayDenominator": 152,
         "selectedIdentityReplayGapUnits": 1,
-        "selectedIdentityReplayWitnessUnits": 150,
+        "selectedIdentityReplayWitnessUnits": 151,
         "supportedProfileUnits": 101,
-        "unsupportedOrOtherUnits": 77
+        "unsupportedOrOtherUnits": 76
       },
       {
         "executableUnitDenominator": 150,
@@ -46624,19 +46686,89 @@
         "status": "installed"
       },
       "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future generic curse occurrence, curse-removal cleanup, and selected curse-option owner",
-          "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity."
-        },
-        "reason": "Bestow Curse is authored and installed as an SRD Surface Spell Definition with Action Spell Slot casting, Touch range, V/S components, a slot-tiered duration that preserves the level 4 Concentration extension, level 5+ no-Concentration durations, and level 9 until-dispelled case, an initial Wisdom Saving Throw, one selected curse option among chosen-ability Ability Check and Saving Throw Disadvantage, Attack Roll Disadvantage against the caster, start-of-turn Wisdom save or forced Dodge, and caster attack-roll-or-spell Necrotic damage rider, plus a shared all-curses-ending removal boundary on the attached target. No promoted battle-runtime profile is claimed because the runtime does not yet own generic curse occurrences, curse-removal cleanup, per-curse option execution, or slot-tiered Concentration/no-Concentration effect admission for this spell.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future caster-damage rider owner across attack and spell damage",
+              "reason": "Every place that rolls attack or spell damage against the target would have to ask for the extra dice. The caster isn't offered this curse, so a battle never holds one whose damage is missing."
+            },
+            "mechanic": "the curse that adds 1d8 Necrotic damage when the caster damages the target with an attack roll or a spell"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future curse and spell effect removal owner",
+              "reason": "Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration."
+            },
+            "mechanic": "ending the curse early with Remove Curse, Dispel Magic or another effect that ends curses"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-bestow-curse"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "Magic Action and level-3-or-higher Spell Slot casting from the authored SRD Bestow Curse Unit",
+          "one creature target within Touch range and its Wisdom Saving Throw against the caster's Spell Save DC",
+          "the caster's choice of curse once the save has failed",
+          "Disadvantage on Ability Checks and Saving Throws with one chosen ability",
+          "Disadvantage on Attack Rolls against the caster",
+          "a Wisdom Saving Throw at the start of each of the target's turns, whose failure makes it take the Dodge action",
+          "Concentration up to 1 minute, or 10 minutes with a level 4 slot, and no Concentration for 8 hours, 24 hours or until dispelled with a level 5, 7 or 9 slot",
+          "only the most recent casting's curse applies to a creature cursed twice"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-bestow-curse.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-BESTOW-CURSE"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/spell-curse.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "SPELLS-L3-BESTOW-CURSE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-bestow-curse",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-curse-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-curse.ts"
+          ],
+          "sourceBoundary": "The runtime consumes an Action spell with Touch range on one creature, a Wisdom save, a curse occurrence whose options give Disadvantage on one ability's checks and saves, Disadvantage on attack rolls against the caster, or a save at the start of each turn to avoid the Dodge action, and a duration that changes with the slot. It owns the target, the save, the curse choice, the Magic action and Spell Slot, the slot's duration and whether it needs Concentration, the rolls each curse reaches, the turn-start save and the forced Dodge. Of one spell's castings on a creature only the most recent curse applies (ASSUMPTIONS A121). The curse that adds damage to the caster's own damage isn't offered, and nothing in battle ends curses early other than lost Concentration. The table says who is within reach.",
+          "taskRefs": [
+            "SPELLS-L3-BESTOW-CURSE"
+          ],
+          "title": "Spell invocation curses one creature that fails its save with a curse the caster picks",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-curse-core-examples.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/spell-curse.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-bestow-curse.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/bestow_curse.json",
       "unitId": "bestow_curse"
     },

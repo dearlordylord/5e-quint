@@ -1178,6 +1178,17 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      saveGatedCurse: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       spellDamageZeroHitPointProtection: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -2072,6 +2083,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "saveGatedAttackRollAdvantage",
   "saveGatedConditionWithRepeat",
   "compelledNextTurnBehavior",
+  "saveGatedCurse",
   "persistentAreaTrait",
   "magicalDarknessPointOrigin",
   "magicSuppressionEmanation",
@@ -4174,6 +4186,7 @@ function spendSpellActResolutionResources(
       magicalDarknessPointOrigin: spendSpellCast,
       magicSuppressionEmanation: spendSpellCast,
       compelledNextTurnBehavior: spendSpellCast,
+      saveGatedCurse: spendSpellCast,
       spellCastInterruptionReaction: spendSpellCast,
       triggeredArmorDefense: spendSpellCast,
       spellAttackDamage: (invocation) =>

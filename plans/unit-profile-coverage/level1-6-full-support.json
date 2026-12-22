@@ -379,26 +379,26 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
         "outside-battle-runtime"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "Bestow Curse supplies typed Surface facts for one chosen curse option and a shared all-curses-ending target boundary, but promoted battle runtime must still model active curse occurrence identity, selected option storage, ability-choice propagation, caster-targeted attack-roll filtering, target-turn forced Dodge, caster attack-roll-or-spell damage riders, slot-tiered Concentration/no-Concentration duration admission, and cleanup from all-curses-ending effects without dispatching on Bestow Curse or Remove Curse authored identity.",
+      "reason": "Every place that rolls attack or spell damage against the target would have to ask for the extra dice. The caster isn't offered this curse, so a battle never holds one whose damage is missing.; Promoted battle runtime has no all-curses-ending or spell-ending cleanup, so a curse ends with its duration or its caster's Concentration.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "reason": "The Unit has selected-identity-replay evidence.",
+        "status": "witness-present"
       },
       "sourceRecordPath": "packages/surface/content/bestow_curse.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Bard spell list Bestow Curse",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:bard_spell_list_bestow_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -407,14 +407,14 @@
             "lineStart": 1266,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Cleric spell list Bestow Curse",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:cleric_spell_list_bestow_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -423,14 +423,14 @@
             "lineStart": 2529,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Wizard spell list Bestow Curse",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:wizard_spell_list_bestow_curse",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -439,7 +439,7 @@
             "lineStart": 10749,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
       "status": "closed-outside-battle-runtime-boundary",
@@ -6425,8 +6425,8 @@
       "numerator": 814,
       "percent": "99.8%",
       "rowsByStatus": {
-        "accepted": 530,
-        "accepted-no-battle-effect": 284,
+        "accepted": 533,
+        "accepted-no-battle-effect": 281,
         "owner-evidence-required": 2
       }
     },
@@ -16034,18 +16034,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 221,
-      "numerator": 221,
+      "denominator": 222,
+      "numerator": 222,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 27,
-      "witness-present": 194
+      "witness-present": 195
     },
     "rowsByStatus": {
       "not-applicable": 27,
-      "not-required": 65,
-      "witness-present": 194
+      "not-required": 64,
+      "witness-present": 195
     }
   },
   "sourceArtifacts": {
@@ -17689,9 +17689,9 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 307,
     "groupsByClaimTag": {
-      "profile-subset-supported": 27,
+      "profile-subset-supported": 28,
       "supported-profile": 194,
-      "unsupported-profile": 65
+      "unsupported-profile": 64
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,

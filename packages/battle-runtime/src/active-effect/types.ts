@@ -236,6 +236,37 @@ export type SpellTurnStartDamageSave = {
   readonly dc: DcSource;
   readonly successEnds: "spell";
 };
+/**
+ * A creature's save at the start of each of its turns that makes it take the
+ * Dodge action on that turn when it fails (Bestow Curse).
+ */
+export type SpellTurnStartDodgeSave = {
+  readonly ability: Ability;
+  readonly dc: DcSource;
+  readonly failureForces: "dodge";
+};
+/** What a curse does to the creature under it: the caster picks one. */
+export type SpellCurse =
+  /** Disadvantage on ability checks and saving throws made with the ability. */
+  | { readonly kind: "abilityDisadvantage"; readonly ability: Ability }
+  /** Disadvantage on attack rolls against the curse's caster. */
+  | { readonly kind: "attacksAgainstCasterDisadvantage" }
+  | {
+      readonly kind: "turnStartDodge";
+      readonly save: SpellTurnStartDodgeSave;
+    };
+/** How long a curse lasts; the casting's level decides which. */
+export type SpellCurseExpiration = Extract<
+  BattleActiveEffectExpiration,
+  { readonly kind: "concentration" | "duration" | "untilDispelled" }
+>;
+export type SpellCurseActiveEffect = BattleSpellEffectBase & {
+  readonly kind: "spellCurse";
+  /** The spell that made it: castings of one spell don't combine. */
+  readonly spellCombiningKey: SpellCombiningKey;
+  readonly curse: SpellCurse;
+  readonly expiresAt: SpellCurseExpiration;
+};
 export type MarkedDamageRiderRetargetTiming = "sameTurn" | "laterTurn";
 export type BattleTurnAnchor = {
   readonly actorId: CombatantId;
@@ -620,6 +651,7 @@ export type BattleActiveEffect = (
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       } & SelfTransformationModeEffectPayload)
   | SpellShapeShiftedFormActiveEffect
+  | SpellCurseActiveEffect
   | ControlledVerticalSuspensionActiveEffect
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
@@ -1194,6 +1226,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellConcentrationDuration",
   "spellCreatedHeldObject",
   "spellCreatureSizeChange",
+  "spellCurse",
   "spellDamageReduction",
   "spellBonusActionStandardAction",
   "spellEndTargetState",

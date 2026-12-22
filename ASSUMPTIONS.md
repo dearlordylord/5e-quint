@@ -1374,3 +1374,25 @@ reading.
 [Selection](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
 [Save trigger](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Combining rule](packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts).
+
+## A121: Which of Bestow Curse's curses applies, and what its forced Dodge costs
+
+**Assumption:** A creature cursed by two castings of Bestow Curse keeps both,
+and only the most recent one applies, even if they are different curses or come
+from different casters. The earlier one applies again if the later one ends
+first. A creature that fails the save at the start of its turn takes the Dodge
+action at once: that spends its action, and it keeps its movement, its Bonus
+Action and any extra action. A creature that couldn't take the action, because
+it is Incapacitated for example, isn't asked for the save.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
+Effects": "the effects of the same spell cast multiple times don't combine",
+and "The most recent effect applies if the castings are equally potent". The
+rules don't rank one curse above another, so this reading treats them all as
+equally potent, whatever the slot. "Bestow Curse": "forced to take the Dodge
+action on that turn" doesn't say when in the turn, and taking it at the start
+leaves nothing else the action could be spent on first.
+
+[Curses](packages/battle-runtime/src/battle-reducer/spell-curse.ts) ·
+[Spell](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.ts) ·
+[Turn-start save](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts).

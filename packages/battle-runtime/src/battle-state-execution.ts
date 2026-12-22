@@ -448,6 +448,9 @@ import type {
   SpellTurnEndDamage,
   SpellTurnStartDamage,
   SpellTurnStartDamageSave,
+  SpellTurnStartDodgeSave,
+  SpellCurse,
+  SpellCurseExpiration,
   SpatialMeleeSpellAttackProxyRepeatTargeting,
   TurnAnchoredBattleActiveEffectExpiration,
 } from "./active-effect/types.ts";
@@ -567,6 +570,9 @@ export type {
   SpellTurnEndDamage,
   SpellTurnStartDamage,
   SpellTurnStartDamageSave,
+  SpellTurnStartDodgeSave,
+  SpellCurse,
+  SpellCurseExpiration,
   SpatialMeleeSpellAttackProxyRepeatTargeting,
 } from "./active-effect/types.ts";
 
@@ -3349,6 +3355,22 @@ type SpellDamageZeroHitPointProtectionInvocationShape = {
 };
 export type SpellDamageZeroHitPointProtectionInvocation =
   CanonicalAuthoredSpellInvocation<SpellDamageZeroHitPointProtectionInvocationShape>;
+type SaveGatedCurseSpellInvocationShape = {
+  readonly access: LeveledSpellAccess;
+  readonly resource: LeveledSpellInvocationResource;
+  readonly procedure: "saveGatedCurse";
+  readonly spell: BattleSpellAdmissionSource;
+  readonly actionCost: "magicAction" | "bonusAction";
+  readonly ability: Ability;
+  readonly dc: DcSource;
+  readonly targeting: { readonly kind: "singleCombatant" };
+  readonly rangeFeet: MovementFeet;
+  /** The curses the caster chooses from when the target fails its save. */
+  readonly curses: ReadonlyNonEmptyArray<SpellCurse>;
+  readonly expiresAt: SpellCurseExpiration;
+};
+export type SaveGatedCurseSpellInvocation =
+  CanonicalAuthoredSpellInvocation<SaveGatedCurseSpellInvocationShape>;
 type ConditionRemovalProtectionSpellInvocationShape = {
   readonly access: LeveledSpellAccess;
   readonly resource: LeveledSpellInvocationResource;
@@ -4609,6 +4631,7 @@ type SupportedSpellInvocationShape =
   | DuplicateHitInterceptionSpellInvocation
   | ConditionRemovalProtectionSpellInvocation
   | SpellDamageZeroHitPointProtectionInvocation
+  | SaveGatedCurseSpellInvocation
   | DirectConditionRemovalSpellInvocation
   | ConditionImmunityAndTurnStartTemporaryHitPointsSpellInvocation
   | SelfTransformationModeSpellInvocation
@@ -4816,6 +4839,7 @@ type AnySupportedDamageSpellInvocation = Exclude<
       | "saveGatedAreaControl"
       | "saveGatedTurnConstraintBundle"
       | "compelledNextTurnBehavior"
+      | "saveGatedCurse"
       | "persistentAreaSaveCondition"
       | "persistentAreaSaveConditionEscape"
       | "persistentAreaSaveComposite"
@@ -6982,7 +7006,7 @@ export type BattleSpellTurnStartSavingThrowOutcomeHole = {
     readonly effectRef: BattleEffectExecutionRef;
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
     readonly sourceCombatantId: CombatantId;
-    readonly save: SpellTurnStartDamageSave;
+    readonly save: SpellTurnStartDamageSave | SpellTurnStartDodgeSave;
   };
   readonly ability: Ability;
   readonly dc: DcSource;
@@ -7602,6 +7626,15 @@ export type BattleCompelledBehaviorOptionChoiceHole = {
   readonly kind: "compelledBehaviorOptionChoice";
   readonly label: string;
   readonly choices: readonly BattleCompelledBehaviorOption[];
+};
+/** Which curse the caster puts on the creature that failed its save. */
+export type BattleSpellCurseChoiceHole = {
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "spellCurseChoice";
+  readonly label: string;
+  readonly choices: ReadonlyNonEmptyArray<SpellCurse>;
 };
 export type BattleSelfTransformationModeChoiceHole = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -8506,6 +8539,7 @@ export const BATTLE_START_TURN_OCCURRENCE_KINDS = [
   "spellAuraTurnStartHealing",
   "conditionTurnStartDamage",
   "spellTurnStartDamageAndSave",
+  "spellCurseTurnStartSave",
   "persistentAreaSourceTurnTranslation",
 ] as const;
 export type BattleStartTurnOccurrenceKind =
@@ -8863,6 +8897,7 @@ export type BattleHole =
   | BattleSpellConditionChoiceHole
   | BattleTemporaryAbilityCheckRollModeActiveEffectCountHole
   | BattleCompelledBehaviorOptionChoiceHole
+  | BattleSpellCurseChoiceHole
   | BattleSelfTransformationModeChoiceHole
   | BattleMovableLightPlacementHole
   | BattleSpellSavingThrowOutcomeHole
@@ -9233,6 +9268,11 @@ export type BattleFill =
       readonly kind: "compelledBehaviorOptionChoice";
       readonly holeId: BattleHoleId;
       readonly value: BattleCompelledBehaviorOption;
+    }
+  | {
+      readonly kind: "spellCurseChoice";
+      readonly holeId: BattleHoleId;
+      readonly value: SpellCurse;
     }
   | {
       readonly kind: "selfTransformationModeChoice";

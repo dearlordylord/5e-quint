@@ -447,6 +447,7 @@ export const SPELL_SLOT_PROCEDURES = [
   "objectContactDamage",
   "spellCreatedHeldObject",
   "compelledNextTurnBehavior",
+  "saveGatedCurse",
   "repeatedDamageAllocation",
   "directHitPointRestoration",
   "rollModifier",

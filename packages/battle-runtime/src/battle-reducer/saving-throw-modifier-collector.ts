@@ -43,6 +43,7 @@ import {
 } from "./creature-size-change-effects.ts";
 import { linkedDefenseResistanceDamageShareSavingThrowFlatBonusProjectionsForTarget } from "./linked-defense-damage-share.ts";
 import { boundSaveGatedTurnConstraintBundleEffect } from "./spell-modifier-binding.ts";
+import { abilityIsCursed } from "./spell-curse.ts";
 import { spellTargetHasNonSpatialPrerequisites } from "./spell-target-prerequisites.ts";
 import { spellTargetIsHostileToCaster } from "./roll-trigger-relationship-facts.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
@@ -62,6 +63,7 @@ export const SAVING_THROW_ROLL_MODE_SOURCES = [
   "abilityD20TestEffect",
   "countedConditionEffect",
   "sizeChangeEffect",
+  "spellCurse",
   "conditionAvoidanceEffect",
   "spellSaveRule",
   "procedureRule",
@@ -297,6 +299,16 @@ function sizeChangeContributions(
       );
 }
 
+// A curse on the ability gives Disadvantage on its saves (Bestow Curse).
+function spellCurseContributions(
+  target: BattleCreatureState,
+  ability: Ability,
+): readonly RollModeContribution[] {
+  return abilityIsCursed(target, ability)
+    ? rollModeContributions("spellCurse", "disadvantage")
+    : [];
+}
+
 function spellSaveRuleContributions(
   state: BattleState,
   target: BattleCreatureState,
@@ -430,6 +442,7 @@ function targetCarriedContributions(
       activeEffectRollModeContributions(effect, ability, avoidsConditions),
     ),
     ...sizeChangeContributions(target, ability),
+    ...spellCurseContributions(target, ability),
     ...procedureRollModeContributions(target, context.procedureSources),
     ...targetBonusContributions(target, context),
   ];

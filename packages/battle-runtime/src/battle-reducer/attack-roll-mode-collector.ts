@@ -64,6 +64,7 @@ import {
   type RangedAttackEnemyProximityEvidence,
   type SpatialQualificationIssue,
 } from "./ranged-attack-close-combat.ts";
+import { attackerIsCursedAgainst } from "./spell-curse.ts";
 import { spellInvocationIsSpellcasting } from "./spell-turn-resources.ts";
 import {
   attackTargetConstraint,
@@ -628,14 +629,26 @@ function activeEffectSources(facts: CollectorFacts): D20TestRollModeSources {
       "advantage",
       effectContext,
     ),
-    disadvantage: activeEffectGrantsAttackRollMode(
-      facts.state,
-      facts.attacker,
-      target,
-      "disadvantage",
-      effectContext,
-    ),
+    disadvantage:
+      activeEffectGrantsAttackRollMode(
+        facts.state,
+        facts.attacker,
+        target,
+        "disadvantage",
+        effectContext,
+      ) || cursedAgainstTarget(facts.attacker, target),
   };
+}
+
+function cursedAgainstTarget(
+  attacker: BattleCreatureState | undefined,
+  target: BattleCreatureState | undefined,
+): boolean {
+  return (
+    attacker !== undefined &&
+    target !== undefined &&
+    attackerIsCursedAgainst(attacker, target.combatantId)
+  );
 }
 
 function attackerCanSeeTarget(facts: CollectorFacts): boolean | undefined {

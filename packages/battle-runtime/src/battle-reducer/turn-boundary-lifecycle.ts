@@ -83,6 +83,7 @@ import {
 import { Hp, movementFeet, type Round as RoundType } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import { Match } from "effect";
+import * as Result from "effect/Result";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import { SELF_RESTORATION_CONDITIONS } from "../battle-state-execution.ts";
@@ -162,6 +163,7 @@ import {
 } from "./turn-start-heroic-inspiration.ts";
 import { applyCompelledHaltAtTurnStart } from "./compelled-behavior-halt.ts";
 import {
+  combatantCanTakeActions,
   currentActorId,
   zeroHpLifecycleIsTerminal,
 } from "./creature-state-leaves.ts";
@@ -248,6 +250,12 @@ import {
   isSpellLethargySpeedModifier,
   spellEndTargetStatePromotesIncapacitated,
 } from "./spell-end-target-state.ts";
+import {
+  turnStartDodgeCurses,
+  type TurnStartDodgeCurseEffect,
+} from "./spell-curse.ts";
+import { battleStateAfterDodgeAction } from "./dodge-action.ts";
+import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
 import { spellGrantedActionResourceTurnResources } from "./spell-granted-action-resource.ts";
 import {
   expireBattleLightEmitters,
@@ -421,6 +429,10 @@ type StartTurnOccurrenceHandle =
       >;
     }
   | {
+      readonly kind: "spellCurseTurnStartSave";
+      readonly effect: TurnStartDodgeCurseEffect;
+    }
+  | {
       readonly kind: "persistentAreaSourceTurnTranslation";
       readonly movement: TranslatingPersistentAreaStartTurnMovement;
     };
@@ -448,6 +460,16 @@ function persistentAreaSourceTurnTranslationOccurrenceOption(
       effectRef: effect.effectRef,
     },
     "Move TranslatingPersistentArea",
+  );
+}
+
+function spellCurseTurnStartSaveOccurrenceOption(
+  effect: Pick<TurnStartDodgeCurseEffect, "effectRef">,
+): StartTurnOccurrenceOption {
+  return startTurnOccurrenceOption(
+    "spellCurseTurnStartSave",
+    { effectRef: effect.effectRef },
+    "Save against a curse that forces the Dodge action",
   );
 }
 
@@ -495,6 +517,9 @@ function startTurnOccurrenceOptionForHandle(
     ),
     Match.when({ kind: "spellTurnStartDamageAndSave" }, ({ effect }) =>
       spellTurnStartDamageOccurrenceOption(effect),
+    ),
+    Match.when({ kind: "spellCurseTurnStartSave" }, ({ effect }) =>
+      spellCurseTurnStartSaveOccurrenceOption(effect),
     ),
     Match.when(
       { kind: "persistentAreaSourceTurnTranslation" },
@@ -547,6 +572,9 @@ function startTurnOccurrenceHandlesForState(
         effect.kind === "condition"
           ? { kind: "conditionTurnStartDamage", effect }
           : { kind: "spellTurnStartDamageAndSave", effect },
+    ),
+    ...(actor === undefined ? [] : turnStartDodgeCurses(actor)).map(
+      (effect) => ({ kind: "spellCurseTurnStartSave" as const, effect }),
     ),
     ...translatingPersistentAreaStartTurnMovementEffects(state, actorId).map(
       (movement): StartTurnOccurrenceHandle => ({
@@ -2035,33 +2063,59 @@ function applySpellTurnStartDamage(
   );
 }
 
-function spellTurnStartSavingThrowOutcomeHole(
-  sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"],
+/** A save that a spell effect asks of its creature as the turn starts. */
+type SpellTurnStartSave = Pick<
+  BattleSpellTurnStartSavingThrowOutcomeHole["spellTurnStartSave"],
+  "effectRef" | "sourceProcedureRef" | "sourceCombatantId" | "save"
+> &
+  Pick<StartTurnOccurrenceOption, "occurrenceId">;
+
+function turnStartDamageEndingSave(
   effect: Extract<
     BattleActiveEffect,
     { readonly kind: "spellTurnStartDamageAndSave" }
   >,
+): SpellTurnStartSave {
+  return {
+    ...effect,
+    occurrenceId: spellTurnStartDamageOccurrenceOption(effect).occurrenceId,
+  };
+}
+
+function turnStartDodgeCurseSave(
+  effect: TurnStartDodgeCurseEffect,
+): SpellTurnStartSave {
+  return {
+    ...effect,
+    save: effect.curse.save,
+    occurrenceId: spellCurseTurnStartSaveOccurrenceOption(effect).occurrenceId,
+  };
+}
+
+function spellTurnStartSavingThrowOutcomeHole(
+  sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"],
+  asked: SpellTurnStartSave,
   state?: BattleState,
 ): BattleSpellTurnStartSavingThrowOutcomeHole {
-  const key = spellTurnStartSavingThrowOutcomeHoleKey(sourceTurn, effect);
+  const key = spellTurnStartSavingThrowOutcomeHoleKey(sourceTurn, asked);
   return {
     kind: "savingThrowOutcome",
     holeId: holeId(key),
     holeInstanceKey: holeInstanceKey(key),
-    label: `Turn-start ${effect.save.ability.toUpperCase()} save`,
+    label: `Turn-start ${asked.save.ability.toUpperCase()} save`,
     spellTurnStartSave: {
       targetId: sourceTurn.actorId,
-      effectRef: effect.effectRef,
-      sourceProcedureRef: effect.sourceProcedureRef,
-      sourceCombatantId: effect.sourceCombatantId,
-      save: effect.save,
+      effectRef: asked.effectRef,
+      sourceProcedureRef: asked.sourceProcedureRef,
+      sourceCombatantId: asked.sourceCombatantId,
+      save: asked.save,
     },
-    ability: effect.save.ability,
-    dc: effect.save.dc,
+    ability: asked.save.ability,
+    dc: asked.save.dc,
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,
-      { ability: effect.save.ability },
+      { ability: asked.save.ability },
       [sourceTurn.actorId],
     ),
   };
@@ -2069,13 +2123,8 @@ function spellTurnStartSavingThrowOutcomeHole(
 
 function spellTurnStartSavingThrowOutcomeHoleKey(
   sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"],
-  effect: Extract<
-    BattleActiveEffect,
-    { readonly kind: "spellTurnStartDamageAndSave" }
-  >,
+  { occurrenceId }: Pick<SpellTurnStartSave, "occurrenceId">,
 ): string {
-  const occurrenceId =
-    spellTurnStartDamageOccurrenceOption(effect).occurrenceId;
   return `battle:spell-turn-start-save:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${occurrenceId}`;
 }
 
@@ -2086,7 +2135,12 @@ export function spellTurnStartSavingThrowOutcomeHoleId(
     { readonly kind: "spellTurnStartDamageAndSave" }
   >,
 ): BattleHoleId {
-  return holeId(spellTurnStartSavingThrowOutcomeHoleKey(sourceTurn, effect));
+  return holeId(
+    spellTurnStartSavingThrowOutcomeHoleKey(
+      sourceTurn,
+      turnStartDamageEndingSave(effect),
+    ),
+  );
 }
 
 /** The saving throw fill for a hole, as the roll that stands after its rerolls. */
@@ -3453,11 +3507,38 @@ function resolveStartTurnDamageEndingSave(input: {
   }
   const hole = spellTurnStartSavingThrowOutcomeHole(
     input.input.sourceTurn,
-    input.effect,
+    turnStartDamageEndingSave(input.effect),
     input.input.state,
   );
+  const save = resolveSpellTurnStartSave({
+    input: input.input,
+    hole,
+    savingThrowFills: input.savingThrowFills,
+  });
+  return save.tag === "result"
+    ? save
+    : {
+        tag: "resolved",
+        value: {
+          tag: "damageAndEndingSave",
+          effect: input.effect,
+          hole,
+          fill: save.value,
+        },
+      };
+}
+
+/** Asks for a spell's turn-start save, or reads the one fill that answers it. */
+function resolveSpellTurnStartSave(input: {
+  readonly input: Pick<
+    StartTurnDamageOccurrenceInput,
+    "resultState" | "subject" | "entry" | "sourceTurn" | "occurrence"
+  >;
+  readonly hole: BattleSpellTurnStartSavingThrowOutcomeHole;
+  readonly savingThrowFills: readonly StartTurnDamageSavingThrowFill[];
+}): StartTurnDamageStage<StartTurnDamageSavingThrowFill> {
   const exactSaveFills = input.savingThrowFills.filter(
-    (fill) => fill.holeId === hole.holeId,
+    (fill) => fill.holeId === input.hole.holeId,
   );
   if (exactSaveFills.length > 1) {
     return {
@@ -3465,14 +3546,11 @@ function resolveStartTurnDamageEndingSave(input: {
       result: invalidResult(
         input.input.resultState,
         "invalidFill",
-        "Start-turn ending save must answer its exact occurrence once.",
+        "A spell's start-turn save must answer its exact occurrence once.",
       ),
     };
   }
-  const fill = spellTurnStartSavingThrowOutcomeFor(
-    input.savingThrowFills,
-    hole,
-  );
+  const fill = spellTurnStartSavingThrowOutcomeFor(exactSaveFills, input.hole);
   if (fill === undefined) {
     return {
       tag: "result",
@@ -3483,7 +3561,7 @@ function resolveStartTurnDamageEndingSave(input: {
         entry: input.input.entry,
         sourceTurn: input.input.sourceTurn,
         occurrence: input.input.occurrence,
-        holes: [hole],
+        holes: [input.hole],
       }),
     };
   }
@@ -3491,21 +3569,12 @@ function resolveStartTurnDamageEndingSave(input: {
     fill.value,
     input.input.sourceTurn.actorId,
   );
-  if (issue !== null) {
-    return {
-      tag: "result",
-      result: invalidResult(input.input.resultState, "invalidFill", issue),
-    };
-  }
-  return {
-    tag: "resolved",
-    value: {
-      tag: "damageAndEndingSave",
-      effect: input.effect,
-      hole,
-      fill,
-    },
-  };
+  return issue === null
+    ? { tag: "resolved", value: fill }
+    : {
+        tag: "result",
+        result: invalidResult(input.input.resultState, "invalidFill", issue),
+      };
 }
 
 function applyResolvedStartTurnDamageOccurrence(input: {
@@ -3961,6 +4030,13 @@ function resolveOrderedStartTurnOccurrenceHandle(input: {
         occurrence,
       }),
     ),
+    Match.when({ kind: "spellCurseTurnStartSave" }, (handle) =>
+      resolveOrderedSpellCurseTurnStartSaveOccurrence({
+        ...input,
+        handle,
+        occurrence,
+      }),
+    ),
     Match.when({ kind: "persistentAreaSourceTurnTranslation" }, (handle) =>
       resolveOrderedTranslatingPersistentAreaMovementOccurrence({
         ...input,
@@ -4059,6 +4135,60 @@ function resolveOrderedDeathSavingThrowOccurrence(input: {
         afterRoll.roll,
       ),
     },
+    [hole],
+  );
+}
+
+// SRD 5.2.1 spells.md "Bestow Curse": "In combat, the target must succeed on a
+// Wisdom saving throw at the start of each of its turns or be forced to take
+// the Dodge action on that turn." The Dodge is taken at once, so the creature
+// keeps whatever else its turn gives it. A creature that can't take the action
+// has nothing at stake, so it isn't asked for the save.
+function resolveOrderedSpellCurseTurnStartSaveOccurrence(input: {
+  readonly input: OrderedStartTurnOccurrenceInput;
+  readonly state: BattleState;
+  readonly resultState: BattleState;
+  readonly occurrence: StartTurnOccurrenceProjection;
+  readonly handle: Extract<
+    StartTurnOccurrenceHandle,
+    { readonly kind: "spellCurseTurnStartSave" }
+  >;
+}): OrderedStartTurnOccurrenceSequenceResult {
+  const { sourceTurn } = input.input;
+  const actor = input.state.combatants.get(sourceTurn.actorId);
+  if (!combatantCanTakeActions(input.state, actor)) {
+    return ordinaryStartTurnOccurrenceAdvance(input.state);
+  }
+  const effect = turnStartDodgeCurses(actor).find(
+    ({ effectRef }) => effectRef === input.handle.effect.effectRef,
+  );
+  const dodged = battleStateAfterDodgeAction(input.state, actor);
+  if (effect === undefined || Result.isFailure(dodged)) {
+    return ordinaryStartTurnOccurrenceAdvance(input.state);
+  }
+  const hole = spellTurnStartSavingThrowOutcomeHole(
+    sourceTurn,
+    turnStartDodgeCurseSave(effect),
+    input.state,
+  );
+  const save = resolveSpellTurnStartSave({
+    input: {
+      resultState: input.resultState,
+      subject: input.input.subject,
+      entry: input.input.entry,
+      sourceTurn,
+      occurrence: input.occurrence,
+    },
+    hole,
+    savingThrowFills: input.input.fills.filter(
+      (fill) => fill.kind === "savingThrowOutcome",
+    ),
+  });
+  if (save.tag === "result") return save;
+  const failed =
+    failedSavingThrowTargetIds(save.value.value.outcomes).length > 0;
+  return ordinaryStartTurnOccurrenceAdvance(
+    failed ? dodged.success : input.state,
     [hole],
   );
 }
