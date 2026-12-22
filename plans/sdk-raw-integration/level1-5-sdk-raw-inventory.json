@@ -2675,7 +2675,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -5636,7 +5636,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -7950,7 +7950,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -47375,7 +47375,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -50336,7 +50336,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -52650,7 +52650,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "stinking_cloud"
         },
         "finalDisposition": "catalog-only/dead-for-now",

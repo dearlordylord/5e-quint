@@ -671,6 +671,7 @@ export const srdUnitAggregateInputs = [
   unitPeer381,
   unitPeer380,
   unitPeer382,
+  unitPeer381,
   unitPeer383,
   unitPeer384,
   unitPeer473,

@@ -89,6 +89,13 @@
   `pendingMeleeHitRetaliatoryDamage`, so battles saved before this change no
   longer decode.
 
+- Stinking Cloud, Freedom of Movement and Polymorph join the SRD unit
+  catalog, so temperate and tropical Circle of the Land Druids can enter
+  battle at every supported level; before, their circle spells had no
+  installed Unit. The three spells have no battle procedure yet:
+  `spellBattleSupport` answers `notBattleOwned` for them, and battle doesn't
+  offer them.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental

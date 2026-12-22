@@ -533,6 +533,9 @@
     "death_ward",
     "aura_of_life",
     "holy_aura",
-    "blight"
+    "blight",
+    "stinking_cloud",
+    "freedom_of_movement",
+    "polymorph"
   ]
 }
