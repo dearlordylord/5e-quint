@@ -342,6 +342,64 @@ function repeatedProcedureRefs(
   return [procedureRef, ...repeatedProcedureRefs(procedureRef, count - 1)];
 }
 
+/** A goblin with two limited-use attacks and a Wizard who can cast Slow. */
+function multiattackResourceOracleFixture() {
+  const baseTurn = requireResolved(
+    endTurn({
+      state: startBattleRight({
+        battleId: battleId("battle-stat-block-multiattack-resource-oracle"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            spellcasting: wizardSpellcasting({
+              cantrips: [],
+              preparedSpells: [spellRecord("slow")],
+              spellSlots: [{ spellLevel: 3, count: 1 }],
+            }),
+          }),
+          statBlockCreatureInit({
+            initiative: 10,
+            statBlock: monsterResourceStatBlock(),
+          }),
+        ],
+      }),
+      actorId: fighterId,
+    }),
+  ).state;
+  const actor = baseTurn.combatants.get(goblinId);
+  if (!isStatBlockBattleCreatureState(actor)) {
+    throw new Error("Expected Stat Block goblin.");
+  }
+  const firstAttackRef = procedureRefForAttack(baseTurn, 1);
+  const secondAttackRef = procedureRefForAttack(baseTurn, 2);
+  const firstAttackBinding = statBlockProcedureBinding(
+    actor.origin.execution,
+    firstAttackRef,
+  );
+  const secondAttackBinding = statBlockProcedureBinding(
+    actor.origin.execution,
+    secondAttackRef,
+  );
+  const ownPoolRef = firstAttackBinding?.resourcePoolRefs[0];
+  const dispatchPoolRef = secondAttackBinding?.resourcePoolRefs[0];
+  if (ownPoolRef === undefined || dispatchPoolRef === undefined) {
+    throw new Error("Expected resource-backed attack bindings.");
+  }
+  const multiattackProcedureRef = battleStatBlockProcedureExecutionRef(
+    actor.origin.execution.scopeRef,
+    NonNegativeInteger(99),
+  );
+  return {
+    baseTurn,
+    actor,
+    firstAttackRef,
+    secondAttackRef,
+    ownPoolRef,
+    dispatchPoolRef,
+    multiattackProcedureRef,
+  };
+}
+
 function saveGatedTurnConstraintBundleEffectForTest(
   state: BattleState,
 ): Extract<
@@ -2319,51 +2377,14 @@ describe("battle runtime: Stat Block actions", () => {
   });
 
   test("Stat Block Multiattack resource demand matches the independent capacity oracle", () => {
-    const baseTurn = requireResolved(
-      endTurn({
-        state: startBattleRight({
-          battleId: battleId("battle-stat-block-multiattack-resource-oracle"),
-          combatants: [
-            characterSeed({
-              initiative: 20,
-              spellcasting: wizardSpellcasting({
-                cantrips: [],
-                preparedSpells: [spellRecord("slow")],
-                spellSlots: [{ spellLevel: 3, count: 1 }],
-              }),
-            }),
-            statBlockCreatureInit({
-              initiative: 10,
-              statBlock: monsterResourceStatBlock(),
-            }),
-          ],
-        }),
-        actorId: fighterId,
-      }),
-    ).state;
-    const actor = baseTurn.combatants.get(goblinId);
-    if (!isStatBlockBattleCreatureState(actor)) {
-      throw new Error("Expected Stat Block goblin.");
-    }
-    const firstAttackRef = procedureRefForAttack(baseTurn, 1);
-    const secondAttackRef = procedureRefForAttack(baseTurn, 2);
-    const firstAttackBinding = statBlockProcedureBinding(
-      actor.origin.execution,
-      firstAttackRef,
-    );
-    const secondAttackBinding = statBlockProcedureBinding(
-      actor.origin.execution,
+    const {
+      baseTurn,
+      actor,
       secondAttackRef,
-    );
-    const ownPoolRef = firstAttackBinding?.resourcePoolRefs[0];
-    const dispatchPoolRef = secondAttackBinding?.resourcePoolRefs[0];
-    if (ownPoolRef === undefined || dispatchPoolRef === undefined) {
-      throw new Error("Expected resource-backed attack bindings.");
-    }
-    const multiattackProcedureRef = battleStatBlockProcedureExecutionRef(
-      actor.origin.execution.scopeRef,
-      NonNegativeInteger(99),
-    );
+      ownPoolRef,
+      dispatchPoolRef,
+      multiattackProcedureRef,
+    } = multiattackResourceOracleFixture();
 
     fc.assert(
       fc.property(
@@ -2487,6 +2508,94 @@ describe("battle runtime: Stat Block actions", () => {
     );
   });
 
+  test("a slowed choice Multiattack demands one dispatch from any listed procedure", () => {
+    const {
+      baseTurn,
+      actor,
+      firstAttackRef,
+      secondAttackRef,
+      ownPoolRef,
+      dispatchPoolRef,
+      multiattackProcedureRef,
+    } = multiattackResourceOracleFixture();
+    const choice = [firstAttackRef, secondAttackRef] as const;
+    const binding: StatBlockProcedureBindingFor<StatBlockMultiattackProcedure> =
+      {
+        procedureRef: multiattackProcedureRef,
+        resourcePoolRefs: [],
+        procedure: {
+          kind: "multiattack",
+          section: "actions",
+          procedureOrdinal: authoredProcedureOrdinal(99),
+          dispatchOccurrences: [choice, choice],
+        },
+      };
+    const slowedTurn = battleStateWithAllocatedEffectForTest({
+      state: baseTurn,
+      ownerId: goblinId,
+      effect: saveGatedTurnConstraintBundleEffectForTest(baseTurn),
+    });
+    const demandFor = (state: BattleState) => {
+      const actorForPlan = state.combatants.get(goblinId);
+      if (!isStatBlockBattleCreatureState(actorForPlan)) {
+        throw new Error("Expected the Stat Block choice actor.");
+      }
+      return statBlockMultiattackDispatchResourceDemandForActor(
+        state,
+        actorForPlan,
+        binding,
+      );
+    };
+    const slowedDemand = demandFor(slowedTurn);
+    const unslowedDemand = demandFor(baseTurn);
+    const executionWithUses = (firstUses: number, secondUses: number) =>
+      admittedStatBlockExecutionState({
+        ...actor.origin.execution,
+        procedureBindings: [
+          ...actor.origin.execution.procedureBindings,
+          binding,
+        ],
+        resourcePools: actor.origin.execution.resourcePools.map((pool) =>
+          pool.resourcePoolRef === ownPoolRef ||
+          pool.resourcePoolRef === dispatchPoolRef
+            ? {
+                resourcePoolRef: pool.resourcePoolRef,
+                kind: "daily" as const,
+                ownership: "each" as const,
+                usesMax: resourceCount(3),
+                usesRemaining: resourceCount(
+                  pool.resourcePoolRef === ownPoolRef ? firstUses : secondUses,
+                ),
+              }
+            : pool,
+        ),
+      });
+
+    expect(slowedDemand).toEqual({
+      kind: "oneListedDispatch",
+      procedureRefs: [...choice, ...choice],
+    });
+    expect(unslowedDemand).toEqual({
+      kind: "allListedDispatches",
+      occurrences: [choice, choice],
+    });
+    const available = (
+      demand: typeof slowedDemand,
+      firstUses: number,
+      secondUses: number,
+    ) =>
+      statBlockMultiattackResourcesAvailable(
+        executionWithUses(firstUses, secondUses),
+        binding,
+        demand,
+      );
+
+    expect(available(slowedDemand, 0, 1)).toBe(true);
+    expect(available(slowedDemand, 0, 0)).toBe(false);
+    expect(available(unslowedDemand, 1, 1)).toBe(true);
+    expect(available(unslowedDemand, 0, 2)).toBe(true);
+    expect(available(unslowedDemand, 0, 1)).toBe(false);
+  });
   test("Stat Block Multiattack construction rejects a dispatch without a positive literal count", () => {
     expect(() => monsterMultiattackStatBlock({ scimitarCount: 0 })).toThrow();
   });

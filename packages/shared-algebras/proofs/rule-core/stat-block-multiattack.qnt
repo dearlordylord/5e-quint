@@ -97,6 +97,14 @@ module statBlockMultiattack {
     legalStatBlockMultiattackOccurrences(profile.dispatchOccurrences),
   }
 
+  // One fixed occurrence per procedure ref.
+  pure def fixedStatBlockMultiattackOccurrences(
+    procedureRefs: List[StatBlockProcedureRef]
+  ): List[List[StatBlockProcedureRef]] =
+    procedureRefs.foldl(List(), (occurrences, procedureRef) =>
+      occurrences.append(List(procedureRef))
+    )
+
   pure def flattenStatBlockMultiattackOccurrences(
     occurrences: List[List[StatBlockProcedureRef]]
   ): List[StatBlockProcedureRef] =

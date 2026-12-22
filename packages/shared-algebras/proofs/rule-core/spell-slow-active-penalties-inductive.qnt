@@ -97,10 +97,7 @@ module spellSlowActivePenaltiesInductive {
     allowance: StatBlockMultiattackDispatchAllowance
   ): SlowStatBlockMultiattackState = qActivatedMultiattack(
     StatBlockMultiattackDispatching({
-      pendingOccurrences: pendingProcedureRefs.foldl(
-        List(),
-        (occurrences, procedureRef) => occurrences.append(List(procedureRef))
-      ),
+      pendingOccurrences: fixedStatBlockMultiattackOccurrences(pendingProcedureRefs),
       allowance: allowance,
     })
   )

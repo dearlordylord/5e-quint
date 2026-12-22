@@ -2496,7 +2496,7 @@
         "firstLine": 9225,
         "lastLine": 9295
       },
-      "occurrenceCount": 6
+      "occurrenceCount": 4
     },
     {
       "recordOrdinal": 209,
@@ -3963,7 +3963,7 @@
       "occurrenceCount": 3
     }
   ],
-  "occurrenceCount": 2629,
+  "occurrenceCount": 2627,
   "occurrenceCounts": {
     "section": 454,
     "procedure": 989,
@@ -3973,15 +3973,15 @@
     "spellReference": 309,
     "resourceDeclaration": 195,
     "resourceReference": 165,
-    "procedureReference": 73
+    "procedureReference": 71
   },
   "dispositionCounts": {
-    "executable": 1402,
-    "textOnly": 887,
+    "executable": 1401,
+    "textOnly": 888,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
-    "missingOwner": 283,
+    "missingOwner": 281,
     "malformed": 0
   },
   "occurrences": [
@@ -39401,11 +39401,10 @@
     {
       "rowId": "stat-block-208:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
       "kind": "procedure",
-      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"dispatches\":[{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinals\":[\"number\",\"number\"]}],\"kind\":\"multiattack\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
+      "structuralShape": "{\"kind\":\"textOnly\",\"procedureOrdinal\":\"number\",\"reason\":\"unsupported_action_shape\",\"resourceRefs\":{\"kind\":\"none\"}}",
       "disposition": {
-        "kind": "missingOwner",
-        "surfaceShape": { "kind": "procedure", "procedureKind": "multiattack" },
-        "failedFacts": ["unresolvedMultiattackDispatch"]
+        "kind": "textOnly",
+        "reason": "unsupported_action_shape"
       },
       "witness": {
         "recordOrdinal": 208,
@@ -39421,60 +39420,6 @@
           "kind": "procedure",
           "section": "actions",
           "procedureOrdinal": 1
-        }
-      }
-    },
-    {
-      "rowId": "stat-block-208:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
-      "kind": "procedureReference",
-      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinals\":[\"number\",\"number\"]}",
-      "disposition": {
-        "kind": "executable",
-        "owner": "battle-runtime Stat Block Multiattack dispatch graph",
-        "runtimeShape": "attackProcedureReference"
-      },
-      "witness": {
-        "recordOrdinal": 208,
-        "statBlockId": "stat_block_hill_giant",
-        "statBlockName": "Hill Giant",
-        "source": {
-          "kind": "linked",
-          "path": ".references/srd-5.2.1/monsters-A-Z.md",
-          "firstLine": 9225,
-          "lastLine": 9295
-        },
-        "location": {
-          "kind": "procedureReference",
-          "section": "actions",
-          "procedureOrdinal": 1,
-          "referencedProcedureOrdinal": 2
-        }
-      }
-    },
-    {
-      "rowId": "stat-block-208:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
-      "kind": "procedureReference",
-      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinals\":[\"number\",\"number\"]}",
-      "disposition": {
-        "kind": "missingOwner",
-        "surfaceShape": { "kind": "multiattackProcedureReference" },
-        "failedFacts": ["referencedProcedureNotExecutable"]
-      },
-      "witness": {
-        "recordOrdinal": 208,
-        "statBlockId": "stat_block_hill_giant",
-        "statBlockName": "Hill Giant",
-        "source": {
-          "kind": "linked",
-          "path": ".references/srd-5.2.1/monsters-A-Z.md",
-          "firstLine": 9225,
-          "lastLine": 9295
-        },
-        "location": {
-          "kind": "procedureReference",
-          "section": "actions",
-          "procedureOrdinal": 1,
-          "referencedProcedureOrdinal": 3
         }
       }
     },
@@ -69234,73 +69179,6 @@
       ]
     },
     {
-      "structuralKey": "{\"disposition\":{\"failedFacts\":[\"referencedProcedureNotExecutable\"],\"kind\":\"missingOwner\",\"surfaceShape\":{\"kind\":\"multiattackProcedureReference\"}},\"kind\":\"procedureReference\",\"structuralShape\":\"{\\\"count\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"procedureOrdinals\\\":[\\\"number\\\",\\\"number\\\"]}\"}",
-      "kind": "procedureReference",
-      "structuralShape": "{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinals\":[\"number\",\"number\"]}",
-      "disposition": {
-        "kind": "missingOwner",
-        "surfaceShape": { "kind": "multiattackProcedureReference" },
-        "failedFacts": ["referencedProcedureNotExecutable"]
-      },
-      "occurrenceCount": 1,
-      "statBlockCount": 1,
-      "memberRowIds": [
-        "stat-block-208:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}"
-      ],
-      "exampleWitnesses": [
-        {
-          "recordOrdinal": 208,
-          "statBlockId": "stat_block_hill_giant",
-          "statBlockName": "Hill Giant",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 9225,
-            "lastLine": 9295
-          },
-          "location": {
-            "kind": "procedureReference",
-            "section": "actions",
-            "procedureOrdinal": 1,
-            "referencedProcedureOrdinal": 3
-          }
-        }
-      ]
-    },
-    {
-      "structuralKey": "{\"disposition\":{\"failedFacts\":[\"unresolvedMultiattackDispatch\"],\"kind\":\"missingOwner\",\"surfaceShape\":{\"kind\":\"procedure\",\"procedureKind\":\"multiattack\"}},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"dispatches\\\":[{\\\"count\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"procedureOrdinals\\\":[\\\"number\\\",\\\"number\\\"]}],\\\"kind\\\":\\\"multiattack\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
-      "kind": "procedure",
-      "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"dispatches\":[{\"count\":{\"kind\":\"literal\",\"value\":\"number\"},\"procedureOrdinals\":[\"number\",\"number\"]}],\"kind\":\"multiattack\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
-      "disposition": {
-        "kind": "missingOwner",
-        "surfaceShape": { "kind": "procedure", "procedureKind": "multiattack" },
-        "failedFacts": ["unresolvedMultiattackDispatch"]
-      },
-      "occurrenceCount": 1,
-      "statBlockCount": 1,
-      "memberRowIds": [
-        "stat-block-208:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}"
-      ],
-      "exampleWitnesses": [
-        {
-          "recordOrdinal": 208,
-          "statBlockId": "stat_block_hill_giant",
-          "statBlockName": "Hill Giant",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 9225,
-            "lastLine": 9295
-          },
-          "location": {
-            "kind": "procedure",
-            "section": "actions",
-            "procedureOrdinal": 1
-          }
-        }
-      ]
-    },
-    {
       "structuralKey": "{\"disposition\":{\"failedFacts\":[\"unsupportedAttackEffect\",\"unsupportedAttackMechanics\"],\"kind\":\"missingOwner\",\"surfaceShape\":{\"kind\":\"procedure\",\"procedureKind\":\"attack_roll\"}},\"kind\":\"procedure\",\"structuralShape\":\"{\\\"kind\\\":\\\"executable\\\",\\\"procedure\\\":{\\\"attackAbility\\\":\\\"dex\\\",\\\"attackBonus\\\":{\\\"kind\\\":\\\"literal\\\",\\\"value\\\":\\\"number\\\"},\\\"attackType\\\":\\\"melee\\\",\\\"kind\\\":\\\"attack_roll\\\",\\\"onHit\\\":[{\\\"amount\\\":{\\\"expr\\\":{\\\"dice\\\":\\\"number\\\",\\\"dieSize\\\":\\\"number\\\",\\\"flat\\\":\\\"number\\\"},\\\"kind\\\":\\\"fixed\\\",\\\"static\\\":\\\"number\\\"},\\\"damageType\\\":\\\"piercing\\\",\\\"kind\\\":\\\"damage\\\"},{\\\"condition\\\":\\\"poisoned\\\",\\\"expiresAt\\\":{\\\"kind\\\":\\\"source_next_turn_end\\\"},\\\"kind\\\":\\\"apply_condition\\\"}],\\\"reachFeet\\\":\\\"number\\\"},\\\"procedureOrdinal\\\":\\\"number\\\",\\\"resourceRefs\\\":{\\\"kind\\\":\\\"none\\\"}}\"}",
       "kind": "procedure",
       "structuralShape": "{\"kind\":\"executable\",\"procedure\":{\"attackAbility\":\"dex\",\"attackBonus\":{\"kind\":\"literal\",\"value\":\"number\"},\"attackType\":\"melee\",\"kind\":\"attack_roll\",\"onHit\":[{\"amount\":{\"expr\":{\"dice\":\"number\",\"dieSize\":\"number\",\"flat\":\"number\"},\"kind\":\"fixed\",\"static\":\"number\"},\"damageType\":\"piercing\",\"kind\":\"damage\"},{\"condition\":\"poisoned\",\"expiresAt\":{\"kind\":\"source_next_turn_end\"},\"kind\":\"apply_condition\"}],\"reachFeet\":\"number\"},\"procedureOrdinal\":\"number\",\"resourceRefs\":{\"kind\":\"none\"}}",
@@ -78484,8 +78362,8 @@
         "owner": "battle-runtime Stat Block Multiattack dispatch graph",
         "runtimeShape": "attackProcedureReference"
       },
-      "occurrenceCount": 23,
-      "statBlockCount": 12,
+      "occurrenceCount": 22,
+      "statBlockCount": 11,
       "memberRowIds": [
         "stat-block-109:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-109:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
@@ -78503,7 +78381,6 @@
         "stat-block-165:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
         "stat-block-186:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-186:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
-        "stat-block-208:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-274:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-274:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
         "stat-block-295:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
@@ -79742,8 +79619,8 @@
         "kind": "textOnly",
         "reason": "unsupported_action_shape"
       },
-      "occurrenceCount": 483,
-      "statBlockCount": 208,
+      "occurrenceCount": 484,
+      "statBlockCount": 209,
       "memberRowIds": [
         "stat-block-1:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-9:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
@@ -79978,6 +79855,7 @@
         "stat-block-205:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-205:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-207:{\"kind\":\"procedure\",\"section\":\"bonusActions\",\"procedureOrdinal\":1}",
+        "stat-block-208:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-210:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-210:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-211:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
@@ -81761,69 +81639,6 @@
     },
     {
       "rank": 11,
-      "structuralKey": "{\"failedFacts\":[\"referencedProcedureNotExecutable\"],\"occurrenceKind\":\"procedureReference\",\"surfaceShape\":{\"kind\":\"multiattackProcedureReference\"}}",
-      "occurrenceKind": "procedureReference",
-      "surfaceShape": { "kind": "multiattackProcedureReference" },
-      "failedFacts": ["referencedProcedureNotExecutable"],
-      "occurrenceCount": 1,
-      "statBlockCount": 1,
-      "pressureScore": 2,
-      "memberRowIds": [
-        "stat-block-208:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}"
-      ],
-      "exampleWitnesses": [
-        {
-          "recordOrdinal": 208,
-          "statBlockId": "stat_block_hill_giant",
-          "statBlockName": "Hill Giant",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 9225,
-            "lastLine": 9295
-          },
-          "location": {
-            "kind": "procedureReference",
-            "section": "actions",
-            "procedureOrdinal": 1,
-            "referencedProcedureOrdinal": 3
-          }
-        }
-      ]
-    },
-    {
-      "rank": 12,
-      "structuralKey": "{\"failedFacts\":[\"unresolvedMultiattackDispatch\"],\"occurrenceKind\":\"procedure\",\"surfaceShape\":{\"kind\":\"procedure\",\"procedureKind\":\"multiattack\"}}",
-      "occurrenceKind": "procedure",
-      "surfaceShape": { "kind": "procedure", "procedureKind": "multiattack" },
-      "failedFacts": ["unresolvedMultiattackDispatch"],
-      "occurrenceCount": 1,
-      "statBlockCount": 1,
-      "pressureScore": 2,
-      "memberRowIds": [
-        "stat-block-208:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}"
-      ],
-      "exampleWitnesses": [
-        {
-          "recordOrdinal": 208,
-          "statBlockId": "stat_block_hill_giant",
-          "statBlockName": "Hill Giant",
-          "source": {
-            "kind": "linked",
-            "path": ".references/srd-5.2.1/monsters-A-Z.md",
-            "firstLine": 9225,
-            "lastLine": 9295
-          },
-          "location": {
-            "kind": "procedure",
-            "section": "actions",
-            "procedureOrdinal": 1
-          }
-        }
-      ]
-    },
-    {
-      "rank": 13,
       "structuralKey": "{\"failedFacts\":[\"unsupportedDeathAftermath\"],\"occurrenceKind\":\"spellReference\",\"surfaceShape\":{\"kind\":\"spellReference\",\"restrictionPresence\":\"absent\"}}",
       "occurrenceKind": "spellReference",
       "surfaceShape": {

@@ -1139,6 +1139,29 @@ describe("Stat Block execution references", () => {
         ),
       }),
     ).toThrow();
+    const limitedChoice = limitedAttackBindings.flatMap((binding) =>
+      binding.procedure.kind === "attack" &&
+      binding.procedure.section === "actions"
+        ? [binding.procedureRef]
+        : [],
+    );
+    expect(limitedChoice).toHaveLength(2);
+    expect(() =>
+      Schema.decodeUnknownSync(StatBlockExecutionSnapshotSchema)({
+        ...snapshot,
+        procedureBindings: snapshot.procedureBindings.map((binding) =>
+          binding.procedureRef === multiattackBinding.procedureRef
+            ? {
+                ...binding,
+                procedure: {
+                  ...binding.procedure,
+                  dispatchOccurrences: [limitedChoice, limitedChoice],
+                },
+              }
+            : binding,
+        ),
+      }),
+    ).not.toThrow();
   });
 
   test("binds authored Multiattack dispatches independently of intrinsic Unarmed Strike", () => {

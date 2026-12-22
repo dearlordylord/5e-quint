@@ -13,10 +13,8 @@ module battleRuntimeStatBlockMultiattackBridge {
       activateStatBlockMultiattack(
         initialStatBlockMultiattackState,
         {
-          dispatchOccurrences: dispatchProcedureRefs.foldl(
-            List(),
-            (occurrences, procedureRef) => occurrences.append(List(procedureRef))
-          ),
+          dispatchOccurrences:
+            fixedStatBlockMultiattackOccurrences(dispatchProcedureRefs),
         },
         AllListedDispatches,
       )

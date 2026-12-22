@@ -8311,7 +8311,9 @@ function multiattackBindingDispatchIsValid(
     dispatchRefs.every((ref) => actionAttackRefs.has(ref)) &&
     multiattackOccurrencesAreEqualOrDisjoint(occurrences) &&
     multiattackDispatchesRespectLimitedUse(
-      dispatchRefs,
+      occurrences.flatMap((occurrence) =>
+        occurrence.length === 1 ? occurrence : [],
+      ),
       limitedUseActionAttackRefs,
     )
   );
@@ -8329,7 +8331,7 @@ function multiattackOccurrencesAreEqualOrDisjoint(
     string
   >();
   for (const occurrence of occurrences) {
-    const key = occurrence.join("|");
+    const key = JSON.stringify(occurrence);
     if (new Set(occurrence).size !== occurrence.length) return false;
     for (const procedureRef of occurrence) {
       const seenKey = occurrenceKeyByRef.get(procedureRef);
@@ -8397,6 +8399,10 @@ function resourcePoolUsageBoundsAreValid(
   );
 }
 
+/**
+ * A limited-use attack is listed by at most one fixed Multiattack occurrence.
+ * A choice may offer it again, since each choice can take another attack.
+ */
 function multiattackDispatchesRespectLimitedUse(
   dispatchProcedureRefs: readonly BattleStatBlockProcedureExecutionRef[],
   limitedUseActionAttackRefs: ReadonlySet<BattleStatBlockProcedureExecutionRef>,

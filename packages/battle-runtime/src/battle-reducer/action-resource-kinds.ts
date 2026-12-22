@@ -240,7 +240,7 @@ function listedOccurrenceMultiplicityIsValid(
 ): boolean {
   const remainingCountByOccurrence = new Map<string, number>();
   for (const occurrence of occurrences) {
-    const key = occurrence.join("|");
+    const key = JSON.stringify(occurrence);
     remainingCountByOccurrence.set(
       key,
       (remainingCountByOccurrence.get(key) ?? 0) + 1,
@@ -250,10 +250,11 @@ function listedOccurrenceMultiplicityIsValid(
     const key = Match.value(resource.dispatch).pipe(
       Match.when(
         { kind: "listedOccurrence" },
-        ({ attackProcedureRef }): string | undefined => attackProcedureRef,
+        ({ attackProcedureRef }): string | undefined =>
+          JSON.stringify([attackProcedureRef]),
       ),
       Match.when({ kind: "listedChoice" }, ({ attackProcedureRefs }) =>
-        attackProcedureRefs.join("|"),
+        JSON.stringify(attackProcedureRefs),
       ),
       Match.when({ kind: "oneListedChoice" }, () => undefined),
       Match.exhaustive,
