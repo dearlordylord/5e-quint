@@ -57,7 +57,7 @@ export function opportunityAttackReactorSight(input: {
   if (threat.moverSightFacts !== undefined) {
     return resolveObserverSight({
       ...facts,
-      spatial: { ...place, ...threat.moverSightFacts },
+      spatial: { ...threat.moverSightFacts, ...place },
     });
   }
   if (blindsightPerceivesAt(facts, place)) {

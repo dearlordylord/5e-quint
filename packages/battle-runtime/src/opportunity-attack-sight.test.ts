@@ -1,6 +1,5 @@
 // SRD 5.2.1 playing-the-game.md, "Opportunity Attacks": "You can make an
 // Opportunity Attack when a creature that you can see leaves your reach."
-import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
@@ -23,7 +22,6 @@ import {
   movementFill,
   startBattleSessionRight,
   statBlockCreatureInit,
-  testBattleCreatureStateWithConditions,
 } from "./battle-runtime.test-support.ts";
 import { resolveBattleRuntimeSubject } from "./battle-session-execution.ts";
 import { senseFeature } from "./conjure-woodland-beings-caster-sight.test-support.ts";
@@ -32,7 +30,10 @@ import {
   type BattleRuntimeSession,
   type BattleState,
 } from "./index.ts";
-import { withBlindedCombatant } from "./opportunity-attack-sight.test-support.ts";
+import {
+  withBlindedCombatant,
+  withInvisibleCombatant,
+} from "./opportunity-attack-sight.test-support.ts";
 
 const LIT: ObserverSightLineFacts = {
   hasSightLine: true,
@@ -66,21 +67,6 @@ function goblinTurnSession(
   });
 }
 
-function withInvisibleGoblin(state: BattleState): BattleState {
-  const goblin = state.combatants.get(goblinId);
-  if (goblin === undefined) throw new Error("Expected the Goblin.");
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(
-      goblinId,
-      testBattleCreatureStateWithConditions(
-        goblin,
-        applyCondition(goblin.standaloneConditions, "invisible"),
-      ),
-    ),
-  };
-}
-
 function fighterThreat(
   state: BattleState,
   facts: {
@@ -100,6 +86,16 @@ function fighterThreat(
   };
 }
 
+function fighterCandidates(state: BattleState) {
+  return ["Longsword", "Unarmed Strike"].map((attackName) => ({
+    reactorId: fighterId,
+    selection: attackExecutionSelectionForSubjectForTest(
+      fighterAttackSubject(state, attackName),
+    ),
+    reachFeet: 5,
+  }));
+}
+
 type SightCase = {
   readonly name: string;
   readonly reactorBlinded?: true;
@@ -112,6 +108,9 @@ type SightCase = {
 
 const blindsight = { kind: "blindsight", rangeFeet: 10 } as const;
 const truesight = { kind: "truesight", rangeFeet: 10 } as const;
+
+/** Facts for a nearer mover, which TypeScript lets a caller reuse here. */
+const nearerPlace = { ...LIT, distanceFeet: 5, cover: "none" } as const;
 
 const SIGHT_CASES: readonly SightCase[] = [
   { name: "plain sight, no facts", senses: [], opens: true },
@@ -128,6 +127,14 @@ const SIGHT_CASES: readonly SightCase[] = [
     reactorBlinded: true,
     senses: [blindsight],
     distanceFeet: 15,
+    opens: false,
+  },
+  {
+    name: "Blinded with Blindsight past its range, facts stating a nearer place",
+    reactorBlinded: true,
+    senses: [blindsight],
+    distanceFeet: 15,
+    moverSightFacts: nearerPlace,
     opens: false,
   },
   {
@@ -212,7 +219,7 @@ describe("an Opportunity Attack needs the reactor to see the mover", () => {
     const threat = fighterThreat(state, sightCase);
     const result = opportunityAttackThreatsForMovement(
       sightCase.moverInvisible === true
-        ? withInvisibleGoblin(blinded)
+        ? withInvisibleCombatant(blinded, goblinId)
         : blinded,
       {
         moverId: goblinId,
@@ -236,7 +243,7 @@ describe("an Opportunity Attack needs the reactor to see the mover", () => {
 
   test("a mover's reactor that can't take Reactions isn't asked about sight", () => {
     const { state } = goblinTurnSession();
-    const invisible = withInvisibleGoblin(state);
+    const invisible = withInvisibleCombatant(state, goblinId);
     const fighter = invisible.combatants.get(fighterId);
     if (fighter === undefined) throw new Error("Expected the Fighter.");
     expect(
@@ -316,8 +323,8 @@ describe("a character's own senses reach its Opportunity Attacks", () => {
           fighterId,
           goblinId,
           battleObserverSensesForContext(blinded.context),
-        ).length > 0,
-      ).toBe(candidate);
+        ),
+      ).toEqual(candidate ? fighterCandidates(blinded.state) : []);
     },
   );
 
@@ -330,11 +337,11 @@ describe("a character's own senses reach its Opportunity Attacks", () => {
 
   test("a Fighter with Truesight is a candidate against an Invisible mover before the table places it", () => {
     const session = goblinTurnSession("truesight");
-    const state = withInvisibleGoblin(session.state);
+    const state = withInvisibleCombatant(session.state, goblinId);
     const senses = battleObserverSensesForContext(session.context);
     expect(
       opportunityAttackExecutionCandidates(state, fighterId, goblinId, senses),
-    ).not.toEqual([]);
+    ).toEqual(fighterCandidates(state));
     expect(
       opportunityAttackExecutionCandidates(state, fighterId, goblinId),
     ).toEqual([]);

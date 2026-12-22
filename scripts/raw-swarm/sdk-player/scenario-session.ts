@@ -2236,6 +2236,8 @@ export function planScenarioMovement(input: {
           const threat = {
             reactorId: candidate.reactorId,
             distanceFeet: movementFeet(Number(before.relation.distanceFeet)),
+            // The guard above plans a threat only along an open line, so a
+            // reactor whose Blindsight alone reaches the mover gets none.
             moverSightFacts: {
               hasSightLine: before.relation.attackerCanSeeTarget,
               illumination: input.session.battlefield.ambientIllumination,

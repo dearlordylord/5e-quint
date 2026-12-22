@@ -243,8 +243,10 @@ describe("ongoing feature activation movement commands", () => {
       interrupted.frontier.kind !== "interruptDecision"
     )
       throw Error("Expected Opportunity Attack frontier");
-    expectRouteReadsReactorSenses(fixture.state, skeletonId, (resolve) =>
-      resolve.subject(fixture.subject, [fixture.decision, move]),
+    expectRouteReadsReactorSenses(
+      fixture.state,
+      { reactorId: skeletonId, moverId: actorId },
+      (resolve) => resolve.subject(fixture.subject, [fixture.decision, move]),
     );
     expect(interrupted.state.currentTurnResources.currentHasBonusAction).toBe(
       false,

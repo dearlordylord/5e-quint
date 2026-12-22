@@ -658,8 +658,10 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
       subject: jumpAct.subject,
       fills: threatenedFills,
     });
-    expectRouteReadsReactorSenses(cast.state, spellTargetId, (resolve) =>
-      resolve.subject(jumpAct.subject, threatenedFills),
+    expectRouteReadsReactorSenses(
+      cast.state,
+      { reactorId: spellTargetId, moverId: spellCasterId },
+      (resolve) => resolve.subject(jumpAct.subject, threatenedFills),
     );
     expect(threatenedJump).toMatchObject({
       tag: "needsHoles",

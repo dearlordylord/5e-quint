@@ -922,8 +922,10 @@ describe("QMBT14 deterministic Command movement option admission", () => {
     if (fled.tag !== "needsHoles") {
       throw new Error("Expected Command Flee opportunity interrupt.");
     }
-    expectRouteReadsReactorSenses(committedState, spellCasterId, (resolve) =>
-      resolve.subject(fleeAct.subject, [movementFill]),
+    expectRouteReadsReactorSenses(
+      committedState,
+      { reactorId: spellCasterId, moverId: spellTargetId },
+      (resolve) => resolve.subject(fleeAct.subject, [movementFill]),
     );
     const afterDecline = resolveBattleInterrupt({
       state: fled.state,
