@@ -13,6 +13,23 @@
   never qualifies for Empowered Evocation. A rune damage roll fill naming a
   modifier the hole doesn't offer, or an Empowered Spell reroll, is now
   rejected as `damageRollMismatch` instead of ignored.
+
+- Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
+  damage take a spell damage roll modifier. Spiritual Weapon's damage roll
+  hole, on the attack made as it is cast and on each later turn's attack,
+  offers `spellDamageRollAbilityModifiers` when the caster has a feature whose
+  filter admits the spell (no SRD feature does: Elemental Affinity's types
+  don't include Force or Piercing, and both spells are outside the Wizard
+  list), and the chosen modifier is
+  recorded against the casting that created the force, so its other attacks
+  stop offering it. Ensnaring Strike's start-of-turn damage roll hole
+  (`spellTurnStartDamage`, condition trigger) offers them the same way for the
+  casting that Restrained the target. A condition active effect's
+  `turnStartDamage` now carries `castOn`, the turn its spell was cast on.
+  Saved battles and Play Session continuations with such an effect need
+  `castOn` added by hand. An Empowered Spell reroll on Spiritual Weapon's
+  damage roll is still rejected.
+
 - Castings of one damage-area spell no longer add up on a creature that is
   in more than one of their areas at once ("Combining Spell Effects",
   ASSUMPTIONS A107): of Conjure Woodland Beings, Spirit Guardians, Cloudkill
