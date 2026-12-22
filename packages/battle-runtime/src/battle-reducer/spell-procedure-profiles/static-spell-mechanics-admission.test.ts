@@ -122,8 +122,9 @@ describe("static-only spell mechanics admission", () => {
         spellGlyphReleasePath(),
         spellGlyphExplosiveReleasePath(),
         spellGlyphStoredReleasePath(),
+        spellMechanicsHeaderPath("school"),
       ],
-      unowned: [spellMechanicsHeaderPath("school")],
+      unowned: [],
     });
   });
 
