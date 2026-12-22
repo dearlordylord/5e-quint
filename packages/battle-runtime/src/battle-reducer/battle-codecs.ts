@@ -200,13 +200,11 @@ import { ATTACK_DAMAGE_DIE_FLOOR_CHOICE_SELECTIONS } from "./attack-damage-die-f
 import {
   BATTLE_MAGIC_SUPPRESSION_ONGOING_SPELL_EFFECT_SOURCE_KINDS,
   BATTLE_ATTACK_RANGE_BANDS,
-  PERCEPTION_GATED_ATTACK_ROLL_DEFENSE_BYPASS_SENSES,
   COMPELLED_BEHAVIOR_OPTIONS,
   CreatureRevealEmissionFactsSchema,
   DUPLICATE_HIT_INTERCEPTION_DUPLICATE_COUNTS,
   DUPLICATE_HIT_INTERCEPTION_DIE_SIZE,
   DUPLICATE_HIT_INTERCEPTION_SUCCESS_AT_LEAST,
-  DUPLICATE_HIT_INTERCEPTION_UNAFFECTED_SENSES,
   GRANTED_AREA_SAVE_DAMAGE_CONE_LENGTH_FEET,
   GRANTED_AREA_SAVE_DAMAGE_DIE_SIZE,
   GRANTED_AREA_SAVE_DAMAGE_EXECUTION_FACTS,
@@ -998,20 +996,6 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     kind: Schema.Literal("attackTargetCannotSeeAttacker"),
     attackerId: CombatantId,
     targetId: CombatantId,
-  }),
-  Schema.Struct({
-    kind: Schema.Literal("attackerPerceivesObscuredTargetWithSense"),
-    attackerId: CombatantId,
-    targetId: CombatantId,
-    sense: Schema.Literals(PERCEPTION_GATED_ATTACK_ROLL_DEFENSE_BYPASS_SENSES),
-  }),
-  Schema.Struct({
-    kind: Schema.Literal(
-      "attackerUnaffectedByDuplicateHitInterceptionWithSense",
-    ),
-    attackerId: CombatantId,
-    targetId: CombatantId,
-    sense: Schema.Literals(DUPLICATE_HIT_INTERCEPTION_UNAFFECTED_SENSES),
   }),
   Schema.Struct({
     kind: Schema.Literal("spellTarget"),

@@ -46749,7 +46749,7 @@
           "Magic Action level-2 Spell Slot casting",
           "self Spell Effect with Concentration up to 1 minute",
           "Attack Rolls against the caster have Disadvantage while the effect is active",
-          "caller-supplied Blindsight or Truesight perception facts bypass the Disadvantage",
+          "an attacker that perceives the caster with its own Blindsight or Truesight bypasses the Disadvantage",
           "normal Advantage/Disadvantage cancellation with other attack-roll sources",
           "Concentration cleanup removes the spell-owned blurred effect"
         ],
@@ -57581,7 +57581,7 @@
           "any duplicate roll of 3 or higher makes a duplicate take the hit instead of the caster and destroys one duplicate",
           "the final destroyed duplicate removes the active effect",
           "failed duplicate rolls leave the caster as the normal hit target and continue the attack damage workflow",
-          "the attacker's Blinded condition and caller-supplied Blindsight or Truesight perception facts bypass Mirror Image"
+          "the attacker's Blinded condition, Blindsight or Truesight bypasses the duplicate roll"
         ],
         "tag": "supported-profile"
       },

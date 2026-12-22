@@ -1,7 +1,14 @@
-import type { BattleCreatureState } from "../battle-state-execution.ts";
+import type {
+  BattleCreatureState,
+  BattleState,
+} from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { activeDruidWildShapeForm } from "./druid-wild-shape.ts";
-import type { BattleObserverSense } from "./observer-sight.ts";
+import type {
+  BattleObserverSense,
+  BattleObserverSenses,
+} from "./observer-sight.ts";
 
 /**
  * The special senses the battle state itself records for a combatant: a Stat
@@ -24,4 +31,18 @@ export function combatantStateSenses(
         : [],
     ),
   ];
+}
+
+/**
+ * A combatant's special senses as every sight rule reads them: the runtime
+ * session's where it has them, else the ones the battle state records.
+ */
+export function combatantSenses(
+  state: BattleState,
+  combatantId: CombatantId,
+  sessionSenses: BattleObserverSenses | undefined,
+): readonly BattleObserverSense[] {
+  if (sessionSenses !== undefined) return sessionSenses(state, combatantId);
+  const combatant = state.combatants.get(combatantId);
+  return combatant === undefined ? [] : combatantStateSenses(state, combatant);
 }

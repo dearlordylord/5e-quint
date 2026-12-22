@@ -59,7 +59,7 @@ module battleRuntimeOpportunityAttack {
     concentrationSaveSucceeded: bool,
     damageDisposition: DamageDisposition,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
   ): BattleState = {
     val attacker = combatantForActor(state, attackerActor)
     val defender = combatantForActor(state, defenderActor)
@@ -71,14 +71,14 @@ module battleRuntimeOpportunityAttack {
       mirrorImageRedirectsAttackRollHit(
         attacker.activeEffects,
         defender.activeEffects,
-        attackerPerceivesTargetWithBlindsightOrTruesight,
+        attackerHasBlindsightOrTruesight,
         mirrorImageDuplicateHighestRoll,
       )
     )
       stateWithActorCombatant(state, defenderActor, combatantAfterMirrorImageAttackRollHit(
         attacker.activeEffects,
         defender,
-        attackerPerceivesTargetWithBlindsightOrTruesight,
+        attackerHasBlindsightOrTruesight,
         mirrorImageDuplicateHighestRoll,
       ))
     else {
@@ -138,7 +138,7 @@ module battleRuntimeOpportunityAttack {
     concentrationSaveSucceeded: bool,
     damageDisposition: DamageDisposition,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
   ): BattleState =
     resolveOpportunityAttackWithDispositionAndMirrorImageDuplicateRoll(
       state,
@@ -150,6 +150,6 @@ module battleRuntimeOpportunityAttack {
       concentrationSaveSucceeded,
       damageDisposition,
       mirrorImageDuplicateHighestRoll,
-      attackerPerceivesTargetWithBlindsightOrTruesight,
+      attackerHasBlindsightOrTruesight,
     )
 }

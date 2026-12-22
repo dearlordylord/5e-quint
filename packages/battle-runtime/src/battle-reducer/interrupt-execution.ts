@@ -398,6 +398,8 @@ function openAfterDamageSequenceInterruptWindowInternal(
         (continuation) =>
           continueWithObjectOutcomes(
             continuation.attackResolvers.resolvePrimaryAttackFollowUp({
+              battleObserverSenses:
+                continuation.attackResolvers.battleObserverSenses,
               state: input.state,
               work: {
                 subject: continuation.subject,

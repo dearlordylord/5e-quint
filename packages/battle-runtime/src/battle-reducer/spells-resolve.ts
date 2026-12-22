@@ -180,6 +180,7 @@ import { revealHidden } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { combatantSenses } from "./observer-senses.ts";
 import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
 import {
   type RegisteredSpellProcedure,
@@ -3123,7 +3124,11 @@ function resolveSpellActInternal(
           attackRolledStateBeforeHitContinuations.combatants.get(
             target.combatantId,
           ) ?? target,
-        targetSpatialFacts: fillSet.targetSpatialFacts,
+        attackerSenses: combatantSenses(
+          attackRolledStateBeforeHitContinuations,
+          subject.actorId,
+          input.battleObserverSenses,
+        ),
         triggeringAttackRollHoleId: ATTACK_ROLL_HOLE_ID,
         fill: fillSet.duplicateHitInterceptionRoll,
       });

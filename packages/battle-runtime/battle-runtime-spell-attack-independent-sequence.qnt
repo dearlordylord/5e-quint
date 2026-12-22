@@ -50,7 +50,7 @@ module battleRuntimeSpellAttackIndependentSequence {
     damageRoll: int,
     concentrationSaveSucceeded: bool,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
   ): BattleState =
     if (not(attackHits(attackTotal, naturalD20, combatantArmorClass(state.goblin), 20)))
       recordFighterAttackRoll(state)
@@ -58,7 +58,7 @@ module battleRuntimeSpellAttackIndependentSequence {
       mirrorImageRedirectsAttackRollHit(
         state.fighter.activeEffects,
         state.goblin.activeEffects,
-        attackerPerceivesTargetWithBlindsightOrTruesight,
+        attackerHasBlindsightOrTruesight,
         mirrorImageDuplicateHighestRoll,
       )
     )
@@ -67,7 +67,7 @@ module battleRuntimeSpellAttackIndependentSequence {
         goblin: combatantAfterMirrorImageAttackRollHit(
           state.fighter.activeEffects,
           state.goblin,
-          attackerPerceivesTargetWithBlindsightOrTruesight,
+          attackerHasBlindsightOrTruesight,
           mirrorImageDuplicateHighestRoll,
         ),
       }
@@ -109,13 +109,13 @@ module battleRuntimeSpellAttackIndependentSequence {
     firstDamageRoll: int,
     firstConcentrationSaveSucceeded: bool,
     firstMirrorImageDuplicateHighestRoll: int,
-    firstAttackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    firstAttackerHasBlindsightOrTruesight: bool,
     secondAttackTotal: int,
     secondNaturalD20: int,
     secondDamageRoll: int,
     secondConcentrationSaveSucceeded: bool,
     secondMirrorImageDuplicateHighestRoll: int,
-    secondAttackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    secondAttackerHasBlindsightOrTruesight: bool,
   ): BattleState =
     if (not(state.actionAvailable) or currentActor(state) != Fighter or state.fighter.unconscious or state.fighter.incapacitated or fighterHasRage(state))
       state
@@ -127,7 +127,7 @@ module battleRuntimeSpellAttackIndependentSequence {
         firstDamageRoll,
         firstConcentrationSaveSucceeded,
         firstMirrorImageDuplicateHighestRoll,
-        firstAttackerPerceivesTargetWithBlindsightOrTruesight,
+        firstAttackerHasBlindsightOrTruesight,
       )
       val secondResolved = resolveEldritchBlastBeamAgainstGoblinWithMirrorImageDuplicateRoll(
         firstResolved,
@@ -136,7 +136,7 @@ module battleRuntimeSpellAttackIndependentSequence {
         secondDamageRoll,
         secondConcentrationSaveSucceeded,
         secondMirrorImageDuplicateHighestRoll,
-        secondAttackerPerceivesTargetWithBlindsightOrTruesight,
+        secondAttackerHasBlindsightOrTruesight,
       )
       { ...secondResolved, actionAvailable: false }
     }

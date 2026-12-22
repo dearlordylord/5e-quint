@@ -195,7 +195,7 @@ module battleRuntimeWeaponAttacks {
     forceToppleSave: bool,
     toppleSaveSucceeded: bool,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
   ): BattleState = {
     val attacker = combatantForActor(state, Fighter)
     val defender = combatantForActor(state, Goblin)
@@ -214,7 +214,7 @@ module battleRuntimeWeaponAttacks {
         mirrorImageRedirectsAttackRollHit(
           combatantForActor(spent, Fighter).activeEffects,
           combatantForActor(spent, Goblin).activeEffects,
-          attackerPerceivesTargetWithBlindsightOrTruesight,
+          attackerHasBlindsightOrTruesight,
           mirrorImageDuplicateHighestRoll,
         )
       )
@@ -222,7 +222,7 @@ module battleRuntimeWeaponAttacks {
           ...stateWithActorCombatant(spent, Goblin, combatantAfterMirrorImageAttackRollHit(
             combatantForActor(spent, Fighter).activeEffects,
             combatantForActor(spent, Goblin),
-            attackerPerceivesTargetWithBlindsightOrTruesight,
+            attackerHasBlindsightOrTruesight,
             mirrorImageDuplicateHighestRoll,
           )),
           lightWeaponAttackMade: true,
@@ -349,7 +349,7 @@ module battleRuntimeWeaponAttacks {
     damageRoll: int,
     concentrationSaveSucceeded: bool,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
   ): BattleState = {
     val attacker = combatantForActor(state, Goblin)
     val defender = combatantForActor(state, Fighter)
@@ -361,7 +361,7 @@ module battleRuntimeWeaponAttacks {
       mirrorImageRedirectsAttackRollHit(
         attacker.activeEffects,
         defender.activeEffects,
-        attackerPerceivesTargetWithBlindsightOrTruesight,
+        attackerHasBlindsightOrTruesight,
         mirrorImageDuplicateHighestRoll,
       )
     )
@@ -369,7 +369,7 @@ module battleRuntimeWeaponAttacks {
         ...stateWithActorCombatant(state, Fighter, combatantAfterMirrorImageAttackRollHit(
           attacker.activeEffects,
           defender,
-          attackerPerceivesTargetWithBlindsightOrTruesight,
+          attackerHasBlindsightOrTruesight,
           mirrorImageDuplicateHighestRoll,
         )),
         actionAvailable: false,
@@ -419,7 +419,7 @@ module battleRuntimeWeaponAttacks {
     damageRoll: int,
     concentrationSaveSucceeded: bool,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
   ): BattleState = {
     val attacker = combatantForActor(state, Goblin)
     val defender = combatantForActor(state, Fighter)
@@ -432,7 +432,7 @@ module battleRuntimeWeaponAttacks {
       mirrorImageRedirectsAttackRollHit(
         attacker.activeEffects,
         defender.activeEffects,
-        attackerPerceivesTargetWithBlindsightOrTruesight,
+        attackerHasBlindsightOrTruesight,
         mirrorImageDuplicateHighestRoll,
       )
     )
@@ -441,7 +441,7 @@ module battleRuntimeWeaponAttacks {
         Fighter, combatantAfterMirrorImageAttackRollHit(
           attacker.activeEffects,
           defender,
-          attackerPerceivesTargetWithBlindsightOrTruesight,
+          attackerHasBlindsightOrTruesight,
           mirrorImageDuplicateHighestRoll,
         ),
         Goblin, attackerAfterDispatch,

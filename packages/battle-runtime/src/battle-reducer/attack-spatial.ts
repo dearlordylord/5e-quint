@@ -138,7 +138,7 @@ type AttackTargetDistanceFact = Extract<
   { readonly kind: "attackTargetDistance" }
 >;
 
-function attackTargetDistanceFact(
+export function attackTargetDistanceFact(
   facts: readonly BattleTargetSpatialFact[],
   actorId: CombatantId,
   targetId: CombatantId,

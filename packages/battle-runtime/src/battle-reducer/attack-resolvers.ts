@@ -18,6 +18,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { CombatantId } from "../identity.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 
 export type BattleAttackContinuationResolutionInput = {
   readonly state: BattleState;
@@ -26,6 +27,8 @@ export type BattleAttackContinuationResolutionInput = {
   readonly attack: BoundSupportedAttackActionOption;
   readonly fills: readonly BattleFill[];
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
+  /** The session's senses, for the rolls of the attacks that follow. */
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
   /** The pushes of the hit's order before the work this resumes. */
   readonly shovePushesBeforeDamage?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
   /**
@@ -37,7 +40,7 @@ export type BattleAttackContinuationResolutionInput = {
   readonly primaryHitAfterHordeBreaker?: BattlePrimaryHitAfterHordeBreaker;
 };
 
-export type BattleAttackResolvers = {
+export type BattleAttackResolverFunctions = {
   readonly resolveAttack: (
     input: AttackBattleResolutionInput,
   ) => BattleResolutionResult;
@@ -57,12 +60,14 @@ export type BattleAttackResolvers = {
     readonly state: BattleState;
     readonly work: BattlePrimaryAttackFollowUp;
     readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
+    readonly battleObserverSenses: BattleObserverSenses | undefined;
   }) => BattleResolutionResult;
   /** The answers to a question that work asked, resumed from its frame. */
   readonly resumePrimaryAttackFollowUp: (input: {
     readonly state: BattleState;
     readonly frame: BattlePrimaryAttackFollowUpFrame;
     readonly fills: readonly BattleFill[];
+    readonly battleObserverSenses: BattleObserverSenses | undefined;
   }) => BattleResolutionResult;
   /**
    * The answers to a question that Cleave's or Horde Breaker's attack asked,
@@ -72,10 +77,19 @@ export type BattleAttackResolvers = {
     readonly state: BattleState;
     readonly frame: BattleFollowUpAttackFrame;
     readonly fills: readonly BattleFill[];
+    readonly battleObserverSenses: BattleObserverSenses | undefined;
   }) => BattleResolutionResult;
 };
 
-export type BattleAttackRouteResolvers = BattleAttackResolvers & {
+/**
+ * The attack resolvers an interrupted procedure resumes with, and the session's
+ * senses that its later attack rolls read.
+ */
+export type BattleAttackResolvers = BattleAttackResolverFunctions & {
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+};
+
+export type BattleAttackRouteResolvers = BattleAttackResolverFunctions & {
   readonly resolveMonkFocusFlurryOfBlowsStrike: (
     input: AdmittedMonkFocusFlurryOfBlowsStrikeBattleResolutionInput,
   ) => BattleResolutionResult;
@@ -100,7 +114,7 @@ export type BattleAttackRouteResolvers = BattleAttackResolvers & {
  */
 export function resolveAttackFollowUpContinuations(
   attackResolvers: Pick<
-    BattleAttackResolvers,
+    BattleAttackResolverFunctions,
     | "resolveHuntersPreyHordeBreakerContinuation"
     | "resolveAttackHitUsesAfterDamageContinuation"
   >,

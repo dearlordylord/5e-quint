@@ -130,6 +130,7 @@ import {
   spellTargetInterdictionRequests,
   validateSpellAttackSequencePartDamageFill,
 } from "./spells-holes-fills.ts";
+import { combatantSenses } from "./observer-senses.ts";
 import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
 import type {
   SpellFillSet,
@@ -931,7 +932,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       state: attackRolledState,
       attacker: duplicateInterceptionAttacker,
       target: attackRolledState.combatants.get(target.combatantId) ?? target,
-      targetSpatialFacts: input.target.spatialFacts,
+      attackerSenses: combatantSenses(
+        attackRolledState,
+        input.actorId,
+        input.input.battleObserverSenses,
+      ),
       triggeringAttackRollHoleId: spellAttackSequencePartAttackRollHoleId(
         input.invocation,
         input.partIndex,

@@ -2,6 +2,17 @@
 
 ## 0.2.0 — unreleased
 
+- Blur and Mirror Image read the attacker's own senses. Blur's Disadvantage
+  goes when the attacker's Blindsight or Truesight reaches the caster at the
+  attack's distance, and Mirror Image doesn't affect an attacker that has
+  either sense, at any range. Opportunity Attacks and other Reaction attacks,
+  Cleave and Horde Breaker now count Blindsight and Truesight too, against
+  Blur and against Invisible creatures. Breaking: the target facts
+  `attackerPerceivesObscuredTargetWithSense` and
+  `attackerUnaffectedByDuplicateHitInterceptionWithSense` are gone, and a fill
+  that carries one is rejected. Give the combatant its sense instead: a Stat
+  Block's `senses`, or a class feature or species trait that grants it.
+
 - An Elf's chosen lineage and a Warlock's Devil's Sight reach the shared sight
   decision. A Drow's Darkvision reaches 120 feet instead of the Elf's 60, and a
   Warlock with Devil's Sight sees normally in Dim Light and Darkness of both

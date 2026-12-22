@@ -1355,8 +1355,11 @@ traits' senses, the lineage's among them, are set aside. Where two sources give
 the same sense, the longer range counts. No effect puts a combatant on the
 Ethereal Plane yet. Attack rolls keep their own contributions: Truesight within
 range takes away an Invisible creature's attack benefit against that observer, as
-See Invisibility and Blindsight already did. Mirror Image and Blur's Truesight
-still take the table's word for their answer, and the runtime doesn't apply
+See Invisibility and Blindsight already did. Blur's Disadvantage goes when the
+attacker perceives the caster with Blindsight or Truesight within range; where
+the table says the attacker can't see the target, the line is closed to
+Truesight. These rules read the attacker's own senses on every attack, Reactions
+and follow-up attacks (Cleave, Horde Breaker) included. The runtime doesn't apply
 Frightened's line-of-sight Disadvantage itself.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
@@ -1366,7 +1369,8 @@ doesn't count as a form of sight"), "Blinded",
 Sight". `character-origins.md`, "Elven Lineage": "The range of your Darkvision
 increases to 120 feet". `playing-the-game.md`, "Vision and Light": a Heavily Obscured area "is
 opaque". `spells.md`, "Conjure Woodland Beings": "a creature you can see";
-"Blur": "perceives you with Blindsight or Truesight". The runtime owns no
+"Blur": "perceives you with Blindsight or Truesight"; "Mirror Image": "has the
+Blinded condition, Blindsight, or Truesight". The runtime owns no
 positions, so range, cover and light come from the table; the rules don't say
 how a table measures them. Hide grants the Invisible condition, and Truesight
 can see Invisible creatures; the condition has no exception for the source that

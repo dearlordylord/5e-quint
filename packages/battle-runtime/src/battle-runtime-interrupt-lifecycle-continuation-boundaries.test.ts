@@ -406,7 +406,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
       objectIgnitions: [],
       droppedObjects: [],
       handledInterruptTrigger: undefined,
-      attackResolvers: ATTACK_RESOLVERS,
+      attackResolvers: { ...ATTACK_RESOLVERS, battleObserverSenses: undefined },
     });
 
     expect(result).toMatchObject({
@@ -576,7 +576,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
     } satisfies BattleAttackRouteResolvers;
     const execution = InterruptContinuationExecution.fromExecution(
       replayExecution,
-      routeResolvers,
+      { ...routeResolvers, battleObserverSenses: undefined },
     );
     for (const input of [
       { state: afterFlyEnded, frame: flyFrame, subject: flySubject },
@@ -874,7 +874,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         fills: [],
         execution: InterruptContinuationExecution.fromExecution(
           replayExecution,
-          routeResolvers,
+          { ...routeResolvers, battleObserverSenses: undefined },
         ),
       }),
     ).toMatchObject({

@@ -55,10 +55,7 @@ import type {
   CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
 import { DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY } from "../battle-state-execution.ts";
-import type {
-  BattleAttackResolvers,
-  BattleAttackRouteResolvers,
-} from "./attack-resolvers.ts";
+import type { BattleAttackResolvers } from "./attack-resolvers.ts";
 import {
   battleFillPrefixAccumulated,
   battleResubmittedFillKeepsAcceptedFill,
@@ -180,6 +177,7 @@ export function resumeInterruptedProcedure(
   }
   if (continuation.kind === "weaponMasteryCleave") {
     return attackResolvers.resolveWeaponMasteryCleaveContinuation({
+      battleObserverSenses: attackResolvers.battleObserverSenses,
       ...optionalProperty(
         "primaryHitAfterHordeBreaker",
         continuation.primaryHitAfterHordeBreaker,
@@ -201,6 +199,7 @@ export function resumeInterruptedProcedure(
   }
   if (continuation.kind === "huntersPreyHordeBreaker") {
     return attackResolvers.resolveHuntersPreyHordeBreakerContinuation({
+      battleObserverSenses: attackResolvers.battleObserverSenses,
       state,
       subject: continuation.subject,
       firstTargetId: continuation.firstTargetId,
@@ -595,12 +594,12 @@ function resumeMovementContinuation(
 export class InterruptContinuationExecution {
   private constructor(
     private readonly replayExecution: ReplayContinuationExecution,
-    private readonly attackResolvers: BattleAttackRouteResolvers,
+    private readonly attackResolvers: BattleAttackResolvers,
   ) {}
 
   static fromExecution(
     replayExecution: ReplayContinuationExecution,
-    attackResolvers: BattleAttackRouteResolvers,
+    attackResolvers: BattleAttackResolvers,
   ): InterruptContinuationExecution {
     return new InterruptContinuationExecution(replayExecution, attackResolvers);
   }
@@ -763,7 +762,10 @@ export class InterruptContinuationExecution {
     >;
     readonly fills: readonly BattleFill[];
   }): BattleResolutionResult {
-    return this.attackResolvers.resumePrimaryAttackFollowUp(input);
+    return this.attackResolvers.resumePrimaryAttackFollowUp({
+      ...input,
+      battleObserverSenses: this.attackResolvers.battleObserverSenses,
+    });
   }
 
   resumeFollowUpAttack(input: {
@@ -774,7 +776,10 @@ export class InterruptContinuationExecution {
     >;
     readonly fills: readonly BattleFill[];
   }): BattleResolutionResult {
-    return this.attackResolvers.resumeFollowUpAttack(input);
+    return this.attackResolvers.resumeFollowUpAttack({
+      ...input,
+      battleObserverSenses: this.attackResolvers.battleObserverSenses,
+    });
   }
 
   resolveAttackDamageCunningStrike(
@@ -1380,7 +1385,7 @@ function resolveAttackDamageContinuationConcentration(input: {
   readonly frame: BattleAttackDamageContinuationConcentrationFrame;
   readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];
-  readonly attackResolvers: BattleAttackRouteResolvers;
+  readonly attackResolvers: BattleAttackResolvers;
 }): BattleResolutionResult {
   const concentrationSave = attackDamageContinuationConcentrationHole(
     input.state,
@@ -1447,7 +1452,7 @@ function resolveAttackDamageContinuationRepeatSave(input: {
   readonly frame: BattleAttackDamageContinuationRepeatSaveFrame;
   readonly subject: BattleSubject;
   readonly fills: readonly BattleFill[];
-  readonly attackResolvers: BattleAttackRouteResolvers;
+  readonly attackResolvers: BattleAttackResolvers;
 }): BattleResolutionResult {
   const damageAmount = attackDamageContinuationAmount(
     input.state,

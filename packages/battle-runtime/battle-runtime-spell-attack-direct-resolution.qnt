@@ -210,18 +210,18 @@ module battleRuntimeSpellAttackDirectResolution {
   pure def fighterSpellAttackMirrorImageRedirects(
     state: BattleState,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
   ): bool =
     mirrorImageRedirectsAttackRollHit(
       state.fighter.activeEffects,
       state.goblin.activeEffects,
-      attackerPerceivesTargetWithBlindsightOrTruesight,
+      attackerHasBlindsightOrTruesight,
       mirrorImageDuplicateHighestRoll,
     )
   pure def recordFighterSpellAttackMirrorImageDuplicateHit(
     state: BattleState,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
   ): BattleState = {
     val rolled = recordFighterAttackRoll(revealFighterHidden(state))
     {
@@ -229,7 +229,7 @@ module battleRuntimeSpellAttackDirectResolution {
       goblin: combatantAfterMirrorImageAttackRollHit(
         rolled.fighter.activeEffects,
         rolled.goblin,
-        attackerPerceivesTargetWithBlindsightOrTruesight,
+        attackerHasBlindsightOrTruesight,
         mirrorImageDuplicateHighestRoll,
       ),
       actionAvailable: false,
@@ -273,7 +273,7 @@ module battleRuntimeSpellAttackDirectResolution {
     damageRoll: int,
     concentrationSaveSucceeded: bool,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
   ): BattleState =
     resolveRayOfFrostWithDamageRollAndMirrorImageDuplicateRoll(
       state,
@@ -282,7 +282,7 @@ module battleRuntimeSpellAttackDirectResolution {
       fighterSpellAttackDamageRoll(damageRoll),
       concentrationSaveSucceeded,
       mirrorImageDuplicateHighestRoll,
-      attackerPerceivesTargetWithBlindsightOrTruesight,
+      attackerHasBlindsightOrTruesight,
       DirectSpellAttackShieldOfferPending,
     )
   pure def resolveRayOfFrostWithDamageRoll(
@@ -309,7 +309,7 @@ module battleRuntimeSpellAttackDirectResolution {
     damageRoll: FighterSpellAttackDamageRoll,
     concentrationSaveSucceeded: bool,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
     shieldOfferBoundary: DirectSpellAttackShieldOfferBoundary,
   ): BattleState =
     if (not(fighterCanResolveRayOfFrost(state)))
@@ -318,8 +318,8 @@ module battleRuntimeSpellAttackDirectResolution {
       val rolled = recordFighterAttackRoll(revealFighterHidden(state))
       { ...rolled, actionAvailable: false }
     }
-    else if (fighterSpellAttackMirrorImageRedirects(state, mirrorImageDuplicateHighestRoll, attackerPerceivesTargetWithBlindsightOrTruesight))
-      recordFighterSpellAttackMirrorImageDuplicateHit(state, mirrorImageDuplicateHighestRoll, attackerPerceivesTargetWithBlindsightOrTruesight)
+    else if (fighterSpellAttackMirrorImageRedirects(state, mirrorImageDuplicateHighestRoll, attackerHasBlindsightOrTruesight))
+      recordFighterSpellAttackMirrorImageDuplicateHit(state, mirrorImageDuplicateHighestRoll, attackerHasBlindsightOrTruesight)
     else if (shieldOfferBoundary == DirectSpellAttackShieldOfferPending and
              not(state.goblin.activeEffects.contains(ShieldArmorClassBonus)) and
              shieldReactionWindowCanOpen(state, ShieldResumesRayOfFrost)) {
@@ -356,7 +356,7 @@ module battleRuntimeSpellAttackDirectResolution {
     damageRoll: int,
     concentrationSaveSucceeded: bool,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
     shieldOfferBoundary: DirectSpellAttackShieldOfferBoundary,
   ): BattleState =
     if (not(state.actionAvailable) or currentActor(state) != Fighter or state.fighter.unconscious or state.fighter.incapacitated or fighterHasRage(state))
@@ -365,8 +365,8 @@ module battleRuntimeSpellAttackDirectResolution {
       val rolled = recordFighterAttackRoll(revealFighterHidden(state))
       { ...rolled, actionAvailable: false }
     }
-    else if (fighterSpellAttackMirrorImageRedirects(state, mirrorImageDuplicateHighestRoll, attackerPerceivesTargetWithBlindsightOrTruesight))
-      recordFighterSpellAttackMirrorImageDuplicateHit(state, mirrorImageDuplicateHighestRoll, attackerPerceivesTargetWithBlindsightOrTruesight)
+    else if (fighterSpellAttackMirrorImageRedirects(state, mirrorImageDuplicateHighestRoll, attackerHasBlindsightOrTruesight))
+      recordFighterSpellAttackMirrorImageDuplicateHit(state, mirrorImageDuplicateHighestRoll, attackerHasBlindsightOrTruesight)
     else if (shieldOfferBoundary == DirectSpellAttackShieldOfferPending and
              not(state.goblin.activeEffects.contains(ShieldArmorClassBonus)) and
              shieldReactionWindowCanOpen(state, ShieldResumesPoisonSpray)) {
@@ -403,7 +403,7 @@ module battleRuntimeSpellAttackDirectResolution {
     damageRoll: int,
     concentrationSaveSucceeded: bool,
     mirrorImageDuplicateHighestRoll: int,
-    attackerPerceivesTargetWithBlindsightOrTruesight: bool,
+    attackerHasBlindsightOrTruesight: bool,
     shieldOfferBoundary: DirectSpellAttackShieldOfferBoundary,
   ): BattleState =
     if (not(state.actionAvailable) or currentActor(state) != Fighter or state.fighter.unconscious or state.fighter.incapacitated or fighterHasRage(state))
@@ -412,8 +412,8 @@ module battleRuntimeSpellAttackDirectResolution {
       val rolled = recordFighterAttackRoll(revealFighterHidden(state))
       { ...rolled, actionAvailable: false }
     }
-    else if (fighterSpellAttackMirrorImageRedirects(state, mirrorImageDuplicateHighestRoll, attackerPerceivesTargetWithBlindsightOrTruesight))
-      recordFighterSpellAttackMirrorImageDuplicateHit(state, mirrorImageDuplicateHighestRoll, attackerPerceivesTargetWithBlindsightOrTruesight)
+    else if (fighterSpellAttackMirrorImageRedirects(state, mirrorImageDuplicateHighestRoll, attackerHasBlindsightOrTruesight))
+      recordFighterSpellAttackMirrorImageDuplicateHit(state, mirrorImageDuplicateHighestRoll, attackerHasBlindsightOrTruesight)
     else if (shieldOfferBoundary == DirectSpellAttackShieldOfferPending and
              not(state.goblin.activeEffects.contains(ShieldArmorClassBonus)) and
              shieldReactionWindowCanOpen(state, ShieldResumesChillTouch)) {

@@ -89,6 +89,7 @@ import {
 } from "./attack-roll-after-roll-decisions.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
+import { combatantSenses } from "./observer-senses.ts";
 import { duplicateHitInterceptionCheck } from "./duplicate-hit-interception.ts";
 import { invalidResult } from "./result-helpers.ts";
 import {
@@ -809,7 +810,11 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
           state: attackRolledState,
           attacker: duplicateInterceptionAttacker,
           target,
-          targetSpatialFacts: input.fillSet.targetSpatialFacts,
+          attackerSenses: combatantSenses(
+            attackRolledState,
+            input.actorId,
+            input.input.battleObserverSenses,
+          ),
           triggeringAttackRollHoleId: ATTACK_ROLL_HOLE_ID,
           fill: input.fillSet.duplicateHitInterceptionRoll,
         })

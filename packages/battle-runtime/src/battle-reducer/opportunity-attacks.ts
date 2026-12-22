@@ -435,6 +435,7 @@ function prepareReactionAttackRoll(
     input.targetSpatialFacts,
     input.enemyProximity,
     input.input.subject.command === "opportunityAttack",
+    input.input.battleObserverSenses,
   );
   if (typeof requiredRollMode === "object")
     return {

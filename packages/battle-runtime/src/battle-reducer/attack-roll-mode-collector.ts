@@ -613,12 +613,9 @@ function activeEffectSources(facts: CollectorFacts): D20TestRollModeSources {
     facts.target.kind === "creature" ? facts.target.creature : undefined;
   const effectContext = {
     attack: facts.attack,
-    targetSpatialFacts: facts.targetSpatialFacts,
     ...optionalProperty("attackerCanSeeTarget", attackerCanSeeTarget(facts)),
-    ...optionalProperty(
-      "attackerSeesWithBlindsight",
-      facts.attackerSeesWithBlindsight,
-    ),
+    attackerPerceivesWithBlindsightOrTruesight:
+      attackerPerceivesWithBlindsightOrTruesight(facts),
   };
   return {
     advantage: activeEffectGrantsAttackRollMode(
@@ -636,6 +633,21 @@ function activeEffectSources(facts: CollectorFacts): D20TestRollModeSources {
       effectContext,
     ),
   };
+}
+
+/**
+ * SRD Blur: an attacker is immune "if it perceives you with Blindsight or
+ * Truesight". Truesight needs an open line, which the table denies by saying
+ * that the attacker can't see the target.
+ */
+function attackerPerceivesWithBlindsightOrTruesight(
+  facts: CollectorFacts,
+): boolean {
+  return (
+    facts.attackerSeesWithBlindsight === true ||
+    (facts.attackerSeesInvisibleWithTruesight === true &&
+      !attackerCannotSeeTarget(facts))
+  );
 }
 
 function attackerCanSeeTarget(facts: CollectorFacts): boolean | undefined {
@@ -834,8 +846,7 @@ export function activeEffectGrantsAttackRollMode(
   context: {
     readonly attack?: SupportedAttackActionOption | undefined;
     readonly attackerCanSeeTarget?: boolean;
-    readonly attackerSeesWithBlindsight?: true;
-    readonly targetSpatialFacts?: readonly BattleTargetSpatialFact[];
+    readonly attackerPerceivesWithBlindsightOrTruesight?: boolean;
   } = {},
 ): boolean {
   const attackerCreatureType =
@@ -870,30 +881,8 @@ export function activeEffectGrantsAttackRollMode(
           )) ||
         (effect.kind === "perceptionGatedAttackRollDefense" &&
           mode === "disadvantage" &&
-          attacker !== undefined &&
-          target !== undefined &&
-          !attackerPerceivesPerceptionGatedAttackRollDefenseTargetWithBypassSense(
-            context.targetSpatialFacts ?? [],
-            attacker.combatantId,
-            target.combatantId,
-            context.attackerSeesWithBlindsight,
-          )),
+          context.attackerPerceivesWithBlindsightOrTruesight !== true),
     ) === true
-  );
-}
-
-function attackerPerceivesPerceptionGatedAttackRollDefenseTargetWithBypassSense(
-  facts: readonly BattleTargetSpatialFact[],
-  attackerId: CombatantId,
-  targetId: CombatantId,
-  attackerSeesWithBlindsight: true | undefined,
-): boolean {
-  if (attackerSeesWithBlindsight === true) return true;
-  return facts.some(
-    (fact) =>
-      fact.kind === "attackerPerceivesObscuredTargetWithSense" &&
-      fact.attackerId === attackerId &&
-      fact.targetId === targetId,
   );
 }
 

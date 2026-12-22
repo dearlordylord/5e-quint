@@ -466,12 +466,10 @@ import {
   BATTLE_GRAPPLE_ENDING_CAUSES,
   BATTLE_GRAPPLE_HOLD_REJECTIONS,
   BATTLE_INITIAL_GRAPPLE_REJECTIONS,
-  type PerceptionGatedAttackRollDefenseBypassSense,
   CRITICAL_HIT_THRESHOLDS,
   type CREATURE_REVEAL_EMISSION_FACTS,
   DIRECT_CONDITION_REMOVAL_CONDITIONS,
   type DuplicateHitInterceptionDuplicateCount as DuplicateHitInterceptionCount,
-  type DuplicateHitInterceptionUnaffectedSense as DuplicateHitInterceptionUnaffectedSense,
   OPEN_HAND_TECHNIQUE_DECISION_CHOICES,
   type SelfTransformationModeKind,
   TEMPORARY_ABILITY_CHECK_ROLL_MODE_MAX_ACTIVE_EFFECTS as TEMPORARY_ABILITY_CHECK_ROLL_MODE_MAX_ACTIVE_EFFECTS,
@@ -2275,18 +2273,6 @@ export type BattleTargetSpatialFact =
       readonly kind: "attackTargetCannotSeeAttacker";
       readonly attackerId: CombatantId;
       readonly targetId: CombatantId;
-    }
-  | {
-      readonly kind: "attackerPerceivesObscuredTargetWithSense";
-      readonly attackerId: CombatantId;
-      readonly targetId: CombatantId;
-      readonly sense: PerceptionGatedAttackRollDefenseBypassSense;
-    }
-  | {
-      readonly kind: "attackerUnaffectedByDuplicateHitInterceptionWithSense";
-      readonly attackerId: CombatantId;
-      readonly targetId: CombatantId;
-      readonly sense: DuplicateHitInterceptionUnaffectedSense;
     }
   | {
       readonly kind: "spellTarget";
@@ -5760,8 +5746,6 @@ export const RANGED_SPELL_ATTACK_TARGET_SPATIAL_FACT_KINDS = [
   "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
   "attackAttackerCannotSeeTarget",
   "attackTargetCannotSeeAttacker",
-  "attackerPerceivesObscuredTargetWithSense",
-  "attackerUnaffectedByDuplicateHitInterceptionWithSense",
 ] as const satisfies readonly BattleTargetSpatialFact["kind"][];
 
 export type BattleSpellTargetSpatialFactRequest = {
