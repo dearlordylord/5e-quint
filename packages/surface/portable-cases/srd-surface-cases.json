@@ -34976,6 +34976,90 @@
             "rulesExcerpt": "## Spell Descriptions\n#### Charm Person\n\n_Level 1 Enchantment (Bard, Druid, Sorcerer, Warlock, Wizard)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V, S\n**Duration:** 1 hour\n\nOne Humanoid you can see within range makes a Wisdom saving throw. It does so with Advantage if you or your allies are fighting it. On a failed save, the target has the Charmed condition until the spell ends or until you or your allies damage it. The Charmed creature is Friendly to you. When the spell ends, the target knows it was Charmed by you.\n\n_Using a Higher-Level Spell Slot._ You can target one additional creature for each spell slot level above 1."
           },
           {
+            "id": "dominate_beast",
+            "name": "Dominate Beast",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "enchantment",
+              "range": {
+                "kind": "point",
+                "feet": 60
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": false
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1,
+                  "upcastTiers": [
+                    {
+                      "atSlot": 5,
+                      "amount": 10
+                    },
+                    {
+                      "atSlot": 6,
+                      "amount": 60
+                    },
+                    {
+                      "atSlot": 7,
+                      "amount": 480
+                    }
+                  ]
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "save_gate",
+                  "attachment": {
+                    "kind": "hole",
+                    "holeId": "dominate_beast_target",
+                    "value": {
+                      "kind": "target",
+                      "selection": {
+                        "mode": "one",
+                        "typeFilter": [
+                          "beast"
+                        ]
+                      }
+                    },
+                    "label": "target"
+                  },
+                  "ability": "wis",
+                  "dc": {
+                    "kind": "caster_spell_save_dc"
+                  },
+                  "onFail": {
+                    "kind": "apply_condition",
+                    "condition": "charmed"
+                  },
+                  "onSuccess": {
+                    "kind": "none"
+                  },
+                  "repeatSaves": [
+                    {
+                      "cadence": "on_target_takes_damage",
+                      "onSuccess": "ends_on_target"
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Dominate Beast"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Dominate Beast\n\n_Level 4 Enchantment (Druid, Ranger, Sorcerer)_\n\n**Casting Time:** Action\n**Range:** 60 feet\n**Components:** V, S\n**Duration:** Concentration, up to 1 minute\n\nOne Beast you can see within range must succeed on a Wisdom saving throw or have the Charmed condition for the duration. The target has Advantage on the save if you or your allies are fighting it. Whenever the target takes damage, it repeats the save, ending the spell on itself on a success.\n\nYou have a telepathic link with the Charmed target while the two of you are on the same plane of existence. On your turn, you can use this link to issue commands to the target (no action required), such as \"Attack that creature,\" \"Move over there,\" or \"Fetch that object.\" The target does its best to obey on its turn. If it completes an order and doesn't receive further direction from you, it acts and moves as it likes, focusing on protecting itself.\n\nYou can command the target to take a Reaction but must take your own Reaction to do so.\n\n_Using a Higher-Level Spell Slot._ Your Concentration can last longer with a spell slot of level 5 (up to 10 minutes), 6 (up to 1 hour), or 7+ (up to 8 hours)."
+          },
+          {
             "id": "hellish_rebuke",
             "name": "Hellish Rebuke",
             "kind": "spell",

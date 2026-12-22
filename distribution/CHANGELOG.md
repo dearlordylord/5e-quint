@@ -2,6 +2,17 @@
 
 ## 0.2.0 — unreleased
 
+- Dominate Beast joins the SRD unit catalog and runs in battle, through
+  `saveGatedCondition`: one Beast within 60 feet is Charmed while the caster
+  concentrates, up to 1 minute, or 10 minutes, 1 hour or 8 hours with a level
+  5, 6 or 7+ slot. Its condition effect ends by the new `damageSave`: each
+  time the Beast takes damage it repeats the save, without Hideous Laughter's
+  Advantage, in the same `saveGatedConditionRepeatSave` hole, and a success
+  ends the spell. The table plays the Beast as the caster commands; the
+  Reaction the caster takes to command a Reaction isn't tracked.
+- A spell invocation's `spellRuleFacts.duration` is the duration at the slot
+  it is cast with, not the base duration and its upcast tiers.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental

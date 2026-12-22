@@ -207,6 +207,12 @@ export type SpellConditionCountedRepeatSave = {
   readonly savingThrowDisadvantageAbilities: readonly [Ability, ...Ability[]];
 };
 
+/** The save a target repeats each time it takes damage. */
+export type SpellConditionDamageRepeatSave = {
+  readonly kind: "onDamage";
+  readonly save: SpellConditionRepeatSave;
+};
+
 export type SpellFailedSaveConditionEffectBase = {
   readonly expiresAt: SpellFailedSaveConditionExpiration;
 };
@@ -217,11 +223,12 @@ export type SpellFailedSaveConditionNoRepeatLifecycle = {
   readonly repeatSave: null;
 };
 
-export type SpellFailedSaveConditionEndTurnSaveLifecycle = {
+export type SpellFailedSaveConditionRepeatSaveLifecycle = {
   readonly escape: null;
   readonly turnStartDamage: null;
   readonly repeatSave:
     | SpellConditionRepeatSave
+    | SpellConditionDamageRepeatSave
     | SpellConditionCountedRepeatSave;
 };
 
@@ -229,7 +236,7 @@ export type SpellFailedSaveFixedConditionEffect =
   SpellFailedSaveConditionEffectBase &
     (
       | SpellFailedSaveConditionNoRepeatLifecycle
-      | SpellFailedSaveConditionEndTurnSaveLifecycle
+      | SpellFailedSaveConditionRepeatSaveLifecycle
     ) & {
       readonly kind: "fixed";
       readonly condition: Condition;
@@ -239,7 +246,7 @@ export type SpellFailedSaveConditionChoiceEffect =
   SpellFailedSaveConditionEffectBase &
     (
       | SpellFailedSaveConditionNoRepeatLifecycle
-      | SpellFailedSaveConditionEndTurnSaveLifecycle
+      | SpellFailedSaveConditionRepeatSaveLifecycle
     ) & {
       readonly kind: "choice";
       readonly choices: readonly [Condition, ...Condition[]];

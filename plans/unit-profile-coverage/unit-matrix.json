@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 577,
-      "numerator": 437,
-      "percent": "75.7%"
+      "numerator": 438,
+      "percent": "75.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 524,
-      "percent": "78.8%"
+      "numerator": 525,
+      "percent": "78.9%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 525
+      "value": 526
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 274,
@@ -143,28 +143,28 @@
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 525,
-      "numerator": 525,
+      "denominator": 526,
+      "numerator": 526,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 203,
-      "numerator": 192,
+      "denominator": 204,
+      "numerator": 193,
       "percent": "94.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 249,
-      "numerator": 224,
+      "denominator": 250,
+      "numerator": 225,
       "percent": "90%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 249,
-      "numerator": 247,
+      "denominator": 250,
+      "numerator": 248,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "91.8%"
     },
     "supportedProfileCoverage": {
-      "denominator": 438,
+      "denominator": 439,
       "numerator": 274,
-      "percent": "62.6%"
+      "percent": "62.4%"
     }
   },
   "profiles": [
@@ -9513,18 +9513,45 @@
           "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-domination",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-domination.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/staged-condition-repeat-save.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits a save-gated condition spell by shape: one target of one creature type, Concentration with upcast duration tiers, a failed save that gives Charmed, and one repeat save, each time the target takes damage, that ends the spell on a success. Whether the caster or its allies are fighting the target is a table fact. What the caster commands, and the Reaction it takes to command a Reaction, stay with the table.",
+      "taskRefs": [
+        "SPELLS-L4-DOMINATE-BEAST-QNT",
+        "SPELLS-L4-DOMINATE-BEAST"
+      ],
+      "title": "Spell invocation's failed save gives one creature the Charmed condition for the caster's Concentration, and the creature repeats the save each time it takes damage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-domination-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dominate-beast.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 249,
-        "numerator": 224,
+        "denominator": 250,
+        "numerator": 225,
         "percent": "90%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 249,
-        "numerator": 247,
+        "denominator": 250,
+        "numerator": 248,
         "percent": "99.2%"
       }
     },
@@ -13878,6 +13905,22 @@
         "profileKind": "resource",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.DOMINATION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's failed save charms one creature while the caster concentrates, for longer with a higher slot, and each time the creature takes damage it saves again to end the spell"
+          }
+        ],
+        "profileId": "spell.invocation-domination",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-domination.qnt"
         ]
       }
     ],
@@ -27121,6 +27164,22 @@
         "unit-feature.spell-slot-feature-use-exchange"
       ],
       "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model charms the target on a failed save, gives only the save against the cast Advantage, asks for a save on any damage above 0 that ends the spell on a success, scales the duration with the slot, and ends the spell with its time or with Concentration.",
+      "profileIds": [
+        "spell.invocation-domination"
+      ],
+      "taskId": "SPELLS-L4-DOMINATE-BEAST-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Dominate Beast from its Surface record, offer one Beast at levels 4 and 7 with Advantage on the save while it is fought, charm it for the duration of slots 4, 5, 6, 7 and 9, leave the caster not concentrating on a success, and, when a weapon hits the beast, ask for its save, keep the charm on a failure, end it and the Concentration on a success, and carry Heightened Spell's Disadvantage to it.",
+      "profileIds": [
+        "spell.invocation-domination"
+      ],
+      "taskId": "SPELLS-L4-DOMINATE-BEAST"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -27167,12 +27226,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 235,
-        "installedUnitDenominator": 235,
+        "executableUnitDenominator": 236,
+        "installedUnitDenominator": 236,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 218,
-        "profileSubsetSupportedUnits": 57,
+        "profileFactDenominator": 219,
+        "profileSubsetSupportedUnits": 58,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 151,
         "selectedIdentityReplayGapUnits": 1,
@@ -60044,6 +60103,89 @@
         "status": "installed"
       },
       "claim": {
+        "battleReadinessClosure": {
+          "kind": "companion-control-boundary",
+          "owner": "table and controller of the dominated creature",
+          "reason": "The runtime owns cast admission, the Charmed condition, its duration and the saves. Who plays the dominated creature's turn, and what the caster orders it to do, is the table's."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future commanded-Reaction owner",
+              "reason": "The runtime doesn't know whether the target's Reaction was commanded, so it doesn't spend the caster's. The table can keep the caster from taking another."
+            },
+            "mechanic": "The caster takes its own Reaction to command the target to take a Reaction"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-domination"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Dominate Beast admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Dominate Beast Unit on one Beast within 60 feet",
+          "Wisdom save against the cast, with Advantage when the table reports the target hostile to the caster",
+          "a failed save gives the target the Charmed condition while the caster concentrates: up to 1 minute, 10 minutes with a level 5 slot, 1 hour with a level 6 slot, or 8 hours with a level 7 or higher slot",
+          "each time the target takes damage it repeats the save, ending the spell and the caster's Concentration on a success"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dominate-beast.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-DOMINATE-BEAST"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-domination",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-domination.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
+            "packages/battle-runtime/src/battle-reducer/staged-condition-repeat-save.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits a save-gated condition spell by shape: one target of one creature type, Concentration with upcast duration tiers, a failed save that gives Charmed, and one repeat save, each time the target takes damage, that ends the spell on a success. Whether the caster or its allies are fighting the target is a table fact. What the caster commands, and the Reaction it takes to command a Reaction, stay with the table.",
+          "taskRefs": [
+            "SPELLS-L4-DOMINATE-BEAST-QNT",
+            "SPELLS-L4-DOMINATE-BEAST"
+          ],
+          "title": "Spell invocation's failed save gives one creature the Charmed condition for the caster's Concentration, and the creature repeats the save each time it takes damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-domination-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-dominate-beast.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/dominate_beast.json",
+      "unitId": "dominate_beast"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "profileIds": [
           "spell.reaction-hellish-rebuke",
           "spell.invocation-damage-save-or-attack"
@@ -62919,34 +63061,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/disintegrate.json",
       "unitId": "disintegrate"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future dominated-creature control Spell Effect plus same-plane and Reaction-command owners",
-          "reason": "A future owner must carry Beast target admission, Wisdom save roll mode, Charmed condition, damage-triggered repeat saves, Concentration duration scaling by slot, telepathic command link, no-action caster commands, target turn obedience/default behavior, and caster-Reaction-for-target-Reaction command. Creature type, plane, command interpretation, turn protocol, and Reaction resources must remain with their existing owners."
-        },
-        "reason": "Dominate Beast is an SRD level-4 Spell Definition whose local SRD text applies Charmed to a Beast after a Wisdom save, grants save Advantage if fighting, repeats saves on damage, creates a same-plane telepathic command link, controls target turns, and can spend the caster's Reaction to command the target's Reaction. No promoted profile is claimed until a dominated-creature control owner exists.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/dominate_beast.json",
-      "unitId": "dominate_beast"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

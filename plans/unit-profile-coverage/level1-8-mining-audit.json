@@ -17,8 +17,8 @@
       "spell-level-4": 81
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 16,
-      "catalog-only/dead-for-now": 52,
+      "catalog-installed-owner-evidence-present": 17,
+      "catalog-only/dead-for-now": 51,
       "missing-authored-runtime-closed": 8
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
@@ -32,14 +32,14 @@
       "spell-level": 561
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 552,
-      "accepted-no-battle-effect": 370,
+      "accepted": 554,
+      "accepted-no-battle-effect": 368,
       "owner-evidence-required": 2,
       "partial-battle-runtime": 3
     },
     "rowsByCatalogAdmission": {
-      "installed": 843,
-      "not-installed": 84
+      "installed": 845,
+      "not-installed": 82
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 184,
@@ -53,9 +53,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 556,
+      "catalog-installed-owner-evidence-present": 558,
       "catalog-installed-owner-evidence-required": 2,
-      "catalog-only/dead-for-now": 262,
+      "catalog-only/dead-for-now": 260,
       "missing-authored-runtime-closed": 11,
       "non-runtime": 96
     },
@@ -90,9 +90,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 64,
+      "profile-subset-supported": 66,
       "supported-profile": 363,
-      "unsupported-profile": 489
+      "unsupported-profile": 487
     }
   },
   "rows": [
@@ -43605,22 +43605,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future dominated-creature control Spell Effect plus same-plane and Reaction-command owners",
-          "reason": "A future owner must carry Beast target admission, Wisdom save roll mode, Charmed condition, damage-triggered repeat saves, Concentration duration scaling by slot, telepathic command link, no-action caster commands, target turn obedience/default behavior, and caster-Reaction-for-target-Reaction command. Creature type, plane, command interpretation, turn protocol, and Reaction resources must remain with their existing owners.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future commanded-Reaction owner",
+          "reason": "The runtime doesn't know whether the target's Reaction was commanded, so it doesn't spend the caster's. The table can keep the caster from taking another.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "dominate_beast"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -44481,22 +44481,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future dominated-creature control Spell Effect plus same-plane and Reaction-command owners",
-          "reason": "A future owner must carry Beast target admission, Wisdom save roll mode, Charmed condition, damage-triggered repeat saves, Concentration duration scaling by slot, telepathic command link, no-action caster commands, target turn obedience/default behavior, and caster-Reaction-for-target-Reaction command. Creature type, plane, command interpretation, turn protocol, and Reaction resources must remain with their existing owners.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future commanded-Reaction owner",
+          "reason": "The runtime doesn't know whether the target's Reaction was commanded, so it doesn't spend the caster's. The table can keep the caster from taking another.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "dominate_beast"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -50402,22 +50402,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future dominated-creature control Spell Effect plus same-plane and Reaction-command owners",
-          "reason": "A future owner must carry Beast target admission, Wisdom save roll mode, Charmed condition, damage-triggered repeat saves, Concentration duration scaling by slot, telepathic command link, no-action caster commands, target turn obedience/default behavior, and caster-Reaction-for-target-Reaction command. Creature type, plane, command interpretation, turn protocol, and Reaction resources must remain with their existing owners.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future commanded-Reaction owner",
+          "reason": "The runtime doesn't know whether the target's Reaction was commanded, so it doesn't spend the caster's. The table can keep the caster from taking another.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "dominate_beast"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

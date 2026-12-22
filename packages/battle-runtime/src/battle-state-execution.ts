@@ -30,7 +30,7 @@ import type {
   SpellComponent,
   SpellFailedSaveConditionEffect,
   SpellFailedSaveConditionEffectBase,
-  SpellFailedSaveConditionEndTurnSaveLifecycle,
+  SpellFailedSaveConditionRepeatSaveLifecycle,
   SpellFailedSaveConditionNoRepeatLifecycle,
   SpellFailedSavePostDamageRider,
   SpellHostedWeaponAttackBonusDamageApplicability,
@@ -69,7 +69,7 @@ export type {
   SpellFailedSaveConditionChoiceEffect,
   SpellFailedSaveConditionEffect,
   SpellFailedSaveConditionEffectBase,
-  SpellFailedSaveConditionEndTurnSaveLifecycle,
+  SpellFailedSaveConditionRepeatSaveLifecycle,
   SpellFailedSaveConditionExpiration,
   SpellFailedSaveConditionNoRepeatLifecycle,
   SpellFailedSaveFixedConditionEffect,
@@ -3096,7 +3096,7 @@ export type SpellSelectedFailedSaveConditionEffect =
   SpellFailedSaveConditionEffectBase &
     (
       | SpellFailedSaveConditionNoRepeatLifecycle
-      | SpellFailedSaveConditionEndTurnSaveLifecycle
+      | SpellFailedSaveConditionRepeatSaveLifecycle
     ) & {
       readonly condition: Condition;
     };

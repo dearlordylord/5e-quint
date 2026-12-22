@@ -472,6 +472,15 @@ export type ConditionEffectEndTurnSaveEnd = {
   readonly damageSave: null | { readonly rollMode: "advantage" };
 };
 /**
+ * A condition effect the creature saves against each time it takes damage,
+ * ending it on a success.
+ */
+export type ConditionEffectDamageSaveEnd = {
+  readonly kind: "damageSave";
+  readonly save: SpellConditionRepeatSave;
+  readonly heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider;
+};
+/**
  * A condition effect whose end-of-turn saves are counted: enough successes
  * end it, and enough failures lock it in for its duration.
  */
@@ -495,6 +504,7 @@ export type ConditionEffectEnd =
   | ConditionEffectTargetActionEnd
   | ConditionEffectRepeatSaveEnd
   | ConditionEffectEndTurnSaveEnd
+  | ConditionEffectDamageSaveEnd
   | ConditionEffectCountedEndTurnSaveEnd;
 
 type ConditionActiveEffectFields = BattleActiveEffectSource &
@@ -531,6 +541,7 @@ export type ConditionActiveEffect = ConditionActiveEffectFields &
           | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
           | ConditionEffectShakeEnd
           | ConditionEffectEndTurnSaveEnd
+          | ConditionEffectDamageSaveEnd
           | ConditionEffectCountedEndTurnSaveEnd;
         readonly expiresAt: BattleActiveEffectExpiration;
       }

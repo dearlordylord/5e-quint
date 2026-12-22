@@ -163,6 +163,7 @@ describe("save-gate static profile admission", () => {
   test.each([
     ["animal_friendship", "charmed", ["beast"]],
     ["charm_person", "charmed", ["humanoid"]],
+    ["dominate_beast", "charmed", ["beast"]],
     ["hold_person", "paralyzed", ["humanoid"]],
     ["hold_monster", "paralyzed", null],
     ["blindness_deafness", "choice", null],
@@ -208,6 +209,106 @@ describe("save-gate static profile admission", () => {
       ],
       unowned: [],
     });
+  });
+
+  test("Dominate Beast consumes its duration tiers and its damage-triggered save", () => {
+    const result = saveGatedConditionProfile.admitMechanics(
+      mechanicsSource("dominate_beast"),
+    );
+
+    expect(result.tag).toBe("supported");
+    if (result.tag !== "supported") return;
+    expect(result.admitted.evidence).toEqual({
+      consumed: [
+        ...commonHeaderPaths,
+        spellDurationValuePath(),
+        spellDurationExtensionPath(PositiveInteger(1)),
+        spellDurationExtensionPath(PositiveInteger(2)),
+        spellDurationExtensionPath(PositiveInteger(3)),
+        spellActivationPhasePath(PositiveInteger(1)),
+        spellActivationAttachmentPath(PositiveInteger(1)),
+        spellActivationEffectPath(PositiveInteger(1), PositiveInteger(1)),
+        spellActivationRepeatPath(PositiveInteger(1), PositiveInteger(1)),
+      ],
+      unowned: [],
+    });
+  });
+
+  const minute = { unit: "minute", amount: 1 };
+  const concentration = { kind: "concentration", upTo: minute };
+  const onDamage = {
+    cadence: "on_target_takes_damage",
+    onSuccess: "ends_on_target",
+  };
+  test.each([
+    {
+      name: "no duration tiers",
+      mechanics: { duration: concentration },
+      phase: {},
+      failed: [["duration", spellDurationValuePath()]],
+    },
+    {
+      name: "other duration tiers",
+      mechanics: {
+        duration: {
+          ...concentration,
+          upTo: { ...minute, upcastTiers: [{ atSlot: 5, amount: 20 }] },
+        },
+      },
+      phase: {},
+      failed: [
+        ["durationExtension", spellDurationExtensionPath(PositiveInteger(1))],
+      ],
+    },
+    {
+      name: "a save at the end of the target's turn",
+      mechanics: {},
+      phase: {
+        repeatSaves: [{ ...onDamage, cadence: "end_of_target_turn" }],
+      },
+      failed: [
+        [
+          "repeatSave",
+          spellActivationRepeatPath(PositiveInteger(1), PositiveInteger(1)),
+        ],
+      ],
+    },
+    {
+      name: "Advantage on the save",
+      mechanics: {},
+      phase: { repeatSaves: [{ ...onDamage, rollMode: "advantage" }] },
+      failed: [
+        [
+          "repeatSave",
+          spellActivationRepeatPath(PositiveInteger(1), PositiveInteger(1)),
+        ],
+      ],
+    },
+  ])("rejects a Dominate Beast with $name", ({ mechanics, phase, failed }) => {
+    const spell = spellRecord("dominate_beast");
+    if (spell.mechanics.family !== "activation") {
+      throw new Error("Expected Dominate Beast activation mechanics.");
+    }
+    const changed = decodeSpellRecordForTest({
+      ...spell,
+      mechanics: {
+        ...spell.mechanics,
+        ...mechanics,
+        phases: [{ ...spell.mechanics.phases[0], ...phase }],
+      },
+    });
+    const result = saveGatedConditionMechanicsFacts({
+      mechanics: changed.mechanics,
+    });
+
+    expect(result.tag).toBe("unsupported");
+    if (result.tag !== "unsupported") return;
+    expect(
+      result.issues.map(({ failedFact, mechanicsPath }) => [
+        failedFact,
+        mechanicsPath,
+      ]),
+    ).toEqual(failed);
   });
 
   test("condition does not claim sibling damage, immunity, or repeat roots", () => {

@@ -10,12 +10,14 @@ import {
   AbilityModifier,
   AttackBonus,
   DifficultyClass,
+  type SpellSlotLevel,
 } from "@dnd/shared/types";
 import type {
   Duration,
   Range,
   SpellLevel,
   SpellSchool,
+  TimeSpanDurationValue,
 } from "@dnd/surface/surface/types";
 import type { ClassName } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
@@ -61,6 +63,37 @@ export type SpellDefinitionRuleFacts = {
     readonly baseLevel: number;
   } | null;
 };
+
+/** The time span of the highest upcast tier the slot reaches, or its base. */
+function timeSpanAtSlotLevel(
+  { unit, amount, upcastTiers }: TimeSpanDurationValue,
+  slotLevel: SpellSlotLevel,
+): TimeSpanDurationValue {
+  return {
+    unit,
+    amount: (upcastTiers ?? []).reduce(
+      (reached, tier) => (tier.atSlot <= slotLevel ? tier.amount : reached),
+      amount,
+    ),
+  };
+}
+
+/** The rule facts of a casting at this level, whose duration it settles. */
+export function spellDefinitionRuleFactsAtSlotLevel(
+  facts: SpellDefinitionRuleFacts,
+  slotLevel: SpellSlotLevel,
+): SpellDefinitionRuleFacts {
+  const { duration } = facts;
+  if (duration.kind === "concentration") {
+    const upTo = timeSpanAtSlotLevel(duration.upTo, slotLevel);
+    return { ...facts, duration: { ...duration, upTo } };
+  }
+  if (duration.kind === "timed") {
+    const value = timeSpanAtSlotLevel(duration.value, slotLevel);
+    return { ...facts, duration: { ...duration, value } };
+  }
+  return facts;
+}
 
 /** Static Definition facts plus the cast's dynamic caster/access source. */
 export type SpellRuleExecutionFacts = SpellDefinitionRuleFacts & {
