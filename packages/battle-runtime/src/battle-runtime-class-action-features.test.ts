@@ -4,7 +4,12 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bonus-action-healing-movement-rider
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection FACTORY-549 fighter_tactical_shift
-import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
+import {
+  expectRouteKeepsFromFrightenedSource,
+  frightenedState,
+  NEEDS_APPROACH_FACTS,
+  withSourceOutOfSight,
+} from "./frightened.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
@@ -5003,6 +5008,35 @@ describe("battle runtime: class action features", () => {
       moverId: fighterId,
       sourceId: goblinId,
     });
+    const awayFromGoblin = {
+      frightenedSourceApproaches: [{ sourceId: goblinId, movesCloser: false }],
+    };
+    const repeated = forcefulMovementFill(10, [
+      {
+        speedKind: "fly",
+        path: testMovementPath({ distanceFeet: 10 }),
+        provokedOpportunityAttacks: [],
+        ...awayFromGoblin,
+      },
+    ]);
+    expect(
+      resolveBattleSubject({
+        state: frightenedState(
+          afterMovementAccepted.state,
+          fighterId,
+          goblinId,
+        ),
+        subject: attackSubject,
+        fills: [
+          ...decisionFills.map((fill) =>
+            withSourceOutOfSight(fill, fighterId, goblinId),
+          ),
+          ...grappleAndDamage,
+          unitFeatureDecisionFill(movementDecision, "use"),
+          { ...repeated, value: { ...repeated.value, ...awayFromGoblin } },
+        ],
+      }),
+    ).toMatchObject({ tag: "invalid", message: NEEDS_APPROACH_FACTS });
     const switchedSpeed = requireResolved(
       resolveBattleSubject({
         state: afterMovementAccepted.state,

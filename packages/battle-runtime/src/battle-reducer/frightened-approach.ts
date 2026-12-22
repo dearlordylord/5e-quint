@@ -67,7 +67,7 @@ export function frightenedSourceApproachIssue(input: {
     facts.filter((fact) => fact.sourceId === sourceId),
   );
   if (answers.some((given) => given.length !== 1)) {
-    return "A Frightened creature's movement takes one frightenedSourceApproaches fact for each source of its condition.";
+    return "A Frightened creature's movement takes exactly one frightenedSourceApproaches fact for each source of its condition, for the whole route.";
   }
   return answers.flat().some((fact) => fact.movesCloser)
     ? "A Frightened creature can't willingly move closer to the source of its condition."

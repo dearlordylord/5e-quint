@@ -20,7 +20,7 @@ import {
 } from "./index.ts";
 
 export const NEEDS_APPROACH_FACTS =
-  "A Frightened creature's movement takes one frightenedSourceApproaches fact for each source of its condition.";
+  "A Frightened creature's movement takes exactly one frightenedSourceApproaches fact for each source of its condition, for the whole route.";
 export const MOVES_CLOSER =
   "A Frightened creature can't willingly move closer to the source of its condition.";
 
@@ -171,7 +171,7 @@ function progressOf(result: BattleResolutionResult, moverId: CombatantId) {
 }
 
 /** Keeps the fear out of an attack that comes before the move. */
-function withSourceOutOfSight(
+export function withSourceOutOfSight(
   fill: BattleFill,
   moverId: CombatantId,
   sourceId: CombatantId,

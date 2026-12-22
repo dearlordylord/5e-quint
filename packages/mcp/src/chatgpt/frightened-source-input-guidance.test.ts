@@ -117,6 +117,17 @@ describe("guidance for a Frightened creature's input", () => {
     expect(
       accepts(withApproaches(walk, { sourceId: goblinId, movesCloser: false })),
     ).toBe(true);
+    expect(instructions).not.toContain("additionalSpeedSegments");
+    const { carriedCreature: _carriedCreature, ...ownMove } = hole;
+    expect(
+      guidanceFor({
+        ...ownMove,
+        brutalStrikeForcefulBlow: {
+          kind: "brutalStrikeForcefulBlowStraightTowardTarget",
+          targetId: goblinId,
+        },
+      }).instructions,
+    ).toContain("none on additionalSpeedSegments");
     expect(battleMovementInputGuidance(move, hole)).toEqual([]);
     expect(battleMovementInputGuidance(move, moveHole(false))).toHaveLength(1);
     expect(guidanceFor(moveHole(false)).instructions).not.toContain(

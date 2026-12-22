@@ -19,7 +19,7 @@ export function frightenedSourceInputInstructions(
     return hole.frightenedSourceIds === undefined
       ? []
       : [
-          `${hole.actorId} is Frightened of ${hole.frightenedSourceIds.join(", ")} and can't willingly move closer. Add one frightenedSourceApproaches entry for each, with movesCloser true if any part of the whole route, every speed segment included, brings ${hole.actorId} closer to it; such a route is refused.`,
+          `${hole.actorId} is Frightened of ${hole.frightenedSourceIds.join(", ")} and can't willingly move closer. Add one frightenedSourceApproaches entry for each, with movesCloser true if any part of the whole route, every speed segment included, brings ${hole.actorId} closer to it; such a route is refused.${hole.brutalStrikeForcefulBlow === undefined ? "" : " Put the entries on the movement value itself, and none on additionalSpeedSegments."}`,
         ];
   if (
     !("frightenedSourceSightRequest" in hole) ||
