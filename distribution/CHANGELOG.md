@@ -15,9 +15,9 @@
   rejected as `damageRollMismatch` instead of ignored.
 
 - A Reaction can turn a spell attack's hit into a miss while Mirror Image is
-  active. When no duplicate had taken the hit, casting Shield or lowering the
-  attack roll with Cutting Words was refused as an invalid fill if the attack
-  then missed. A spell attack whose roll Cutting Words lowered but that still
+  active. When no duplicate had taken the hit, Shield turning it into a miss
+  was refused as an invalid fill, as was Cutting Words doing so on a Scorching
+  Ray. A Fire Bolt or Ice Knife whose roll Cutting Words lowered but that still
   hits no longer asks for the duplicates' roll a second time.
 
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn

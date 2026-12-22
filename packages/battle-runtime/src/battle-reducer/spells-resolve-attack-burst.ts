@@ -92,6 +92,7 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import {
   duplicateHitInterceptionCheck,
   duplicateHitInterceptionRollIsUnasked,
+  isDuplicateHitInterceptionDuplicateRollFill,
 } from "./duplicate-hit-interception.ts";
 import { invalidResult } from "./result-helpers.ts";
 import {
@@ -793,8 +794,11 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     },
   );
 
+  // The burst's save comes after the attack, so a replay from the Reactions to
+  // it follows the Reactions to the hit too.
   const hitReactionsAreDone =
-    input.input.handledInterruptTrigger === "attackHit";
+    input.input.handledInterruptTrigger === "attackHit" ||
+    input.input.handledInterruptTrigger === "saveFailed";
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     duplicateHitInterceptionRollIsUnasked({
@@ -815,7 +819,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
     ? attackRolledState.combatants.get(input.actorId)
     : undefined;
   const duplicateInterceptionCheck =
-    hit && !hitReactionsAreDone && duplicateInterceptionAttacker !== undefined
+    hit && duplicateInterceptionAttacker !== undefined
       ? duplicateHitInterceptionCheck({
           state: attackRolledState,
           attacker: duplicateInterceptionAttacker,
@@ -875,7 +879,8 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
         attackRollDependentFillHoleIds: input.input.fills
           .filter(
             (fill) =>
-              fill.kind === "rolledDice" ||
+              (fill.kind === "rolledDice" &&
+                !isDuplicateHitInterceptionDuplicateRollFill(fill)) ||
               fill.kind === "concentrationSavingThrow",
           )
           .map((fill) => fill.holeId),

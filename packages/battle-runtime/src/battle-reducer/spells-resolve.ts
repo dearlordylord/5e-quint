@@ -183,6 +183,7 @@ import { invalidResult } from "./result-helpers.ts";
 import {
   duplicateHitInterceptionCheck,
   duplicateHitInterceptionRollIsUnasked,
+  isDuplicateHitInterceptionDuplicateRollFill,
 } from "./duplicate-hit-interception.ts";
 import {
   type RegisteredSpellProcedure,
@@ -3081,12 +3082,11 @@ function resolveSpellActInternal(
     );
     if (siphoningCastCommit.tag === "invalid") return siphoningCastCommit;
     const attackRolledStateBeforeHitContinuations = siphoningCastCommit.state;
-    const hitReactionsAreDone = input.handledInterruptTrigger === "attackHit";
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (
       duplicateHitInterceptionRollIsUnasked({
         hit,
-        hitReactionsAreDone,
+        hitReactionsAreDone: input.handledInterruptTrigger === "attackHit",
         roll: fillSet.duplicateHitInterceptionRoll,
       })
     ) {
@@ -3114,7 +3114,7 @@ function resolveSpellActInternal(
         criticalHit: critical,
         fills: fillSet.triggeredUseFills,
       });
-    if (hit && !hitReactionsAreDone) {
+    if (hit) {
       const duplicateInterceptionAttacker =
         attackRolledStateBeforeHitContinuations.combatants.get(subject.actorId);
       /* v8 ignore start -- @preserve -- Attack-roll state reducers preserve the admitted caster combatant; removal would require a reducer contract change. */
@@ -3233,7 +3233,8 @@ function resolveSpellActInternal(
           attackRollDependentFillHoleIds: input.fills
             .filter(
               (fill) =>
-                fill.kind === "rolledDice" ||
+                (fill.kind === "rolledDice" &&
+                  !isDuplicateHitInterceptionDuplicateRollFill(fill)) ||
                 fill.kind === "concentrationSavingThrow",
             )
             .map((fill) => fill.holeId),
