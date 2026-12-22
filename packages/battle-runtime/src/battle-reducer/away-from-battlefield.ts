@@ -215,6 +215,8 @@ function fillCreatureIds(
         !value.saveSucceeded && value.outcome.kind === "newTarget"
           ? [value.outcome.targetId]
           : [],
+      persistentAreaSourceTurnTranslation: ({ value }) =>
+        value.affectedCombatantIdsInResolutionOrder,
       savingThrowOutcome: (save) =>
         savingThrowFillCreatureIds(save, ownTurnActorId),
     }),

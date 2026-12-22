@@ -12,6 +12,7 @@ import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import banishmentInput from "../../surface/content/banishment.json";
 import {
+  battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
   characterAttackSubjectForTest,
   supportedBattleUnitRef,
@@ -263,25 +264,57 @@ describe("Banishment casting", () => {
     expect(awayPlace(state, allyId)).toBe("harmlessDemiplane");
   });
 
-  test("a creature that can't be Incapacitated goes too, and still can't act", () => {
-    const base = statBlockWithCreatureType("construct");
-    const session = battle({
-      targetStatBlock: {
-        ...base,
-        statBlock: {
-          ...base.statBlock,
-          immunities: decodeCreatureImmunityDeclarationSync({
-            conditions: ["incapacitated"],
-          }),
-        },
-      },
-    });
-    const state = endCurrentTurn(banish(session));
+  test.each([
+    { creature: "immune to Incapacitated", immune: true, conditions: [] },
+    { creature: "not immune", immune: false, conditions: ["incapacitated"] },
+  ])(
+    "a concentrating creature $creature goes with $conditions",
+    ({ immune, conditions }) => {
+      const base = statBlockWithCreatureType("construct");
+      const session = battle({
+        targetStatBlock: immune
+          ? {
+              ...base,
+              statBlock: {
+                ...base.statBlock,
+                immunities: decodeCreatureImmunityDeclarationSync({
+                  conditions: ["incapacitated"],
+                }),
+              },
+            }
+          : base,
+      });
+      const target = requireCombatant(session.state, spellTargetId);
+      const concentrating = battleRuntimeSessionWithState(session, {
+        ...session.state,
+        combatants: new Map(session.state.combatants).set(spellTargetId, {
+          ...target,
+          concentration: {
+            sourceProcedureRef: battleProcedureExecutionRefForTest(
+              "banished-creature-concentration",
+            ),
+            effectKind: "spellEffect",
+          },
+        }),
+      });
+      const banished = banish(concentrating);
 
-    expect(awayPlace(state)).toBe("harmlessDemiplane");
-    expect(currentActorId(state)).toBe(spellTargetId);
-    expect(actNames(state)).toEqual(["endTurn"]);
-  });
+      expect(
+        snapshotBattle(banished).combatants.find(
+          ({ combatantId: id }) => id === spellTargetId,
+        ),
+      ).toMatchObject({
+        awayFromBattlefield: "harmlessDemiplane",
+        conditions,
+        concentrating: immune,
+      });
+      const itsTurn = endCurrentTurn(banished);
+      expect(currentActorId(itsTurn)).toBe(spellTargetId);
+      expect(actNames(itsTurn)).toEqual(
+        immune ? ["endConcentration", "endTurn"] : ["endTurn"],
+      );
+    },
+  );
 });
 
 describe("A creature in the demiplane", () => {

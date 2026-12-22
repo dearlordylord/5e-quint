@@ -229,8 +229,8 @@ function selectedConditionEffect(
         escape: effect.escape,
         turnStartDamage: effect.turnStartDamage,
         repeatSave: null,
-        ...(effect.kind === "fixed" && effect.transport !== undefined
-          ? { transport: effect.transport }
+        ...(effect.kind === "fixed"
+          ? optionalProperty("transport", effect.transport)
           : {}),
       }
     : {
@@ -1773,7 +1773,7 @@ export function applyFailedSaveSpellConditionEffects(
     }
     /* v8 ignore stop -- @preserve */
     // A transport takes the creature away even when it can't have the condition
-    // it would have there.
+    // it would have there: its immunity still keeps that condition from it.
     const transport =
       appliedEffect.repeatSave === null ? appliedEffect.transport : undefined;
     if (

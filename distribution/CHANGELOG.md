@@ -14,6 +14,10 @@
   `"anotherPlane"`, and End Turn passes its turns until the table removes it.
   The Surface's `transport_exile` effect has the new `afterFullDuration`.
 
+- A creature's Stat Block condition immunities now keep every condition an
+  active effect gives from affecting it. Until now only its immunity to Prone,
+  and to Charmed's consequences, did.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental

@@ -99,6 +99,14 @@ function effectAndAuraConditionImmunities(
   ];
 }
 
+function statBlockConditionImmunities({
+  origin,
+}: ConditionLedgerCreature): readonly (Condition | "exhaustion")[] {
+  return origin?.kind === "statBlock"
+    ? origin.mechanics.immunities.conditions
+    : [];
+}
+
 /**
  * Whether this effect's Charmed also gives the creature the Incapacitated
  * condition and a Speed of 0: it does unless the creature is immune to
@@ -116,17 +124,14 @@ export function conditionEffectHasCharmedConsequences(
     !effectAndAuraConditionImmunities(creature, auraImmunities).includes(
       "charmed",
     ) &&
-    !(
-      creature.origin?.kind === "statBlock" &&
-      creature.origin.mechanics.immunities.conditions.includes("charmed")
-    )
+    !statBlockConditionImmunities(creature).includes("charmed")
   );
 }
 
 /**
  * A creature's conditions: its standalone conditions and the conditions its
  * active effects give, less those an effect or an aura makes it immune to
- * while that effect or aura lasts. RAW: rules-glossary.md, "Immunity": "If
+ * while that effect or aura lasts, and those its Stat Block makes it immune to. RAW: rules-glossary.md, "Immunity": "If
  * you have Immunity to a damage type or a condition, it doesn't affect you in
  * any way." `auraImmunities` are the conditions the auras the creature
  * benefits from make it immune to (Aura of Courage, Aura of Devotion): facts
@@ -137,10 +142,10 @@ export function combatantConditionsUnderAuras(
   auraImmunities: readonly Condition[],
 ): ConditionState {
   const immunities = effectAndAuraConditionImmunities(creature, auraImmunities);
-  const immuneToProne =
-    immunities.includes("prone") ||
-    (creature.origin?.kind === "statBlock" &&
-      creature.origin.mechanics.immunities.conditions.includes("prone"));
+  const statBlockImmunities = statBlockConditionImmunities(creature);
+  const immuneToProne = [...immunities, ...statBlockImmunities].includes(
+    "prone",
+  );
   const standalone = immunities.reduce(
     (conditions, immunity) => removeCondition(conditions, immunity),
     creature.standaloneConditions,
@@ -152,7 +157,11 @@ export function combatantConditionsUnderAuras(
         ? [...effect.conditions, "incapacitated"]
         : effect.conditions,
     )
-    .filter((condition) => !immunities.includes(condition))
+    .filter(
+      (condition) =>
+        !immunities.includes(condition) &&
+        !statBlockImmunities.includes(condition),
+    )
     .reduce(applyCondition, standalone);
   return immuneToProne ? { ...conditions, prone: false } : conditions;
 }
