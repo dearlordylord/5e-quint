@@ -86,7 +86,11 @@ function notBattleOwnedUnsupportedReason(
             "deathAftermath",
             () => "unsupportedDeathAftermath" as const,
           ),
-          Match.when("saveCoverBenefit", () => "unsupportedProfile" as const),
+          Match.whenOr(
+            "saveCoverBenefit",
+            "autoFailIfTarget",
+            () => "unsupportedProfile" as const,
+          ),
           Match.exhaustive,
         ),
     }),

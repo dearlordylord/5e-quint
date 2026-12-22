@@ -41,7 +41,7 @@ import type {
 import type { BattleSpellProcedureKey } from "../../character-execution.ts";
 import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
 import type { SpellAdmissionContext } from "./profile.ts";
-import { Match, Result } from "effect";
+import { Match, Predicate, Result } from "effect";
 import type { StaticSpellMechanicsOwnerKey } from "../../spell-mechanics-owner.ts";
 
 export {
@@ -1196,10 +1196,13 @@ export type SpellProcedureMechanicsInspectionView<
  * - deathAftermath: no Battle procedure owns what follows a death.
  * - saveCoverBenefit: a save gate denies its target the benefit of cover, and
  *   an admitted procedure doesn't carry that denial to its saving throw.
+ * - autoFailIfTarget: a save gate names a creature type that fails without
+ *   rolling, and an admitted procedure doesn't carry that to its saving throw.
  */
 export const UNOWNED_SPELL_MECHANICS_FACETS = [
   "deathAftermath",
   "saveCoverBenefit",
+  "autoFailIfTarget",
 ] as const;
 export type UnownedSpellMechanicsFacet =
   (typeof UNOWNED_SPELL_MECHANICS_FACETS)[number];
@@ -1379,16 +1382,30 @@ type AdmissionIssueFor<Inspection> = Inspection extends {
 const byMechanicsFamily = Match.discriminator("family");
 const byActivationPhaseKind = Match.discriminator("kind");
 
-/** Inspect the executable phase positions owned by the parsed mechanics. */
-function mechanicsDenySaveCoverBenefit(mechanics: SpellMechanics): boolean {
+type SaveGatePhase = Extract<ActivationPhase, { readonly kind: "save_gate" }>;
+
+const denySaveCoverBenefit = ({ saveCoverBenefit }: SaveGatePhase): boolean =>
+  saveCoverBenefit !== undefined;
+
+const failTargetsAutomatically = (phase: SaveGatePhase): boolean =>
+  "autoFailIfTarget" in phase && phase.autoFailIfTarget !== undefined;
+
+/**
+ * Whether some save gate at an executable phase position owned by the parsed
+ * mechanics satisfies the predicate.
+ */
+function someSaveGatePhase(
+  mechanics: SpellMechanics,
+  predicate: (phase: SaveGatePhase) => boolean,
+): boolean {
   return Match.value(mechanics).pipe(
     byMechanicsFamily("activation", "triggered_reaction", ({ phases }) =>
-      phases.some(phaseDeniesSaveCoverBenefit),
+      phases.some((phase) => phaseHasSaveGate(phase, predicate)),
     ),
     byMechanicsFamily("ongoing_effect", ({ initialPhase }) =>
       initialPhase === undefined
         ? false
-        : phaseDeniesSaveCoverBenefit(initialPhase),
+        : phaseHasSaveGate(initialPhase, predicate),
     ),
     byMechanicsFamily(
       "modal_ongoing_effect",
@@ -1410,20 +1427,22 @@ function mechanicsDenySaveCoverBenefit(mechanics: SpellMechanics): boolean {
   );
 }
 
-function phaseDeniesSaveCoverBenefit(phase: ActivationPhase): boolean {
+function phaseHasSaveGate(
+  phase: ActivationPhase,
+  predicate: (phase: SaveGatePhase) => boolean,
+): boolean {
   return Match.value(phase).pipe(
-    byActivationPhaseKind(
-      "save_gate",
-      ({ saveCoverBenefit }) => saveCoverBenefit !== undefined,
-    ),
+    byActivationPhaseKind("save_gate", predicate),
     byActivationPhaseKind(
       "attack_roll",
       ({ continue: continuation }) =>
-        continuation?.next.some(phaseDeniesSaveCoverBenefit) ?? false,
+        continuation?.next.some((next) => phaseHasSaveGate(next, predicate)) ??
+        false,
     ),
     byActivationPhaseKind("random_table", ({ outcomes }) =>
       outcomes.some(
-        ({ phases }) => phases?.some(phaseDeniesSaveCoverBenefit) ?? false,
+        ({ phases }) =>
+          phases?.some((next) => phaseHasSaveGate(next, predicate)) ?? false,
       ),
     ),
     byActivationPhaseKind("ability_check_gate", "direct", () => false),
@@ -1444,6 +1463,34 @@ function admittedAppliesSaveCoverDenial(
     admitted.facts.saveCoverBenefit === "denied"
   );
 }
+
+/**
+ * Whether an admitted procedure carries a save gate's automatic failure: its
+ * facts project the rule that names the failing creature type.
+ */
+function admittedAppliesTargetAutomaticFailure({
+  facts,
+}: AdmittedSpellMechanicsView): boolean {
+  return (
+    "saveRollModeRule" in facts &&
+    Predicate.hasProperty(facts.saveRollModeRule, "mode") &&
+    facts.saveRollModeRule.mode === "automaticFailure"
+  );
+}
+
+/** Save gate facets, each with who authors it and which procedures apply it. */
+const SAVE_GATE_FACETS = [
+  {
+    facet: "saveCoverBenefit",
+    authored: denySaveCoverBenefit,
+    applied: admittedAppliesSaveCoverDenial,
+  },
+  {
+    facet: "autoFailIfTarget",
+    authored: failTargetsAutomatically,
+    applied: admittedAppliesTargetAutomaticFailure,
+  },
+] as const;
 
 export function admitBattleSpellMechanicsFrom<
   const Admissions extends readonly AnySpellProcedureMechanicsAdmission[],
@@ -1481,13 +1528,18 @@ export function admitBattleSpellMechanicsFrom(
     return { tag: "rejected", issues: unsupportedIssues };
   }
 
-  if (
-    mechanicsDenySaveCoverBenefit(source.mechanics) &&
-    !supported.every(admittedAppliesSaveCoverDenial)
-  )
+  const unownedSaveGateFacet = SAVE_GATE_FACETS.find(
+    ({ authored, applied }) =>
+      someSaveGatePhase(source.mechanics, authored) &&
+      !supported.every(applied),
+  );
+  if (unownedSaveGateFacet !== undefined)
     return {
       tag: "notBattleOwned",
-      reason: { kind: "unownedMechanicsFacet", facet: "saveCoverBenefit" },
+      reason: {
+        kind: "unownedMechanicsFacet",
+        facet: unownedSaveGateFacet.facet,
+      },
     };
 
   const admittedProcedures = spellProcedureNonEmpty(supported);

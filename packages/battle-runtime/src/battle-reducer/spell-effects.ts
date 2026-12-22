@@ -1,9 +1,11 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spell-created-held-object
 import { SpellSlotLevel } from "@dnd/shared/types";
 import { expendSpellSlotInCapacities } from "@dnd/shared-algebras/spell-slot-expenditure-algebra";
+import { healingDiceTotal } from "./healing-dice.ts";
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import type { CombatantId } from "../identity.ts";
 import {
+  type BattleCreatureState,
   type BattleFill,
   type BattleState,
   type SpellTargetDamageRider,
@@ -160,17 +162,10 @@ export function spellHealingAmount(
     { readonly procedure: "directHitPointRestoration" }
   >,
   healingRoll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
+  target: BattleCreatureState,
 ): number {
-  const diceTotal = healingRoll.value.reduce(
-    (total, group) =>
-      total +
-      group.results.reduce(
-        (groupTotal, dieResult) => groupTotal + Number(dieResult),
-        0,
-      ),
-    0,
-  );
-  return diceTotal + (invocation.healing.expr.flat ?? 0);
+  const { expr } = invocation.healing;
+  return healingDiceTotal(target, healingRoll, expr) + (expr.flat ?? 0);
 }
 
 export function scalarBuffTemporaryHitPointsAmount(

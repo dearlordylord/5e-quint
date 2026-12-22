@@ -8,7 +8,7 @@
   Shield. A Short Rest attunes a character to one item, or ends an Attunement:
   `completeShortRest` takes `attunementFocus: { kind: "attune", item }` or
   `{ kind: "endAttunement", item }`. It refuses a fourth item, a second copy
-  of one (ASSUMPTIONS A112), an item that needs no Attunement and a class or
+  of one (ASSUMPTIONS A125), an item that needs no Attunement and a class or
   spellcaster prerequisite the character doesn't meet; a saved build with such
   an Attunement is refused too. `endCharacterSheetAttunement` ends one the
   table says is lost (the item too far away for a day, or attuned to another
@@ -62,6 +62,79 @@
   refuses a weapon that already carries its own magic. The sheet's loadout
   refuses a variant no single magic template defines and a template that
   doesn't apply to the item. Breaking: an equipment item Unit id can no longer hold a `+`.
+
+- A hit on a Paralyzed creature from within 5 feet is a Critical Hit, as a hit
+  on an Unconscious one already was, and spell attacks now follow that rule for
+  both conditions. The distance is the caster's: a spell attack reads
+  `distanceFeet` on its `spellTarget` fact, and without it the hit is a
+  Critical Hit only on a natural 20. For Spiritual Weapon, add that fact beside
+  `spatialMeleeSpellAttackProxyTargetWithinReach`, which measures from the
+  force. A hit redirected to a Mirror Image duplicate is a Critical Hit only by
+  its roll.
+
+- Beacon of Hope joins the SRD unit catalog and runs in battle, as the new
+  spell procedure `savingThrowAdvantageAndMaximizedHealing`. The caster picks
+  any number of creatures within 30 feet (`spellTargetList`); while it
+  concentrates, up to 1 minute, each has Advantage on Wisdom saving throws and
+  Death Saving Throws and regains the most Hit Points a healing roll can give.
+  The healing roll is still asked for, since it can heal other creatures too,
+  and its dice count as their highest numbers for a creature with the new
+  active effect `hitPointRegainMaximized`: from healing spells, Second Wind and
+  the other Bonus Action self-healing features, Land's Aid, held charge items
+  and Potions of Healing. Healing without dice of its own (half of Vampiric
+  Touch's damage) stays as it is (ASSUMPTIONS A108). The Death Saving Throw
+  hole's Advantage comes from the new active effect `deathSavingThrowAdvantage`.
+
+- Blight, Ice Storm and Vitriolic Sphere run in battle. Blight joins the SRD
+  unit catalog, so a Circle of the Land (arid) Druid 7 can enter battle
+  (#970); a polar Land Druid 7 no longer fails on Ice Storm. A Plant target
+  of Blight fails its save without a roll. Breaking: a
+  `targetAutomaticFailures` entry carries either `conditions` or
+  `creatureType`. A spell whose save gate names a failing creature type is
+  `notBattleOwned` (facet `autoFailIfTarget`) unless its procedure carries
+  that rule. Ice Storm deals Bludgeoning and Cold damage, each halved on a
+  success, and its invocation carries `postSaveAreaEffect`
+  `areaDifficultTerrain` (the table prices moves through the hail as
+  `tableTerrain` until the end of the caster's next turn). A creature that
+  fails Vitriolic Sphere's save takes 5d4 Acid damage at the end of its next
+  turn. Save-gated damage now takes a point-origin Sphere of any whole-foot
+  radius.
+
+- Fire Shield joins the SRD unit catalog and runs in battle. The cast asks one
+  `damageTypeChoice`, the damage type dealt back: Fire (with Resistance to
+  Cold) or Cold (with Resistance to Fire). The shield sheds light, lasts 10
+  minutes without Concentration, and a new casting replaces it. Once an attack
+  whose melee attack roll hit the caster from within 5 feet is over, the only
+  thing the battle offers is the new `resolveMeleeHitRetaliatoryDamage`
+  subject, which rolls 2d8 against the attacker (ASSUMPTIONS A112). When the
+  hit doesn't say how far the attacker is, that subject first asks for a
+  `meleeAttackerDistance` fact. Breaking: `BattleState` gains
+  `pendingMeleeHitRetaliatoryDamage`, so battles saved before this change no
+  longer decode.
+
+- Stinking Cloud, Freedom of Movement and Polymorph join the SRD unit
+  catalog, so temperate and tropical Circle of the Land Druids can enter
+  battle at every supported level; before, their circle spells had no
+  installed Unit. The three spells have no battle procedure yet:
+  `spellBattleSupport` answers `notBattleOwned` for them, and battle doesn't
+  offer them.
+
+- Horde Breaker's second attack with an Ammunition weapon spends its own piece
+  of ammunition, on a hit or a miss. The battle offers it only while the
+  attacker has a piece left after the first attack's, and never with a Loading
+  weapon, which the first attack has already fired. Otherwise, using it is
+  rejected as `invalidFill`.
+- A Stat Block attack whose printed bonus fits more than one ability now
+  uses Strength in melee and Dexterity at range, or the spellcasting ability
+  for a ranged attack Dexterity doesn't fit (ASSUMPTIONS A113). 37 such SRD
+  attacks that were text-only become executable, among them the Harpy's
+  Claw, the Hobgoblins' weapons and the Priest's Mace and Radiant Flame, and
+  so do 9 Multiattacks built from them. Harpy, Hobgoblin Captain, Knight,
+  Manticore, Priest, Sahuagin Warrior and Spirit Naga now run them in
+  battles; the Black and Green Dragon Wyrmlings, Spy and Sphinx of Lore still
+  can't start a battle (breath weapons, Cunning Action, lair-dependent
+  Legendary Actions). The Djinni's Storm Bolt now uses Charisma instead of
+  Strength.
 
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers

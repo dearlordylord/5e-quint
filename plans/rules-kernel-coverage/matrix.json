@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 235,
-    "covered": 219,
+    "total": 237,
+    "covered": 221,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 189,
+      "battle": 191,
       "character-creation": 20,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 219,
+      "covered": 221,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 236,
+    "total": 238,
     "bySubject": {
-      "battle-hole-family": 117,
+      "battle-hole-family": 119,
       "battle-fill-kind": 73,
       "battle-subject-kind": 46
     },
     "byClassification": {
-      "semantic-frontier": 175,
+      "semantic-frontier": 176,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 61,
+      "table-owned-fact": 62,
       "unsupported-dead-branch": 0
     }
   },
@@ -8272,6 +8272,37 @@
       "title": "Spell-owned damage protection prevents a positive-to-zero drop and consumes one occurrence"
     },
     {
+      "id": "BATTLE.SPELL.MAXIMIZED_HEALING",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "deterministicReplayRationale": "One healing roll on a target of the spell and on another creature, at its lowest and highest results, from 0 Hit Points and near the Hit Point maximum, covers what the dice count as for each.",
+          "kind": "deterministic-qnt-replay",
+          "ownerPath": "packages/battle-runtime/src/spell-maximized-healing.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/spell-maximized-healing.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-beacon-of-hope.test.ts"
+        }
+      ],
+      "profiles": [
+        "spell.invocation-saving-throw-advantage-and-maximized-healing"
+      ],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts",
+        "packages/battle-runtime/src/battle-reducer/healing-dice.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [".references/srd-5.2.1/spells.md#Beacon of Hope"],
+      "title": "Spell gives its targets Advantage on one ability's saving throws and Death Saving Throws and makes every die of a healing roll count as its highest number for them"
+    },
+    {
       "id": "BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST",
       "kind": "resource-sequencing",
       "parityWitnesses": [
@@ -8666,6 +8697,33 @@
         ".references/srd-5.2.1/rules-glossary.md#Armor Training"
       ],
       "title": "Armor, +1, +2, or +3, Shield, +1, +2, or +3, Mithral Armor and Adamantine Armor: the magic of worn armor and a held Shield adds to Armor Class, lifts the armor's own burdens, or turns a Critical Hit on the wearer into a normal hit"
+    },
+    {
+      "id": "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-melee-hit-retaliatory-damage"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/melee-hit-retaliatory-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Fire Shield",
+        ".references/srd-5.2.1/spells.md#Combining Spell Effects",
+        ".references/srd-5.2.1/rules-glossary.md#Resistance",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell on its caster grants Resistance to one damage type and, once an attack is over, deals damage of the paired type back to a creature whose melee attack roll hit the caster from within the spell's distance, once per attack roll"
     },
     {
       "id": "SHEET.ITEM.ATTUNEMENT",
@@ -11250,6 +11308,31 @@
       "id": "BattleOriginAttachedPersistentAreaSaveDamageRollHole",
       "reason": "Moving Emanation damage rolls give the Radiant or Necrotic total the caster picked after the Wisdom save outcome is known. Shared HP damage and damage disposition own its application; the moving Emanation owner covers its sequencing.",
       "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
+      "id": "BattleMeleeAttackerDistanceFactsHole",
+      "reason": "How far the creature that hit is from the creature it hit is table spatial evidence, asked only when the hit's own facts and reach leave open whether it is within the spell's distance. The reducer compares the answer with that distance; measuring it stays outside rules-kernel state.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
+        "SHARED.HIT_POINTS.POSITIVE_DAMAGE",
+        "BATTLE.DAMAGE.DISPOSITION_AND_ZERO_HP",
+        "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      ],
+      "followUpTaskIds": [],
+      "holeKind": "rolledDice",
+      "id": "BattleMeleeHitRetaliatoryDamageRollHole",
+      "reason": "The damage a spell deals back for a melee hit is rolled once the attack is over. Shared HP damage and damage disposition own its application; the melee-hit retaliatory damage owner covers which hits cause it and when.",
+      "subject": "battle-hole-family"
     }
   ],
   "profileObligations": [
@@ -12344,6 +12427,10 @@
       "profileId": "spell.invocation-damage-zero-hit-point-protection"
     },
     {
+      "obligationIds": ["BATTLE.SPELL.MAXIMIZED_HEALING"],
+      "profileId": "spell.invocation-saving-throw-advantage-and-maximized-healing"
+    },
+    {
       "obligationIds": ["BATTLE.FEATURE.ACTIVATION_ALTERNATE_COST"],
       "profileId": "unit-feature.activation-alternate-cost"
     },
@@ -12416,6 +12503,10 @@
     {
       "obligationIds": ["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"],
       "profileId": "magic-item.critical-hit-suppression-template"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"],
+      "profileId": "spell.invocation-melee-hit-retaliatory-damage"
     }
   ],
   "qntOwnerRoles": [
@@ -16906,6 +16997,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Pure rules for what healing dice count as for a creature whose healing is maximized, and which saving throws the spell gives Advantage on.",
+      "obligationIds": ["BATTLE.SPELL.MAXIMIZED_HEALING"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples compare maximized dice with every legal roll and check the saving throws covered.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Models which Emanation auras a creature benefits from under table-reported membership, one aura of a feature per creature, the aura's size, its saving throw bonus and the condition Immunities it gives.",
       "obligationIds": [
         "BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY",
@@ -17026,6 +17129,18 @@
       "evidence": "Executable closed examples cover the armor and Shield bonuses with and without wearing, holding and training, Mithral lifting both burdens, other magic keeping them, and Adamantine turning only a Critical Hit into a normal hit.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/armor-magic-template-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Models which hits make a retaliating spell deal damage back (a melee attack roll that hits its caster from within the spell's distance, or a question to the table when the hit leaves the distance open), once per attack roll and after the attack, and castings of one spell not combining.",
+      "obligationIds": ["BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for each mode's Resistance, a second casting replacing the first, no damage for a ranged hit, a hit on another creature or an attacker too far away, the distance asked only when the hit leaves it open, one eruption per attack roll, and eruptions waiting for the attack, in the hits' order, whatever happened to the caster.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt",
       "role": "proof-only"
     },
     {
@@ -19132,6 +19247,26 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-long-casting.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
       "role": "semantic-core"
     },
     {
@@ -26118,6 +26253,30 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "import",
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "pattern-match",
+        "arithmetic",
+        "all-block",
+        "comparison"
+      ],
+      "obligationId": "BATTLE.SPELL.MAXIMIZED_HEALING",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "all-block",
         "arithmetic",
         "bool",
@@ -26471,6 +26630,37 @@
     {
       "blockedBy": [],
       "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "exists",
+        "filter",
+        "if-expression",
+        "import",
+        "int",
+        "list",
+        "membership",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "set",
+        "set-operators",
+        "variant",
+        "constant-val",
+        "let-binding"
+      ],
+      "obligationId": "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
         "record",
         "record-update",
         "constant-val",
@@ -26802,6 +26992,7 @@
     "spell.invocation-magical-darkness-point-origin",
     "spell.invocation-make-stable",
     "spell.invocation-marked-damage-rider",
+    "spell.invocation-melee-hit-retaliatory-damage",
     "spell.invocation-mirror-image-hit-interception",
     "spell.invocation-moonbeam-movable-zone",
     "spell.invocation-object-contact-damage",
@@ -26813,6 +27004,7 @@
     "spell.invocation-roll-modifier",
     "spell.invocation-sanctuary-targeting-interdiction",
     "spell.invocation-save-gated-condition-immunity",
+    "spell.invocation-saving-throw-advantage-and-maximized-healing",
     "spell.invocation-see-invisible-observer-sight",
     "spell.invocation-self-ability-check-advantage",
     "spell.invocation-self-teleport",
