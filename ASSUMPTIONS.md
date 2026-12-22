@@ -1364,3 +1364,37 @@ reading.
 [Selection](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
 [Save trigger](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Combining rule](packages/battle-runtime/src/battle-reducer/combining-spell-effects.ts).
+
+## A111: Fire Shield's damage comes once the attack is over, whatever the hit did
+
+**Assumption:** When a creature within 5 feet hits the caster of Fire Shield
+with a melee attack roll, the attacker takes the shield's damage once the
+attack, and whatever interrupted it, is over: after the attack's damage and
+the other things at the hit, and for an Opportunity Attack after the movement
+it interrupted. The damage is dealt even if the hit drops the caster to 0 Hit
+Points or ends the spell, but not to an attacker that has died by then. An
+attack that hits several times, or a Cleave attack's second hit, causes it
+once per attack roll, in the order of the hits.
+
+For a melee spell attack the attacker is the spell's caster, so a hit from
+Spiritual Weapon burns its caster only if the caster is within 5 feet of the
+creature hit, wherever the weapon is. When the hit doesn't say how far the
+attacker is (a melee attack whose reach is 5 feet or less is close enough),
+the table is asked.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Fire Shield":
+"whenever a creature within 5 feet of you hits you with a melee attack roll,
+the shield erupts with flame. The attacker takes 2d8 Fire damage from a warm
+shield or 2d8 Cold damage from a chill shield." The hit is the trigger, and it
+happens while the shield is up, so what the hit's damage does afterwards
+doesn't undo it (as with Holy Aura's save, A102). The rules don't say when in
+the attack the attacker takes the damage. The runtime deals it as its own step
+after the attack, so the damage's own consequences (a Concentration save, 0
+Hit Points, a Reaction to it) don't open inside the attack that caused it.
+They also don't say who the attacker is when a spell attacks from elsewhere;
+"Spiritual Weapon" says "you can immediately make one melee spell attack
+against one creature within 5 feet of the force", so its caster makes the
+attack.
+
+[Melee hits](packages/battle-runtime/src/battle-reducer/melee-hit-on-creature.ts) ·
+[Damage dealt back](packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts).

@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Fire Shield joins the SRD unit catalog and runs in battle. The cast asks one
+  `damageTypeChoice`, the damage type dealt back: Fire (with Resistance to
+  Cold) or Cold (with Resistance to Fire). The shield sheds light, lasts 10
+  minutes without Concentration, and a new casting replaces it. Once an attack
+  whose melee attack roll hit the caster from within 5 feet is over, the only
+  thing the battle offers is the new `resolveMeleeHitRetaliatoryDamage`
+  subject, which rolls 2d8 against the attacker (ASSUMPTIONS A111). When the
+  hit doesn't say how far the attacker is, that subject first asks for a
+  `meleeAttackerDistance` fact. Breaking: `BattleState` gains
+  `pendingMeleeHitRetaliatoryDamage`, so battles saved before this change no
+  longer decode.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental

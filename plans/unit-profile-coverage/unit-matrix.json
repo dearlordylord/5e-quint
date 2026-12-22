@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 577,
-      "numerator": 437,
-      "percent": "75.7%"
+      "numerator": 438,
+      "percent": "75.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 665,
-      "numerator": 524,
-      "percent": "78.8%"
+      "numerator": 525,
+      "percent": "78.9%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 525
+      "value": 526
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 274,
@@ -143,28 +143,28 @@
       "percent": "95.3%"
     },
     "profileClassificationCoverage": {
-      "denominator": 525,
-      "numerator": 525,
+      "denominator": 526,
+      "numerator": 526,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "qntProofCoverage": {
-      "denominator": 203,
-      "numerator": 192,
+      "denominator": 204,
+      "numerator": 193,
       "percent": "94.6%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 249,
-      "numerator": 224,
+      "denominator": 250,
+      "numerator": 225,
       "percent": "90%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 249,
-      "numerator": 247,
+      "denominator": 250,
+      "numerator": 248,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "81.9%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "runtimeParityCoverage": {
-      "denominator": 203,
-      "numerator": 198,
+      "denominator": 204,
+      "numerator": 199,
       "percent": "97.5%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "91.8%"
     },
     "supportedProfileCoverage": {
-      "denominator": 438,
+      "denominator": 439,
       "numerator": 274,
-      "percent": "62.6%"
+      "percent": "62.4%"
     }
   },
   "profiles": [
@@ -9057,9 +9057,10 @@
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
         "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
         "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
-        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts"
+        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts"
       ],
-      "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same casting no longer offers a modifier an earlier roll took. A lasting spell's later-turn rolls (Heat Metal's Bonus Action repeat, end-of-turn and start-of-turn spell damage) offer it too: the caster's record of the modifiers each casting took (the spell procedure and the turn it was cast on) withholds one a casting's earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+      "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same casting no longer offers a modifier an earlier roll took. A lasting spell's later-turn rolls (Heat Metal's Bonus Action repeat, end-of-turn and start-of-turn spell damage, the damage Fire Shield deals back) offer it too: the caster's record of the modifiers each casting took (the spell procedure and the turn it was cast on) withholds one a casting's earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
       "taskRefs": [
         "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER",
         "GH965-EMPOWERED-EVOCATION-DAMAGE-ROLL-MODIFIER"
@@ -9081,6 +9082,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts"
         }
       ]
     },
@@ -9513,18 +9518,45 @@
           "ownerPath": "packages/character-battle-runtime/src/druid-wild-resurgence-battle-sdk-handoff.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-melee-hit-retaliatory-damage",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/melee-hit-retaliatory-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a timed self spell without Concentration whose operations shed light, grant Resistance and deal damage back to an attacker, the last two choosing from one shared table of damage types. The caster picks the damage type dealt back, which fixes the Resistance. The damage is dealt once the attack is over, whatever the hit did to the caster or the spell (ASSUMPTIONS A111), and is a damage roll of the spell from its caster. The table gives the distance when the hit's facts and reach leave it open.",
+      "taskRefs": [
+        "SPELLS-L4-FIRE-SHIELD-QNT",
+        "SPELLS-L4-FIRE-SHIELD"
+      ],
+      "title": "Spell invocation puts a shield on its caster that sheds light, grants Resistance to one damage type, and deals damage of the paired type back to a creature within 5 feet whose melee attack roll hits the caster",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 249,
-        "numerator": 224,
+        "denominator": 250,
+        "numerator": 225,
         "percent": "90%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 249,
-        "numerator": 247,
+        "denominator": 250,
+        "numerator": 248,
         "percent": "99.2%"
       }
     },
@@ -13878,6 +13910,22 @@
         "profileKind": "resource",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-slot-feature-use-exchange-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell on its caster grants Resistance to one damage type and, once an attack is over, deals damage of the paired type back to a creature whose melee attack roll hit the caster from within the spell's distance, once per attack roll"
+          }
+        ],
+        "profileId": "spell.invocation-melee-hit-retaliatory-damage",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
         ]
       }
     ],
@@ -27121,6 +27169,22 @@
         "unit-feature.spell-slot-feature-use-exchange"
       ],
       "taskId": "GH964-WILD-RESURGENCE-OWN-TURN-EXCHANGE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The melee-hit retaliatory damage model gives each mode its Resistance, replaces an earlier casting, and deals damage back once per melee attack roll that hits the caster from within the distance, after the attack and in the hits' order, asking the distance only when the hit leaves it open.",
+      "profileIds": [
+        "spell.invocation-melee-hit-retaliatory-damage"
+      ],
+      "taskId": "SPELLS-L4-FIRE-SHIELD-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Fire Shield from its Surface record, cast it in either mode, replace it on a recast, end it after 10 minutes, and deal its damage back for a Stat Block attack, an Opportunity Attack, a weapon hit and its Cleave hit, a melee spell attack and Spiritual Weapon, but not for a ranged hit, a miss, a Mirror Image duplicate, or an attacker more than 5 feet away. Each hit gets it once through a Reaction window, also when it drops the caster; the attacker's Resistance, Concentration, death and Hellish Rebuke apply to it, and Elemental Affinity's modifier can be added once.",
+      "profileIds": [
+        "spell.invocation-melee-hit-retaliatory-damage"
+      ],
+      "taskId": "SPELLS-L4-FIRE-SHIELD"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -27167,12 +27231,12 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 235,
-        "installedUnitDenominator": 235,
+        "executableUnitDenominator": 236,
+        "installedUnitDenominator": 236,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 218,
-        "profileSubsetSupportedUnits": 57,
+        "profileFactDenominator": 219,
+        "profileSubsetSupportedUnits": 58,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 151,
         "selectedIdentityReplayGapUnits": 1,
@@ -37417,9 +37481,10 @@
             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
             "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
             "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
-            "packages/battle-runtime/src/battle-reducer/movement-procedures.ts"
+            "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts"
           ],
-          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same casting no longer offers a modifier an earlier roll took. A lasting spell's later-turn rolls (Heat Metal's Bonus Action repeat, end-of-turn and start-of-turn spell damage) offer it too: the caster's record of the modifiers each casting took (the spell procedure and the turn it was cast on) withholds one a casting's earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same casting no longer offers a modifier an earlier roll took. A lasting spell's later-turn rolls (Heat Metal's Bonus Action repeat, end-of-turn and start-of-turn spell damage, the damage Fire Shield deals back) offer it too: the caster's record of the modifiers each casting took (the spell procedure and the turn it was cast on) withholds one a casting's earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
           "taskRefs": [
             "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER",
             "GH965-EMPOWERED-EVOCATION-DAMAGE-ROLL-MODIFIER"
@@ -37441,6 +37506,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts"
             }
           ]
         }
@@ -38525,9 +38594,10 @@
             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
             "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
             "packages/battle-runtime/src/battle-reducer/persistent-spatial-spell-procedures.ts",
-            "packages/battle-runtime/src/battle-reducer/movement-procedures.ts"
+            "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+            "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts"
           ],
-          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same casting no longer offers a modifier an earlier roll took. A lasting spell's later-turn rolls (Heat Metal's Bonus Action repeat, end-of-turn and start-of-turn spell damage) offer it too: the caster's record of the modifiers each casting took (the spell procedure and the turn it was cast on) withholds one a casting's earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
+          "sourceBoundary": "A typed Surface spell_damage_roll_ability_modifier shape names an ability and a spell filter: a damage type the spell deals, or a class's spells of one school, which battle reads as a spell of that school cast through that class's Spellcasting feature. Battle admits the earned modifier from the character's retained Unit refs, including a class feature acquisition option's composite grants, and offers it on a cast spell's damage roll holes when its filter admits the spell: a single spell attack's roll (against a creature or an object), any roll of an area save spell, one attack of a sequence or chain, Ice Knife's attack or burst roll, a Reaction save spell's roll (Hellish Rebuke), one target's darts of an allocated-dice spell (Magic Missile), an object-contact spell's roll at casting (Heat Metal), and the same rolls of a readied spell's release. The fill names the procedure and roll group it takes; a later roll of the same casting no longer offers a modifier an earlier roll took. A lasting spell's later-turn rolls (Heat Metal's Bonus Action repeat, end-of-turn and start-of-turn spell damage, the damage Fire Shield deals back) offer it too: the caster's record of the modifiers each casting took (the spell procedure and the turn it was cast on) withholds one a casting's earlier roll took. The amount is the caster's current ability modifier, added once to the roll's flat bonus (a Critical Hit doubles only the dice), without dispatching on authored feature or spell identity.",
           "taskRefs": [
             "GH575-ELEMENTAL-AFFINITY-DAMAGE-ROLL-MODIFIER",
             "GH965-EMPOWERED-EVOCATION-DAMAGE-ROLL-MODIFIER"
@@ -38549,6 +38619,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts"
             }
           ]
         }
@@ -50395,6 +50469,91 @@
       ],
       "sourceRecordPath": "packages/surface/content/fire_bolt.json",
       "unitId": "fire_bolt"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime melee-hit retaliatory damage owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the shield's Resistance, light, damage and lifetime. How far the attacker is from the caster remains a table-reported fact."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+              "reason": "Those owners end or suppress the ongoing spell occurrences they track. The shield isn't one of them yet, so the table settles both."
+            },
+            "mechanic": "Dispel Magic ending the shield and Antimagic Field suppressing it"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-melee-hit-retaliatory-damage"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Fire Shield admission owner",
+          "reason": "Fire Shield support is a self spell with one damage type choice. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Fire Shield Unit, on the caster",
+          "the caster picks a warm shield (Resistance to Cold damage, Fire damage dealt back) or a chill shield (Resistance to Fire damage, Cold damage dealt back)",
+          "Bright Light in a 10-foot radius and Dim Light for an additional 10 feet around the caster",
+          "2d8 damage dealt back to a creature within 5 feet whose melee attack roll (weapon, Stat Block, Opportunity Attack, extra attack or melee spell attack) hits the caster, once the attack is over and whatever it did to the caster (ASSUMPTIONS A111)",
+          "a distance question to the table when the hit's facts and reach leave open whether the attacker is within 5 feet",
+          "the shield ends after 10 minutes without Concentration, and a new casting replaces it"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-FIRE-SHIELD"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-melee-hit-retaliatory-damage",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/melee-hit-retaliatory-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a timed self spell without Concentration whose operations shed light, grant Resistance and deal damage back to an attacker, the last two choosing from one shared table of damage types. The caster picks the damage type dealt back, which fixes the Resistance. The damage is dealt once the attack is over, whatever the hit did to the caster or the spell (ASSUMPTIONS A111), and is a damage roll of the spell from its caster. The table gives the distance when the hit's facts and reach leave it open.",
+          "taskRefs": [
+            "SPELLS-L4-FIRE-SHIELD-QNT",
+            "SPELLS-L4-FIRE-SHIELD"
+          ],
+          "title": "Spell invocation puts a shield on its caster that sheds light, grants Resistance to one damage type, and deals damage of the paired type back to a creature within 5 feet whose melee attack roll hits the caster",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/fire_shield.json",
+      "unitId": "fire_shield"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -63095,34 +63254,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/find_steed.json",
       "unitId": "find_steed"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future self defensive active-effect owner plus melee-hit retaliation and light projection owners",
-          "reason": "A future owner must carry the 10-minute self effect, selected warm/chill mode, Bright/Dim light emitter, corresponding damage Resistance, and melee-hit retaliation against attackers within 5 feet. It must consume existing attack-hit, range, damage adjustment, and light owners without duplicating hit history, positions, or damage state."
-        },
-        "reason": "Fire Shield is an SRD level-4 Spell Definition whose local SRD text creates a self effect with light emission, a warm-or-chill choice granting Cold or Fire Resistance, and retaliatory Fire or Cold damage when a nearby creature hits with a melee attack roll. No promoted profile is claimed until a defensive retaliation owner exists.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/fire_shield.json",
-      "unitId": "fire_shield"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

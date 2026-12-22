@@ -23475,6 +23475,113 @@
             "rulesExcerpt": "## Otherworldly Steed\n#### Fire Bolt\n\n_Evocation Cantrip (Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** 120 feet\n**Components:** V, S\n**Duration:** Instantaneous\n\nYou hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn't being worn or carried.\n\n_Cantrip Upgrade._ The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10)."
           },
           {
+            "id": "fire_shield",
+            "name": "Fire Shield",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "evocation",
+              "range": {
+                "kind": "self"
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a bit of phosphorus or a firefly"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "minute",
+                  "amount": 10
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "self"
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "emit_bright_and_dim_illumination",
+                    "brightRadiusFeet": 10,
+                    "dimAdditionalFeet": 10
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "grant_resistance",
+                    "damageType": {
+                      "kind": "choice_table",
+                      "holeId": "fire_shield_mode",
+                      "label": "shield mode resistance",
+                      "options": [
+                        {
+                          "id": "warm",
+                          "displayName": "warm shield",
+                          "damageType": "cold"
+                        },
+                        {
+                          "id": "chill",
+                          "displayName": "chill shield",
+                          "damageType": "fire"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_attached_hit_by_attack_roll",
+                    "attackKind": "melee",
+                    "attackerWithinFeet": 5
+                  },
+                  "effect": {
+                    "kind": "retaliatory_damage",
+                    "target": "triggering_attacker",
+                    "damageType": {
+                      "kind": "same_table_choice_as",
+                      "holeId": "fire_shield_mode",
+                      "options": [
+                        {
+                          "id": "warm",
+                          "displayName": "warm shield",
+                          "damageType": "fire"
+                        },
+                        {
+                          "id": "chill",
+                          "displayName": "chill shield",
+                          "damageType": "cold"
+                        }
+                      ]
+                    },
+                    "amount": {
+                      "kind": "fixed",
+                      "expr": {
+                        "dice": 2,
+                        "dieSize": 8
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Fire Shield"
+            },
+            "rulesExcerpt": "## Otherworldly Steed\n#### Fire Shield\n\n_Level 4 Evocation (Druid, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** Self\n**Components:** V, S, M (a bit of phosphorus or a firefly)\n**Duration:** 10 minutes\n\nWispy flames wreathe your body for the duration, shedding Bright Light in a 10-foot radius and Dim Light for an additional 10 feet.\n\nThe flames provide you with a warm shield or a chill shield, as you choose. The warm shield grants you Resistance to Cold damage, and the chill shield grants you Resistance to Fire damage.\n\nIn addition, whenever a creature within 5 feet of you hits you with a melee attack roll, the shield erupts with flame. The attacker takes 2d8 Fire damage from a warm shield or 2d8 Cold damage from a chill shield."
+          },
+          {
             "id": "fireball",
             "name": "Fireball",
             "kind": "spell",

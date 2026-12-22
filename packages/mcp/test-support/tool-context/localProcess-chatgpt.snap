@@ -1,4 +1,4 @@
-{"toolCount":140,"totalBytes":235480,"definitionCount":148,"responseBytes":235514}
+{"toolCount":141,"totalBytes":236880,"definitionCount":148,"responseBytes":236914}
 {"name":"activate_held_magic_item","totalBytes":1295,"inputBytes":651,"outputBytes":0,"descriptionBytes":353,"definitionCount":0,"sha256":"cde5fd0044a75089cd97e376720bb7cecfb4292a543095dab3953be74a957709"}
 {"name":"add_combatant","totalBytes":3018,"inputBytes":2635,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"a22f4013a3a226e20c5580f4e3b92194eb7ea59dee13ecf7ba21bd46c7ce2ed2"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -117,6 +117,7 @@
 {"name":"report_ready_trigger","totalBytes":1269,"inputBytes":651,"outputBytes":0,"descriptionBytes":335,"definitionCount":0,"sha256":"1da954f686a11b94e42e8e9af5bbc1576a18deb493a1ed2a60c8841c5a8a585d"}
 {"name":"resolve_fall_damage_landing","totalBytes":1296,"inputBytes":651,"outputBytes":0,"descriptionBytes":348,"definitionCount":0,"sha256":"b5ebd50b4d3e9304d44bda380e2b90ca37abfd8304a6fb2b669c59cd2a077f86"}
 {"name":"resolve_granted_flight_end","totalBytes":1285,"inputBytes":651,"outputBytes":0,"descriptionBytes":339,"definitionCount":0,"sha256":"d417d38c108741341173a7406d160db64b2005548ad8dd24e2c2a61ce48cb89f"}
+{"name":"resolve_retaliatory_damage","totalBytes":1399,"inputBytes":651,"outputBytes":0,"descriptionBytes":453,"definitionCount":0,"sha256":"b72e31e4f78e19510a239de7d79b162434e22277a1fbfb141eef1653d949f69b"}
 {"name":"resolve_spell_save","totalBytes":1323,"inputBytes":651,"outputBytes":0,"descriptionBytes":393,"definitionCount":0,"sha256":"6dc9c0e049508db3242e8152391f364e9770026cfa533d423ead148e4a66bf56"}
 {"name":"retain_one_at_a_time_companion","totalBytes":3427,"inputBytes":2987,"outputBytes":0,"descriptionBytes":137,"definitionCount":1,"sha256":"d79c72499c658f13046769709ed4f0427311e8d0ff932a9f1d679ac9f8647cf4"}
 {"name":"return_companion","totalBytes":1275,"inputBytes":651,"outputBytes":0,"descriptionBytes":349,"definitionCount":0,"sha256":"a1cfcf11038dfb2beba1bbbfcb3651ed1273f5be0595ad7660033c247ac0e2fe"}

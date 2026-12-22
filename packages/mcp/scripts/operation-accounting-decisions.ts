@@ -675,6 +675,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.admittedSubject,
     ),
+    "runtimeCommand.resolveMeleeHitRetaliatoryDamage": account(
+      "operation",
+      "runtimeCommand.resolveMeleeHitRetaliatoryDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts",
+        "resolveMeleeHitRetaliatoryDamage",
+      ),
+      REASONS.admittedSubject,
+    ),
     "runtimeCommand.creatureFalls": account(
       "operation",
       "runtimeCommand.creatureFalls",
@@ -2568,6 +2577,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    meleeHitRetaliatoryDamage: account(
+      "dispatch",
+      "meleeHitRetaliatoryDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     chosenDamageResistance: account(
       "dispatch",
       "chosenDamageResistance",
@@ -3248,6 +3266,15 @@ export const OPERATION_ACCOUNTING = {
     chainedSpellAttackDamage: account(
       "operation",
       "cast:chainedSpellAttackDamage",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    meleeHitRetaliatoryDamage: account(
+      "operation",
+      "cast:meleeHitRetaliatoryDamage",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

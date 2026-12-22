@@ -68,10 +68,11 @@ import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import {
-  resolveAnyAttackHitUsesForSubject,
-  spellAttackMeleeHitCreatureId,
-} from "./attack-hit-uses.ts";
+  spellAttackMeleeHit,
+  type MeleeHitOnCreature,
+} from "./melee-hit-on-creature.ts";
 import {
   targetingSaveInterdictionCheck,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
@@ -897,11 +898,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   /* v8 ignore stop -- @preserve */
   const resolveHitUses = (
     state: typeof attackRolledState,
-    meleeHitCreatureId: CombatantId | null,
+    meleeHit: MeleeHitOnCreature | null,
   ) =>
     resolveAnyAttackHitUsesForSubject({
       state,
-      meleeHitCreatureId,
+      meleeHit,
       beforeDuplicateDestroyed: attackRolledState,
       subject: input.input.subject,
       invalidFillState: attackRolledState,
@@ -1006,10 +1007,12 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   if (reactionWindow !== null) return reactionWindow;
   const hitUses = resolveHitUses(
     attackRolledState,
-    spellAttackMeleeHitCreatureId(
-      input.invocation.attackKind,
-      target.combatantId,
-    ),
+    spellAttackMeleeHit({
+      attackKind: input.invocation.attackKind,
+      casterId: input.actorId,
+      targetId: target.combatantId,
+      targetSpatialFacts: input.target.spatialFacts,
+    }),
   );
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;
@@ -1667,7 +1670,7 @@ function resolveSpellAttackSequenceObjectPart(input: {
     criticalHit: critical,
     fills: input.fillSet.triggeredUseFills,
     // An object is no creature.
-    meleeHitCreatureId: null,
+    meleeHit: null,
   });
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;

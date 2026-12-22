@@ -1120,6 +1120,7 @@ function initialBattleState(
     helpAbilityChecks: [],
     grapples: [],
     emanationAuraMembers: [],
+    pendingMeleeHitRetaliatoryDamage: [],
     interruptStack: [],
     legendaryActionWindow: null,
   });

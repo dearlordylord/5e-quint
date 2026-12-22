@@ -104,10 +104,8 @@ import {
   type BattleAttackTargetChoiceFill,
 } from "./roll-trigger-relationship-facts.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
-import {
-  resolveAnyAttackHitUsesForSubject,
-  spellAttackMeleeHitCreatureId,
-} from "./attack-hit-uses.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import { spellAttackMeleeHit } from "./melee-hit-on-creature.ts";
 import {
   receivedTriggeredUseFills,
   triggeredUseFillsNameAttack,
@@ -682,7 +680,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
         hit: false,
         criticalHit: false,
         fills: fillSet.triggeredUseFills,
-        meleeHitCreatureId: null,
+        meleeHit: null,
       });
       if (missUses.tag === "result") return missUses.result;
       if (
@@ -783,10 +781,12 @@ export function resolveChainedSpellAttackDamageAct(input: {
       hit,
       criticalHit: critical,
       fills: fillSet.triggeredUseFills,
-      meleeHitCreatureId: spellAttackMeleeHitCreatureId(
-        input.invocation.attackKind,
-        target.combatantId,
-      ),
+      meleeHit: spellAttackMeleeHit({
+        attackKind: input.invocation.attackKind,
+        casterId: input.actorId,
+        targetId: target.combatantId,
+        targetSpatialFacts: step.target.spatialFacts,
+      }),
     });
     if (hitUses.tag === "result") return hitUses.result;
     replayState = hitUses.state;

@@ -1093,6 +1093,12 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     bigEnough: Schema.Boolean,
   }),
   Schema.Struct({
+    kind: Schema.Literal("meleeAttackerDistance"),
+    attackerId: CombatantId,
+    targetId: CombatantId,
+    distanceFeet: MovementFeet,
+  }),
+  Schema.Struct({
     kind: Schema.Literal("linkedEffectCreaturesDistance"),
     casterId: CombatantId,
     targetId: CombatantId,
@@ -3162,6 +3168,16 @@ const BattleHolePayloadMembers = [
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("targetSpatialFacts"),
+    meleeAttackerDistanceRequest: Schema.Struct({
+      kind: Schema.Literal("meleeAttackerDistance"),
+      attackerId: CombatantId,
+      targetId: CombatantId,
+    }),
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("targetSpatialFacts"),
     linkedEffectSeparation: Schema.Struct({
       sourceCombatantId: CombatantId,
       targetId: CombatantId,
@@ -3655,6 +3671,17 @@ const BattleHolePayloadMembers = [
       ...BattleHoleBaseFieldsSchema,
       kind: Schema.Literal("rolledDice"),
       spellTurnEndDamage: BattleSpellTurnEndDamageSourceSchema,
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      meleeHitRetaliatoryDamage: Schema.Struct({
+        ...BattleProcedureSourceSchema,
+        damage: SpellTurnDamageSchema,
+      }),
     },
     SpellDamageRollAbilityModifierHoleOptionsFields,
   ),
@@ -9910,6 +9937,9 @@ function serializedBattleHoleExecutionReferences(
           activeEffect("spellTurnEndDamage"),
         ),
       ),
+      Match.when({ meleeHitRetaliatoryDamage: Match.any }, (hole) =>
+        procedureSource(hole.meleeHitRetaliatoryDamage),
+      ),
       Match.when({ movableZone: Match.any }, (hole) => [
         ...procedureSource(hole.movableZone),
         boundOccurrence(
@@ -10026,6 +10056,7 @@ function serializedBattleHoleExecutionReferences(
               hole.sizeChangeSpaceRequest.actorId,
             ),
           ]),
+          Match.when({ meleeAttackerDistanceRequest: Match.any }, () => []),
           Match.when({ linkedEffectSeparation: Match.any }, (hole) => [
             source(
               hole.linkedEffectSeparation.sourceProcedureRef,
@@ -10407,6 +10438,7 @@ function serializedRuntimeCommandReferencePolicy(
       executeCompelledGrovel: actorOwned,
       resolveFallDamageLanding: actorOwned,
       resolveGrantedFlightEnd: actorOwned,
+      resolveMeleeHitRetaliatoryDamage: actorOwned,
       creatureFalls: actorOwned,
       creatureTypeProtectionConditionAttempt: actorOwned,
       creatureTypeProtectionPossessionAttempt: actorOwned,

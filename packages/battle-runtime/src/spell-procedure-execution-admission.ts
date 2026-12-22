@@ -97,6 +97,16 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
+      meleeHitRetaliatoryDamage: (value) => ({
+        attackerWithinFeet: value.attackerWithinFeet,
+        damageExpr: value.damageExpr,
+        expiresAt: value.expiresAt,
+        light: value.light,
+        modes: value.modes,
+        procedure: value.procedure,
+        spellCombiningKey: value.spellCombiningKey,
+        ...projectCastingFacts(value),
+      }),
       chosenDamageResistance: (value) => ({
         damageTypeChoices: value.damageTypeChoices,
         expiresAt: value.expiresAt,

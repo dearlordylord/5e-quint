@@ -1,4 +1,5 @@
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
+import { stateWithDueMeleeHitRetaliatoryDamage } from "./battle-reducer/melee-hit-retaliatory-damage.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { acceptedSubjectReplayEvidence } from "./battle-reducer/subject-continuation-phase.ts";
 import { optionalProperty } from "./optional-property.ts";
@@ -483,7 +484,15 @@ function battleResolutionWithExecutionSnapshot(
                   }),
           },
         };
-  return snapshotBattleProcedureResolution(inputState, phasedResult);
+  return snapshotBattleProcedureResolution(
+    inputState,
+    phasedResult.tag === "resolved"
+      ? {
+          ...phasedResult,
+          state: stateWithDueMeleeHitRetaliatoryDamage(phasedResult.state),
+        }
+      : phasedResult,
+  );
 }
 
 function snapshotBattleProcedureResolution(

@@ -34,6 +34,10 @@ export const SPELL_PROCEDURE_EXPOSURE = {
     "spellOperations",
     "chainedSpellAttackDamage",
   ),
+  meleeHitRetaliatoryDamage: refineOperations(
+    "spellOperations",
+    "meleeHitRetaliatoryDamage",
+  ),
   chosenDamageResistance: refineOperations(
     "spellOperations",
     "chosenDamageResistance",
@@ -279,6 +283,7 @@ export const SPELL_OPERATION_EXPOSURE = {
   areaMovementDistanceDamage: tool("cast_spell"),
   attackBurstSaveDamage: tool("cast_spell"),
   chainedSpellAttackDamage: tool("cast_spell"),
+  meleeHitRetaliatoryDamage: tool("cast_spell"),
   chosenDamageResistance: tool("cast_spell"),
   compelledNextTurnBehavior: tool("cast_spell"),
   compositeTargetBuffWithAftermath: tool("cast_spell"),

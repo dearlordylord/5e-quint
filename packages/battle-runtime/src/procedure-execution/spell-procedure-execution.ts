@@ -303,6 +303,35 @@ export type ChosenDamageResistanceSpellProcedureExecution =
     };
   };
 
+/**
+ * One choice of a spell that deals damage back to the creature that hits its
+ * caster: the damage type it deals and the one its caster has Resistance to.
+ */
+export type MeleeHitRetaliatoryDamageMode = {
+  readonly damageType: DamageType;
+  readonly resistedDamageType: DamageType;
+};
+
+export type MeleeHitRetaliatoryDamageSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly attackerWithinFeet: MovementFeet;
+    readonly damageExpr: DiceExpr;
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "duration" }
+    >;
+    readonly light: {
+      readonly brightRadiusFeet: MovementFeet;
+      readonly dimAdditionalFeet: MovementFeet;
+    };
+    readonly modes: readonly MeleeHitRetaliatoryDamageMode[];
+    readonly procedure: "meleeHitRetaliatoryDamage";
+    readonly resource: LeveledSpellInvocationResource;
+    readonly spellCombiningKey: SpellCombiningKey;
+  };
+
 export type SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly ability: "con";
@@ -1838,6 +1867,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly perceptionGatedAttackRollDefense: PerceptionGatedAttackRollDefenseSpellProcedureExecution;
   readonly chainedSpellAttackDamage: ChainedSpellAttackDamageSpellProcedureExecution;
   readonly chosenDamageResistance: ChosenDamageResistanceSpellProcedureExecution;
+  readonly meleeHitRetaliatoryDamage: MeleeHitRetaliatoryDamageSpellProcedureExecution;
   readonly spellEmanationAura: SpellEmanationAuraSpellProcedureExecution;
   readonly persistentAreaSaveDamage:
     | StationaryPersistentAreaSaveDamageSpellProcedureExecution

@@ -81,7 +81,7 @@ const testUnitRecordsById: ReadonlyMap<UnitRecord["id"], UnitRecord> = new Map(
   ]),
 );
 
-type AttackProcedureEntry = Extract<
+export type AttackProcedureEntry = Extract<
   NonNullable<StatBlockRecord["statBlock"]["actions"]>[number],
   { readonly kind: "executable" }
 > & {
