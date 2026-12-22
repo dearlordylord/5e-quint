@@ -126,36 +126,107 @@ export function fillsWithMovedTarget<Moved extends BattleFill>(input: {
 }
 
 /**
- * Whether a submitted target answer is the one a ward moved to the recorded
+ * Whether a submitted target answer is the one that wards moved to the recorded
  * answer. An interrupted procedure records its answers with the target moved,
- * and the original arrives again with the outcome that moved it.
+ * and the original arrives again with the outcomes that moved it, in the order
+ * they were asked.
  */
 export function targetFillMovedByWard(
   recorded: BattleFill,
   submitted: BattleFill,
   submittedFills: readonly BattleFill[],
 ): boolean {
-  if (
-    recorded.kind !== submitted.kind ||
-    recorded.holeId !== submitted.holeId
-  ) {
-    return false;
+  if (recorded.holeId !== submitted.holeId) return false;
+  const recordedAllocations = targetAllocations(recorded);
+  let allocations = targetAllocations(submitted);
+  for (const fill of submittedFills) {
+    if (fill.kind !== "targetingSaveInterdictionOutcome") continue;
+    const movedAllocations = allocationsMovedByOutcome(
+      allocations,
+      fill,
+      submitted.holeId,
+    );
+    if (movedAllocations === null) continue;
+    if (sameAllocations(movedAllocations, recordedAllocations)) return true;
+    allocations = movedAllocations;
   }
-  const recordedTargetIds = targetIdsAWardCanMove(recorded);
-  return submittedFills.some(
-    (fill) =>
-      fill.kind === "targetingSaveInterdictionOutcome" &&
-      !fill.value.saveSucceeded &&
-      fill.value.outcome.kind === "newTarget" &&
-      recordedTargetIds.includes(fill.value.outcome.targetId),
+  return false;
+}
+
+/** Null when the outcome moves none of these targets. */
+function allocationsMovedByOutcome(
+  allocations: readonly TargetAllocation[],
+  { holeId: outcomeHoleId, value }: TargetingSaveInterdictionOutcomeFill,
+  targetEventId: BattleHoleId,
+): readonly TargetAllocation[] | null {
+  if (value.saveSucceeded || value.outcome.kind !== "newTarget") return null;
+  const warded = allocations.find(({ targetId }) =>
+    outcomeIsForWardedTarget(outcomeHoleId, targetId, targetEventId),
+  );
+  return warded === undefined
+    ? null
+    : allocationsWithMovedTarget(
+        allocations,
+        warded.targetId,
+        value.outcome.targetId,
+      );
+}
+
+type TargetAllocation = {
+  readonly targetId: CombatantId;
+  readonly count: number;
+};
+
+/** What a target answer gives each creature. Any other answer names none. */
+function targetAllocations(fill: BattleFill): readonly TargetAllocation[] {
+  if (fill.kind === "targetChoice") return [{ targetId: fill.value, count: 1 }];
+  return fill.kind === "spellTargetAllocation" ? fill.value.allocations : [];
+}
+
+/** Gives a warded creature's part of a spell to its new target. */
+export function allocationsWithMovedTarget(
+  allocations: readonly TargetAllocation[],
+  wardedId: CombatantId,
+  replacementId: CombatantId,
+): readonly TargetAllocation[] {
+  const counts = new Map<CombatantId, number>();
+  for (const { targetId, count } of allocations) {
+    const movedId = targetId === wardedId ? replacementId : targetId;
+    counts.set(movedId, (counts.get(movedId) ?? 0) + count);
+  }
+  return Array.from(counts, ([targetId, count]) => ({ targetId, count }));
+}
+
+function sameAllocations(
+  left: readonly TargetAllocation[],
+  right: readonly TargetAllocation[],
+): boolean {
+  return (
+    left.length === right.length &&
+    left.every(({ targetId, count }) =>
+      right.some(
+        (allocation) =>
+          allocation.targetId === targetId && allocation.count === count,
+      ),
+    )
   );
 }
 
-function targetIdsAWardCanMove(fill: BattleFill): readonly CombatantId[] {
-  if (fill.kind === "targetChoice") return [fill.value];
-  return fill.kind === "spellTargetAllocation"
-    ? fill.value.allocations.map(({ targetId }) => targetId)
-    : [];
+/**
+ * An outcome fill names its ward only in its hole id, which
+ * `targetingSaveInterdictionOutcomeHole` builds. The creature that cast the
+ * ward is in there too, so it passes for the warded one here.
+ */
+function outcomeIsForWardedTarget(
+  outcomeHoleId: BattleHoleId,
+  targetId: CombatantId,
+  targetEventId: BattleHoleId,
+): boolean {
+  const targetEventAt = outcomeHoleId.lastIndexOf(`:${targetEventId}:`);
+  return (
+    targetEventAt !== -1 &&
+    outcomeHoleId.slice(0, targetEventAt).includes(`:${targetId}:`)
+  );
 }
 
 type NonAttackTargetingSaveInterdictionCheck =

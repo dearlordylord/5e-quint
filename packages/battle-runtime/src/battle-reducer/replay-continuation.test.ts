@@ -14,6 +14,7 @@ import {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   type BattleFill,
 } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
 import {
   reconstructReplayContinuationFills,
   ReplayContinuationExecution,
@@ -82,6 +83,123 @@ describe("reconstructReplayContinuationFills", () => {
         [{ ...secondTarget }, { ...firstTarget }],
       ),
     ).toEqual([firstTarget, secondTarget, { ...firstTarget }]);
+  });
+});
+
+describe("a recorded target that a ward moved", () => {
+  const wardedId = combatantId("warded");
+  const movedToId = combatantId("moved-to");
+  const targetHoleId = holeId("replay-target");
+  const target = (value: CombatantId, answeredHoleId = targetHoleId) =>
+    ({
+      kind: "targetChoice",
+      holeId: answeredHoleId,
+      value,
+    }) satisfies BattleFill;
+  const allocation = (...counts: readonly (readonly [CombatantId, number])[]) =>
+    ({
+      kind: "spellTargetAllocation",
+      holeId: targetHoleId,
+      value: {
+        allocations: counts.map(([targetId, count]) => ({ targetId, count })),
+      },
+      spatialFacts: [],
+    }) satisfies BattleFill;
+  const outcomeHoleId = (warded: CombatantId) =>
+    holeId(
+      `battle:targeting-save-interdiction:ward:ward-caster:${warded}:attacker:${targetHoleId}:attackRoll`,
+    );
+  const moved = (from: CombatantId, to: CombatantId) =>
+    ({
+      kind: "targetingSaveInterdictionOutcome",
+      holeId: outcomeHoleId(from),
+      value: {
+        saveSucceeded: false,
+        outcome: {
+          kind: "newTarget",
+          targetId: to,
+          replacementTargetKind: "attackRoll",
+          spatialFacts: [],
+        },
+      },
+    }) satisfies BattleFill;
+  const other = combatantId("other");
+
+  test.each([
+    {
+      name: "the original target",
+      recorded: target(movedToId),
+      submitted: target(wardedId),
+      outcomes: [moved(wardedId, movedToId)],
+    },
+    {
+      name: "the original target, moved twice",
+      recorded: target(other),
+      submitted: target(wardedId),
+      outcomes: [moved(wardedId, movedToId), moved(movedToId, other)],
+    },
+    {
+      name: "the original allocation, merged with the new target's",
+      recorded: allocation([movedToId, 3]),
+      submitted: allocation([wardedId, 2], [movedToId, 1]),
+      outcomes: [moved(wardedId, movedToId)],
+    },
+  ])("counts $name once", ({ recorded, submitted, outcomes }) => {
+    expect(
+      reconstructReplayContinuationFills([recorded], [submitted, ...outcomes]),
+    ).toEqual([recorded, ...outcomes]);
+  });
+
+  test.each([
+    {
+      name: "no outcome",
+      recorded: target(movedToId),
+      submitted: target(wardedId),
+      outcomes: [],
+    },
+    {
+      name: "a target the ward isn't on",
+      recorded: target(movedToId),
+      submitted: target(other),
+      outcomes: [moved(wardedId, movedToId)],
+    },
+    {
+      name: "an outcome for another target question",
+      recorded: target(movedToId, holeId("other-target")),
+      submitted: target(wardedId, holeId("other-target")),
+      outcomes: [moved(wardedId, movedToId)],
+    },
+    {
+      name: "an allocation with other counts",
+      recorded: allocation([movedToId, 2], [other, 1]),
+      submitted: allocation([wardedId, 1], [other, 2]),
+      outcomes: [moved(wardedId, movedToId)],
+    },
+  ])(
+    "leaves a changed target to fill the hole twice: $name",
+    ({ recorded, submitted, outcomes }) => {
+      expect(
+        reconstructReplayContinuationFills(
+          [recorded],
+          [submitted, ...outcomes],
+        ),
+      ).toEqual([recorded, submitted, ...outcomes]);
+    },
+  );
+
+  test("counts a recorded targeting save's outcome once, in any order", () => {
+    const passed = {
+      kind: "targetingSaveInterdictionOutcome",
+      holeId: outcomeHoleId(other),
+      value: { saveSucceeded: true },
+    } satisfies BattleFill;
+
+    expect(
+      reconstructReplayContinuationFills(
+        [passed, target(movedToId)],
+        [target(wardedId), moved(wardedId, movedToId), { ...passed }],
+      ),
+    ).toEqual([passed, target(movedToId), moved(wardedId, movedToId)]);
   });
 });
 
