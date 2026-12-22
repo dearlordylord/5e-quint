@@ -11,13 +11,7 @@ in  { challengeRating = 0.125
         { str = 11, dex = 12, con = 11, int = 12, wis = 14, cha = 16 }
       , ac.value = { kind = "literal", value = 15 }
       , actions =
-        [ T.textOnly
-            { procedureOrdinal = 1
-            , name = "Rapier"
-            , description =
-                "Melee Attack Roll: +3, reach 5 ft. Hit: 5 (1d8 + 1) Piercing damage."
-            , reason = "unsupported_action_shape"
-            }
+        [ T.executable { procedureOrdinal = 1, procedure = T.meleeAttack { name = "Rapier", attackAbility = "dex", attackBonus = +3, reachFeet = 5, onHit = { first = T.damage { damageType = "piercing", dice = 1, dieSize = 8, flat = Some +1, static = 5 }, rest = [] : List T.Effect } } }
         ]
       , reactions =
         [ T.textOnly

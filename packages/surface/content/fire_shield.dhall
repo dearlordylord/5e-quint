@@ -1,6 +1,6 @@
 -- Fire Shield — SRD 5.2.1 Spell, level 4, Evocation.
 --
--- RAW (Spells/Descriptions-E-L#Fire Shield):
+-- RAW (spells.md#Fire Shield):
 --   "Wispy flames wreathe your body for the duration, shedding Bright
 --    Light in a 10-foot radius and Dim Light for an additional 10 feet."
 --   "The warm shield grants you Resistance to Cold damage, and the
@@ -104,7 +104,7 @@ let fireShield =
       , name = "Fire Shield"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-E-L#Fire Shield"
+          , section = "spells.md#Fire Shield"
           }
 
       , mechanics =
