@@ -56,4 +56,28 @@ module battleRuntimeStatBlockAttackTests {
       assert(result.fighter.deathFailures == 2),
     }
   }
+
+  run test_adjacent_paralyzed_stat_block_attack_hit_adds_two_death_failures = {
+    val goblinTurn = endTurn(initialState)
+    val paralyzedFighter = {
+      ...goblinTurn.fighter,
+      hp: 0,
+      activeEffects: Set(HoldPersonParalyzed({
+        source: Goblin,
+        hadIncapacitated: false,
+        heightenedRepeatSaveDisadvantage: false,
+        durationTicks: 10,
+      })),
+    }
+    val result = resolveGoblinAttack(
+      { ...goblinTurn, fighter: paralyzedFighter },
+      20,
+      10,
+      1,
+      true,
+    )
+    all {
+      assert(result.fighter.deathFailures == 2),
+    }
+  }
 }
