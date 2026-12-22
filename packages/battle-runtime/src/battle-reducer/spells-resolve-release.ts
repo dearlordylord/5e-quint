@@ -975,9 +975,6 @@ function resolveNonSpiritualSelectedInvocation(input: {
           ? input.request.anchorId
           : undefined,
       ),
-      ...(input.request.kind === "readiedSpell"
-        ? {}
-        : { opensSpellCastReactionWindow: false }),
     });
   }
   if (invocation.procedure === "repeatedDamageAllocation") {

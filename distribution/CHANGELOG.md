@@ -19,7 +19,9 @@
   casting (with Counterspell, or a spell readied for it) and one could react
   later (with Shield, or a spell readied for a failed save), the two windows
   opened in turn without end, even when every Reaction was declined, so the
-  spell never finished.
+  spell never finished. Releasing a Readied spell that calls for a save
+  (Sacred Flame) no longer opens the window for a casting: the spell was cast,
+  and its Reactions offered, when it was Readied.
 
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
   damage take a spell damage roll modifier. Spiritual Weapon's damage roll

@@ -1205,11 +1205,12 @@ export function resolveSaveGateDamageSpellRelease(input: {
   >;
   readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
   readonly selfOriginAreaAnchorId?: CombatantId;
-  readonly opensSpellCastReactionWindow?: boolean;
   readonly startsOrdinaryConcentration?: boolean;
 }): BattleResolutionResult {
   const beforeSpend = resolveSaveGateDamageSpellAct({
     ...input,
+    // The spell was cast when it was Readied or stored.
+    opensSpellCastReactionWindow: false,
     spendsCastResources: false,
     startsOrdinaryConcentration: input.startsOrdinaryConcentration ?? true,
   });

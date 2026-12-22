@@ -32,7 +32,6 @@ import {
   type CombatantId,
 } from "./index.ts";
 import {
-  rayOfFrostUnitId,
   spellCasterId as casterId,
   spellTargetId as defenderId,
 } from "./unit-profile-admission-catalog.test-support.ts";
@@ -48,25 +47,43 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
-type Cantrip = "fire_bolt" | "sacred_flame";
+type Cantrip = "ray_of_frost" | "sacred_flame";
+type Spell = "fire_bolt" | "sacred_flame" | "scorching_ray";
 
-/** Bystanders who can each hold a Readied Ray of Frost. */
-const castingWatcherId = combatantId("casting-reactions-casting-watcher");
+/** Bystanders who can each hold a Readied cantrip. */
+const releaserId = combatantId("casting-reactions-releaser");
 const saveWatcherId = combatantId("casting-reactions-save-watcher");
+const castingWatcherId = combatantId("casting-reactions-casting-watcher");
+// Readying a spell casts it, so the one Readied for a casting comes last.
+const bystanderIds = [releaserId, saveWatcherId, castingWatcherId] as const;
+
+type ReadiedCantrip = {
+  readonly cantrip: Cantrip;
+  readonly trigger: BattleReadiedSpellTrigger;
+};
+type Readied = ReadonlyMap<CombatantId, ReadiedCantrip>;
+
+/** One bystander waits for a casting, another for a failed save. */
+const WATCHERS: Readied = new Map([
+  [saveWatcherId, { cantrip: "ray_of_frost", trigger: "saveFailed" }],
+  [castingWatcherId, { cantrip: "ray_of_frost", trigger: "spellCast" }],
+]);
 
 /** Every damage die shows this. */
 const DIE = 2;
 
 /**
- * The caster's turn, with the cantrip known. The defender can cast Shield and
- * Counterspell; each bystander in `readied` holds Ray of Frost for its trigger.
+ * The caster's turn, with the spell known. The defender can cast Shield and
+ * Counterspell, and each bystander in `readied` holds its cantrip.
  */
-function castingBattle(
-  cantrip: Cantrip,
-  readied: ReadonlyMap<CombatantId, BattleReadiedSpellTrigger>,
-): BattleRuntimeSession {
+function castingBattle(spell: Spell, readied: Readied): BattleRuntimeSession {
+  const isCantrip = spell !== "scorching_ray";
   const session = spellBattle({
-    cantrips: [spellRecord(cantrip)],
+    cantrips: isCantrip ? [spellRecord(spell)] : [],
+    preparedSpells: isCantrip ? [] : [spellRecord(spell)],
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+    targetHp: 30,
+    targetMaxHp: 30,
     targetSpellcasting: wizardSpellcasting({
       cantrips: [],
       preparedSpells: [spellRecord("shield"), spellRecord("counterspell")],
@@ -75,38 +92,46 @@ function castingBattle(
         { spellLevel: 3, count: 1 },
       ],
     }),
-    extraTargetIds: [saveWatcherId, castingWatcherId],
+    extraTargetIds: bystanderIds,
     extraTargetSpellcasting: wizardSpellcasting({
-      cantrips: [spellRecord(rayOfFrostUnitId)],
+      cantrips: [spellRecord("ray_of_frost"), spellRecord("sacred_flame")],
       preparedSpells: [],
     }),
   });
   const pass = (state: BattleState, actorId: CombatantId) =>
     requireResolved(endTurn({ state, actorId })).state;
-  // The ray Readied for a casting comes last: Readying another spell is one.
-  const state = [saveWatcherId, castingWatcherId].reduce(
-    (turn, watcherId) => {
-      const trigger = readied.get(watcherId);
-      if (trigger === undefined) return pass(turn, watcherId);
+  const state = bystanderIds.reduce(
+    (turn, actorId) => {
+      const held = readied.get(actorId);
+      if (held === undefined) return pass(turn, actorId);
       const ready = resolveReadySpellForTest({
         state: turn,
-        actorId: watcherId,
+        actorId,
         procedureRef: requireCharacterSpellProcedureRefForTest(
           session,
-          watcherId,
-          cantripSpellInvocationRef(rayOfFrostUnitId, "spellAttackDamage"),
+          actorId,
+          cantripSpellInvocationRef(
+            held.cantrip,
+            held.cantrip === "sacred_flame"
+              ? "saveGatedDamage"
+              : "spellAttackDamage",
+          ),
         ),
-        trigger,
+        trigger: held.trigger,
       });
-      return pass(requireResolved(ready).state, watcherId);
+      return pass(requireResolved(ready).state, actorId);
     },
     pass(pass(session.state, casterId), defenderId),
   );
   return battleRuntimeSessionForTest({ ...session, state });
 }
 
-/** The answer to a question of the cantrip's, or of a bystander's ray. */
-function answerTo(hole: BattleHole, attackerId: CombatantId): BattleFill {
+/** The answer to a question of the caster's spell, or of a released cantrip. */
+function answerTo(
+  hole: BattleHole,
+  attackerId: CombatantId,
+  damageDice: number,
+): BattleFill {
   switch (hole.kind) {
     case "targetChoice":
       return spellTargetFill(hole, "", attackerId, defenderId);
@@ -117,7 +142,9 @@ function answerTo(hole: BattleHole, attackerId: CombatantId): BattleFill {
         { targetId: defenderId, succeeded: false },
       ]);
     case "rolledDice":
-      return damageRollFillWithGroups(hole, [[DIE]]);
+      return damageRollFillWithGroups(hole, [
+        Array.from({ length: damageDice }, () => DIE),
+      ]);
     default:
       throw new Error(`Unexpected question: ${hole.kind}.`);
   }
@@ -126,15 +153,15 @@ function answerTo(hole: BattleHole, attackerId: CombatantId): BattleFill {
 type Window = Extract<BattleHole, { readonly kind: "interruptDecision" }>;
 
 /** More questions than any cast here asks, so a repeated window ends the test. */
-const QUESTION_LIMIT = 12;
+const QUESTION_LIMIT = 20;
 
 /**
- * Casts the cantrip at the defender, whom it hits or who fails its save,
+ * Casts the spell at the defender, whom it hits or who fails its save,
  * answering each Reaction window with `decide`.
  */
-function castCantrip(input: {
-  readonly cantrip: Cantrip;
-  readonly readied?: ReadonlyMap<CombatantId, BattleReadiedSpellTrigger>;
+function castSpell(input: {
+  readonly spell: Spell;
+  readonly readied?: Readied;
   /** Whether the defender sees the casting, so can cast Counterspell at it. */
   readonly defenderSeesCasting?: true;
   readonly decide?: (
@@ -142,9 +169,9 @@ function castCantrip(input: {
     state: BattleState,
   ) => BattleInterruptDecision;
 }) {
-  const session = castingBattle(input.cantrip, input.readied ?? new Map());
+  const session = castingBattle(input.spell, input.readied ?? new Map());
   const decide = input.decide ?? decline;
-  const { subject } = spellAct({ session, spellId: input.cantrip });
+  const { subject } = spellAct({ session, spellId: input.spell });
   const windows: Window["trigger"][] = [];
   let latest: BattleRuntimeTransactionResult = settleBattleRuntimeTransaction({
     session,
@@ -186,10 +213,13 @@ function castCantrip(input: {
         kind: "ordinarySubject",
         subject: asker,
         fills: [
-          answerTo(
-            frontier.holes[0],
-            asker.tag === "runtimeCommand" ? castingWatcherId : casterId,
-          ),
+          asker.tag === "runtimeCommand"
+            ? answerTo(frontier.holes[0], releaserId, 1)
+            : answerTo(
+                frontier.holes[0],
+                casterId,
+                input.spell === "scorching_ray" ? 2 : 1,
+              ),
         ],
       };
     }
@@ -215,53 +245,53 @@ function decline(window: Window): BattleInterruptDecision {
   return { kind: "decline", responderId };
 }
 
-function releaseRayAtCasting(
+/** The releaser takes the first window it can, and every other is declined. */
+function releaseReadied(
   window: Window,
   state: BattleState,
 ): BattleInterruptDecision {
-  if (window.trigger !== "spellCast") return decline(window);
-  const readied = state.readiedSpells.get(castingWatcherId);
-  if (readied === undefined) throw new Error("Expected the Readied ray.");
-  return {
-    kind: "resolve",
-    responderId: castingWatcherId,
-    choice: {
-      kind: "releaseReadiedSpell",
-      procedureRef: readied.procedureRef,
-      fills: [],
-    },
-  };
+  const held = state.readiedSpells.get(releaserId);
+  return held !== undefined && window.eligibleResponders.includes(releaserId)
+    ? {
+        kind: "resolve",
+        responderId: releaserId,
+        choice: {
+          kind: "releaseReadiedSpell",
+          procedureRef: held.procedureRef,
+          fills: [],
+        },
+      }
+    : decline(window);
 }
 
 describe("Reactions to a casting and to what the spell does", () => {
   test.each([
-    { cantrip: "fire_bolt", later: "attackHit" },
-    { cantrip: "sacred_flame", later: "saveFailed" },
+    { spell: "fire_bolt", later: ["attackHit"], damage: DIE },
+    { spell: "sacred_flame", later: ["saveFailed"], damage: DIE },
+    {
+      // Each of the three rays has a hit of its own.
+      spell: "scorching_ray",
+      later: ["attackHit", "attackHit", "attackHit"],
+      damage: 3 * 2 * DIE,
+    },
   ] satisfies readonly {
-    readonly cantrip: Cantrip;
-    readonly later: Window["trigger"];
+    readonly spell: Spell;
+    readonly later: readonly Window["trigger"][];
+    readonly damage: number;
   }[])(
-    "each open once when all are declined: $cantrip",
-    ({ cantrip, later }) => {
-      expect(
-        castCantrip({
-          cantrip,
-          readied: new Map([
-            [saveWatcherId, "saveFailed"],
-            [castingWatcherId, "spellCast"],
-          ]),
-        }),
-      ).toEqual({
+    "each open once when all are declined: $spell",
+    ({ spell, later, damage }) => {
+      expect(castSpell({ spell, readied: WATCHERS })).toEqual({
         outcome: "settled",
-        windows: ["spellCast", later],
-        damage: DIE,
+        windows: ["spellCast", ...later],
+        damage,
       });
     },
   );
 
   test("each open once when one creature declines Counterspell, then Shield", () => {
     expect(
-      castCantrip({ cantrip: "fire_bolt", defenderSeesCasting: true }),
+      castSpell({ spell: "fire_bolt", defenderSeesCasting: true }),
     ).toEqual({
       outcome: "settled",
       windows: ["spellCast", "attackHit"],
@@ -271,14 +301,34 @@ describe("Reactions to a casting and to what the spell does", () => {
 
   test("each open once when a spell released at the casting hits first", () => {
     expect(
-      castCantrip({
-        cantrip: "fire_bolt",
-        readied: new Map([[castingWatcherId, "spellCast"]]),
-        decide: releaseRayAtCasting,
+      castSpell({
+        spell: "fire_bolt",
+        readied: new Map([
+          [releaserId, { cantrip: "ray_of_frost", trigger: "spellCast" }],
+        ]),
+        decide: releaseReadied,
       }),
     ).toEqual({
       outcome: "settled",
       windows: ["spellCast", "attackHit"],
+      damage: DIE + DIE,
+    });
+  });
+
+  test("releasing a Readied spell is no casting, so only its failed save opens a window", () => {
+    expect(
+      castSpell({
+        spell: "fire_bolt",
+        readied: new Map([
+          ...WATCHERS,
+          [releaserId, { cantrip: "sacred_flame", trigger: "attackHit" }],
+        ]),
+        decide: releaseReadied,
+      }),
+    ).toEqual({
+      outcome: "settled",
+      // The bolt's hit asks the defender about Shield after the release.
+      windows: ["spellCast", "attackHit", "saveFailed", "attackHit"],
       damage: DIE + DIE,
     });
   });
