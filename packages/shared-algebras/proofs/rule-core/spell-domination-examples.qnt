@@ -8,9 +8,7 @@ module spellDominationExamples {
 
   run test_a_failed_save_charms_and_a_success_does_not = all {
     assert(isCharmed(dominated)),
-    assert(casterConcentrates(dominated)),
     assert(not(isCharmed(cast(4, true)))),
-    assert(not(casterConcentrates(cast(4, true)))),
   }
 
   run test_only_the_save_against_the_cast_has_advantage = all {
@@ -39,9 +37,8 @@ module spellDominationExamples {
     assert(dominationMinutes(9) == 480),
   }
 
-  run test_the_spell_ends_with_its_time_or_with_concentration = all {
+  run test_the_spell_ends_with_its_time = all {
     assert(isCharmed(afterMinutes(cast(5, false), 9))),
     assert(afterMinutes(cast(5, false), 10) == Free),
-    assert(afterConcentrationEnds(cast(5, false)) == Free),
   }
 }

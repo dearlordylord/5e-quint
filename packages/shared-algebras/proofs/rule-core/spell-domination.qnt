@@ -50,9 +50,4 @@ module spellDomination {
           if (state.minutesLeft > minutes) Dominated({ minutesLeft: state.minutesLeft - minutes })
           else Free
     }
-
-  // The caster concentrates for as long as the spell is on its one target.
-  pure def casterConcentrates(domination: Domination): bool = isCharmed(domination)
-
-  pure def afterConcentrationEnds(_domination: Domination): Domination = Free
 }

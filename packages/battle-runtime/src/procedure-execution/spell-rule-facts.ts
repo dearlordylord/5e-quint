@@ -17,7 +17,6 @@ import type {
   Range,
   SpellLevel,
   SpellSchool,
-  TimeSpanDurationValue,
 } from "@dnd/surface/surface/types";
 import type { ClassName } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
@@ -64,11 +63,13 @@ export type SpellDefinitionRuleFacts = {
   } | null;
 };
 
+type TimeSpan = Extract<Duration, { readonly kind: "timed" }>["value"];
+
 /** The time span of the highest upcast tier the slot reaches, or its base. */
-function timeSpanAtSlotLevel(
-  { unit, amount, upcastTiers }: TimeSpanDurationValue,
+export function timeSpanAtSlotLevel(
+  { unit, amount, upcastTiers }: TimeSpan,
   slotLevel: SpellSlotLevel,
-): TimeSpanDurationValue {
+): TimeSpan {
   return {
     unit,
     amount: (upcastTiers ?? []).reduce(

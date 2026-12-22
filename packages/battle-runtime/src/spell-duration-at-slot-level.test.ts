@@ -1,8 +1,8 @@
 import { spellSlotLevel } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
-import { projectSpellDefinitionRuleFacts } from "../procedure-admission/spell-definition-rule-facts.ts";
-import { spellRecord } from "../unit-profile-admission-spell-record.test-support.ts";
-import { spellDefinitionRuleFactsAtSlotLevel } from "./spell-rule-facts.ts";
+import { projectSpellDefinitionRuleFacts } from "./procedure-admission/spell-definition-rule-facts.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import { spellDefinitionRuleFactsAtSlotLevel } from "./procedure-execution/spell-rule-facts.ts";
 
 function durationAt(spellId: string, slotLevel: number) {
   return spellDefinitionRuleFactsAtSlotLevel(

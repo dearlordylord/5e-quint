@@ -1471,10 +1471,14 @@ export function saveGatedConditionMechanicsFacts(
   };
 }
 
-/** Build prepared invocations from one correlated static condition projection. */
+/**
+ * Build prepared invocations from one correlated static condition projection.
+ * The duration is the casting's own, from `spell`: a higher slot can extend it.
+ */
 export function saveGatedConditionInvocationsFromFacts(
   input: {
-    readonly facts: SpellDefinitionRuleFacts & SaveGatedConditionMechanicsFacts;
+    readonly facts: Omit<SpellDefinitionRuleFacts, "duration"> &
+      SaveGatedConditionMechanicsFacts;
     readonly slotLevel: SpellSlotLevel;
   } & Extract<
     AuthoredSpellInvocationCastingFacts<SaveGatedConditionInvocation["spell"]>,
