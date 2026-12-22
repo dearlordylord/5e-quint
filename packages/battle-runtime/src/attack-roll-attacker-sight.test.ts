@@ -6,11 +6,15 @@
 // - playing-the-game.md, "Unseen Attackers and Targets": "When you make an
 //   attack roll against a target you can't see, you have Disadvantage on the
 //   roll."
+// - spells.md, "Blur": immune "if it perceives you with Blindsight or
+//   Truesight".
 // - rules-glossary.md, "Blinded": "your attack rolls have Disadvantage."
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { Hp, movementFeet } from "@dnd/shared/types";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
+import { firstMeleeAttack } from "./attack-roll-spatial.test-support.ts";
+import { attackRollModeContributions } from "./battle-reducer/attack-roll-mode-collector.ts";
 import { BattleFillSchema } from "./battle-reducer/battle-codecs.ts";
 import type { ObserverSightLineFacts } from "./battle-reducer/observer-sight.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -51,7 +55,10 @@ import {
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
-import { requireHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  requireCombatant,
+  requireHole,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
   spellAct,
@@ -442,6 +449,67 @@ describe("the attacker's sight of a creature it attacks", () => {
     });
   });
 });
+
+type BlurSightCase = {
+  readonly sense: "blindsight" | "truesight" | "darkvision";
+  readonly place: string;
+  readonly line: ObserverSightLineFacts;
+  readonly immune: boolean;
+};
+
+const BLUR_SIGHT_CASES: readonly BlurSightCase[] = [
+  { sense: "truesight", place: "good light", line: LIT, immune: true },
+  {
+    sense: "truesight",
+    place: "magical Darkness",
+    line: MAGICAL_DARKNESS,
+    immune: true,
+  },
+  { sense: "truesight", place: "fog", line: FOG, immune: false },
+  { sense: "truesight", place: "no line", line: NO_LINE, immune: false },
+  { sense: "blindsight", place: "fog", line: FOG, immune: true },
+  { sense: "blindsight", place: "no line", line: NO_LINE, immune: true },
+  // Seeing the caster another way is no immunity.
+  { sense: "darkvision", place: "Darkness", line: DARK, immune: false },
+];
+
+// Not seeing the target gives Disadvantage too, so the roll mode alone doesn't
+// show whether Blur's applies: read its own contribution.
+test.each(BLUR_SIGHT_CASES)(
+  "an attacker with $sense at a Blurred target in $place is immune: $immune",
+  ({ sense, line, immune }) => {
+    const { state: started } = fighterSession(undefined);
+    const state = battleStateWithAllocatedEffectForTest({
+      state: started,
+      ownerId: goblinId,
+      effect: {
+        kind: "perceptionGatedAttackRollDefense",
+        sourceProcedureRef: battleProcedureExecutionRefForTest("blur"),
+        sourceCombatantId: goblinId,
+        expiresAt: { kind: "concentration", combatantId: goblinId },
+      },
+    });
+    const contributions = attackRollModeContributions(state, {
+      attackerId: fighterId,
+      target: { kind: "creature", creature: requireCombatant(state, goblinId) },
+      means: {
+        kind: "attack",
+        attack: firstMeleeAttack(state, fighterId),
+        opportunityAttack: false,
+      },
+      targetSpatialFacts: [],
+      ranged: { longRange: false, closeCombat: false },
+      attackerSight: {
+        senses: [{ kind: sense, rangeFeet: SENSE_RANGE_FEET }],
+        place: { distanceFeet: movementFeet(5), cover: "none" },
+        line,
+      },
+    });
+    expect(
+      contributions.filter(({ source }) => source === "activeEffect"),
+    ).toEqual(immune ? [] : [{ source: "activeEffect", mode: "disadvantage" }]);
+  },
+);
 
 const objectId = battleObjectId("outlined-object");
 
