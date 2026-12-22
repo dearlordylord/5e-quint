@@ -219,6 +219,14 @@ export type SpellTurnStartDamage = {
   readonly expr: DiceExpr;
   readonly damageType: DamageType;
 };
+/**
+ * A spell condition's damage at the start of each of the creature's turns
+ * (Ensnaring Strike's), with the turn its spell was cast on: with the
+ * effect's procedure, the casting each roll belongs to.
+ */
+export type SpellConditionTurnStartDamage = SpellTurnStartDamage & {
+  readonly castOn: BattleTurnAnchor;
+};
 export type SpellTurnEndDamage = {
   readonly expr: DiceExpr;
   readonly damageType: DamageType;
@@ -493,7 +501,7 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
   BattleReplayAddressableEffect & {
     readonly kind: "condition";
     /** Damage the creature takes at the start of each of its turns. */
-    readonly turnStartDamage: SpellTurnStartDamage | null;
+    readonly turnStartDamage: SpellConditionTurnStartDamage | null;
     /** Limits what the creature can do on its turns. */
     readonly turnRestriction:
       | null

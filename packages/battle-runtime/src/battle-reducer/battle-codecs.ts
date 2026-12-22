@@ -3587,18 +3587,21 @@ const BattleHolePayloadMembers = [
     },
     SpellDamageRollAbilityModifierHoleOptionsFields,
   ),
-  pairedBattleHoleMember({
-    ...BattleHoleBaseFieldsSchema,
-    kind: Schema.Literal("rolledDice"),
-    glyphExplosiveRune: Schema.Struct({
-      sourceCombatantId: CombatantId,
-      sourceProcedureRef: BattleProcedureExecutionRef,
-      effectRef: BattleEffectExecutionRef,
-      damage: Schema.Struct({
-        expr: DiceExprSchema,
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      glyphExplosiveRune: Schema.Struct({
+        sourceCombatantId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        effectRef: BattleEffectExecutionRef,
+        damage: Schema.Struct({
+          expr: DiceExprSchema,
+        }),
       }),
-    }),
-  }),
+    },
+    SpellDamageRollAbilityModifierHoleOptionsFields,
+  ),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("rolledDice"),
@@ -9956,15 +9959,18 @@ function serializedBattleHoleExecutionReferences(
       Match.when({ grantedAreaSaveDamageAction: Match.any }, (hole) =>
         procedureSource(hole.grantedAreaSaveDamageAction),
       ),
-      Match.when({ glyphExplosiveRune: Match.any }, (hole) =>
-        activeOccurrenceSource(
+      Match.when({ glyphExplosiveRune: Match.any }, (hole) => [
+        ...activeOccurrenceSource(
           {
             ...hole.glyphExplosiveRune,
             targetId: hole.glyphExplosiveRune.sourceCombatantId,
           },
           activeEffect("glyphDurableOccurrence"),
         ),
-      ),
+        ...(hole.spellDamageRollAbilityModifiers ?? []).map((option) =>
+          bound(option.procedureRef),
+        ),
+      ]),
       Match.when({ spellDamageReduction: Match.any }, (hole) => [
         ...procedureSource(hole.spellDamageReduction),
         boundOccurrence(
