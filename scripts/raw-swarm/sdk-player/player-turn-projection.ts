@@ -16,7 +16,7 @@ import {
   type StatBlockAttackDamageSelection as StatBlockAttackDamageSelectionType,
 } from "../../../packages/battle-runtime/src/stat-block-attack-damage-selection.ts";
 import {
-  combatantConditionsApartFromAuras,
+  combatantOwnConditions,
   isConditionActiveEffect,
 } from "../../../packages/battle-runtime/src/active-effect/condition-ledger.ts";
 import type { ConditionState } from "../../../packages/shared-algebras/src/conditions-algebra.ts";
@@ -858,7 +858,7 @@ function combatantConditionsFromEvidence(
     !activeEffects.every(activeEffectEvidenceNamesKnownConditions)
   )
     return null;
-  const conditions = combatantConditionsApartFromAuras({
+  const conditions = combatantOwnConditions({
     standaloneConditions,
     activeEffects,
   });
