@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block Multiattacks can offer a choice between named attacks ("makes
+  N attacks, using X or Y in any combination"). 13 SRD
+  Multiattacks now run in battles: Bandit Captain, Centaur Trooper, Djinni,
+  Drider, Druid, Earth Elemental, Efreeti, Goblin Boss, Scout, Stone Giant,
+  Warrior Veteran, Unicorn and Xorn. Each choice is made when its attack is
+  made (ASSUMPTIONS A44). Breaking: an authored Multiattack dispatch is either
+  `procedureOrdinal` or a `procedureOrdinals` choice; a battle's Multiattack
+  procedure lists `dispatchOccurrences` (each one procedure or a choice)
+  instead of `dispatchProcedureRefs`, and a choice opens a `listedChoice`
+  action resource. Stored play sessions that hold a Multiattack binding saved
+  before this change no longer decode.
+
 - Castings of one damage-area spell no longer add up on a creature that is
   in more than one of their areas at once ("Combining Spell Effects",
   ASSUMPTIONS A107): of Conjure Woodland Beings, Spirit Guardians, Cloudkill
