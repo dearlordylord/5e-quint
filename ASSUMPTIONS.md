@@ -1084,9 +1084,13 @@ weapon attack (True Strike) doesn't take the modifier for the rolls of the
 other spells on it. The same holds for a spell attack's hit: Fire Bolt's roll
 carrying Conjure Minor Elementals' extra damage offers each casting's modifier
 on its own roll, and each ray of Scorching Ray offers the Emanation's until one
-ray's extra damage takes it. A readied spell counts when it is released.
-Empowered Evocation's Intelligence modifier ("one damage roll of that spell")
-goes on the same rolls, its one use counted apart from Elemental Affinity's.
+ray's extra damage takes it. A readied spell counts when it is released. A triggered
+Glyph of Warding's explosive rune is a damage roll of the casting that created
+the glyph, with the damage type chosen then; the rune ends the spell, so it is
+that casting's only roll. Empowered Evocation's Intelligence modifier ("one
+damage roll of that spell") goes on the same rolls, its one use counted apart
+from Elemental Affinity's; Glyph of Warding, an Abjuration spell, never
+qualifies.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 6: Elemental
 Affinity": "when you cast a spell that deals damage of that type, you can add
@@ -1101,7 +1105,8 @@ rolls, on its casting turn or later, with the damage type the spell then deals.
 [Offered modifiers and their resolution](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier.ts);
 [each casting's use](packages/battle-runtime/src/battle-reducer/spell-damage-roll-ability-modifier-uses.ts);
 [a weapon attack's spell rolls](packages/battle-runtime/src/battle-reducer/attack-spell-damage-roll-ability-modifier.ts);
-[a spell attack's spell rolls](packages/battle-runtime/src/battle-reducer/spell-attack-rider-damage-roll-ability-modifier.ts).
+[a spell attack's spell rolls](packages/battle-runtime/src/battle-reducer/spell-attack-rider-damage-roll-ability-modifier.ts);
+[a glyph's explosive rune](packages/battle-runtime/src/battle-reducer/glyph-explosive-rune-damage-roll-ability-modifier.ts).
 
 ## A96: A turned creature moves as far as the table rules it can, then its turn ends
 
@@ -1277,6 +1282,7 @@ either route.
 [Off-hand attacks](packages/battle-runtime/src/battle-reducer/attack-offhand.ts) ·
 [Nick lookup](packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/weapon-mastery-nick-core.qnt).
+
 ## A106: Sight is one decision; the table gives the geometry it turns on
 
 **Assumption:** Whether a creature sees another is one shared decision. It reads
