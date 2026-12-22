@@ -1,8 +1,10 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 //
 // A saving throw that an attack's hit calls for and nobody decides: a spell
 // aura's, for the attacker (Holy Aura), or a Stat Block attack's, for the
 // creature it hit (the Ghoul's Claw).
+import type { Condition, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { USE_OR_DECLINE_CHOICES } from "../battle-state-execution.ts";
 import type {
   BattleAttackOutcomePoint,
@@ -10,11 +12,13 @@ import type {
   BattleFill,
   BattleHitSavingThrowOutcomeHoleFacts,
   BattleOrdinaryHole,
+  BattleSavingThrowOutcome,
   BattleState,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
+import { savingThrowFailureMarginIssue } from "./saving-throw-outcome-check.ts";
 import {
   afterFailedSave,
   triggeredUseDecisionHoleId,
@@ -38,6 +42,12 @@ type SavingThrowOutcomeFill = Extract<
   { readonly kind: "savingThrowOutcome" }
 >;
 
+/** How a hit's saving throw failed. */
+export type HitSavingThrowFailure = {
+  /** Never for a failure without a roll, which has no total. */
+  readonly byFiveOrMore: boolean;
+};
+
 export type HitSavingThrow = {
   readonly useRef: BattleProcedureExecutionRef;
   /** How the hit's order names the saving throw. */
@@ -48,6 +58,8 @@ export type HitSavingThrow = {
   readonly saverId: CombatantId;
   readonly fills: TriggeredUseFills;
   readonly ability: BattleHitSavingThrowOutcomeHoleFacts["ability"];
+  /** The conditions a success avoids, for what helps against them. */
+  readonly avoidsConditions: ReadonlyNonEmptyArray<Condition>;
   /** The DC when the saving throw is made, or null when there is none. */
   readonly dc: (state: BattleState) => number | null;
   /** The saving throw's hole, with what its owner adds to it. */
@@ -56,9 +68,12 @@ export type HitSavingThrow = {
   ) => BattleOrdinaryHole;
   /** Whether the table can answer with no outcome: the creature isn't affected. */
   readonly saverMayBeUnaffected: boolean;
+  /** Whether the table says of a failed roll if it failed by 5 or more. */
+  readonly failureByFiveOrMoreIsWorse: boolean;
   readonly afterFailure: (
     state: BattleState,
     saver: BattleCreatureState,
+    failure: HitSavingThrowFailure,
   ) => BattleState;
 } & Pick<OfferedTriggeredUse, "actsOn" | "afterAttackDamage">;
 
@@ -147,6 +162,11 @@ function applyHitSavingThrow(
         "A saving throw that a hit calls for must be made by its one creature.",
     };
   }
+  const marginIssue = savingThrowFailureMarginIssue(
+    outcome,
+    save.failureByFiveOrMoreIsWorse,
+  );
+  if (marginIssue !== null) return { tag: "invalid", message: marginIssue };
   const savingThrowState = stateWithUnitFeatureSavingThrowRelationships({
     relationshipRequestState: state,
     state,
@@ -160,17 +180,21 @@ function applyHitSavingThrow(
         message:
           "A hit's saving throw relationship facts must answer its hole's request.",
       }
-    : afterHitSavingThrow(savingThrowState, save, outcome.succeeded);
+    : afterHitSavingThrow(savingThrowState, save, outcome);
 }
 
 function afterHitSavingThrow(
   state: BattleState,
   save: HitSavingThrow,
-  succeeded: boolean,
+  { succeeded, failedByFiveOrMore }: BattleSavingThrowOutcome,
 ): TriggeredUseBodyResult {
   const applied = withCombatantAtPoint(state, save.saverId, (saver) => ({
     tag: "ok",
-    state: succeeded ? state : save.afterFailure(state, saver),
+    state: succeeded
+      ? state
+      : save.afterFailure(state, saver, {
+          byFiveOrMore: failedByFiveOrMore === true,
+        }),
     shovePushes: [],
     movedCreatureIds: [],
   }));
@@ -195,6 +219,7 @@ function hitSavingThrowHole(
           actorId: save.sourceId,
           targetId: save.saverId,
           ability: save.ability,
+          avoidsConditions: save.avoidsConditions,
           dc: { kind: "fixed", dc },
         }),
       });

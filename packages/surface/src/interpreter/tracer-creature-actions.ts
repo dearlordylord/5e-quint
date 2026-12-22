@@ -545,11 +545,41 @@ function traceForcedMovementOrDisadvantage(
   return { effectId, scalingEffect: null };
 }
 
+type TargetSavingThrowEffect = Extract<
+  CreatureAttackEffect,
+  { readonly kind: "target_saving_throw" }
+>;
+
+function savingThrowFailureLabel(
+  failure:
+    | TargetSavingThrowEffect["onFail"]
+    | NonNullable<TargetSavingThrowEffect["onFailByFiveOrMore"]>,
+): string {
+  return Match.value(failure).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      apply_condition: ({ condition, expiresAt }) =>
+        `${condition} until ${expiresAt.kind}`,
+      apply_condition_until_repeated_save: ({
+        condition,
+        repeatsSaveAt,
+        onSecondFailure: second,
+      }) =>
+        `${condition} until a save at ${repeatsSaveAt.kind}, then ${second.condition} for ${durationLabel(second.duration)}`,
+      apply_condition_for_duration: ({ condition, duration, whileAffected }) =>
+        `${condition} for ${durationLabel(duration)}, with ${whileAffected.condition} until ${whileAffected.endsEarlyOn}`,
+    }),
+  );
+}
+
+function durationLabel(duration: {
+  readonly amount: number;
+  readonly unit: string;
+}): string {
+  return `${duration.amount} ${duration.unit}`;
+}
+
 function traceTargetSavingThrow(
-  effect: Extract<
-    CreatureAttackEffect,
-    { readonly kind: "target_saving_throw" }
-  >,
+  effect: TargetSavingThrowEffect,
   nodes: TraceNode[],
   ids: IdGen,
 ): AttackEffectEntry {
@@ -563,7 +593,12 @@ function traceTargetSavingThrow(
     ...(unaffected.length === 0
       ? []
       : [`not affected: ${unaffected.join("/")}`]),
-    `on failure ${effect.onFail.condition} until ${effect.onFail.expiresAt.kind}`,
+    `on failure ${savingThrowFailureLabel(effect.onFail)}`,
+    ...(effect.onFailByFiveOrMore === undefined
+      ? []
+      : [
+          `on failure by 5 or more ${savingThrowFailureLabel(effect.onFailByFiveOrMore)}`,
+        ]),
   ];
   nodes.push({
     id: effectId,

@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.CONDITION.PETRIFIED_DEFENSES
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY
@@ -144,6 +146,11 @@ export function battleAfterEndingConditionContributions(
         (condition) => !conditions.includes(condition),
       );
       if (remaining.length === effect.conditions.length) return [effect];
+      if (isConditionActiveEffectEndingBy(effect, DEPENDENT_CONDITION_END)) {
+        return conditions.includes(effect.conditions[0])
+          ? []
+          : [withoutDependentCondition(effect)];
+      }
       if (
         !isReadonlyArrayNonEmpty(remaining) ||
         isConditionActiveEffectEndingBy(effect, "repeatSave")
@@ -171,6 +178,50 @@ export function battleAfterEndingConditionContributions(
       combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
       combatants,
     ),
+  };
+}
+
+const DEPENDENT_CONDITION_END = "dependentConditionEndsOnDamage";
+
+/** The effect once its dependent condition has ended and its first remains. */
+function withoutDependentCondition(
+  effect: ConditionActiveEffectEndingBy<typeof DEPENDENT_CONDITION_END>,
+): BattleActiveEffect {
+  return {
+    ...effect,
+    conditions: [effect.conditions[0]],
+    end: { kind: "expiry" },
+  };
+}
+
+/**
+ * The battle once damage to the creature has ended the conditions that depend
+ * on another: "While Poisoned, the target has the Unconscious condition, which
+ * ends early if the target takes any damage".
+ */
+export function battleAfterDamageEndsDependentConditions(
+  state: BattleState,
+  targetId: CombatantId,
+): BattleState {
+  const target = state.combatants.get(targetId);
+  if (
+    target === undefined ||
+    !target.activeEffects.some((effect) =>
+      isConditionActiveEffectEndingBy(effect, DEPENDENT_CONDITION_END),
+    )
+  ) {
+    return state;
+  }
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(targetId, {
+      ...target,
+      activeEffects: target.activeEffects.map((effect) =>
+        isConditionActiveEffectEndingBy(effect, DEPENDENT_CONDITION_END)
+          ? withoutDependentCondition(effect)
+          : effect,
+      ),
+    }),
   };
 }
 
@@ -259,12 +310,39 @@ export function conditionApplicationPreventedByFeatureImmunity(
   );
 }
 
+/**
+ * Whether something keeps this source's condition from the creature: an
+ * Immunity, or a protection from the source's creature type.
+ */
+export function conditionIsKeptFromCreature(
+  state: BattleState,
+  sourceCombatantId: CombatantId,
+  target: BattleCreatureState,
+  condition: Condition,
+): boolean {
+  return (
+    conditionApplicationPreventedByConditionImmunity(
+      state,
+      target,
+      condition,
+    ) ||
+    conditionApplicationPreventedByCreatureTypeProtection(
+      state,
+      sourceCombatantId,
+      target,
+      condition,
+    )
+  );
+}
+
 export function conditionApplicationPreventedByConditionImmunity(
   state: BattleState,
   target: BattleCreatureState,
   condition: Condition,
 ): boolean {
   return (
+    (condition === "poisoned" &&
+      hasCondition(combatantConditions(state, target), "petrified")) ||
     conditionApplicationPreventedByFeatureImmunity(state, target, condition) ||
     combatantActiveConditionImmunities(target).includes(condition) ||
     (target.origin.kind === "statBlock" &&

@@ -456,6 +456,26 @@ export type ConditionEffectFollowUpSave = {
   readonly save: SpellConditionRepeatSave;
   readonly failedSaveConditions: ReadonlyNonEmptyArray<Condition>;
 };
+/**
+ * A condition effect that lasts until one save the creature repeats: a success
+ * ends it, and a failure makes it give other conditions for a time of their
+ * own (the Cockatrice's Petrifying Bite).
+ */
+export type ConditionEffectFollowUpSaveEnd = {
+  readonly kind: "followUpSave";
+  readonly followUpSave: ConditionEffectFollowUpSave;
+  readonly failedSaveDurationTicks: ElapsedTimeTicks;
+};
+/**
+ * A condition effect that gives its second condition only while its first
+ * affects the creature, and until the creature takes any damage: "While
+ * Poisoned, the target has the Unconscious condition, which ends early if the
+ * target takes any damage" (the Homunculus's Bite). The first stays until the
+ * effect expires.
+ */
+export type ConditionEffectDependentConditionEnd = {
+  readonly kind: "dependentConditionEndsOnDamage";
+};
 /** A condition effect that ends when the creature takes an action to end it. */
 export type ConditionEffectTargetActionEnd = { readonly kind: "targetAction" };
 /** A condition effect the creature can save against again when a rule offers it. */
@@ -492,6 +512,8 @@ export type ConditionEffectEnd =
   | ConditionEffectAnyDamageEnd
   | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
   | ConditionEffectShakeEnd
+  | ConditionEffectFollowUpSaveEnd
+  | ConditionEffectDependentConditionEnd
   | ConditionEffectTargetActionEnd
   | ConditionEffectRepeatSaveEnd
   | ConditionEffectEndTurnSaveEnd
@@ -532,8 +554,14 @@ export type ConditionActiveEffect = ConditionActiveEffectFields &
           | ConditionEffectAnyDamageEnd
           | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
           | ConditionEffectShakeEnd
+          | ConditionEffectFollowUpSaveEnd
           | ConditionEffectEndTurnSaveEnd
           | ConditionEffectCountedEndTurnSaveEnd;
+        readonly expiresAt: BattleActiveEffectExpiration;
+      }
+    | {
+        readonly conditions: readonly [first: Condition, dependent: Condition];
+        readonly end: ConditionEffectDependentConditionEnd;
         readonly expiresAt: BattleActiveEffectExpiration;
       }
     | {

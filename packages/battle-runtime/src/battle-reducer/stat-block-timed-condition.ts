@@ -1,5 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.TIMED_CONDITION_ON_HIT
-// The conditions a stat block attack's hit gives its target until a turn.
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
+// The conditions a stat block attack's hit gives its target: until a turn, or
+// for what a failed saving throw against the hit says.
 import { Match } from "effect";
 import {
   battleCreatureWithActiveEffects,
@@ -9,8 +11,13 @@ import {
 import type {
   BattleActiveEffect,
   BattleActiveEffectExpiration,
+  ConditionActiveEffectEndingBy,
 } from "../active-effect/types.ts";
 import type {
+  StatBlockAttackConditionForDuration,
+  StatBlockAttackConditionUntilRepeatedSave,
+  StatBlockAttackSavingThrowFailure,
+  StatBlockAttackSavingThrowRider,
   StatBlockAttackTimedConditionRider,
   StatBlockAttackTimedConditions,
 } from "../battle-action-options.ts";
@@ -19,12 +26,13 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
-import type { CombatantId } from "../identity.ts";
+import type {
+  BattleProcedureExecutionRef,
+  BattleStatBlockProcedureExecutionRef,
+  CombatantId,
+} from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
-import {
-  conditionApplicationPreventedByConditionImmunity,
-  conditionApplicationPreventedByCreatureTypeProtection,
-} from "./spell-condition-effects-helpers.ts";
+import { conditionIsKeptFromCreature } from "./spell-condition-effects-helpers.ts";
 import {
   END_OF_NEXT_TURN_DURING_TURN,
   endOfNextTurnExpiration,
@@ -48,7 +56,13 @@ export function battleWithStatBlockAttackTimedConditions(
   const target = hit.state.combatants.get(hit.targetId);
   if (target === undefined) return hit.state;
   const riders = hit.timedConditions.riders.filter(
-    ({ condition }) => !conditionIsKeptFromTarget(hit, target, condition),
+    ({ condition }) =>
+      !conditionIsKeptFromCreature(
+        hit.state,
+        hit.attackerId,
+        target,
+        condition,
+      ),
   );
   return riders.length === 0
     ? hit.state
@@ -57,75 +71,192 @@ export function battleWithStatBlockAttackTimedConditions(
         combatants: new Map(hit.state.combatants).set(
           hit.targetId,
           riders.reduce(
-            (creature, rider) => withTimedCondition(hit, creature, rider),
+            (creature, rider) =>
+              withHitCondition(
+                {
+                  procedureRef: hit.timedConditions.procedureRef,
+                  attackerId: hit.attackerId,
+                },
+                creature,
+                {
+                  conditions: [rider.condition],
+                  end: { kind: "expiry" },
+                  ...optionalProperty(
+                    "preventsHitPointRegain",
+                    rider.preventsHitPointRegain,
+                  ),
+                  expiresAt: timedConditionExpiration(hit, rider),
+                },
+              ),
             target,
           ),
         ),
       };
 }
 
-function conditionIsKeptFromTarget(
-  hit: TimedConditionHit,
-  target: BattleCreatureState,
-  condition: StatBlockAttackTimedConditionRider["condition"],
-): boolean {
-  return (
-    conditionApplicationPreventedByConditionImmunity(
-      hit.state,
-      target,
-      condition,
-    ) ||
-    conditionApplicationPreventedByCreatureTypeProtection(
+type SavingThrowFailureHit = Omit<TimedConditionHit, "timedConditions"> & {
+  readonly procedureRef: BattleStatBlockProcedureExecutionRef;
+  readonly rider: StatBlockAttackSavingThrowRider;
+  readonly failure:
+    | StatBlockAttackSavingThrowFailure
+    | StatBlockAttackConditionForDuration;
+};
+
+/**
+ * The battle once the target's failed saving throw against the hit has given
+ * it what that failure gives, less what something keeps from it (ASSUMPTIONS
+ * A112, A120).
+ */
+export function battleWithStatBlockAttackSavingThrowFailure(
+  hit: SavingThrowFailureHit,
+): BattleState {
+  const { failure } = hit;
+  if (failure.kind === "timedCondition") {
+    return battleWithStatBlockAttackTimedConditions({
+      ...hit,
+      timedConditions: {
+        procedureRef: hit.procedureRef,
+        riders: [failure.timedCondition],
+      },
+    });
+  }
+  const target = hit.state.combatants.get(hit.targetId);
+  return target === undefined ||
+    conditionIsKeptFromCreature(
       hit.state,
       hit.attackerId,
       target,
-      condition,
+      failure.condition,
     )
-  );
+    ? hit.state
+    : {
+        ...hit.state,
+        combatants: new Map(hit.state.combatants).set(
+          hit.targetId,
+          withHitCondition(
+            { procedureRef: hit.procedureRef, attackerId: hit.attackerId },
+            target,
+            failure.kind === "conditionUntilRepeatedSave"
+              ? conditionUntilRepeatedSave(hit, failure)
+              : conditionForDuration(hit, target, failure),
+          ),
+        ),
+      };
 }
 
+/**
+ * The first failure's condition, until the save the target repeats at the end
+ * of its next turn. The duration is the second failure's: the effect never
+ * outlasts that save with its first condition.
+ */
+function conditionUntilRepeatedSave(
+  hit: SavingThrowFailureHit,
+  { condition, secondFailure }: StatBlockAttackConditionUntilRepeatedSave,
+): HitCondition {
+  return {
+    conditions: [condition],
+    end: {
+      kind: "followUpSave",
+      followUpSave: {
+        at: endOfNextTurnExpiration(
+          hit.state,
+          hit.targetId,
+          END_OF_NEXT_TURN_DURING_TURN,
+        ),
+        save: {
+          ability: hit.rider.ability,
+          dc: { kind: "fixed", dc: hit.rider.dc },
+        },
+        failedSaveConditions: [secondFailure.condition],
+      },
+      failedSaveDurationTicks: secondFailure.durationTicks,
+    },
+    expiresAt: { kind: "duration", durationTicks: secondFailure.durationTicks },
+  };
+}
+
+function conditionForDuration(
+  hit: SavingThrowFailureHit,
+  target: BattleCreatureState,
+  {
+    condition,
+    conditionUntilDamage,
+    durationTicks,
+  }: StatBlockAttackConditionForDuration,
+): HitCondition {
+  const expiresAt = { kind: "duration" as const, durationTicks };
+  return conditionIsKeptFromCreature(
+    hit.state,
+    hit.attackerId,
+    target,
+    conditionUntilDamage,
+  )
+    ? { conditions: [condition], end: { kind: "expiry" }, expiresAt }
+    : {
+        conditions: [condition, conditionUntilDamage],
+        end: { kind: "dependentConditionEndsOnDamage" },
+        expiresAt,
+      };
+}
+
+type HitConditionSource = {
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly attackerId: CombatantId;
+};
+
+type HitConditionEnd =
+  | "expiry"
+  | "followUpSave"
+  | "dependentConditionEndsOnDamage";
+
+/** What a hit's condition effect says besides its source. */
+type HitCondition = {
+  [End in HitConditionEnd]: Pick<
+    ConditionActiveEffectEndingBy<End>,
+    "conditions" | "end" | "expiresAt"
+  > &
+    Partial<Pick<ConditionActiveEffectEndingBy<End>, "preventsHitPointRegain">>;
+}[HitConditionEnd];
+
 /** The creature with the condition, in place of an earlier hit's. */
-function withTimedCondition(
-  hit: TimedConditionHit,
+function withHitCondition(
+  source: HitConditionSource,
   creature: BattleCreatureState,
-  rider: StatBlockAttackTimedConditionRider,
+  condition: HitCondition,
 ): BattleCreatureState {
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: creature,
     effect: {
       kind: "condition",
-      sourceProcedureRef: hit.timedConditions.procedureRef,
-      sourceCombatantId: hit.attackerId,
-      conditions: [rider.condition],
-      end: { kind: "expiry" },
+      sourceProcedureRef: source.procedureRef,
+      sourceCombatantId: source.attackerId,
       turnStartDamage: null,
       turnRestriction: null,
       speed: null,
-      ...optionalProperty(
-        "preventsHitPointRegain",
-        rider.preventsHitPointRegain,
-      ),
-      expiresAt: timedConditionExpiration(hit, rider),
+      ...condition,
     },
   });
   return battleCreatureWithActiveEffects(allocation.owner, [
     ...allocation.owner.activeEffects.filter(
-      (effect) => !isSameTimedCondition(hit, rider, effect),
+      (effect) => !isSameHitCondition(source, condition, effect),
     ),
     allocation.effect,
   ]);
 }
 
-function isSameTimedCondition(
-  hit: TimedConditionHit,
-  rider: StatBlockAttackTimedConditionRider,
+// An attack can give the same condition for two lengths of time (the
+// Homunculus's Bite). The shorter doesn't take the longer's place.
+function isSameHitCondition(
+  source: HitConditionSource,
+  { conditions: [condition], expiresAt }: HitCondition,
   effect: BattleActiveEffect,
 ): boolean {
   return (
     isConditionActiveEffect(effect) &&
-    effect.sourceProcedureRef === hit.timedConditions.procedureRef &&
-    effect.sourceCombatantId === hit.attackerId &&
-    givesCondition(effect, rider.condition)
+    effect.sourceProcedureRef === source.procedureRef &&
+    effect.sourceCombatantId === source.attackerId &&
+    effect.expiresAt.kind === expiresAt.kind &&
+    givesCondition(effect, condition)
   );
 }
 

@@ -22,21 +22,60 @@ const PARALYZING_SAVE = {
   },
 };
 
+const POISONING_SAVE = {
+  kind: "target_saving_throw",
+  ability: "con",
+  dc: 12,
+  onFail: {
+    kind: "apply_condition",
+    condition: "poisoned",
+    expiresAt: "source_next_turn_end",
+  },
+  onFailByFiveOrMore: {
+    kind: "apply_condition_for_duration",
+    condition: "poisoned",
+    duration: { unit: "minute", amount: 1 },
+    whileAffected: { condition: "unconscious", endsEarlyOn: "any_damage" },
+  },
+};
+
+const PETRIFYING_SAVE = {
+  kind: "target_saving_throw",
+  ability: "con",
+  dc: 11,
+  onFail: {
+    kind: "apply_condition_until_repeated_save",
+    condition: "restrained",
+    repeatsSaveAt: "target_next_turn_end",
+    onSecondFailure: {
+      condition: "petrified",
+      duration: { unit: "hour", amount: 24 },
+    },
+  },
+};
+
 describe("a hit's saving throw RAW fidelity", () => {
   test.each([
-    ["Ghast", PARALYZING_SAVE],
-    ["Ghoul", { ...PARALYZING_SAVE, elvesAreUnaffected: true }],
+    ["Ghast", "Claw", "slashing", PARALYZING_SAVE],
+    [
+      "Ghoul",
+      "Claw",
+      "slashing",
+      { ...PARALYZING_SAVE, elvesAreUnaffected: true },
+    ],
+    ["Homunculus", "Bite", "piercing", POISONING_SAVE],
+    ["Cockatrice", "Petrifying Bite", "piercing", PETRIFYING_SAVE],
   ] as const)(
-    "%s's Claw calls for the saving throw its hit prints after the damage",
-    (statBlock, savingThrow) => {
-      const raw = rawProcedureProjection(MONSTERS, statBlock, "Claw");
+    "%s's %s calls for the saving throw its hit prints after the damage",
+    (statBlock, attack, damageType, savingThrow) => {
+      const raw = rawProcedureProjection(MONSTERS, statBlock, attack);
 
       if (raw?.kind !== "attack_roll") throw new Error("Expected an attack.");
       expect(raw.onHit).toEqual([
-        expect.objectContaining({ kind: "damage", damageType: "slashing" }),
+        expect.objectContaining({ kind: "damage", damageType }),
         savingThrow,
       ]);
-      expect(authoredProcedureProjection(MONSTERS, statBlock, "Claw")).toEqual(
+      expect(authoredProcedureProjection(MONSTERS, statBlock, attack)).toEqual(
         raw,
       );
     },
@@ -66,4 +105,45 @@ describe("a hit's saving throw RAW fidelity", () => {
       rawProcedureProjection(MONSTERS, "Ghoul", "Claw", source),
     ).toMatchObject({ kind: "textOnly" });
   });
+
+  test.each([
+    [
+      "Homunculus",
+      "Bite",
+      "a condition that depends on another one",
+      "While Poisoned, the target has the Unconscious condition",
+      "While Charmed, the target has the Unconscious condition",
+    ],
+    [
+      "Homunculus",
+      "Bite",
+      "a condition something else ends",
+      "ends early if the target takes any damage",
+      "ends early if the target is shaken",
+    ],
+    [
+      "Cockatrice",
+      "Petrifying Bite",
+      "a second failure that keeps the first condition",
+      "condition, instead of the Restrained condition, for 24 hours",
+      "condition as well for 24 hours",
+    ],
+    [
+      "Cockatrice",
+      "Petrifying Bite",
+      "a repeated save about another condition",
+      "of its next turn if it is still Restrained",
+      "of its next turn if it is still Grappled",
+    ],
+  ])(
+    "keeps the %s's %s text-only: %s",
+    (statBlock, attack, _, printed, changed) => {
+      const source = MONSTERS.source.replaceAll(printed, changed);
+      expect(source).not.toBe(MONSTERS.source);
+
+      expect(
+        rawProcedureProjection(MONSTERS, statBlock, attack, source),
+      ).toMatchObject({ kind: "textOnly" });
+    },
+  );
 });

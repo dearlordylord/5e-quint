@@ -174,6 +174,7 @@ import {
 } from "./staged-condition-repeat-save.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import {
+  battleAfterDamageEndsDependentConditions,
   removeShakeEndedConditionEffectsFromTarget,
   removeConditionEffectFromTarget,
 } from "./spell-condition-effects-helpers.ts";
@@ -609,7 +610,10 @@ export function prepareBattleHitPointDamage(
   const afterShakeEndedConditions =
     input.damageAmount > 0
       ? removeShakeEndedConditionEffectsFromTarget(
-          afterTargetActionEarlyEnd,
+          battleAfterDamageEndsDependentConditions(
+            afterTargetActionEarlyEnd,
+            targetId,
+          ),
           targetId,
           "damage",
         )

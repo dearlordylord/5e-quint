@@ -10,6 +10,7 @@ import {
   StatBlockLeveledSpellAccessSchema,
   StatBlockLeveledSpellInvocationResourceSchema,
 } from "../procedure-execution/spell-invocation-codecs.ts";
+import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
 import { semanticRefinement } from "@dnd/shared/semantic-refinement";
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
@@ -446,6 +447,28 @@ const StatBlockAttackNextAttackRollRiderSchema = Schema.Struct({
   expiresAt: Schema.Literal("target_next_turn_end"),
 });
 
+const StatBlockAttackSavingThrowFailureSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("timedCondition"),
+    timedCondition: StatBlockAttackTimedConditionRiderSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("conditionUntilRepeatedSave"),
+    condition: Schema.Literal("restrained"),
+    secondFailure: Schema.Struct({
+      condition: Schema.Literal("petrified"),
+      durationTicks: ElapsedTimeTicksSchema,
+    }),
+  }),
+]);
+
+const StatBlockAttackConditionForDurationSchema = Schema.Struct({
+  kind: Schema.Literal("conditionForDuration"),
+  condition: Schema.Literal("poisoned"),
+  durationTicks: ElapsedTimeTicksSchema,
+  conditionUntilDamage: Schema.Literal("unconscious"),
+});
+
 const StatBlockAttackSavingThrowRiderSchema = Schema.Struct({
   ability: AbilitySchema,
   dc: DifficultyClass,
@@ -453,7 +476,10 @@ const StatBlockAttackSavingThrowRiderSchema = Schema.Struct({
     Schema.NonEmptyArray(Schema.Literals(CREATURE_TYPES)),
   ),
   elvesAreUnaffected: Schema.optionalKey(Schema.Literal(true)),
-  onFailure: StatBlockAttackTimedConditionRiderSchema,
+  onFailure: StatBlockAttackSavingThrowFailureSchema,
+  onFailureByFiveOrMore: Schema.optionalKey(
+    StatBlockAttackConditionForDurationSchema,
+  ),
 });
 
 const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({

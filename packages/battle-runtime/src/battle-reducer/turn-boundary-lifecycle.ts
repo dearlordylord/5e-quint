@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
@@ -238,6 +239,7 @@ import {
   battleAfterConditionRemoval,
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffectsForSources,
+  conditionIsKeptFromCreature,
   spellConcentrationEffectSourceFromEffect,
 } from "./spell-condition-effects-helpers.ts";
 import { battleCreatureWithSpellCreatedHeldObjectHandStateFromActiveEffects } from "./spell-created-held-object.ts";
@@ -2129,14 +2131,13 @@ function validateSpellTurnStartSavingThrowOutcome(
   return "Turn-start spell Saving Throw outcome must match the starting-turn target.";
 }
 
-type StagedSaveConditionPendingRepeatEffect = Omit<
-  ConditionActiveEffectEndingBy<"shake">,
-  "end"
-> & {
-  readonly end: ConditionActiveEffectEndingBy<"shake">["end"] & {
-    readonly followUpSave: ConditionEffectFollowUpSave;
-  };
-};
+type StagedSaveConditionPendingRepeatEffect =
+  | (Omit<ConditionActiveEffectEndingBy<"shake">, "end"> & {
+      readonly end: ConditionActiveEffectEndingBy<"shake">["end"] & {
+        readonly followUpSave: ConditionEffectFollowUpSave;
+      };
+    })
+  | ConditionActiveEffectEndingBy<"followUpSave">;
 
 type ConditionEndTurnSaveEffect = ConditionActiveEffectEndingBy<"endTurnSave">;
 
@@ -2182,17 +2183,24 @@ function stagedSaveConditionPendingRepeatEffects(
 ): readonly StagedSaveConditionPendingRepeatEffect[] {
   return combatant === undefined
     ? []
-    : combatant.activeEffects.flatMap((effect) => {
-        if (!isConditionActiveEffectEndingBy(effect, "shake")) {
-          return [];
-        }
-        const followUpSave = effect.end.followUpSave;
-        return followUpSave !== null &&
-          followUpSave.at.combatantId === actorId &&
-          followUpSave.at.round === round
-          ? [{ ...effect, end: { ...effect.end, followUpSave } }]
-          : [];
-      });
+    : combatant.activeEffects.flatMap(withPendingFollowUpSave).filter(
+        ({
+          end: {
+            followUpSave: { at },
+          },
+        }) => at.combatantId === actorId && at.round === round,
+      );
+}
+
+function withPendingFollowUpSave(
+  effect: BattleActiveEffect,
+): readonly StagedSaveConditionPendingRepeatEffect[] {
+  if (isConditionActiveEffectEndingBy(effect, "followUpSave")) return [effect];
+  if (!isConditionActiveEffectEndingBy(effect, "shake")) return [];
+  const { followUpSave } = effect.end;
+  return followUpSave === null
+    ? []
+    : [{ ...effect, end: { ...effect.end, followUpSave } }];
 }
 
 function hitPointBudgetConditionRepeatSavingThrowOutcomeHole(
@@ -2622,7 +2630,7 @@ function applyStagedEndTurnRepeatSaveOccurrence(
     (candidate) => candidate.effectRef !== effect.effectRef,
   );
   const succeeded = save.value.outcomes[0]?.succeeded === true;
-  if (succeeded) {
+  if (succeeded || failedFollowUpSaveGivesNothing(nextState, target, effect)) {
     return {
       ...nextState,
       combatants: combatantsAfterConcentrationSpellEffectsEndedIfNoEffects(
@@ -2634,13 +2642,7 @@ function applyStagedEndTurnRepeatSaveOccurrence(
       ),
     };
   }
-  // The effect keeps its occurrence and duration, now giving the
-  // conditions a failed follow-up save leaves, with no save to come.
-  const settledEffect: BattleActiveEffect = {
-    ...effect,
-    conditions: effect.end.followUpSave.failedSaveConditions,
-    end: { ...effect.end, followUpSave: null },
-  };
+  const settledEffect = effectAfterFailedFollowUpSave(effect);
   const activeEffects = target.activeEffects.map((candidate) =>
     candidate.effectRef === effect.effectRef ? settledEffect : candidate,
   );
@@ -2667,6 +2669,51 @@ function applyStagedEndTurnRepeatSaveOccurrence(
   return battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
     brokenState,
     broken.spellEndTargetStatePromotionIds,
+  );
+}
+
+/**
+ * The effect keeps its occurrence, now giving the conditions a failed
+ * follow-up save leaves, with no save to come: for the rest of its duration, or
+ * for a time of their own.
+ */
+function effectAfterFailedFollowUpSave(
+  effect: StagedSaveConditionPendingRepeatEffect,
+): BattleActiveEffect {
+  const conditions = effect.end.followUpSave.failedSaveConditions;
+  return effect.end.kind === "shake"
+    ? { ...effect, conditions, end: { ...effect.end, followUpSave: null } }
+    : {
+        ...effect,
+        conditions,
+        end: { kind: "expiry" },
+        expiresAt: {
+          kind: "duration",
+          durationTicks: effect.end.failedSaveDurationTicks,
+        },
+      };
+}
+
+/**
+ * Whether the conditions that take the first ones' place don't affect the
+ * creature: "The target has the Petrified condition, instead of the Restrained
+ * condition".
+ */
+function failedFollowUpSaveGivesNothing(
+  state: BattleState,
+  target: BattleCreatureState,
+  effect: StagedSaveConditionPendingRepeatEffect,
+): boolean {
+  return (
+    effect.end.kind === "followUpSave" &&
+    effect.end.followUpSave.failedSaveConditions.every((condition) =>
+      conditionIsKeptFromCreature(
+        state,
+        effect.sourceCombatantId,
+        target,
+        condition,
+      ),
+    )
   );
 }
 

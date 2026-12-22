@@ -34,6 +34,35 @@ const petrifying: HitEffect = {
   ...savingThrow,
   onFail: { ...paralyzedOnFailure, condition: "petrified" },
 };
+/** The Cockatrice's Petrifying Bite, with these conditions in their places. */
+const untilRepeatedSave = (
+  first: "restrained" | "paralyzed",
+  second: "petrified" | "stunned",
+): HitEffect => ({
+  ...savingThrow,
+  onFail: {
+    kind: "apply_condition_until_repeated_save",
+    condition: first,
+    repeatsSaveAt: { kind: "target_next_turn_end" },
+    onSecondFailure: {
+      condition: second,
+      duration: { unit: "hour", amount: PositiveInteger(24) },
+    },
+  },
+});
+/** The Homunculus's Bite, with these conditions in their places. */
+const worseByFive = (
+  lasting: "poisoned" | "charmed",
+  dependent: "unconscious" | "blinded",
+): HitEffect => ({
+  ...savingThrow,
+  onFailByFiveOrMore: {
+    kind: "apply_condition_for_duration",
+    condition: lasting,
+    duration: { unit: "minute", amount: PositiveInteger(1) },
+    whileAffected: { condition: dependent, endsEarlyOn: "any_damage" },
+  },
+});
 const alternative: HitEffect = {
   kind: "damage_with_alternative",
   damageType: "slashing",
@@ -47,7 +76,13 @@ const alternative: HitEffect = {
 const RIDER = {
   ability: "con",
   dc: 10,
-  onFailure: { condition: "paralyzed", expiresAt: "target_next_turn_end" },
+  onFailure: {
+    kind: "timedCondition",
+    timedCondition: {
+      condition: "paralyzed",
+      expiresAt: "target_next_turn_end",
+    },
+  },
 };
 
 const attackWith = (onHit: OnHit): CreatureAttackRollMechanics => ({
@@ -73,6 +108,35 @@ describe("Stat Block saving throw on a hit support", () => {
         },
       ],
     ],
+    [
+      "one with a second failure",
+      [damage, untilRepeatedSave("restrained", "petrified")],
+      [
+        {
+          ...RIDER,
+          onFailure: {
+            kind: "conditionUntilRepeatedSave",
+            condition: "restrained",
+            secondFailure: { condition: "petrified", durationTicks: 14_400 },
+          },
+        },
+      ],
+    ],
+    [
+      "one with a worse failure by 5 or more",
+      [damage, worseByFive("poisoned", "unconscious")],
+      [
+        {
+          ...RIDER,
+          onFailureByFiveOrMore: {
+            kind: "conditionForDuration",
+            condition: "poisoned",
+            durationTicks: 10,
+            conditionUntilDamage: "unconscious",
+          },
+        },
+      ],
+    ],
   ])("reads %s", (_shape, onHit, riders) => {
     expect(statBlockAttackMechanicsSupport(attackWith(onHit))).toEqual({
       kind: "supported",
@@ -88,6 +152,22 @@ describe("Stat Block saving throw on a hit support", () => {
     ["after another condition", [damage, paralyzedOnFailure, savingThrow]],
     ["after alternative damage", [alternative, savingThrow]],
     ["against a condition no hit gives", [damage, petrifying]],
+    [
+      "against another first condition",
+      [damage, untilRepeatedSave("paralyzed", "petrified")],
+    ],
+    [
+      "against another second condition",
+      [damage, untilRepeatedSave("restrained", "stunned")],
+    ],
+    [
+      "against another lasting condition",
+      [damage, worseByFive("charmed", "unconscious")],
+    ],
+    [
+      "against another dependent condition",
+      [damage, worseByFive("poisoned", "blinded")],
+    ],
   ])("refuses a saving throw %s", (_place, onHit) => {
     expect(
       supportedStatBlockAttackSavingThrowRiders(attackWith(onHit)),

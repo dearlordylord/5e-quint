@@ -89,8 +89,68 @@ let AlternativeDamage : Type =
 
 let ForcedMovementDistance : Type = { kind : Text, feet : Natural }
 
+let ConditionDuration : Type = { unit : Text, amount : Natural }
+
+let ConditionForDuration : Type =
+      { condition : Text, duration : ConditionDuration }
+
 let SavingThrowFailure : Type =
-      { kind : Text, condition : Text, expiresAt : ConditionExpirationRecord }
+      { kind : Text
+      , condition : Text
+      , expiresAt : Optional ConditionExpirationRecord
+      , repeatsSaveAt : Optional ConditionExpirationRecord
+      , onSecondFailure : Optional ConditionForDuration
+      , duration : Optional ConditionDuration
+      , whileAffected : Optional { condition : Text, endsEarlyOn : Text }
+      }
+
+let conditionUntil :
+      { condition : Text, expiresAt : ConditionExpiration } ->
+        SavingThrowFailure =
+      λ(input : { condition : Text, expiresAt : ConditionExpiration }) ->
+        { kind = "apply_condition"
+        , condition = input.condition
+        , expiresAt = Some (conditionExpirationRecord input.expiresAt)
+        , repeatsSaveAt = None ConditionExpirationRecord
+        , onSecondFailure = None ConditionForDuration
+        , duration = None ConditionDuration
+        , whileAffected = None { condition : Text, endsEarlyOn : Text }
+        }
+
+let conditionUntilRepeatedSave :
+      { condition : Text, onSecondFailure : ConditionForDuration } ->
+        SavingThrowFailure =
+      λ(input : { condition : Text, onSecondFailure : ConditionForDuration }) ->
+        { kind = "apply_condition_until_repeated_save"
+        , condition = input.condition
+        , expiresAt = None ConditionExpirationRecord
+        , repeatsSaveAt = Some (conditionExpirationRecord targetNextTurnEnd)
+        , onSecondFailure = Some input.onSecondFailure
+        , duration = None ConditionDuration
+        , whileAffected = None { condition : Text, endsEarlyOn : Text }
+        }
+
+let conditionForDuration :
+      { condition : Text
+      , duration : ConditionDuration
+      , conditionUntilDamage : Text
+      } ->
+        SavingThrowFailure =
+      λ ( input
+        : { condition : Text
+          , duration : ConditionDuration
+          , conditionUntilDamage : Text
+          }
+        ) ->
+        { kind = "apply_condition_for_duration"
+        , condition = input.condition
+        , expiresAt = None ConditionExpirationRecord
+        , repeatsSaveAt = None ConditionExpirationRecord
+        , onSecondFailure = None ConditionForDuration
+        , duration = Some input.duration
+        , whileAffected = Some
+          { condition = input.conditionUntilDamage, endsEarlyOn = "any_damage" }
+        }
 
 let Effect : Type =
       { kind : Text
@@ -115,6 +175,7 @@ let Effect : Type =
       , unaffectedCreatureTypes : Optional (List Text)
       , elvesAreUnaffected : Optional Bool
       , onFail : Optional SavingThrowFailure
+      , onFailByFiveOrMore : Optional SavingThrowFailure
       , when : Optional { kind : Text, types : Optional (List Text) }
       }
 
@@ -141,6 +202,7 @@ let defaultEffect : Effect =
       , unaffectedCreatureTypes = None (List Text)
       , elvesAreUnaffected = None Bool
       , onFail = None SavingThrowFailure
+      , onFailByFiveOrMore = None SavingThrowFailure
       , when = None { kind : Text, types : Optional (List Text) }
       }
 
@@ -461,7 +523,8 @@ let TargetSavingThrowInput : Type =
       , dc : Natural
       , unaffectedCreatureTypes : Optional (List Text)
       , elvesAreUnaffected : Optional Bool
-      , onFail : { condition : Text, expiresAt : ConditionExpiration }
+      , onFail : SavingThrowFailure
+      , onFailByFiveOrMore : Optional SavingThrowFailure
       }
 
 let targetSavingThrow : TargetSavingThrowInput -> Effect =
@@ -472,11 +535,8 @@ let targetSavingThrow : TargetSavingThrowInput -> Effect =
             , dc = Some input.dc
             , unaffectedCreatureTypes = input.unaffectedCreatureTypes
             , elvesAreUnaffected = input.elvesAreUnaffected
-            , onFail = Some
-              { kind = "apply_condition"
-              , condition = input.onFail.condition
-              , expiresAt = conditionExpirationRecord input.onFail.expiresAt
-              }
+            , onFail = Some input.onFail
+            , onFailByFiveOrMore = input.onFailByFiveOrMore
             }
 
 let Range : Type = { normal : Natural, long : Natural }
@@ -1359,6 +1419,10 @@ in  { Effect
     , pullTarget
     , nextAttackRollDisadvantage
     , targetSavingThrow
+    , SavingThrowFailure
+    , conditionUntil
+    , conditionUntilRepeatedSave
+    , conditionForDuration
     , DamageInput
     , cone
     , daily

@@ -155,6 +155,30 @@ describe("Saving throw cover guidance", () => {
     ).not.toContain(instruction);
   });
 
+  it("asks whether a failed roll failed by 5 or more where it matters", () => {
+    const instruction = expect.stringContaining("set failedByFiveOrMore");
+    const { sourceProcedureRef, outcomeTargeting, areaChoices, ...facts } =
+      saveHole;
+    void outcomeTargeting;
+    void areaChoices;
+    const hitSave = {
+      ...facts,
+      ability: "con",
+      targetIds: [combatantId(targetId)],
+    } as const;
+    const source = { sourceProcedureRef, sourceCombatantId: actorId };
+
+    expect(
+      guidanceFor({
+        ...hitSave,
+        statBlockAttackHitSave: { ...source, failureByFiveOrMoreIsWorse: true },
+      }).instructions,
+    ).toContainEqual(instruction);
+    expect(
+      guidanceFor({ ...hitSave, statBlockAttackHitSave: source }).instructions,
+    ).not.toContainEqual(instruction);
+  });
+
   it("tells the table a target that fails without rolling has no roll", () => {
     const instruction =
       "Each target in targetAutomaticFailures fails this saving throw without rolling, because of the conditions listed with it. Give its outcome succeeded false and withoutRoll true, with no d20TestRoll.";

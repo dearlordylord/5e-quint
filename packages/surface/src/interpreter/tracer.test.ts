@@ -855,6 +855,29 @@ describe("Surface trace interpreter", () => {
                       },
                     },
                     {
+                      kind: "target_saving_throw",
+                      ability: "con",
+                      dc: 12,
+                      onFail: {
+                        kind: "apply_condition_until_repeated_save",
+                        condition: "restrained",
+                        repeatsSaveAt: { kind: "target_next_turn_end" },
+                        onSecondFailure: {
+                          condition: "petrified",
+                          duration: { amount: 24, unit: "hour" },
+                        },
+                      },
+                      onFailByFiveOrMore: {
+                        kind: "apply_condition_for_duration",
+                        condition: "poisoned",
+                        duration: { amount: 1, unit: "minute" },
+                        whileAffected: {
+                          condition: "unconscious",
+                          endsEarlyOn: "any_damage",
+                        },
+                      },
+                    },
+                    {
                       kind: "conditional_bonus_damage",
                       when: {
                         kind: "target_creature_type",
@@ -1047,6 +1070,7 @@ describe("Surface trace interpreter", () => {
       "next_attack_roll_disadvantage\nuntil target_next_turn_end",
       "target_saving_throw\ncon DC 10\nnot affected: undead/elf\non failure paralyzed until target_next_turn_end",
       "target_saving_throw\nwis DC 13\non failure frightened until source_next_turn_start",
+      "target_saving_throw\ncon DC 12\non failure restrained until a save at target_next_turn_end, then petrified for 24 hour\non failure by 5 or more poisoned for 1 minute, with unconscious until any_damage",
     ].map(requireNode);
     const fixedRadiantBonus = requireNode(
       "conditional_bonus_damage\ntarget type: undead/construct\n2 radiant",
@@ -1256,6 +1280,12 @@ describe("Surface trace interpreter", () => {
         atomKind: "target_saving_throw",
         label:
           "target_saving_throw\nwis DC 13\non failure frightened until source_next_turn_start",
+      },
+      {
+        category: "effect",
+        atomKind: "target_saving_throw",
+        label:
+          "target_saving_throw\ncon DC 12\non failure restrained until a save at target_next_turn_end, then petrified for 24 hour\non failure by 5 or more poisoned for 1 minute, with unconscious until any_damage",
       },
       {
         category: "effect",

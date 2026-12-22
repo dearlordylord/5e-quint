@@ -7768,11 +7768,18 @@ export type BattleRolledSavingThrowOutcome = BattleD20TestRolledOutcome & {
    * and the runtime checks the degree against the hole.
    */
   readonly cover?: BonusCoverType;
+  /**
+   * Whether the roll that stands failed by 5 or more, on a failed saving throw
+   * whose hole says that it matters (see `failureByFiveOrMoreIsWorse`). A
+   * failure without a roll has no total, so it never says (ASSUMPTIONS A120).
+   */
+  readonly failedByFiveOrMore?: boolean;
 };
 export type BattleSavingThrowWithoutRollOutcome =
   BattleD20TestWithoutRollOutcome & {
     readonly targetId: CombatantId;
     readonly cover?: never;
+    readonly failedByFiveOrMore?: never;
   };
 export type BattleSavingThrowOutcome =
   | BattleRolledSavingThrowOutcome
@@ -8157,6 +8164,11 @@ export type BattleStatBlockAttackHitSavingThrowOutcomeHole =
        * is an elf, so the table answers for one with no outcome.
        */
       readonly elvesAreUnaffected?: true;
+      /**
+       * A failure by 5 or more does something else (the Homunculus's Bite), so
+       * the table says of a failed roll whether it was one.
+       */
+      readonly failureByFiveOrMoreIsWorse?: true;
     };
   };
 /** The one creature's saving throw that a hit calls for. */

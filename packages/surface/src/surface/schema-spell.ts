@@ -5923,17 +5923,71 @@ const StatBlockApplyConditionEffectSchema = Schema.Struct({
   preventsHitPointRegain: optionalExact(Schema.Literal(true)),
 });
 
+const statBlockConditionDurationFields = <Amount extends Schema.Top>(
+  amount: Amount,
+) => ({
+  duration: Schema.Struct({
+    unit: Schema.Literals(["round", "minute", "hour", "day"]),
+    amount,
+  }),
+});
+
+/**
+ * "First Failure: The target has the Restrained condition. The target repeats
+ * the save at the end of its next turn if it is still Restrained, ending the
+ * effect on itself on a success. Second Failure: The target has the Petrified
+ * condition, instead of the Restrained condition, for 24 hours."
+ */
+const statBlockConditionUntilRepeatedSaveFields = <Amount extends Schema.Top>(
+  amount: Amount,
+) => ({
+  kind: Schema.Literal("apply_condition_until_repeated_save"),
+  condition: ConditionSchema,
+  repeatsSaveAt: Schema.Struct({
+    kind: Schema.Literal("target_next_turn_end"),
+  }),
+  onSecondFailure: Schema.Struct({
+    condition: ConditionSchema,
+    ...statBlockConditionDurationFields(amount),
+  }),
+});
+
+/**
+ * "The target has the Poisoned condition for 1 minute. While Poisoned, the
+ * target has the Unconscious condition, which ends early if the target takes
+ * any damage."
+ */
+const statBlockConditionForDurationFields = <Amount extends Schema.Top>(
+  amount: Amount,
+) => ({
+  kind: Schema.Literal("apply_condition_for_duration"),
+  condition: ConditionSchema,
+  ...statBlockConditionDurationFields(amount),
+  whileAffected: Schema.Struct({
+    condition: ConditionSchema,
+    endsEarlyOn: Schema.Literal("any_damage"),
+  }),
+});
+
 /**
  * "If the target is a creature that isn't an Undead or elf, it is subjected to
  * the following effect. Constitution Saving Throw: DC 10."
  */
-const statBlockTargetSavingThrowFields = <Dc extends Schema.Top>(dc: Dc) => ({
+const statBlockTargetSavingThrowFields = <Integer extends Schema.Top>(
+  integer: Integer,
+) => ({
   kind: Schema.Literal("target_saving_throw"),
   ability: AbilitySchema,
-  dc,
+  dc: integer,
   unaffectedCreatureTypes: optionalExact(nonEmpty(CreatureTypeSchema)),
   elvesAreUnaffected: optionalExact(Schema.Literal(true)),
-  onFail: StatBlockApplyConditionEffectSchema,
+  onFail: Schema.Union([
+    StatBlockApplyConditionEffectSchema,
+    Schema.Struct(statBlockConditionUntilRepeatedSaveFields(integer)),
+  ]),
+  onFailByFiveOrMore: optionalExact(
+    Schema.Struct(statBlockConditionForDurationFields(integer)),
+  ),
 });
 
 const CreatureAttackEffectAtomSchema = Schema.Union([

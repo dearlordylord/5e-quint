@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.CONDITION.PETRIFIED_DEFENSES
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 import {
@@ -24,6 +25,8 @@ import {
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CREATURE_SIZE_CHANGE_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { emanationAuraResistsDamageType } from "./emanation-aura-membership.ts";
 import {
   DieRollResult,
@@ -1127,6 +1130,10 @@ export function damageAmountAfterTargetAdjustments(
     : afterResistance;
 }
 
+/**
+ * Whether the creature has Resistance to the damage type. RAW:
+ * rules-glossary.md, "Petrified": "You have Resistance to all damage."
+ */
 export function combatantHasDamageResistance(
   state: BattleState,
   target: BattleCreatureState,
@@ -1139,6 +1146,7 @@ export function combatantHasDamageResistance(
       (effect) =>
         effect.kind === "damageResistance" && effect.damageType === damageType,
     ) ||
+    hasCondition(combatantConditions(state, target), "petrified") ||
     combatantHasLinkedDefenseResistanceDamageShareResistance(target) ||
     characterExecutionGrantsPassiveDamageResistance(target, damageType) ||
     emanationAuraResistsDamageType(state, target.combatantId, damageType) ||

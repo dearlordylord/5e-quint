@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.CONDITION.PETRIFIED_DEFENSES
 // A creature's conditions, derived from what gives each one: its standalone
 // conditions, and the conditions its active effects give.
 // RAW:
@@ -131,9 +132,30 @@ export function conditionEffectHasCharmedConsequences(
  * condition, it doesn't affect you in any way." `auraImmunities` are the conditions the auras the creature
  * benefits from make it immune to (Aura of Courage, Aura of Devotion): facts
  * of the battle, not of the creature, so the caller reads them from it.
- * `grappleConditions`, the conditions it has while Grappled, are too.
+ * `grappleConditions`, the conditions it has while Grappled, are too. A
+ * Petrified creature has Immunity to the Poisoned condition (rules-glossary.md,
+ * "Petrified").
  */
 export function combatantConditionsUnderAuras(
+  creature: ConditionLedgerCreature,
+  auraImmunities: readonly Condition[],
+  grappleConditions: readonly Condition[],
+): ConditionState {
+  const conditions = conditionsLessImmunities(
+    creature,
+    auraImmunities,
+    grappleConditions,
+  );
+  return conditions.petrified && !auraImmunities.includes("poisoned")
+    ? conditionsLessImmunities(
+        creature,
+        [...auraImmunities, "poisoned"],
+        grappleConditions,
+      )
+    : conditions;
+}
+
+function conditionsLessImmunities(
   creature: ConditionLedgerCreature,
   auraImmunities: readonly Condition[],
   grappleConditions: readonly Condition[],
@@ -149,6 +171,7 @@ export function combatantConditionsUnderAuras(
   );
   const conditions = creature.activeEffects
     .filter(isConditionActiveEffect)
+    .filter((effect) => !dependsOnConditionIn(effect, immunities))
     .flatMap((effect): readonly Condition[] =>
       conditionEffectHasCharmedConsequences(creature, auraImmunities, effect)
         ? [...effect.conditions, "incapacitated"]
@@ -158,6 +181,18 @@ export function combatantConditionsUnderAuras(
     .filter((condition) => !immunities.includes(condition))
     .reduce(applyCondition, standalone);
   return immuneToProne ? { ...conditions, prone: false } : conditions;
+}
+
+// Whether the effect gives its conditions only while one of these affects the
+// creature: "While Poisoned, the target has the Unconscious condition".
+function dependsOnConditionIn(
+  effect: ConditionActiveEffect,
+  conditions: readonly Condition[],
+): boolean {
+  return (
+    effect.end.kind === "dependentConditionEndsOnDamage" &&
+    conditions.includes(effect.conditions[0])
+  );
 }
 
 // A stat block's own condition immunities also keep off a grapple's conditions:
@@ -201,17 +236,22 @@ export function standaloneConditionsWithActiveEffects<
 ): Conditions {
   const preventsProne = (condition: string) =>
     condition === "unconscious" || condition === "prone";
+  const immunities = conditionImmunities(activeEffects).map(
+    ({ condition }) => condition,
+  );
   const immune =
-    conditionImmunities(activeEffects).some(({ condition }) =>
-      preventsProne(condition),
-    ) ||
+    immunities.some(preventsProne) ||
     (origin.kind === "statBlock" &&
       origin.mechanics.immunities.conditions.some(preventsProne));
   return !immune &&
     !standaloneConditions.prone &&
     activeEffects
       .filter(isConditionActiveEffect)
-      .some((effect) => givesCondition(effect, "unconscious"))
+      .some(
+        (effect) =>
+          givesCondition(effect, "unconscious") &&
+          !dependsOnConditionIn(effect, immunities),
+      )
     ? { ...standaloneConditions, prone: true }
     : standaloneConditions;
 }

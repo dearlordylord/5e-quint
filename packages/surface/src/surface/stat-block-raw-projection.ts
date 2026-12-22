@@ -447,6 +447,12 @@ type TurnConditionExpiration = Schema.Schema.Type<
   typeof TurnConditionExpirationSchema
 >;
 
+const CONDITION_DURATION_UNITS = ["round", "minute", "hour", "day"] as const;
+const ConditionDurationProjectionSchema = Schema.Struct({
+  unit: Schema.Literals(CONDITION_DURATION_UNITS),
+  amount: PositiveIntegerSchema,
+});
+
 const AlternativeDamageConditionSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("source_is_bloodied") }),
   Schema.Struct({ kind: Schema.Literal("target_is_bloodied") }),
@@ -533,11 +539,33 @@ const AttackEffectProjectionSchema = Schema.Union([
     dc: PositiveIntegerSchema,
     unaffectedCreatureTypes: exactOptional(nonEmpty(CreatureTypeSchema)),
     elvesAreUnaffected: exactOptional(Schema.Literal(true)),
-    onFail: Schema.Struct({
-      kind: Schema.Literal("apply_condition"),
-      condition: ConditionSchema,
-      expiresAt: TurnConditionExpirationSchema,
-    }),
+    onFail: Schema.Union([
+      Schema.Struct({
+        kind: Schema.Literal("apply_condition"),
+        condition: ConditionSchema,
+        expiresAt: TurnConditionExpirationSchema,
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("apply_condition_until_repeated_save"),
+        condition: ConditionSchema,
+        repeatsSaveAt: Schema.Literal("target_next_turn_end"),
+        onSecondFailure: Schema.Struct({
+          condition: ConditionSchema,
+          duration: ConditionDurationProjectionSchema,
+        }),
+      }),
+    ]),
+    onFailByFiveOrMore: exactOptional(
+      Schema.Struct({
+        kind: Schema.Literal("apply_condition_for_duration"),
+        condition: ConditionSchema,
+        duration: ConditionDurationProjectionSchema,
+        whileAffected: Schema.Struct({
+          condition: ConditionSchema,
+          endsEarlyOn: Schema.Literal("any_damage"),
+        }),
+      }),
+    ),
   }),
 ]);
 
@@ -4048,8 +4076,101 @@ const hitPointMaximumDecreaseAttackEffect = (
     ? [{ kind: "decrease_hit_point_maximum_by_damage_taken" }]
     : [];
 
-const TARGET_SAVING_THROW_TEXT =
-  /If the target is a (?:non-([A-Z][a-z]+) creature|creature that isn't an? ([A-Z][a-z]+)( or elf)?), it is subjected to the following effect\. ([A-Z][a-z]+) Saving Throw: DC (\d+)\. Failure: The target has the ([A-Z][a-z]+) condition until the end of its next turn$/;
+const DURATION_TEXT = String.raw`(?:(?<DURATION>\d+) (?<UNIT>round|minute|hour|day)s?)`;
+const durationText = (amount: string, unit: string): string =>
+  DURATION_TEXT.replace("DURATION", amount).replace("UNIT", unit);
+
+/** "Failure: The target has the Paralyzed condition until the end of its next turn." */
+const FAILURE_UNTIL_TURN_TEXT = String.raw`Failure: The target has the (?<turnCondition>[A-Z][a-z]+) condition until the (?<turn>end of its|(?:start|end) of the [a-z]+(?: [a-z]+)*'s) next turn`;
+/** The Homunculus's Bite, after its lesser failure. */
+const FAILURE_BY_FIVE_OR_MORE_TEXT = String.raw`\. Failure by 5 or More: The target has the (?<lastingCondition>[A-Z][a-z]+) condition for ${durationText("lastingAmount", "lastingUnit")}\. While \k<lastingCondition>, the target has the (?<dependentCondition>[A-Z][a-z]+) condition, which ends early if the target takes any damage`;
+/** The Cockatrice's Petrifying Bite. */
+const FIRST_AND_SECOND_FAILURE_TEXT = String.raw`First Failure: The target has the (?<firstCondition>[A-Z][a-z]+) condition\. The target repeats the save at the end of its next turn if it is still \k<firstCondition>, ending the effect on itself on a success\. Second Failure: The target has the (?<secondCondition>[A-Z][a-z]+) condition, instead of the \k<firstCondition> condition, for ${durationText("secondAmount", "secondUnit")}`;
+
+const TARGET_SAVING_THROW_TEXT = new RegExp(
+  String.raw`(?:, and the target is|If the target is a (?:non-(?<spared>[A-Z][a-z]+) creature|creature that isn't an? (?<except>[A-Z][a-z]+)(?<orElf> or elf)?|creature), it is) subjected to the following effect\. (?<ability>[A-Z][a-z]+) Saving Throw: DC (?<dc>\d+)\. (?:${FAILURE_UNTIL_TURN_TEXT}(?:${FAILURE_BY_FIVE_OR_MORE_TEXT})?|${FIRST_AND_SECOND_FAILURE_TEXT})$`,
+);
+
+type TargetSavingThrowProjection = Extract<
+  AttackEffectProjection,
+  { readonly kind: "target_saving_throw" }
+>;
+type TargetSavingThrowGroups = NonNullable<RegExpMatchArray["groups"]>;
+
+const conditionDuration = (
+  issueContext: ProjectionIssueContext,
+  field: string,
+  amount = "",
+  unit = "",
+): Schema.Schema.Type<typeof ConditionDurationProjectionSchema> => ({
+  unit: parsedLiteral(issueContext, CONDITION_DURATION_UNITS, unit, field),
+  amount: positiveIntegerEvidence(issueContext, amount, field),
+});
+
+const targetSavingThrowCondition =
+  (issueContext: ProjectionIssueContext, field: string) =>
+  (printed = ""): Condition =>
+    parsedLiteral(
+      issueContext,
+      CONDITIONS,
+      printed.toLowerCase(),
+      `${field}.condition`,
+    );
+
+/** What the first printed failure does. */
+const targetSavingThrowFailure = (
+  issueContext: ProjectionIssueContext,
+  groups: TargetSavingThrowGroups,
+  field: string,
+): TargetSavingThrowProjection["onFail"] => {
+  const condition = targetSavingThrowCondition(issueContext, field);
+  return groups.firstCondition === undefined
+    ? {
+        kind: "apply_condition",
+        condition: condition(groups.turnCondition),
+        expiresAt: turnConditionExpiration(groups.turn),
+      }
+    : {
+        kind: "apply_condition_until_repeated_save",
+        condition: condition(groups.firstCondition),
+        repeatsSaveAt: "target_next_turn_end",
+        onSecondFailure: {
+          condition: condition(groups.secondCondition),
+          duration: conditionDuration(
+            issueContext,
+            `${field}.duration`,
+            groups.secondAmount,
+            groups.secondUnit,
+          ),
+        },
+      };
+};
+
+/** What "Failure by 5 or More" does, when the save prints it. */
+const targetSavingThrowFailureByFiveOrMore = (
+  issueContext: ProjectionIssueContext,
+  groups: TargetSavingThrowGroups,
+  field: string,
+): Pick<TargetSavingThrowProjection, "onFailByFiveOrMore"> => {
+  if (groups.lastingCondition === undefined) return {};
+  const condition = targetSavingThrowCondition(issueContext, field);
+  return {
+    onFailByFiveOrMore: {
+      kind: "apply_condition_for_duration",
+      condition: condition(groups.lastingCondition),
+      duration: conditionDuration(
+        issueContext,
+        `${field}.duration`,
+        groups.lastingAmount,
+        groups.lastingUnit,
+      ),
+      whileAffected: {
+        condition: condition(groups.dependentCondition),
+        endsEarlyOn: "any_damage",
+      },
+    },
+  };
+};
 
 /** The saving throw a hit calls for, as its last sentences. */
 const targetSavingThrowAttackEffect = (
@@ -4057,41 +4178,33 @@ const targetSavingThrowAttackEffect = (
   hit: string,
   entryName: string,
 ): readonly AttackEffectProjection[] => {
-  const save = hit.match(TARGET_SAVING_THROW_TEXT);
-  if (save === null) return [];
+  const groups = hit.match(TARGET_SAVING_THROW_TEXT)?.groups;
+  if (groups === undefined) return [];
   const field = `procedures.${entryName}.targetSavingThrow`;
+  const { ability = "", dc = "" } = groups;
+  const unaffectedCreatureType = groups.spared ?? groups.except;
   return [
     {
       kind: "target_saving_throw",
-      ability: parsedAbility(
-        issueContext,
-        matchCapture(save, 4),
-        `${field}.ability`,
-      ),
-      dc: positiveIntegerEvidence(
-        issueContext,
-        matchCapture(save, 5),
-        `${field}.dc`,
-      ),
-      unaffectedCreatureTypes: [
-        parsedLiteral(
-          issueContext,
-          CREATURE_TYPES,
-          matchCapture(save, save[1] === undefined ? 2 : 1).toLowerCase(),
-          `${field}.unaffectedCreatureTypes`,
-        ),
-      ],
-      ...(save[3] === undefined ? {} : { elvesAreUnaffected: true as const }),
-      onFail: {
-        kind: "apply_condition",
-        condition: parsedLiteral(
-          issueContext,
-          CONDITIONS,
-          matchCapture(save, 6).toLowerCase(),
-          `${field}.condition`,
-        ),
-        expiresAt: "target_next_turn_end",
-      },
+      ability: parsedAbility(issueContext, ability, `${field}.ability`),
+      dc: positiveIntegerEvidence(issueContext, dc, `${field}.dc`),
+      ...(unaffectedCreatureType === undefined
+        ? {}
+        : {
+            unaffectedCreatureTypes: [
+              parsedLiteral(
+                issueContext,
+                CREATURE_TYPES,
+                unaffectedCreatureType.toLowerCase(),
+                `${field}.unaffectedCreatureTypes`,
+              ),
+            ] as const,
+          }),
+      ...(groups.orElf === undefined
+        ? {}
+        : { elvesAreUnaffected: true as const }),
+      onFail: targetSavingThrowFailure(issueContext, groups, field),
+      ...targetSavingThrowFailureByFiveOrMore(issueContext, groups, field),
     },
   ];
 };
@@ -5615,11 +5728,14 @@ const projectAttackEffect = (
     ),
     Match.when({ kind: "target_saving_throw" }, ({ onFail, ...save }) => ({
       ...save,
-      onFail: {
-        kind: onFail.kind,
-        condition: onFail.condition,
-        expiresAt: onFail.expiresAt.kind,
-      },
+      onFail:
+        onFail.kind === "apply_condition"
+          ? {
+              kind: onFail.kind,
+              condition: onFail.condition,
+              expiresAt: onFail.expiresAt.kind,
+            }
+          : { ...onFail, repeatsSaveAt: onFail.repeatsSaveAt.kind },
     })),
     Match.when(
       { kind: "apply_condition", expiresAt: Match.defined },

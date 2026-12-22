@@ -1559,3 +1559,41 @@ the Guard) don't say which one they are.
 [When it comes](packages/battle-runtime/src/battle-reducer/stat-block-hit-saving-throw.ts) ·
 [Making it](packages/battle-runtime/src/battle-reducer/hit-saving-throw.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-saving-throw-on-hit.qnt).
+
+## A120: When a hit's failed saving throw has degrees, and what Petrified keeps off
+
+**Assumption:** An attack's hit can ask for a saving throw whose failures differ
+(the Homunculus's Bite, the Cockatrice's Petrifying Bite).
+
+- The table says whether a failed roll failed by 5 or more. It judges the roll
+  that stands, after any reroll and added dice. A target that fails without a
+  roll has no total, so it gets the ordinary failure.
+- The Homunculus's Poisoned until a turn and its Poisoned for 1 minute can both
+  last. A later, lesser failure neither shortens the minute nor wakes the target;
+  a later failure by 5 or more starts the minute again and knocks the target out
+  again. Ending Poisoned ends the Unconscious that depends on it. A target immune
+  to Poisoned gets neither; one immune only to Unconscious is Poisoned for the
+  minute.
+- The target repeats the Cockatrice's save only while the first failure's
+  Restrained lasts. A target bitten on its own turn repeats it at the end of its
+  following turn. Another bite starts at its own first failure. A target immune to
+  Petrified is no longer Restrained after its second failure.
+- A creature that was Poisoned before it was Petrified isn't affected by Poisoned
+  while it is Petrified, and is again afterwards if the poison still lasts.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Homunculus,"
+prints "Failure by 5 or More: The target has the Poisoned condition for 1 minute.
+While Poisoned, the target has the Unconscious condition, which ends early if the
+target takes any damage," and "Cockatrice" prints "The target repeats the save at
+the end of its next turn if it is still Restrained" and "Second Failure: The
+target has the Petrified condition, instead of the Restrained condition, for 24
+hours." They don't say how much an automatic failure fails by, or what a second
+bite does. `.references/srd-5.2.1/rules-glossary.md`, "Petrified," gives
+"Immunity to the Poisoned condition" without saying what happens to a poison
+already there; "Immunity" says it "doesn't affect you in any way", which this
+model reads as for as long as the Immunity lasts.
+
+[What each failure gives](packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts) ·
+[The table's answer](packages/battle-runtime/src/battle-reducer/saving-throw-outcome-check.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit.qnt) ·
+[Petrified](packages/shared-algebras/proofs/rule-core/petrified-defenses.qnt).

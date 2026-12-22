@@ -1,12 +1,26 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SAVING_THROW_ON_HIT
 // RAW: .references/srd-5.2.1/monsters-A-Z.md, Ghoul, "Claw": "If the target is
 // a creature that isn't an Undead or elf, it is subjected to the following
 // effect. Constitution Saving Throw: DC 10. Failure: The target has the
-// Paralyzed condition until the end of its next turn."
+// Paralyzed condition until the end of its next turn." Homunculus, "Bite":
+// "Failure by 5 or More: The target has the Poisoned condition for 1 minute."
+// Cockatrice, "Petrifying Bite": "Second Failure: The target has the Petrified
+// condition, instead of the Restrained condition, for 24 hours."
+import {
+  elapsedTimeTicksFromTimeSpanDuration,
+  type ElapsedTimeTicks,
+  type SurfaceTimeSpanDurationValue,
+} from "@dnd/shared/elapsed-time";
 import { difficultyClass } from "@dnd/shared/types";
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
+import { Result } from "effect";
 import type {
+  StatBlockAttackConditionForDuration,
+  StatBlockAttackConditionForDurationEffect,
+  StatBlockAttackConditionUntilRepeatedSaveEffect,
   StatBlockAttackSavingThrowEffect,
+  StatBlockAttackSavingThrowFailure,
   StatBlockAttackSavingThrowRider,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
@@ -18,6 +32,10 @@ import {
 } from "./statblock-attack-timed-condition-support.ts";
 
 type CreatureAttackHitEffect = CreatureAttackRollMechanics["onHit"][number];
+type TargetSavingThrowEffect = Extract<
+  CreatureAttackHitEffect,
+  { readonly kind: "target_saving_throw" }
+>;
 type CreatureAttackHitEffects = Pick<CreatureAttackRollMechanics, "onHit">;
 
 export function statBlockAttackHitEffectIsSavingThrow(
@@ -25,7 +43,27 @@ export function statBlockAttackHitEffectIsSavingThrow(
 ): effect is StatBlockAttackSavingThrowEffect {
   return (
     effect.kind === "target_saving_throw" &&
-    statBlockAttackHitEffectIsTimedCondition(effect.onFail)
+    failureIsSupported(effect.onFail) &&
+    failureByFiveOrMoreIsSupported(effect.onFailByFiveOrMore)
+  );
+}
+
+function failureIsSupported(
+  failure: TargetSavingThrowEffect["onFail"],
+): failure is StatBlockAttackSavingThrowEffect["onFail"] {
+  return failure.kind === "apply_condition"
+    ? statBlockAttackHitEffectIsTimedCondition(failure)
+    : failure.condition === "restrained" &&
+        failure.onSecondFailure.condition === "petrified";
+}
+
+function failureByFiveOrMoreIsSupported(
+  failure: TargetSavingThrowEffect["onFailByFiveOrMore"],
+): failure is StatBlockAttackConditionForDurationEffect | undefined {
+  return (
+    failure === undefined ||
+    (failure.condition === "poisoned" &&
+      failure.whileAffected.condition === "unconscious")
   );
 }
 
@@ -62,6 +100,53 @@ function statBlockAttackSavingThrowRider(
       effect.unaffectedCreatureTypes,
     ),
     ...optionalProperty("elvesAreUnaffected", effect.elvesAreUnaffected),
-    onFailure: statBlockAttackTimedConditionRider(effect.onFail),
+    onFailure:
+      effect.onFail.kind === "apply_condition"
+        ? {
+            kind: "timedCondition",
+            timedCondition: statBlockAttackTimedConditionRider(effect.onFail),
+          }
+        : conditionUntilRepeatedSave(effect.onFail),
+    ...(effect.onFailByFiveOrMore === undefined
+      ? {}
+      : {
+          onFailureByFiveOrMore: conditionForDuration(
+            effect.onFailByFiveOrMore,
+          ),
+        }),
   };
+}
+
+function conditionUntilRepeatedSave({
+  condition,
+  onSecondFailure,
+}: StatBlockAttackConditionUntilRepeatedSaveEffect): StatBlockAttackSavingThrowFailure {
+  return {
+    kind: "conditionUntilRepeatedSave",
+    condition,
+    secondFailure: {
+      condition: onSecondFailure.condition,
+      durationTicks: authoredDurationTicks(onSecondFailure.duration),
+    },
+  };
+}
+
+function conditionForDuration({
+  condition,
+  duration,
+  whileAffected,
+}: StatBlockAttackConditionForDurationEffect): StatBlockAttackConditionForDuration {
+  return {
+    kind: "conditionForDuration",
+    condition,
+    durationTicks: authoredDurationTicks(duration),
+    conditionUntilDamage: whileAffected.condition,
+  };
+}
+
+/** The Surface schema admits only positive whole amounts of a time unit. */
+function authoredDurationTicks(
+  duration: SurfaceTimeSpanDurationValue,
+): ElapsedTimeTicks {
+  return Result.getOrThrow(elapsedTimeTicksFromTimeSpanDuration(duration));
 }

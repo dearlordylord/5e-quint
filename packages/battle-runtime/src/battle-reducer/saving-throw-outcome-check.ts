@@ -1,6 +1,7 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
 // Checks each saving throw fill against the hole it answers, for the facts
-// that hold for every saving throw route: the cover on its outcomes, and the
-// targets that fail without rolling.
+// that hold for every saving throw route: the cover on its outcomes, the
+// targets that fail without rolling, and whether a failure was by 5 or more.
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Paralyzed", "Petrified",
 // "Stunned" and "Unconscious": "You automatically fail Strength and Dexterity
 // saving throws."
@@ -15,6 +16,7 @@ import type {
   BattleStrengthOrDexteritySavingThrowChoices,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import { d20TestOutcomeThatStands } from "./d20-test-rolls-that-stand.ts";
 import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import { savingThrowOutcomeCoverIssue } from "./saving-throw-cover.ts";
 
@@ -110,6 +112,44 @@ export function admitStrengthOrDexteritySaveOutcome(input: {
     : Result.succeed(relationshipFacts);
 }
 
+/**
+ * Why an outcome doesn't say, exactly where it matters, whether the roll that
+ * stands failed by 5 or more, or null.
+ */
+export function savingThrowFailureMarginIssue(
+  outcome: BattleSavingThrowOutcome,
+  failureByFiveOrMoreIsWorse: boolean,
+): string | null {
+  const says = outcome.failedByFiveOrMore !== undefined;
+  const mustSay = failureByFiveOrMoreIsWorse && isRolledFailure(outcome);
+  if (says === mustSay) return null;
+  return mustSay
+    ? `${outcome.targetId}'s failed saving throw must say whether it failed by 5 or more.`
+    : `${outcome.targetId}'s saving throw outcome can't say whether it failed by 5 or more: only a failed roll does, where the hole asks for it.`;
+}
+
+function isRolledFailure(outcome: BattleSavingThrowOutcome): boolean {
+  return (
+    outcome.withoutRoll !== true && !d20TestOutcomeThatStands(outcome).succeeded
+  );
+}
+
+/** The same for every outcome of a fill, as its hole asks. */
+function savingThrowOutcomeFailureMarginIssue(input: {
+  readonly fill: SavingThrowOutcomeFill;
+  readonly hole: SavingThrowOutcomeHole;
+}): string | null {
+  const failureByFiveOrMoreIsWorse =
+    "statBlockAttackHitSave" in input.hole &&
+    input.hole.statBlockAttackHitSave.failureByFiveOrMoreIsWorse === true;
+  return input.fill.value.outcomes.reduce<string | null>(
+    (issue, outcome) =>
+      issue ??
+      savingThrowFailureMarginIssue(outcome, failureByFiveOrMoreIsWorse),
+    null,
+  );
+}
+
 /** Why a fill doesn't answer the saving throw hole it fills, or null. */
 function savingThrowOutcomeIssue(input: {
   readonly fill: SavingThrowOutcomeFill;
@@ -117,11 +157,12 @@ function savingThrowOutcomeIssue(input: {
 }): string | null {
   return (
     savingThrowOutcomeCoverIssue(input) ??
-    savingThrowOutcomeAutomaticFailureIssue(input)
+    savingThrowOutcomeAutomaticFailureIssue(input) ??
+    savingThrowOutcomeFailureMarginIssue(input)
   );
 }
 
-// A fill whose every outcome is a failure without a roll can't break either
+// A fill whose every outcome is a failure without a roll can't break any
 // check, so it needs no replay.
 function savingThrowFillNeedsHole(fill: SavingThrowOutcomeFill): boolean {
   return fill.value.outcomes.some((outcome) => !isFailureWithoutRoll(outcome));

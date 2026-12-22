@@ -4223,6 +4223,7 @@ const BattleHolePayloadMembers = [
       statBlockAttackHitSave: Schema.Struct({
         ...BattleExecutionSourceSchema,
         elvesAreUnaffected: Schema.optionalKey(Schema.Literal(true)),
+        failureByFiveOrMoreIsWorse: Schema.optionalKey(Schema.Literal(true)),
       }),
       ability: AbilitySchema,
       dc: DcSourceSchema,
@@ -4911,11 +4912,13 @@ const BattleSavingThrowOutcomeSchema = Schema.Union([
     targetId: CombatantId,
     ...BattleD20TestRolledOutcomeFields,
     cover: Schema.optionalKey(Schema.Literals(BONUS_COVER_TYPES)),
+    failedByFiveOrMore: Schema.optionalKey(Schema.Boolean),
   }),
   Schema.Struct({
     targetId: CombatantId,
     ...BattleD20TestWithoutRollOutcomeFields,
     cover: Schema.optionalKey(Schema.Never),
+    failedByFiveOrMore: Schema.optionalKey(Schema.Never),
   }),
 ]);
 

@@ -26,6 +26,7 @@ import type {
 } from "@dnd/surface/surface/types";
 import { Brand, Match } from "effect";
 import { optionalProperty } from "./optional-property.ts";
+import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { AttackRollAbility } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { CharacterWeaponAttackExecutionWeapon } from "./character-weapon-execution-schema.ts";
 import type { AttackDamageAbilityModifierChoice } from "./battle-reducer/attack-damage-ability-modifier-choice.ts";
@@ -253,7 +254,29 @@ export type StatBlockAttackSavingThrowEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
   { readonly kind: "target_saving_throw" }
 > & {
-  readonly onFail: StatBlockAttackTimedConditionEffect;
+  readonly onFail:
+    | StatBlockAttackTimedConditionEffect
+    | StatBlockAttackConditionUntilRepeatedSaveEffect;
+  readonly onFailByFiveOrMore?: StatBlockAttackConditionForDurationEffect;
+};
+type StatBlockAttackSavingThrowEffectAtom = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "target_saving_throw" }
+>;
+/** Restrained until the target repeats the save, then Petrified (Cockatrice). */
+export type StatBlockAttackConditionUntilRepeatedSaveEffect = Extract<
+  StatBlockAttackSavingThrowEffectAtom["onFail"],
+  { readonly kind: "apply_condition_until_repeated_save" }
+> & {
+  readonly condition: "restrained";
+  readonly onSecondFailure: { readonly condition: "petrified" };
+};
+/** Poisoned for a time, and Unconscious until damage (Homunculus). */
+export type StatBlockAttackConditionForDurationEffect = NonNullable<
+  StatBlockAttackSavingThrowEffectAtom["onFailByFiveOrMore"]
+> & {
+  readonly condition: "poisoned";
+  readonly whileAffected: { readonly condition: "unconscious" };
 };
 
 type SupportedStatBlockBaseDamageEffectList =
@@ -469,6 +492,41 @@ export type StatBlockAttackNextAttackRollRider = {
 };
 
 /**
+ * "First Failure: The target has the Restrained condition. The target repeats
+ * the save at the end of its next turn if it is still Restrained, ending the
+ * effect on itself on a success. Second Failure: The target has the Petrified
+ * condition, instead of the Restrained condition, for 24 hours."
+ */
+export type StatBlockAttackConditionUntilRepeatedSave = {
+  readonly kind: "conditionUntilRepeatedSave";
+  readonly condition: StatBlockAttackConditionUntilRepeatedSaveEffect["condition"];
+  readonly secondFailure: {
+    readonly condition: StatBlockAttackConditionUntilRepeatedSaveEffect["onSecondFailure"]["condition"];
+    readonly durationTicks: ElapsedTimeTicks;
+  };
+};
+
+/**
+ * "The target has the Poisoned condition for 1 minute. While Poisoned, the
+ * target has the Unconscious condition, which ends early if the target takes
+ * any damage."
+ */
+export type StatBlockAttackConditionForDuration = {
+  readonly kind: "conditionForDuration";
+  readonly condition: StatBlockAttackConditionForDurationEffect["condition"];
+  readonly durationTicks: ElapsedTimeTicks;
+  readonly conditionUntilDamage: StatBlockAttackConditionForDurationEffect["whileAffected"]["condition"];
+};
+
+/** What a failed saving throw against a hit gives the target. */
+export type StatBlockAttackSavingThrowFailure =
+  | {
+      readonly kind: "timedCondition";
+      readonly timedCondition: StatBlockAttackTimedConditionRider;
+    }
+  | StatBlockAttackConditionUntilRepeatedSave;
+
+/**
  * "If the target is a creature that isn't an Undead or elf, it is subjected to
  * the following effect. Constitution Saving Throw: DC 10. Failure: The target
  * has the Paralyzed condition until the end of its next turn."
@@ -481,7 +539,9 @@ export type StatBlockAttackSavingThrowRider = {
   >;
   /** The table says who is an elf (ASSUMPTIONS A118). */
   readonly elvesAreUnaffected?: true;
-  readonly onFailure: StatBlockAttackTimedConditionRider;
+  readonly onFailure: StatBlockAttackSavingThrowFailure;
+  /** What a failure by 5 or more gives, in place of `onFailure`. */
+  readonly onFailureByFiveOrMore?: StatBlockAttackConditionForDuration;
 };
 
 /** The timed conditions a hit gives, and the attack that gives them. */

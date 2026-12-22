@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 239,
-    "covered": 223,
+    "total": 241,
+    "covered": 225,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 194,
+      "battle": 196,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 223,
+      "covered": 225,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -6091,6 +6091,65 @@
       "title": "A Stat Block attack whose hit calls for a saving throw asks for it after the hit's damage, from a target the effect affects and the damage didn't kill, and gives the condition to one that fails"
     },
     {
+      "id": "BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/stat-block-graded-saving-throw-on-hit.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit.qnt"
+      ],
+      "reason": "The QNT owner covers that only a rolled failure by 5 or more gives the greater effect, that damage ends its Unconscious and not its Poisoned, that a lesser failure doesn't shorten a greater one, which immunity keeps what off, and that a target Restrained by the first failure repeats the save once and is Petrified by the second. hit-saving-throw and saving-throw-outcome-check require the table's answer about the margin, stat-block-timed-condition gives the conditions, spell-condition-effects-helpers ends the dependent one, and turn-boundary-lifecycle resolves the repeated save. The runtime contract covers the Homunculus's and Cockatrice's Bites, durations, refused answers, immunities, Concentration, Opportunity Attacks, readied attacks and codecs; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/hit-saving-throw.ts",
+        "packages/battle-runtime/src/battle-reducer/saving-throw-outcome-check.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/stat-block-hit-saving-throw.ts",
+        "packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
+        "packages/battle-runtime/src/statblock-attack-saving-throw-support.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Homunculus",
+        ".references/srd-5.2.1/monsters-A-Z.md#Cockatrice",
+        "ASSUMPTIONS.md#A120"
+      ],
+      "title": "A hit's saving throw that is worse on a failure by 5 or more, or on a second failure, gives each failure's conditions for their own time, and damage or a success ends what the attack says it ends"
+    },
+    {
+      "id": "BATTLE.CONDITION.PETRIFIED_DEFENSES",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/petrified-defenses.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/petrified-defenses.qnt"
+      ],
+      "reason": "The QNT owner covers that Petrified halves damage of every type, once however many Resistances the creature has, that it can't become Poisoned meanwhile, and that a Poisoned from before affects it again once it is flesh. damage-helpers reads the Resistance, condition-ledger suppresses Poisoned and what depends on it, and spell-condition-effects-helpers prevents a new one.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/active-effect/condition-ledger.ts",
+        "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/rules-glossary.md#Petrified [Condition]",
+        "ASSUMPTIONS.md#A120"
+      ],
+      "title": "A Petrified creature has Resistance to all damage and Immunity to the Poisoned condition"
+    },
+    {
       "bridgeOwners": [
         "packages/battle-runtime/battle-runtime-stat-block-multiattack-bridge.qnt"
       ],
@@ -9637,7 +9696,10 @@
     },
     {
       "classification": "semantic-frontier",
-      "coveredByObligationIds": ["BATTLE.STAT_BLOCK.SAVING_THROW_ON_HIT"],
+      "coveredByObligationIds": [
+        "BATTLE.STAT_BLOCK.SAVING_THROW_ON_HIT",
+        "BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT"
+      ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattleStatBlockAttackHitSavingThrowOutcomeHole",
@@ -14213,6 +14275,30 @@
       "evidence": "Focused run-block evidence for a failed, prevented and successful save, a miss, the damage first, creatures the effect doesn't affect, a dead target, and one at 0 Hit Points.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-saving-throw-on-hit-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns what a hit's saving throw gives when a failure by 5 or more or a second failure is worse, and how each of those ends.",
+      "obligationIds": ["BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for each failure, damage that wakes, the two lengths of Poisoned side by side, immunities, and the repeated save.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit-tests.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "Owns the Petrified condition's Resistance to all damage and Immunity to the Poisoned condition.",
+      "obligationIds": ["BATTLE.CONDITION.PETRIFIED_DEFENSES"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/petrified-defenses.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence that Petrified halves damage once, keeps Poisoned off, and only suppresses a Poisoned from before.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/petrified-defenses-tests.qnt",
       "role": "proof-only"
     },
     {
@@ -19021,6 +19107,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/petrified-defenses.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/prepared-spell-rest-replacement-examples.qnt",
       "role": "proof-only"
     },
@@ -19449,6 +19540,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit.qnt",
       "role": "semantic-core"
     },
     {
@@ -24815,6 +24911,45 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-saving-throw-on-hit.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "bool",
+        "if-expression",
+        "comparison",
+        "boolean-connective",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "record",
+        "pure-def",
+        "bool",
+        "if-expression",
+        "boolean-connective"
+      ],
+      "obligationId": "BATTLE.CONDITION.PETRIFIED_DEFENSES",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/petrified-defenses-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/petrified-defenses.qnt"
       ],
       "status": "generation-subset-clean"
     },

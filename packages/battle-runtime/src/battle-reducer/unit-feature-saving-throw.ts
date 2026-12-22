@@ -1,3 +1,5 @@
+import type { Condition, ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import { optionalProperty } from "../optional-property.ts";
 import type {
   BattleFill,
   BattleState,
@@ -26,6 +28,8 @@ export function unitFeatureSingleTargetSavingThrowProjection(input: {
   readonly targetId: CombatantId;
   readonly ability: BattleUnitFeatureSavingThrowOutcomeHole["ability"];
   readonly dc: BattleUnitFeatureSavingThrowOutcomeHole["dc"];
+  /** The conditions a success avoids, for what helps against them. */
+  readonly avoidsConditions?: ReadonlyNonEmptyArray<Condition>;
 }): UnitFeatureSavingThrowProjection {
   return {
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
@@ -43,9 +47,14 @@ export function unitFeatureSingleTargetSavingThrowProjection(input: {
     ability: input.ability,
     dc: input.dc,
     targetIds: [input.targetId],
-    ...savingThrowTargetModifiers(input.state, { ability: input.ability }, [
-      input.targetId,
-    ]),
+    ...savingThrowTargetModifiers(
+      input.state,
+      {
+        ability: input.ability,
+        ...optionalProperty("avoidsConditions", input.avoidsConditions),
+      },
+      [input.targetId],
+    ),
   };
 }
 

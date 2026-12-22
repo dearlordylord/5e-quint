@@ -98,8 +98,11 @@ export function hitPointBudgetConditionRepeatSaveEffectCount(
   return [...state.combatants.values()].reduce(
     (count, combatant) =>
       count +
-      combatant.activeEffects.filter(isAdjacentShakeEndedConditionEffect)
-        .length,
+      combatant.activeEffects.filter(
+        (effect) =>
+          isAdjacentShakeEndedConditionEffect(effect) ||
+          isConditionActiveEffectEndingBy(effect, "followUpSave"),
+      ).length,
     0,
   );
 }

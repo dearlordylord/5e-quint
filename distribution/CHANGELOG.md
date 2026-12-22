@@ -2,6 +2,23 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block attacks whose saving throw on a hit has a worse failure run. 2 SRD
+  attacks become executable. The Homunculus's Bite Poisons a target until the end
+  of the Homunculus's next turn, or, on a failure by 5 or more, for 1 minute,
+  Unconscious until it takes damage. The Cockatrice's Petrifying Bite Restrains a
+  target, which repeats the save at the end of its next turn and is Petrified for
+  24 hours if it fails again (ASSUMPTIONS A120). The `savingThrowOutcome` hole of
+  the Homunculus's Bite has `failureByFiveOrMoreIsWorse` in
+  `statBlockAttackHitSave`; a failed roll's outcome then says
+  `failedByFiveOrMore`. Breaking: an authored `target_saving_throw` can hold an
+  `onFailByFiveOrMore` and an `onFail` that is an
+  `apply_condition_until_repeated_save`; the attack option's
+  `savingThrowRider.onFailure` is now a union with a `kind`; and a condition
+  effect's `end` can be `followUpSave` or `dependentConditionEndsOnDamage`.
+- A Petrified creature has Resistance to all damage and Immunity to the Poisoned
+  condition.
+- The saving throw a hit calls for now has Advantage from a feature that helps
+  against the condition it avoids, such as Dwarven Resilience against Poisoned.
 - Stat Block attacks whose hit calls for a saving throw run ("If the target is a
   non-Undead creature, it is subjected to the following effect. Constitution
   Saving Throw: DC 10."). 2 SRD attacks become executable: the Ghast's and the

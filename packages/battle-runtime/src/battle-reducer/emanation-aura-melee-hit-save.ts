@@ -73,6 +73,7 @@ export function emanationAuraMeleeHitSaveEntries(
         actsOn: [],
         fills: hit.fills,
         ability: save.grant.ability,
+        avoidsConditions: [save.grant.failedSaveCondition],
         dc: (state) =>
           spellSaveDcForCaster(state, save.aura.originId, save.aura.auraRef),
         hole: (facts): BattleEmanationAuraMeleeHitSavingThrowOutcomeHole => ({
@@ -81,6 +82,7 @@ export function emanationAuraMeleeHitSaveEntries(
           auraOriginId: save.aura.originId,
         }),
         saverMayBeUnaffected: false,
+        failureByFiveOrMoreIsWorse: false,
         afterFailure: (state, saver) =>
           withFailedSaveCondition(state, save, saver),
       },

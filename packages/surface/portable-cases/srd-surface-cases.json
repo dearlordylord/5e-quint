@@ -62545,11 +62545,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Petrifying Bite",
-                  "description": "Melee Attack Roll: +3, reach 5 ft. Hit: 3 (1d4 + 1) Piercing damage. If the target is a creature, it is subjected to the following effect. Constitution Saving Throw: DC 11. First Failure: The target has the Restrained condition. The target repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure: The target has the Petrified condition, instead of the Restrained condition, for 24 hours.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 1
+                          },
+                          "static": 3
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 11,
+                        "onFail": {
+                          "kind": "apply_condition_until_repeated_save",
+                          "condition": "restrained",
+                          "repeatsSaveAt": {
+                            "kind": "target_next_turn_end"
+                          },
+                          "onSecondFailure": {
+                            "condition": "petrified",
+                            "duration": {
+                              "unit": "hour",
+                              "amount": 24
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Petrifying Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -77842,11 +77884,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 1 Piercing damage, and the target is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target has the Poisoned condition until the end of the homunculus's next turn. Failure by 5 or More: The target has the Poisoned condition for 1 minute. While Poisoned, the target has the Unconscious condition, which ends early if the target takes any damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 12,
+                        "onFail": {
+                          "kind": "apply_condition",
+                          "condition": "poisoned",
+                          "expiresAt": {
+                            "kind": "source_next_turn_end"
+                          }
+                        },
+                        "onFailByFiveOrMore": {
+                          "kind": "apply_condition_for_duration",
+                          "condition": "poisoned",
+                          "duration": {
+                            "unit": "minute",
+                            "amount": 1
+                          },
+                          "whileAffected": {
+                            "condition": "unconscious",
+                            "endsEarlyOn": "any_damage"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -150597,11 +150681,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Petrifying Bite",
-                  "description": "Melee Attack Roll: +3, reach 5 ft. Hit: 3 (1d4 + 1) Piercing damage. If the target is a creature, it is subjected to the following effect. Constitution Saving Throw: DC 11. First Failure: The target has the Restrained condition. The target repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure: The target has the Petrified condition, instead of the Restrained condition, for 24 hours.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 1
+                          },
+                          "static": 3
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 11,
+                        "onFail": {
+                          "kind": "apply_condition_until_repeated_save",
+                          "condition": "restrained",
+                          "repeatsSaveAt": {
+                            "kind": "target_next_turn_end"
+                          },
+                          "onSecondFailure": {
+                            "condition": "petrified",
+                            "duration": {
+                              "unit": "hour",
+                              "amount": 24
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Petrifying Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -165894,11 +166020,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 1 Piercing damage, and the target is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target has the Poisoned condition until the end of the homunculus's next turn. Failure by 5 or More: The target has the Poisoned condition for 1 minute. While Poisoned, the target has the Unconscious condition, which ends early if the target takes any damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 12,
+                        "onFail": {
+                          "kind": "apply_condition",
+                          "condition": "poisoned",
+                          "expiresAt": {
+                            "kind": "source_next_turn_end"
+                          }
+                        },
+                        "onFailByFiveOrMore": {
+                          "kind": "apply_condition_for_duration",
+                          "condition": "poisoned",
+                          "duration": {
+                            "unit": "minute",
+                            "amount": 1
+                          },
+                          "whileAffected": {
+                            "condition": "unconscious",
+                            "endsEarlyOn": "any_damage"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -217771,11 +217939,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Petrifying Bite",
-                  "description": "Melee Attack Roll: +3, reach 5 ft. Hit: 3 (1d4 + 1) Piercing damage. If the target is a creature, it is subjected to the following effect. Constitution Saving Throw: DC 11. First Failure: The target has the Restrained condition. The target repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure: The target has the Petrified condition, instead of the Restrained condition, for 24 hours.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 1
+                          },
+                          "static": 3
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 11,
+                        "onFail": {
+                          "kind": "apply_condition_until_repeated_save",
+                          "condition": "restrained",
+                          "repeatsSaveAt": {
+                            "kind": "target_next_turn_end"
+                          },
+                          "onSecondFailure": {
+                            "condition": "petrified",
+                            "duration": {
+                              "unit": "hour",
+                              "amount": 24
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Petrifying Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -233068,11 +233278,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 1 Piercing damage, and the target is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target has the Poisoned condition until the end of the homunculus's next turn. Failure by 5 or More: The target has the Poisoned condition for 1 minute. While Poisoned, the target has the Unconscious condition, which ends early if the target takes any damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 12,
+                        "onFail": {
+                          "kind": "apply_condition",
+                          "condition": "poisoned",
+                          "expiresAt": {
+                            "kind": "source_next_turn_end"
+                          }
+                        },
+                        "onFailByFiveOrMore": {
+                          "kind": "apply_condition_for_duration",
+                          "condition": "poisoned",
+                          "duration": {
+                            "unit": "minute",
+                            "amount": 1
+                          },
+                          "whileAffected": {
+                            "condition": "unconscious",
+                            "endsEarlyOn": "any_damage"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -285803,11 +286055,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Petrifying Bite",
-                  "description": "Melee Attack Roll: +3, reach 5 ft. Hit: 3 (1d4 + 1) Piercing damage. If the target is a creature, it is subjected to the following effect. Constitution Saving Throw: DC 11. First Failure: The target has the Restrained condition. The target repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure: The target has the Petrified condition, instead of the Restrained condition, for 24 hours.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 3
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 1,
+                            "dieSize": 4,
+                            "flat": 1
+                          },
+                          "static": 3
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 11,
+                        "onFail": {
+                          "kind": "apply_condition_until_repeated_save",
+                          "condition": "restrained",
+                          "repeatsSaveAt": {
+                            "kind": "target_next_turn_end"
+                          },
+                          "onSecondFailure": {
+                            "condition": "petrified",
+                            "duration": {
+                              "unit": "hour",
+                              "amount": 24
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Petrifying Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -301100,11 +301394,53 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Bite",
-                  "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 1 Piercing damage, and the target is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target has the Poisoned condition until the end of the homunculus's next turn. Failure by 5 or More: The target has the Poisoned condition for 1 minute. While Poisoned, the target has the Unconscious condition, which ends early if the target takes any damage.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "dex",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 4
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "static": 1
+                        }
+                      },
+                      {
+                        "kind": "target_saving_throw",
+                        "ability": "con",
+                        "dc": 12,
+                        "onFail": {
+                          "kind": "apply_condition",
+                          "condition": "poisoned",
+                          "expiresAt": {
+                            "kind": "source_next_turn_end"
+                          }
+                        },
+                        "onFailByFiveOrMore": {
+                          "kind": "apply_condition_for_duration",
+                          "condition": "poisoned",
+                          "duration": {
+                            "unit": "minute",
+                            "amount": 1
+                          },
+                          "whileAffected": {
+                            "condition": "unconscious",
+                            "endsEarlyOn": "any_damage"
+                          }
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
