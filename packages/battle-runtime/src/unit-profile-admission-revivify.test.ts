@@ -9,6 +9,7 @@ import { Hp } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
+  addBattleCombatantRight,
   battleEffectExecutionRefForTest,
   battleId,
   battleProcedureExecutionRefForTest,
@@ -25,7 +26,10 @@ import {
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
-import { battleStateWithRecordedDeaths } from "./battle-reducer/creature-death.ts";
+import {
+  battleStateWithRecordedDeaths,
+  creatureDiedWithin,
+} from "./battle-reducer/creature-death.ts";
 import { applyHitPointMaximumIncreaseExpiration } from "./battle-reducer/damage-apply.ts";
 import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
@@ -380,6 +384,49 @@ describe("the minute Revivify has", () => {
     },
   );
 
+  test.each([
+    { place: "just before", joinerInitiative: 6, lastRound: 11 },
+    { place: "just after", joinerInitiative: 4, lastRound: 10 },
+  ])(
+    "counts a creature that joins $place the place of one that left",
+    ({ joinerInitiative, lastRound }) => {
+      const joinerId = combatantId("unit-profile-revivify-joiner");
+      const battle = advancedTo(
+        revivifyBattle({
+          statBlockTargets: [
+            { combatantId: foeId, statBlock: monster, initiative: 5 },
+          ],
+        }),
+        foeId,
+        1,
+      );
+      const dead = withKilledCreature(battle, spellTargetId);
+      const joined = withState(
+        dead,
+        addBattleCombatantRight({
+          state: removeBattleCombatantsRight({
+            state: dead.state,
+            combatantIds: [foeId],
+          }),
+          combatant: statBlockCreatureInit({
+            combatantId: joinerId,
+            initiative: joinerInitiative,
+          }),
+        }),
+      );
+      const diedWithinAMinute = (round: number) => {
+        const { state } = advancedTo(joined, joinerId, round);
+        return creatureDiedWithin(
+          state,
+          requireCombatant(state, spellTargetId),
+          elapsedTimeTicks(10),
+        );
+      };
+      expect(diedWithinAMinute(lastRound)).toBe(true);
+      expect(diedWithinAMinute(lastRound + 1)).toBe(false);
+    },
+  );
+
   test("starts again when a revived creature dies again", () => {
     const revived = castRevivify(
       withKilledCreature(revivifyBattle(), spellTargetId),
@@ -497,7 +544,7 @@ describe("when a creature died", () => {
         fills: [deathSavingThrowFill(roll, 5)],
       }),
     ).state;
-    expect(requireCombatant(died, allyId).deathTime).toEqual({
+    expect(requireCombatant(died, allyId).deathTime).toMatchObject({
       kind: "onTurn",
       actorId: allyId,
       round: 1,

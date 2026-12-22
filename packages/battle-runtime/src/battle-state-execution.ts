@@ -212,6 +212,7 @@ import {
   type ReadonlyNonEmptyArray,
   type Index,
   type ResourceCount,
+  type Initiative,
   type Round as RoundType,
   type PositiveInteger as PositiveIntegerType,
   DAMAGE_TYPES,
@@ -5221,9 +5222,12 @@ export type BattleCreatureDeathTime =
   | {
       readonly kind: "onTurn";
       readonly round: RoundType;
+      /** The Initiative score of the creature whose turn it was. */
+      readonly initiative: Initiative;
       /**
-       * Whose turn it was. Once that creature has left the battle, the one
-       * just ahead of it in the Initiative order, or null if nobody was.
+       * Whose turn it was, which orders creatures with the same score. Once
+       * that creature has left the battle, the one just ahead of it in the
+       * Initiative order, or null if nobody was.
        */
       readonly actorId: CombatantId | null;
     };

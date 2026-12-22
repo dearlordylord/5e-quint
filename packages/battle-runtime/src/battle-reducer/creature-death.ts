@@ -41,7 +41,11 @@ export function battleStateWithRecordedDeaths(state: BattleState): BattleState {
       creature.deathTime === null && zeroHpLifecycleIsTerminal(creature),
   );
   if (unrecorded.length === 0) return state;
-  const deathTime = { kind: "onTurn", ...currentTurnAnchor(state) } as const;
+  const deathTime = {
+    kind: "onTurn",
+    ...currentTurnAnchor(state),
+    initiative: state.initiative.stillToAct[0].initiative,
+  } as const;
   const combatants = new Map(state.combatants);
   for (const [combatantId, creature] of unrecorded) {
     combatants.set(combatantId, { ...creature, deathTime });
@@ -68,8 +72,8 @@ export function creatureDiedWithin(
 
 /**
  * The death time once these creatures leave the battle. If the creature whose
- * turn it was is one of them, its place in the Initiative order passes to the
- * nearest creature ahead of it that stays.
+ * turn it was is one of them, its place among the creatures with its score
+ * passes to the nearest creature ahead of it that stays.
  */
 export function deathTimeAfterRemoval(
   deathTime: BattleCreatureDeathTime | null,
@@ -100,6 +104,8 @@ function turnIsWithin(
 ): boolean {
   const elapsedRounds = Number(initiative.round) - Number(turn.round);
   if (elapsedRounds !== Number(time)) return elapsedRounds < Number(time);
+  const score = initiative.stillToAct[0].initiative;
+  if (score !== turn.initiative) return score > turn.initiative;
   if (turn.actorId === null) return false;
   const order = initiativeOrder(initiative);
   return (
