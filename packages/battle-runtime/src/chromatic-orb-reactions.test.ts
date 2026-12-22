@@ -534,7 +534,10 @@ describe("a saved Chromatic Orb", () => {
     });
     const progress = archives
       .flatMap((archive) =>
-        openWindowProgress(archive).map((found) => ({ archive, found })),
+        openWindowProgress(archive.sessions).map((found) => ({
+          archive,
+          found,
+        })),
       )
       .find(({ found }) => found.partIndex === 1);
     if (progress === undefined) throw new Error("Expected the leap's window.");
@@ -543,6 +546,21 @@ describe("a saved Chromatic Orb", () => {
     expect(restoreBattleRuntimeContinuation(progress.archive)).toMatchObject({
       failure: "Saved spell attack sequence progress has no admitted attack.",
     });
+  });
+
+  test("doesn't resume at a step past its slot's leaps", () => {
+    expect(() =>
+      castOrb({
+        session,
+        chain,
+        reopen: (pending) => {
+          const reopened = restored(saved(pending));
+          for (const progress of openWindowProgress([reopened.session]))
+            Object.assign(progress, { partIndex: 3 });
+          return reopened;
+        },
+      }),
+    ).toThrow("Chained spell continuation does not match this cast.");
   });
 });
 
@@ -565,8 +583,10 @@ function restored(archive: Archive): PendingCast {
   return { session, transaction };
 }
 
-function openWindowProgress(archive: Archive) {
-  return archive.sessions
+function openWindowProgress(
+  sessions: readonly Pick<BattleRuntimeSession, "state">[],
+) {
+  return sessions
     .flatMap(({ state }) => state.interruptStack)
     .flatMap((entry) =>
       entry.kind === "interruptCheckpoint" &&

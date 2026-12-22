@@ -198,7 +198,12 @@ export function resolveSpellAttackSequenceAct(input: {
   /* v8 ignore stop -- @preserve */
 
   const progress = input.input.spellAttackSequenceProgress;
-  if (spellAttackSequenceProgressDoesNotMatch(input, progress)) {
+  if (
+    spellAttackSequenceProgressDoesNotMatch(progress, {
+      sourceProcedureRef: input.invocation.sourceProcedureRef,
+      partCount: input.fillSet.attackSequencePartFills.length,
+    })
+  ) {
     return invalidResult(
       input.input.state,
       "staleSubject",
@@ -315,16 +320,18 @@ type SpellAttackSequenceActInput = Parameters<
   typeof resolveSpellAttackSequenceAct
 >[0];
 
-function spellAttackSequenceProgressDoesNotMatch(
-  input: SpellAttackSequenceActInput,
+export function spellAttackSequenceProgressDoesNotMatch(
   progress: BattleSpellAttackSequenceProgress | undefined,
+  cast: Pick<BattleSpellAttackSequenceProgress, "sourceProcedureRef"> & {
+    readonly partCount: number;
+  },
 ): boolean {
   return (
     progress !== undefined &&
-    (progress.sourceProcedureRef !== input.invocation.sourceProcedureRef ||
+    (progress.sourceProcedureRef !== cast.sourceProcedureRef ||
       !Number.isInteger(progress.partIndex) ||
       progress.partIndex < 0 ||
-      progress.partIndex >= input.fillSet.attackSequencePartFills.length)
+      progress.partIndex >= cast.partCount)
   );
 }
 
@@ -408,22 +415,51 @@ function retainPendingSpellAttackSequencePart(
   progress: BattleSpellAttackSequenceProgress | undefined,
   beforePart: BattleSpellAttackSequenceProgress,
 ): Exclude<BattleResolutionResult, { tag: "resolved" }> {
-  if (
-    progress === undefined ||
-    result.tag !== "needsHoles" ||
-    result.frontier.kind !== "holes" ||
-    result.checkpointBoundary !== undefined ||
-    result.spellAttackSequenceProgress !== undefined
-  )
-    return result;
   // Reoffer the ray before its provisional effects. The checkpoint can
   // already include accepted roll costs and their exact replay receipts.
+  return progress === undefined ||
+    (result.tag === "needsHoles" &&
+      result.spellAttackSequenceProgress !== undefined)
+    ? result
+    : spellAttackQuestionFrom(result, state, beforePart);
+}
+
+/** A question asked again from a battle, with the progress made by then. */
+export function spellAttackQuestionFrom<Result extends BattleResolutionResult>(
+  result: Result,
+  state: SpellAttackSequenceActInput["input"]["state"],
+  progress: BattleSpellAttackSequenceProgress | undefined,
+): Result | Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> {
+  if (
+    result.tag !== "needsHoles" ||
+    result.frontier.kind !== "holes" ||
+    result.checkpointBoundary !== undefined
+  )
+    return result;
   return {
     ...result,
     state,
     snapshot: snapshotBattle(state),
-    spellAttackSequenceProgress: beforePart,
+    ...optionalProperty("spellAttackSequenceProgress", progress),
   };
+}
+
+/** The cast with a part's target replaced, resumed at that part in a replay. */
+export function spellAttackSequenceRedirectedInput(part: {
+  readonly input: SpellAttackSequenceActInput["input"];
+  readonly state: SpellAttackSequenceActInput["input"]["state"];
+  readonly beforePart: BattleSpellAttackSequenceProgress;
+  readonly fills: SpellAttackSequenceActInput["input"]["fills"];
+}): SpellAttackSequenceActInput["input"] {
+  const redirected = { ...part.input, fills: part.fills };
+  return redirected.replayingInterruptedProcedure === true &&
+    redirected.spellAttackSequenceProgress !== undefined
+    ? {
+        ...redirected,
+        state: part.state,
+        spellAttackSequenceProgress: part.beforePart,
+      }
+    : redirected;
 }
 
 function retainPendingSpellAttackSequenceAfterRoll(
@@ -771,18 +807,9 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       return invalidResult(input.input.state, "invalidFill", fillSet.message);
     }
     /* v8 ignore stop -- @preserve */
-    const redirectedInput = { ...input.input, fills };
     return resolveSpellAttackSequenceAct({
       ...input,
-      input:
-        redirectedInput.replayingInterruptedProcedure === true &&
-        redirectedInput.spellAttackSequenceProgress !== undefined
-          ? {
-              ...redirectedInput,
-              state: input.state,
-              spellAttackSequenceProgress: input.beforePart,
-            }
-          : redirectedInput,
+      input: spellAttackSequenceRedirectedInput({ ...input, fills }),
       fillSet,
     });
   }

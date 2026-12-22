@@ -35,7 +35,8 @@
 - Chromatic Orb deals each hit's damage once when a Reaction interrupts it. When
   the creature it leaps to could react to the hit, the first target took its
   damage a second time. Each leap's hit now opens its own Reactions, on a battle
-  where the damage before it is already dealt.
+  where the damage before it is already dealt. A leap's window saved before this
+  change carries no progress, so it still resumes from the first attack.
 
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
   damage take a spell damage roll modifier. Spiritual Weapon's damage roll

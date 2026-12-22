@@ -126,7 +126,10 @@ import {
 } from "./targeting-save-interdiction.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import {
+  spellAttackQuestionFrom,
   spellAttackSequenceHitReplay,
+  spellAttackSequenceProgressDoesNotMatch,
+  spellAttackSequenceRedirectedInput,
   spellAttackSequencePartHitWindowIsHandled,
 } from "./spells-resolve-attack-sequence.ts";
 import {
@@ -323,25 +326,10 @@ function retainPendingChainedSpellStep<Result extends BattleResolutionResult>(
   result: Result,
   step: PendingChainedSpellStep,
 ): Result | Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> {
-  if (
-    step.input.handledInterruptTrigger === undefined ||
-    result.tag !== "needsHoles" ||
-    result.frontier.kind !== "holes" ||
-    result.checkpointBoundary !== undefined
-  )
-    return result;
+  if (step.input.handledInterruptTrigger === undefined) return result;
   return step.input.spellAttackSequenceProgress === undefined
-    ? {
-        ...result,
-        state: step.input.state,
-        snapshot: snapshotBattle(step.input.state),
-      }
-    : {
-        ...result,
-        state: step.stateBeforeStep,
-        snapshot: snapshotBattle(step.stateBeforeStep),
-        spellAttackSequenceProgress: step.beforeStep,
-      };
+    ? spellAttackQuestionFrom(result, step.input.state, undefined)
+    : spellAttackQuestionFrom(result, step.stateBeforeStep, step.beforeStep);
 }
 
 /** The battle a step's hit opens its Reactions on, and how the cast resumes. */
@@ -349,6 +337,7 @@ function chainedSpellHitWindow(step: {
   readonly input: ChainedSpellActInput;
   readonly stateAtHit: BattleState;
   readonly beforeStep: BattleSpellAttackSequenceProgress;
+  readonly hitReactionsAreDone: boolean;
 }) {
   const continuation = spellAttackSequenceHitReplay(
     spellReplayContinuation(step.input),
@@ -363,34 +352,14 @@ function chainedSpellHitWindow(step: {
   return {
     continuation,
     state: dealsEarlierDamageAgain ? step.input.state : step.stateAtHit,
-    handledInterruptTrigger: spellAttackSequencePartHitWindowIsHandled({
-      input: step.input,
-      beforePart: step.beforeStep,
-    })
+    handledInterruptTrigger: step.hitReactionsAreDone
       ? ("attackHit" as const)
       : undefined,
   };
 }
 
-/** The cast with a step's target replaced, resumed at that step in a replay. */
-function chainedSpellRedirectedInput(
-  step: PendingChainedSpellStep & { readonly fills: readonly BattleFill[] },
-): ChainedSpellActInput {
-  const redirected = { ...step.input, fills: step.fills };
-  return redirected.replayingInterruptedProcedure === true &&
-    redirected.spellAttackSequenceProgress !== undefined
-    ? {
-        ...redirected,
-        state: step.stateBeforeStep,
-        spellAttackSequenceProgress: step.beforeStep,
-      }
-    : redirected;
-}
-
-export function resolveChainedSpellAttackDamageAct(input: {
-  readonly input:
-    | ActionSpellBattleResolutionInput
-    | BonusActionSpellBattleResolutionInput;
+type ChainedSpellAct = {
+  readonly input: ChainedSpellActInput;
   readonly actorId: CombatantId;
   readonly invocation: Extract<
     BattleExecutableSpellInvocation,
@@ -401,7 +370,16 @@ export function resolveChainedSpellAttackDamageAct(input: {
   readonly spendsCastResources?: boolean;
   readonly actionCostOverride?: "magicAction" | "bonusAction";
   readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
-}): BattleResolutionResult {
+};
+
+/** Where the cast starts, and its fills from there. */
+function chainedSpellOpening(input: ChainedSpellAct):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | {
+      readonly tag: "ok";
+      readonly start: ChainedSpellStart;
+      readonly fillSet: Extract<ChainedSpellFillSet, { readonly tag: "ok" }>;
+    } {
   const receivedFillSet =
     input.fillSet ??
     chainedSpellFillSet(
@@ -413,15 +391,46 @@ export function resolveChainedSpellAttackDamageAct(input: {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (receivedFillSet.tag === "invalid") {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.input.state,
-      "invalidFill",
-      receivedFillSet.message,
-    );
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.input.state,
+        "invalidFill",
+        receivedFillSet.message,
+      ),
+    };
   }
   /* v8 ignore stop -- @preserve */
-  const start = chainedSpellStart(input.input.spellAttackSequenceProgress);
-  const fillSet = chainedSpellFillsFrom(receivedFillSet, start);
+  const progress = input.input.spellAttackSequenceProgress;
+  if (
+    spellAttackSequenceProgressDoesNotMatch(progress, {
+      sourceProcedureRef: input.invocation.sourceProcedureRef,
+      partCount: Number(spellInvocationCastLevel(input.invocation)) + 1,
+    })
+  ) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        input.input.state,
+        "staleSubject",
+        "Chained spell continuation does not match this cast.",
+      ),
+    };
+  }
+  const start = chainedSpellStart(progress);
+  return {
+    tag: "ok",
+    start,
+    fillSet: chainedSpellFillsFrom(receivedFillSet, start),
+  };
+}
+
+export function resolveChainedSpellAttackDamageAct(
+  input: ChainedSpellAct,
+): BattleResolutionResult {
+  const opening = chainedSpellOpening(input);
+  if (opening.tag === "result") return opening.result;
+  const { start, fillSet } = opening;
   if (fillSet.damageType === undefined) {
     return needsHolesResult(input.input.state, input.input.subject, [
       spellDamageTypeChoiceHole(input.invocation),
@@ -669,11 +678,11 @@ export function resolveChainedSpellAttackDamageAct(input: {
       /* v8 ignore stop -- @preserve */
       return resolveChainedSpellAttackDamageAct({
         ...input,
-        input: chainedSpellRedirectedInput({
+        input: spellAttackSequenceRedirectedInput({
           input: input.input,
           fills,
-          stateBeforeStep,
-          beforeStep,
+          state: stateBeforeStep,
+          beforePart: beforeStep,
         }),
         fillSet: replacementFillSet,
       });
@@ -919,6 +928,7 @@ export function resolveChainedSpellAttackDamageAct(input: {
       input: input.input,
       stateAtHit: replayState,
       beforeStep,
+      hitReactionsAreDone,
     });
     const attackHitReactionWindow = maybeOpenInterruptWindow(
       hitWindow.state,
