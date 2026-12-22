@@ -12,59 +12,69 @@ module statBlockMultiattackInductive {
     | ProofDispatching
 
   var qPhase: MultiattackProofPhase
-  var qPendingProcedureRefs: List[StatBlockProcedureRef]
+  var qPendingOccurrences: List[List[StatBlockProcedureRef]]
   var qDispatchAllowance: StatBlockMultiattackDispatchAllowance
 
   pure def qProcedureRefDomain: Set[StatBlockProcedureRef] = 0.to(2)
 
-  pure def qPendingProcedureRefsDomain: Set[List[StatBlockProcedureRef]] =
+  // Fixed occurrences of each procedure and one choice between procedures 1
+  // and 2, the occurrences the two profiles below can leave pending.
+  pure def qOccurrenceDomain: Set[List[StatBlockProcedureRef]] =
+    Set(List(0), List(1), List(1, 2))
+
+  pure def qPendingOccurrencesDomain: Set[List[List[StatBlockProcedureRef]]] =
     Set(List())
-      .union(qProcedureRefDomain.map(first => List(first)))
+      .union(qOccurrenceDomain.map(first => List(first)))
       .union(
-        qProcedureRefDomain
-          .map(first => qProcedureRefDomain.map(second => List(first, second)))
+        qOccurrenceDomain
+          .map(first => qOccurrenceDomain.map(second => List(first, second)))
           .flatten()
       )
       .union(
-        qProcedureRefDomain
+        qOccurrenceDomain
           .map(first =>
-            qProcedureRefDomain
+            qOccurrenceDomain
               .map(second =>
-                qProcedureRefDomain.map(third => List(first, second, third))
+                qOccurrenceDomain.map(third => List(first, second, third))
               )
               .flatten()
           )
           .flatten()
       )
 
+  pure def qProfileDomain: Set[StatBlockMultiattackProfile] = Set(
+    { dispatchOccurrences: List(List(0), List(0), List(1)) },
+    { dispatchOccurrences: List(List(0), List(1, 2), List(1, 2)) },
+  )
+
   pure def qState: StatBlockMultiattackState =
     if (qPhase == ProofReadyToAct) StatBlockMultiattackReadyToAct
     else if (qPhase == ProofActionSpent) StatBlockMultiattackActionSpent
     else if (qPhase == ProofTurnEnded) StatBlockMultiattackTurnEnded
     else StatBlockMultiattackDispatching({
-      pendingProcedureRefs: qPendingProcedureRefs,
+      pendingOccurrences: qPendingOccurrences,
       allowance: qDispatchAllowance,
     })
 
   action recordState(state: StatBlockMultiattackState): bool = match state {
     | StatBlockMultiattackReadyToAct => all {
         qPhase' = ProofReadyToAct,
-        qPendingProcedureRefs' = List(),
+        qPendingOccurrences' = List(),
         qDispatchAllowance' = AllListedDispatches,
       }
     | StatBlockMultiattackActionSpent => all {
         qPhase' = ProofActionSpent,
-        qPendingProcedureRefs' = List(),
+        qPendingOccurrences' = List(),
         qDispatchAllowance' = AllListedDispatches,
       }
     | StatBlockMultiattackTurnEnded => all {
         qPhase' = ProofTurnEnded,
-        qPendingProcedureRefs' = List(),
+        qPendingOccurrences' = List(),
         qDispatchAllowance' = AllListedDispatches,
       }
     | StatBlockMultiattackDispatching(active) => all {
         qPhase' = ProofDispatching,
-        qPendingProcedureRefs' = active.pendingProcedureRefs,
+        qPendingOccurrences' = active.pendingOccurrences,
         qDispatchAllowance' = active.allowance,
       }
   }
@@ -72,7 +82,7 @@ module statBlockMultiattackInductive {
   action init = all { recordState(initialStatBlockMultiattackState) }
 
   action doActivate = {
-    val profile = { dispatchProcedureRefs: List(0, 0, 1) }
+    nondet profile = qProfileDomain.oneOf()
     nondet allowance = Set(AllListedDispatches, OneListedDispatch).oneOf()
     all { recordState(activateStatBlockMultiattack(qState, profile, allowance)) }
   }
@@ -87,14 +97,10 @@ module statBlockMultiattackInductive {
 
   val invariant = all {
     qPhase.in(Set(ProofReadyToAct, ProofActionSpent, ProofTurnEnded, ProofDispatching)),
-    qPendingProcedureRefs.in(qPendingProcedureRefsDomain),
+    qPendingOccurrences.in(qPendingOccurrencesDomain),
     qDispatchAllowance.in(Set(AllListedDispatches, OneListedDispatch)),
-    qPendingProcedureRefs.length() <= 3,
-    qPendingProcedureRefs.foldl(
-      true,
-      (legal, procedureRef) => legal and procedureRef.in(qProcedureRefDomain)
-    ),
-    (qPhase == ProofDispatching) implies qPendingProcedureRefs.length() > 0,
+    (qPhase == ProofDispatching) implies qPendingOccurrences.length() > 0,
+    (qPhase != ProofDispatching) implies qPendingOccurrences == List(),
     legalStatBlockMultiattackState(qState),
   }
 }

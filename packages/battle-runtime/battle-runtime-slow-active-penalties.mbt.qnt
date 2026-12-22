@@ -135,7 +135,7 @@ module battleRuntimeSlowActivePenaltiesMbt {
 
   pure def qMultiattackProfile: SlowStatBlockMultiattackProfile = {
     binding: qMultiattackBinding,
-    dispatchProfile: { dispatchProcedureRefs: List(0, 0, 1) },
+    dispatchProfile: { dispatchOccurrences: List(List(0), List(0), List(1)) },
   }
 
   pure def qSlowedMultiattackActivated: SlowStatBlockMultiattackState =

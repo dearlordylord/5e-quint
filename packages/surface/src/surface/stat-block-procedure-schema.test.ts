@@ -535,6 +535,55 @@ describe("standalone Stat Block procedure sections", () => {
     ).toThrow();
   });
 
+  test("retains Multiattack choices between distinct executable procedures", () => {
+    const multiattackEntry = syntheticStandaloneStatBlock.actions[0];
+    const withDispatches = (dispatches: readonly unknown[]) => [
+      {
+        ...multiattackEntry,
+        procedure: { ...multiattackEntry.procedure, dispatches },
+      },
+      ...syntheticStandaloneStatBlock.actions.slice(1),
+      {
+        ...syntheticStandaloneStatBlock.actions[1],
+        procedureOrdinal: 5,
+        procedure: {
+          ...syntheticStandaloneStatBlock.actions[1].procedure,
+          name: "Synthetic Second Attack",
+        },
+      },
+    ];
+    const choice = (...procedureOrdinals: readonly number[]) => ({
+      procedureOrdinals,
+      count: { kind: "literal", value: 2 },
+    });
+    const fixed = (procedureOrdinal: number) => ({
+      procedureOrdinal,
+      count: { kind: "literal", value: 1 },
+    });
+    const valid = withDispatches([choice(2, 5)]);
+
+    expect(decode(StatBlockProcedureSectionSchema, valid)).toEqual(valid);
+    expect(
+      decode(
+        StatBlockProcedureSectionSchema,
+        withDispatches([fixed(2), choice(4, 5)]),
+      ),
+    ).toEqual(withDispatches([fixed(2), choice(4, 5)]));
+    for (const dispatches of [
+      [choice(5, 2)],
+      [choice(2, 2)],
+      [choice(2)],
+      [choice(2, 5), fixed(5)],
+      [fixed(5), choice(2, 4)],
+      [choice(1, 2)],
+      [choice(2, 3)],
+    ]) {
+      expect(() =>
+        decode(StatBlockProcedureSectionSchema, withDispatches(dispatches)),
+      ).toThrow();
+    }
+  });
+
   test("requires a precise reason for every text-only entry", () => {
     expect(() =>
       decode(StatBlockProcedureEntrySchema, {
