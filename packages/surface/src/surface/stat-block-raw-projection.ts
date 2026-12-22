@@ -852,7 +852,7 @@ type AuthoredAttackType = Extract<
 
 /**
  * The ability a Stat Block attack uses when its printed bonus fits two or more
- * abilities (ASSUMPTIONS.md A108): a melee attack, or a "Melee or Ranged" one,
+ * abilities (ASSUMPTIONS.md A113): a melee attack, or a "Melee or Ranged" one,
  * uses Strength, else Dexterity; a ranged attack uses Dexterity, else the one
  * fitting ability other than Strength (in the SRD, always the spellcasting
  * ability). Undefined when that picks none.

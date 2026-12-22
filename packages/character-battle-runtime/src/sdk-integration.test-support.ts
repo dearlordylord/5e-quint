@@ -43,6 +43,7 @@ import {
   abilityScoreAssignment,
   characterEquipmentItemId,
   characterEquipmentItemUnitId,
+  characterEquipmentMagicVariantId,
   choiceCardinalityBounds,
   classUnitId,
   creationChoiceOptionId,
@@ -51,6 +52,8 @@ import {
   progressionClassPath,
   sorcererMetamagicOptionId,
   type CharacterBuildProjection,
+  type CharacterEquipmentItemId,
+  type CharacterEquipmentItemSlot,
   type CharacterProgression,
   type CreationChoiceOptionId,
   type CreationFill,
@@ -87,6 +90,27 @@ import { testAmmunitionStocksForStatBlock } from "./ammunition-stock.test-suppor
 import { requireResultSuccess as requireSuccess } from "./result.test-support.ts";
 
 export { requireSuccess };
+
+/** An equipment item id, with the magic template variant the item carries. */
+export function equipmentItemIdForTest<
+  const Slot extends CharacterEquipmentItemSlot,
+>(
+  slot: Slot,
+  baseUnitId: string,
+  magicVariantId?: string,
+): CharacterEquipmentItemId<Slot> {
+  return characterEquipmentItemId({
+    slot,
+    unitId: requireSuccess(characterEquipmentItemUnitId(baseUnitId)),
+    ...(magicVariantId === undefined
+      ? {}
+      : {
+          magicVariantId: requireSuccess(
+            characterEquipmentMagicVariantId(magicVariantId),
+          ),
+        }),
+  });
+}
 
 const unitCatalogResult = buildUnitCatalog({
   collections: [srdUnitCollection],

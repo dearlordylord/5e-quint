@@ -7,8 +7,8 @@
     "occurrenceCount": 2645
   },
   "stateCounts": {
-    "executable": 1484,
-    "missingOwner": 281,
+    "executable": 1488,
+    "missingOwner": 277,
     "textOnly": 823,
     "tableOwned": 54,
     "initializationOwned": 2,
@@ -12060,8 +12060,8 @@
       "state": "partiallyExecutable",
       "occurrenceCount": 286,
       "dispositionCounts": {
-        "executable": 103,
-        "missingOwner": 183,
+        "executable": 107,
+        "missingOwner": 179,
         "textOnly": 0,
         "tableOwned": 0,
         "initializationOwned": 0,

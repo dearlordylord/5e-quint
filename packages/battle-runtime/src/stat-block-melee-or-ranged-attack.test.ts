@@ -318,6 +318,17 @@ describe("battle runtime: Stat Block Melee or Ranged attacks", () => {
     expect(rollModeAt(ranged, 125)).toBe("invalid");
   });
 
+  // SRD "Thrown": a thrown Melee weapon keeps its melee attack's ability
+  // modifier (ASSUMPTIONS A113). The Guard's Spear fits Strength and Dexterity.
+  test("a thrown Spear uses Strength, as it does in melee", () => {
+    const state = startBattleRight(monsterBattle("guard"));
+    const abilities = (["melee", "ranged"] as const).map(
+      (attackType) =>
+        attackNamed(state, "Spear", attackType).option.attack.attackAbility,
+    );
+    expect(abilities).toEqual(["str", "str"]);
+  });
+
   test("a throw uses up one weapon from the Gear entry, hit or miss, and a melee attack none", () => {
     const state = startBattleRight(monsterBattle("ogre"));
     expect(thrownWeaponPools(state)).toEqual(weaponsLeft(3, 3));
