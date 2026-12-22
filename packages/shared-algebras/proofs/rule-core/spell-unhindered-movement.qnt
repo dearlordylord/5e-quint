@@ -20,7 +20,7 @@
 //
 // Scope: which of a creature's Speed changes and conditions the spell stops,
 // what a foot of its movement costs, and what escaping a grapple takes
-// (ASSUMPTIONS.md A113). How the Speed changes that remain combine is
+// (ASSUMPTIONS.md A127). How the Speed changes that remain combine is
 // speed-collector-core's.
 
 module spellUnhinderedMovement {

@@ -26,7 +26,7 @@ export type GrappleMovementEscape = {
 /**
  * The escape from one grappler the actor can buy with movement now. Grappled
  * holds its Speed at 0, so the cost comes from the movement it has left without
- * any grapple (ASSUMPTIONS A113).
+ * any grapple (ASSUMPTIONS A127).
  */
 export function grappleMovementEscape(
   state: BattleState,

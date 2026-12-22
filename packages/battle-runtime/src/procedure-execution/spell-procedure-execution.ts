@@ -1,3 +1,4 @@
+import type { WeaponMagicBonus } from "../character-weapon-execution-schema.ts";
 import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { DamageTakenReactionTrigger } from "../damage-taken-reaction-trigger.ts";
 import type { SpellInvocationCastingFacts } from "./spell-invocation-casting-facts.ts";
@@ -73,6 +74,8 @@ import type {
   SpellPostDamageRider,
   SpellPostSaveAreaEffect,
   SpellSavingThrowRollModeRule,
+  SavingThrowAdvantageAndMaximizedHealingEffectTemplates,
+  SpellAnyNumberOfTargetsTargeting,
   SpellTargetListTargeting,
   UnhinderedMovementEffectTemplates,
 } from "./spell-execution-vocabulary.ts";
@@ -304,6 +307,35 @@ export type ChosenDamageResistanceSpellProcedureExecution =
     };
   };
 
+/**
+ * One choice of a spell that deals damage back to the creature that hits its
+ * caster: the damage type it deals and the one its caster has Resistance to.
+ */
+export type MeleeHitRetaliatoryDamageMode = {
+  readonly damageType: DamageType;
+  readonly resistedDamageType: DamageType;
+};
+
+export type MeleeHitRetaliatoryDamageSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly attackerWithinFeet: MovementFeet;
+    readonly damageExpr: DiceExpr;
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "duration" }
+    >;
+    readonly light: {
+      readonly brightRadiusFeet: MovementFeet;
+      readonly dimAdditionalFeet: MovementFeet;
+    };
+    readonly modes: readonly MeleeHitRetaliatoryDamageMode[];
+    readonly procedure: "meleeHitRetaliatoryDamage";
+    readonly resource: LeveledSpellInvocationResource;
+    readonly spellCombiningKey: SpellCombiningKey;
+  };
+
 export type SourceTurnTranslationPersistentAreaSaveDamageSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
     readonly ability: "con";
@@ -386,6 +418,17 @@ export type SpellDamageZeroHitPointProtectionProcedureExecution =
     readonly activeEffect: SpellActiveEffectTemplate<"spellDamageZeroHitPointProtection">;
     readonly rangeFeet: MovementFeet;
     readonly targeting: SpellTargetListTargeting;
+  };
+
+export type SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly procedure: "savingThrowAdvantageAndMaximizedHealing";
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly activeEffects: SavingThrowAdvantageAndMaximizedHealingEffectTemplates;
+    readonly rangeFeet: MovementFeet;
+    readonly targeting: SpellAnyNumberOfTargetsTargeting;
   };
 
 export type ConditionRemovalProtectionSpellProcedureExecution =
@@ -1579,6 +1622,8 @@ export type SpellHostedWeaponAttackSpellProcedureExecution =
     readonly attackBonus: AttackBonus;
     readonly bonusDamage: SpellHostedWeaponAttackBonusDamageApplicability;
     readonly componentWeaponObjectId: BattleObjectId;
+    /** Which stock of the weapon's ammunition is fired: omission, nonmagical. */
+    readonly ammunitionMagicBonus?: WeaponMagicBonus;
     readonly damageTypeChoices: readonly DamageType[];
     readonly procedure: "spellHostedWeaponAttack";
     readonly resource: CantripSpellInvocationResource;
@@ -1852,6 +1897,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly perceptionGatedAttackRollDefense: PerceptionGatedAttackRollDefenseSpellProcedureExecution;
   readonly chainedSpellAttackDamage: ChainedSpellAttackDamageSpellProcedureExecution;
   readonly chosenDamageResistance: ChosenDamageResistanceSpellProcedureExecution;
+  readonly meleeHitRetaliatoryDamage: MeleeHitRetaliatoryDamageSpellProcedureExecution;
   readonly spellEmanationAura: SpellEmanationAuraSpellProcedureExecution;
   readonly persistentAreaSaveDamage:
     | StationaryPersistentAreaSaveDamageSpellProcedureExecution
@@ -1864,6 +1910,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly conditionRemovalProtection: ConditionRemovalProtectionSpellProcedureExecution;
   readonly spellDamageZeroHitPointProtection: SpellDamageZeroHitPointProtectionProcedureExecution;
   readonly unhinderedMovement: UnhinderedMovementSpellProcedureExecution;
+  readonly savingThrowAdvantageAndMaximizedHealing: SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution;
   readonly spellCastInterruptionReaction: SpellCastInterruptionReactionSpellProcedureExecution;
   readonly creatureSizeDecrease: CreatureSizeDecreaseSpellProcedureExecution;
   readonly creatureSizeIncrease: CreatureSizeIncreaseSpellProcedureExecution;

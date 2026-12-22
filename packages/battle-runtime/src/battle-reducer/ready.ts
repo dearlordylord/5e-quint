@@ -59,6 +59,10 @@ export function readyResponseChoices(
                   attackAbility: subject.attackAbility,
                   attackDamageType: subject.attackDamageType,
                   ...optionalProperty("weaponDelivery", subject.weaponDelivery),
+                  ...optionalProperty(
+                    "ammunitionMagicBonus",
+                    subject.ammunitionMagicBonus,
+                  ),
                 },
         },
       ];
@@ -147,8 +151,8 @@ export function readyActionSubject(
 
 /**
  * The readied attack against this target, if the reactor can make it: among
- * the attacks it can make now, or among `attacks`, the ones it could make
- * after a weapon change.
+ * the attacks it can make now, or among `attacks`: the ones it could make after
+ * a weapon change, or the one this release has already made.
  */
 export function readiedAttackOption(
   state: BattleState,

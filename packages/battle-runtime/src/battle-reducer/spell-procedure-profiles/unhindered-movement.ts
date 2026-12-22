@@ -7,7 +7,7 @@
 // nor cause the target to have the Paralyzed or Restrained conditions. The
 // target also has a Swim Speed equal to its Speed. In addition, the target can
 // spend 5 feet of movement to automatically escape from nonmagical
-// restraints". ASSUMPTIONS A113 says what counts as magical.
+// restraints". ASSUMPTIONS A127 says what counts as magical.
 //
 // This profile owns the cast. The readers of `unhinderedMovement` own what it
 // does: the condition ledger, the Speed collector, the movement path prices

@@ -2,6 +2,8 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.spell-invocation.unrestricted
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
 import { Match } from "effect";
+import { attackExecutionAmmunitionMagicBonus } from "./battle-action-options.ts";
+import { optionalProperty } from "./optional-property.ts";
 import type { SupportedSpellInvocation } from "./battle-state-execution.ts";
 import type { SpellProcedureExecution } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
@@ -95,6 +97,23 @@ export function spellProcedureExecution(
         procedure: value.procedure,
         rangeFeet: value.rangeFeet,
         targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      savingThrowAdvantageAndMaximizedHealing: (value) => ({
+        activeEffects: value.activeEffects,
+        procedure: value.procedure,
+        rangeFeet: value.rangeFeet,
+        targeting: value.targeting,
+        ...projectCastingFacts(value),
+      }),
+      meleeHitRetaliatoryDamage: (value) => ({
+        attackerWithinFeet: value.attackerWithinFeet,
+        damageExpr: value.damageExpr,
+        expiresAt: value.expiresAt,
+        light: value.light,
+        modes: value.modes,
+        procedure: value.procedure,
+        spellCombiningKey: value.spellCombiningKey,
         ...projectCastingFacts(value),
       }),
       chosenDamageResistance: (value) => ({
@@ -831,6 +850,10 @@ export function spellProcedureExecution(
         attackBonus: value.attackBonus,
         bonusDamage: value.bonusDamage,
         componentWeaponObjectId: value.componentWeapon.objectId,
+        ...optionalProperty(
+          "ammunitionMagicBonus",
+          attackExecutionAmmunitionMagicBonus(value.componentWeapon.attack),
+        ),
         damageTypeChoices: value.damageTypeChoices,
         procedure: value.procedure,
         spellcastingAbilityModifier: value.spellcastingAbilityModifier,

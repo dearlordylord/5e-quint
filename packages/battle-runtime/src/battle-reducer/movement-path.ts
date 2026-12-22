@@ -16,7 +16,7 @@
 // smaller. A Speed halved in a Spirit Guardians Emanation doubles what each
 // foot costs a member (ASSUMPTIONS A100). Difficult Terrain and such an
 // Emanation cost a creature whose movement is kept free nothing extra (Freedom
-// of Movement, ASSUMPTIONS A113). Route and terrain adjudication stay
+// of Movement, ASSUMPTIONS A127). Route and terrain adjudication stay
 // with the table: the table says which segments are Difficult Terrain and how
 // the creature moves along each.
 import {

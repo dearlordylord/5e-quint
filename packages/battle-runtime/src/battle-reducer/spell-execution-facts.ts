@@ -128,6 +128,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
     resolution: ACTION_COST_OVERRIDE_RESOLUTION,
   },
   chosenDamageResistance: { executionClass: "actionCast" },
+  meleeHitRetaliatoryDamage: { executionClass: "actionCast" },
   spellEmanationAura: { executionClass: "actionCast" },
   persistentAreaSaveDamage: { executionClass: "actionCast" },
   compelledNextTurnBehavior: {
@@ -140,6 +141,7 @@ const SPELL_EXECUTION_FACTS_BY_PROCEDURE = {
   conditionRemovalProtection: { executionClass: "actionCast" },
   spellDamageZeroHitPointProtection: { executionClass: "actionCast" },
   unhinderedMovement: { executionClass: "actionCast" },
+  savingThrowAdvantageAndMaximizedHealing: { executionClass: "actionCast" },
   spellCastInterruptionReaction: {
     executionClass: "triggeredReactionOrActionCast",
   },
