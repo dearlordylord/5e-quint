@@ -14,7 +14,7 @@
 // spell's extra damage on the hit (spellTargetDamageDecision). A spell's roll
 // without an attack roll takes them here: its own dice are read apart from
 // them, so a successful save halves only the spell's own damage
-// (ASSUMPTIONS.md A125).
+// (ASSUMPTIONS.md A130).
 import {
   rolledDiceTotal,
   validateRolledDiceForDiceExpr,

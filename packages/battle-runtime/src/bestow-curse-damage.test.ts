@@ -3,7 +3,7 @@
 // RAW: .references/srd-5.2.1/spells.md, "Bestow Curse": "If you deal damage to
 // the target with an attack roll or a spell, the target takes an extra 1d8
 // Necrotic damage." How it reads for saves, Critical Hits and immune creatures
-// is ASSUMPTIONS.md A125.
+// is ASSUMPTIONS.md A130.
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { RolledDiceGroup } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { DieRollResult, Round, type DamageType } from "@dnd/shared/types";
