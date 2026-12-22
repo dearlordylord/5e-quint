@@ -1,3 +1,4 @@
+import { statBlockMultiattackListedProcedureRefs } from "./stat-block-execution-state.ts";
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -1811,11 +1812,12 @@ function slowStatBlockMultiattackProjection(
   if (actor?.origin.kind !== "statBlock" || binding === undefined) {
     throw new Error("Expected bound slowed Stat Block Multiattack resources.");
   }
-  const [firstListedProcedureRef] = binding.procedure.dispatchProcedureRefs;
-  const alternateListedProcedureRef =
-    binding.procedure.dispatchProcedureRefs.find(
-      (procedureRef) => procedureRef !== firstListedProcedureRef,
-    );
+  const [firstListedProcedureRef] = statBlockMultiattackListedProcedureRefs(
+    binding.procedure,
+  );
+  const alternateListedProcedureRef = statBlockMultiattackListedProcedureRefs(
+    binding.procedure,
+  ).find((procedureRef) => procedureRef !== firstListedProcedureRef);
   if (alternateListedProcedureRef === undefined) {
     throw new Error(
       "Expected two distinct procedure executions in the Multiattack fixture.",
@@ -1837,7 +1839,7 @@ function slowStatBlockMultiattackProjection(
     throw new Error("Expected slowed Multiattack dispatch resources.");
   }
   const pendingProcedureRefs = resources.flatMap((resource) =>
-    resource.dispatch.kind === "oneListedChoice"
+    resource.dispatch.kind !== "listedOccurrence"
       ? resource.dispatch.attackProcedureRefs.map((procedureRef) =>
           syntheticProcedureRef(String(procedureRef)),
         )
@@ -1846,7 +1848,7 @@ function slowStatBlockMultiattackProjection(
   return {
     statBlockMultiattackResourceCount: resources.length,
     statBlockMultiattackDispatchKind:
-      dispatchKind === "listedOccurrence" ? "listedOccurrences" : dispatchKind,
+      dispatchKind === "oneListedChoice" ? dispatchKind : "listedOccurrences",
     statBlockMultiattackPendingProcedureRefs: pendingProcedureRefs,
     statBlockMultiattackSourceOwnerMatches: resources.every(
       (resource) => resource.sourceOwnerId === String(slowMultiattackTargetId),

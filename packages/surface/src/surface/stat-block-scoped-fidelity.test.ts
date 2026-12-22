@@ -973,6 +973,68 @@ function fidelityIssueKeys(
 }
 
 describe("whole-lane SRD Stat Block scoped fidelity", () => {
+  test("projects Multiattack choices between named attacks", () => {
+    const projectMultiattack = (name: string, multiattack?: string) => {
+      const occurrence = corpusParity.discovery.occurrences.find(
+        (candidate) => candidate.name === name,
+      );
+      if (occurrence === undefined) throw new Error(`Expected ${name}.`);
+      const canonicalSource = sourceByPath.get(occurrence.anchor.sourcePath);
+      if (canonicalSource === undefined) throw new Error(`Expected source.`);
+      const contents = canonicalSource
+        .split("\n")
+        .map((line, index) =>
+          multiattack !== undefined &&
+          index + 1 >= occurrence.anchor.lineStart &&
+          index + 1 <= occurrence.anchor.lineEnd &&
+          line.startsWith("**_Multiattack._** ")
+            ? `**_Multiattack._** ${multiattack}`
+            : line,
+        )
+        .join("\n");
+      const result = projectRawStatBlock(
+        { sourcePath: occurrence.anchor.sourcePath, contents },
+        occurrence,
+        equipmentSource,
+      );
+      if (result.tag !== "projected") throw new Error(`Expected projection.`);
+      return result.projection.procedures.find(
+        (procedure) => procedure.kind === "multiattack",
+      );
+    };
+    const slamOrRockLaunch = {
+      dispatches: [{ procedureNames: ["Rock Launch", "Slam"], count: 2 }],
+    };
+
+    expect(projectMultiattack("Earth Elemental")).toMatchObject(
+      slamOrRockLaunch,
+    );
+    expect(
+      projectMultiattack(
+        "Earth Elemental",
+        "The elemental makes two Slam or Rock Launch attacks.",
+      ),
+    ).toMatchObject(slamOrRockLaunch);
+    expect(
+      projectMultiattack(
+        "Earth Elemental",
+        "The elemental makes two attacks, using Rock Launch and Slam in any combination.",
+      ),
+    ).toMatchObject(slamOrRockLaunch);
+    expect(
+      projectMultiattack(
+        "Earth Elemental",
+        "The elemental makes two attacks, using Slam in any combination.",
+      ),
+    ).not.toMatchObject(slamOrRockLaunch);
+    expect(projectMultiattack("Tarrasque")).toMatchObject({
+      dispatches: [
+        { procedureName: "Bite", count: 1 },
+        { procedureNames: ["Claw", "Tail"], count: 3 },
+      ],
+    });
+  });
+
   test("projects equivalent Markdown ability tables and reports malformed cells at their owners", () => {
     const occurrence = corpusParity.discovery.occurrences.find(
       ({ name }) => name === "Ape",
@@ -4362,55 +4424,65 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
     }
   });
 
-  test("reports an authored multiattack dispatch whose target was removed", () => {
-    const ankylosaurus = srdStatBlockCollection.statBlocks.find(
-      ({ name }) => name === "Ankylosaurus",
-    );
-    expect(ankylosaurus).toBeDefined();
-    if (ankylosaurus === undefined) return;
-    const actions = ankylosaurus.statBlock.actions;
-    expect(actions).toBeDefined();
-    if (actions === undefined) return;
-    const multiattackOrdinal = actions.find(
-      (action) =>
-        action.kind === "executable" && action.procedure.kind === "multiattack",
-    )?.procedureOrdinal;
-    expect(multiattackOrdinal).toBeDefined();
-    if (multiattackOrdinal === undefined) return;
-    const [firstAction, ...remainingActions] = actions;
-    const removeTailOrdinal = (action: (typeof actions)[number]) =>
-      action.kind === "executable" &&
-      action.procedure.kind === "attack_roll" &&
-      action.procedure.name === "Tail"
-        ? { ...action, procedureOrdinal: multiattackOrdinal }
-        : action;
+  test.each([
+    { statBlockName: "Ankylosaurus", removedAttack: "Tail" },
+    { statBlockName: "Earth Elemental", removedAttack: "Rock Launch" },
+  ])(
+    "reports an authored $statBlockName Multiattack dispatch whose $removedAttack target was removed",
+    ({ statBlockName, removedAttack }) => {
+      const ankylosaurus = srdStatBlockCollection.statBlocks.find(
+        ({ name }) => name === statBlockName,
+      );
+      expect(ankylosaurus).toBeDefined();
+      if (ankylosaurus === undefined) return;
+      const actions = ankylosaurus.statBlock.actions;
+      expect(actions).toBeDefined();
+      if (actions === undefined) return;
+      const multiattackOrdinal = actions.find(
+        (action) =>
+          action.kind === "executable" &&
+          action.procedure.kind === "multiattack",
+      )?.procedureOrdinal;
+      expect(multiattackOrdinal).toBeDefined();
+      if (multiattackOrdinal === undefined) return;
+      const [firstAction, ...remainingActions] = actions;
+      const removeTailOrdinal = (action: (typeof actions)[number]) =>
+        action.kind === "executable" &&
+        action.procedure.kind === "attack_roll" &&
+        action.procedure.name === removedAttack
+          ? { ...action, procedureOrdinal: multiattackOrdinal }
+          : action;
 
-    const result = projectAuthoredStatBlock(
-      {
-        ...ankylosaurus,
-        statBlock: {
-          ...ankylosaurus.statBlock,
-          actions: [
-            removeTailOrdinal(firstAction),
-            ...remainingActions.map(removeTailOrdinal),
-          ],
+      const result = projectAuthoredStatBlock(
+        {
+          ...ankylosaurus,
+          statBlock: {
+            ...ankylosaurus.statBlock,
+            actions: [
+              removeTailOrdinal(firstAction),
+              ...remainingActions.map(removeTailOrdinal),
+            ],
+          },
         },
-      },
-      equipmentSource,
-    );
-    expect(result.tag).toBe("failed");
-    if (result.tag !== "failed" || result.failure.tag !== "projection-issues") {
-      return;
-    }
-    expect(result.failure.issues).toContainEqual(
-      expect.objectContaining({
-        kind: "unresolved-reference",
-        anchor: expect.objectContaining({
-          field: "procedures.Multiattack.dispatches",
+        equipmentSource,
+      );
+      expect(result.tag).toBe("failed");
+      if (
+        result.tag !== "failed" ||
+        result.failure.tag !== "projection-issues"
+      ) {
+        return;
+      }
+      expect(result.failure.issues).toContainEqual(
+        expect.objectContaining({
+          kind: "unresolved-reference",
+          anchor: expect.objectContaining({
+            field: "procedures.Multiattack.dispatches",
+          }),
         }),
-      }),
-    );
-  });
+      );
+    },
+  );
 
   test("binds an authored text-only resource to its parsed attack shape", () => {
     const minotaur = srdStatBlockCollection.statBlocks.find(

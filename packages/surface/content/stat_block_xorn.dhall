@@ -1,4 +1,5 @@
-{ challengeRating = 5
+let T = ./_stat_block_types.dhall
+in  { challengeRating = 5
 , id = "stat_block_xorn"
 , kind = "statBlock"
 , name = "Xorn"
@@ -9,84 +10,9 @@
     { cha = 11, con = 22, dex = 10, int = 11, str = 17, wis = 10 }
   , ac.value = { kind = "literal", value = 19 }
   , actions =
-    [ { description = Some
-          "The xorn makes one Bite attack and three Claw attacks."
-      , kind = "textOnly"
-      , name = Some "Multiattack"
-      , procedure =
-          None
-            { attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      { expr :
-                          { dice : Natural, dieSize : Natural, flat : Natural }
-                      , kind : Text
-                      , static : Natural
-                      }
-                  , damageType : Text
-                  , kind : Text
-                  }
-            , reachFeet : Natural
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { attackAbility = "str"
-        , attackBonus = { kind = "literal", value = 6 }
-        , attackType = "melee"
-        , kind = "attack_roll"
-        , name = "Bite"
-        , onHit =
-          [ { amount =
-              { expr = { dice = 4, dieSize = 6, flat = 3 }
-              , kind = "fixed"
-              , static = 17
-              }
-            , damageType = "piercing"
-            , kind = "damage"
-            }
-          ]
-        , reachFeet = 5
-        }
-      , procedureOrdinal = 2
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { attackAbility = "str"
-        , attackBonus = { kind = "literal", value = 6 }
-        , attackType = "melee"
-        , kind = "attack_roll"
-        , name = "Claw"
-        , onHit =
-          [ { amount =
-              { expr = { dice = 1, dieSize = 10, flat = 3 }
-              , kind = "fixed"
-              , static = 8
-              }
-            , damageType = "slashing"
-            , kind = "damage"
-            }
-          ]
-        , reachFeet = 5
-        }
-      , procedureOrdinal = 3
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
+    [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +1 } }, rest = [ { procedureOrdinal = 3, count = { kind = "literal", value = +3 } } ] : List T.Dispatch } } }
+    , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Bite", attackAbility = "str", attackBonus = +6, reachFeet = 5, onHit = { first = T.damage { damageType = "piercing", dice = 4, dieSize = 6, flat = Some +3, static = 17 }, rest = [] : List T.Effect } } }
+    , T.executable { procedureOrdinal = 3, procedure = T.meleeAttack { name = "Claw", attackAbility = "str", attackBonus = +6, reachFeet = 5, onHit = { first = T.damage { damageType = "slashing", dice = 1, dieSize = 10, flat = Some +3, static = 8 }, rest = [] : List T.Effect } } }
     ]
   , alignment = { morality = "neutral", order = "neutral" }
   , bonusActions =

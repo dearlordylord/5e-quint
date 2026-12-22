@@ -1,4 +1,5 @@
 import { AttackHitTriggerSchema } from "./schema-attack-outcome.ts";
+import { multiattackDispatchProcedureOrdinals } from "./stat-block-types.ts";
 import { Effect, Schema, Tuple } from "effect";
 import {
   AbilityScore,
@@ -6302,15 +6303,31 @@ const AuthoredActionOptionProcedureSchema = Schema.Struct({
   options: nonEmpty(StandardActionKindSchema),
 });
 
+/**
+ * A Multiattack dispatch names one procedure, or two or more procedures in
+ * strictly increasing ordinal order that each of its `count` attacks may use.
+ */
+const AuthoredMultiattackDispatchSchema = Schema.Union([
+  Schema.Struct({
+    procedureOrdinal: StatBlockProcedureOrdinalSchema,
+    count: StatBlockProcedurePositiveValueSchema,
+  }),
+  Schema.Struct({
+    procedureOrdinals: Schema.TupleWithRest(
+      Schema.Tuple([
+        StatBlockProcedureOrdinalSchema,
+        StatBlockProcedureOrdinalSchema,
+      ]),
+      [StatBlockProcedureOrdinalSchema],
+    ),
+    count: StatBlockProcedurePositiveValueSchema,
+  }),
+]);
+
 const AuthoredMultiattackProcedureSchema = Schema.Struct({
   kind: Schema.Literal("multiattack"),
   name: surfaceIdentity(NonEmptyTrimmedStringSchema, "name"),
-  dispatches: nonEmpty(
-    Schema.Struct({
-      procedureOrdinal: StatBlockProcedureOrdinalSchema,
-      count: StatBlockProcedurePositiveValueSchema,
-    }),
-  ),
+  dispatches: nonEmpty(AuthoredMultiattackDispatchSchema),
 });
 
 const STAT_BLOCK_SPELL_INVOCATION_DELTA_KIND = {
@@ -6706,15 +6723,24 @@ function hasExecutableMultiattackDispatches(
     if (entry.kind !== "executable" || entry.procedure.kind !== "multiattack") {
       return true;
     }
-    const dispatches = entry.procedure.dispatches;
+    const dispatchOrdinals = entry.procedure.dispatches.map(
+      multiattackDispatchProcedureOrdinals,
+    );
+    const ordinals = dispatchOrdinals.flat();
     return (
-      hasStrictlyIncreasingProcedureOrdinals(dispatches) &&
-      new Set(dispatches.map((dispatch) => dispatch.procedureOrdinal)).size ===
-        dispatches.length &&
-      dispatches.every((dispatch) => {
-        const target = entriesByOrdinal.get(dispatch.procedureOrdinal);
+      dispatchOrdinals.every((choice) =>
+        hasStrictlyIncreasingProcedureOrdinals(
+          choice.map((procedureOrdinal) => ({ procedureOrdinal })),
+        ),
+      ) &&
+      hasStrictlyIncreasingProcedureOrdinals(
+        dispatchOrdinals.map(([procedureOrdinal]) => ({ procedureOrdinal })),
+      ) &&
+      new Set(ordinals).size === ordinals.length &&
+      ordinals.every((procedureOrdinal) => {
+        const target = entriesByOrdinal.get(procedureOrdinal);
         return (
-          dispatch.procedureOrdinal !== entry.procedureOrdinal &&
+          procedureOrdinal !== entry.procedureOrdinal &&
           target?.kind === "executable"
         );
       })
@@ -6727,7 +6753,7 @@ function strictlyIncreasingProcedureOrdinalsMessage(): string {
 }
 
 function executableMultiattackDispatchesMessage(): string {
-  return "Stat Block Multiattack dispatches must reference an executable authored procedure ordinal in the same section.";
+  return "Stat Block Multiattack dispatches must reference distinct executable authored procedure ordinals in the same section, in increasing order.";
 }
 
 /* v8 ignore next -- @preserve -- full-suite collection initializes this declarative binding before V8 attributes its outer statement; stat-block-procedure-schema.test.ts decodes it directly */

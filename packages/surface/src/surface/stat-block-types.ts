@@ -215,13 +215,38 @@ export type StatBlockProcedureAreaShape =
       readonly thicknessFeet: PositiveInteger;
     };
 
+/**
+ * One Multiattack dispatch: `count` attacks with one listed procedure, or
+ * `count` attacks each made with any of two or more listed procedures ("makes
+ * two attacks, using Scimitar or Shortbow in any combination").
+ */
+export type AuthoredMultiattackDispatch =
+  | {
+      readonly procedureOrdinal: StatBlockProcedureOrdinal;
+      readonly count: StatBlockProcedurePositiveValue;
+    }
+  | {
+      readonly procedureOrdinals: readonly [
+        StatBlockProcedureOrdinal,
+        StatBlockProcedureOrdinal,
+        ...StatBlockProcedureOrdinal[],
+      ];
+      readonly count: StatBlockProcedurePositiveValue;
+    };
+
+/** The procedure ordinals one Multiattack dispatch may use, in authored order. */
+export function multiattackDispatchProcedureOrdinals(
+  dispatch: AuthoredMultiattackDispatch,
+): ReadonlyNonEmptyArray<StatBlockProcedureOrdinal> {
+  return "procedureOrdinals" in dispatch
+    ? dispatch.procedureOrdinals
+    : [dispatch.procedureOrdinal];
+}
+
 type AuthoredMultiattackProcedure = {
   readonly kind: "multiattack";
   readonly name: string;
-  readonly dispatches: ReadonlyNonEmptyArray<{
-    readonly procedureOrdinal: StatBlockProcedureOrdinal;
-    readonly count: StatBlockProcedurePositiveValue;
-  }>;
+  readonly dispatches: ReadonlyNonEmptyArray<AuthoredMultiattackDispatch>;
 };
 
 type AuthoredMeleeAttackRollProcedure = {

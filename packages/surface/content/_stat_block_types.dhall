@@ -722,6 +722,58 @@ let Dispatch : Type =
       , procedureOrdinal : Natural
       }
 
+let ChoiceDispatch : Type =
+      { count : { kind : Text, value : Integer }
+      , procedureOrdinals : AtLeastTwo Natural
+      }
+
+let DispatchChoice : Type = < Fixed : Dispatch | Choice : ChoiceDispatch >
+
+let ProcedureDispatch : Type =
+      { count : { kind : Text, value : Integer }
+      , procedureOrdinal : Optional Natural
+      , procedureOrdinals : Optional (List Natural)
+      }
+
+let fixedDispatch : Dispatch -> ProcedureDispatch =
+      λ(dispatch : Dispatch) ->
+        { count = dispatch.count
+        , procedureOrdinal = Some dispatch.procedureOrdinal
+        , procedureOrdinals = None (List Natural)
+        }
+
+let procedureDispatch : DispatchChoice -> ProcedureDispatch =
+      λ(dispatch : DispatchChoice) ->
+        merge
+          { Fixed = fixedDispatch
+          , Choice =
+              λ(choice : ChoiceDispatch) ->
+                { count = choice.count
+                , procedureOrdinal = None Natural
+                , procedureOrdinals = Some
+                    (   [ choice.procedureOrdinals.first
+                        , choice.procedureOrdinals.second
+                        ]
+                      # choice.procedureOrdinals.rest
+                    )
+                }
+          }
+          dispatch
+
+let procedureDispatches =
+      λ(input : Type) ->
+      λ(project : input -> ProcedureDispatch) ->
+      λ(dispatches : NonEmpty input) ->
+        List/fold
+          input
+          (nonEmptyToList input dispatches)
+          (List ProcedureDispatch)
+          ( λ(dispatch : input) ->
+            λ(projected : List ProcedureDispatch) ->
+              [ project dispatch ] # projected
+          )
+          ([] : List ProcedureDispatch)
+
 let Procedure : Type =
       { ability : Optional Text
       , ammunition : Optional Text
@@ -731,7 +783,7 @@ let Procedure : Type =
       , attackType : Optional Text
       , components : Optional Components
       , dc : Optional { kind : Text, dc : Natural }
-      , dispatches : Optional (List Dispatch)
+      , dispatches : Optional (List ProcedureDispatch)
       , groups : Optional (List Group)
       , kind : Text
       , name : Text
@@ -754,7 +806,7 @@ let defaultProcedure : Procedure =
       , attackType = None Text
       , components = None Components
       , dc = None { kind : Text, dc : Natural }
-      , dispatches = None (List Dispatch)
+      , dispatches = None (List ProcedureDispatch)
       , groups = None (List Group)
       , kind = ""
       , name = ""
@@ -836,7 +888,25 @@ let Multiattack : Type = { name : Text, dispatches : NonEmpty Dispatch }
 let multiattack : Multiattack -> Procedure =
       λ(input : Multiattack) ->
         defaultProcedure
-        //  { dispatches = Some (nonEmptyToList Dispatch input.dispatches)
+        //  { dispatches =
+                Some (procedureDispatches Dispatch fixedDispatch input.dispatches)
+            , kind = "multiattack"
+            , name = input.name
+            }
+
+let MultiattackWithChoices : Type =
+      { name : Text, dispatches : NonEmpty DispatchChoice }
+
+let multiattackWithChoices : MultiattackWithChoices -> Procedure =
+      λ(input : MultiattackWithChoices) ->
+        defaultProcedure
+        //  { dispatches =
+                Some
+                  ( procedureDispatches
+                      DispatchChoice
+                      procedureDispatch
+                      input.dispatches
+                  )
             , kind = "multiattack"
             , name = input.name
             }
@@ -992,6 +1062,7 @@ let trait : TraitInput -> Trait =
 
 in  { Effect
     , Dispatch
+    , DispatchChoice
     , InvocationDelta
     , FlySpeed
     , SpeedAlternative
@@ -1019,6 +1090,7 @@ in  { Effect
     , largeOrMediumBipedAppearance
     , line
     , multiattack
+    , multiattackWithChoices
     , noComponents
     , noMaterialComponents
     , noConcentrationRequirement
