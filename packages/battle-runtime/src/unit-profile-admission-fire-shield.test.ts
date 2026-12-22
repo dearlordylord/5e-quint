@@ -4,11 +4,12 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE
 
 import { PositiveInteger, type DamageType } from "@dnd/shared/types";
+import { SpellRecordSchema } from "@dnd/surface/surface/schema";
 import type {
   SpellMechanics,
   StatBlockRecord,
 } from "@dnd/surface/surface/types";
-import { Result } from "effect";
+import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   battleRuntimeSessionWithState,
@@ -413,6 +414,7 @@ function unsupportedMechanics(): readonly {
     ...operations: OngoingMechanics["operations"]
   ): SpellMechanics => ({ ...mechanics, operations });
   const { attackerWithinFeet: _, ...anyDistance } = retaliation.trigger;
+  const retaliationEffect = retaliation.effect;
   const retaliationAmount = retaliation.effect.amount;
   return [
     {
@@ -457,7 +459,7 @@ function unsupportedMechanics(): readonly {
         mechanics: withOperations(light, resistance, {
           ...retaliation,
           effect: {
-            ...retaliation.effect,
+            ...retaliationEffect,
             amount: {
               ...retaliationAmount,
               expr: { ...retaliationAmount.expr, ...modifier },
@@ -491,7 +493,7 @@ describe("Fire Shield", () => {
       const original = spellRecord(fireShieldUnitId);
       if (original.mechanics.family !== "ongoing_effect")
         throw new Error("Expected an ongoing effect.");
-      const synthetic = {
+      const synthetic = Schema.decodeUnknownSync(SpellRecordSchema)({
         ...original,
         id: `synthetic_retaliation_flat_${flat}`,
         name: `Synthetic retaliation ${flat}`,
@@ -514,7 +516,7 @@ describe("Fire Shield", () => {
             };
           }),
         },
-      };
+      });
       expect(spellBattleSupport(synthetic.mechanics)).toMatchObject({
         tag: "admitted",
       });

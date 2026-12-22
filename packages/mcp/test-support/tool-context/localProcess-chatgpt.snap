@@ -1,4 +1,4 @@
-{"toolCount":140,"totalBytes":236419,"definitionCount":149,"responseBytes":236453}
+{"toolCount":141,"totalBytes":237819,"definitionCount":149,"responseBytes":237853}
 {"name":"activate_held_magic_item","totalBytes":1295,"inputBytes":651,"outputBytes":0,"descriptionBytes":353,"definitionCount":0,"sha256":"cde5fd0044a75089cd97e376720bb7cecfb4292a543095dab3953be74a957709"}
 {"name":"add_combatant","totalBytes":3419,"inputBytes":3036,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"a9294b7cbb80af0b12defdb385bbc3eaa6b6d781912b82b3b1962b501a4ebe98"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}

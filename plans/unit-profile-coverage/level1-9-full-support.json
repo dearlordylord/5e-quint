@@ -10377,7 +10377,7 @@
       ]
     },
     {
-      "count": 40,
+      "count": 39,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -10478,8 +10478,8 @@
       "numerator": 1064,
       "percent": "99.4%",
       "rowsByStatus": {
-        "accepted": 662,
-        "accepted-no-battle-effect": 402,
+        "accepted": 674,
+        "accepted-no-battle-effect": 390,
         "owner-evidence-required": 2,
         "partial-battle-runtime": 4
       }
@@ -21718,17 +21718,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 284,
-      "numerator": 284,
+      "denominator": 288,
+      "numerator": 288,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 42,
+      "not-applicable": 46,
       "witness-present": 242
     },
     "rowsByStatus": {
-      "not-applicable": 42,
-      "not-required": 86,
+      "not-applicable": 46,
+      "not-required": 82,
       "witness-present": 242
     }
   },
@@ -23625,17 +23625,17 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 400,
     "groupsByClaimTag": {
-      "profile-subset-supported": 67,
+      "profile-subset-supported": 71,
       "supported-profile": 217,
-      "unsupported-profile": 86
+      "unsupported-profile": 82
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 9,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 40,
-      "closed-runtime-detached-table-adjudication": 92,
+      "closed-outside-battle-runtime-boundary": 39,
+      "closed-runtime-detached-table-adjudication": 93,
       "supported-profile": 217
     },
     "nonSupportedFrontier": 153,

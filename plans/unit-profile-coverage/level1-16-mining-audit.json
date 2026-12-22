@@ -30,8 +30,8 @@
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
       "catalog-authored-review-required": 22,
-      "catalog-installed-owner-evidence-present": 58,
-      "catalog-only/dead-for-now": 65,
+      "catalog-installed-owner-evidence-present": 62,
+      "catalog-only/dead-for-now": 61,
       "missing-authored-record": 29,
       "missing-authored-runtime-closed": 8
     },
@@ -50,15 +50,15 @@
       "spell-level": 833
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 678,
-      "accepted-no-battle-effect": 528,
+      "accepted": 690,
+      "accepted-no-battle-effect": 516,
       "battle-runtime-required": 60,
       "owner-evidence-required": 105,
       "partial-battle-runtime": 4
     },
     "rowsByCatalogAdmission": {
-      "installed": 1124,
-      "not-installed": 251
+      "installed": 1142,
+      "not-installed": 233
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 280,
@@ -73,9 +73,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 51,
-      "catalog-installed-owner-evidence-present": 682,
+      "catalog-installed-owner-evidence-present": 694,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 325,
+      "catalog-only/dead-for-now": 313,
       "class-progression-follow-up-required": 51,
       "missing-authored-record": 60,
       "missing-authored-runtime-closed": 11,
@@ -124,9 +124,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 173,
-      "profile-subset-supported": 152,
+      "profile-subset-supported": 164,
       "supported-profile": 403,
-      "unsupported-profile": 647
+      "unsupported-profile": 635
     }
   },
   "rows": [

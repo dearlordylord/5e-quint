@@ -343,9 +343,9 @@
     "levelTwelveClassRows": 24,
     "spellPressureRows": 370,
     "levelThreeSpellPressureRows": 128,
-    "levelThreeInstalledSpellPressureRows": 121,
+    "levelThreeInstalledSpellPressureRows": 124,
     "levelFourSpellPressureRows": 90,
-    "levelFourInstalledSpellPressureRows": 41,
+    "levelFourInstalledSpellPressureRows": 52,
     "levelFiveSpellPressureRows": 95,
     "levelFiveInstalledSpellPressureRows": 95,
     "levelSixSpellPressureRows": 63,
@@ -421,8 +421,8 @@
       "numerator": 86,
       "percent": "95.6%",
       "rowsByStatus": {
-        "accepted-no-battle-effect": 73,
-        "accepted": 13,
+        "accepted-no-battle-effect": 70,
+        "accepted": 16,
         "partial-battle-runtime": 4
       }
     },
@@ -550,11 +550,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 693,
+      "catalog-installed-owner-evidence-present": 705,
       "non-runtime": 240,
       "class-progression-follow-up-required": 79,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 339,
+      "catalog-only/dead-for-now": 327,
       "missing-authored-runtime-closed": 11,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
@@ -568,17 +568,17 @@
       "catalog-installed-owner-evidence-present": 45
     },
     "levelThreeInstalledSpellPressureRowsByDisposition": {
-      "catalog-only/dead-for-now": 76,
+      "catalog-only/dead-for-now": 79,
       "catalog-installed-owner-evidence-present": 45
     },
     "levelFourSpellPressureRowsByDisposition": {
-      "catalog-only/dead-for-now": 66,
+      "catalog-only/dead-for-now": 63,
       "missing-authored-runtime-closed": 11,
-      "catalog-installed-owner-evidence-present": 13
+      "catalog-installed-owner-evidence-present": 16
     },
     "levelFourInstalledSpellPressureRowsByDisposition": {
-      "catalog-only/dead-for-now": 28,
-      "catalog-installed-owner-evidence-present": 13
+      "catalog-only/dead-for-now": 36,
+      "catalog-installed-owner-evidence-present": 16
     },
     "levelFiveSpellPressureRowsByDisposition": {
       "catalog-installed-owner-evidence-present": 95
