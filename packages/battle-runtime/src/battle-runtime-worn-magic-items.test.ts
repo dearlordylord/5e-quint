@@ -474,7 +474,9 @@ describe("a worn magic item's ability check bonus", () => {
         context,
       ).passivePerception;
     };
-    expect(passivePerception(luckstone)).toBe(passivePerception(cloak) + 1);
+    const own = passivePerception({ ...luckstone, unattuned: true });
+    expect(passivePerception(luckstone)).toBe(own + 1);
+    expect(passivePerception(cloak)).toBe(own);
   });
 });
 

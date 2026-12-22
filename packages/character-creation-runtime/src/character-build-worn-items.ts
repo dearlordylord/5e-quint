@@ -216,13 +216,14 @@ export function wornItemDefinitionBenefits(
       })),
       Match.exhaustive,
     );
-  return nonEmptyReadonlyArray(
-    mechanics.grants.flatMap((grant) =>
-      grant.kind === "modify_roll_numeric"
-        ? wornRollBonuses(grant)
-        : [benefitOf(grant)],
-    ),
-  );
+  const benefitsOf = (
+    grant: (typeof mechanics.grants)[number],
+  ): ReadonlyNonEmptyArray<WornItemDefinitionBenefit> =>
+    grant.kind === "modify_roll_numeric"
+      ? wornRollBonuses(grant)
+      : [benefitOf(grant)];
+  const [first, ...rest] = mechanics.grants;
+  return [...benefitsOf(first), ...rest.flatMap(benefitsOf)];
 }
 
 /** What a grant adds to rolls: saving throws, and ability checks if it says so. */
@@ -231,7 +232,7 @@ function wornRollBonuses({
   on,
 }:
   | typeof WornSavingThrowGrantSchema.Type
-  | typeof AbilityCheckAndSavingThrowGrantSchema.Type): readonly WornItemDefinitionBenefit[] {
+  | typeof AbilityCheckAndSavingThrowGrantSchema.Type): ReadonlyNonEmptyArray<WornItemDefinitionBenefit> {
   const savingThrows = { kind: "savingThrowBonus", bonus: delta.dice } as const;
   return on[0] === "ability_check"
     ? [{ kind: "abilityCheckBonus", bonus: delta.dice }, savingThrows]

@@ -34,8 +34,8 @@
   item merges or is worn, and can't fall: the equipment hole lists it in the
   new optional `cannotFall`.
 - The Stone of Good Luck and the Sentinel Shield are published. The stone is
-  listed in `loadout.wornItems` like a worn item: while its attuned owner has it
-  on their person, every ability check hole and saving throw lists its +1. A
+  listed in `loadout.wornItems` like a worn item, in a hand or a pocket alike:
+  while its attuned owner has it on their person, every ability check hole and saving throw lists its +1. A
   held Sentinel Shield, trained or not, gives Advantage on Wisdom (Perception)
   checks and on Initiative, in `characterBattleInitiativeRollMode` and in the
   battle. For the stone, the new `characterBattleInitiativeItemBonus` gives what
@@ -44,6 +44,11 @@
   (Perception) checks, for characters and Stat Blocks: fixed bonuses and
   penalties (the stone's +1, Enthrall's -10), 5 more for Advantage and 5 less
   for Disadvantage, Poisoned included.
+- Breaking: `combatantPerceptionCommunicationProjection` takes the whole
+  `BattleState` the combatant is in, not only what its conditions need.
+- Breaking: a loadout Shield's `magic`, in a battle and in
+  `characterSheetSelectedEquipmentFacts`, has the new kind
+  `initiativePerceptionAdvantageTemplate`, which carries no `bonus`.
 - Surface: equipment predicates have the new kind `item_on_person`.
 - Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending
   an Attunement can lower the Hit Point maximum. A host that changes worn items
@@ -336,9 +341,8 @@
   `combatants` and `emanationAuraMembers`). Pass `BATTLE_WITHOUT_AURAS` for a
   creature outside a battle, as when its character takes conditions back to
   its sheet. The battle queries built on conditions take the battle state as
-  their first argument too, among them `combatantPerceptionCommunicationProjection`,
-  `combatantD20AbilityModifier`, `combatantCanTakeActions` and
-  `combatantHasActiveDruidWildShape`.
+  their first argument too, among them `combatantD20AbilityModifier`,
+  `combatantCanTakeActions` and `combatantHasActiveDruidWildShape`.
 
 - Breaking: Emanation aura Immunities. An Emanation aura member grant can be
   `condition_immunity` with a list of conditions, and a feature augment can add

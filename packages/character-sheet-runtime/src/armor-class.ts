@@ -625,21 +625,23 @@ function armorClassBaseCandidatesForClassFeatureComponent(
   });
 }
 
-const ITEM_PREDICATE_KINDS = [
-  "holding_item",
-  "item_on_person",
-  "peering_through_item",
-  "wearing_item",
-] as const satisfies readonly EquipmentPredicate["kind"][];
-type ItemPredicate = Extract<
+/** Whether the predicate asks where one item is, worn, held or carried. */
+function isItemPredicate(predicate: EquipmentPredicate): predicate is Extract<
   EquipmentPredicate,
-  { readonly kind: (typeof ITEM_PREDICATE_KINDS)[number] }
->;
-
-function isItemPredicate(
-  predicate: EquipmentPredicate,
-): predicate is ItemPredicate {
-  return ITEM_PREDICATE_KINDS.some((kind) => kind === predicate.kind);
+  {
+    readonly kind:
+      | "holding_item"
+      | "item_on_person"
+      | "peering_through_item"
+      | "wearing_item";
+  }
+> {
+  return (
+    predicate.kind === "holding_item" ||
+    predicate.kind === "item_on_person" ||
+    predicate.kind === "peering_through_item" ||
+    predicate.kind === "wearing_item"
+  );
 }
 
 function equipmentPredicateMatches(
