@@ -62244,6 +62244,14 @@
               "reason": "The condition effect records whether it is magical, and only spells set it today. No magic item or magical Stat Block effect that a battle runs gives either condition or reduces Speed yet."
             },
             "mechanic": "Speed reductions, Paralyzed and Restrained from magic items and other magical effects that aren't spells"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "tracked ongoing spell occurrence owners for Dispel Magic and Antimagic Field",
+              "reason": "Those owners end or suppress the ongoing spell occurrences they track. This spell's effects aren't among them yet, so the table settles both."
+            },
+            "mechanic": "Dispel Magic ending the spell and Antimagic Field suppressing it"
           }
         ],
         "profileIds": [
@@ -62263,7 +62271,7 @@
           "spells don't reduce the target's Speed (a Speed modifier, Slow, Hypnotic Pattern, Haste's end, Spirit Guardians); increases and nonmagical reductions still apply (ASSUMPTIONS A113)",
           "spells don't give the target the Paralyzed or Restrained condition while the spell lasts, also when they gave it before the cast",
           "a Swim Speed equal to the target's Speed",
-          "the target can spend 5 feet of movement to escape a grapple, paid from the movement it has without the grapple",
+          "the target can spend 5 feet of movement to escape one grappler, paid from the movement it has without being Grappled",
           "the spell ends after 1 hour without Concentration, and a new casting by the same caster replaces it"
         ],
         "tag": "profile-subset-supported"

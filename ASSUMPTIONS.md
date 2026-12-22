@@ -1402,7 +1402,8 @@ reading.
   without the grapple, because Grappled makes its Speed 0 and the escape could
   otherwise never be paid. It needs the 5 feet left, so it can't escape on a
   turn it has used up its Speed, or while something else also holds its Speed
-  at 0. It takes no action. The spell doesn't stop a creature from grappling
+  at 0. It takes no action. Each grappler is a restraint of its own, so
+  escaping two costs 10 feet. The spell doesn't stop a creature from grappling
   the target.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Freedom of

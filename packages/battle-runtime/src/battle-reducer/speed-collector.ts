@@ -25,6 +25,7 @@
 // - .references/srd-5.2.1/spells.md, "Freedom of Movement": "spells and other
 //   magical effects can [not] reduce the target's Speed". Only the spells'
 //   sources below are magical (ASSUMPTIONS A113).
+import { isConditionActiveEffect } from "../active-effect/condition-ledger.ts";
 import {
   combatantConditionEffectHasCharmedConsequences,
   combatantConditions,
@@ -455,6 +456,26 @@ function ratioContributions(
   ];
 }
 
+function charmedSpeedIsZero(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): boolean {
+  const movementIsFree = unhinderedMovementEffect(combatant) !== undefined;
+  return combatant.activeEffects.some(
+    (effect) =>
+      combatantConditionEffectHasCharmedConsequences(
+        state,
+        combatant,
+        effect,
+      ) &&
+      !(
+        movementIsFree &&
+        isConditionActiveEffect(effect) &&
+        effect.magical === true
+      ),
+  );
+}
+
 function zeroContributions(
   state: BattleState,
   combatant: BattleCreatureState,
@@ -475,10 +496,7 @@ function zeroContributions(
       condition,
     })),
     ...withRole(modifiers, "zero"),
-    ...(unhinderedMovementEffect(combatant) === undefined &&
-    combatant.activeEffects.some((effect) =>
-      combatantConditionEffectHasCharmedConsequences(state, combatant, effect),
-    )
+    ...(charmedSpeedIsZero(state, combatant)
       ? [{ role: "zero" as const, source: "conditionEffect" as const }]
       : []),
   ];

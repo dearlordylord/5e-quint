@@ -289,6 +289,7 @@ function speedChangeEffect(
       durationTicks: elapsedTimeTicks(10),
     },
   };
+  // Each kind of change has its own effect type, so the union needs narrowing.
   return change.kind === "delta"
     ? { ...source, change }
     : { ...source, change };
@@ -463,16 +464,18 @@ describe("what magic can't do to a creature under Freedom of Movement", () => {
 
   test("a spell's Charmed still makes it Incapacitated, but its Speed isn't 0", () => {
     const base = freedomBattle();
-    const charm = (state: BattleState) =>
-      withConditionEffect(
-        state,
-        "charmed",
-        { magical: true },
-        { kind: "zeroWhileCharmed" },
-      );
+    const charm = (
+      state: BattleState,
+      source: { readonly magical?: true } = { magical: true },
+    ) =>
+      withConditionEffect(state, "charmed", source, {
+        kind: "zeroWhileCharmed",
+      });
     const charmed = charm(base.state);
     expect(walkSpeed(charmed, spellTargetId)).toBe(0);
-    const freed = charm(castFreedomOfMovement(base).state);
+    const { state } = castFreedomOfMovement(base);
+    const freed = charm(state);
+    expect(walkSpeed(charm(state, {}), spellTargetId)).toBe(0);
     expect(conditionsOf(freed, spellTargetId).charmed).toBe(true);
     expect(isIncapacitated(freed, spellTargetId)).toBe(true);
     expect(walkSpeed(freed, spellTargetId)).toBe(30);
@@ -596,6 +599,29 @@ describe("escaping a grapple with movement", () => {
     });
     expect(escaped.currentTurnResources).toEqual(state.currentTurnResources);
     expect(canEscape(escaped)).toBe(false);
+  });
+
+  test("costs 5 feet for each grappler", () => {
+    const state = withGrapple(grappledTurn(), allyId, spellTargetId);
+    const escape = (from: BattleState) =>
+      requireResolved(
+        resolveBattleSubject({
+          state: from,
+          subject: escapeSubject,
+          fills: [],
+        }),
+      ).state;
+
+    const heldByOne = escape(state);
+    expect(heldByOne.grapples).toHaveLength(1);
+    expect(walkSpeed(heldByOne, spellTargetId)).toBe(0);
+    const free = escape(heldByOne);
+    expect(free.grapples).toEqual([]);
+    expect(battleMovementBudgetForActor(free, spellTargetId)).toMatchObject({
+      speedFeet: 30,
+      spentFeet: 10,
+      remainingFeet: 20,
+    });
   });
 
   test("needs the spell, a grapple, and the 5 feet", () => {

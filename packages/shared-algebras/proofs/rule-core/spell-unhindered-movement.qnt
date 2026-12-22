@@ -98,22 +98,22 @@ module spellUnhinderedMovement {
   }
 
   type GrappledCreature = {
-    // Its Speed with the grapple gone.
-    speedWithoutGrapple: int,
+    // Its Speed with no creature grappling it.
+    speedUngrappled: int,
     spentFeet: int,
-    grappled: bool,
+    grapplers: int,
   }
 
   // Grappled holds Speed at 0, so the feet come from the movement the
-  // creature has left without the grapple.
+  // creature has left without being Grappled. Each grappler is one restraint.
   pure def canEscapeWithMovement(
     creature: GrappledCreature,
     freed: bool,
     costFeet: int,
   ): bool = and {
     freed,
-    creature.grappled,
-    creature.spentFeet + costFeet <= creature.speedWithoutGrapple,
+    creature.grapplers > 0,
+    creature.spentFeet + costFeet <= creature.speedUngrappled,
   }
 
   pure def afterEscapeWithMovement(
@@ -122,6 +122,10 @@ module spellUnhinderedMovement {
     costFeet: int,
   ): GrappledCreature =
     if (canEscapeWithMovement(creature, freed, costFeet))
-      { ...creature, spentFeet: creature.spentFeet + costFeet, grappled: false }
+      {
+        ...creature,
+        spentFeet: creature.spentFeet + costFeet,
+        grapplers: creature.grapplers - 1,
+      }
     else creature
 }

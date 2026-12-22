@@ -116,17 +116,21 @@ module spellUnhinderedMovementExamples {
       assert(footCost(true, true, false, true) == 2),
     }
 
-  run test_unhindered_escape_costs_movement_and_ends_the_grapple = {
-    val held = { speedWithoutGrapple: 30, spentFeet: 25, grappled: true }
+  run test_unhindered_escape_costs_movement_and_ends_one_grapple = {
+    val held = { speedUngrappled: 30, spentFeet: 25, grapplers: 1 }
     all {
       assert(
         afterEscapeWithMovement(held, true, 5)
-          == { speedWithoutGrapple: 30, spentFeet: 30, grappled: false }
+          == { speedUngrappled: 30, spentFeet: 30, grapplers: 0 }
+      ),
+      assert(
+        afterEscapeWithMovement({ ...held, spentFeet: 0, grapplers: 2 }, true, 5)
+          == { speedUngrappled: 30, spentFeet: 5, grapplers: 1 }
       ),
       assert(afterEscapeWithMovement(held, false, 5) == held),
       assert(not(canEscapeWithMovement({ ...held, spentFeet: 26 }, true, 5))),
-      assert(not(canEscapeWithMovement({ ...held, speedWithoutGrapple: 0, spentFeet: 0 }, true, 5))),
-      assert(not(canEscapeWithMovement({ ...held, grappled: false }, true, 5))),
+      assert(not(canEscapeWithMovement({ ...held, speedUngrappled: 0, spentFeet: 0 }, true, 5))),
+      assert(not(canEscapeWithMovement({ ...held, grapplers: 0 }, true, 5))),
     }
   }
 }

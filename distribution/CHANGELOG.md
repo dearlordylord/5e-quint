@@ -8,7 +8,7 @@
   their Speed or give them the Paralyzed or Restrained condition, and they
   have a Swim Speed equal to their Speed. A target that is grappled is offered
   a new act, the runtime command `escapeGrappleWithMovement` (MCP tool
-  `escape_grapple`), which ends the grapple for 5 feet of movement and no
+  `escape_grapple`), which ends one grapple for 5 feet of movement and no
   action. Condition active effects that a spell gives now carry
   `magical: true`. The spell's record no longer grants Immunity to the
   Paralyzed and Restrained conditions; it uses four new effect atoms:
