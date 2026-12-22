@@ -13,11 +13,9 @@ import type {
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
-import { combatantSightFacts } from "./observer-senses.ts";
+import { resolveCombatantSight } from "./observer-senses.ts";
 import {
-  resolveObserverSight,
   type BattleObserverSenses,
-  type ObserverSightDecision,
   type ObserverSightSpatialFacts,
 } from "./observer-sight.ts";
 
@@ -34,25 +32,9 @@ export type ReactionReductionSight =
   | { readonly tag: "cannotSee" }
   | {
       readonly tag: "maySee";
-      /** Absent when the responder sees itself, which needs no table answer. */
+      /** Absent when the table has nothing to answer: the rule needs no sight, or the responder sees itself. */
       readonly sightRequirement?: BattleReactionSightRequirement;
     };
-
-function responderSight(input: {
-  readonly state: BattleState;
-  readonly responderId: CombatantId;
-  readonly targetId: CombatantId;
-  readonly spatial: ObserverSightSpatialFacts | undefined;
-  readonly battleObserverSenses: BattleObserverSenses | undefined;
-}): ObserverSightDecision {
-  const facts = combatantSightFacts({
-    ...input,
-    observerId: input.responderId,
-  });
-  return facts === undefined
-    ? { tag: "doesNotSee" }
-    : resolveObserverSight(facts);
-}
 
 /** Whether the responder could see the creature, before the table places it. */
 export function reactionReductionSight(input: {
@@ -64,8 +46,9 @@ export function reactionReductionSight(input: {
 }): ReactionReductionSight {
   const { responderId, targetId } = input;
   const isSelf = responderId === targetId;
-  const sight = responderSight({
+  const sight = resolveCombatantSight({
     ...input,
+    observerId: responderId,
     spatial: isSelf ? OWN_PLACE : undefined,
   });
   if (sight.tag === "doesNotSee") return { tag: "cannotSee" };
@@ -105,11 +88,11 @@ export function reactionSightIssue(input: {
     requirement.withinFeet !== undefined &&
     sightFacts.distanceFeet > requirement.withinFeet
   ) {
-    return "The creature is beyond this Reaction's range.";
+    return `The sightFacts put the creature beyond this Reaction's ${requirement.withinFeet} feet.`;
   }
-  const sight = responderSight({
+  const sight = resolveCombatantSight({
     state: input.state,
-    responderId: choice.responderId,
+    observerId: choice.responderId,
     targetId: requirement.targetId,
     spatial: sightFacts,
     battleObserverSenses: input.battleObserverSenses,

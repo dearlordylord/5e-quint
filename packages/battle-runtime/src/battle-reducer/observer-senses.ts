@@ -7,8 +7,10 @@ import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { activeDruidWildShapeForm } from "./druid-wild-shape.ts";
 import {
   gatherObserverSightFacts,
+  resolveObserverSight,
   type BattleObserverSense,
   type BattleObserverSenses,
+  type ObserverSightDecision,
   type ObserverSightFacts,
   type ObserverSightSpatialFacts,
 } from "./observer-sight.ts";
@@ -70,4 +72,17 @@ export function combatantSightFacts(input: {
     senses: combatantSenses(state, observerId, input.battleObserverSenses),
     spatial: input.spatial,
   });
+}
+
+/**
+ * Whether one combatant sees another. Without spatial facts, `doesNotSee`
+ * means that no place the table could give would let it.
+ */
+export function resolveCombatantSight(
+  input: Parameters<typeof combatantSightFacts>[0],
+): ObserverSightDecision {
+  const facts = combatantSightFacts(input);
+  return facts === undefined
+    ? { tag: "doesNotSee" }
+    : resolveObserverSight(facts);
 }

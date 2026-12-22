@@ -6,7 +6,10 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import { combatantSightFacts } from "./observer-senses.ts";
+import {
+  combatantSightFacts,
+  resolveCombatantSight,
+} from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
   resolveObserverSight,
@@ -63,14 +66,12 @@ export function opportunityAttackReactorMaySee(
   moverId: CombatantId,
   battleObserverSenses: BattleObserverSenses | undefined,
 ): boolean {
-  const facts = combatantSightFacts({
+  const sight = resolveCombatantSight({
     state,
     observerId: reactorId,
     targetId: moverId,
     battleObserverSenses,
     spatial: undefined,
   });
-  return (
-    facts !== undefined && resolveObserverSight(facts).tag !== "doesNotSee"
-  );
+  return sight.tag !== "doesNotSee";
 }

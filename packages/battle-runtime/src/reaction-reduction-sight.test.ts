@@ -132,7 +132,8 @@ function at(
 const ASKS =
   "Whether the responder sees the creature depends on a special sense: supply the choice's sightFacts.";
 const UNSEEN = "The responder can't see the creature this Reaction answers.";
-const OUT_OF_RANGE = "The creature is beyond this Reaction's range.";
+const OUT_OF_RANGE =
+  "The sightFacts put the creature beyond this Reaction's 60 feet.";
 
 type SightCase = {
   readonly name: string;

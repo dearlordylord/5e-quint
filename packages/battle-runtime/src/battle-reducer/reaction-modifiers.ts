@@ -55,7 +55,6 @@ import type {
   BattleReactionModifierChoice,
   BattleInterruptProcedureChoice,
   BattleReactionReductionRangeFactRequest,
-  BattleReactionSightRequirement,
   BattleRolledDiceFill,
   BattleState,
 } from "../battle-state-execution.ts";
@@ -560,8 +559,8 @@ function attackDamageReductionChoice(input: {
   if (!isCharacterBattleCreatureState(reactor)) {
     return [];
   }
-  const sightRequirement = attackerSightRequirement(input);
-  if (sightRequirement === "cannotSee") return [];
+  const sight = attackerSight(input);
+  if (sight.tag === "cannotSee") return [];
   const zeroDamageRedirect =
     "zeroDamageRedirect" in modifier ? modifier.zeroDamageRedirect : undefined;
   return [
@@ -601,7 +600,7 @@ function attackDamageReductionChoice(input: {
               },
             }),
       },
-      ...optionalProperty("sightRequirement", sightRequirement),
+      ...optionalProperty("sightRequirement", sight.sightRequirement),
       initialHoles:
         modifier.reduction.kind === "halfDamage"
           ? []
@@ -610,18 +609,17 @@ function attackDamageReductionChoice(input: {
   ];
 }
 
-/** What a reduction that needs a visible attacker asks of the character hit. */
-function attackerSightRequirement(
+/** Whether the character hit could see the attacker, where the reduction needs that. */
+function attackerSight(
   input: Parameters<typeof attackDamageReductionChoice>[0],
-): BattleReactionSightRequirement | undefined | "cannotSee" {
-  if (input.modifier.requiresVisibleAttacker !== true) return undefined;
-  const sight = reactionReductionSight({
+): ReactionReductionSight {
+  if (input.modifier.requiresVisibleAttacker !== true) return { tag: "maySee" };
+  return reactionReductionSight({
     state: input.state,
     responderId: input.reactorId,
     targetId: input.frame.attackerId,
     battleObserverSenses: input.battleObserverSenses,
   });
-  return sight.tag === "cannotSee" ? "cannotSee" : sight.sightRequirement;
 }
 
 /**
