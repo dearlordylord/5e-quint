@@ -12,7 +12,7 @@ in  { challengeRating = 2
             { str = 18, dex = 14, con = 14, int = 9, wis = 13, cha = 11 }
         , ac = { value = { kind = "literal", value = 16 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The centaur makes two attacks, using Pike or Longbow in any combination.", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.multiattackWithChoices { name = "Multiattack", dispatches = { first = T.DispatchChoice.Choice { procedureOrdinals = { first = 2, second = 3, rest = [] : List Natural }, count = { kind = "literal", value = +2 } }, rest = [] : List T.DispatchChoice } } }
             , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Pike", attackAbility = "str", attackBonus = +6, reachFeet = 10, onHit = { first = T.damage { damageType = "piercing", dice = 1, dieSize = 10, flat = (Some +4), static = 9 }, rest = [] : List T.Effect } } }
             , T.executable { procedureOrdinal = 3, procedure = T.rangedAttack { name = "Longbow", attackAbility = "dex", attackBonus = +4, rangeFeet = { normal = 150, long = 600 }, ammunition = (Some "arrow"), onHit = { first = T.damage { damageType = "piercing", dice = 1, dieSize = 8, flat = (Some +2), static = 6 }, rest = [] : List T.Effect } } }
             ]

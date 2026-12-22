@@ -1,4 +1,5 @@
-{ challengeRating = 7
+let T = ./_stat_block_types.dhall
+in  { challengeRating = 7
 , id = "stat_block_stone_giant"
 , kind = "statBlock"
 , name = "Stone Giant"
@@ -9,108 +10,9 @@
     { cha = 9, con = 20, dex = 15, int = 10, str = 23, wis = 12 }
   , ac.value = { kind = "literal", value = 17 }
   , actions =
-    [ { description = Some
-          "The giant makes two attacks, using Stone Club or Boulder in any combination."
-      , kind = "textOnly"
-      , name = Some "Multiattack"
-      , procedure =
-          None
-            { attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      Optional
-                        { expr :
-                            { dice : Natural
-                            , dieSize : Natural
-                            , flat : Natural
-                            }
-                        , kind : Text
-                        , static : Natural
-                        }
-                  , condition : Optional Text
-                  , damageType : Optional Text
-                  , kind : Text
-                  , maxCreatureSize : Optional Text
-                  }
-            , rangeFeet : Optional { long : Natural, normal : Natural }
-            , reachFeet : Optional Natural
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { attackAbility = "str"
-        , attackBonus = { kind = "literal", value = 9 }
-        , attackType = "melee"
-        , kind = "attack_roll"
-        , name = "Stone Club"
-        , onHit =
-          [ { amount = Some
-              { expr = { dice = 3, dieSize = 10, flat = 6 }
-              , kind = "fixed"
-              , static = 22
-              }
-            , condition = None Text
-            , damageType = Some "bludgeoning"
-            , kind = "damage"
-            , maxCreatureSize = None Text
-            }
-          ]
-        , rangeFeet = None { long : Natural, normal : Natural }
-        , reachFeet = Some 15
-        }
-      , procedureOrdinal = 2
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { attackAbility = "str"
-        , attackBonus = { kind = "literal", value = 9 }
-        , attackType = "ranged"
-        , kind = "attack_roll"
-        , name = "Boulder"
-        , onHit =
-          [ { amount = Some
-              { expr = { dice = 2, dieSize = 8, flat = 6 }
-              , kind = "fixed"
-              , static = 15
-              }
-            , condition = None Text
-            , damageType = Some "bludgeoning"
-            , kind = "damage"
-            , maxCreatureSize = None Text
-            }
-          , { amount =
-                None
-                  { expr : { dice : Natural, dieSize : Natural, flat : Natural }
-                  , kind : Text
-                  , static : Natural
-                  }
-            , condition = Some "prone"
-            , damageType = None Text
-            , kind = "apply_condition_if_target_size_at_most"
-            , maxCreatureSize = Some "large"
-            }
-          ]
-        , rangeFeet = Some { long = 240, normal = 60 }
-        , reachFeet = None Natural
-        }
-      , procedureOrdinal = 3
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
+    [ T.executable { procedureOrdinal = 1, procedure = T.multiattackWithChoices { name = "Multiattack", dispatches = { first = T.DispatchChoice.Choice { procedureOrdinals = { first = 2, second = 3, rest = [] : List Natural }, count = { kind = "literal", value = +2 } }, rest = [] : List T.DispatchChoice } } }
+    , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Stone Club", attackAbility = "str", attackBonus = +9, reachFeet = 15, onHit = { first = T.damage { damageType = "bludgeoning", dice = 3, dieSize = 10, flat = Some +6, static = 22 }, rest = [] : List T.Effect } } }
+    , T.executable { procedureOrdinal = 3, procedure = T.rangedAttack { name = "Boulder", attackAbility = "str", attackBonus = +9, rangeFeet = { normal = 60, long = 240 }, ammunition = None Text, onHit = { first = T.damage { damageType = "bludgeoning", dice = 2, dieSize = 8, flat = Some +6, static = 15 }, rest = [T.conditionIfSize { condition = "prone", maxCreatureSize = "large" }] : List T.Effect } } }
     ]
   , alignment = { morality = "neutral", order = "neutral" }
   , communication =
