@@ -1133,7 +1133,9 @@ closer to the Cleric, who may not be Command's caster. So the table's route for
 Command's Approach or Flee may be shorter than the order asks, or no route at
 all; once an Approach that didn't end its turn is done, it moves away from the
 Cleric with the movement it has left. Grovel, Drop and Halt are followed as
-written. It moves away again on its next turn.
+written. It moves away again on its next turn. An Undead with Immunity to
+Frightened that fails its save still has Incapacitated and still moves away.
+One with Immunity to both conditions (Swarm of Crawling Claws) isn't turned.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 2: Channel
 Divinity", Turn Undead: "Each Undead of your choice within 30 feet of you must
@@ -1155,7 +1157,10 @@ pull toward different casters. The model lets Command's one-turn order win,
 as it already handles Command's orders before any other turn behavior, but
 Command doesn't lift the Frightened condition ("Can't Approach. You can't
 willingly move closer to the source of fear"), and following an order is
-willing movement.
+willing movement. The rules don't say whether the movement needs the
+conditions: "for that duration" can mean their duration or the minute alone.
+The model needs at least one of them: a creature with neither could still act,
+and the rules don't say how the forced move would fit with its other acts.
 
 [Move-away resolution](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).
 

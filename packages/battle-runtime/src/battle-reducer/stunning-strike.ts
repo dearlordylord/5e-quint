@@ -61,6 +61,7 @@ import {
   type MonkFocusResourceFact,
 } from "./monk-focus.ts";
 import { combatantProficiencyBonus } from "./movement-speed.ts";
+import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
 import {
   stateWithUnitFeatureSavingThrowRelationships,
   unitFeatureSingleTargetSavingThrowProjection,
@@ -264,13 +265,19 @@ function applyStunningStrikeFailure(
   hit: StunningStrikeHit,
   target: BattleCreatureState,
 ): BattleState {
+  const { condition } = hit.execution.stunningStrike.onFail;
+  if (
+    conditionApplicationPreventedByConditionImmunity(state, target, condition)
+  ) {
+    return state;
+  }
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: target,
     effect: {
       kind: "condition",
       sourceProcedureRef: hit.procedureRef,
       sourceCombatantId: hit.actorId,
-      conditions: [hit.execution.stunningStrike.onFail.condition],
+      conditions: [condition],
       end: { kind: "expiry" },
       turnStartDamage: null,
       turnRestriction: null,

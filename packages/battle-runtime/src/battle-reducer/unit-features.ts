@@ -6,7 +6,10 @@ import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
 import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledger.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { conditionsEndedOnOngoingFeatureEntry } from "./ongoing-feature-augment.ts";
-import { battleAfterEndingConditionContributions } from "./spell-condition-effects-helpers.ts";
+import {
+  battleAfterEndingConditionContributions,
+  conditionApplicationPreventedByConditionImmunity,
+} from "./spell-condition-effects-helpers.ts";
 import { combatantAnchoredAreaOriginIs } from "./spell-area-origin.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-activation-movement-rider
 import { resolveOngoingFeatureActivationMovement } from "./ongoing-feature-activation-movement.ts";
@@ -2794,8 +2797,8 @@ function magicActionSaveGatedConditionHasTargetSpatialFact(
 }
 
 /**
- * The conditions a failed save gives, what ends them early, and the turn
- * restriction they carry.
+ * The conditions a failed save gives a creature with no Immunity to them, what
+ * ends them early, and the turn restriction they carry.
  */
 function magicActionSaveGatedConditionEffectFields(
   onFail: MagicActionSaveGatedConditionProfile["condition"]["onFail"],
@@ -2840,6 +2843,15 @@ function applyMagicActionSaveGatedConditionFailures(
   for (const targetId of targetIds) {
     const target = combatants.get(targetId);
     if (target === undefined) continue;
+    const conditions = effectFields.conditions.filter(
+      (condition) =>
+        !conditionApplicationPreventedByConditionImmunity(
+          state,
+          target,
+          condition,
+        ),
+    );
+    if (!isReadonlyArrayNonEmpty(conditions)) continue;
     const allocation = allocateBattleEffectOccurrenceForCreature({
       owner: target,
       effect: {
@@ -2847,6 +2859,7 @@ function applyMagicActionSaveGatedConditionFailures(
         sourceProcedureRef,
         sourceCombatantId: actorId,
         ...effectFields,
+        conditions,
         turnStartDamage: null,
         speed: null,
         expiresAt: {

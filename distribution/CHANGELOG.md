@@ -2,6 +2,13 @@
 
 ## 0.2.0 — unreleased
 
+- Stunning Strike, Cunning Strike's Poison option, Turn Undead and Abjure Foes
+  now respect Immunity to the condition they give, from a Stat Block (the
+  Hydra and Stunned, for example), an active effect or an aura. The save is
+  still made and the use still spent, but a failed save doesn't give the
+  condition. Turn Undead gives an Undead immune to Frightened only
+  Incapacitated, and it still moves away; one immune to both isn't turned.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental

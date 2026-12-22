@@ -29,6 +29,10 @@ import {
   parseSupportedUnitFeatureProfile,
 } from "./unit-feature-support.ts";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
+import type { StatBlockRecord } from "@dnd/surface/surface/types";
+import { statBlockId } from "@dnd/shared/game-facts";
+import { statBlockCatalog } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   attackRollFill,
   battleId,
@@ -325,6 +329,50 @@ describe("battle runtime: Stunning Strike", () => {
     });
   });
 
+  // RAW rules-glossary.md, "Immunity": a condition you have Immunity to
+  // "doesn't affect you in any way."
+  test("failed save spends Focus but doesn't Stun a Stat Block immune to Stunned", () => {
+    const window = stunningStrikeHitWindow(
+      stunningStrikeBattle({
+        targetStatBlock: assertStatBlockForTest(
+          statBlockCatalog,
+          statBlockId("stat_block_hydra"),
+        ),
+      }),
+    );
+    const used = [
+      ...window.hitFills,
+      triggeredUseDecisionFill(window.decision, "use"),
+    ];
+    const save = requireHole(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: used,
+      }),
+      "savingThrowOutcome",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: [...used, stunningStrikeSavingThrowFill(save, false)],
+      }),
+    );
+
+    expect(requireCombatant(resolved.state, goblinId).activeEffects).toEqual(
+      [],
+    );
+    expect(
+      resolved.state.currentTurnResources.stunningStrikesUsedThisTurn,
+    ).toEqual([
+      {
+        attackerId: fighterId,
+        procedureRef: stunningStrikeProcedureRef(window.state),
+      },
+    ]);
+  });
+
   test("a stored hit replay is rejected after the last Focus Point is spent", () => {
     const window = stunningStrikeHitWindow(
       stunningStrikeBattle({ focusUsesRemaining: 1 }),
@@ -580,6 +628,7 @@ function stunningStrikeBattle(
   input: {
     readonly focusUsesRemaining?: number;
     readonly attack?: ReturnType<typeof testLongswordAttack> | null;
+    readonly targetStatBlock?: StatBlockRecord;
   } = {},
 ): BattleState {
   return stunningStrikeBattleWithAdmission({
@@ -619,6 +668,7 @@ function stunningStrikeUnitFeatureBattle(): BattleState {
 function stunningStrikeBattleWithAdmission(input: {
   readonly focusUsesRemaining?: number;
   readonly attack?: ReturnType<typeof testLongswordAttack> | null;
+  readonly targetStatBlock?: StatBlockRecord;
   readonly admission:
     | {
         readonly kind: "supportProfile";
@@ -663,7 +713,12 @@ function stunningStrikeBattleWithAdmission(input: {
           ? {}
           : { spellcasting: input.spellcasting.facts }),
       }),
-      statBlockCreatureInit({ initiative: 10 }),
+      statBlockCreatureInit({
+        initiative: 10,
+        ...(input.targetStatBlock === undefined
+          ? {}
+          : { statBlock: input.targetStatBlock }),
+      }),
     ],
   });
 }

@@ -13,6 +13,7 @@ import {
   hasCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
 import { damageAmount, type ClassLevel } from "@dnd/shared/types";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -57,6 +58,7 @@ import type {
 import {
   clericChannelDivinityUnitId,
   spellCasterId,
+  statBlockCatalog,
   unitLibrary,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
@@ -104,6 +106,8 @@ const skeletonId = combatantId("turn-undead-skeleton");
 const goblinId = combatantId("turn-undead-goblin");
 const allyId = combatantId("turn-undead-ally");
 const dyingAllyId = combatantId("turn-undead-dying-ally");
+const ghostId = combatantId("turn-undead-ghost");
+const clawSwarmId = combatantId("turn-undead-claw-swarm");
 const radiantResistantId = combatantId("turn-undead-radiant-resistant");
 
 type Outcome = {
@@ -304,6 +308,48 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
       reason: "invalidFill",
       message: expect.stringContaining("target evidence its hole asks for"),
     });
+  });
+
+  // RAW rules-glossary.md, "Immunity": a condition you have Immunity to
+  // "doesn't affect you in any way."
+  test("gives an Undead immune to Frightened only Incapacitated, and it still moves away", () => {
+    const session = turnUndeadBattle([
+      statBlockCreature({
+        combatantId: ghostId,
+        statBlock: assertStatBlockForTest(
+          statBlockCatalog,
+          statBlockId("stat_block_ghost"),
+        ),
+        initiative: 3,
+      }),
+    ]);
+    const resolved = turnUndead(session, [failed(ghostId)]);
+
+    expect(requireCombatant(resolved, ghostId).activeEffects).toEqual([
+      expect.objectContaining({
+        kind: "condition",
+        conditions: ["incapacitated"],
+        turnRestriction: { kind: "moveAwayFromSource" },
+      }),
+    ]);
+  });
+
+  // ASSUMPTIONS.md A96
+  test("doesn't turn an Undead immune to both conditions", () => {
+    const session = turnUndeadBattle([
+      statBlockCreature({
+        combatantId: clawSwarmId,
+        statBlock: assertStatBlockForTest(
+          statBlockCatalog,
+          statBlockId("stat_block_swarm_of_crawling_claws"),
+        ),
+        initiative: 3,
+      }),
+    ]);
+    const resolved = turnUndead(session, [failed(clawSwarmId)]);
+
+    expect(requireCombatant(resolved, clawSwarmId).activeEffects).toEqual([]);
+    expect(channelDivinityUsesRemaining(resolved, session)).toBe(1);
   });
 
   test("isn't offered before Cleric level 2", () => {
