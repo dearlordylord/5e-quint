@@ -24,31 +24,104 @@
     },
     "actions": [
       {
-        "description": "The priest makes two attacks, using Mace or Radiant Flame in any combination.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "procedureOrdinals": [
+                2,
+                3
+              ]
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
       },
       {
-        "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Bludgeoning damage plus 5 (2d4) Radiant damage.",
-        "kind": "textOnly",
-        "name": "Mace",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 5
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Mace",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 6,
+                  "flat": 3
+                },
+                "kind": "fixed",
+                "static": 6
+              },
+              "damageType": "bludgeoning",
+              "kind": "damage"
+            },
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 4
+                },
+                "kind": "fixed",
+                "static": 5
+              },
+              "damageType": "radiant",
+              "kind": "damage"
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
       },
       {
-        "description": "Ranged Attack Roll: +5, range 60 ft. Hit: 11 (2d10) Radiant damage.",
-        "kind": "textOnly",
-        "name": "Radiant Flame",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "wis",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 5
+          },
+          "attackType": "ranged",
+          "kind": "attack_roll",
+          "name": "Radiant Flame",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 10
+                },
+                "kind": "fixed",
+                "static": 11
+              },
+              "damageType": "radiant",
+              "kind": "damage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 60,
+            "normal": 60
+          }
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

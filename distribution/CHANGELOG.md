@@ -101,6 +101,17 @@
   attacker has a piece left after the first attack's, and never with a Loading
   weapon, which the first attack has already fired. Otherwise, using it is
   rejected as `invalidFill`.
+- A Stat Block attack whose printed bonus fits more than one ability now
+  uses Strength in melee and Dexterity at range, or the spellcasting ability
+  for a ranged attack Dexterity doesn't fit (ASSUMPTIONS A113). 37 such SRD
+  attacks that were text-only become executable, among them the Harpy's
+  Claw, the Hobgoblins' weapons and the Priest's Mace and Radiant Flame, and
+  so do 9 Multiattacks built from them. Harpy, Hobgoblin Captain, Knight,
+  Manticore, Priest, Sahuagin Warrior and Spirit Naga now run them in
+  battles; the Black and Green Dragon Wyrmlings, Spy and Sphinx of Lore still
+  can't start a battle (breath weapons, Cunning Action, lair-dependent
+  Legendary Actions). The Djinni's Storm Bolt now uses Charisma instead of
+  Strength.
 
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
