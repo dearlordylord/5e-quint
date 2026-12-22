@@ -77,7 +77,7 @@ function issues(result: ReturnType<typeof admit>) {
 }
 
 describe("spell curse admission", () => {
-  test("reads the curses and durations, and leaves the damage curse unowned", () => {
+  test("reads the curses, and leaves the damage curse unowned", () => {
     const result = admit((mechanics) => mechanics);
     if (result.tag !== "supported")
       throw new Error(`Expected supported mechanics, got ${result.tag}.`);
@@ -87,18 +87,6 @@ describe("spell curse admission", () => {
       "attacksAgainstCasterDisadvantage",
       "turnStartDodge",
     ]);
-    expect(facts.durations).toEqual({
-      base: { kind: "concentration", durationTicks: 10 },
-      tiers: [
-        {
-          atSlot: 4,
-          duration: { kind: "concentration", durationTicks: 100 },
-        },
-        { atSlot: 5, duration: { kind: "duration", durationTicks: 4_800 } },
-        { atSlot: 7, duration: { kind: "duration", durationTicks: 14_400 } },
-        { atSlot: 9, duration: { kind: "untilDispelled" } },
-      ],
-    });
     expect(evidence.unowned).toEqual([curseEffectPath]);
   });
 

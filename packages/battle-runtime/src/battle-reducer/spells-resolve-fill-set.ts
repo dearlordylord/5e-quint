@@ -431,42 +431,46 @@ function partitionSpellTemporaryHitPointChoices(
   return { ordinaryFills, temporaryHitPointChoices };
 }
 
-/** Why this fill can't be the compelled-behavior option the spell act asks for. */
-function compelledBehaviorOptionChoiceFillIssue(
+type SpellActChoiceFill = Extract<
+  BattleFill,
+  { readonly kind: "compelledBehaviorOptionChoice" | "spellCurseChoice" }
+>;
+
+/** The hole of one of these choices that the spell act asks, if it asks any. */
+function spellActChoiceHole(
   invocation: RuntimeSpellProcedure,
-  holeId: BattleHoleId,
-  earlierChoice: BattleCompelledBehaviorOption | undefined,
-): string | undefined {
-  /* v8 ignore start -- @preserve -- Malformed fill set: discovery is the canonical hole contract; these reject a duplicate, wrong-kind or wrong-hole fill. */
-  if (invocation.procedure !== "compelledNextTurnBehavior") {
-    return "Compelled-behavior option choice does not match this spell act.";
+): Pick<SpellActChoiceFill, "kind" | "holeId"> | undefined {
+  if (invocation.procedure === "compelledNextTurnBehavior") {
+    return {
+      kind: "compelledBehaviorOptionChoice",
+      holeId: compelledBehaviorOptionChoiceHoleId(invocation),
+    };
   }
-  if (holeId !== compelledBehaviorOptionChoiceHoleId(invocation)) {
-    return "Compelled-behavior option choice must use the selected spell act option hole.";
-  }
-  return earlierChoice === undefined
-    ? undefined
-    : "Compelled-behavior option choice was filled twice.";
-  /* v8 ignore stop -- @preserve */
+  return invocation.procedure === "saveGatedCurse"
+    ? { kind: "spellCurseChoice", holeId: spellCurseChoiceHoleId(invocation) }
+    : undefined;
 }
 
-/** Why this fill can't be the curse the spell act asks for. */
-function spellCurseChoiceFillIssue(
+/** Why the fill can't be the choice the spell act asks for. */
+function spellActChoiceFillIssue(
   invocation: RuntimeSpellProcedure,
-  holeId: BattleHoleId,
-  earlierChoice: SpellCurse | undefined,
+  fill: SpellActChoiceFill,
+  earlierChoice: SpellActChoiceFill["value"] | undefined,
 ): string | undefined {
+  const label = {
+    compelledBehaviorOptionChoice: "Compelled-behavior option choice",
+    spellCurseChoice: "Curse choice",
+  }[fill.kind];
+  const hole = spellActChoiceHole(invocation);
   /* v8 ignore start -- @preserve -- Malformed fill set: discovery is the canonical hole contract; these reject a wrong-kind or wrong-hole fill. */
-  if (invocation.procedure !== "saveGatedCurse") {
-    return "Curse choice does not match this spell act.";
+  if (hole?.kind !== fill.kind) {
+    return `${label} does not match this spell act.`;
   }
-  if (holeId !== spellCurseChoiceHoleId(invocation)) {
-    return "Curse choice must use the selected spell act's curse hole.";
+  if (hole.holeId !== fill.holeId) {
+    return `${label} must use the selected spell act choice hole.`;
   }
   /* v8 ignore stop -- @preserve */
-  return earlierChoice === undefined
-    ? undefined
-    : "Curse choice was filled twice.";
+  return earlierChoice === undefined ? undefined : `${label} was filled twice.`;
 }
 
 export function spellFillSet(
@@ -1418,23 +1422,18 @@ export function spellFillSet(
     }
 
     if (fill.kind === "compelledBehaviorOptionChoice") {
-      const issue = compelledBehaviorOptionChoiceFillIssue(
+      const issue = spellActChoiceFillIssue(
         invocation,
-        fill.holeId,
+        fill,
         compelledBehaviorOptionChoice,
       );
-      /* v8 ignore next -- @preserve -- Malformed fill set: discovery is the canonical hole contract. */
       if (issue !== undefined) return { tag: "invalid", message: issue };
       compelledBehaviorOptionChoice = fill.value;
       continue;
     }
 
     if (fill.kind === "spellCurseChoice") {
-      const issue = spellCurseChoiceFillIssue(
-        invocation,
-        fill.holeId,
-        spellCurseChoice,
-      );
+      const issue = spellActChoiceFillIssue(invocation, fill, spellCurseChoice);
       if (issue !== undefined) return { tag: "invalid", message: issue };
       spellCurseChoice = fill.value;
       continue;

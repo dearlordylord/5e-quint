@@ -63,23 +63,14 @@ export type SpellDefinitionRuleFacts = {
   } | null;
 };
 
-/**
- * What a casting at this level gets from a value that changes with the slot:
- * the value of the highest tier it reaches, or the base below every tier.
- */
-export function slotTieredDurationAt<D>(
-  tiered: {
-    readonly base: D;
-    readonly tiers: readonly {
-      readonly atSlot: SpellSlotLevel;
-      readonly duration: D;
-    }[];
-  },
+/** The duration of the highest tier the slot reaches, or the base below all. */
+function slotTieredDurationAt(
+  tiered: Extract<Duration, { readonly kind: "slot_tiered" }>,
   slotLevel: SpellSlotLevel,
-): D {
+): Duration {
   return tiered.tiers.reduce<{
     readonly atSlot: number;
-    readonly duration: D;
+    readonly duration: Duration;
   }>(
     (reached, tier) =>
       tier.atSlot <= slotLevel && tier.atSlot > reached.atSlot ? tier : reached,

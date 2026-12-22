@@ -10,6 +10,7 @@ import {
 } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { describe, expect, test } from "vitest";
 import { breakBattleConcentration } from "./battle-reducer/damage-apply.ts";
+import { turnBoundaryEffectLifecycleRouteForResolution } from "./battle-reducer/effect-lifecycle-routes.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import {
   attackCurse,
@@ -111,7 +112,13 @@ describe("casting Bestow Curse", () => {
     const { state } = requireResolved(casting.resolve([casting.save(true)]));
     expect(targetCurses(state)).toEqual([]);
     expect(requireCombatant(state, spellCasterId).concentration).toBeNull();
-    expect(slotsLeft({ state })).not.toEqual(slotsLeft(session));
+    expect(slotsLeft({ state })).toEqual(
+      [3, 4, 5, 6, 7, 8, 9].map((spellLevel) => ({
+        spellLevel,
+        count: 1,
+        expended: spellLevel === 3 ? 1 : 0,
+      })),
+    );
   });
 
   test("refuses a curse for a target that saved, one it doesn't offer, and a second one", () => {
@@ -365,6 +372,57 @@ describe("Bestow Curse's save at the start of the target's turns", () => {
 
   test("a save that names another creature is refused", () => {
     const { state } = curse(curseBattle(), dodgeCurse);
-    expect(() => startCursedTurn(state, false, spellCasterId)).toThrow();
+    const save = requireResultHole(
+      startTargetTurn(state),
+      "savingThrowOutcome",
+    );
+    expect(
+      startTargetTurn(state, [
+        savingThrowOutcomeFill(save, [
+          { targetId: spellCasterId, succeeded: false, withoutRoll: true },
+        ]),
+      ]),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+  });
+
+  test("routes the save as a turn-boundary effect's", () => {
+    const { state } = curse(curseBattle(), dodgeCurse);
+    const asked = startTargetTurn(state);
+    const fill = savingThrowOutcomeFill(
+      requireResultHole(asked, "savingThrowOutcome"),
+      [{ targetId: spellTargetId, succeeded: false, withoutRoll: true }],
+    );
+    const subject = {
+      tag: "runtimeCommand" as const,
+      actorId: spellCasterId,
+      command: "endTurn" as const,
+    };
+    expect(
+      turnBoundaryEffectLifecycleRouteForResolution(
+        { state, subject, fills: [] },
+        asked,
+      ),
+    ).toEqual([
+      {
+        kind: "discoverBattleActs",
+        subject: "turnBoundaryEffectLifecycle",
+        holes: ["savingThrowOutcome"],
+        owner: "battleTurnBoundary",
+      },
+    ]);
+    expect(
+      turnBoundaryEffectLifecycleRouteForResolution(
+        { state, subject, fills: [fill] },
+        startTargetTurn(state, [fill]),
+      ),
+    ).toEqual([
+      {
+        kind: "resolveBattleSubject",
+        subject: "turnBoundaryEffectLifecycle",
+        fill: "savingThrowOutcome",
+        holes: [],
+        owner: "battleActiveEffect",
+      },
+    ]);
   });
 });

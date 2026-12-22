@@ -186,13 +186,12 @@ export function startTargetTurn(
 export function startCursedTurn(
   state: BattleState,
   succeeded: boolean,
-  targetId: CombatantId = spellTargetId,
 ): BattleState {
   const save = requireResultHole(startTargetTurn(state), "savingThrowOutcome");
   return requireResolved(
     startTargetTurn(state, [
       savingThrowOutcomeFill(save, [
-        { targetId, succeeded, withoutRoll: true },
+        { targetId: spellTargetId, succeeded, withoutRoll: true },
       ]),
     ]),
   ).state;

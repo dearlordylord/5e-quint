@@ -48,7 +48,6 @@ import type {
 import { allocateBattleEffectOccurrenceForCreature } from "../../effect-execution-ref.ts";
 import type { CombatantId } from "../../identity.ts";
 import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
-import { slotTieredDurationAt } from "../../procedure-execution/spell-rule-facts.ts";
 import { extendSavingThrowOngoingFeatures } from "../attack-roll.ts";
 import { ATTACK_TARGET_HOLE_ID } from "../battle-runtime-protocol.ts";
 import {
@@ -132,10 +131,6 @@ type RollAdvantageEffect = Extract<
 >;
 type CursePhase = SaveGatePhase & { readonly onFail: CurseOccurrence };
 
-type SlotTieredDuration = Extract<
-  SpellMechanics["duration"],
-  { readonly kind: "slot_tiered" }
->;
 /** One slot level's duration, before the caster's own identity joins it. */
 type CurseDuration =
   | {
@@ -143,14 +138,6 @@ type CurseDuration =
       readonly durationTicks: ElapsedTimeTicks;
     }
   | { readonly kind: "untilDispelled" };
-type CurseDurations = {
-  readonly base: CurseDuration;
-  readonly tiers: readonly {
-    readonly atSlot: SpellSlotLevel;
-    readonly duration: CurseDuration;
-  }[];
-};
-
 const PHASE = PositiveInteger(1);
 const EFFECT = PositiveInteger(1);
 
@@ -182,9 +169,17 @@ function headerIssues(mechanics: ActivationMechanics): readonly Issue[] {
       s: true,
       m: false,
     }),
+    duration: everySlotDurationIsSupported(mechanics.duration),
   };
   return (
-    ["level", "school", "castingTime", "range", "components"] as const
+    [
+      "level",
+      "school",
+      "castingTime",
+      "range",
+      "components",
+      "duration",
+    ] as const
   ).flatMap((fact) =>
     supported[fact] ? [] : [issue(fact, spellMechanicsHeaderPath(fact))],
   );
@@ -353,49 +348,44 @@ function curseOption({
     : { tag: "unsupported" };
 }
 
+/** How long a curse of this duration lasts, unless the profile can't run it. */
 function curseDuration(
-  duration: SlotTieredDuration["base"],
+  duration: SpellMechanics["duration"],
 ): CurseDuration | undefined {
-  if (duration.kind === "permanent") {
-    return sameStructure(duration, { kind: "permanent", endsOn: ["dispel"] })
-      ? { kind: "untilDispelled" }
-      : undefined;
+  if (sameStructure(duration, { kind: "permanent", endsOn: ["dispel"] })) {
+    return { kind: "untilDispelled" };
   }
-  if (
-    duration.kind === "instantaneous" ||
-    spellDurationChildCoordinates(duration).length > 0
-  ) {
-    return undefined;
+  if (spellDurationChildCoordinates(duration).length > 0) return undefined;
+  if (duration.kind === "concentration") {
+    return elapsingCurseDuration("concentration", duration.upTo);
   }
-  const value =
-    duration.kind === "concentration" ? duration.upTo : duration.value;
-  return isSpellCanonicalDurationValue(value)
-    ? {
-        kind: duration.kind === "concentration" ? "concentration" : "duration",
-        durationTicks: spellDurationTicksFromCanonicalValue(value),
-      }
+  return duration.kind === "timed"
+    ? elapsingCurseDuration("duration", duration.value)
     : undefined;
 }
 
-function curseDurations(
+function elapsingCurseDuration(
+  kind: "concentration" | "duration",
+  value: Parameters<typeof isSpellCanonicalDurationValue>[0],
+): CurseDuration | undefined {
+  return isSpellCanonicalDurationValue(value)
+    ? { kind, durationTicks: spellDurationTicksFromCanonicalValue(value) }
+    : undefined;
+}
+
+function everySlotDurationIsSupported(
   duration: SpellMechanics["duration"],
-): CurseDurations | undefined {
-  if (duration.kind !== "slot_tiered") return undefined;
-  const base = curseDuration(duration.base);
-  const tiers = duration.tiers.flatMap((tier) => {
-    const tierDuration = curseDuration(tier.duration);
-    return tierDuration === undefined
-      ? []
-      : [{ atSlot: tier.atSlot, duration: tierDuration }];
-  });
-  return base === undefined || tiers.length !== duration.tiers.length
-    ? undefined
-    : { base, tiers };
+): boolean {
+  return (
+    duration.kind === "slot_tiered" &&
+    [duration.base, ...duration.tiers.map((tier) => tier.duration)].every(
+      (slotDuration) => curseDuration(slotDuration) !== undefined,
+    )
+  );
 }
 
 type Facts = SpellMechanicsAdmissionSource["spellDefinitionRuleFacts"] & {
   readonly curses: ReadonlyNonEmptyArray<SpellCurse>;
-  readonly durations: CurseDurations;
 };
 
 function curseExpiration(
@@ -444,7 +434,6 @@ function admitMechanics(
       option.tag === "offered" ? option.curses : [],
     ),
   );
-  const durations = curseDurations(mechanics.duration);
   const issues = [
     ...headerIssues(mechanics),
     ...(mechanics.phases.length === 1
@@ -461,21 +450,12 @@ function admitMechanics(
       issues: [issue("offeredCurses", effectPath), ...issues],
     };
   }
-  if (durations === undefined) {
-    return {
-      tag: "unsupported",
-      issues: [
-        issue("duration", spellMechanicsHeaderPath("duration")),
-        ...issues,
-      ],
-    };
-  }
   const unsupported = spellProcedureNonEmpty(issues);
   if (unsupported !== undefined) {
     return { tag: "unsupported", issues: unsupported };
   }
 
-  const facts = { ...source.spellDefinitionRuleFacts, curses, durations };
+  const facts = { ...source.spellDefinitionRuleFacts, curses };
   return {
     tag: "supported",
     admitted: {
@@ -498,21 +478,27 @@ function admitMechanics(
         unowned: [effectPath],
       },
       admit: (spell, ctx) =>
-        leveledSpellInvocationOptions(spell, ctx).map(
-          (slot): Invocation => ({
-            ...slot.facts,
-            procedure: PROCEDURE,
-            actionCost: spellAdmissionActionCost(ctx, "magicAction"),
-            ability: phase.ability,
-            dc: phase.dc,
-            targeting: { kind: "singleCombatant" },
-            rangeFeet: spellTouchRangeFeet(),
-            curses,
-            expiresAt: curseExpiration(
-              slotTieredDurationAt(durations, slot.spellLevel),
-              ctx.actor.combatantId,
-            ),
-          }),
+        leveledSpellInvocationOptions(spell, ctx).flatMap(
+          ({ facts: casting }): readonly Invocation[] => {
+            const duration = curseDuration(
+              casting.spell.spellDefinitionRuleFacts.duration,
+            );
+            /* v8 ignore next -- @preserve -- Admission refuses a record with a slot duration this can't read. */
+            if (duration === undefined) return [];
+            return [
+              {
+                ...casting,
+                procedure: PROCEDURE,
+                actionCost: spellAdmissionActionCost(ctx, "magicAction"),
+                ability: phase.ability,
+                dc: phase.dc,
+                targeting: { kind: "singleCombatant" },
+                rangeFeet: spellTouchRangeFeet(),
+                curses,
+                expiresAt: curseExpiration(duration, ctx.actor.combatantId),
+              },
+            ];
+          },
         ),
     },
   };

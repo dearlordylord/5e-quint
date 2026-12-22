@@ -2128,18 +2128,19 @@ function spellTurnStartSavingThrowOutcomeHoleKey(
   return `battle:spell-turn-start-save:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${occurrenceId}`;
 }
 
-export function spellTurnStartSavingThrowOutcomeHoleId(
-  sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"],
-  effect: Extract<
-    BattleActiveEffect,
-    { readonly kind: "spellTurnStartDamageAndSave" }
-  >,
-): BattleHoleId {
-  return holeId(
-    spellTurnStartSavingThrowOutcomeHoleKey(
-      sourceTurn,
-      turnStartDamageEndingSave(effect),
-    ),
+/** The holes of every save a spell effect asks of the creature on that turn. */
+export function spellTurnStartSavingThrowOutcomeHoleIds(
+  creature: BattleCreatureState,
+  round: RoundType,
+): readonly BattleHoleId[] {
+  const sourceTurn = { actorId: creature.combatantId, round };
+  return [
+    ...creature.activeEffects
+      .filter((effect) => effect.kind === "spellTurnStartDamageAndSave")
+      .map(turnStartDamageEndingSave),
+    ...turnStartDodgeCurses(creature).map(turnStartDodgeCurseSave),
+  ].map((asked) =>
+    holeId(spellTurnStartSavingThrowOutcomeHoleKey(sourceTurn, asked)),
   );
 }
 
