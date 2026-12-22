@@ -197,10 +197,7 @@ function parseEquipmentLoadoutItemId<
     issues.push({ tag: "equipmentItemReferenceSlotMismatch", slot, itemId });
     return undefined;
   }
-  return characterEquipmentItemId({
-    slot,
-    unitId: parsed.success.unitId,
-  });
+  return characterEquipmentItemId({ ...parsed.success, slot });
 }
 
 function characterSessionEquipmentOperationInvalid(

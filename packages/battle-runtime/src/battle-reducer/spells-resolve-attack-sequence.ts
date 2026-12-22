@@ -34,7 +34,10 @@ import {
   type SpellDamageReductionRoll,
   type BattleExecutableSpellInvocation,
 } from "../battle-state-execution.ts";
-import { attackRollIsCriticalHit } from "./attack-resolution.ts";
+import {
+  attackRollIsCriticalHit,
+  attackRollIsCriticalHitOnCreature,
+} from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
@@ -855,7 +858,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   }
   /* v8 ignore stop -- @preserve */
   const hit = ordinaryHit || missToHitReplacement !== null;
-  const critical = attackRollIsCriticalHit(effectiveAttackRoll);
+  const critical = attackRollIsCriticalHitOnCreature({
+    state: input.state,
+    target,
+    roll: effectiveAttackRoll,
+  });
   const paidState = battleStateAfterAttackRollAfterRollUses(
     input.state,
     afterRoll.uses,

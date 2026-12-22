@@ -45,7 +45,10 @@ import {
   stateWithProspectiveWeaponChange,
   stateWithOwnedWeaponChange,
 } from "./owned-weapon-custody.ts";
-import { attackActionOptionsAfterWeaponChange } from "./attack-damage-apply.ts";
+import {
+  attackActionOptionsAfterWeaponChange,
+  attackActionOptionsForReaction,
+} from "./attack-damage-apply.ts";
 import { readiedAttackOption } from "./ready.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { isThrownWeaponAttack } from "./thrown-weapon-attack.ts";
@@ -175,12 +178,14 @@ function readiedAttackAfterChange(
 function readiedAttackWeaponChangesAfter(
   state: BattleState,
   release: ReadiedAttackRelease,
+  attacks?: Parameters<typeof readiedAttackOption>[4],
 ): readonly ReadiedAttackWeaponChange[] {
   const attack = readiedAttackOption(
     state,
     release.reactorId,
     release.targetId,
     release.procedureRef,
+    attacks,
   );
   if (attack === undefined) return [];
   const afterAttack = stateWithHandsAfterAttack(
@@ -273,7 +278,15 @@ function resolveReadiedAttackThenWeaponChange<
 ): BattleResolutionResult {
   const changes =
     input.subject.command === "releaseReadiedAttack"
-      ? readiedAttackWeaponChangesAfter(input.state, input.subject)
+      ? readiedAttackWeaponChangesAfter(
+          input.state,
+          input.subject,
+          attackActionOptionsForReaction(
+            input.state,
+            input.subject,
+            input.subject.reactorId,
+          ),
+        )
       : readiedActionWeaponChangesAfter(input.state, input.subject.reactorId);
   const offered = changes.some((candidate) =>
     readiedAttackWeaponChangesEqual(candidate, weaponChange),

@@ -36,7 +36,7 @@ import {
   type BonusActionSpellBattleResolutionInput,
   type SpellTargetDamageRider,
 } from "../battle-state-execution.ts";
-import { attackRollIsCriticalHit } from "./attack-resolution.ts";
+import { attackRollIsCriticalHitOnCreature } from "./attack-resolution.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -1370,7 +1370,11 @@ function resolveTargetedSpellAttackAfterRoll(
     ordinaryHit,
     missToHitReplacement,
   );
-  const critical = attackRollIsCriticalHit(effectiveAttackRoll);
+  const critical = attackRollIsCriticalHitOnCreature({
+    state: releaseAttackRolledState,
+    target: input.target,
+    roll: effectiveAttackRoll,
+  });
   const targetDamage = spellHitTargetDamageRiders({
     resolution: input.input,
     state: releaseAttackRolledState,
@@ -1659,7 +1663,11 @@ function prepareTargetedSpellDamageWithRoll(
   const effectiveReleaseAttackRoll = targetedSpellReleaseAttackRoll(input);
   const critical =
     effectiveReleaseAttackRoll !== undefined &&
-    attackRollIsCriticalHit(effectiveReleaseAttackRoll);
+    attackRollIsCriticalHitOnCreature({
+      state: input.input.state,
+      target: input.target,
+      roll: effectiveReleaseAttackRoll,
+    });
   const damageValidation = validateSpellDamageFill(
     input.damageRoll,
     input.invocation,

@@ -132,6 +132,11 @@ import {
   characterAttackExecutionRefsMatchLayout,
 } from "../attack-execution.ts";
 import type { SupportedCreatureAttackRollMechanics } from "../battle-action-options.ts";
+import { carriedAmmunitionStockIssues } from "../ammunition-stock.ts";
+import {
+  CharacterWeaponMagicSchema,
+  WeaponMagicBonusSchema,
+} from "../character-weapon-execution-schema.ts";
 import type { BattlePendingProcedure } from "../battle-pending-procedure.ts";
 import {
   BATTLE_INTERRUPT_TRIGGERS,
@@ -956,6 +961,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     attackAbility: BattleAttackExecutionAbilitySchema,
     attackDamageType: DamageTypeSchema,
     weaponDelivery: Schema.optionalKey(WeaponAttackDeliverySchema),
+    ammunitionMagicBonus: Schema.optionalKey(WeaponMagicBonusSchema),
     attackName: Schema.optionalKey(Schema.Never),
     statBlockDamageSelection: Schema.optionalKey(Schema.Never),
     disposition: BattleImmediateAreaPushDispositionSchema,
@@ -969,6 +975,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
       attackAbility: BattleAttackExecutionAbilitySchema,
       attackDamageType: DamageTypeSchema,
       weaponDelivery: Schema.optionalKey(WeaponAttackDeliverySchema),
+      ammunitionMagicBonus: Schema.optionalKey(WeaponMagicBonusSchema),
       attackName: Schema.optionalKey(Schema.Never),
       statBlockDamageSelection: Schema.optionalKey(Schema.Never),
       distanceFeet: MovementFeet,
@@ -8559,6 +8566,7 @@ const CharacterBattleCreatureOriginSnapshotSchema = Schema.Struct({
 const BattleAmmunitionStocksSchema = Schema.Array(
   Schema.Struct({
     ammunition: AmmunitionKindSchema,
+    magic: Schema.optionalKey(CharacterWeaponMagicSchema),
     remaining: ResourceCount,
   }),
 );
@@ -8794,8 +8802,10 @@ function battleCreatureSnapshotCommonInvariantsHold(
     return false;
   }
   if (
-    new Set(snapshot.ammunitionStocks.map((stock) => stock.ammunition)).size !==
-    snapshot.ammunitionStocks.length
+    carriedAmmunitionStockIssues(
+      snapshot.origin.kind,
+      snapshot.ammunitionStocks,
+    ).length > 0
   ) {
     return false;
   }

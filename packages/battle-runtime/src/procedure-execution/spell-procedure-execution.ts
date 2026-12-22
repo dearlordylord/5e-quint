@@ -1,3 +1,4 @@
+import type { WeaponMagicBonus } from "../character-weapon-execution-schema.ts";
 import type { AttackOutcomeTrigger } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type { DamageTakenReactionTrigger } from "../damage-taken-reaction-trigger.ts";
 import type { SpellInvocationCastingFacts } from "./spell-invocation-casting-facts.ts";
@@ -1565,6 +1566,8 @@ export type SpellHostedWeaponAttackSpellProcedureExecution =
     readonly attackBonus: AttackBonus;
     readonly bonusDamage: SpellHostedWeaponAttackBonusDamageApplicability;
     readonly componentWeaponObjectId: BattleObjectId;
+    /** Which stock of the weapon's ammunition is fired: omission, nonmagical. */
+    readonly ammunitionMagicBonus?: WeaponMagicBonus;
     readonly damageTypeChoices: readonly DamageType[];
     readonly procedure: "spellHostedWeaponAttack";
     readonly resource: CantripSpellInvocationResource;

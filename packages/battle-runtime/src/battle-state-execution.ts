@@ -3,6 +3,7 @@ import type { HeldConsumableHealing } from "./held-consumable-healing.ts";
 import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
 import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
 import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
+import type { CharacterWeaponMagic } from "./character-weapon-execution-schema.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 import type { AttackPresentationJoinIssue } from "./attack-presentation-contract.ts";
@@ -5260,8 +5261,14 @@ type BattleCreatureStateCommon = {
 export type BattleAmmunitionKind =
   import("@dnd/shared/game-facts").AmmunitionKind;
 
+/**
+ * The pieces of one kind of ammunition with the same magic bonus. A creature
+ * has at most one stock per kind and bonus.
+ */
 export type BattleAmmunitionStock = {
   readonly ammunition: BattleAmmunitionKind;
+  /** Omission means nonmagical ammunition. */
+  readonly magic?: CharacterWeaponMagic;
   readonly remaining: ResourceCount;
 };
 

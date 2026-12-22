@@ -2,6 +2,43 @@
 
 ## 0.2.0 — unreleased
 
+- "Ammunition, +1, +2, or +3" is published and runs in battles. A character
+  carries one stock per kind of ammunition and magic bonus: a stock given to
+  `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
+  `magicVariantId`, such as `magic_item_ammunition_plus_1`. A bow then offers
+  one attack per stock ("Longbow", "Longbow (+1 arrow)"), and the selection
+  carries `ammunitionMagicBonus`. The shot adds the bonus to its attack and
+  damage rolls, beside a +N weapon's or Magic Weapon's own bonus (ASSUMPTIONS
+  A111), and spends that piece, hit or miss. True Strike offers each stock
+  too. Stat Block creatures can't carry magic ammunition. A battle's
+  `ammunitionStocks` entry carries the piece's `magic` property.
+- A readied attack that fires the last piece of ammunition now deals its
+  damage; before, the attack was refused once the piece was spent.
+- "Armor, +1, +2, or +3", "Shield, +1, +2, or +3", Mithral Armor and
+  Adamantine Armor are published and run in battles, owned like a +N weapon:
+  `armor:armor_chain_mail+magic_item_mithral_armor`. +N armor and Shields add
+  to Armor Class (a Shield's bonus needs Shield training, as its normal one
+  does). Mithral Armor has no Strength requirement and no Stealth
+  Disadvantage. Any Critical Hit on the wearer of Adamantine Armor is a normal
+  hit, for weapon, Stat Block and spell attacks alike. Battle's loadout
+  carries the armor's or Shield's `magic` property.
+- Armor whose table entry says so now gives its wearer Disadvantage on
+  Dexterity (Stealth) checks in battle, which Battle had left out: Hide in
+  Chain Mail asks for a roll with Disadvantage. A battle saved before this
+  version doesn't carry the fact, so it goes on without that Disadvantage.
+
+- "Weapon, +1, +2, or +3" is published and runs in battles. A character owns
+  one as a base weapon with the template's variant, named in the equipment
+  item id after a `+`: `main:weapon_longsword+magic_item_weapon_plus_1`. The
+  loadout, quantities and spare copies count it apart from the plain weapon.
+  In battle the weapon carries the item's `magic` property, and the attack
+  roll and damage roll made with it add the bonus; its attack is presented as
+  "Longsword +1". True Strike adds the bonus too, and now also adds the bonus
+  of a Magic Weapon spell on its weapon, which it left out. Magic Weapon
+  refuses a weapon that already carries its own magic. The sheet's loadout
+  refuses a variant no single magic template defines and a template that
+  doesn't apply to the item. Breaking: an equipment item Unit id can no longer hold a `+`.
+
 - Glyph of Warding's explosive rune takes a spell damage roll modifier. The
   rune's damage roll hole (`glyphExplosiveRune`) offers
   `spellDamageRollAbilityModifiers` when the glyph's caster has Elemental

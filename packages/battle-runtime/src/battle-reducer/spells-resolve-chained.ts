@@ -40,7 +40,7 @@ import {
   type TriggeredUseFills,
   validateRolledDiceFillForDiceExpr,
 } from "../battle-state-execution.ts";
-import { attackRollIsCriticalHit } from "./attack-resolution.ts";
+import { attackRollIsCriticalHitOnCreature } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
@@ -668,7 +668,11 @@ export function resolveChainedSpellAttackDamageAct(input: {
       ordinaryHit,
       missToHitReplacement,
     );
-    const critical = attackRollIsCriticalHit(effectiveAttackRoll);
+    const critical = attackRollIsCriticalHitOnCreature({
+      state: replayState,
+      target,
+      roll: effectiveAttackRoll,
+    });
     if (!hit) {
       const missUses = resolveAnyAttackHitUsesForSubject({
         state: replayState,
