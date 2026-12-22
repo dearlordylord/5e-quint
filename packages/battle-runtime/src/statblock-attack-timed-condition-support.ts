@@ -2,26 +2,19 @@
 // RAW: .references/srd-5.2.1/monsters-A-Z.md, Bone Devil, "Infernal Sting":
 // "the target has the Poisoned condition until the start of the devil's next
 // turn. While Poisoned, the target can't regain Hit Points."
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
 import {
   STAT_BLOCK_ATTACK_TIMED_CONDITIONS,
   type StatBlockAttackTimedConditionEffect,
   type StatBlockAttackTimedConditionRider,
+  type StatBlockAttackTimedConditions,
   type SupportedAttackActionOption,
   type SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
-import type { BattleStatBlockProcedureExecutionRef } from "./identity.ts";
 import { optionalProperty } from "./optional-property.ts";
 
 type CreatureAttackHitEffect = CreatureAttackRollMechanics["onHit"][number];
 type CreatureAttackHitEffects = Pick<CreatureAttackRollMechanics, "onHit">;
-
-/** The timed conditions a hit gives, and the attack that gives them. */
-export type StatBlockAttackTimedConditions = {
-  readonly procedureRef: BattleStatBlockProcedureExecutionRef;
-  readonly riders: ReadonlyNonEmptyArray<StatBlockAttackTimedConditionRider>;
-};
 
 export function statBlockAttackHitEffectIsTimedCondition(
   effect: CreatureAttackHitEffect,

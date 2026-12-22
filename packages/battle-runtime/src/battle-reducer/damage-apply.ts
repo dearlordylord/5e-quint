@@ -40,7 +40,7 @@ import {
   isConditionActiveEffect,
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
-import type { StatBlockAttackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
+import type { StatBlockAttackTimedConditions } from "../battle-action-options.ts";
 import { battleWithStatBlockAttackTimedConditions } from "./stat-block-timed-condition.ts";
 import {
   combatantConditions,

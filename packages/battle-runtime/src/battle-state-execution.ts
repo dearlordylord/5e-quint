@@ -6934,6 +6934,8 @@ export type BattleGlyphExplosiveRuneDamageRollHole = Extract<
       readonly expr: DiceExpr;
     };
   };
+  /** The modifiers the glyph's caster can add to the rune's damage roll. */
+  readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
 };
 export type BattleSpellDamageReductionRollHole = Extract<
   RuntimeHole & { readonly label: string },

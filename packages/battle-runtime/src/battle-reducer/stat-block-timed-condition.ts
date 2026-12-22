@@ -10,7 +10,10 @@ import type {
   BattleActiveEffect,
   BattleActiveEffectExpiration,
 } from "../active-effect/types.ts";
-import type { StatBlockAttackTimedConditionRider } from "../battle-action-options.ts";
+import type {
+  StatBlockAttackTimedConditionRider,
+  StatBlockAttackTimedConditions,
+} from "../battle-action-options.ts";
 import type {
   BattleCreatureState,
   BattleState,
@@ -18,7 +21,6 @@ import type {
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
-import type { StatBlockAttackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
 import {
   conditionApplicationPreventedByConditionImmunity,
   conditionApplicationPreventedByCreatureTypeProtection,

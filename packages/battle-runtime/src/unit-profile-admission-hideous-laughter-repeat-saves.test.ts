@@ -185,6 +185,10 @@ describe("QMBT14 deterministic Hideous Laughter repeat-save lifecycle admission"
         turnStartDamage: {
           expr: { dice: 1, dieSize: 6 },
           damageType: "piercing",
+          castOn: {
+            actorId: ensnaringSourceId,
+            round: baseState.state.initiative.round,
+          },
         },
         expiresAt: {
           kind: "concentration",

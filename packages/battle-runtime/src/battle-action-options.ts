@@ -388,6 +388,12 @@ export type StatBlockAttackTimedConditionRider = {
   readonly preventsHitPointRegain?: true;
 };
 
+/** The timed conditions a hit gives, and the attack that gives them. */
+export type StatBlockAttackTimedConditions = {
+  readonly procedureRef: BattleStatBlockProcedureExecutionRef;
+  readonly riders: ReadonlyNonEmptyArray<StatBlockAttackTimedConditionRider>;
+};
+
 export const STAT_BLOCK_ATTACK_ROLL_ADVANTAGE_PREDICATES = [
   "nonIncapacitatedAllyWithin5FeetOfTarget",
 ] as const;

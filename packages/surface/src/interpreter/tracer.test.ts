@@ -994,6 +994,7 @@ describe("Surface trace interpreter", () => {
       fixedDeferredThunder,
       fixedProne,
       fixedHitPointMaximumDecrease,
+      ...timedConditions,
       ...straightMovementRiders,
       ...grapples,
       fixedRadiantBonus,
@@ -1098,6 +1099,17 @@ describe("Surface trace interpreter", () => {
         atomKind: "decrease_hit_point_maximum_by_damage_taken",
         label:
           "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= damage taken",
+      },
+      {
+        category: "effect",
+        atomKind: "apply_condition",
+        label: "apply_condition\nfrightened\nuntil source_next_turn_start",
+      },
+      {
+        category: "effect",
+        atomKind: "apply_condition",
+        label:
+          "apply_condition\npoisoned\nuntil target_next_turn_end\ncan't regain Hit Points",
       },
       {
         category: "effect",

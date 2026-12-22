@@ -341,6 +341,18 @@ function traceCreatureAttackEffect(
   if (effect.kind === "apply_condition" && "expiresAt" in effect) {
     return traceTimedCondition(effect, nodes, ids);
   }
+  return traceDamageOrScalingAttackEffect(effect, nodes, edges, ids);
+}
+
+function traceDamageOrScalingAttackEffect(
+  effect:
+    | Parameters<typeof traceCreatureAttackDamage>[0]
+    | Parameters<typeof traceConditionalBonusDamage>[0]
+    | Parameters<typeof traceScalingAttackEffect>[0],
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): AttackEffectEntry | null {
   if (effect.kind === "damage") {
     return traceCreatureAttackDamage(effect, nodes, edges, ids);
   }

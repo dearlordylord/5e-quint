@@ -70,6 +70,7 @@ const ammunitionStocksFor = ({ statBlock }: StatBlockRecord) => {
   const kinds = (statBlock.actions ?? []).flatMap((entry) =>
     entry.kind === "executable" &&
     entry.procedure.kind === "attack_roll" &&
+    "ammunition" in entry.procedure &&
     entry.procedure.ammunition !== undefined
       ? [entry.procedure.ammunition]
       : [],
