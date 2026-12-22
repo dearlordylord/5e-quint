@@ -202,11 +202,11 @@ type SupportedStatBlockAttackStraightMovementRiderEffect = Extract<
 };
 
 /** A grapple the hit starts (Constricting bites, claws and tentacles). */
-type SupportedStatBlockAttackGrappleEffect = Extract<
+export type StatBlockAttackGrappleEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
   { readonly kind: "grapple_target" }
 > & {
-  readonly conditionWhileGrappled?: "restrained";
+  readonly conditionWhileGrappled?: StatBlockAttackGrappleCondition;
 };
 
 type SupportedStatBlockBaseDamageEffectList =
@@ -237,7 +237,7 @@ type SupportedStatBlockAttackEffectList =
       ...SupportedStatBlockBaseDamageEffectList,
       (
         | SupportedStatBlockAttackStraightMovementRiderEffect
-        | SupportedStatBlockAttackGrappleEffect
+        | StatBlockAttackGrappleEffect
       ),
     ];
 

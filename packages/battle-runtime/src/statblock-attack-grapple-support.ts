@@ -10,22 +10,16 @@ import {
 } from "@dnd/shared/types";
 import { StatBlockProcedureOrdinalSchema } from "@dnd/surface/surface/schema";
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
-import type {
-  StatBlockAttackGrappleRider,
-  SupportedCreatureAttackRollMechanics,
+import {
+  STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS,
+  type StatBlockAttackGrappleEffect,
+  type StatBlockAttackGrappleRider,
+  type SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
 import { optionalProperty } from "./optional-property.ts";
 import { lastHitRiderAfterBaseDamage } from "./statblock-attack-last-hit-rider-support.ts";
 
 type CreatureAttackHitEffect = CreatureAttackRollMechanics["onHit"][number];
-
-/** A grapple effect the battle applies. */
-export type StatBlockAttackGrappleEffect = Extract<
-  CreatureAttackHitEffect,
-  { readonly kind: "grapple_target" }
-> & {
-  readonly conditionWhileGrappled?: "restrained";
-};
 
 export function statBlockAttackHitEffectIsGrapple(
   effect: CreatureAttackHitEffect,
@@ -33,7 +27,9 @@ export function statBlockAttackHitEffectIsGrapple(
   return (
     effect.kind === "grapple_target" &&
     (effect.conditionWhileGrappled === undefined ||
-      effect.conditionWhileGrappled === "restrained")
+      STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS.some(
+        (condition) => condition === effect.conditionWhileGrappled,
+      ))
   );
 }
 

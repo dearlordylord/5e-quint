@@ -6,7 +6,11 @@
 // condition (escape DC 11) from one of two claws."
 import { describe, expect, test } from "vitest";
 
+import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { movementFeet } from "@dnd/shared/types";
+
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
+import { endGrapplesAfterStraightAwayPush } from "./battle-reducer/creature-state-leaves.ts";
 import {
   attackTargetFill,
   battleId,
@@ -19,6 +23,7 @@ import {
   requireResolved,
   resolveBattleSubject,
   startBattleRight,
+  testBattleCreatureStateWithConditions,
 } from "./battle-runtime.test-support.ts";
 import {
   discoverBattleActCandidates,
@@ -279,6 +284,46 @@ describe("battle runtime: a Stat Block attack's grapple ends", () => {
     expectNoGrapple(after(true));
   });
 
+  test("Restrained ends with it when the grappler becomes Incapacitated", () => {
+    const holding = grappling("giant_crocodile", "Bite");
+    const crocodile = holding.combatants.get(goblinId);
+    if (crocodile === undefined) throw new Error("Expected the crocodile.");
+    const stunned: BattleState = {
+      ...holding,
+      combatants: new Map(holding.combatants).set(
+        goblinId,
+        testBattleCreatureStateWithConditions(
+          crocodile,
+          applyCondition(crocodile.standaloneConditions, "stunned"),
+        ),
+      ),
+    };
+
+    expectNoGrapple(
+      requireResolved(endTurn({ state: stunned, actorId: goblinId })).state,
+    );
+  });
+
+  test.each([
+    ["the Giant Crocodile's 5-foot Bite", "giant_crocodile", 5],
+    ["the Tyrannosaurus Rex's 10-foot Bite", "tyrannosaurus_rex", 10],
+  ])(
+    "a push past the attack's own reach ends it: %s",
+    (_case, attacker, reachFeet) => {
+      const holding = grappling(attacker, "Bite");
+      const pushed = (distanceFeet: number) =>
+        endGrapplesAfterStraightAwayPush(
+          holding,
+          fighterId,
+          goblinId,
+          movementFeet(distanceFeet),
+        );
+
+      expect(pushed(reachFeet).grapples).toHaveLength(1);
+      expectNoGrapple(pushed(reachFeet + 5));
+    },
+  );
+
   test("the Mimic's grapple gives the escape check Disadvantage", () => {
     expect(escapeCheck(grappling("mimic", "Pseudopod")).hole).toMatchObject({
       dc: 13,
@@ -366,30 +411,39 @@ describe("battle runtime: what a Stat Block attack can target while it holds a c
     expect(offeredTargets(both, "Claw")).toEqual([fighterId, secondTargetId]);
   });
 
-  test("the Giant Crocodile's Tail can't target the creature its Bite holds, within one Multiattack", () => {
-    const start = crowd("giant_crocodile");
-    const multiattack = discoverBattleActCandidates(start).find(
-      ({ subject }) =>
-        subject.tag === "action" && subject.action === "multiattack",
-    )?.subject;
-    if (multiattack === undefined) throw new Error("Expected Multiattack.");
-    const activated = requireResolved(
-      resolveBattleSubject({ state: start, subject: multiattack, fills: [] }),
-    ).state;
-    expect(offeredTargets(activated, "Tail")).toContain(fighterId);
+  test.each([
+    ["Giant Crocodile", "giant_crocodile"],
+    ["Tyrannosaurus Rex", "tyrannosaurus_rex"],
+  ])(
+    "the %s's Tail can't target the creature its Bite holds, within one Multiattack",
+    (_name, attacker) => {
+      const start = crowd(attacker);
+      const multiattack = discoverBattleActCandidates(start).find(
+        ({ subject }) =>
+          subject.tag === "action" && subject.action === "multiattack",
+      )?.subject;
+      if (multiattack === undefined) throw new Error("Expected Multiattack.");
+      const activated = requireResolved(
+        resolveBattleSubject({ state: start, subject: multiattack, fills: [] }),
+      ).state;
+      expect(offeredTargets(activated, "Tail")).toContain(fighterId);
 
-    const bitten = battleAfterAttack({ state: activated, attackName: "Bite" });
-    expect(offeredTargets(bitten, "Tail")).toEqual([
-      secondTargetId,
-      thirdTargetId,
-    ]);
-    const swept = battleAfterAttack({
-      state: bitten,
-      attackName: "Tail",
-      targetId: secondTargetId,
-    });
-    expect(swept.grapples).toEqual(bitten.grapples);
-  });
+      const bitten = battleAfterAttack({
+        state: activated,
+        attackName: "Bite",
+      });
+      expect(offeredTargets(bitten, "Tail")).toEqual([
+        secondTargetId,
+        thirdTargetId,
+      ]);
+      const swept = battleAfterAttack({
+        state: bitten,
+        attackName: "Tail",
+        targetId: secondTargetId,
+      });
+      expect(swept.grapples).toEqual(bitten.grapples);
+    },
+  );
 
   test("an attack that holds nothing isn't limited by another attack's grapple", () => {
     const holding = holdingAsIn(

@@ -148,12 +148,40 @@ describe("grapple-on-hit authored attacks", () => {
   });
   const decode = Schema.decodeUnknownSync(SrdStatBlockRecordSchema);
 
+  test("a text-only entry can't be the attack a grapple keeps off its target", () => {
+    const barring = withBarredOrdinal(3);
+    const withTextOnlyTail = {
+      ...barring,
+      statBlock: {
+        ...barring.statBlock,
+        actions: barring.statBlock.actions
+          ?.filter(({ procedureOrdinal }) => procedureOrdinal !== 1)
+          .map((entry) =>
+            entry.procedureOrdinal === 3
+              ? {
+                  kind: "textOnly",
+                  procedureOrdinal: 3,
+                  name: "Tail",
+                  description: "A tail.",
+                  reason: "unparsed_prose",
+                  resourceRefs: { kind: "none" },
+                }
+              : entry,
+          ),
+      },
+    };
+
+    expect(() => decode(withTextOnlyTail)).toThrow(
+      /must be another executable attack in the same section/,
+    );
+  });
+
   test("the attack a grapple keeps off its target must be another attack of the section", () => {
     expect(() => decode(withBarredOrdinal(3))).not.toThrow();
     // The Multiattack, the Bite itself, and no procedure at all.
     for (const ordinal of [1, 2, 9]) {
       expect(() => decode(withBarredOrdinal(ordinal))).toThrow(
-        /must be another attack in the same section/,
+        /must be another executable attack in the same section/,
       );
     }
   });

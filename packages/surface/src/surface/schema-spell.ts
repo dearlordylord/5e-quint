@@ -6835,13 +6835,16 @@ function hasExecutableMultiattackDispatches(
   });
 }
 
-/** An attack a grapple keeps off its target is another attack of the section. */
+/**
+ * An attack a grapple keeps off its target is another executable attack of the
+ * section: a text-only entry doesn't say whether it is an attack.
+ */
 function hasKnownGrappleBarredAttacks(
   entries: ReadonlyArray<StatBlockProcedureEntry>,
 ): boolean {
   const attackOrdinals = new Set(
     entries.flatMap((entry) =>
-      entry.kind === "textOnly" || entry.procedure.kind === "attack_roll"
+      entry.kind === "executable" && entry.procedure.kind === "attack_roll"
         ? [entry.procedureOrdinal]
         : [],
     ),
@@ -6861,7 +6864,7 @@ function hasKnownGrappleBarredAttacks(
 }
 
 function knownGrappleBarredAttacksMessage(): string {
-  return "An attack that can't target the creature a Stat Block attack grapples must be another attack in the same section.";
+  return "An attack that can't target the creature a Stat Block attack grapples must be another executable attack in the same section.";
 }
 
 function strictlyIncreasingProcedureOrdinalsMessage(): string {

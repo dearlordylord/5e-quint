@@ -18,6 +18,9 @@
   cover. Breaking: an authored attack's `onHit` can hold a `grapple_target`, a
   battle's attack option can carry a `grappleRider`, and a `BattleGrappleLink`
   holds either a `hand` or the `attackProcedureRef` of the attack that grapples.
+- A grapple now ends as soon as its grappler becomes Incapacitated at the end of
+  a turn, as by a failed save against Sleep. It used to hold until the next
+  action.
 - Stat Block attacks that deal extra damage and knock Prone after the attacker
   "moved 20+ feet straight toward" the target run. 15 SRD attacks and the
   Elephant's, Mammoth's and Triceratops's Multiattacks become executable. The

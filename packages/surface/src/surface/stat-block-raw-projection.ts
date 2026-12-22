@@ -3762,9 +3762,17 @@ const grappleTargetAttackEffect = (
   const grapple = hit.match(GRAPPLE_TARGET_TEXT);
   if (grapple === null) return [];
   const field = `procedures.${entryName}.grapple`;
-  const [, maxCreatureSize, , bodyParts, whileGrappled, barredAttackName] =
-    grapple;
-  const condition = whileGrappled ?? grapple[6];
+  const [
+    ,
+    maxCreatureSize,
+    ,
+    bodyParts,
+    whileGrappled,
+    barredAttackName,
+    untilGrappleEnds,
+    escapeDisadvantage,
+  ] = grapple;
+  const condition = whileGrappled ?? untilGrappleEnds;
   return [
     {
       kind: "grapple_target",
@@ -3795,7 +3803,7 @@ const grappleTargetAttackEffect = (
             ),
           }),
       ...(barredAttackName === undefined ? {} : { barredAttackName }),
-      ...(grapple[7] === undefined
+      ...(escapeDisadvantage === undefined
         ? {}
         : { escapeCheckRollMode: "disadvantage" as const }),
     },

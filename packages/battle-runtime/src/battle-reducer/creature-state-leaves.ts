@@ -41,6 +41,7 @@ import {
 import type { CharacterBattleLoadoutRef } from "../character-creature-execution-facts.ts";
 import type { BattleObjectId, CombatantId } from "../identity.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
+import { statBlockExecutionForActor } from "./stat-block-execution-for-actor.ts";
 export {
   combatantHasSeeInvisibleAndEtherealEffect,
   combatantInvisibleBenefitDenied,
@@ -408,10 +409,7 @@ function grapplerHasGrapplingAttack(
   link: BattleGrappleLink,
 ): boolean {
   if (!("attackProcedureRef" in link)) return true;
-  const execution =
-    grappler.origin.kind === "statBlock"
-      ? grappler.origin.execution
-      : combatantActiveDruidWildShape(state, grappler)?.admission.execution;
+  const execution = statBlockExecutionForActor(state, grappler);
   return (
     execution !== undefined &&
     statBlockProcedureBinding(execution, link.attackProcedureRef) !== undefined

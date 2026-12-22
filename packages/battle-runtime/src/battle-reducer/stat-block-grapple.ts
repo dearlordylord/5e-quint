@@ -23,7 +23,7 @@ import { creatureSizeIsAtMost } from "../statblock-attack-hit-condition-support.
 import { grappledBy } from "./creature-state-leaves.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
-import { statBlockExecutionForActor } from "./statblock.ts";
+import { statBlockExecutionForActor } from "./stat-block-execution-for-actor.ts";
 
 /**
  * The battle once a hit's grapple takes hold. It doesn't on a target that is

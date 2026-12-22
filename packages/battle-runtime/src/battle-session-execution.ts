@@ -1,7 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE
 import { resultAfterEmanationAuraSuppressionLapses } from "./battle-reducer/emanation-aura-lapse.ts";
-import { resultWithCommittedState } from "./battle-reducer/committed-result-state.ts";
-import { normalizeBattleGrapples } from "./battle-reducer/creature-state-leaves.ts";
 import { heldChargeActivationSubmissionIssue } from "./battle-reducer/held-item-charge-activation.ts";
 import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
@@ -973,12 +971,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
   const routeEvents = battleReducerRouteForResolution(admission.input, result);
   const routed =
     routeEvents === undefined ? result : { ...result, routeEvents };
-  // A grapple also ends with the body part that holds it, as when a Wild Shape
-  // form ends, whatever the subject was.
-  return resultWithCommittedState(
-    resultAfterEmanationAuraSuppressionLapses(input.state, routed),
-    normalizeBattleGrapples,
-  );
+  return resultAfterEmanationAuraSuppressionLapses(input.state, routed);
 }
 
 function resolveSubjectMechanicalContinuation(input: {

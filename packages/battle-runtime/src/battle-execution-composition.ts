@@ -64,6 +64,8 @@ import { withThrownWeaponDropsReported } from "./battle-reducer/thrown-weapon-re
 import { resolveMonkFocusFlurryOfBlowsStrike } from "./battle-reducer/monk-flurry-attack.ts";
 import { resolvePactOfTheChainFamiliarReactionAttack } from "./companion-reaction-attack.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
+import { resultWithCommittedState } from "./battle-reducer/committed-result-state.ts";
+import { normalizeBattleGrapples } from "./battle-reducer/creature-state-leaves.ts";
 import { participantIsDead } from "./battle-reducer/turn-order-advance.ts";
 import { advanceAfterCurrentActorDeath } from "./battle-reducer/turn-boundary-lifecycle.ts";
 
@@ -494,7 +496,10 @@ function snapshotBattleProcedureResolution(
     return { ...result, snapshot: snapshotBattleFromState(inputState) };
   }
   if (result.tag === "resolved") return completeBattleResolution(result);
-  return { ...result, snapshot: snapshotBattleFromState(result.state) };
+  return resultWithCommittedState(
+    { ...result, snapshot: snapshotBattleFromState(result.state) },
+    normalizeBattleGrapples,
+  );
 }
 
 export function completeBattleResolution(
@@ -505,14 +510,17 @@ export function completeBattleResolution(
   return { ...result, state, snapshot: snapshotBattleFromState(state) };
 }
 
+/**
+ * Any procedure can end a grapple: by leaving its grappler Incapacitated, or
+ * by taking the body part that holds it, as when a Wild Shape form ends.
+ */
 function stateAfterCompletedProcedure(state: BattleState): BattleState {
-  if (
+  return normalizeBattleGrapples(
     state.interruptStack.length > 0 ||
-    state.subjectResolutionPhase.kind === "subjectContinuation"
-  ) {
-    return state;
-  }
-  return advanceAfterCurrentActorDeath(state);
+      state.subjectResolutionPhase.kind === "subjectContinuation"
+      ? state
+      : advanceAfterCurrentActorDeath(state),
+  );
 }
 
 function pendingSubjectForResolution(
